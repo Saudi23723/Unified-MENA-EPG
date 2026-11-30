@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-30T14:33:41.445Z",
+  "updated_at": "2026-11-30T14:39:45.300Z",
   "source": "Open-Meteo",
   "cities": [
     {
@@ -291,34 +291,34 @@
       "country": "بريطانيا",
       "latitude": 51.5074,
       "longitude": -0.1278,
-      "temperature_c": 12.0,
-      "humidity": 85,
-      "wind_speed": 19.1,
+      "temperature_c": 11.9,
+      "humidity": 86,
+      "wind_speed": 18.7,
       "rain_chance": 0,
-      "condition": "غائم",
-      "weather_code": 3,
+      "condition": "رذاذ خفيف",
+      "weather_code": 51,
       "observed_at": "2026-11-30T14:30",
-      "feels_c": 9.2,
+      "feels_c": 9.1,
       "utc_offset": 0,
       "days": [
         {
           "date": "2026-11-30",
-          "code": 55,
-          "max": 12.5,
+          "code": 61,
+          "max": 12.6,
           "min": 8.0,
           "rain": 100
         },
         {
           "date": "2026-12-01",
           "code": 53,
-          "max": 12.9,
-          "min": 10.8,
+          "max": 13.0,
+          "min": 10.9,
           "rain": 96
         },
         {
           "date": "2026-12-02",
           "code": 53,
-          "max": 13.2,
+          "max": 13.1,
           "min": 8.5,
           "rain": 80
         },
@@ -351,7 +351,7 @@
           "rain": 23
         }
       ],
-      "today_max": 12.5,
+      "today_max": 12.6,
       "today_min": 8.0,
       "sunrise": "07:42",
       "sunset": "15:55",
@@ -362,34 +362,34 @@
       "country": "بريطانيا",
       "latitude": 53.4808,
       "longitude": -2.2426,
-      "temperature_c": 11.4,
-      "humidity": 89,
-      "wind_speed": 20.5,
+      "temperature_c": 11.5,
+      "humidity": 85,
+      "wind_speed": 21.2,
       "rain_chance": 100,
-      "condition": "رذاذ",
-      "weather_code": 53,
+      "condition": "رذاذ خفيف",
+      "weather_code": 51,
       "observed_at": "2026-11-30T14:30",
-      "feels_c": 8.4,
+      "feels_c": 8.2,
       "utc_offset": 0,
       "days": [
         {
           "date": "2026-11-30",
-          "code": 55,
+          "code": 53,
           "max": 12.3,
           "min": 7.1,
           "rain": 100
         },
         {
           "date": "2026-12-01",
-          "code": 51,
-          "max": 15.0,
+          "code": 53,
+          "max": 14.6,
           "min": 12.3,
           "rain": 93
         },
         {
           "date": "2026-12-02",
           "code": 61,
-          "max": 13.4,
+          "max": 13.8,
           "min": 3.6,
           "rain": 90
         },
@@ -434,13 +434,13 @@
       "latitude": 40.7128,
       "longitude": -74.006,
       "temperature_c": 12.9,
-      "humidity": 90,
+      "humidity": 91,
       "wind_speed": 22.3,
       "rain_chance": 33,
-      "condition": "غائم جزئياً",
-      "weather_code": 2,
+      "condition": "غائم",
+      "weather_code": 3,
       "observed_at": "2026-11-30T09:30",
-      "feels_c": 10.0,
+      "feels_c": 10.1,
       "utc_offset": -18000,
       "days": [
         {
@@ -516,7 +516,7 @@
       "days": [
         {
           "date": "2026-11-30",
-          "code": 65,
+          "code": 63,
           "max": 19.1,
           "min": 16.4,
           "rain": 73
@@ -576,7 +576,7 @@
       "latitude": 41.8781,
       "longitude": -87.6298,
       "temperature_c": 1.2,
-      "humidity": 84,
+      "humidity": 82,
       "wind_speed": 9.0,
       "rain_chance": 0,
       "condition": "غائم",
@@ -647,13 +647,13 @@
       "latitude": 36.1699,
       "longitude": -115.1398,
       "temperature_c": 7.7,
-      "humidity": 63,
+      "humidity": 59,
       "wind_speed": 4.7,
       "rain_chance": 0,
-      "condition": "غائم جزئياً",
-      "weather_code": 2,
+      "condition": "صافٍ غالباً",
+      "weather_code": 1,
       "observed_at": "2026-11-30T06:30",
-      "feels_c": 5.1,
+      "feels_c": 4.9,
       "utc_offset": -28800,
       "days": [
         {
@@ -718,7 +718,7 @@
       "latitude": 32.7767,
       "longitude": -96.797,
       "temperature_c": 3.9,
-      "humidity": 76,
+      "humidity": 75,
       "wind_speed": 2.9,
       "rain_chance": 0,
       "condition": "صافٍ",
@@ -789,7 +789,7 @@
       "latitude": 37.7749,
       "longitude": -122.4194,
       "temperature_c": 13.6,
-      "humidity": 83,
+      "humidity": 84,
       "wind_speed": 10.9,
       "rain_chance": 3,
       "condition": "غائم",
