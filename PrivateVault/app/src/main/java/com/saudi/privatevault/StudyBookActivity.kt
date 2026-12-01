@@ -1223,7 +1223,19 @@ class StudyBookActivity : BaseActivity() {
         // A video explaining this answer: the link the box holds ("Click here to watch a video
         // explanation"), with whatever the page says about where the video is.
         var vid = '', raw = '';
-        var scope = best.parentElement || best;
+        // The link can sit beside the explanation rather than in it: the nearest box around the
+        // explanation that holds the words "watch a video" is searched (never the whole page).
+        var scope = best;
+        for (var up = 0; up < 5 && scope.parentElement; up++){
+            if (/watch a video/i.test(scope.innerText || '')) break;
+            var nx = scope.parentElement;
+            if ((nx.innerText || '').length > (best.innerText || '').length + 400) break;
+            scope = nx;
+        }
+        if (!/watch a video/i.test(scope.innerText || '')){
+            var sib = best.nextElementSibling || (best.parentElement && best.parentElement.nextElementSibling);
+            if (sib && /watch a video/i.test(sib.innerText || '')) scope = sib;
+        }
         var vs = scope.querySelectorAll('a,button,[onclick],[data-src],[data-url],[data-video],iframe,video,source,span,div,u,font');
         for (var i = 0; i < vs.length && !vid; i++){
             var e = vs[i];
@@ -1275,9 +1287,10 @@ class StudyBookActivity : BaseActivity() {
      */
     private fun explainChoices(p: JSONObject, done: () -> Unit) {
         val ch = p.optJSONArray("ch")
-        if (p.optString("kind") != "qa" || ch == null || ch.length() < 2) { done(); return }
+        if (p.optString("kind") != "qa" || ch == null || ch.length() < 2) { note("explanations: not a question page"); done(); return }
         web.evaluateJavascript(whyJs) { raw0 ->
             val w0 = try { JSONObject(unJs(raw0)) } catch (e: Exception) { null }
+            note("explanation showing: " + (w0?.let { "(${it.optString("l")}) video=${it.optString("v")} [${it.optString("vr")}]" } ?: "none"))
             val start = w0?.optString("l").orEmpty()
             if (start.isEmpty()) { done(); return@evaluateJavascript }
             var videoDone = false
@@ -1343,6 +1356,7 @@ class StudyBookActivity : BaseActivity() {
                     web.postDelayed({
                         web.evaluateJavascript(whyJs) { r ->
                             val w = try { JSONObject(unJs(r)) } catch (e: Exception) { null }
+                            note("after tapping ${letters[k]}: " + (w?.let { "(${it.optString("l")}) video=${it.optString("v")} [${it.optString("vr")}]" } ?: "none"))
                             val tap = w != null && w.optString("l").equals(letters[k], true) && put(letters[k], w.optBoolean("ok"), w.optString("t"), w)
                             if (tap) tapVideo { step(k + 1) } else step(k + 1)
                         }
@@ -1363,6 +1377,11 @@ class StudyBookActivity : BaseActivity() {
             var idn = (t + ' ' + (typeof e.className === 'string' ? e.className : '') + ' ' + (e.getAttribute('onclick') || '') + ' ' + (e.getAttribute('href') || '')).toLowerCase();
             if (!(/watch a video/.test(idn) || (/video/.test(idn) && t.length < 60 && (e.tagName === 'A' || e.getAttribute('onclick'))))) continue;
             if (e.children && e.children.length > 3) continue;
+            // The innermost element with the words: a tap on a box around it never reaches the link's handler.
+            var inner = e.querySelectorAll ? e.querySelectorAll('a,button,[onclick],span,u,font,b,i') : [];
+            var deeper = false;
+            for (var q = 0; q < inner.length; q++) if (/watch a video/i.test(inner[q].innerText || '')) { deeper = true; break; }
+            if (deeper) continue;
             try { e.click(); return e.tagName + ' ' + t.slice(0, 40) + ' ' + (e.getAttribute('href') || '') + ' ' + (e.getAttribute('onclick') || '').slice(0, 200); } catch (x) {}
         }
         return 'none';
