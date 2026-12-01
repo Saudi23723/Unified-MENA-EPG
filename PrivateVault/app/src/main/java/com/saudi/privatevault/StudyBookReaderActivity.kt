@@ -696,12 +696,13 @@ class StudyBookReaderActivity : BaseActivity() {
         val kept = p.optString("ai")
         if (kept.isNotEmpty()) { out.text = MdText.render(kept); col.addView(out) }
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, dp(8), 0, 0) }
+        val rowBox = HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(row) }
         var busy = false
         fun ask() {
             if (busy) return
             if (!Gemini.hasKey(this)) { AiKey.ask(this); return }
             busy = true
-            if (out.parent == null) col.addView(out, col.indexOfChild(row))
+            if (out.parent == null) col.addView(out, col.indexOfChild(rowBox))
             out.text = if (Gemini.english(this)) "Thinking…" else "عم يفكّر…"
             val prompt = (if (qa) "Explain this test question to me simply, as a patient instructor would. " +
                     "1) What the question is really asking, in one or two plain sentences. " +
@@ -730,13 +731,49 @@ class StudyBookReaderActivity : BaseActivity() {
         }
         row.addView(chip(if (kept.isEmpty()) "✨ Explain simply" else "↻ Explain again", 0xFF8E5CF7.toInt()) { ask() },
             LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(6) })
+        // How to work it out: every step in order, with the numbers, the way it is done on the test.
+        val solved = EfbUi.text(this, "", 14.5f, 0xFFDDF5E5.toInt()).apply {
+            setPadding(dp(12), dp(10), dp(12), dp(10))
+            background = EfbUi.cardBg(this@StudyBookReaderActivity, 0xFF15291F.toInt(), 10)
+            setTextIsSelectable(true)
+            textDirection = out.textDirection
+        }
+        val keptSolve = p.optString("solve")
+        if (keptSolve.isNotEmpty()) { solved.text = MdText.render(keptSolve); col.addView(solved) }
+        var solving = false
+        fun solve() {
+            if (solving) return
+            if (!Gemini.hasKey(this)) { AiKey.ask(this); return }
+            solving = true
+            if (solved.parent == null) col.addView(solved, col.indexOfChild(rowBox))
+            solved.text = if (Gemini.english(this)) "Working it out…" else "عم يحلّها…"
+            val prompt = "Show me how to solve this, step by step, exactly as I would on the test. Number every step. " +
+                "For each step say what to do and why, which chart, table or formula to use and how to read it, and write the " +
+                "arithmetic out with the real numbers and units. If it needs a figure, say exactly where on the figure to look and " +
+                "what value to read; if a value must be interpolated, show the interpolation. End with the result and check it " +
+                "against the choices and the book's explanation below; never contradict the book's answer.\n\n" + pageText(p)
+            val main = android.os.Handler(mainLooper)
+            Thread {
+                val ans = try {
+                    Gemini.chat(this, listOf(Gemini.Turn(true, prompt)), deep = true) { t -> main.post { solved.text = MdText.render(t) } }
+                } catch (e: Exception) { null }
+                main.post {
+                    solving = false
+                    val t = ans?.text
+                    if (t.isNullOrBlank()) solved.text = (if (Gemini.english(this)) "The assistant did not answer: " else "ما ردّ المساعد: ") + (ans?.problem ?: "no connection")
+                    else { solved.text = MdText.render(t); p.put("solve", t); save() }
+                }
+            }.start()
+        }
+        row.addView(chip(if (keptSolve.isEmpty()) "🧮 Solve step by step" else "🧮 Solve again", 0xFF1E8E5A.toInt()) { solve() },
+            LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(6) })
         row.addView(chip("💬 Ask more", 0xFF2A3B4D.toInt()) {
             AiChatActivity.open(this, null, pageText(p), p.optString("t", "Study Book"), 0)
         }, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(6) })
         row.addView(chip(if (Gemini.english(this)) "EN" else "ع", 0xFF2A3B4D.toInt()) {
             Gemini.setEnglish(this, !Gemini.english(this)); paint()
         })
-        col.addView(row)
+        col.addView(rowBox)
     }
 
     private fun myNote(col: LinearLayout, p: org.json.JSONObject) {

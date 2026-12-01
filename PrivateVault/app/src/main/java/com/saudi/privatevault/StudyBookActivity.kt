@@ -1269,8 +1269,11 @@ class StudyBookActivity : BaseActivity() {
             val w0 = try { JSONObject(unJs(raw0)) } catch (e: Exception) { null }
             val start = w0?.optString("l").orEmpty()
             if (start.isEmpty()) { done(); return@evaluateJavascript }
-            fun put(l: String, ok: Boolean, t: String, w: JSONObject? = null) {
-                if (t.isBlank()) return
+            var videoDone = false
+            /** True when the answer's video is only reachable by tapping its link on the page. */
+            fun put(l: String, ok: Boolean, t: String, w: JSONObject? = null): Boolean {
+                var needTap = false
+                if (t.isBlank()) return false
                 for (k in 0 until ch.length()) {
                     val c = ch.optJSONObject(k) ?: continue
                     if (!c.optString("l").equals(l, true)) continue
@@ -1282,11 +1285,34 @@ class StudyBookActivity : BaseActivity() {
                         note("video for $l: $v  [${w?.optString("vr")}]")
                         val name = videoName(p, l)
                         c.put("vid", v).put("vidName", name)
-                        if (v.startsWith("http")) fetchVideo(v, name)
+                        if (!videoDone && v.startsWith("http") && !v.startsWith(prefs.getString("study_last_url", "") ?: "\u0000")) { videoDone = true; fetchVideo(v, name) }
+                        else if (!videoDone) needTap = true
                     }
                 }
+                return needTap
             }
-            put(start, w0!!.optBoolean("ok"), w0.optString("t"), w0)
+            /** Taps the video link as the pilot would, catches where it leads, and fetches the video from there. */
+            fun tapVideo(then: () -> Unit) {
+                videoDone = true
+                val name = videoName(p, "")
+                web.evaluateJavascript(hookJs, null)
+                web.evaluateJavascript(tapVideoJs) { r ->
+                    note("video link tapped: " + unJs(r))
+                    web.postDelayed({
+                        web.evaluateJavascript(findVideoJs) { f ->
+                            val u = unJs(f)
+                            note("video found after the tap: $u")
+                            web.evaluateJavascript(unhookJs, null)
+                            if (u.startsWith("http")) {
+                                for (k in 0 until ch.length()) ch.optJSONObject(k)?.let { c -> if (c.optString("vid").isNotEmpty()) c.put("vid", u).put("vidName", name) }
+                                fetchVideo(u, name)
+                            }
+                            web.evaluateJavascript(closeJs) { _ -> web.postDelayed({ then() }, 600) }
+                        }
+                    }, 3000)
+                }
+            }
+            val tap0 = put(start, w0!!.optBoolean("ok"), w0.optString("t"), w0)
             val letters = (0 until ch.length()).map { ch.optJSONObject(it)?.optString("l").orEmpty().trim().trimEnd('.') }
                 .filter { it.length == 1 && !it.equals(start, true) }
             fun step(k: Int) {
@@ -1299,15 +1325,49 @@ class StudyBookActivity : BaseActivity() {
                     web.postDelayed({
                         web.evaluateJavascript(whyJs) { r ->
                             val w = try { JSONObject(unJs(r)) } catch (e: Exception) { null }
-                            if (w != null && w.optString("l").equals(letters[k], true)) put(letters[k], w.optBoolean("ok"), w.optString("t"), w)
-                            step(k + 1)
+                            val tap = w != null && w.optString("l").equals(letters[k], true) && put(letters[k], w.optBoolean("ok"), w.optString("t"), w)
+                            if (tap) tapVideo { step(k + 1) } else step(k + 1)
                         }
                     }, 1300)
                 }
             }
-            step(0)
+            if (tap0) tapVideo { step(0) } else step(0)
         }
     }
+
+    /** Taps the "watch a video explanation" link in the explanation now on the page. */
+    private val tapVideoJs = """(function(){
+        var els = document.querySelectorAll('a,button,[onclick],span,div,img');
+        for (var i = 0; i < els.length; i++){
+            var e = els[i];
+            if (!e.getClientRects || e.getClientRects().length === 0) continue;
+            var t = (e.innerText || '').trim();
+            var idn = (t + ' ' + (typeof e.className === 'string' ? e.className : '') + ' ' + (e.getAttribute('onclick') || '') + ' ' + (e.getAttribute('href') || '')).toLowerCase();
+            if (!(/watch a video/.test(idn) || (/video/.test(idn) && t.length < 60 && (e.tagName === 'A' || e.getAttribute('onclick'))))) continue;
+            if (e.children && e.children.length > 3) continue;
+            try { e.click(); return e.tagName + ' ' + t.slice(0, 40) + ' ' + (e.getAttribute('href') || '') + ' ' + (e.getAttribute('onclick') || '').slice(0, 200); } catch (x) {}
+        }
+        return 'none';
+    })()"""
+
+    /** Where the tap led: the window it tried to open, or the video, its source or its player now on the page. */
+    private val findVideoJs = """(function(){
+        if (window.__sbOpened) return window.__sbOpened;
+        var best = '';
+        var vs = document.querySelectorAll('video,source,iframe,embed,object');
+        for (var i = vs.length - 1; i >= 0 && !best; i--){
+            var e = vs[i];
+            var u = e.currentSrc || e.src || e.getAttribute('data') || e.getAttribute('data-src') || '';
+            if (!u || /^blob:/.test(u)) continue;
+            if (e.tagName === 'IFRAME' && !/video|vimeo|wistia|youtube|player|mp4|m3u8|kaltura|brightcove|jwplayer/i.test(u)) continue;
+            try { best = new URL(u, location.href).href; } catch (x) { best = u; }
+        }
+        if (!best){
+            var vv = document.querySelectorAll('video');
+            for (var i = 0; i < vv.length; i++) if (vv[i].currentSrc && /^blob:/.test(vv[i].currentSrc)) best = 'blob (streamed in pieces)';
+        }
+        return best;
+    })()"""
 
     /** What the last capture did, step by step, for the report. */
     private val diag = StringBuilder()
