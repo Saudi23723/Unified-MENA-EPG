@@ -408,16 +408,6 @@
   <channel id="STC: STAR ACTION  [1080p]"><display-name>STC: STAR ACTION  [1080p]</display-name></channel>
   <channel id="STC: STAR MOVIES  [1080p]"><display-name>STC: STAR MOVIES  [1080p]</display-name></channel>
   <channel id="STC: STAR WORLD  [1080p]"><display-name>STC: STAR WORLD  [1080p]</display-name></channel>
-<programme start="20261201153000 +0000" stop="20261201162500 +0000" channel="ARA: 2M MONDE [1080p]">
-    <title lang="ar">صباحيات 2M</title>
-    <title lang="en">Sabahiyat 2M</title>
-    <desc lang="ar">‫‫يجيب أفراد فريق من الخبراء عن أسئلة المشاهدين في العديد من المواضيع مثل الصحة والجمال والموضة والطبخ.‬‬</desc>
-  </programme>
-<programme start="20261201162500 +0000" stop="20261201163500 +0000" channel="ARA: 2M MONDE [1080p]">
-    <title lang="ar">أبطال البحار</title>
-    <title lang="en">Abtal Al Behar</title>
-    <desc lang="en">‫‬</desc>
-  </programme>
 <programme start="20261201163500 +0000" stop="20261201165000 +0000" channel="ARA: 2M MONDE [1080p]">
     <title lang="ar">مغامرة بامبو وميمون</title>
     <title lang="en">Moghamarat Bompo Wa Maimoon</title>
@@ -872,6 +862,16 @@
     <title lang="ar">أنفو سواغ</title>
     <title lang="en">Info Soir</title>
     <desc lang="ar">‫‫ملخص شامل لأخبار اليوم والتحديثات والأحداث الهامة من جميع أنحاء البلاد، مع تغطية أحدث القضايا الملحة.‬‬</desc>
+  </programme>
+<programme start="20261203192500 +0000" stop="20261203193000 +0000" channel="ARA: 2M MONDE [1080p]">
+    <title lang="ar">النشرة الجوية</title>
+    <title lang="en">Al Nashrah Al Jawweyyah</title>
+    <desc lang="ar">‫‫يعرض المضيف تفاصيل النشرة الجوية ومعدل درجات الحرارة المتوقعة للأسبوع المقبل لمناطق مختلفة من حول الدولة.‬‬</desc>
+  </programme>
+<programme start="20261203193000 +0000" stop="20261203194500 +0000" channel="ARA: 2M MONDE [1080p]">
+    <title lang="ar">النشرة الاقتصادية</title>
+    <title lang="en">Al Nashra Al Eqtisadiah</title>
+    <desc lang="ar">‫‫يقوم خبراء ماليون بمقابلة العديد من صناع القرار لمناقشة مواضيع عامة متعلقة بالأعمال ومراجعة الأسواق الخليجية.‬‬</desc>
   </programme>
 <programme start="20261201160000 +0000" stop="20261201170000 +0000" channel="ARA: ABU DHABI TV [720p]">
     <title lang="en">Oloum Al-Dar</title>
@@ -3076,6 +3076,10 @@
     <title lang="ar">قطع وريد</title>
     <category lang="ar">منوعات</category>
   </programme>
+<programme start="20261203193000 +0000" stop="20261203203000 +0000" channel="ARA: AL JADEED [1080p]">
+    <title lang="ar">برامج الجديد — لم تُعلن التفاصيل</title>
+    <category lang="ar">منوعات</category>
+  </programme>
 <programme start="20261201155000 +0000" stop="20261201165000 +0000" channel="ARA: AL JADEED [720p]">
     <title lang="ar">بيت الشاعر</title>
     <category lang="ar">منوعات</category>
@@ -3314,6 +3318,10 @@
   </programme>
 <programme start="20261203184000 +0000" stop="20261203193000 +0000" channel="ARA: AL JADEED [720p]">
     <title lang="ar">قطع وريد</title>
+    <category lang="ar">منوعات</category>
+  </programme>
+<programme start="20261203193000 +0000" stop="20261203203000 +0000" channel="ARA: AL JADEED [720p]">
+    <title lang="ar">برامج الجديد — لم تُعلن التفاصيل</title>
     <category lang="ar">منوعات</category>
   </programme>
 <programme start="20261201160000 +0000" stop="20261201170000 +0000" channel="ARA: AL JAZEERA [1080p]">
@@ -5197,10 +5205,10 @@
 <programme start="20261201174500 +0000" stop="20261201180000 +0000" channel="ARA: AL KASS 8 [720p] (LIVE EVENT ONLY)">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-<programme start="20261201210000 +0000" stop="20261203191733 +0000" channel="ARA: AL KASS 8 [720p] (LIVE EVENT ONLY)">
+<programme start="20261201210000 +0000" stop="20261203193302 +0000" channel="ARA: AL KASS 8 [720p] (LIVE EVENT ONLY)">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-<programme start="20261203191733 +0000" stop="20261203191934 +0000" channel="ARA: AL KASS 8 [720p] (LIVE EVENT ONLY)"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
+<programme start="20261203193302 +0000" stop="20261203193525 +0000" channel="ARA: AL KASS 8 [720p] (LIVE EVENT ONLY)"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
 <programme start="20261201130000 +0000" stop="20261201170000 +0000" channel="ARA: AL KASS 5 [720p]">
     <title lang="en">Gulf Padel Championship Men/ Bahrain vs UAE</title>
     <category lang="ar">الرياضة</category>
@@ -5232,14 +5240,10 @@
 <programme start="20261201174500 +0000" stop="20261201180000 +0000" channel="ARA: AL KASS 5 [720p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-<programme start="20261201210000 +0000" stop="20261203191733 +0000" channel="ARA: AL KASS 5 [720p]">
+<programme start="20261201210000 +0000" stop="20261203193302 +0000" channel="ARA: AL KASS 5 [720p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-<programme start="20261203191733 +0000" stop="20261203191934 +0000" channel="ARA: AL KASS 5 [720p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
-<programme start="20261201134500 +0000" stop="20261201163000 +0000" channel="ARA: AL KASS 4 [720p]">
-    <title lang="en">Jetour League /Al shamal vs Um salal</title>
-    <category lang="ar">الرياضة</category>
-  </programme>
+<programme start="20261203193302 +0000" stop="20261203193525 +0000" channel="ARA: AL KASS 5 [720p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
 <programme start="20261201163000 +0000" stop="20261201184500 +0000" channel="ARA: AL KASS 4 [720p]">
     <title lang="en">Jetour League /Al khor vs Meaiser</title>
     <category lang="ar">الرياضة</category>
@@ -5256,14 +5260,10 @@
     <title lang="en">FIFA U-17 World Cup/KOR VS JPN</title>
     <category lang="ar">الرياضة</category>
   </programme>
-<programme start="20261201220000 +0000" stop="20261203191733 +0000" channel="ARA: AL KASS 4 [720p]">
+<programme start="20261201220000 +0000" stop="20261203193302 +0000" channel="ARA: AL KASS 4 [720p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-<programme start="20261203191733 +0000" stop="20261203191934 +0000" channel="ARA: AL KASS 4 [720p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
-<programme start="20261201134500 +0000" stop="20261201163000 +0000" channel="ARA: AL KASS 4 [H265]">
-    <title lang="en">Jetour League /Al shamal vs Um salal</title>
-    <category lang="ar">الرياضة</category>
-  </programme>
+<programme start="20261203193302 +0000" stop="20261203193525 +0000" channel="ARA: AL KASS 4 [720p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
 <programme start="20261201163000 +0000" stop="20261201184500 +0000" channel="ARA: AL KASS 4 [H265]">
     <title lang="en">Jetour League /Al khor vs Meaiser</title>
     <category lang="ar">الرياضة</category>
@@ -5280,10 +5280,10 @@
     <title lang="en">FIFA U-17 World Cup/KOR VS JPN</title>
     <category lang="ar">الرياضة</category>
   </programme>
-<programme start="20261201220000 +0000" stop="20261203191733 +0000" channel="ARA: AL KASS 4 [H265]">
+<programme start="20261201220000 +0000" stop="20261203193302 +0000" channel="ARA: AL KASS 4 [H265]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-<programme start="20261203191733 +0000" stop="20261203191934 +0000" channel="ARA: AL KASS 4 [H265]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
+<programme start="20261203193302 +0000" stop="20261203193525 +0000" channel="ARA: AL KASS 4 [H265]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
 <programme start="20261201150000 +0000" stop="20261201180000 +0000" channel="ARA: AL KASS 1 [720p]">
     <title lang="en">FIFA U-17 World Cup/EGY VS COL</title>
     <category lang="ar">الرياضة</category>
@@ -5304,10 +5304,10 @@
     <title lang="en">QSL magazine</title>
     <category lang="ar">الرياضة</category>
   </programme>
-<programme start="20261201210000 +0000" stop="20261203191733 +0000" channel="ARA: AL KASS 1 [720p]">
+<programme start="20261201210000 +0000" stop="20261203193302 +0000" channel="ARA: AL KASS 1 [720p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-<programme start="20261203191733 +0000" stop="20261203191934 +0000" channel="ARA: AL KASS 1 [720p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
+<programme start="20261203193302 +0000" stop="20261203193525 +0000" channel="ARA: AL KASS 1 [720p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
 <programme start="20261201150000 +0000" stop="20261201180000 +0000" channel="ARA: AL KASS 1 [H265]">
     <title lang="en">FIFA U-17 World Cup/EGY VS COL</title>
     <category lang="ar">الرياضة</category>
@@ -5328,10 +5328,10 @@
     <title lang="en">QSL magazine</title>
     <category lang="ar">الرياضة</category>
   </programme>
-<programme start="20261201210000 +0000" stop="20261203191733 +0000" channel="ARA: AL KASS 1 [H265]">
+<programme start="20261201210000 +0000" stop="20261203193302 +0000" channel="ARA: AL KASS 1 [H265]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-<programme start="20261203191733 +0000" stop="20261203191934 +0000" channel="ARA: AL KASS 1 [H265]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
+<programme start="20261203193302 +0000" stop="20261203193525 +0000" channel="ARA: AL KASS 1 [H265]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
 <programme start="20261201153000 +0000" stop="20261201180000 +0000" channel="ARA: AL KASS 7 [720p] (LIVE EVENT ONLY)">
     <title lang="en">FIFA U-17 World Cup/FRA VS UGA</title>
     <category lang="ar">الرياضة</category>
@@ -5352,10 +5352,10 @@
     <title lang="en">Golmania</title>
     <category lang="ar">الرياضة</category>
   </programme>
-<programme start="20261201210000 +0000" stop="20261203191733 +0000" channel="ARA: AL KASS 7 [720p] (LIVE EVENT ONLY)">
+<programme start="20261201210000 +0000" stop="20261203193302 +0000" channel="ARA: AL KASS 7 [720p] (LIVE EVENT ONLY)">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-<programme start="20261203191733 +0000" stop="20261203191934 +0000" channel="ARA: AL KASS 7 [720p] (LIVE EVENT ONLY)"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
+<programme start="20261203193302 +0000" stop="20261203193525 +0000" channel="ARA: AL KASS 7 [720p] (LIVE EVENT ONLY)"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
 <programme start="20261201143000 +0000" stop="20261201180000 +0000" channel="ARA: AL KASS 6 [1080p]">
     <title lang="en">FIFA U-17 World Cup/EGY VS COL</title>
     <category lang="ar">الرياضة</category>
@@ -5372,10 +5372,10 @@
     <title lang="en">Jetour League /AL gharafa vs Al waab</title>
     <category lang="ar">الرياضة</category>
   </programme>
-<programme start="20261201210000 +0000" stop="20261203191733 +0000" channel="ARA: AL KASS 6 [1080p]">
+<programme start="20261201210000 +0000" stop="20261203193302 +0000" channel="ARA: AL KASS 6 [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-<programme start="20261203191733 +0000" stop="20261203191934 +0000" channel="ARA: AL KASS 6 [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
+<programme start="20261203193302 +0000" stop="20261203193525 +0000" channel="ARA: AL KASS 6 [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
 <programme start="20261201153000 +0000" stop="20261201180000 +0000" channel="ARA: AL KASS 3 [1080p]">
     <title lang="en">FIFA U-17 World Cup/VEN VS ALG</title>
     <category lang="ar">الرياضة</category>
@@ -5392,10 +5392,10 @@
     <title lang="en">Jetour League /AL gharafa vs Al waab</title>
     <category lang="ar">الرياضة</category>
   </programme>
-<programme start="20261201210000 +0000" stop="20261203191733 +0000" channel="ARA: AL KASS 3 [1080p]">
+<programme start="20261201210000 +0000" stop="20261203193302 +0000" channel="ARA: AL KASS 3 [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-<programme start="20261203191733 +0000" stop="20261203191934 +0000" channel="ARA: AL KASS 3 [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
+<programme start="20261203193302 +0000" stop="20261203193525 +0000" channel="ARA: AL KASS 3 [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
 <programme start="20261201153000 +0000" stop="20261201180000 +0000" channel="ARA: AL KASS 3 [720p]">
     <title lang="en">FIFA U-17 World Cup/VEN VS ALG</title>
     <category lang="ar">الرياضة</category>
@@ -5412,10 +5412,10 @@
     <title lang="en">Jetour League /AL gharafa vs Al waab</title>
     <category lang="ar">الرياضة</category>
   </programme>
-<programme start="20261201210000 +0000" stop="20261203191733 +0000" channel="ARA: AL KASS 3 [720p]">
+<programme start="20261201210000 +0000" stop="20261203193302 +0000" channel="ARA: AL KASS 3 [720p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-<programme start="20261203191733 +0000" stop="20261203191934 +0000" channel="ARA: AL KASS 3 [720p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
+<programme start="20261203193302 +0000" stop="20261203193525 +0000" channel="ARA: AL KASS 3 [720p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
 <programme start="20261201123000 +0000" stop="20261201180000 +0000" channel="ARA: AL KASS 2 [720p]">
     <title lang="en">Aspire Zone</title>
     <category lang="ar">الرياضة</category>
@@ -5436,10 +5436,10 @@
     <title lang="en">Golmania</title>
     <category lang="ar">الرياضة</category>
   </programme>
-<programme start="20261201210000 +0000" stop="20261203191733 +0000" channel="ARA: AL KASS 2 [720p]">
+<programme start="20261201210000 +0000" stop="20261203193302 +0000" channel="ARA: AL KASS 2 [720p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-<programme start="20261203191733 +0000" stop="20261203191934 +0000" channel="ARA: AL KASS 2 [720p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
+<programme start="20261203193302 +0000" stop="20261203193525 +0000" channel="ARA: AL KASS 2 [720p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
 <programme start="20261201123000 +0000" stop="20261201180000 +0000" channel="ARA: AL KASS 2 [H265]">
     <title lang="en">Aspire Zone</title>
     <category lang="ar">الرياضة</category>
@@ -5460,10 +5460,10 @@
     <title lang="en">Golmania</title>
     <category lang="ar">الرياضة</category>
   </programme>
-<programme start="20261201210000 +0000" stop="20261203191733 +0000" channel="ARA: AL KASS 2 [H265]">
+<programme start="20261201210000 +0000" stop="20261203193302 +0000" channel="ARA: AL KASS 2 [H265]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-<programme start="20261203191733 +0000" stop="20261203191934 +0000" channel="ARA: AL KASS 2 [H265]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
+<programme start="20261203193302 +0000" stop="20261203193525 +0000" channel="ARA: AL KASS 2 [H265]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
 <programme start="20261201000000 +0300" stop="20261202000000 +0300" channel="ARA: ALWAN SPORT 1 [480p]">
     <title lang="ar">لا توجد مباراة مجدولة</title>
     <category lang="en">Filler</category>
@@ -6272,11 +6272,6 @@
     <desc lang="ar">ببساطة 1 — بث مستمر ٢٤/٧.
 هذه ليست مواعيد برامج: القناة لا تنشر جدولاً، وهذا الحقل موجود ليملأ الشبكة فقط.</desc>
   </programme>
-<programme start="20261201160000 +0000" stop="20261201163000 +0000" channel="ARA: CNBC ARABIA [1080p]">
-    <title lang="ar">مسار السوق</title>
-    <title lang="en">Market Track</title>
-    <desc lang="ar">‫‫تقوم مجموعة من المحللين بتسليط الضوء على آخر الأخبار والتطورات التي تتعلق بالسوق المالية في العالم العربي.‬‬</desc>
-  </programme>
 <programme start="20261201163000 +0000" stop="20261201170000 +0000" channel="ARA: CNBC ARABIA [1080p]">
     <title lang="ar">عين على عمان</title>
     <title lang="en">Eye On Oman</title>
@@ -6641,11 +6636,6 @@
     <title lang="ar">كلام أسواق</title>
     <title lang="en">Kalam Aswaq</title>
     <desc lang="ar">‫‫يعرض عدد من المحللين والخبراء الماليين تحليلاتهم المفصلة، كما ويناقشون آخر الأخبار والتطورات في السوق.‬‬</desc>
-  </programme>
-<programme start="20261201160000 +0000" stop="20261201163000 +0000" channel="STC: CNBC ARABIYA  [1080p]">
-    <title lang="ar">مسار السوق</title>
-    <title lang="en">Market Track</title>
-    <desc lang="ar">‫‫تقوم مجموعة من المحللين بتسليط الضوء على آخر الأخبار والتطورات التي تتعلق بالسوق المالية في العالم العربي.‬‬</desc>
   </programme>
 <programme start="20261201163000 +0000" stop="20261201170000 +0000" channel="STC: CNBC ARABIYA  [1080p]">
     <title lang="ar">عين على عمان</title>
@@ -8713,14 +8703,10 @@
     <title lang="ar">هوغو</title>
     <desc lang="ar">فيلم مغامرات خيالي من إخراج مارتن سكورسيزي حائز على جائزة الأوسكار حول فتى واسع الحيلة ومحاولته لإطلاق سر يغيره ويغير حياة من حوله.</desc>
   </programme>
-<programme start="20261203083000 +0000" stop="20261203191645 +0000" channel="STC: MBC 2  [1080p]">
+<programme start="20261203083000 +0000" stop="20261203193208 +0000" channel="STC: MBC 2  [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-<programme start="20261203191645 +0000" stop="20261203191934 +0000" channel="STC: MBC 2  [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
-<programme start="20261201160000 +0000" stop="20261201163100 +0000" channel="STC: MBC 3  [1080p]">
-    <title lang="ar">100% ذئب: قصة هات:الحلقة 8</title>
-    <desc lang="ar">حين تصبح الدورية الليلية غير فعالة، يقع على عاتق فريدي وأصدقائه السابقين في أكاديمية هاولنغتون مهمة إنقاذ المدينة من خطر يُحدق بها.</desc>
-  </programme>
+<programme start="20261203193208 +0000" stop="20261203193525 +0000" channel="STC: MBC 2  [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
 <programme start="20261201163100 +0000" stop="20261201164600 +0000" channel="STC: MBC 3  [1080p]">
     <title lang="ar">سوبرترونز — الحلقة 9</title>
     <desc lang="ar">عندما تهاجم وحوش ضخمة الأرض، يستدعي كانج تشان تي-ريكس وأربعة ديناصورات من 65 مليون سنة لمواجهتها في معارك قوية.</desc>
@@ -9277,10 +9263,10 @@
     <title lang="ar">كوكونات التنين الصغير — الحلقة 50</title>
     <desc lang="ar">يعيش التنين كوكونات في جزيرة خاصة تشكل موطناً للعديد من التنانين. حيث يعيشون مغامرات رائعة ويشكلون صداقات متينة.</desc>
   </programme>
-<programme start="20261203071500 +0000" stop="20261203191645 +0000" channel="STC: MBC 3  [1080p]">
+<programme start="20261203071500 +0000" stop="20261203193208 +0000" channel="STC: MBC 3  [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-<programme start="20261203191645 +0000" stop="20261203191934 +0000" channel="STC: MBC 3  [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
+<programme start="20261203193208 +0000" stop="20261203193525 +0000" channel="STC: MBC 3  [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
 <programme start="20261201155500 +0000" stop="20261201165100 +0000" channel="STC: MBC 4  [1080p]">
     <title lang="ar">كريستال — الحلقة 58</title>
     <desc lang="ar">الأولى مصممة أزياء مشهورة والثانية ابنة البستاني، كلتاهما تُعجبان بالرجل نفسه. سرعان ما تتحول المنافسة بينهما إلى صراع مفتوح.</desc>
@@ -9536,13 +9522,10 @@
 <programme start="20261201210600 +0000" stop="20261201214500 +0000" channel="STC: MBC 4  [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-<programme start="20261203071000 +0000" stop="20261203191645 +0000" channel="STC: MBC 4  [1080p]">
+<programme start="20261203071000 +0000" stop="20261203193208 +0000" channel="STC: MBC 4  [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-<programme start="20261203191645 +0000" stop="20261203191934 +0000" channel="STC: MBC 4  [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
-<programme start="20261201160000 +0000" stop="20261201163000 +0000" channel="ARA: MBC 5 [1080p]">
-    <title lang="ar">برنامج جوابك ذهب</title>
-  </programme>
+<programme start="20261203193208 +0000" stop="20261203193525 +0000" channel="STC: MBC 4  [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
 <programme start="20261201163000 +0000" stop="20261201173000 +0000" channel="ARA: MBC 5 [1080p]">
     <title lang="ar">برنامج براد وصينية</title>
   </programme>
@@ -9722,10 +9705,10 @@
     <title lang="en">Souwlo Dmoui</title>
     <desc lang="en">Two orphaned sisters are separated by circumstances with two different families, fate soon brings them together again when they fall in love with the same man.</desc>
   </programme>
-<programme start="20261203053000 +0000" stop="20261203191645 +0000" channel="ARA: MBC 5 [1080p]">
+<programme start="20261203053000 +0000" stop="20261203193208 +0000" channel="ARA: MBC 5 [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-<programme start="20261203191645 +0000" stop="20261203191934 +0000" channel="ARA: MBC 5 [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
+<programme start="20261203193208 +0000" stop="20261203193525 +0000" channel="ARA: MBC 5 [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
 <programme start="20261201160100 +0000" stop="20261201170000 +0000" channel="STC: MBC ACTION  [1080p]">
     <title lang="ar">ملاعب — الحلقة 155</title>
     <desc lang="ar">محرر أخبار الرياضة علي القرني يدخل في جولة متابعة لأهم الأحداث الرياضية، بما في ذلك أهداف من مباريات الدوري الإنجليزي الممتاز.</desc>
@@ -9910,10 +9893,10 @@
     <title lang="ar">مواجهات العمالقة — الحلقة 9</title>
     <desc lang="ar">تبدأ المنافسة عندما يتم وضع منتجات جديدة ضد منتجات أخرى منافسة للتحقق من جودتها التي ستظهر في نهاية المطاف.</desc>
   </programme>
-<programme start="20261203075500 +0000" stop="20261203191645 +0000" channel="STC: MBC ACTION  [1080p]">
+<programme start="20261203075500 +0000" stop="20261203193208 +0000" channel="STC: MBC ACTION  [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-<programme start="20261203191645 +0000" stop="20261203191934 +0000" channel="STC: MBC ACTION  [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
+<programme start="20261203193208 +0000" stop="20261203193525 +0000" channel="STC: MBC ACTION  [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
 <programme start="20261201160000 +0000" stop="20261201170000 +0000" channel="STC: MBC BOLLYWOOD  [1080p]">
     <title lang="ar">سر الحنين — الحلقة 202</title>
     <desc lang="ar">تركت مانات عند الولادة لتنمو وتصبح طاهية موهوبة، غير مدركة أن ربّة عملها هي أمها الحقيقية. بين الحب والطموح والأسرار، تتكشف حياتها ببطء لتكشف عن طعم جديد يشكّل مستقبلها.</desc>
@@ -10058,10 +10041,10 @@
     <title lang="ar">سر الحنين — الحلقة 203</title>
     <desc lang="ar">تركت مانات عند الولادة لتنمو وتصبح طاهية موهوبة، غير مدركة أن ربّة عملها هي أمها الحقيقية. بين الحب والطموح والأسرار، تتكشف حياتها ببطء لتكشف عن طعم جديد يشكّل مستقبلها.</desc>
   </programme>
-<programme start="20261203080000 +0000" stop="20261203191645 +0000" channel="STC: MBC BOLLYWOOD  [1080p]">
+<programme start="20261203080000 +0000" stop="20261203193208 +0000" channel="STC: MBC BOLLYWOOD  [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-<programme start="20261203191645 +0000" stop="20261203191934 +0000" channel="STC: MBC BOLLYWOOD  [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
+<programme start="20261203193208 +0000" stop="20261203193525 +0000" channel="STC: MBC BOLLYWOOD  [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
 <programme start="20261201160000 +0000" stop="20261201170000 +0000" channel="STC: MBC DRAMA  [1080p]">
     <title lang="ar">أبشر بالسعد — الحلقة 22</title>
     <desc lang="ar">مسلسل درامي كويتي تدور أحداثه حول (سعد) المحامي الذي يستغل حاجة الناس إلى العدل أو الانتقام في وقت لم يعد فيه الصبر والعفو وسيلة لفض النزاعات بين أفراد العائلة، وأصبح اللجوء إلى القضاء في كل صغيرة وكبيرة أسهل وسيلة.</desc>
@@ -10222,10 +10205,10 @@
     <title lang="ar">المداح: أسطورة النهاية:الحلقة 7</title>
     <desc lang="ar">بعد أن يتخلى صابر المداح عن قدراته فداءً لمن يحب، يواجه أخطر اختبار أمام مارد العالم السفلي سميح. وفي سعيه لاستعادة قواه، يخوض معركة وجودية لوقف تصاعد الشر ومنع اجتياح الظلام.</desc>
   </programme>
-<programme start="20261203080000 +0000" stop="20261203191645 +0000" channel="STC: MBC DRAMA  [1080p]">
+<programme start="20261203080000 +0000" stop="20261203193208 +0000" channel="STC: MBC DRAMA  [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-<programme start="20261203191645 +0000" stop="20261203191934 +0000" channel="STC: MBC DRAMA  [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
+<programme start="20261203193208 +0000" stop="20261203193525 +0000" channel="STC: MBC DRAMA  [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
 <programme start="20261201160000 +0000" stop="20261201165100 +0000" channel="STC: MBC MASR  [1080p]">
     <title lang="ar">كورة وشاي وأصحاب — الحلقة 17</title>
     <desc lang="ar">تابعوا برنامج كورة وشاي وأصحاب.</desc>
@@ -10361,10 +10344,10 @@
 <programme start="20261201220100 +0000" stop="20261201230000 +0000" channel="STC: MBC MASR  [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-<programme start="20261203083000 +0000" stop="20261203191645 +0000" channel="STC: MBC MASR  [1080p]">
+<programme start="20261203083000 +0000" stop="20261203193208 +0000" channel="STC: MBC MASR  [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-<programme start="20261203191645 +0000" stop="20261203191934 +0000" channel="STC: MBC MASR  [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
+<programme start="20261203193208 +0000" stop="20261203193525 +0000" channel="STC: MBC MASR  [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
 <programme start="20261201160000 +0000" stop="20261201170000 +0000" channel="STC: MBC MASR 2  [1080p]">
     <title lang="ar">رياح الحب الموسمية — الحلقة 66</title>
     <desc lang="ar">تنحدر (بريا) من الطبقة الوسطى، وتعمل كمدرسة، وهي لا تؤمن بالحب ولا تعترف به، وعلى العكس تماماً يؤمن (رام) رجل الأعمال بالحب، ويشعر بالحزن الشديد بسبب فشل ارتباطه السابق. ماذا سيحدث عندما يجمع القدر هذا الثنائي المختلف تماما في طريقة التفكير والمنزلة الاجتماعية؟</desc>
@@ -10513,10 +10496,10 @@
     <title lang="ar">إسود فاتح — الحلقة 2</title>
     <desc lang="ar">تفقد رانيا خطاب حياتها الرغيدة لتجد نفسها وسط دوامات الغدر والخيانة من أقرب الناس، وهاربة من إتهامات بالقتل والفساد، فتسعى للإنتقام واستعادة حياتها. بطولة هيفاء وهبي، أحمد فهمي، معتصم النهار وروجينا.</desc>
   </programme>
-<programme start="20261203080000 +0000" stop="20261203191645 +0000" channel="STC: MBC MASR 2  [1080p]">
+<programme start="20261203080000 +0000" stop="20261203193208 +0000" channel="STC: MBC MASR 2  [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-<programme start="20261203191645 +0000" stop="20261203191934 +0000" channel="STC: MBC MASR 2  [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
+<programme start="20261203193208 +0000" stop="20261203193525 +0000" channel="STC: MBC MASR 2  [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
 <programme start="20261201160000 +0000" stop="20261201190000 +0000" channel="STC: MBC MAX  [1080p]">
     <title lang="ar">هاري بوتر آند ذا تشامبر أوف سيكريتس</title>
     <desc lang="ar">رغم تحذيرات دوبي، يعود هاري إلى مدرسة هوغورتس للسحر ليكمل دراسة السنة الثانية ويفاجأ بأنها تعرضت لسلسلة من الهجمات الغامضة المريبة. أصوات مرعبة وحقودة من شقوق الجدران تهمس له وحده. ما عساه يكون هذا الرعب الشرير الذي يجتاح المدرسة؟ لا يمكنكم تفويت فرصة مشاهدته والاستمتاع به، تابعوه بشغف!</desc>
@@ -10628,10 +10611,10 @@
 <programme start="20261201210100 +0000" stop="20261201220000 +0000" channel="STC: MBC MAX  [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-<programme start="20261203080000 +0000" stop="20261203191645 +0000" channel="STC: MBC MAX  [1080p]">
+<programme start="20261203080000 +0000" stop="20261203193208 +0000" channel="STC: MBC MAX  [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-<programme start="20261203191645 +0000" stop="20261203191934 +0000" channel="STC: MBC MAX  [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
+<programme start="20261203193208 +0000" stop="20261203193525 +0000" channel="STC: MBC MAX  [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
 <programme start="20261201160300 +0000" stop="20261201170100 +0000" channel="STC: MBC VARIETY  [1080p]">
     <title lang="ar">أندركفر هاي سكول — الحلقة 3</title>
     <desc lang="ar">يتسلل عميل جهاز الاستخبارات الوطني الكوري جونغ هاي-سونغ إلى مدرسة ثانوية بحثًا عن ذهب الملك غوجونغ المخفي، لكن الفوضى وجرحًا عاطفيًا قديمًا وسرًا خطيرًا تهدد بكشف هويته.</desc>
@@ -10808,10 +10791,10 @@
     <title lang="ar">فنلاند ساغا — الحلقة 7</title>
     <desc lang="ar">بينما يستفيد معظم مرتزقة الفايكينغ من الحرب الدموية بين إنجلترا والدنمارك، يسعى ثورفين فقط للانتقام، على الرغم من حلمه بعالم خالٍ من الحروب.</desc>
   </programme>
-<programme start="20261203072600 +0000" stop="20261203191645 +0000" channel="STC: MBC VARIETY  [1080p]">
+<programme start="20261203072600 +0000" stop="20261203193208 +0000" channel="STC: MBC VARIETY  [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-<programme start="20261203191645 +0000" stop="20261203191934 +0000" channel="STC: MBC VARIETY  [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
+<programme start="20261203193208 +0000" stop="20261203193525 +0000" channel="STC: MBC VARIETY  [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
 <programme start="20261201161000 +0000" stop="20261201170100 +0000" channel="STC: MBC+ DRAMA  [1080p]">
     <title lang="ar">سرايا عابدين — الحلقة 5</title>
     <desc lang="ar">يتطرق المسلسل إلى حياة الخديوي اسماعيل، أحد أبرز شخصيات التاريخ المصري، لكن من الجوانب الشخصية داخل سرايا عابدين، وعلاقته مع أمه وزوجاته الأربعة، وحياة كل من سكن هذا القصر من علية القوم وحتى الخدم والجواري، مع تسليط الضوء على الصراعات التي تحدث داخل أبواب السرايا.</desc>
@@ -11020,10 +11003,10 @@
     <title lang="ar">لعبة حب — الحلقة 36</title>
     <desc lang="ar">عندما يغرق شقيق سما في الديون، تضطر إلى السير في صفقة غير مألوفة: عليها أن توقع مصمم الأحذية الثري مالك في حبها وتتزوج منه لإنقاذ عائلتها.</desc>
   </programme>
-<programme start="20261203071500 +0000" stop="20261203191645 +0000" channel="STC: MBC+ DRAMA  [1080p]">
+<programme start="20261203071500 +0000" stop="20261203193208 +0000" channel="STC: MBC+ DRAMA  [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-<programme start="20261203191645 +0000" stop="20261203191934 +0000" channel="STC: MBC+ DRAMA  [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
+<programme start="20261203193208 +0000" stop="20261203193525 +0000" channel="STC: MBC+ DRAMA  [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
 <programme start="20261201150000 +0000" stop="20261201180000 +0000" channel="ARA: MARAYA [1080p]">
     <title lang="en">Program 24/7</title>
     <desc lang="ar">مرايا ياسر العظمة — بث مستمر ٢٤/٧.
@@ -12777,10 +12760,10 @@
     <title lang="en">The Aquarium:Maggie The Magnificent</title>
     <desc lang="en">Technology from California is brought to the aquarium to monitor beluga whale activity. And a sea star undergoes a check-up after suspicious growths form.</desc>
   </programme>
-<programme start="20261203073000 +0000" stop="20261203191645 +0000" channel="STC: ANIMAL PLANET  [1080p]">
+<programme start="20261203073000 +0000" stop="20261203193208 +0000" channel="STC: ANIMAL PLANET  [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-<programme start="20261203191645 +0000" stop="20261203191934 +0000" channel="STC: ANIMAL PLANET  [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
+<programme start="20261203193208 +0000" stop="20261203193525 +0000" channel="STC: ANIMAL PLANET  [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
 <programme start="20261201160000 +0000" stop="20261201170000 +0000" channel="USA: ANIMAL PLANET WEST [720p]">
     <title lang="en">Crikey! It's The Irwins:Bindi's Croc Trip Surprise</title>
     <desc lang="en">The family make their annual trip to the Steve Irwin Wildlife Reserve to study wild crocodiles, and continue the mission started by Steve.</desc>
@@ -12965,10 +12948,10 @@
     <title lang="en">The Aquarium:Maggie The Magnificent</title>
     <desc lang="en">Technology from California is brought to the aquarium to monitor beluga whale activity. And a sea star undergoes a check-up after suspicious growths form.</desc>
   </programme>
-<programme start="20261203073000 +0000" stop="20261203191645 +0000" channel="USA: ANIMAL PLANET WEST [720p]">
+<programme start="20261203073000 +0000" stop="20261203193208 +0000" channel="USA: ANIMAL PLANET WEST [720p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-<programme start="20261203191645 +0000" stop="20261203191934 +0000" channel="USA: ANIMAL PLANET WEST [720p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
+<programme start="20261203193208 +0000" stop="20261203193525 +0000" channel="USA: ANIMAL PLANET WEST [720p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
 <programme start="20261201160000 +0000" stop="20261201170000 +0000" channel="USA: ANIMAL PLANET [720p]">
     <title lang="en">Crikey! It's The Irwins:Bindi's Croc Trip Surprise</title>
     <desc lang="en">The family make their annual trip to the Steve Irwin Wildlife Reserve to study wild crocodiles, and continue the mission started by Steve.</desc>
@@ -13153,14 +13136,10 @@
     <title lang="en">The Aquarium:Maggie The Magnificent</title>
     <desc lang="en">Technology from California is brought to the aquarium to monitor beluga whale activity. And a sea star undergoes a check-up after suspicious growths form.</desc>
   </programme>
-<programme start="20261203073000 +0000" stop="20261203191645 +0000" channel="USA: ANIMAL PLANET [720p]">
+<programme start="20261203073000 +0000" stop="20261203193208 +0000" channel="USA: ANIMAL PLANET [720p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-<programme start="20261203191645 +0000" stop="20261203191934 +0000" channel="USA: ANIMAL PLANET [720p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
-<programme start="20261201160000 +0000" stop="20261201163000 +0000" channel="OSN: COMDEY [1080p]">
-    <title lang="en">St. Denis Medical S3</title>
-    <desc lang="en">In Season 3, the hospital staff faces new chaos as Alex clashes with the arrogant locum doctor Highland while Ron recovers from surgery. Meanwhile, Matt and Serena begin a romance amid workplace policy complications, and Joyce continues campaigning for votes to win the Best Administrator award.</desc>
-  </programme>
+<programme start="20261203193208 +0000" stop="20261203193525 +0000" channel="USA: ANIMAL PLANET [720p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
 <programme start="20261201163000 +0000" stop="20261201170000 +0000" channel="OSN: COMDEY [1080p]">
     <title lang="en">The Comeback S3</title>
     <desc lang="en">In the third season, Valerie is offered a role in a new sitcom and enthusiastically accepts, marking her return to the genre; however, she is shocked to discover that the show is being written by an AI chatbot. She meets with the executive producers and attempts to convince a TV legend to direct the pilot episode, setting a chain of events in motion.</desc>
@@ -13189,14 +13168,10 @@
     <title lang="en">St. Denis Medical S3</title>
     <desc lang="en">In Season 3, the hospital staff faces new chaos as Alex clashes with the arrogant locum doctor Highland while Ron recovers from surgery. Meanwhile, Matt and Serena begin a romance amid workplace policy complications, and Joyce continues campaigning for votes to win the Best Administrator award.</desc>
   </programme>
-<programme start="20261201195000 +0000" stop="20261203191645 +0000" channel="OSN: COMDEY [1080p]">
+<programme start="20261201195000 +0000" stop="20261203193208 +0000" channel="OSN: COMDEY [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-<programme start="20261203191645 +0000" stop="20261203191934 +0000" channel="OSN: COMDEY [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
-<programme start="20261201160000 +0000" stop="20261201163000 +0000" channel="UK: COMEDY [24/7 O-D] [720p]">
-    <title lang="en">St. Denis Medical S3</title>
-    <desc lang="en">In Season 3, the hospital staff faces new chaos as Alex clashes with the arrogant locum doctor Highland while Ron recovers from surgery. Meanwhile, Matt and Serena begin a romance amid workplace policy complications, and Joyce continues campaigning for votes to win the Best Administrator award.</desc>
-  </programme>
+<programme start="20261203193208 +0000" stop="20261203193525 +0000" channel="OSN: COMDEY [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
 <programme start="20261201163000 +0000" stop="20261201170000 +0000" channel="UK: COMEDY [24/7 O-D] [720p]">
     <title lang="en">The Comeback S3</title>
     <desc lang="en">In the third season, Valerie is offered a role in a new sitcom and enthusiastically accepts, marking her return to the genre; however, she is shocked to discover that the show is being written by an AI chatbot. She meets with the executive producers and attempts to convince a TV legend to direct the pilot episode, setting a chain of events in motion.</desc>
@@ -13225,14 +13200,10 @@
     <title lang="en">St. Denis Medical S3</title>
     <desc lang="en">In Season 3, the hospital staff faces new chaos as Alex clashes with the arrogant locum doctor Highland while Ron recovers from surgery. Meanwhile, Matt and Serena begin a romance amid workplace policy complications, and Joyce continues campaigning for votes to win the Best Administrator award.</desc>
   </programme>
-<programme start="20261201195000 +0000" stop="20261203191645 +0000" channel="UK: COMEDY [24/7 O-D] [720p]">
+<programme start="20261201195000 +0000" stop="20261203193208 +0000" channel="UK: COMEDY [24/7 O-D] [720p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-<programme start="20261203191645 +0000" stop="20261203191934 +0000" channel="UK: COMEDY [24/7 O-D] [720p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
-<programme start="20261201160000 +0000" stop="20261201163000 +0000" channel="USA: COMEDY TV [720p]">
-    <title lang="en">St. Denis Medical S3</title>
-    <desc lang="en">In Season 3, the hospital staff faces new chaos as Alex clashes with the arrogant locum doctor Highland while Ron recovers from surgery. Meanwhile, Matt and Serena begin a romance amid workplace policy complications, and Joyce continues campaigning for votes to win the Best Administrator award.</desc>
-  </programme>
+<programme start="20261203193208 +0000" stop="20261203193525 +0000" channel="UK: COMEDY [24/7 O-D] [720p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
 <programme start="20261201163000 +0000" stop="20261201170000 +0000" channel="USA: COMEDY TV [720p]">
     <title lang="en">The Comeback S3</title>
     <desc lang="en">In the third season, Valerie is offered a role in a new sitcom and enthusiastically accepts, marking her return to the genre; however, she is shocked to discover that the show is being written by an AI chatbot. She meets with the executive producers and attempts to convince a TV legend to direct the pilot episode, setting a chain of events in motion.</desc>
@@ -13261,14 +13232,10 @@
     <title lang="en">St. Denis Medical S3</title>
     <desc lang="en">In Season 3, the hospital staff faces new chaos as Alex clashes with the arrogant locum doctor Highland while Ron recovers from surgery. Meanwhile, Matt and Serena begin a romance amid workplace policy complications, and Joyce continues campaigning for votes to win the Best Administrator award.</desc>
   </programme>
-<programme start="20261201195000 +0000" stop="20261203191645 +0000" channel="USA: COMEDY TV [720p]">
+<programme start="20261201195000 +0000" stop="20261203193208 +0000" channel="USA: COMEDY TV [720p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-<programme start="20261203191645 +0000" stop="20261203191934 +0000" channel="USA: COMEDY TV [720p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
-<programme start="20261201160000 +0000" stop="20261201162500 +0000" channel="OSN: CRIME [1080p]">
-    <title lang="en">911 Crisis Center</title>
-    <desc lang="en">This documentary series offers a close look at 911 emergency service personnel at a call center near Cleveland, as they face a deluge of panicked calls and work under immense pressure to save lives and provide immediate assistance.</desc>
-  </programme>
+<programme start="20261203193208 +0000" stop="20261203193525 +0000" channel="USA: COMEDY TV [720p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
 <programme start="20261201162500 +0000" stop="20261201165000 +0000" channel="OSN: CRIME [1080p]">
     <title lang="en">911 Crisis Center</title>
     <desc lang="en">This documentary series offers a close look at 911 emergency service personnel at a call center near Cleveland, as they face a deluge of panicked calls and work under immense pressure to save lives and provide immediate assistance.</desc>
@@ -13417,10 +13384,10 @@
     <title lang="en">The Mentalist S3</title>
     <desc lang="en">Jane's last encounter with Red John leaves him skeptical about continuing to work for the CBI as the search for Kristina Frye continues, making everyone fear that she is dead.</desc>
   </programme>
-<programme start="20261202193000 +0000" stop="20261203191645 +0000" channel="OSN: CRIME [1080p]">
+<programme start="20261202193000 +0000" stop="20261203193208 +0000" channel="OSN: CRIME [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-<programme start="20261203191645 +0000" stop="20261203191934 +0000" channel="OSN: CRIME [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
+<programme start="20261203193208 +0000" stop="20261203193525 +0000" channel="OSN: CRIME [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
 <programme start="20261201160000 +0000" stop="20261201170000 +0000" channel="OSN: DISCOVERY ID [1080p]">
     <title lang="ar">هو أون إيرث ديد آي ماري؟:ديوتي، أونَر، دِسيبشن</title>
     <desc lang="ar">قصص من واقع الحياة الزوجية بين النساء والرجال الذين يعتقدون أنهم يعيشون حياة سعيدة لكنهم يكتشفون حقيقة صادمة ومروعة عن شريك الحياة .</desc>
@@ -13593,10 +13560,10 @@
     <title lang="ar">بيترايد:بينت أون بيترايال</title>
     <desc lang="ar">جرائم قتل غير معتادة، القاتل فيها شخص موثوق به قام بخداع الضحية بأغرب الطرق..</desc>
   </programme>
-<programme start="20261203080000 +0000" stop="20261203191645 +0000" channel="OSN: DISCOVERY ID [1080p]">
+<programme start="20261203080000 +0000" stop="20261203193208 +0000" channel="OSN: DISCOVERY ID [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-<programme start="20261203191645 +0000" stop="20261203191934 +0000" channel="OSN: DISCOVERY ID [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
+<programme start="20261203193208 +0000" stop="20261203193525 +0000" channel="OSN: DISCOVERY ID [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
 <programme start="20261201160000 +0000" stop="20261201170000 +0000" channel="STC: DISCOVERY ID  [1080p]">
     <title lang="ar">هو أون إيرث ديد آي ماري؟:ديوتي، أونَر، دِسيبشن</title>
     <desc lang="ar">قصص من واقع الحياة الزوجية بين النساء والرجال الذين يعتقدون أنهم يعيشون حياة سعيدة لكنهم يكتشفون حقيقة صادمة ومروعة عن شريك الحياة .</desc>
@@ -13769,10 +13736,10 @@
     <title lang="ar">بيترايد:بينت أون بيترايال</title>
     <desc lang="ar">جرائم قتل غير معتادة، القاتل فيها شخص موثوق به قام بخداع الضحية بأغرب الطرق..</desc>
   </programme>
-<programme start="20261203080000 +0000" stop="20261203191645 +0000" channel="STC: DISCOVERY ID  [1080p]">
+<programme start="20261203080000 +0000" stop="20261203193208 +0000" channel="STC: DISCOVERY ID  [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-<programme start="20261203191645 +0000" stop="20261203191934 +0000" channel="STC: DISCOVERY ID  [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
+<programme start="20261203193208 +0000" stop="20261203193525 +0000" channel="STC: DISCOVERY ID  [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
 <programme start="20261201160000 +0000" stop="20261201170000 +0000" channel="USA: ID WEST [720p]">
     <title lang="ar">هو أون إيرث ديد آي ماري؟:ديوتي، أونَر، دِسيبشن</title>
     <desc lang="ar">قصص من واقع الحياة الزوجية بين النساء والرجال الذين يعتقدون أنهم يعيشون حياة سعيدة لكنهم يكتشفون حقيقة صادمة ومروعة عن شريك الحياة .</desc>
@@ -13945,10 +13912,10 @@
     <title lang="ar">بيترايد:بينت أون بيترايال</title>
     <desc lang="ar">جرائم قتل غير معتادة، القاتل فيها شخص موثوق به قام بخداع الضحية بأغرب الطرق..</desc>
   </programme>
-<programme start="20261203080000 +0000" stop="20261203191645 +0000" channel="USA: ID WEST [720p]">
+<programme start="20261203080000 +0000" stop="20261203193208 +0000" channel="USA: ID WEST [720p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-<programme start="20261203191645 +0000" stop="20261203191934 +0000" channel="USA: ID WEST [720p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
+<programme start="20261203193208 +0000" stop="20261203193525 +0000" channel="USA: ID WEST [720p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
 <programme start="20261201160000 +0000" stop="20261201170000 +0000" channel="USA: ID [720p]">
     <title lang="ar">هو أون إيرث ديد آي ماري؟:ديوتي، أونَر، دِسيبشن</title>
     <desc lang="ar">قصص من واقع الحياة الزوجية بين النساء والرجال الذين يعتقدون أنهم يعيشون حياة سعيدة لكنهم يكتشفون حقيقة صادمة ومروعة عن شريك الحياة .</desc>
@@ -14121,10 +14088,10 @@
     <title lang="ar">بيترايد:بينت أون بيترايال</title>
     <desc lang="ar">جرائم قتل غير معتادة، القاتل فيها شخص موثوق به قام بخداع الضحية بأغرب الطرق..</desc>
   </programme>
-<programme start="20261203080000 +0000" stop="20261203191645 +0000" channel="USA: ID [720p]">
+<programme start="20261203080000 +0000" stop="20261203193208 +0000" channel="USA: ID [720p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-<programme start="20261203191645 +0000" stop="20261203191934 +0000" channel="USA: ID [720p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
+<programme start="20261203193208 +0000" stop="20261203193525 +0000" channel="USA: ID [720p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
 <programme start="20261201160000 +0000" stop="20261201170000 +0000" channel="STC: FATAFEAT  [1080p]">
     <title lang="ar">بيت الحلويات — الحلقة 13</title>
     <desc lang="ar">كل امرأة ناجحة في المطبخ كانت ذات يوم فتاة صغيرة تخبز مع أمها وتتعلم منها. مضيفة البرنامج موهبة شابة (لينا مسعد) تعتبر برنامج بيت الحلويات شغفها والحنين لما يعنيه الخَبز وصنع الكعك والحلويات بأصنافها متنوعة. ترافقها مضيفة مساعدة صغيرة (سينا) عمرها 7 أعوام.</desc>
@@ -14301,10 +14268,10 @@
     <title lang="ar">مطبخ مي — الحلقة 14</title>
     <desc lang="ar">تتجاوز مي يعقوبي عتبة برامج الطهي التقليدية والعادية، حيث أنها تربط في برنامجها هذا المكونات الرئيسية لوصفاتها الشهية والوصفات المبتكرة بلحظات وذكريات سعيدة مرت بها.</desc>
   </programme>
-<programme start="20261203072500 +0000" stop="20261203191645 +0000" channel="STC: FATAFEAT  [1080p]">
+<programme start="20261203072500 +0000" stop="20261203193208 +0000" channel="STC: FATAFEAT  [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-<programme start="20261203191645 +0000" stop="20261203191934 +0000" channel="STC: FATAFEAT  [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
+<programme start="20261203193208 +0000" stop="20261203193525 +0000" channel="STC: FATAFEAT  [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
 <programme start="20261201155301 +0000" stop="20261201181710 +0000" channel="OSN: KIDS ZONE [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
@@ -14392,7 +14359,10 @@
 <programme start="20261203163714 +0000" stop="20261203191645 +0000" channel="OSN: KIDS ZONE [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-<programme start="20261203191645 +0000" stop="20261203191934 +0000" channel="OSN: KIDS ZONE [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
+<programme start="20261203191645 +0000" stop="20261203193208 +0000" channel="OSN: KIDS ZONE [1080p]">
+    <title lang="ar">لم يُعلن البث — No listing published</title>
+  </programme>
+<programme start="20261203193208 +0000" stop="20261203193525 +0000" channel="OSN: KIDS ZONE [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
 <programme start="20261201155301 +0000" stop="20261201181710 +0000" channel="OSN: KIDS [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
@@ -14480,7 +14450,10 @@
 <programme start="20261203163714 +0000" stop="20261203191645 +0000" channel="OSN: KIDS [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-<programme start="20261203191645 +0000" stop="20261203191934 +0000" channel="OSN: KIDS [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
+<programme start="20261203191645 +0000" stop="20261203193208 +0000" channel="OSN: KIDS [1080p]">
+    <title lang="ar">لم يُعلن البث — No listing published</title>
+  </programme>
+<programme start="20261203193208 +0000" stop="20261203193525 +0000" channel="OSN: KIDS [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
 <programme start="20261201160500 +0000" stop="20261201180500 +0000" channel="OSN: MOVIES ACTION [1080p]">
     <title lang="en">Blade</title>
     <desc lang="en">Having lost his mother as a child when a vampire killed her, Blade, a half-vampire, half-mortal, takes matters into his own hands as he vows to slay wicked vampires to protect human beings.</desc>
@@ -14561,10 +14534,10 @@
     <title lang="en">Annabelle Comes Home</title>
     <desc lang="en">Ed and Lorraine Warren lock the possessed doll Annabelle in their closed artifact room behind sacred glass, but a terrible night of terror begins when Annabelle awakens evil spirits in the room, who all set their sight on a new target: the Warren's ten-year-old daughter, Judy, and her friends.</desc>
   </programme>
-<programme start="20261203052500 +0000" stop="20261203191645 +0000" channel="OSN: MOVIES ACTION [1080p]">
+<programme start="20261203052500 +0000" stop="20261203193208 +0000" channel="OSN: MOVIES ACTION [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-<programme start="20261203191645 +0000" stop="20261203191934 +0000" channel="OSN: MOVIES ACTION [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
+<programme start="20261203193208 +0000" stop="20261203193525 +0000" channel="OSN: MOVIES ACTION [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
 <programme start="20261201160000 +0000" stop="20261201173000 +0000" channel="OSN: MOVIES FAMILY [1080p]">
     <title lang="en">An American Girl: Chrissa Stands Strong</title>
     <desc lang="en">After relocating with her family to Minnesota, little Chrissa has a hard time adapting to her new school, and to make matters worse, she starts getting bullied by three mean girls.</desc>
@@ -14797,10 +14770,10 @@
     <title lang="en">Lego Duplo Adventures S3</title>
     <desc lang="en">In the third season, Leo and Pip, along with their dog Puggy, embark on new adventures in the city. They continue to discover new places and meet new people, while also learning new skills by building and playing with LEGO bricks.</desc>
   </programme>
-<programme start="20261203045000 +0000" stop="20261203191645 +0000" channel="OSN: MOVIES FAMILY [1080p]">
+<programme start="20261203045000 +0000" stop="20261203193208 +0000" channel="OSN: MOVIES FAMILY [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-<programme start="20261203191645 +0000" stop="20261203191934 +0000" channel="OSN: MOVIES FAMILY [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
+<programme start="20261203193208 +0000" stop="20261203193525 +0000" channel="OSN: MOVIES FAMILY [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
 <programme start="20261201160000 +0000" stop="20261201175500 +0000" channel="OSN: MOVIES HOLLYWOOD [1080p]">
     <title lang="en">Words and Pictures</title>
     <desc lang="en">As they challenge each other on the way to falling in love, the rivalry between an art instructor and an English teacher comes to head when they decide to have their students decide which is more important: words or pictures.</desc>
@@ -14885,10 +14858,10 @@
     <title lang="en">Chéri</title>
     <desc lang="en">A love affair blossoms between Lea and Chéri, her friend's son, lasting six years. However, Charlotte forces them to end the relationship so Chéri can marry a woman younger than Lea. The two break up, but fate brings them together again.</desc>
   </programme>
-<programme start="20261203052500 +0000" stop="20261203191645 +0000" channel="OSN: MOVIES HOLLYWOOD [1080p]">
+<programme start="20261203052500 +0000" stop="20261203193208 +0000" channel="OSN: MOVIES HOLLYWOOD [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-<programme start="20261203191645 +0000" stop="20261203191934 +0000" channel="OSN: MOVIES HOLLYWOOD [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
+<programme start="20261203193208 +0000" stop="20261203193525 +0000" channel="OSN: MOVIES HOLLYWOOD [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
 <programme start="20261201160000 +0000" stop="20261201173500 +0000" channel="OSN: MOVIES PREMIERE [1080p]">
     <title lang="en">Black Bag</title>
     <desc lang="en">A veteran British intelligence officer faces a major dilemma when his wife, who is also an intelligence agent, is suspected of betraying the country, and he must choose between the nation and his wife.</desc>
@@ -14972,10 +14945,10 @@
     <title lang="en">Aftersun</title>
     <desc lang="en">At a fading holiday resort in Turkey, 11-year-old Sophie cherishes the rare moments she spends with her loving father, Calum. Twenty years later, Sophie’s tender memories of that final vacation transform into a poignant and heartbreaking portrait of their relationship.</desc>
   </programme>
-<programme start="20261203055000 +0000" stop="20261203191645 +0000" channel="OSN: MOVIES PREMIERE [1080p]">
+<programme start="20261203055000 +0000" stop="20261203193208 +0000" channel="OSN: MOVIES PREMIERE [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-<programme start="20261203191645 +0000" stop="20261203191934 +0000" channel="OSN: MOVIES PREMIERE [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
+<programme start="20261203193208 +0000" stop="20261203193525 +0000" channel="OSN: MOVIES PREMIERE [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
 <programme start="20261201155301 +0000" stop="20261201181710 +0000" channel="BG: NICK JR. [EXTRA]  [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
@@ -15063,7 +15036,10 @@
 <programme start="20261203163714 +0000" stop="20261203191645 +0000" channel="BG: NICK JR. [EXTRA]  [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-<programme start="20261203191645 +0000" stop="20261203191934 +0000" channel="BG: NICK JR. [EXTRA]  [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
+<programme start="20261203191645 +0000" stop="20261203193208 +0000" channel="BG: NICK JR. [EXTRA]  [1080p]">
+    <title lang="ar">لم يُعلن البث — No listing published</title>
+  </programme>
+<programme start="20261203193208 +0000" stop="20261203193525 +0000" channel="BG: NICK JR. [EXTRA]  [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
 <programme start="20261201155301 +0000" stop="20261201181710 +0000" channel="OSN: NICK JR. [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
@@ -15151,7 +15127,10 @@
 <programme start="20261203163714 +0000" stop="20261203191645 +0000" channel="OSN: NICK JR. [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-<programme start="20261203191645 +0000" stop="20261203191934 +0000" channel="OSN: NICK JR. [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
+<programme start="20261203191645 +0000" stop="20261203193208 +0000" channel="OSN: NICK JR. [1080p]">
+    <title lang="ar">لم يُعلن البث — No listing published</title>
+  </programme>
+<programme start="20261203193208 +0000" stop="20261203193525 +0000" channel="OSN: NICK JR. [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
 <programme start="20261201155301 +0000" stop="20261201181710 +0000" channel="UK-NOWTV: NICK JR [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
@@ -15239,7 +15218,10 @@
 <programme start="20261203163714 +0000" stop="20261203191645 +0000" channel="UK-NOWTV: NICK JR [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-<programme start="20261203191645 +0000" stop="20261203191934 +0000" channel="UK-NOWTV: NICK JR [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
+<programme start="20261203191645 +0000" stop="20261203193208 +0000" channel="UK-NOWTV: NICK JR [1080p]">
+    <title lang="ar">لم يُعلن البث — No listing published</title>
+  </programme>
+<programme start="20261203193208 +0000" stop="20261203193525 +0000" channel="UK-NOWTV: NICK JR [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
 <programme start="20261201155301 +0000" stop="20261201181710 +0000" channel="UK-NOWTV: NICK JR [720p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
@@ -15327,7 +15309,10 @@
 <programme start="20261203163714 +0000" stop="20261203191645 +0000" channel="UK-NOWTV: NICK JR [720p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-<programme start="20261203191645 +0000" stop="20261203191934 +0000" channel="UK-NOWTV: NICK JR [720p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
+<programme start="20261203191645 +0000" stop="20261203193208 +0000" channel="UK-NOWTV: NICK JR [720p]">
+    <title lang="ar">لم يُعلن البث — No listing published</title>
+  </programme>
+<programme start="20261203193208 +0000" stop="20261203193525 +0000" channel="UK-NOWTV: NICK JR [720p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
 <programme start="20261201155301 +0000" stop="20261201181710 +0000" channel="OSN: NOW [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
@@ -15415,7 +15400,10 @@
 <programme start="20261203163714 +0000" stop="20261203191645 +0000" channel="OSN: NOW [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-<programme start="20261203191645 +0000" stop="20261203191934 +0000" channel="OSN: NOW [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
+<programme start="20261203191645 +0000" stop="20261203193208 +0000" channel="OSN: NOW [1080p]">
+    <title lang="ar">لم يُعلن البث — No listing published</title>
+  </programme>
+<programme start="20261203193208 +0000" stop="20261203193525 +0000" channel="OSN: NOW [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
 <programme start="20261201160000 +0000" stop="20261201165000 +0000" channel="STC: ONE TV  [1080p]">
     <title lang="en">Political Animals</title>
     <desc lang="ar">طليقة رئيس أمريكي سابق (إلين باريش) تقبل منصب وزيرة خارجية الولايات المتحدة. ولكن لا تأتي الرياح دائمًا بما تشتهي السفن، فالمنصب الذي قبلته بحسن نية تكتشف أنه مليءٌ بالمكائد القذرة التي تُلعب عليها من الجميع. وتجد من يتصيد لها الأخطاء ويتربص بها وبعائلتها ويسعي لتدميرها. فتحاول في جوٍ مليءٍ بالتشويق والدراما أن تحافظ علي أخلاقها السياسية ومبادئها ،وفي الوقت نفسه حماية حياتها العائلية والمهنية من كل من يريد تدميرها.</desc>
@@ -15432,10 +15420,10 @@
     <title lang="en">Warrior S3</title>
     <desc lang="ar">في أعقاب أعمال الشغب التي وقعت في الحي الصيني في الموسم الثاني، تستخدم ماي لينج علاقاتها مع الحكومة لتوطيد سلطتها، بينما يتعين على آه سهام وهوب وي إيجاد طرق جديدة للبقاء على قيد الحياة.</desc>
   </programme>
-<programme start="20261201192500 +0000" stop="20261203191645 +0000" channel="STC: ONE TV  [1080p]">
+<programme start="20261201192500 +0000" stop="20261203193208 +0000" channel="STC: ONE TV  [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-<programme start="20261203191645 +0000" stop="20261203191934 +0000" channel="STC: ONE TV  [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
+<programme start="20261203193208 +0000" stop="20261203193525 +0000" channel="STC: ONE TV  [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
 <programme start="20261201160000 +0000" stop="20261201165000 +0000" channel="USA: TV ONE [720p]">
     <title lang="en">Political Animals</title>
     <desc lang="ar">طليقة رئيس أمريكي سابق (إلين باريش) تقبل منصب وزيرة خارجية الولايات المتحدة. ولكن لا تأتي الرياح دائمًا بما تشتهي السفن، فالمنصب الذي قبلته بحسن نية تكتشف أنه مليءٌ بالمكائد القذرة التي تُلعب عليها من الجميع. وتجد من يتصيد لها الأخطاء ويتربص بها وبعائلتها ويسعي لتدميرها. فتحاول في جوٍ مليءٍ بالتشويق والدراما أن تحافظ علي أخلاقها السياسية ومبادئها ،وفي الوقت نفسه حماية حياتها العائلية والمهنية من كل من يريد تدميرها.</desc>
@@ -15452,14 +15440,10 @@
     <title lang="en">Warrior S3</title>
     <desc lang="ar">في أعقاب أعمال الشغب التي وقعت في الحي الصيني في الموسم الثاني، تستخدم ماي لينج علاقاتها مع الحكومة لتوطيد سلطتها، بينما يتعين على آه سهام وهوب وي إيجاد طرق جديدة للبقاء على قيد الحياة.</desc>
   </programme>
-<programme start="20261201192500 +0000" stop="20261203191645 +0000" channel="USA: TV ONE [720p]">
+<programme start="20261201192500 +0000" stop="20261203193208 +0000" channel="USA: TV ONE [720p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-<programme start="20261203191645 +0000" stop="20261203191934 +0000" channel="USA: TV ONE [720p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
-<programme start="20261201160000 +0000" stop="20261201163000 +0000" channel="OSN: SHOWCASE [1080p]">
-    <title lang="en">Little Britain USA</title>
-    <desc lang="en">An American spin-off of the hit British sketch show Little Britain, also hosted by Matt Lucas and David Williams, with themes specifically aimed at modern American society.</desc>
-  </programme>
+<programme start="20261203193208 +0000" stop="20261203193525 +0000" channel="USA: TV ONE [720p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
 <programme start="20261201163000 +0000" stop="20261201170000 +0000" channel="OSN: SHOWCASE [1080p]">
     <title lang="en">The Bad Boys of Comedy</title>
     <desc lang="en">The series features a number of special performances by up-and-coming comedians, live at the Brooklyn Academy of Music in New York.</desc>
@@ -15672,10 +15656,10 @@
     <title lang="en">Divorce S3</title>
     <desc lang="en">After their divorce is finalized, Frances and Robert's search for a new start is made harder by their struggle to balance their co-parenting with their new relationships.</desc>
   </programme>
-<programme start="20261203051000 +0000" stop="20261203191645 +0000" channel="OSN: SHOWCASE [1080p]">
+<programme start="20261203051000 +0000" stop="20261203193208 +0000" channel="OSN: SHOWCASE [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-<programme start="20261203191645 +0000" stop="20261203191934 +0000" channel="OSN: SHOWCASE [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
+<programme start="20261203193208 +0000" stop="20261203193525 +0000" channel="OSN: SHOWCASE [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
 <programme start="20261201155500 +0000" stop="20261201164500 +0000" channel="OSN: TLC [1080p]">
     <title lang="en">Darcey &amp; Stacey:Fights And Flights</title>
     <desc lang="en">Twins Darcey and Stacey Silva open the doors wide to their lives while they juggle relationships, family and their unique world of being twins.</desc>
@@ -15888,10 +15872,10 @@
     <title lang="en">The Flipping El Moussas:Family Style Flip</title>
     <desc lang="en">Tarek and Heather update a cute cottage in Cheviot Hills, California. But there's another flipper a few doors down that could create some fierce competition!</desc>
   </programme>
-<programme start="20261203071600 +0000" stop="20261203191645 +0000" channel="OSN: TLC [1080p]">
+<programme start="20261203071600 +0000" stop="20261203193208 +0000" channel="OSN: TLC [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-<programme start="20261203191645 +0000" stop="20261203191934 +0000" channel="OSN: TLC [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
+<programme start="20261203193208 +0000" stop="20261203193525 +0000" channel="OSN: TLC [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
 <programme start="20261201155500 +0000" stop="20261201164500 +0000" channel="STC: TLC  [1080p]">
     <title lang="en">Darcey &amp; Stacey:Fights And Flights</title>
     <desc lang="en">Twins Darcey and Stacey Silva open the doors wide to their lives while they juggle relationships, family and their unique world of being twins.</desc>
@@ -16104,10 +16088,10 @@
     <title lang="en">The Flipping El Moussas:Family Style Flip</title>
     <desc lang="en">Tarek and Heather update a cute cottage in Cheviot Hills, California. But there's another flipper a few doors down that could create some fierce competition!</desc>
   </programme>
-<programme start="20261203071600 +0000" stop="20261203191645 +0000" channel="STC: TLC  [1080p]">
+<programme start="20261203071600 +0000" stop="20261203193208 +0000" channel="STC: TLC  [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-<programme start="20261203191645 +0000" stop="20261203191934 +0000" channel="STC: TLC  [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
+<programme start="20261203193208 +0000" stop="20261203193525 +0000" channel="STC: TLC  [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
 <programme start="20261201155500 +0000" stop="20261201164500 +0000" channel="SW: TLC [1080p]">
     <title lang="en">Darcey &amp; Stacey:Fights And Flights</title>
     <desc lang="en">Twins Darcey and Stacey Silva open the doors wide to their lives while they juggle relationships, family and their unique world of being twins.</desc>
@@ -16320,10 +16304,10 @@
     <title lang="en">The Flipping El Moussas:Family Style Flip</title>
     <desc lang="en">Tarek and Heather update a cute cottage in Cheviot Hills, California. But there's another flipper a few doors down that could create some fierce competition!</desc>
   </programme>
-<programme start="20261203071600 +0000" stop="20261203191645 +0000" channel="SW: TLC [1080p]">
+<programme start="20261203071600 +0000" stop="20261203193208 +0000" channel="SW: TLC [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-<programme start="20261203191645 +0000" stop="20261203191934 +0000" channel="SW: TLC [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
+<programme start="20261203193208 +0000" stop="20261203193525 +0000" channel="SW: TLC [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
 <programme start="20261201155500 +0000" stop="20261201164500 +0000" channel="UK: TLC [H265] [1080p]">
     <title lang="en">Darcey &amp; Stacey:Fights And Flights</title>
     <desc lang="en">Twins Darcey and Stacey Silva open the doors wide to their lives while they juggle relationships, family and their unique world of being twins.</desc>
@@ -16536,10 +16520,10 @@
     <title lang="en">The Flipping El Moussas:Family Style Flip</title>
     <desc lang="en">Tarek and Heather update a cute cottage in Cheviot Hills, California. But there's another flipper a few doors down that could create some fierce competition!</desc>
   </programme>
-<programme start="20261203071600 +0000" stop="20261203191645 +0000" channel="UK: TLC [H265] [1080p]">
+<programme start="20261203071600 +0000" stop="20261203193208 +0000" channel="UK: TLC [H265] [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-<programme start="20261203191645 +0000" stop="20261203191934 +0000" channel="UK: TLC [H265] [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
+<programme start="20261203193208 +0000" stop="20261203193525 +0000" channel="UK: TLC [H265] [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
 <programme start="20261201155500 +0000" stop="20261201164500 +0000" channel="UK: TLC [H265] [720p]">
     <title lang="en">Darcey &amp; Stacey:Fights And Flights</title>
     <desc lang="en">Twins Darcey and Stacey Silva open the doors wide to their lives while they juggle relationships, family and their unique world of being twins.</desc>
@@ -16752,10 +16736,10 @@
     <title lang="en">The Flipping El Moussas:Family Style Flip</title>
     <desc lang="en">Tarek and Heather update a cute cottage in Cheviot Hills, California. But there's another flipper a few doors down that could create some fierce competition!</desc>
   </programme>
-<programme start="20261203071600 +0000" stop="20261203191645 +0000" channel="UK: TLC [H265] [720p]">
+<programme start="20261203071600 +0000" stop="20261203193208 +0000" channel="UK: TLC [H265] [720p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-<programme start="20261203191645 +0000" stop="20261203191934 +0000" channel="UK: TLC [H265] [720p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
+<programme start="20261203193208 +0000" stop="20261203193525 +0000" channel="UK: TLC [H265] [720p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
 <programme start="20261201155500 +0000" stop="20261201164500 +0000" channel="USA: TLC WEST [1080p]">
     <title lang="en">Darcey &amp; Stacey:Fights And Flights</title>
     <desc lang="en">Twins Darcey and Stacey Silva open the doors wide to their lives while they juggle relationships, family and their unique world of being twins.</desc>
@@ -16968,10 +16952,10 @@
     <title lang="en">The Flipping El Moussas:Family Style Flip</title>
     <desc lang="en">Tarek and Heather update a cute cottage in Cheviot Hills, California. But there's another flipper a few doors down that could create some fierce competition!</desc>
   </programme>
-<programme start="20261203071600 +0000" stop="20261203191645 +0000" channel="USA: TLC WEST [1080p]">
+<programme start="20261203071600 +0000" stop="20261203193208 +0000" channel="USA: TLC WEST [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-<programme start="20261203191645 +0000" stop="20261203191934 +0000" channel="USA: TLC WEST [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
+<programme start="20261203193208 +0000" stop="20261203193525 +0000" channel="USA: TLC WEST [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
 <programme start="20261201155500 +0000" stop="20261201164500 +0000" channel="USA: TLC [720p]">
     <title lang="en">Darcey &amp; Stacey:Fights And Flights</title>
     <desc lang="en">Twins Darcey and Stacey Silva open the doors wide to their lives while they juggle relationships, family and their unique world of being twins.</desc>
@@ -17184,10 +17168,10 @@
     <title lang="en">The Flipping El Moussas:Family Style Flip</title>
     <desc lang="en">Tarek and Heather update a cute cottage in Cheviot Hills, California. But there's another flipper a few doors down that could create some fierce competition!</desc>
   </programme>
-<programme start="20261203071600 +0000" stop="20261203191645 +0000" channel="USA: TLC [720p]">
+<programme start="20261203071600 +0000" stop="20261203193208 +0000" channel="USA: TLC [720p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-<programme start="20261203191645 +0000" stop="20261203191934 +0000" channel="USA: TLC [720p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
+<programme start="20261203193208 +0000" stop="20261203193525 +0000" channel="USA: TLC [720p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
 <programme start="20261201160000 +0000" stop="20261201175500 +0000" channel="OSN: YAHALA [1080p]">
     <title lang="en">El Ameel Sefr</title>
     <desc lang="en">The comedy follows a security officer who dreams of being a hero like James Bond. But he fails to do so and is exposed to many comical situations.</desc>
@@ -17284,10 +17268,10 @@
     <title lang="en">Mister Ex</title>
     <desc lang="en">An old psychological complex causes Ex to create a covert organization through which he seeks to push men to divorce their wives. However, when love blooms between him and a lawyer, with whom he crosses paths due to circumstances, he tries hard to keep her away from all dangers.</desc>
   </programme>
-<programme start="20261202193000 +0000" stop="20261203191645 +0000" channel="OSN: YAHALA [1080p]">
+<programme start="20261202193000 +0000" stop="20261203193208 +0000" channel="OSN: YAHALA [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-<programme start="20261203191645 +0000" stop="20261203191934 +0000" channel="OSN: YAHALA [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
+<programme start="20261203193208 +0000" stop="20261203193525 +0000" channel="OSN: YAHALA [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
 <programme start="20261201155301 +0000" stop="20261201181710 +0000" channel="OSN: YAHALA AFLAM [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
@@ -17375,7 +17359,10 @@
 <programme start="20261203163714 +0000" stop="20261203191645 +0000" channel="OSN: YAHALA AFLAM [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-<programme start="20261203191645 +0000" stop="20261203191934 +0000" channel="OSN: YAHALA AFLAM [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
+<programme start="20261203191645 +0000" stop="20261203193208 +0000" channel="OSN: YAHALA AFLAM [1080p]">
+    <title lang="ar">لم يُعلن البث — No listing published</title>
+  </programme>
+<programme start="20261203193208 +0000" stop="20261203193525 +0000" channel="OSN: YAHALA AFLAM [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
 <programme start="20261201160000 +0000" stop="20261201170000 +0000" channel="OSN: YAHALA BIL ARABI [1080p]">
     <title lang="en">Deep in Love</title>
     <desc lang="en">A strong, independent woman lives on the Black Sea coast, facing daily challenges and internal conflicts. One day, a troubled man appears in her life. Their fates intertwine amidst sea storms, beginning a shared journey in which each reveals their strengths and weaknesses. Together, they learn the meaning of courage, love, and resilience in the face of adversity.</desc>
@@ -17504,10 +17491,10 @@
     <title lang="en">Kizil Goncalar S2</title>
     <desc lang="en">The conflict between members of the conservative community and secularists continues in the second season, focusing on Meryem’s recovery from her coma, Zeynep’s struggle against Vahid, and Levent’s assistance to Meryem amidst escalating tensions.</desc>
   </programme>
-<programme start="20261202193000 +0000" stop="20261203191645 +0000" channel="OSN: YAHALA BIL ARABI [1080p]">
+<programme start="20261202193000 +0000" stop="20261203193208 +0000" channel="OSN: YAHALA BIL ARABI [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-<programme start="20261203191645 +0000" stop="20261203191934 +0000" channel="OSN: YAHALA BIL ARABI [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
+<programme start="20261203193208 +0000" stop="20261203193525 +0000" channel="OSN: YAHALA BIL ARABI [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
 <programme start="20261201150000 +0000" stop="20261201170000 +0000" channel="STC: ROTANA CINEMA MASR  [1080p]">
     <title lang="ar">آخر الدنيا</title>
     <title lang="en">Akher El Donia</title>
@@ -19025,6 +19012,11 @@
     <desc lang="ar">"برنامج العالم الكبير" هو فيلم وثائقي يساعدنا في السفر حول العالم بواسطة "رويا لينس" للبحث عن حضارات وثقافات البلدان
 لتكون أقرب إلى المشاهد ، للتعرف على الجانب الآخر من العالم الذي تم التقاطه بواسطة عدسة Roya الخاصة. يتعامل البرنامج أيضًا مع عادات وتقاليد ومعتقدات الشعوب.</desc>
   </programme>
+<programme start="20261203192548 +0000" stop="20261203194921 +0000" channel="ARA: العالم الكبير [1080p]">
+    <title lang="ar">العالم الكبير - العالم الكبير - انجليزي</title>
+    <desc lang="ar">"برنامج العالم الكبير" هو فيلم وثائقي يساعدنا في السفر حول العالم بواسطة "رويا لينس" للبحث عن حضارات وثقافات البلدان
+لتكون أقرب إلى المشاهد ، للتعرف على الجانب الآخر من العالم الذي تم التقاطه بواسطة عدسة Roya الخاصة. يتعامل البرنامج أيضًا مع عادات وتقاليد ومعتقدات الشعوب.</desc>
+  </programme>
 <programme start="20261201160651 +0000" stop="20261201165639 +0000" channel="ARA: DOCUMENTARIES [1080p]">
     <title lang="ar">فيلم الجدار العنصري</title>
     <desc lang="ar">حصار اضافي للشعب الفلسطيني تحت الاحتلال .. جدار جعل الارض الفلسطينية سجناً كبيراً والدولة الفلسطينية اكثر بعداً.</desc>
@@ -19301,6 +19293,10 @@
     <title lang="ar">الحسين بن طلال - سنوات من الحُكم والحكمة</title>
     <desc lang="ar">الحسين بن طلال، سنوات من الحكم والحكمة.. 46 عاماً من الحكم والحكمة في منطقة ملتهبة وظروف قاسية.</desc>
   </programme>
+<programme start="20261203193358 +0000" stop="20261203202147 +0000" channel="ARA: DOCUMENTARIES [1080p]">
+    <title lang="ar">معركة الكرامة القصة الكبيرة</title>
+    <desc lang="ar">معركة فاصلة وانتصارٌ كبير كسر شوكة الجيش الذي ادعى انه لا يُقهر .. معركة حطمت اسطورة الخامس من حزيران .. واثبت فيها جيشنا انه على قدر التحدي.</desc>
+  </programme>
 <programme start="20261201154615 +0000" stop="20261201163642 +0000" channel="ARA: ROYA KIDS [1080p]">
     <title lang="ar">الموسم الخامس</title>
     <desc lang="ar">شاهدوا حلقات أهلا سمسم الموسم الرابع برنامج مفيد للأطفال و العائلة.</desc>
@@ -19484,14 +19480,10 @@
     <title lang="ar">فترة الاطفال - أغاني رؤيا أطفال</title>
     <desc lang="ar">اغاني تهدف الى تطوير ومساعدة المهارات التعليمية, التعريفية والإجتماعية لدى الطفل بالإضافة لتطوير الثقة بالنفس وتشجيع حب الاستطلاع. تقدم أغاني رؤيا كيدزعدد من النصائح الصحية والقيم التربوية بطريقة بسيطة وشيقة.</desc>
   </programme>
-<programme start="20261202210000 +0000" stop="20261203191645 +0000" channel="ARA: ROYA KIDS [1080p]">
+<programme start="20261202210000 +0000" stop="20261203193208 +0000" channel="ARA: ROYA KIDS [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-<programme start="20261203191645 +0000" stop="20261203191934 +0000" channel="ARA: ROYA KIDS [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
-<programme start="20261201160930 +0000" stop="20261201162355 +0000" channel="ARA: ROYA KITCHEN [1080p]">
-    <title lang="ar">مطبخ رؤيا - المطبخ الأوروبي</title>
-    <desc lang="ar">أكبر تشكيلة من وصفات الطبخ والأكلات الجديدة من المطبخ الأوروبى ضمن مطبخ رؤيا.</desc>
-  </programme>
+<programme start="20261203193208 +0000" stop="20261203193525 +0000" channel="ARA: ROYA KIDS [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
 <programme start="20261201162355 +0000" stop="20261201163654 +0000" channel="ARA: ROYA KITCHEN [1080p]">
     <title lang="ar">مطبخ رؤيا - حلويات غربية</title>
     <desc lang="ar">وصفات الحلويات الغربية الشهية ضمن مطبخ رؤيا.</desc>
@@ -20151,13 +20143,6 @@
 <programme start="20261202205614 +0000" stop="20261202210000 +0000" channel="ARA: ROYA KITCHEN [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-<programme start="20261201153500 +0000" stop="20261201163000 +0000" channel="ARA: ROYA NEWS [1080p]">
-    <title lang="ar">من هنا نبدأ</title>
-    <desc lang="ar">"تسعى مبادرة 'من هنا نبدأ' إلى تسليط الضوء على المشكلات التي نواجهها يومياً وتقديم حلول محتملة لها. نحقق في التحديات التي تؤثر على المملكة ونكشف عن جوانب متعددة لهذه التحديات.
-نعتبر أنفسنا مرآة صادقة وشفافة تعكس أصوات المواطنين وتبرز صعوباتهم في مجالات مثل التعليم، والتنمية، والصحة، والبنية التحتية. هدفنا المستمر هو تقديم حلول عملية تلبي تطلعاتهم.
-نراقب ونكشف، مع التركيز على اكتشاف طرق لتحسين واقعنا."
-من السبت الى الخميس</desc>
-  </programme>
 <programme start="20261201163000 +0000" stop="20261201173000 +0000" channel="ARA: ROYA NEWS [1080p]">
     <title lang="ar">نشرة الأخبار</title>
     <desc lang="ar">تبث يومياً على الهواء مباشرة الساعة 7:30 مساءً بتوقيت العاصمة الأردنية عمان، تتألف من أخبار سياسية، اجتماعية، اقتصادية، رياضية محلية وفلسطينية وعربية ودولية بالإضافة استعراض لحالة الطقس المتوقعة .</desc>
@@ -20506,12 +20491,9 @@
     <title lang="ar">كرفان</title>
     <desc lang="ar">جمعة شبابية، راح ياخدكم فيها كرفان في لفة سريعة بتتوقف على كل "ما يهمنا" إحنا الشباب من أخبار مواقع التواصل الإجتماعي، للمصاريف وهمها، للأكل وصحاب المزاج بالطبيخ، ومن ثم لأصحاب الذوق الرفيع في اللبس والترتيب، لنعيش مغامرات جديدة وبعدين نشارك في إستفتاءات غريبة، على قناة رؤيا الفضائية.</desc>
   </programme>
-<programme start="20261201153000 +0000" stop="20261201163000 +0000" channel="ARA: ROYA TV [1080p]">
-    <title lang="ar">من هنا نبدأ</title>
-    <desc lang="ar">"تسعى مبادرة 'من هنا نبدأ' إلى تسليط الضوء على المشكلات التي نواجهها يومياً وتقديم حلول محتملة لها. نحقق في التحديات التي تؤثر على المملكة ونكشف عن جوانب متعددة لهذه التحديات.
-نعتبر أنفسنا مرآة صادقة وشفافة تعكس أصوات المواطنين وتبرز صعوباتهم في مجالات مثل التعليم، والتنمية، والصحة، والبنية التحتية. هدفنا المستمر هو تقديم حلول عملية تلبي تطلعاتهم.
-نراقب ونكشف، مع التركيز على اكتشاف طرق لتحسين واقعنا."
-من السبت الى الخميس</desc>
+<programme start="20261203193000 +0000" stop="20261203203000 +0000" channel="ARA: ROYA NEWS [1080p]">
+    <title lang="ar">قبل المنتصف</title>
+    <desc lang="ar">قبل المنتصف</desc>
   </programme>
 <programme start="20261201163000 +0000" stop="20261201173000 +0000" channel="ARA: ROYA TV [1080p]">
     <title lang="ar">نشرة الأخبار</title>
@@ -20622,17 +20604,10 @@
     <desc lang="ar">تنويه: يمكنكم مشاهدة مسلسل مولانا يوميا طيلة شهر رمضان المبارك على شاشة رؤيا فقط.
 يدور مسلسل "مولانا" حول شخصية شيخ قوي يتبعه مريدون وأنصار، ويتمتع بمكانة روحية واجتماعية، ويحظى باحترام الجميع حتى يقع في دوامة من الصراعات لتتغير هويته وتنكشف أسرار تربطه بعالم السلطة والفساد، ما يدفعه إلى مواجهة خيارات أخلاقية صعبة.</desc>
   </programme>
-<programme start="20261202210000 +0000" stop="20261203191645 +0000" channel="ARA: ROYA TV [1080p]">
+<programme start="20261202210000 +0000" stop="20261203193208 +0000" channel="ARA: ROYA TV [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-<programme start="20261203191645 +0000" stop="20261203191934 +0000" channel="ARA: ROYA TV [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
-<programme start="20261201153000 +0000" stop="20261201163000 +0000" channel="ARA: ROYA [1080p]">
-    <title lang="ar">من هنا نبدأ</title>
-    <desc lang="ar">"تسعى مبادرة 'من هنا نبدأ' إلى تسليط الضوء على المشكلات التي نواجهها يومياً وتقديم حلول محتملة لها. نحقق في التحديات التي تؤثر على المملكة ونكشف عن جوانب متعددة لهذه التحديات.
-نعتبر أنفسنا مرآة صادقة وشفافة تعكس أصوات المواطنين وتبرز صعوباتهم في مجالات مثل التعليم، والتنمية، والصحة، والبنية التحتية. هدفنا المستمر هو تقديم حلول عملية تلبي تطلعاتهم.
-نراقب ونكشف، مع التركيز على اكتشاف طرق لتحسين واقعنا."
-من السبت الى الخميس</desc>
-  </programme>
+<programme start="20261203193208 +0000" stop="20261203193525 +0000" channel="ARA: ROYA TV [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
 <programme start="20261201163000 +0000" stop="20261201173000 +0000" channel="ARA: ROYA [1080p]">
     <title lang="ar">نشرة الأخبار</title>
     <desc lang="ar">تبث يومياً على الهواء مباشرة الساعة 7:30 مساءً بتوقيت العاصمة الأردنية عمان، تتألف من أخبار سياسية، اجتماعية، اقتصادية، رياضية محلية وفلسطينية وعربية ودولية بالإضافة استعراض لحالة الطقس المتوقعة .</desc>
@@ -20742,17 +20717,10 @@
     <desc lang="ar">تنويه: يمكنكم مشاهدة مسلسل مولانا يوميا طيلة شهر رمضان المبارك على شاشة رؤيا فقط.
 يدور مسلسل "مولانا" حول شخصية شيخ قوي يتبعه مريدون وأنصار، ويتمتع بمكانة روحية واجتماعية، ويحظى باحترام الجميع حتى يقع في دوامة من الصراعات لتتغير هويته وتنكشف أسرار تربطه بعالم السلطة والفساد، ما يدفعه إلى مواجهة خيارات أخلاقية صعبة.</desc>
   </programme>
-<programme start="20261202210000 +0000" stop="20261203191645 +0000" channel="ARA: ROYA [1080p]">
+<programme start="20261202210000 +0000" stop="20261203193208 +0000" channel="ARA: ROYA [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-<programme start="20261203191645 +0000" stop="20261203191934 +0000" channel="ARA: ROYA [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
-<programme start="20261201153000 +0000" stop="20261201163000 +0000" channel="STC: ROYA  [1080p]">
-    <title lang="ar">من هنا نبدأ</title>
-    <desc lang="ar">"تسعى مبادرة 'من هنا نبدأ' إلى تسليط الضوء على المشكلات التي نواجهها يومياً وتقديم حلول محتملة لها. نحقق في التحديات التي تؤثر على المملكة ونكشف عن جوانب متعددة لهذه التحديات.
-نعتبر أنفسنا مرآة صادقة وشفافة تعكس أصوات المواطنين وتبرز صعوباتهم في مجالات مثل التعليم، والتنمية، والصحة، والبنية التحتية. هدفنا المستمر هو تقديم حلول عملية تلبي تطلعاتهم.
-نراقب ونكشف، مع التركيز على اكتشاف طرق لتحسين واقعنا."
-من السبت الى الخميس</desc>
-  </programme>
+<programme start="20261203193208 +0000" stop="20261203193525 +0000" channel="ARA: ROYA [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
 <programme start="20261201163000 +0000" stop="20261201173000 +0000" channel="STC: ROYA  [1080p]">
     <title lang="ar">نشرة الأخبار</title>
     <desc lang="ar">تبث يومياً على الهواء مباشرة الساعة 7:30 مساءً بتوقيت العاصمة الأردنية عمان، تتألف من أخبار سياسية، اجتماعية، اقتصادية، رياضية محلية وفلسطينية وعربية ودولية بالإضافة استعراض لحالة الطقس المتوقعة .</desc>
@@ -20862,15 +20830,10 @@
     <desc lang="ar">تنويه: يمكنكم مشاهدة مسلسل مولانا يوميا طيلة شهر رمضان المبارك على شاشة رؤيا فقط.
 يدور مسلسل "مولانا" حول شخصية شيخ قوي يتبعه مريدون وأنصار، ويتمتع بمكانة روحية واجتماعية، ويحظى باحترام الجميع حتى يقع في دوامة من الصراعات لتتغير هويته وتنكشف أسرار تربطه بعالم السلطة والفساد، ما يدفعه إلى مواجهة خيارات أخلاقية صعبة.</desc>
   </programme>
-<programme start="20261202210000 +0000" stop="20261203191645 +0000" channel="STC: ROYA  [1080p]">
+<programme start="20261202210000 +0000" stop="20261203193208 +0000" channel="STC: ROYA  [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-<programme start="20261203191645 +0000" stop="20261203191934 +0000" channel="STC: ROYA  [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
-<programme start="20261201160000 +0000" stop="20261201163000 +0000" channel="STC: SAUDI 1  [1080p]">
-    <title lang="ar">صلاة المغرب</title>
-    <title lang="en">Salat Al Maghreb</title>
-    <desc lang="en">‫‬</desc>
-  </programme>
+<programme start="20261203193208 +0000" stop="20261203193525 +0000" channel="STC: ROYA  [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
 <programme start="20261201163000 +0000" stop="20261201170000 +0000" channel="STC: SAUDI 1  [1080p]">
     <title lang="ar">تجربة فريدة</title>
     <title lang="en">Tajrobah Fareedah</title>
@@ -21842,11 +21805,6 @@
 <programme start="20261202195100 +0000" stop="20261203015400 +0000" channel="STC: SHARJAH TV  [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-<programme start="20261201155600 +0000" stop="20261201162800 +0000" channel="ARA: SHARQIA [1080p]">
-    <title lang="ar">سوالف أهلنا</title>
-    <title lang="en">Sawalef Ahlna</title>
-    <desc lang="ar">‫‫ينخرط المضيف في حوارات مع كبار السن في أحد المقاهي الشعبية في الإمارات العربية المتحدة، ويتناول تفاصيل حياتهم وتاريخهم وتقاليدهم.‬‬</desc>
-  </programme>
 <programme start="20261201162800 +0000" stop="20261201170000 +0000" channel="ARA: SHARQIA [1080p]">
     <title lang="ar">مغاصات الشرقية</title>
     <title lang="en">Maghasaat Al Sharqeyyah</title>
@@ -22312,10 +22270,10 @@
     <title lang="en">A'la Fekrah</title>
     <desc lang="ar">‫‫يقوم المضيف بالحديث عن قيم وأخلاق إسلامية مختلفة ويستكشف جوانبها المتعددة لمساعدة الناس على عيش حياة أفضل.‬‬</desc>
   </programme>
-<programme start="20261201155600 +0000" stop="20261201162800 +0000" channel="STC: SHARQIYA FROM KALBA  [1080p]">
-    <title lang="ar">سوالف أهلنا</title>
-    <title lang="en">Sawalef Ahlna</title>
-    <desc lang="ar">‫‫ينخرط المضيف في حوارات مع كبار السن في أحد المقاهي الشعبية في الإمارات العربية المتحدة، ويتناول تفاصيل حياتهم وتاريخهم وتقاليدهم.‬‬</desc>
+<programme start="20261203193000 +0000" stop="20261203194500 +0000" channel="ARA: SHARQIA [1080p]">
+    <title lang="ar">أنتم المستقبل</title>
+    <title lang="en">Antom Al Mostaqbal</title>
+    <desc lang="en">‫‬</desc>
   </programme>
 <programme start="20261201162800 +0000" stop="20261201170000 +0000" channel="STC: SHARQIYA FROM KALBA  [1080p]">
     <title lang="ar">مغاصات الشرقية</title>
@@ -22782,10 +22740,10 @@
     <title lang="en">A'la Fekrah</title>
     <desc lang="ar">‫‫يقوم المضيف بالحديث عن قيم وأخلاق إسلامية مختلفة ويستكشف جوانبها المتعددة لمساعدة الناس على عيش حياة أفضل.‬‬</desc>
   </programme>
-<programme start="20261201160000 +0000" stop="20261201163000 +0000" channel="STC: SPACETOON  [1080p]">
-    <title lang="ar">أفكار ثرية</title>
-    <title lang="en">Afkar Thareyyah</title>
-    <desc lang="ar">‫م1 ، ح18 : ‫يؤسس ماكس غراهام وأصدقاؤه شركة ناشئة تركز على التكنولوجيا المتقدمة، ويعتمدون على بعضهم البعض لابتكار اختراعات رائدة بهدف جذب المستثمرين.‬‬</desc>
+<programme start="20261203193000 +0000" stop="20261203194500 +0000" channel="STC: SHARQIYA FROM KALBA  [1080p]">
+    <title lang="ar">أنتم المستقبل</title>
+    <title lang="en">Antom Al Mostaqbal</title>
+    <desc lang="en">‫‬</desc>
   </programme>
 <programme start="20261201163000 +0000" stop="20261201170000 +0000" channel="STC: SPACETOON  [1080p]">
     <title lang="ar">إغ إينجلز كوكوتاما</title>
@@ -23492,6 +23450,11 @@
     <title lang="en">Les Miserables: Shoujo Cosette</title>
     <desc lang="ar">‫م1 ، ح37 : ‫تصبح حياة كوزيت بائسة بعد وفاة والدها، مما يجبر والدتها الشابة على تركها مع عائلة أخرى حتى تتمكن من الحصول على وظيفة ودعمها.‬‬</desc>
   </programme>
+<programme start="20261203193000 +0000" stop="20261203195200 +0000" channel="STC: SPACETOON  [1080p]">
+    <title lang="ar">شعلة ريكا</title>
+    <title lang="en">Sho'lat Recca</title>
+    <desc lang="ar">‫م1 ، ح5 : ‫يمتلك الفتى المراهق ريكا قوة تمكنه من التحكم بستة تنانين، ويواجه العديد من التحديات ليتعلم كيفية استخدام قواه.‬‬</desc>
+  </programme>
 <programme start="20261201141000 +0000" stop="20261201202500 +0000" channel="ARA: AD SPORT FIGHT  [1080p]">
     <title lang="en">10th Jiu-Jitsu Asian Championship Kazakhstan 2026</title>
     <desc lang="en">10th Jiu-Jitsu Asian Championship Kazakhstan 2026</desc>
@@ -23717,11 +23680,6 @@
     <desc lang="en">3rd Jiu-Jitsu Asian Youth Championship Kazakhstan 2026</desc>
     <category lang="en">Sport</category>
   </programme>
-<programme start="20261201160000 +0000" stop="20261201163000 +0000" channel="ARA: AD SPORT 1 [720p]">
-    <title lang="en">Documentary: EMAAR Super Cup 2026</title>
-    <desc lang="en">Documentary: EMAAR Super Cup 2026</desc>
-    <category lang="en">Sport</category>
-  </programme>
 <programme start="20261201163000 +0000" stop="20261201170000 +0000" channel="ARA: AD SPORT 1 [720p]">
     <title lang="en">Invincible 2026 : Season 1 (Ar)</title>
     <desc lang="en">Invincible 2026 : Season 1 (Ar)</desc>
@@ -23940,11 +23898,6 @@
 <programme start="20261203180000 +0000" stop="20261204023000 +0000" channel="ARA: AD SPORT 1 [720p]">
     <title lang="en">Program: Full Time 2026-2027</title>
     <desc lang="en">Program: Full Time 2026-2027</desc>
-    <category lang="en">Sport</category>
-  </programme>
-<programme start="20261201160000 +0000" stop="20261201163000 +0000" channel="ARA: STARZPLAY / AD SPORT 1 [720p]">
-    <title lang="en">Documentary: EMAAR Super Cup 2026</title>
-    <desc lang="en">Documentary: EMAAR Super Cup 2026</desc>
     <category lang="en">Sport</category>
   </programme>
 <programme start="20261201163000 +0000" stop="20261201170000 +0000" channel="ARA: STARZPLAY / AD SPORT 1 [720p]">
@@ -24167,11 +24120,6 @@
     <desc lang="en">Program: Full Time 2026-2027</desc>
     <category lang="en">Sport</category>
   </programme>
-<programme start="20261201160000 +0000" stop="20261201163000 +0000" channel="ARA: STARZPLAY / AD SPORTS 1 [1080p]">
-    <title lang="en">Documentary: EMAAR Super Cup 2026</title>
-    <desc lang="en">Documentary: EMAAR Super Cup 2026</desc>
-    <category lang="en">Sport</category>
-  </programme>
 <programme start="20261201163000 +0000" stop="20261201170000 +0000" channel="ARA: STARZPLAY / AD SPORTS 1 [1080p]">
     <title lang="en">Invincible 2026 : Season 1 (Ar)</title>
     <desc lang="en">Invincible 2026 : Season 1 (Ar)</desc>
@@ -24390,11 +24338,6 @@
 <programme start="20261203180000 +0000" stop="20261204023000 +0000" channel="ARA: STARZPLAY / AD SPORTS 1 [1080p]">
     <title lang="en">Program: Full Time 2026-2027</title>
     <desc lang="en">Program: Full Time 2026-2027</desc>
-    <category lang="en">Sport</category>
-  </programme>
-<programme start="20261201160000 +0000" stop="20261201163000 +0000" channel="STC: AD SPORTS 1  [1080p]">
-    <title lang="en">Documentary: EMAAR Super Cup 2026</title>
-    <desc lang="en">Documentary: EMAAR Super Cup 2026</desc>
     <category lang="en">Sport</category>
   </programme>
 <programme start="20261201163000 +0000" stop="20261201170000 +0000" channel="STC: AD SPORTS 1  [1080p]">
@@ -24777,12 +24720,6 @@
     <desc lang="en">UCI BMX Racing World Cup 2026 Highlights</desc>
     <category lang="en">Sport</category>
   </programme>
-<programme start="20261201160000 +0000" stop="20261201163000 +0000" channel="ARA: AD SPORT ASIA 1 [1080p]">
-    <title lang="en">Footballiga</title>
-    <title lang="ar">فُتبوليغا</title>
-    <desc lang="en">Tune in for insightful analysis and commentary on South American football.</desc>
-    <category lang="en">Sport</category>
-  </programme>
 <programme start="20261201163000 +0000" stop="20261201184500 +0000" channel="ARA: AD SPORT ASIA 1 [1080p]">
     <title lang="en">World Triathlon Championship</title>
     <title lang="ar">بطولة العالم للترايثلون</title>
@@ -25075,12 +25012,6 @@
     <title lang="en">Abu Dhabi Sports Asia 1</title>
     <title lang="ar">أبوظبي الرياضية آسيا 1</title>
     <desc lang="en">Sports coverage from around the globe.</desc>
-    <category lang="en">Sport</category>
-  </programme>
-<programme start="20261201160000 +0000" stop="20261201163000 +0000" channel="ARA: AD SPORT ASIA 1 [720p]">
-    <title lang="en">Footballiga</title>
-    <title lang="ar">فُتبوليغا</title>
-    <desc lang="en">Tune in for insightful analysis and commentary on South American football.</desc>
     <category lang="en">Sport</category>
   </programme>
 <programme start="20261201163000 +0000" stop="20261201184500 +0000" channel="ARA: AD SPORT ASIA 1 [720p]">
@@ -25879,12 +25810,6 @@
     <title lang="en">Abu Dhabi Sports Asia 2</title>
     <title lang="ar">أبوظبي الرياضية آسيا 2</title>
     <desc lang="en">Sports coverage from around the globe.</desc>
-    <category lang="en">Sport</category>
-  </programme>
-<programme start="20261201154000 +0000" stop="20261201163000 +0000" channel="STC: STARZPLAY SPORTS 3  [1080p]">
-    <title lang="en">Della Maddalena x Makhachev - UFC Main Event</title>
-    <title lang="ar">ديلا مادالينا × ماخاتشيف - يو إف سي الحدث الرئيسي</title>
-    <desc lang="en">UFC Main Event showcases the best fights of recent vintage, set up by pre-fight, interview-driven features that reveal the backstories of the athletes and their mind-sets.</desc>
     <category lang="en">Sport</category>
   </programme>
 <programme start="20261201163000 +0000" stop="20261201170000 +0000" channel="STC: STARZPLAY SPORTS 3  [1080p]">
@@ -30227,10 +30152,6 @@
     <title lang="en">Mili</title>
     <desc lang="en">Janhvi Kapoor,Sunny Kaushal,Jackie Shroff</desc>
   </programme>
-<programme start="20261201153000 +0000" stop="20261201162500 +0000" channel="STC: ZEE ALWAN  [1080p]">
-    <title lang="en">Qadari bela Lawn S3</title>
-    <desc lang="en">Zee Alwan a general entertainment channel, targeting Arabs across the Middle East and North Africa. Featuring an unparalleled selection of top-tier Indian drama, meticulously dubbed in Arabic.</desc>
-  </programme>
 <programme start="20261201162500 +0000" stop="20261201172000 +0000" channel="STC: ZEE ALWAN  [1080p]">
     <title lang="en">Qoloub Ananiah S1</title>
     <desc lang="en">Zee Alwan a general entertainment channel, targeting Arabs across the Middle East and North Africa. Featuring an unparalleled selection of top-tier Indian drama, meticulously dubbed in Arabic.</desc>
@@ -31934,10 +31855,10 @@ For the first time 11 Teams and 22 Drivers will compete to win the World Formula
     <desc lang="ar">وثائقي, علوم, طبيعة. رحلة مذهلة على جانبي أعظم الأنهار على الأرض الأمازون والميسيسيبي والنيل. مع نظرة أقرب للطبيعة حولهم والمناظر الخلابة الملهمة، حيث تغذي شرايين الحياة أشكالًا من الحياة البرية الاستثنائية وهي في طريقها عابرة للعالم بأسره، معززة لروابطه الجغرافية.</desc>
     <category lang="ar">برامج واقعية</category>
   </programme>
-<programme start="20261201160000 +0000" stop="20261201162500 +0000" channel="BG: CARTOON NETWORK [EXTRA]  [1080p]">
-    <title lang="ar">أدفنتشر تايم (موسم 1)</title>
-    <desc lang="ar">أطفال, حركة, مغامرة, رسوم متحركة. في أرض أوو خلال فترة ما بعد نهاية العالم، يقضي الشاب فين وصديقه الكلب السحري جيك أيامهما في محاربة الشر ومساعدة الأبرياء؛ فيخوضان العديد من المغامرات الرائعة. إخراج: بونج هي هان, لاري ليشليتر. تأليف: بيندليتون وارد, كينت أوزبورن.</desc>
-    <category lang="ar">برامج الأطفال</category>
+<programme start="20261203193000 +0000" stop="20261203203000 +0000" channel="TUBI: BBC EARTH  [1080p]">
+    <title lang="ar">يونيفيرس (موسم 1، حلقة3)</title>
+    <desc lang="ar">وثائقي, علوم, فضاء, اجتماعي. مهما كانت الاكتشافات البشرية حول كوكبنا أو الكواكب الأخرى، لا يزال العالم يخفي العديد من الأسرار الغامضة، فانضم إلى هذه الرحلة الرائعة لتكتشف ما لم تعرفه بعد.</desc>
+    <category lang="ar">برامج واقعية</category>
   </programme>
 <programme start="20261201162500 +0000" stop="20261201165000 +0000" channel="BG: CARTOON NETWORK [EXTRA]  [1080p]">
     <title lang="ar">كلارنس</title>
@@ -32349,9 +32270,9 @@ For the first time 11 Teams and 22 Drivers will compete to win the World Formula
     <desc lang="ar">أطفال, حركة, كوميدي, مغامرة, خيال, رسوم متحركة. يتمتع الأصدقاء الأبطال، روبن وذا بيست بوي، وغيرهما بقدرة كبيرة تمكنهم من إنقاذ مدينتهم والعالم. ولكن عندما لا يكون الأمر كذلك، يواجهون مشكلات سخيفة في التأقلم مع الحياة كل يوم دون وجود البالغين. صوت: جريج سيبس, سكوت مينفيل, كاري بايتون. تمثيل: هايندين والش. إخراج: لوك كورميكان, بيتر رضا ميكايل. تأليف:</desc>
     <category lang="ar">برامج الأطفال</category>
   </programme>
-<programme start="20261201160000 +0000" stop="20261201162500 +0000" channel="UK-NOWTV: CARTOON NETWORK [1080p]">
-    <title lang="ar">أدفنتشر تايم (موسم 1)</title>
-    <desc lang="ar">أطفال, حركة, مغامرة, رسوم متحركة. في أرض أوو خلال فترة ما بعد نهاية العالم، يقضي الشاب فين وصديقه الكلب السحري جيك أيامهما في محاربة الشر ومساعدة الأبرياء؛ فيخوضان العديد من المغامرات الرائعة. إخراج: بونج هي هان, لاري ليشليتر. تأليف: بيندليتون وارد, كينت أوزبورن.</desc>
+<programme start="20261203193000 +0000" stop="20261203195500 +0000" channel="BG: CARTOON NETWORK [EXTRA]  [1080p]">
+    <title lang="ar">كلارنس</title>
+    <desc lang="ar">أطفال, كوميدي, مغامرة. إلى جانب أصدقائه جيف وسومو، يحول كلارنس البالغ من العمر عشر سنوات المهام اليومية العادية إلى مغامرات مثيرة، من خلال ابتكار ألعاب سخيفة وحل المشكلات بشكل إبداعي. صوت: سبينسر روثبيل. إخراج: نيكى يانج. تأليف: سكايلر بيج.</desc>
     <category lang="ar">برامج الأطفال</category>
   </programme>
 <programme start="20261201162500 +0000" stop="20261201165000 +0000" channel="UK-NOWTV: CARTOON NETWORK [1080p]">
@@ -32764,9 +32685,9 @@ For the first time 11 Teams and 22 Drivers will compete to win the World Formula
     <desc lang="ar">أطفال, حركة, كوميدي, مغامرة, خيال, رسوم متحركة. يتمتع الأصدقاء الأبطال، روبن وذا بيست بوي، وغيرهما بقدرة كبيرة تمكنهم من إنقاذ مدينتهم والعالم. ولكن عندما لا يكون الأمر كذلك، يواجهون مشكلات سخيفة في التأقلم مع الحياة كل يوم دون وجود البالغين. صوت: جريج سيبس, سكوت مينفيل, كاري بايتون. تمثيل: هايندين والش. إخراج: لوك كورميكان, بيتر رضا ميكايل. تأليف:</desc>
     <category lang="ar">برامج الأطفال</category>
   </programme>
-<programme start="20261201160000 +0000" stop="20261201162500 +0000" channel="UK-NOWTV: CARTOON NETWORK [720p]">
-    <title lang="ar">أدفنتشر تايم (موسم 1)</title>
-    <desc lang="ar">أطفال, حركة, مغامرة, رسوم متحركة. في أرض أوو خلال فترة ما بعد نهاية العالم، يقضي الشاب فين وصديقه الكلب السحري جيك أيامهما في محاربة الشر ومساعدة الأبرياء؛ فيخوضان العديد من المغامرات الرائعة. إخراج: بونج هي هان, لاري ليشليتر. تأليف: بيندليتون وارد, كينت أوزبورن.</desc>
+<programme start="20261203193000 +0000" stop="20261203195500 +0000" channel="UK-NOWTV: CARTOON NETWORK [1080p]">
+    <title lang="ar">كلارنس</title>
+    <desc lang="ar">أطفال, كوميدي, مغامرة. إلى جانب أصدقائه جيف وسومو، يحول كلارنس البالغ من العمر عشر سنوات المهام اليومية العادية إلى مغامرات مثيرة، من خلال ابتكار ألعاب سخيفة وحل المشكلات بشكل إبداعي. صوت: سبينسر روثبيل. إخراج: نيكى يانج. تأليف: سكايلر بيج.</desc>
     <category lang="ar">برامج الأطفال</category>
   </programme>
 <programme start="20261201162500 +0000" stop="20261201165000 +0000" channel="UK-NOWTV: CARTOON NETWORK [720p]">
@@ -33179,6 +33100,11 @@ For the first time 11 Teams and 22 Drivers will compete to win the World Formula
     <desc lang="ar">أطفال, حركة, كوميدي, مغامرة, خيال, رسوم متحركة. يتمتع الأصدقاء الأبطال، روبن وذا بيست بوي، وغيرهما بقدرة كبيرة تمكنهم من إنقاذ مدينتهم والعالم. ولكن عندما لا يكون الأمر كذلك، يواجهون مشكلات سخيفة في التأقلم مع الحياة كل يوم دون وجود البالغين. صوت: جريج سيبس, سكوت مينفيل, كاري بايتون. تمثيل: هايندين والش. إخراج: لوك كورميكان, بيتر رضا ميكايل. تأليف:</desc>
     <category lang="ar">برامج الأطفال</category>
   </programme>
+<programme start="20261203193000 +0000" stop="20261203195500 +0000" channel="UK-NOWTV: CARTOON NETWORK [720p]">
+    <title lang="ar">كلارنس</title>
+    <desc lang="ar">أطفال, كوميدي, مغامرة. إلى جانب أصدقائه جيف وسومو، يحول كلارنس البالغ من العمر عشر سنوات المهام اليومية العادية إلى مغامرات مثيرة، من خلال ابتكار ألعاب سخيفة وحل المشكلات بشكل إبداعي. صوت: سبينسر روثبيل. إخراج: نيكى يانج. تأليف: سكايلر بيج.</desc>
+    <category lang="ar">برامج الأطفال</category>
+  </programme>
 <programme start="20261201160000 +0000" stop="20261201170000 +0000" channel="STC: CN ARABIC  [1080p]">
     <title lang="ar">وي بير بيرز</title>
     <desc lang="ar">أطفال, كوميدي, مغامرة, عائلي, خيال, رسوم متحركة. ثلاثة إخوة من الدببة عازمون على أن يصبحوا جزءاً من مجتمع البشر وأن يندمجوا مع من حولهم. ورغبةً منهم في العيش كالبشر، يبذلون قصارى جهدهم لتبني عاداتهم، وتكوين صداقات، والتأقلم مع الحياة اليومية.</desc>
@@ -33437,16 +33363,6 @@ For the first time 11 Teams and 22 Drivers will compete to win the World Formula
 <programme start="20261203190000 +0000" stop="20261203200000 +0000" channel="STC: CN ARABIC  [1080p]">
     <title lang="ar">ذا باورباف جيرلز</title>
     <desc lang="ar">أطفال, كرتون, مغامرة, خيال, رسوم متحركة. بلوسوم، وبابلز، وباتركب، ثلاثي من البطلات الخارقات المدافعات عن مدينة تاونزفيل. فباستخدام قواهن الخاصة، ينطلقن في مغامرات لا تتوقف لحماية مدينتهن وسكانها من كل أنواع الفوضى والكوارث. صوت: كاثي كافاديني, إليزابيث ديلي, تارا سترونج, توم كيني, توم كين, روجر جاكسون. إخراج: كريج ماكراكين. تأليف: كريج ماكراكين.</desc>
-    <category lang="ar">برامج الأطفال</category>
-  </programme>
-<programme start="20261201161000 +0000" stop="20261201163000 +0000" channel="IT: CARTOONITO [1080p]">
-    <title lang="ar">باتويلز (موسم 3، حلقة4)</title>
-    <desc lang="ar">أطفال, حركة, مغامرة, رسوم متحركة. يتعلم فريق المركبات الطائرة المكون من بام وريدبرد وباتوينج وباف دروساً مهمة أثناء مساعدتهم لباتمان والأبطال الخارقين الآخرين لحماية جوثام. تمثيل: جيكوب بيرتراند, ليليمار, ماديجان كاكمار, جوردان ريد, كيمبرلي بروكس, ميك وينجيرت, نواه كاي بنتلي. إخراج: مايكل جي. ستيرن. تأليف: مايكل جي. ستيرن.</desc>
-    <category lang="ar">برامج الأطفال</category>
-  </programme>
-<programme start="20261201163000 +0000" stop="20261201163500 +0000" channel="IT: CARTOONITO [1080p]">
-    <title lang="ar">بيبي ليمينجس (موسم 1، حلقة12)</title>
-    <desc lang="ar">أطفال, كوميدي, مغامرة, رسوم متحركة. تحول الحيوانات الصغيرة الغابة الكندية إلى ملعب كبير، حيث يخوضون مع أصدقائهم الصغار من الحيوانات مغامرات مرحة، ويكتشفون أن كل تحدي يمكن تجاوزه بالخيال والمرح. صوت: ماجالي روزنزويج. إخراج: أجاث مارميون. تأليف: أجاث مارميون.</desc>
     <category lang="ar">برامج الأطفال</category>
   </programme>
 <programme start="20261201163500 +0000" stop="20261201164500 +0000" channel="IT: CARTOONITO [1080p]">
@@ -34794,14 +34710,14 @@ For the first time 11 Teams and 22 Drivers will compete to win the World Formula
     <desc lang="ar">أطفال, رسوم متحركة, مغامرة. عرض لعودة باغز باني الشهير، المعروف بالتسبب فى الفوضى بشكل كوميدي. تمثيل: جيف بيرجمان, دي برادلي بيكر, جوشوا فونك. تأليف: إريك كوسكا.</desc>
     <category lang="ar">برامج الأطفال</category>
   </programme>
-<programme start="20261201161000 +0000" stop="20261201163000 +0000" channel="STC: CARTOONITO  [1080p]">
-    <title lang="ar">باتويلز (موسم 3، حلقة4)</title>
-    <desc lang="ar">أطفال, حركة, مغامرة, رسوم متحركة. يتعلم فريق المركبات الطائرة المكون من بام وريدبرد وباتوينج وباف دروساً مهمة أثناء مساعدتهم لباتمان والأبطال الخارقين الآخرين لحماية جوثام. تمثيل: جيكوب بيرتراند, ليليمار, ماديجان كاكمار, جوردان ريد, كيمبرلي بروكس, ميك وينجيرت, نواه كاي بنتلي. إخراج: مايكل جي. ستيرن. تأليف: مايكل جي. ستيرن.</desc>
+<programme start="20261203192500 +0000" stop="20261203193000 +0000" channel="IT: CARTOONITO [1080p]">
+    <title lang="ar">جريزي أند ذا ليمينجس (موسم 2، حلقة17)</title>
+    <desc lang="ar">أطفال, كوميدي, عائلي, رسوم متحركة. يسعى دب أشيب هادئ الطبع إلى العيش في سكينة واسترخاء داخل كوخ ناء في الغابة، لكن عصابة من حيوانات اللاموس المشاكسة والمولعة بالمغامرات تفسد هدوءه باستمرار، فتندلع بينهما صراعات هزلية ومطاردات محمومة. صوت: جوسلين شارير, بيير آلان دي غاريج, بيير كوفين, بين بوكيليت, داميان لاكيه. إخراج: فيكتور إيمانويل مولين. تأليف: ج</desc>
     <category lang="ar">برامج الأطفال</category>
   </programme>
-<programme start="20261201163000 +0000" stop="20261201163500 +0000" channel="STC: CARTOONITO  [1080p]">
-    <title lang="ar">بيبي ليمينجس (موسم 1، حلقة12)</title>
-    <desc lang="ar">أطفال, كوميدي, مغامرة, رسوم متحركة. تحول الحيوانات الصغيرة الغابة الكندية إلى ملعب كبير، حيث يخوضون مع أصدقائهم الصغار من الحيوانات مغامرات مرحة، ويكتشفون أن كل تحدي يمكن تجاوزه بالخيال والمرح. صوت: ماجالي روزنزويج. إخراج: أجاث مارميون. تأليف: أجاث مارميون.</desc>
+<programme start="20261203193000 +0000" stop="20261203194000 +0000" channel="IT: CARTOONITO [1080p]">
+    <title lang="ar">جريزي أند ذا ليمينجس (موسم 2، حلقة18)</title>
+    <desc lang="ar">أطفال, كوميدي, عائلي, رسوم متحركة. يسعى دب أشيب هادئ الطبع إلى العيش في سكينة واسترخاء داخل كوخ ناء في الغابة، لكن عصابة من حيوانات اللاموس المشاكسة والمولعة بالمغامرات تفسد هدوءه باستمرار، فتندلع بينهما صراعات هزلية ومطاردات محمومة. صوت: جوسلين شارير, بيير آلان دي غاريج, بيير كوفين, بين بوكيليت, داميان لاكيه. إخراج: فيكتور إيمانويل مولين. تأليف: ج</desc>
     <category lang="ar">برامج الأطفال</category>
   </programme>
 <programme start="20261201163500 +0000" stop="20261201164500 +0000" channel="STC: CARTOONITO  [1080p]">
@@ -36147,6 +36063,16 @@ For the first time 11 Teams and 22 Drivers will compete to win the World Formula
 <programme start="20261203191000 +0000" stop="20261203192500 +0000" channel="STC: CARTOONITO  [1080p]">
     <title lang="ar">ذا نيو لوني تونز (موسم 1، حلقة16)</title>
     <desc lang="ar">أطفال, رسوم متحركة, مغامرة. عرض لعودة باغز باني الشهير، المعروف بالتسبب فى الفوضى بشكل كوميدي. تمثيل: جيف بيرجمان, دي برادلي بيكر, جوشوا فونك. تأليف: إريك كوسكا.</desc>
+    <category lang="ar">برامج الأطفال</category>
+  </programme>
+<programme start="20261203192500 +0000" stop="20261203193000 +0000" channel="STC: CARTOONITO  [1080p]">
+    <title lang="ar">جريزي أند ذا ليمينجس (موسم 2، حلقة17)</title>
+    <desc lang="ar">أطفال, كوميدي, عائلي, رسوم متحركة. يسعى دب أشيب هادئ الطبع إلى العيش في سكينة واسترخاء داخل كوخ ناء في الغابة، لكن عصابة من حيوانات اللاموس المشاكسة والمولعة بالمغامرات تفسد هدوءه باستمرار، فتندلع بينهما صراعات هزلية ومطاردات محمومة. صوت: جوسلين شارير, بيير آلان دي غاريج, بيير كوفين, بين بوكيليت, داميان لاكيه. إخراج: فيكتور إيمانويل مولين. تأليف: ج</desc>
+    <category lang="ar">برامج الأطفال</category>
+  </programme>
+<programme start="20261203193000 +0000" stop="20261203194000 +0000" channel="STC: CARTOONITO  [1080p]">
+    <title lang="ar">جريزي أند ذا ليمينجس (موسم 2، حلقة18)</title>
+    <desc lang="ar">أطفال, كوميدي, عائلي, رسوم متحركة. يسعى دب أشيب هادئ الطبع إلى العيش في سكينة واسترخاء داخل كوخ ناء في الغابة، لكن عصابة من حيوانات اللاموس المشاكسة والمولعة بالمغامرات تفسد هدوءه باستمرار، فتندلع بينهما صراعات هزلية ومطاردات محمومة. صوت: جوسلين شارير, بيير آلان دي غاريج, بيير كوفين, بين بوكيليت, داميان لاكيه. إخراج: فيكتور إيمانويل مولين. تأليف: ج</desc>
     <category lang="ar">برامج الأطفال</category>
   </programme>
 <programme start="20261201160000 +0000" stop="20261201165000 +0000" channel="STC: DISCOVERY  [1080p]">
@@ -37874,11 +37800,6 @@ For the first time 11 Teams and 22 Drivers will compete to win the World Formula
     <desc lang="ar">وثائقي, تاريخ, تحقيقات, تليفزيون الواقع. استمتع بهذه الرحلة الاستكشافية الرائعة حول بريطانيا مع صائد الكنوز درو بريتشارد. فبرفقه فريقه من المرممين، يقوم بالبحث المستمر عن الأحجار الكريمة النادرة والأشياء الغريبة لإعادة استكشافها. شخصية حقيقية: درو بريتشارد, رالف أينسون, جون تي. تعليق صوتي: رالف أينسون.</desc>
     <category lang="ar">برامج واقعية</category>
   </programme>
-<programme start="20261201161000 +0000" stop="20261201163000 +0000" channel="OSN: DISNEY CHANNEL [1080p]">
-    <title lang="ar">ميراكولوس: مغامرات الدعسوقة والقط الأسود (موسم 2، حلقة27)</title>
-    <desc lang="ar">أطفال, حركة, مغامرة, عائلي, خيال, رسوم متحركة. مارينيت وأدريان طالبان مفعمان بالحيوية والنشاط يعيشان حياة عادية وسط الجميع؛ ولكن عند ظهور الأشرار والأخطار يتحولان إلى البطلين الخارقين الدعسوقة والقط الأسود؛ من أجل دحر الشر والتغلب عليه. صوت: كريستينا فالينزويلا, برايس بيبنبروك, ماكس ميتلمان, ميلا لي, كيث سيلفرستاين, كاري كيرانين, كريستوفر كوري سميث</desc>
-    <category lang="ar">برامج الأطفال</category>
-  </programme>
 <programme start="20261201163000 +0000" stop="20261201172000 +0000" channel="OSN: DISNEY CHANNEL [1080p]">
     <title lang="ar">فامبرينا (موسم 2، حلقة22)</title>
     <desc lang="ar">مسلسل, خيال علمي, كوميدي, مغامرة, عائلي, خيال, موسيقى. (الولايات المتحدة الأمريكية 2025, 27 دقيقة). رغبةً في تحقيق حلمها بالغناء، تتملص مصاصة دماء مراهقة من وصاية والديها المفرطة، وتتخفى في هيئة بشرية لتلتحق بمدرسة الفنون الأدائية؛ وكي لا ينكشف تقمصها، هناك شرط واحد يتطلب منها ألا تسمح لأي شيء بأن يوترها. تمثيل: جيوان لي, كنزي ريتشاردسون, فيث هيدلي</desc>
@@ -38524,11 +38445,6 @@ For the first time 11 Teams and 22 Drivers will compete to win the World Formula
     <desc lang="ar">مسلسل, كوميدي, دراما, خارق, عائلي, خيال. (الولايات المتحدة الأمريكية 2024, 24 دقيقة). يتخلى جاستن عن السحر الأبدي من أجل حياة طبيعية مع عائلته؛ لكن يهتز عالمه المسالم عندما تعرفه شقيقته أليكس على ساحرة يافعة تدعى بيلي، والتي تطلب منه المساعدة. تمثيل: ديفيد هنري, جانيس ليان براون, ألكايو ثيل, ماكس ماتينكو, تايلور كورا, ميمي جينوبولوس. إخراج: آندي في</desc>
     <category lang="ar">ترفيه</category>
   </programme>
-<programme start="20261201161000 +0000" stop="20261201163000 +0000" channel="STC: DISNEY CHANNEL  [1080p]">
-    <title lang="ar">ميراكولوس: مغامرات الدعسوقة والقط الأسود (موسم 2، حلقة27)</title>
-    <desc lang="ar">أطفال, حركة, مغامرة, عائلي, خيال, رسوم متحركة. مارينيت وأدريان طالبان مفعمان بالحيوية والنشاط يعيشان حياة عادية وسط الجميع؛ ولكن عند ظهور الأشرار والأخطار يتحولان إلى البطلين الخارقين الدعسوقة والقط الأسود؛ من أجل دحر الشر والتغلب عليه. صوت: كريستينا فالينزويلا, برايس بيبنبروك, ماكس ميتلمان, ميلا لي, كيث سيلفرستاين, كاري كيرانين, كريستوفر كوري سميث</desc>
-    <category lang="ar">برامج الأطفال</category>
-  </programme>
 <programme start="20261201163000 +0000" stop="20261201172000 +0000" channel="STC: DISNEY CHANNEL  [1080p]">
     <title lang="ar">فامبرينا (موسم 2، حلقة22)</title>
     <desc lang="ar">مسلسل, خيال علمي, كوميدي, مغامرة, عائلي, خيال, موسيقى. (الولايات المتحدة الأمريكية 2025, 27 دقيقة). رغبةً في تحقيق حلمها بالغناء، تتملص مصاصة دماء مراهقة من وصاية والديها المفرطة، وتتخفى في هيئة بشرية لتلتحق بمدرسة الفنون الأدائية؛ وكي لا ينكشف تقمصها، هناك شرط واحد يتطلب منها ألا تسمح لأي شيء بأن يوترها. تمثيل: جيوان لي, كنزي ريتشاردسون, فيث هيدلي</desc>
@@ -39173,11 +39089,6 @@ For the first time 11 Teams and 22 Drivers will compete to win the World Formula
     <title lang="ar">سحرة ما وراء ويفرلي بليس (موسم 1، حلقة2)</title>
     <desc lang="ar">مسلسل, كوميدي, دراما, خارق, عائلي, خيال. (الولايات المتحدة الأمريكية 2024, 24 دقيقة). يتخلى جاستن عن السحر الأبدي من أجل حياة طبيعية مع عائلته؛ لكن يهتز عالمه المسالم عندما تعرفه شقيقته أليكس على ساحرة يافعة تدعى بيلي، والتي تطلب منه المساعدة. تمثيل: ديفيد هنري, جانيس ليان براون, ألكايو ثيل, ماكس ماتينكو, تايلور كورا, ميمي جينوبولوس. إخراج: آندي في</desc>
     <category lang="ar">ترفيه</category>
-  </programme>
-<programme start="20261201161000 +0000" stop="20261201163000 +0000" channel="SW: DISNEY CHANNEL [1080p]">
-    <title lang="ar">ميراكولوس: مغامرات الدعسوقة والقط الأسود (موسم 2، حلقة27)</title>
-    <desc lang="ar">أطفال, حركة, مغامرة, عائلي, خيال, رسوم متحركة. مارينيت وأدريان طالبان مفعمان بالحيوية والنشاط يعيشان حياة عادية وسط الجميع؛ ولكن عند ظهور الأشرار والأخطار يتحولان إلى البطلين الخارقين الدعسوقة والقط الأسود؛ من أجل دحر الشر والتغلب عليه. صوت: كريستينا فالينزويلا, برايس بيبنبروك, ماكس ميتلمان, ميلا لي, كيث سيلفرستاين, كاري كيرانين, كريستوفر كوري سميث</desc>
-    <category lang="ar">برامج الأطفال</category>
   </programme>
 <programme start="20261201163000 +0000" stop="20261201172000 +0000" channel="SW: DISNEY CHANNEL [1080p]">
     <title lang="ar">فامبرينا (موسم 2، حلقة22)</title>
@@ -40874,6 +40785,11 @@ For the first time 11 Teams and 22 Drivers will compete to win the World Formula
     <desc lang="ar">أطفال, كوميدي, كرتون, عائلي, رسوم متحركة. يقوم الفأر الصغير ميكي بعرض أنشطة مختلفة مثل التلوين ولعب الألعاب الممتعة لأطفال ما قبل المدرسة ، وأيضا يعرفنا بأصدقائه المضحكين. تمثيل: توني أنسلمو, بيل فارمر, تريس ماكنيل, روسي تيلور, وايان الواين. إخراج: دونوفان كوك. تأليف: بوبز جيناوي.</desc>
     <category lang="ar">برامج الأطفال</category>
   </programme>
+<programme start="20261203193000 +0000" stop="20261203195500 +0000" channel="OSN: DISNEY JUNIOR [1080p]">
+    <title lang="ar">الأميرة صوفيا (موسم 1، حلقة2)</title>
+    <desc lang="ar">أطفال, كرتون, مغامرة, عائلي, خيال, رسوم متحركة. ولأن التصرف كالأمراء يجب أن ينبع من القلب، تقوم ثلاثة جنيات بمساعدة صوفيا علي هذ الأمر، حيث تزوجت والدتها بالملك و صوفيا أصبحت الأميرة الجديدة. تمثيل: أريل وينتر, دارسي روز بيرنس, سارا راميريز, ترافيس ويلينجهام, زاك كاليسون. تأليف: كريج جيربر. إخراج: جامي ميشيل, لاري ليشليتر.</desc>
+    <category lang="ar">برامج الأطفال</category>
+  </programme>
 <programme start="20261201161500 +0000" stop="20261201164000 +0000" channel="STC: DISNEY JUNIOR  [1080p]">
     <title lang="ar">الأميرة صوفيا (موسم 1، حلقة8)</title>
     <desc lang="ar">أطفال, كرتون, مغامرة, عائلي, خيال, رسوم متحركة. ولأن التصرف كالأمراء يجب أن ينبع من القلب، تقوم ثلاثة جنيات بمساعدة صوفيا علي هذ الأمر، حيث تزوجت والدتها بالملك و صوفيا أصبحت الأميرة الجديدة. تمثيل: أريل وينتر, دارسي روز بيرنس, سارا راميريز, ترافيس ويلينجهام, زاك كاليسون. تأليف: كريج جيربر. إخراج: جامي ميشيل, لاري ليشليتر.</desc>
@@ -41924,6 +41840,11 @@ For the first time 11 Teams and 22 Drivers will compete to win the World Formula
     <desc lang="ar">أطفال, كوميدي, كرتون, عائلي, رسوم متحركة. يقوم الفأر الصغير ميكي بعرض أنشطة مختلفة مثل التلوين ولعب الألعاب الممتعة لأطفال ما قبل المدرسة ، وأيضا يعرفنا بأصدقائه المضحكين. تمثيل: توني أنسلمو, بيل فارمر, تريس ماكنيل, روسي تيلور, وايان الواين. إخراج: دونوفان كوك. تأليف: بوبز جيناوي.</desc>
     <category lang="ar">برامج الأطفال</category>
   </programme>
+<programme start="20261203193000 +0000" stop="20261203195500 +0000" channel="STC: DISNEY JUNIOR  [1080p]">
+    <title lang="ar">الأميرة صوفيا (موسم 1، حلقة2)</title>
+    <desc lang="ar">أطفال, كرتون, مغامرة, عائلي, خيال, رسوم متحركة. ولأن التصرف كالأمراء يجب أن ينبع من القلب، تقوم ثلاثة جنيات بمساعدة صوفيا علي هذ الأمر، حيث تزوجت والدتها بالملك و صوفيا أصبحت الأميرة الجديدة. تمثيل: أريل وينتر, دارسي روز بيرنس, سارا راميريز, ترافيس ويلينجهام, زاك كاليسون. تأليف: كريج جيربر. إخراج: جامي ميشيل, لاري ليشليتر.</desc>
+    <category lang="ar">برامج الأطفال</category>
+  </programme>
 <programme start="20261201160000 +0000" stop="20261201170000 +0000" channel="IT: FOOD NETWORK [4K-Q]">
     <title lang="ar">تشوبد (موسم 58، حلقة10)</title>
     <desc lang="ar">برنامج, طهي, مسابقة, تليفزيون الواقع. (المملكة المتحدة 2007, 60 دقيقة). يتنافس مجموعة من المشاهير مؤلفة من 16 شخص في مسابقة طبخ هي الأصعب على الإطلاق، بهدف ضمان مكان واحد للفوز بمبلغ 50 ألف دولار. تقديم: تيد ألان. حكم: أماندا فريتاج, مارك مرفي, سكوت كونانت.</desc>
@@ -42286,6 +42207,11 @@ For the first time 11 Teams and 22 Drivers will compete to win the World Formula
   </programme>
 <programme start="20261203190000 +0000" stop="20261203193000 +0000" channel="IT: FOOD NETWORK [4K-Q]">
     <title lang="ar">ديليشس ميس براون (موسم 1، حلقة2)</title>
+    <desc lang="ar">برنامج, طهي, طعام. (الولايات المتحدة الأمريكية 2019, 20 دقيقة). تقدم الشيف كارديا براون وصفات مختلفة ولذيذة من كارولينا الجنوبية. تقديم: كارديا براون.</desc>
+    <category lang="ar">ترفيه</category>
+  </programme>
+<programme start="20261203193000 +0000" stop="20261203200000 +0000" channel="IT: FOOD NETWORK [4K-Q]">
+    <title lang="ar">ديليشس ميس براون (موسم 1، حلقة3)</title>
     <desc lang="ar">برنامج, طهي, طعام. (الولايات المتحدة الأمريكية 2019, 20 دقيقة). تقدم الشيف كارديا براون وصفات مختلفة ولذيذة من كارولينا الجنوبية. تقديم: كارديا براون.</desc>
     <category lang="ar">ترفيه</category>
   </programme>
@@ -42654,6 +42580,11 @@ For the first time 11 Teams and 22 Drivers will compete to win the World Formula
     <desc lang="ar">برنامج, طهي, طعام. (الولايات المتحدة الأمريكية 2019, 20 دقيقة). تقدم الشيف كارديا براون وصفات مختلفة ولذيذة من كارولينا الجنوبية. تقديم: كارديا براون.</desc>
     <category lang="ar">ترفيه</category>
   </programme>
+<programme start="20261203193000 +0000" stop="20261203200000 +0000" channel="STC: FOOD NETWORK  [1080p]">
+    <title lang="ar">ديليشس ميس براون (موسم 1، حلقة3)</title>
+    <desc lang="ar">برنامج, طهي, طعام. (الولايات المتحدة الأمريكية 2019, 20 دقيقة). تقدم الشيف كارديا براون وصفات مختلفة ولذيذة من كارولينا الجنوبية. تقديم: كارديا براون.</desc>
+    <category lang="ar">ترفيه</category>
+  </programme>
 <programme start="20261201160000 +0000" stop="20261201170000 +0000" channel="USA: FOOD NETWORK WEST [720p]">
     <title lang="ar">تشوبد (موسم 58، حلقة10)</title>
     <desc lang="ar">برنامج, طهي, مسابقة, تليفزيون الواقع. (المملكة المتحدة 2007, 60 دقيقة). يتنافس مجموعة من المشاهير مؤلفة من 16 شخص في مسابقة طبخ هي الأصعب على الإطلاق، بهدف ضمان مكان واحد للفوز بمبلغ 50 ألف دولار. تقديم: تيد ألان. حكم: أماندا فريتاج, مارك مرفي, سكوت كونانت.</desc>
@@ -43016,6 +42947,11 @@ For the first time 11 Teams and 22 Drivers will compete to win the World Formula
   </programme>
 <programme start="20261203190000 +0000" stop="20261203193000 +0000" channel="USA: FOOD NETWORK WEST [720p]">
     <title lang="ar">ديليشس ميس براون (موسم 1، حلقة2)</title>
+    <desc lang="ar">برنامج, طهي, طعام. (الولايات المتحدة الأمريكية 2019, 20 دقيقة). تقدم الشيف كارديا براون وصفات مختلفة ولذيذة من كارولينا الجنوبية. تقديم: كارديا براون.</desc>
+    <category lang="ar">ترفيه</category>
+  </programme>
+<programme start="20261203193000 +0000" stop="20261203200000 +0000" channel="USA: FOOD NETWORK WEST [720p]">
+    <title lang="ar">ديليشس ميس براون (موسم 1، حلقة3)</title>
     <desc lang="ar">برنامج, طهي, طعام. (الولايات المتحدة الأمريكية 2019, 20 دقيقة). تقدم الشيف كارديا براون وصفات مختلفة ولذيذة من كارولينا الجنوبية. تقديم: كارديا براون.</desc>
     <category lang="ar">ترفيه</category>
   </programme>
@@ -43384,10 +43320,10 @@ For the first time 11 Teams and 22 Drivers will compete to win the World Formula
     <desc lang="ar">برنامج, طهي, طعام. (الولايات المتحدة الأمريكية 2019, 20 دقيقة). تقدم الشيف كارديا براون وصفات مختلفة ولذيذة من كارولينا الجنوبية. تقديم: كارديا براون.</desc>
     <category lang="ar">ترفيه</category>
   </programme>
-<programme start="20261201160900 +0000" stop="20261201163200 +0000" channel="STC: HGTV  [1080p]">
-    <title lang="ar">ماي لوتري دريم هوم (موسم 2، حلقة4)</title>
-    <desc lang="ar">أسلوب حياة, اجتماعي, عائلي, تصميم داخلي, تصميم خارجي. يتجول فائزون اليانصيب المحظوظون في كل مكان سعيًا منهم لإيجاد البقعة المثالية ليعيشوا فيها بقية حياتهم محاطين بسعادة أبدية. تقديم: ديفيد برومستاد. شخصية حقيقية: لانا ماكنزي, شانا كول, ديون راشيل برومستاد.</desc>
-    <category lang="ar">برامج واقعية</category>
+<programme start="20261203193000 +0000" stop="20261203200000 +0000" channel="USA: FOOD NETWORK [720p]">
+    <title lang="ar">ديليشس ميس براون (موسم 1، حلقة3)</title>
+    <desc lang="ar">برنامج, طهي, طعام. (الولايات المتحدة الأمريكية 2019, 20 دقيقة). تقدم الشيف كارديا براون وصفات مختلفة ولذيذة من كارولينا الجنوبية. تقديم: كارديا براون.</desc>
+    <category lang="ar">ترفيه</category>
   </programme>
 <programme start="20261201163200 +0000" stop="20261201171900 +0000" channel="STC: HGTV  [1080p]">
     <title lang="ar">فيكسر تو فابولاس (موسم 3، حلقة2)</title>
@@ -43797,11 +43733,6 @@ For the first time 11 Teams and 22 Drivers will compete to win the World Formula
     <desc lang="ar">وثائقي, تصميم داخلي, تصميم خارجي. يواجه كاموهاي وتريستين كالاما أصعب التحديات لتجديد المنازل في أوهاو هاواي، حيث يتحول كل مشروع إلى مغامرة جريئة بسبب القوانين الصارمة والمخاطر العالية. تقديم: تريستين كالاما, كاموهاي كالاما.</desc>
     <category lang="ar">برامج واقعية</category>
   </programme>
-<programme start="20261201160900 +0000" stop="20261201163200 +0000" channel="USA: HGTV WEST [720p]">
-    <title lang="ar">ماي لوتري دريم هوم (موسم 2، حلقة4)</title>
-    <desc lang="ar">أسلوب حياة, اجتماعي, عائلي, تصميم داخلي, تصميم خارجي. يتجول فائزون اليانصيب المحظوظون في كل مكان سعيًا منهم لإيجاد البقعة المثالية ليعيشوا فيها بقية حياتهم محاطين بسعادة أبدية. تقديم: ديفيد برومستاد. شخصية حقيقية: لانا ماكنزي, شانا كول, ديون راشيل برومستاد.</desc>
-    <category lang="ar">برامج واقعية</category>
-  </programme>
 <programme start="20261201163200 +0000" stop="20261201171900 +0000" channel="USA: HGTV WEST [720p]">
     <title lang="ar">فيكسر تو فابولاس (موسم 3، حلقة2)</title>
     <desc lang="ar">أسلوب حياة, تليفزيون الواقع, تصميم داخلي. يعمل ديف وجيني مارز على ترميم المنازل التاريخية. تقديم: جيني مارز, ديف مارز.</desc>
@@ -44208,11 +44139,6 @@ For the first time 11 Teams and 22 Drivers will compete to win the World Formula
 <programme start="20261203185500 +0000" stop="20261203194500 +0000" channel="USA: HGTV WEST [720p]">
     <title lang="ar">رينوفيشن ألوها (موسم 3، حلقة1)</title>
     <desc lang="ar">وثائقي, تصميم داخلي, تصميم خارجي. يواجه كاموهاي وتريستين كالاما أصعب التحديات لتجديد المنازل في أوهاو هاواي، حيث يتحول كل مشروع إلى مغامرة جريئة بسبب القوانين الصارمة والمخاطر العالية. تقديم: تريستين كالاما, كاموهاي كالاما.</desc>
-    <category lang="ar">برامج واقعية</category>
-  </programme>
-<programme start="20261201160900 +0000" stop="20261201163200 +0000" channel="USA: HGTV [720p]">
-    <title lang="ar">ماي لوتري دريم هوم (موسم 2، حلقة4)</title>
-    <desc lang="ar">أسلوب حياة, اجتماعي, عائلي, تصميم داخلي, تصميم خارجي. يتجول فائزون اليانصيب المحظوظون في كل مكان سعيًا منهم لإيجاد البقعة المثالية ليعيشوا فيها بقية حياتهم محاطين بسعادة أبدية. تقديم: ديفيد برومستاد. شخصية حقيقية: لانا ماكنزي, شانا كول, ديون راشيل برومستاد.</desc>
     <category lang="ar">برامج واقعية</category>
   </programme>
 <programme start="20261201163200 +0000" stop="20261201171900 +0000" channel="USA: HGTV [720p]">
@@ -47319,12 +47245,6 @@ For the first time 11 Teams and 22 Drivers will compete to win the World Formula
     <category lang="en">Live</category>
     <category lang="en">Volleyball</category>
   </programme>
-<programme start="20261201160000 +0000" stop="20261201163000 +0000" channel="ARA: BEIN SPORTS 1 [1080p]">
-    <title lang="en">Ligue 1 Weekly Review - 2026/2027</title>
-    <desc lang="en">Every game, goal, penalty, red card and everything in between is squeezed into this Ligue 1 weekly show to ensure no football fan misses a kick across the game season.</desc>
-    <category lang="ar">الدوري الفرنسي</category>
-    <category lang="en">French League - Ligue 1</category>
-  </programme>
 <programme start="20261201163000 +0000" stop="20261201170000 +0000" channel="ARA: BEIN SPORTS 1 [1080p]">
     <title lang="en">PSG vs Lorient - French Ligue 1 2026/2027 - Week 12</title>
     <desc lang="en">All 306 matches from the Ligue 1 2026 – 2027 season are live and exclusive only on beIN SPORTS. Paris Saint-Germain are the defending Champions having secured their historic 14th top-flight title last season.</desc>
@@ -47701,11 +47621,12 @@ Arsenal are the defending Champions.</desc>
     <category lang="ar">الدوري الفرنسي</category>
     <category lang="en">French League - Ligue 1</category>
   </programme>
-<programme start="20261201160000 +0000" stop="20261201163000 +0000" channel="ARA: BEIN SPORTS 1 [720p]">
-    <title lang="en">Ligue 1 Weekly Review - 2026/2027</title>
-    <desc lang="en">Every game, goal, penalty, red card and everything in between is squeezed into this Ligue 1 weekly show to ensure no football fan misses a kick across the game season.</desc>
-    <category lang="ar">الدوري الفرنسي</category>
-    <category lang="en">French League - Ligue 1</category>
+<programme start="20261203193000 +0000" stop="20261203223000 +0000" channel="ARA: BEIN SPORTS 1 [1080p]">
+    <title lang="en">Tottenham Hotspur vs Fulham - English Premier League 2026/2027 - Week 13 ‎• Live 🔵‎</title>
+    <desc lang="en">Spurs have failed to win either of their last two home league games against Fulham, last going three without a win against the Cottagers between 1947 and 1949. Fulham have won four of their last five Premier League games against Spurs, more than they had in their previous 26.</desc>
+    <category lang="ar">الدوري الإنجليزي الممتاز</category>
+    <category lang="en">Live</category>
+    <category lang="en">English Premier League</category>
   </programme>
 <programme start="20261201163000 +0000" stop="20261201170000 +0000" channel="ARA: BEIN SPORTS 1 [720p]">
     <title lang="en">PSG vs Lorient - French Ligue 1 2026/2027 - Week 12</title>
@@ -48083,11 +48004,12 @@ Arsenal are the defending Champions.</desc>
     <category lang="ar">الدوري الفرنسي</category>
     <category lang="en">French League - Ligue 1</category>
   </programme>
-<programme start="20261201160000 +0000" stop="20261201163000 +0000" channel="ARA: BEIN SPORTS 1 [H265]">
-    <title lang="en">Ligue 1 Weekly Review - 2026/2027</title>
-    <desc lang="en">Every game, goal, penalty, red card and everything in between is squeezed into this Ligue 1 weekly show to ensure no football fan misses a kick across the game season.</desc>
-    <category lang="ar">الدوري الفرنسي</category>
-    <category lang="en">French League - Ligue 1</category>
+<programme start="20261203193000 +0000" stop="20261203223000 +0000" channel="ARA: BEIN SPORTS 1 [720p]">
+    <title lang="en">Tottenham Hotspur vs Fulham - English Premier League 2026/2027 - Week 13 ‎• Live 🔵‎</title>
+    <desc lang="en">Spurs have failed to win either of their last two home league games against Fulham, last going three without a win against the Cottagers between 1947 and 1949. Fulham have won four of their last five Premier League games against Spurs, more than they had in their previous 26.</desc>
+    <category lang="ar">الدوري الإنجليزي الممتاز</category>
+    <category lang="en">Live</category>
+    <category lang="en">English Premier League</category>
   </programme>
 <programme start="20261201163000 +0000" stop="20261201170000 +0000" channel="ARA: BEIN SPORTS 1 [H265]">
     <title lang="en">PSG vs Lorient - French Ligue 1 2026/2027 - Week 12</title>
@@ -48465,11 +48387,12 @@ Arsenal are the defending Champions.</desc>
     <category lang="ar">الدوري الفرنسي</category>
     <category lang="en">French League - Ligue 1</category>
   </programme>
-<programme start="20261201160000 +0000" stop="20261201163000 +0000" channel="ARA: BEIN SPORTS 1 [[4K-Q]-Q]">
-    <title lang="en">Ligue 1 Weekly Review - 2026/2027</title>
-    <desc lang="en">Every game, goal, penalty, red card and everything in between is squeezed into this Ligue 1 weekly show to ensure no football fan misses a kick across the game season.</desc>
-    <category lang="ar">الدوري الفرنسي</category>
-    <category lang="en">French League - Ligue 1</category>
+<programme start="20261203193000 +0000" stop="20261203223000 +0000" channel="ARA: BEIN SPORTS 1 [H265]">
+    <title lang="en">Tottenham Hotspur vs Fulham - English Premier League 2026/2027 - Week 13 ‎• Live 🔵‎</title>
+    <desc lang="en">Spurs have failed to win either of their last two home league games against Fulham, last going three without a win against the Cottagers between 1947 and 1949. Fulham have won four of their last five Premier League games against Spurs, more than they had in their previous 26.</desc>
+    <category lang="ar">الدوري الإنجليزي الممتاز</category>
+    <category lang="en">Live</category>
+    <category lang="en">English Premier League</category>
   </programme>
 <programme start="20261201163000 +0000" stop="20261201170000 +0000" channel="ARA: BEIN SPORTS 1 [[4K-Q]-Q]">
     <title lang="en">PSG vs Lorient - French Ligue 1 2026/2027 - Week 12</title>
@@ -48847,11 +48770,12 @@ Arsenal are the defending Champions.</desc>
     <category lang="ar">الدوري الفرنسي</category>
     <category lang="en">French League - Ligue 1</category>
   </programme>
-<programme start="20261201160000 +0000" stop="20261201163000 +0000" channel="AU: BEIN SPORTS 1 [720p]">
-    <title lang="en">Ligue 1 Weekly Review - 2026/2027</title>
-    <desc lang="en">Every game, goal, penalty, red card and everything in between is squeezed into this Ligue 1 weekly show to ensure no football fan misses a kick across the game season.</desc>
-    <category lang="ar">الدوري الفرنسي</category>
-    <category lang="en">French League - Ligue 1</category>
+<programme start="20261203193000 +0000" stop="20261203223000 +0000" channel="ARA: BEIN SPORTS 1 [[4K-Q]-Q]">
+    <title lang="en">Tottenham Hotspur vs Fulham - English Premier League 2026/2027 - Week 13 ‎• Live 🔵‎</title>
+    <desc lang="en">Spurs have failed to win either of their last two home league games against Fulham, last going three without a win against the Cottagers between 1947 and 1949. Fulham have won four of their last five Premier League games against Spurs, more than they had in their previous 26.</desc>
+    <category lang="ar">الدوري الإنجليزي الممتاز</category>
+    <category lang="en">Live</category>
+    <category lang="en">English Premier League</category>
   </programme>
 <programme start="20261201163000 +0000" stop="20261201170000 +0000" channel="AU: BEIN SPORTS 1 [720p]">
     <title lang="en">PSG vs Lorient - French Ligue 1 2026/2027 - Week 12</title>
@@ -49229,11 +49153,12 @@ Arsenal are the defending Champions.</desc>
     <category lang="ar">الدوري الفرنسي</category>
     <category lang="en">French League - Ligue 1</category>
   </programme>
-<programme start="20261201160000 +0000" stop="20261201163000 +0000" channel="BEIN SPORT TOD 1 [1080p]">
-    <title lang="en">Ligue 1 Weekly Review - 2026/2027</title>
-    <desc lang="en">Every game, goal, penalty, red card and everything in between is squeezed into this Ligue 1 weekly show to ensure no football fan misses a kick across the game season.</desc>
-    <category lang="ar">الدوري الفرنسي</category>
-    <category lang="en">French League - Ligue 1</category>
+<programme start="20261203193000 +0000" stop="20261203223000 +0000" channel="AU: BEIN SPORTS 1 [720p]">
+    <title lang="en">Tottenham Hotspur vs Fulham - English Premier League 2026/2027 - Week 13 ‎• Live 🔵‎</title>
+    <desc lang="en">Spurs have failed to win either of their last two home league games against Fulham, last going three without a win against the Cottagers between 1947 and 1949. Fulham have won four of their last five Premier League games against Spurs, more than they had in their previous 26.</desc>
+    <category lang="ar">الدوري الإنجليزي الممتاز</category>
+    <category lang="en">Live</category>
+    <category lang="en">English Premier League</category>
   </programme>
 <programme start="20261201163000 +0000" stop="20261201170000 +0000" channel="BEIN SPORT TOD 1 [1080p]">
     <title lang="en">PSG vs Lorient - French Ligue 1 2026/2027 - Week 12</title>
@@ -49611,11 +49536,12 @@ Arsenal are the defending Champions.</desc>
     <category lang="ar">الدوري الفرنسي</category>
     <category lang="en">French League - Ligue 1</category>
   </programme>
-<programme start="20261201160000 +0000" stop="20261201163000 +0000" channel="BEIN SPORTS1  [[4K-Q]-Q]">
-    <title lang="en">Ligue 1 Weekly Review - 2026/2027</title>
-    <desc lang="en">Every game, goal, penalty, red card and everything in between is squeezed into this Ligue 1 weekly show to ensure no football fan misses a kick across the game season.</desc>
-    <category lang="ar">الدوري الفرنسي</category>
-    <category lang="en">French League - Ligue 1</category>
+<programme start="20261203193000 +0000" stop="20261203223000 +0000" channel="BEIN SPORT TOD 1 [1080p]">
+    <title lang="en">Tottenham Hotspur vs Fulham - English Premier League 2026/2027 - Week 13 ‎• Live 🔵‎</title>
+    <desc lang="en">Spurs have failed to win either of their last two home league games against Fulham, last going three without a win against the Cottagers between 1947 and 1949. Fulham have won four of their last five Premier League games against Spurs, more than they had in their previous 26.</desc>
+    <category lang="ar">الدوري الإنجليزي الممتاز</category>
+    <category lang="en">Live</category>
+    <category lang="en">English Premier League</category>
   </programme>
 <programme start="20261201163000 +0000" stop="20261201170000 +0000" channel="BEIN SPORTS1  [[4K-Q]-Q]">
     <title lang="en">PSG vs Lorient - French Ligue 1 2026/2027 - Week 12</title>
@@ -49993,11 +49919,12 @@ Arsenal are the defending Champions.</desc>
     <category lang="ar">الدوري الفرنسي</category>
     <category lang="en">French League - Ligue 1</category>
   </programme>
-<programme start="20261201160000 +0000" stop="20261201163000 +0000" channel="BEIN SPORTS1  [[4K-Q]-Q] [4K-Q]">
-    <title lang="en">Ligue 1 Weekly Review - 2026/2027</title>
-    <desc lang="en">Every game, goal, penalty, red card and everything in between is squeezed into this Ligue 1 weekly show to ensure no football fan misses a kick across the game season.</desc>
-    <category lang="ar">الدوري الفرنسي</category>
-    <category lang="en">French League - Ligue 1</category>
+<programme start="20261203193000 +0000" stop="20261203223000 +0000" channel="BEIN SPORTS1  [[4K-Q]-Q]">
+    <title lang="en">Tottenham Hotspur vs Fulham - English Premier League 2026/2027 - Week 13 ‎• Live 🔵‎</title>
+    <desc lang="en">Spurs have failed to win either of their last two home league games against Fulham, last going three without a win against the Cottagers between 1947 and 1949. Fulham have won four of their last five Premier League games against Spurs, more than they had in their previous 26.</desc>
+    <category lang="ar">الدوري الإنجليزي الممتاز</category>
+    <category lang="en">Live</category>
+    <category lang="en">English Premier League</category>
   </programme>
 <programme start="20261201163000 +0000" stop="20261201170000 +0000" channel="BEIN SPORTS1  [[4K-Q]-Q] [4K-Q]">
     <title lang="en">PSG vs Lorient - French Ligue 1 2026/2027 - Week 12</title>
@@ -50375,11 +50302,12 @@ Arsenal are the defending Champions.</desc>
     <category lang="ar">الدوري الفرنسي</category>
     <category lang="en">French League - Ligue 1</category>
   </programme>
-<programme start="20261201160000 +0000" stop="20261201163000 +0000" channel="BEIN SPORTS1 G [[4K-Q]-Q]">
-    <title lang="en">Ligue 1 Weekly Review - 2026/2027</title>
-    <desc lang="en">Every game, goal, penalty, red card and everything in between is squeezed into this Ligue 1 weekly show to ensure no football fan misses a kick across the game season.</desc>
-    <category lang="ar">الدوري الفرنسي</category>
-    <category lang="en">French League - Ligue 1</category>
+<programme start="20261203193000 +0000" stop="20261203223000 +0000" channel="BEIN SPORTS1  [[4K-Q]-Q] [4K-Q]">
+    <title lang="en">Tottenham Hotspur vs Fulham - English Premier League 2026/2027 - Week 13 ‎• Live 🔵‎</title>
+    <desc lang="en">Spurs have failed to win either of their last two home league games against Fulham, last going three without a win against the Cottagers between 1947 and 1949. Fulham have won four of their last five Premier League games against Spurs, more than they had in their previous 26.</desc>
+    <category lang="ar">الدوري الإنجليزي الممتاز</category>
+    <category lang="en">Live</category>
+    <category lang="en">English Premier League</category>
   </programme>
 <programme start="20261201163000 +0000" stop="20261201170000 +0000" channel="BEIN SPORTS1 G [[4K-Q]-Q]">
     <title lang="en">PSG vs Lorient - French Ligue 1 2026/2027 - Week 12</title>
@@ -50757,11 +50685,12 @@ Arsenal are the defending Champions.</desc>
     <category lang="ar">الدوري الفرنسي</category>
     <category lang="en">French League - Ligue 1</category>
   </programme>
-<programme start="20261201160000 +0000" stop="20261201163000 +0000" channel="CAN: BEIN SPORTS 1 [720p]">
-    <title lang="en">Ligue 1 Weekly Review - 2026/2027</title>
-    <desc lang="en">Every game, goal, penalty, red card and everything in between is squeezed into this Ligue 1 weekly show to ensure no football fan misses a kick across the game season.</desc>
-    <category lang="ar">الدوري الفرنسي</category>
-    <category lang="en">French League - Ligue 1</category>
+<programme start="20261203193000 +0000" stop="20261203223000 +0000" channel="BEIN SPORTS1 G [[4K-Q]-Q]">
+    <title lang="en">Tottenham Hotspur vs Fulham - English Premier League 2026/2027 - Week 13 ‎• Live 🔵‎</title>
+    <desc lang="en">Spurs have failed to win either of their last two home league games against Fulham, last going three without a win against the Cottagers between 1947 and 1949. Fulham have won four of their last five Premier League games against Spurs, more than they had in their previous 26.</desc>
+    <category lang="ar">الدوري الإنجليزي الممتاز</category>
+    <category lang="en">Live</category>
+    <category lang="en">English Premier League</category>
   </programme>
 <programme start="20261201163000 +0000" stop="20261201170000 +0000" channel="CAN: BEIN SPORTS 1 [720p]">
     <title lang="en">PSG vs Lorient - French Ligue 1 2026/2027 - Week 12</title>
@@ -51139,11 +51068,12 @@ Arsenal are the defending Champions.</desc>
     <category lang="ar">الدوري الفرنسي</category>
     <category lang="en">French League - Ligue 1</category>
   </programme>
-<programme start="20261201160000 +0000" stop="20261201163000 +0000" channel="FR: BEIN SPORTS 1 [4K-Q]">
-    <title lang="en">Ligue 1 Weekly Review - 2026/2027</title>
-    <desc lang="en">Every game, goal, penalty, red card and everything in between is squeezed into this Ligue 1 weekly show to ensure no football fan misses a kick across the game season.</desc>
-    <category lang="ar">الدوري الفرنسي</category>
-    <category lang="en">French League - Ligue 1</category>
+<programme start="20261203193000 +0000" stop="20261203223000 +0000" channel="CAN: BEIN SPORTS 1 [720p]">
+    <title lang="en">Tottenham Hotspur vs Fulham - English Premier League 2026/2027 - Week 13 ‎• Live 🔵‎</title>
+    <desc lang="en">Spurs have failed to win either of their last two home league games against Fulham, last going three without a win against the Cottagers between 1947 and 1949. Fulham have won four of their last five Premier League games against Spurs, more than they had in their previous 26.</desc>
+    <category lang="ar">الدوري الإنجليزي الممتاز</category>
+    <category lang="en">Live</category>
+    <category lang="en">English Premier League</category>
   </programme>
 <programme start="20261201163000 +0000" stop="20261201170000 +0000" channel="FR: BEIN SPORTS 1 [4K-Q]">
     <title lang="en">PSG vs Lorient - French Ligue 1 2026/2027 - Week 12</title>
@@ -51521,11 +51451,12 @@ Arsenal are the defending Champions.</desc>
     <category lang="ar">الدوري الفرنسي</category>
     <category lang="en">French League - Ligue 1</category>
   </programme>
-<programme start="20261201160000 +0000" stop="20261201163000 +0000" channel="HK: BEIN SPORTS 1 638 [1080p]">
-    <title lang="en">Ligue 1 Weekly Review - 2026/2027</title>
-    <desc lang="en">Every game, goal, penalty, red card and everything in between is squeezed into this Ligue 1 weekly show to ensure no football fan misses a kick across the game season.</desc>
-    <category lang="ar">الدوري الفرنسي</category>
-    <category lang="en">French League - Ligue 1</category>
+<programme start="20261203193000 +0000" stop="20261203223000 +0000" channel="FR: BEIN SPORTS 1 [4K-Q]">
+    <title lang="en">Tottenham Hotspur vs Fulham - English Premier League 2026/2027 - Week 13 ‎• Live 🔵‎</title>
+    <desc lang="en">Spurs have failed to win either of their last two home league games against Fulham, last going three without a win against the Cottagers between 1947 and 1949. Fulham have won four of their last five Premier League games against Spurs, more than they had in their previous 26.</desc>
+    <category lang="ar">الدوري الإنجليزي الممتاز</category>
+    <category lang="en">Live</category>
+    <category lang="en">English Premier League</category>
   </programme>
 <programme start="20261201163000 +0000" stop="20261201170000 +0000" channel="HK: BEIN SPORTS 1 638 [1080p]">
     <title lang="en">PSG vs Lorient - French Ligue 1 2026/2027 - Week 12</title>
@@ -51903,11 +51834,12 @@ Arsenal are the defending Champions.</desc>
     <category lang="ar">الدوري الفرنسي</category>
     <category lang="en">French League - Ligue 1</category>
   </programme>
-<programme start="20261201160000 +0000" stop="20261201163000 +0000" channel="SP: BEIN SPORTS 1 LQ [1080p]">
-    <title lang="en">Ligue 1 Weekly Review - 2026/2027</title>
-    <desc lang="en">Every game, goal, penalty, red card and everything in between is squeezed into this Ligue 1 weekly show to ensure no football fan misses a kick across the game season.</desc>
-    <category lang="ar">الدوري الفرنسي</category>
-    <category lang="en">French League - Ligue 1</category>
+<programme start="20261203193000 +0000" stop="20261203223000 +0000" channel="HK: BEIN SPORTS 1 638 [1080p]">
+    <title lang="en">Tottenham Hotspur vs Fulham - English Premier League 2026/2027 - Week 13 ‎• Live 🔵‎</title>
+    <desc lang="en">Spurs have failed to win either of their last two home league games against Fulham, last going three without a win against the Cottagers between 1947 and 1949. Fulham have won four of their last five Premier League games against Spurs, more than they had in their previous 26.</desc>
+    <category lang="ar">الدوري الإنجليزي الممتاز</category>
+    <category lang="en">Live</category>
+    <category lang="en">English Premier League</category>
   </programme>
 <programme start="20261201163000 +0000" stop="20261201170000 +0000" channel="SP: BEIN SPORTS 1 LQ [1080p]">
     <title lang="en">PSG vs Lorient - French Ligue 1 2026/2027 - Week 12</title>
@@ -52285,11 +52217,12 @@ Arsenal are the defending Champions.</desc>
     <category lang="ar">الدوري الفرنسي</category>
     <category lang="en">French League - Ligue 1</category>
   </programme>
-<programme start="20261201160000 +0000" stop="20261201163000 +0000" channel="SP: BEIN SPORTS 1 [1080p]">
-    <title lang="en">Ligue 1 Weekly Review - 2026/2027</title>
-    <desc lang="en">Every game, goal, penalty, red card and everything in between is squeezed into this Ligue 1 weekly show to ensure no football fan misses a kick across the game season.</desc>
-    <category lang="ar">الدوري الفرنسي</category>
-    <category lang="en">French League - Ligue 1</category>
+<programme start="20261203193000 +0000" stop="20261203223000 +0000" channel="SP: BEIN SPORTS 1 LQ [1080p]">
+    <title lang="en">Tottenham Hotspur vs Fulham - English Premier League 2026/2027 - Week 13 ‎• Live 🔵‎</title>
+    <desc lang="en">Spurs have failed to win either of their last two home league games against Fulham, last going three without a win against the Cottagers between 1947 and 1949. Fulham have won four of their last five Premier League games against Spurs, more than they had in their previous 26.</desc>
+    <category lang="ar">الدوري الإنجليزي الممتاز</category>
+    <category lang="en">Live</category>
+    <category lang="en">English Premier League</category>
   </programme>
 <programme start="20261201163000 +0000" stop="20261201170000 +0000" channel="SP: BEIN SPORTS 1 [1080p]">
     <title lang="en">PSG vs Lorient - French Ligue 1 2026/2027 - Week 12</title>
@@ -52667,11 +52600,12 @@ Arsenal are the defending Champions.</desc>
     <category lang="ar">الدوري الفرنسي</category>
     <category lang="en">French League - Ligue 1</category>
   </programme>
-<programme start="20261201160000 +0000" stop="20261201163000 +0000" channel="SP: BEIN SPORTS 1 [720p]">
-    <title lang="en">Ligue 1 Weekly Review - 2026/2027</title>
-    <desc lang="en">Every game, goal, penalty, red card and everything in between is squeezed into this Ligue 1 weekly show to ensure no football fan misses a kick across the game season.</desc>
-    <category lang="ar">الدوري الفرنسي</category>
-    <category lang="en">French League - Ligue 1</category>
+<programme start="20261203193000 +0000" stop="20261203223000 +0000" channel="SP: BEIN SPORTS 1 [1080p]">
+    <title lang="en">Tottenham Hotspur vs Fulham - English Premier League 2026/2027 - Week 13 ‎• Live 🔵‎</title>
+    <desc lang="en">Spurs have failed to win either of their last two home league games against Fulham, last going three without a win against the Cottagers between 1947 and 1949. Fulham have won four of their last five Premier League games against Spurs, more than they had in their previous 26.</desc>
+    <category lang="ar">الدوري الإنجليزي الممتاز</category>
+    <category lang="en">Live</category>
+    <category lang="en">English Premier League</category>
   </programme>
 <programme start="20261201163000 +0000" stop="20261201170000 +0000" channel="SP: BEIN SPORTS 1 [720p]">
     <title lang="en">PSG vs Lorient - French Ligue 1 2026/2027 - Week 12</title>
@@ -53049,11 +52983,12 @@ Arsenal are the defending Champions.</desc>
     <category lang="ar">الدوري الفرنسي</category>
     <category lang="en">French League - Ligue 1</category>
   </programme>
-<programme start="20261201160000 +0000" stop="20261201163000 +0000" channel="TR: BEIN SPORTS 1 [1080p]">
-    <title lang="en">Ligue 1 Weekly Review - 2026/2027</title>
-    <desc lang="en">Every game, goal, penalty, red card and everything in between is squeezed into this Ligue 1 weekly show to ensure no football fan misses a kick across the game season.</desc>
-    <category lang="ar">الدوري الفرنسي</category>
-    <category lang="en">French League - Ligue 1</category>
+<programme start="20261203193000 +0000" stop="20261203223000 +0000" channel="SP: BEIN SPORTS 1 [720p]">
+    <title lang="en">Tottenham Hotspur vs Fulham - English Premier League 2026/2027 - Week 13 ‎• Live 🔵‎</title>
+    <desc lang="en">Spurs have failed to win either of their last two home league games against Fulham, last going three without a win against the Cottagers between 1947 and 1949. Fulham have won four of their last five Premier League games against Spurs, more than they had in their previous 26.</desc>
+    <category lang="ar">الدوري الإنجليزي الممتاز</category>
+    <category lang="en">Live</category>
+    <category lang="en">English Premier League</category>
   </programme>
 <programme start="20261201163000 +0000" stop="20261201170000 +0000" channel="TR: BEIN SPORTS 1 [1080p]">
     <title lang="en">PSG vs Lorient - French Ligue 1 2026/2027 - Week 12</title>
@@ -53431,11 +53366,12 @@ Arsenal are the defending Champions.</desc>
     <category lang="ar">الدوري الفرنسي</category>
     <category lang="en">French League - Ligue 1</category>
   </programme>
-<programme start="20261201160000 +0000" stop="20261201163000 +0000" channel="TR: BEIN SPORTS 1 [1080p] FEED">
-    <title lang="en">Ligue 1 Weekly Review - 2026/2027</title>
-    <desc lang="en">Every game, goal, penalty, red card and everything in between is squeezed into this Ligue 1 weekly show to ensure no football fan misses a kick across the game season.</desc>
-    <category lang="ar">الدوري الفرنسي</category>
-    <category lang="en">French League - Ligue 1</category>
+<programme start="20261203193000 +0000" stop="20261203223000 +0000" channel="TR: BEIN SPORTS 1 [1080p]">
+    <title lang="en">Tottenham Hotspur vs Fulham - English Premier League 2026/2027 - Week 13 ‎• Live 🔵‎</title>
+    <desc lang="en">Spurs have failed to win either of their last two home league games against Fulham, last going three without a win against the Cottagers between 1947 and 1949. Fulham have won four of their last five Premier League games against Spurs, more than they had in their previous 26.</desc>
+    <category lang="ar">الدوري الإنجليزي الممتاز</category>
+    <category lang="en">Live</category>
+    <category lang="en">English Premier League</category>
   </programme>
 <programme start="20261201163000 +0000" stop="20261201170000 +0000" channel="TR: BEIN SPORTS 1 [1080p] FEED">
     <title lang="en">PSG vs Lorient - French Ligue 1 2026/2027 - Week 12</title>
@@ -53813,11 +53749,12 @@ Arsenal are the defending Champions.</desc>
     <category lang="ar">الدوري الفرنسي</category>
     <category lang="en">French League - Ligue 1</category>
   </programme>
-<programme start="20261201160000 +0000" stop="20261201163000 +0000" channel="TR: BEIN SPORTS 1 [4K-Q]">
-    <title lang="en">Ligue 1 Weekly Review - 2026/2027</title>
-    <desc lang="en">Every game, goal, penalty, red card and everything in between is squeezed into this Ligue 1 weekly show to ensure no football fan misses a kick across the game season.</desc>
-    <category lang="ar">الدوري الفرنسي</category>
-    <category lang="en">French League - Ligue 1</category>
+<programme start="20261203193000 +0000" stop="20261203223000 +0000" channel="TR: BEIN SPORTS 1 [1080p] FEED">
+    <title lang="en">Tottenham Hotspur vs Fulham - English Premier League 2026/2027 - Week 13 ‎• Live 🔵‎</title>
+    <desc lang="en">Spurs have failed to win either of their last two home league games against Fulham, last going three without a win against the Cottagers between 1947 and 1949. Fulham have won four of their last five Premier League games against Spurs, more than they had in their previous 26.</desc>
+    <category lang="ar">الدوري الإنجليزي الممتاز</category>
+    <category lang="en">Live</category>
+    <category lang="en">English Premier League</category>
   </programme>
 <programme start="20261201163000 +0000" stop="20261201170000 +0000" channel="TR: BEIN SPORTS 1 [4K-Q]">
     <title lang="en">PSG vs Lorient - French Ligue 1 2026/2027 - Week 12</title>
@@ -54195,11 +54132,12 @@ Arsenal are the defending Champions.</desc>
     <category lang="ar">الدوري الفرنسي</category>
     <category lang="en">French League - Ligue 1</category>
   </programme>
-<programme start="20261201160000 +0000" stop="20261201163000 +0000" channel="TR: BEIN SPORTS 1 [4K-Q] ULTRA">
-    <title lang="en">Ligue 1 Weekly Review - 2026/2027</title>
-    <desc lang="en">Every game, goal, penalty, red card and everything in between is squeezed into this Ligue 1 weekly show to ensure no football fan misses a kick across the game season.</desc>
-    <category lang="ar">الدوري الفرنسي</category>
-    <category lang="en">French League - Ligue 1</category>
+<programme start="20261203193000 +0000" stop="20261203223000 +0000" channel="TR: BEIN SPORTS 1 [4K-Q]">
+    <title lang="en">Tottenham Hotspur vs Fulham - English Premier League 2026/2027 - Week 13 ‎• Live 🔵‎</title>
+    <desc lang="en">Spurs have failed to win either of their last two home league games against Fulham, last going three without a win against the Cottagers between 1947 and 1949. Fulham have won four of their last five Premier League games against Spurs, more than they had in their previous 26.</desc>
+    <category lang="ar">الدوري الإنجليزي الممتاز</category>
+    <category lang="en">Live</category>
+    <category lang="en">English Premier League</category>
   </programme>
 <programme start="20261201163000 +0000" stop="20261201170000 +0000" channel="TR: BEIN SPORTS 1 [4K-Q] ULTRA">
     <title lang="en">PSG vs Lorient - French Ligue 1 2026/2027 - Week 12</title>
@@ -54577,11 +54515,12 @@ Arsenal are the defending Champions.</desc>
     <category lang="ar">الدوري الفرنسي</category>
     <category lang="en">French League - Ligue 1</category>
   </programme>
-<programme start="20261201160000 +0000" stop="20261201163000 +0000" channel="TR: BEIN SPORTS 1 [720p]">
-    <title lang="en">Ligue 1 Weekly Review - 2026/2027</title>
-    <desc lang="en">Every game, goal, penalty, red card and everything in between is squeezed into this Ligue 1 weekly show to ensure no football fan misses a kick across the game season.</desc>
-    <category lang="ar">الدوري الفرنسي</category>
-    <category lang="en">French League - Ligue 1</category>
+<programme start="20261203193000 +0000" stop="20261203223000 +0000" channel="TR: BEIN SPORTS 1 [4K-Q] ULTRA">
+    <title lang="en">Tottenham Hotspur vs Fulham - English Premier League 2026/2027 - Week 13 ‎• Live 🔵‎</title>
+    <desc lang="en">Spurs have failed to win either of their last two home league games against Fulham, last going three without a win against the Cottagers between 1947 and 1949. Fulham have won four of their last five Premier League games against Spurs, more than they had in their previous 26.</desc>
+    <category lang="ar">الدوري الإنجليزي الممتاز</category>
+    <category lang="en">Live</category>
+    <category lang="en">English Premier League</category>
   </programme>
 <programme start="20261201163000 +0000" stop="20261201170000 +0000" channel="TR: BEIN SPORTS 1 [720p]">
     <title lang="en">PSG vs Lorient - French Ligue 1 2026/2027 - Week 12</title>
@@ -54959,11 +54898,12 @@ Arsenal are the defending Champions.</desc>
     <category lang="ar">الدوري الفرنسي</category>
     <category lang="en">French League - Ligue 1</category>
   </programme>
-<programme start="20261201160000 +0000" stop="20261201163000 +0000" channel="TR: BEIN SPORTS 1 [720p] [1080p]">
-    <title lang="en">Ligue 1 Weekly Review - 2026/2027</title>
-    <desc lang="en">Every game, goal, penalty, red card and everything in between is squeezed into this Ligue 1 weekly show to ensure no football fan misses a kick across the game season.</desc>
-    <category lang="ar">الدوري الفرنسي</category>
-    <category lang="en">French League - Ligue 1</category>
+<programme start="20261203193000 +0000" stop="20261203223000 +0000" channel="TR: BEIN SPORTS 1 [720p]">
+    <title lang="en">Tottenham Hotspur vs Fulham - English Premier League 2026/2027 - Week 13 ‎• Live 🔵‎</title>
+    <desc lang="en">Spurs have failed to win either of their last two home league games against Fulham, last going three without a win against the Cottagers between 1947 and 1949. Fulham have won four of their last five Premier League games against Spurs, more than they had in their previous 26.</desc>
+    <category lang="ar">الدوري الإنجليزي الممتاز</category>
+    <category lang="en">Live</category>
+    <category lang="en">English Premier League</category>
   </programme>
 <programme start="20261201163000 +0000" stop="20261201170000 +0000" channel="TR: BEIN SPORTS 1 [720p] [1080p]">
     <title lang="en">PSG vs Lorient - French Ligue 1 2026/2027 - Week 12</title>
@@ -55341,6 +55281,13 @@ Arsenal are the defending Champions.</desc>
     <category lang="ar">الدوري الفرنسي</category>
     <category lang="en">French League - Ligue 1</category>
   </programme>
+<programme start="20261203193000 +0000" stop="20261203223000 +0000" channel="TR: BEIN SPORTS 1 [720p] [1080p]">
+    <title lang="en">Tottenham Hotspur vs Fulham - English Premier League 2026/2027 - Week 13 ‎• Live 🔵‎</title>
+    <desc lang="en">Spurs have failed to win either of their last two home league games against Fulham, last going three without a win against the Cottagers between 1947 and 1949. Fulham have won four of their last five Premier League games against Spurs, more than they had in their previous 26.</desc>
+    <category lang="ar">الدوري الإنجليزي الممتاز</category>
+    <category lang="en">Live</category>
+    <category lang="en">English Premier League</category>
+  </programme>
 <programme start="20261201154500 +0000" stop="20261201173000 +0000" channel="ARA: BEIN SPORTS 2 [1080p]">
     <title lang="en">Vissel Kobe vs Newcastle Jets - AFC Champions League Elite 2026/2027 - MD 6</title>
     <desc lang="en">Vissel Kobe vs Newcastle Jets
@@ -55575,6 +55522,15 @@ Stadion Balgarska Armija Stadium</desc>
 UEFA Conference League
 Season 2026/2027
 Estádio Municipal de Braga Stadium</desc>
+    <category lang="ar">الدوري الأوروبي</category>
+    <category lang="en">UEFA Europa League</category>
+  </programme>
+<programme start="20261203193000 +0000" stop="20261203211500 +0000" channel="ARA: BEIN SPORTS 2 [1080p]">
+    <title lang="en">Borac vs Atalanta - UEFA Conference League  2026/2027 - MD 4</title>
+    <desc lang="en">CSKA-Sofia vs Trabzonspor
+UEFA Conference League
+Season 2026/2027
+Stadion Balgarska Armija Stadium</desc>
     <category lang="ar">الدوري الأوروبي</category>
     <category lang="en">UEFA Europa League</category>
   </programme>
@@ -55815,6 +55771,15 @@ Estádio Municipal de Braga Stadium</desc>
     <category lang="ar">الدوري الأوروبي</category>
     <category lang="en">UEFA Europa League</category>
   </programme>
+<programme start="20261203193000 +0000" stop="20261203211500 +0000" channel="ARA: BEIN SPORTS 2 [720p]">
+    <title lang="en">Borac vs Atalanta - UEFA Conference League  2026/2027 - MD 4</title>
+    <desc lang="en">CSKA-Sofia vs Trabzonspor
+UEFA Conference League
+Season 2026/2027
+Stadion Balgarska Armija Stadium</desc>
+    <category lang="ar">الدوري الأوروبي</category>
+    <category lang="en">UEFA Europa League</category>
+  </programme>
 <programme start="20261201154500 +0000" stop="20261201173000 +0000" channel="ARA: BEIN SPORTS 2 [H265]">
     <title lang="en">Vissel Kobe vs Newcastle Jets - AFC Champions League Elite 2026/2027 - MD 6</title>
     <desc lang="en">Vissel Kobe vs Newcastle Jets
@@ -56049,6 +56014,15 @@ Stadion Balgarska Armija Stadium</desc>
 UEFA Conference League
 Season 2026/2027
 Estádio Municipal de Braga Stadium</desc>
+    <category lang="ar">الدوري الأوروبي</category>
+    <category lang="en">UEFA Europa League</category>
+  </programme>
+<programme start="20261203193000 +0000" stop="20261203211500 +0000" channel="ARA: BEIN SPORTS 2 [H265]">
+    <title lang="en">Borac vs Atalanta - UEFA Conference League  2026/2027 - MD 4</title>
+    <desc lang="en">CSKA-Sofia vs Trabzonspor
+UEFA Conference League
+Season 2026/2027
+Stadion Balgarska Armija Stadium</desc>
     <category lang="ar">الدوري الأوروبي</category>
     <category lang="en">UEFA Europa League</category>
   </programme>
@@ -56289,6 +56263,15 @@ Estádio Municipal de Braga Stadium</desc>
     <category lang="ar">الدوري الأوروبي</category>
     <category lang="en">UEFA Europa League</category>
   </programme>
+<programme start="20261203193000 +0000" stop="20261203211500 +0000" channel="ARA: BEIN SPORTS 2 [[4K-Q]-Q]">
+    <title lang="en">Borac vs Atalanta - UEFA Conference League  2026/2027 - MD 4</title>
+    <desc lang="en">CSKA-Sofia vs Trabzonspor
+UEFA Conference League
+Season 2026/2027
+Stadion Balgarska Armija Stadium</desc>
+    <category lang="ar">الدوري الأوروبي</category>
+    <category lang="en">UEFA Europa League</category>
+  </programme>
 <programme start="20261201154500 +0000" stop="20261201173000 +0000" channel="AU: BEIN SPORTS 2 [720p]">
     <title lang="en">Vissel Kobe vs Newcastle Jets - AFC Champions League Elite 2026/2027 - MD 6</title>
     <desc lang="en">Vissel Kobe vs Newcastle Jets
@@ -56523,6 +56506,15 @@ Stadion Balgarska Armija Stadium</desc>
 UEFA Conference League
 Season 2026/2027
 Estádio Municipal de Braga Stadium</desc>
+    <category lang="ar">الدوري الأوروبي</category>
+    <category lang="en">UEFA Europa League</category>
+  </programme>
+<programme start="20261203193000 +0000" stop="20261203211500 +0000" channel="AU: BEIN SPORTS 2 [720p]">
+    <title lang="en">Borac vs Atalanta - UEFA Conference League  2026/2027 - MD 4</title>
+    <desc lang="en">CSKA-Sofia vs Trabzonspor
+UEFA Conference League
+Season 2026/2027
+Stadion Balgarska Armija Stadium</desc>
     <category lang="ar">الدوري الأوروبي</category>
     <category lang="en">UEFA Europa League</category>
   </programme>
@@ -56763,6 +56755,15 @@ Estádio Municipal de Braga Stadium</desc>
     <category lang="ar">الدوري الأوروبي</category>
     <category lang="en">UEFA Europa League</category>
   </programme>
+<programme start="20261203193000 +0000" stop="20261203211500 +0000" channel="BEIN SPORT TOD 2 [1080p]">
+    <title lang="en">Borac vs Atalanta - UEFA Conference League  2026/2027 - MD 4</title>
+    <desc lang="en">CSKA-Sofia vs Trabzonspor
+UEFA Conference League
+Season 2026/2027
+Stadion Balgarska Armija Stadium</desc>
+    <category lang="ar">الدوري الأوروبي</category>
+    <category lang="en">UEFA Europa League</category>
+  </programme>
 <programme start="20261201154500 +0000" stop="20261201173000 +0000" channel="BEIN SPORTS2  [[4K-Q]-Q]">
     <title lang="en">Vissel Kobe vs Newcastle Jets - AFC Champions League Elite 2026/2027 - MD 6</title>
     <desc lang="en">Vissel Kobe vs Newcastle Jets
@@ -56997,6 +56998,15 @@ Stadion Balgarska Armija Stadium</desc>
 UEFA Conference League
 Season 2026/2027
 Estádio Municipal de Braga Stadium</desc>
+    <category lang="ar">الدوري الأوروبي</category>
+    <category lang="en">UEFA Europa League</category>
+  </programme>
+<programme start="20261203193000 +0000" stop="20261203211500 +0000" channel="BEIN SPORTS2  [[4K-Q]-Q]">
+    <title lang="en">Borac vs Atalanta - UEFA Conference League  2026/2027 - MD 4</title>
+    <desc lang="en">CSKA-Sofia vs Trabzonspor
+UEFA Conference League
+Season 2026/2027
+Stadion Balgarska Armija Stadium</desc>
     <category lang="ar">الدوري الأوروبي</category>
     <category lang="en">UEFA Europa League</category>
   </programme>
@@ -57237,6 +57247,15 @@ Estádio Municipal de Braga Stadium</desc>
     <category lang="ar">الدوري الأوروبي</category>
     <category lang="en">UEFA Europa League</category>
   </programme>
+<programme start="20261203193000 +0000" stop="20261203211500 +0000" channel="BEIN SPORTS2  [[4K-Q]-Q] [4K-Q]">
+    <title lang="en">Borac vs Atalanta - UEFA Conference League  2026/2027 - MD 4</title>
+    <desc lang="en">CSKA-Sofia vs Trabzonspor
+UEFA Conference League
+Season 2026/2027
+Stadion Balgarska Armija Stadium</desc>
+    <category lang="ar">الدوري الأوروبي</category>
+    <category lang="en">UEFA Europa League</category>
+  </programme>
 <programme start="20261201154500 +0000" stop="20261201173000 +0000" channel="BEIN SPORTS2 G [[4K-Q]-Q]">
     <title lang="en">Vissel Kobe vs Newcastle Jets - AFC Champions League Elite 2026/2027 - MD 6</title>
     <desc lang="en">Vissel Kobe vs Newcastle Jets
@@ -57471,6 +57490,15 @@ Stadion Balgarska Armija Stadium</desc>
 UEFA Conference League
 Season 2026/2027
 Estádio Municipal de Braga Stadium</desc>
+    <category lang="ar">الدوري الأوروبي</category>
+    <category lang="en">UEFA Europa League</category>
+  </programme>
+<programme start="20261203193000 +0000" stop="20261203211500 +0000" channel="BEIN SPORTS2 G [[4K-Q]-Q]">
+    <title lang="en">Borac vs Atalanta - UEFA Conference League  2026/2027 - MD 4</title>
+    <desc lang="en">CSKA-Sofia vs Trabzonspor
+UEFA Conference League
+Season 2026/2027
+Stadion Balgarska Armija Stadium</desc>
     <category lang="ar">الدوري الأوروبي</category>
     <category lang="en">UEFA Europa League</category>
   </programme>
@@ -57711,6 +57739,15 @@ Estádio Municipal de Braga Stadium</desc>
     <category lang="ar">الدوري الأوروبي</category>
     <category lang="en">UEFA Europa League</category>
   </programme>
+<programme start="20261203193000 +0000" stop="20261203211500 +0000" channel="CAN: BEIN SPORTS 2 [720p]">
+    <title lang="en">Borac vs Atalanta - UEFA Conference League  2026/2027 - MD 4</title>
+    <desc lang="en">CSKA-Sofia vs Trabzonspor
+UEFA Conference League
+Season 2026/2027
+Stadion Balgarska Armija Stadium</desc>
+    <category lang="ar">الدوري الأوروبي</category>
+    <category lang="en">UEFA Europa League</category>
+  </programme>
 <programme start="20261201154500 +0000" stop="20261201173000 +0000" channel="FR: BEIN SPORTS 2 [4K-Q]">
     <title lang="en">Vissel Kobe vs Newcastle Jets - AFC Champions League Elite 2026/2027 - MD 6</title>
     <desc lang="en">Vissel Kobe vs Newcastle Jets
@@ -57945,6 +57982,15 @@ Stadion Balgarska Armija Stadium</desc>
 UEFA Conference League
 Season 2026/2027
 Estádio Municipal de Braga Stadium</desc>
+    <category lang="ar">الدوري الأوروبي</category>
+    <category lang="en">UEFA Europa League</category>
+  </programme>
+<programme start="20261203193000 +0000" stop="20261203211500 +0000" channel="FR: BEIN SPORTS 2 [4K-Q]">
+    <title lang="en">Borac vs Atalanta - UEFA Conference League  2026/2027 - MD 4</title>
+    <desc lang="en">CSKA-Sofia vs Trabzonspor
+UEFA Conference League
+Season 2026/2027
+Stadion Balgarska Armija Stadium</desc>
     <category lang="ar">الدوري الأوروبي</category>
     <category lang="en">UEFA Europa League</category>
   </programme>
@@ -58185,6 +58231,15 @@ Estádio Municipal de Braga Stadium</desc>
     <category lang="ar">الدوري الأوروبي</category>
     <category lang="en">UEFA Europa League</category>
   </programme>
+<programme start="20261203193000 +0000" stop="20261203211500 +0000" channel="HK: BEIN SPORTS 2 639 [1080p]">
+    <title lang="en">Borac vs Atalanta - UEFA Conference League  2026/2027 - MD 4</title>
+    <desc lang="en">CSKA-Sofia vs Trabzonspor
+UEFA Conference League
+Season 2026/2027
+Stadion Balgarska Armija Stadium</desc>
+    <category lang="ar">الدوري الأوروبي</category>
+    <category lang="en">UEFA Europa League</category>
+  </programme>
 <programme start="20261201154500 +0000" stop="20261201173000 +0000" channel="SP: BEIN SPORTS 2 LQ [1080p]">
     <title lang="en">Vissel Kobe vs Newcastle Jets - AFC Champions League Elite 2026/2027 - MD 6</title>
     <desc lang="en">Vissel Kobe vs Newcastle Jets
@@ -58419,6 +58474,15 @@ Stadion Balgarska Armija Stadium</desc>
 UEFA Conference League
 Season 2026/2027
 Estádio Municipal de Braga Stadium</desc>
+    <category lang="ar">الدوري الأوروبي</category>
+    <category lang="en">UEFA Europa League</category>
+  </programme>
+<programme start="20261203193000 +0000" stop="20261203211500 +0000" channel="SP: BEIN SPORTS 2 LQ [1080p]">
+    <title lang="en">Borac vs Atalanta - UEFA Conference League  2026/2027 - MD 4</title>
+    <desc lang="en">CSKA-Sofia vs Trabzonspor
+UEFA Conference League
+Season 2026/2027
+Stadion Balgarska Armija Stadium</desc>
     <category lang="ar">الدوري الأوروبي</category>
     <category lang="en">UEFA Europa League</category>
   </programme>
@@ -58659,6 +58723,15 @@ Estádio Municipal de Braga Stadium</desc>
     <category lang="ar">الدوري الأوروبي</category>
     <category lang="en">UEFA Europa League</category>
   </programme>
+<programme start="20261203193000 +0000" stop="20261203211500 +0000" channel="SP: BEIN SPORTS 2 [1080p]">
+    <title lang="en">Borac vs Atalanta - UEFA Conference League  2026/2027 - MD 4</title>
+    <desc lang="en">CSKA-Sofia vs Trabzonspor
+UEFA Conference League
+Season 2026/2027
+Stadion Balgarska Armija Stadium</desc>
+    <category lang="ar">الدوري الأوروبي</category>
+    <category lang="en">UEFA Europa League</category>
+  </programme>
 <programme start="20261201154500 +0000" stop="20261201173000 +0000" channel="SP: BEIN SPORTS 2 [720p]">
     <title lang="en">Vissel Kobe vs Newcastle Jets - AFC Champions League Elite 2026/2027 - MD 6</title>
     <desc lang="en">Vissel Kobe vs Newcastle Jets
@@ -58893,6 +58966,15 @@ Stadion Balgarska Armija Stadium</desc>
 UEFA Conference League
 Season 2026/2027
 Estádio Municipal de Braga Stadium</desc>
+    <category lang="ar">الدوري الأوروبي</category>
+    <category lang="en">UEFA Europa League</category>
+  </programme>
+<programme start="20261203193000 +0000" stop="20261203211500 +0000" channel="SP: BEIN SPORTS 2 [720p]">
+    <title lang="en">Borac vs Atalanta - UEFA Conference League  2026/2027 - MD 4</title>
+    <desc lang="en">CSKA-Sofia vs Trabzonspor
+UEFA Conference League
+Season 2026/2027
+Stadion Balgarska Armija Stadium</desc>
     <category lang="ar">الدوري الأوروبي</category>
     <category lang="en">UEFA Europa League</category>
   </programme>
@@ -59133,6 +59215,15 @@ Estádio Municipal de Braga Stadium</desc>
     <category lang="ar">الدوري الأوروبي</category>
     <category lang="en">UEFA Europa League</category>
   </programme>
+<programme start="20261203193000 +0000" stop="20261203211500 +0000" channel="TR: BEIN SPORTS 2 [1080p]">
+    <title lang="en">Borac vs Atalanta - UEFA Conference League  2026/2027 - MD 4</title>
+    <desc lang="en">CSKA-Sofia vs Trabzonspor
+UEFA Conference League
+Season 2026/2027
+Stadion Balgarska Armija Stadium</desc>
+    <category lang="ar">الدوري الأوروبي</category>
+    <category lang="en">UEFA Europa League</category>
+  </programme>
 <programme start="20261201154500 +0000" stop="20261201173000 +0000" channel="TR: BEIN SPORTS 2 [720p]">
     <title lang="en">Vissel Kobe vs Newcastle Jets - AFC Champions League Elite 2026/2027 - MD 6</title>
     <desc lang="en">Vissel Kobe vs Newcastle Jets
@@ -59367,6 +59458,15 @@ Stadion Balgarska Armija Stadium</desc>
 UEFA Conference League
 Season 2026/2027
 Estádio Municipal de Braga Stadium</desc>
+    <category lang="ar">الدوري الأوروبي</category>
+    <category lang="en">UEFA Europa League</category>
+  </programme>
+<programme start="20261203193000 +0000" stop="20261203211500 +0000" channel="TR: BEIN SPORTS 2 [720p]">
+    <title lang="en">Borac vs Atalanta - UEFA Conference League  2026/2027 - MD 4</title>
+    <desc lang="en">CSKA-Sofia vs Trabzonspor
+UEFA Conference League
+Season 2026/2027
+Stadion Balgarska Armija Stadium</desc>
     <category lang="ar">الدوري الأوروبي</category>
     <category lang="en">UEFA Europa League</category>
   </programme>
@@ -59607,6 +59707,15 @@ Estádio Municipal de Braga Stadium</desc>
     <category lang="ar">الدوري الأوروبي</category>
     <category lang="en">UEFA Europa League</category>
   </programme>
+<programme start="20261203193000 +0000" stop="20261203211500 +0000" channel="TR: BEIN SPORTS 2 [720p] [1080p]">
+    <title lang="en">Borac vs Atalanta - UEFA Conference League  2026/2027 - MD 4</title>
+    <desc lang="en">CSKA-Sofia vs Trabzonspor
+UEFA Conference League
+Season 2026/2027
+Stadion Balgarska Armija Stadium</desc>
+    <category lang="ar">الدوري الأوروبي</category>
+    <category lang="en">UEFA Europa League</category>
+  </programme>
 <programme start="20261201154500 +0000" stop="20261201173000 +0000" channel="USA: BEIN SPORTS 2 [720p]">
     <title lang="en">Vissel Kobe vs Newcastle Jets - AFC Champions League Elite 2026/2027 - MD 6</title>
     <desc lang="en">Vissel Kobe vs Newcastle Jets
@@ -59841,6 +59950,15 @@ Stadion Balgarska Armija Stadium</desc>
 UEFA Conference League
 Season 2026/2027
 Estádio Municipal de Braga Stadium</desc>
+    <category lang="ar">الدوري الأوروبي</category>
+    <category lang="en">UEFA Europa League</category>
+  </programme>
+<programme start="20261203193000 +0000" stop="20261203211500 +0000" channel="USA: BEIN SPORTS 2 [720p]">
+    <title lang="en">Borac vs Atalanta - UEFA Conference League  2026/2027 - MD 4</title>
+    <desc lang="en">CSKA-Sofia vs Trabzonspor
+UEFA Conference League
+Season 2026/2027
+Stadion Balgarska Armija Stadium</desc>
     <category lang="ar">الدوري الأوروبي</category>
     <category lang="en">UEFA Europa League</category>
   </programme>
@@ -76334,11 +76452,6 @@ Morodok Techo National Stadium Stadium</desc>
     <category lang="ar">الفروسية</category>
     <category lang="en">Equestrian</category>
   </programme>
-<programme start="20261201153000 +0000" stop="20261201163000 +0000" channel="ARA: BEIN SPORTS 1 ENGLISH [1080p]">
-    <title lang="en">EN EPL Generation xG 2026/27 | E12</title>
-    <category lang="ar">مسلسلات</category>
-    <category lang="en">Series</category>
-  </programme>
 <programme start="20261201163000 +0000" stop="20261201170000 +0000" channel="ARA: BEIN SPORTS 1 ENGLISH [1080p]">
     <title lang="en">Arsenal vs Manchester City - English Premier League 2026/2027 - Week 12</title>
     <desc lang="en">Having lost six consecutive home league games against Manchester City between 2018 and 2023, Arsenal are unbeaten in their last three against them at the Emirates Stadium. Manchester City have won just one of their last six Premier League meetings with Arsenal, though it was in their last meeting in April.</desc>
@@ -76647,10 +76760,12 @@ Barcelona are the two-time defending champions, having won their 29th title last
     <category lang="ar">مسلسلات</category>
     <category lang="en">Series</category>
   </programme>
-<programme start="20261201153000 +0000" stop="20261201163000 +0000" channel="ARA: BEIN SPORTS 1 ENGLISH [720p]">
-    <title lang="en">EN EPL Generation xG 2026/27 | E12</title>
-    <category lang="ar">مسلسلات</category>
-    <category lang="en">Series</category>
+<programme start="20261203193000 +0000" stop="20261203223000 +0000" channel="ARA: BEIN SPORTS 1 ENGLISH [1080p]">
+    <title lang="en">Tottenham Hotspur vs Fulham - English Premier League 2026/2027 - Week 13 ‎• Live 🔵‎</title>
+    <desc lang="en">Spurs have failed to win either of their last two home league games against Fulham, last going three without a win against the Cottagers between 1947 and 1949. Fulham have won four of their last five Premier League games against Spurs, more than they had in their previous 26.</desc>
+    <category lang="ar">الدوري الإنجليزي الممتاز</category>
+    <category lang="en">Live</category>
+    <category lang="en">English Premier League</category>
   </programme>
 <programme start="20261201163000 +0000" stop="20261201170000 +0000" channel="ARA: BEIN SPORTS 1 ENGLISH [720p]">
     <title lang="en">Arsenal vs Manchester City - English Premier League 2026/2027 - Week 12</title>
@@ -76960,10 +77075,12 @@ Barcelona are the two-time defending champions, having won their 29th title last
     <category lang="ar">مسلسلات</category>
     <category lang="en">Series</category>
   </programme>
-<programme start="20261201153000 +0000" stop="20261201163000 +0000" channel="ARA: BEIN SPORTS 1 ENGLISH [H265]">
-    <title lang="en">EN EPL Generation xG 2026/27 | E12</title>
-    <category lang="ar">مسلسلات</category>
-    <category lang="en">Series</category>
+<programme start="20261203193000 +0000" stop="20261203223000 +0000" channel="ARA: BEIN SPORTS 1 ENGLISH [720p]">
+    <title lang="en">Tottenham Hotspur vs Fulham - English Premier League 2026/2027 - Week 13 ‎• Live 🔵‎</title>
+    <desc lang="en">Spurs have failed to win either of their last two home league games against Fulham, last going three without a win against the Cottagers between 1947 and 1949. Fulham have won four of their last five Premier League games against Spurs, more than they had in their previous 26.</desc>
+    <category lang="ar">الدوري الإنجليزي الممتاز</category>
+    <category lang="en">Live</category>
+    <category lang="en">English Premier League</category>
   </programme>
 <programme start="20261201163000 +0000" stop="20261201170000 +0000" channel="ARA: BEIN SPORTS 1 ENGLISH [H265]">
     <title lang="en">Arsenal vs Manchester City - English Premier League 2026/2027 - Week 12</title>
@@ -77273,10 +77390,12 @@ Barcelona are the two-time defending champions, having won their 29th title last
     <category lang="ar">مسلسلات</category>
     <category lang="en">Series</category>
   </programme>
-<programme start="20261201153000 +0000" stop="20261201163000 +0000" channel="BEIN SPORT TOD ENGLISH 1 [1080p]">
-    <title lang="en">EN EPL Generation xG 2026/27 | E12</title>
-    <category lang="ar">مسلسلات</category>
-    <category lang="en">Series</category>
+<programme start="20261203193000 +0000" stop="20261203223000 +0000" channel="ARA: BEIN SPORTS 1 ENGLISH [H265]">
+    <title lang="en">Tottenham Hotspur vs Fulham - English Premier League 2026/2027 - Week 13 ‎• Live 🔵‎</title>
+    <desc lang="en">Spurs have failed to win either of their last two home league games against Fulham, last going three without a win against the Cottagers between 1947 and 1949. Fulham have won four of their last five Premier League games against Spurs, more than they had in their previous 26.</desc>
+    <category lang="ar">الدوري الإنجليزي الممتاز</category>
+    <category lang="en">Live</category>
+    <category lang="en">English Premier League</category>
   </programme>
 <programme start="20261201163000 +0000" stop="20261201170000 +0000" channel="BEIN SPORT TOD ENGLISH 1 [1080p]">
     <title lang="en">Arsenal vs Manchester City - English Premier League 2026/2027 - Week 12</title>
@@ -77586,11 +77705,12 @@ Barcelona are the two-time defending champions, having won their 29th title last
     <category lang="ar">مسلسلات</category>
     <category lang="en">Series</category>
   </programme>
-<programme start="20261201145800 +0000" stop="20261201163100 +0000" channel="ARA: BEIN SPORTS 2 ENGLISH [1080p]">
-    <title lang="en">Orlando vs Washington - NBA Season - 2026</title>
-    <desc lang="en">The 2026–27 NBA season is the 81st season of the National Basketball Association. The current NBA champions are the New York Knicks. The regular season runs from October 20, 2026, to April 11, 2027.</desc>
-    <category lang="ar">الدوري الأميركي لكرة السلة</category>
-    <category lang="en">Basketball - NBA</category>
+<programme start="20261203193000 +0000" stop="20261203223000 +0000" channel="BEIN SPORT TOD ENGLISH 1 [1080p]">
+    <title lang="en">Tottenham Hotspur vs Fulham - English Premier League 2026/2027 - Week 13 ‎• Live 🔵‎</title>
+    <desc lang="en">Spurs have failed to win either of their last two home league games against Fulham, last going three without a win against the Cottagers between 1947 and 1949. Fulham have won four of their last five Premier League games against Spurs, more than they had in their previous 26.</desc>
+    <category lang="ar">الدوري الإنجليزي الممتاز</category>
+    <category lang="en">Live</category>
+    <category lang="en">English Premier League</category>
   </programme>
 <programme start="20261201163100 +0000" stop="20261201170000 +0000" channel="ARA: BEIN SPORTS 2 ENGLISH [1080p]">
     <title lang="en">EN One Weekly 2026 - Ep 49</title>
@@ -77820,12 +77940,6 @@ Covering everything from prototypes to endurance racing, karting to airplanes an
     <category lang="en">Live</category>
     <category lang="en">Padel</category>
   </programme>
-<programme start="20261201145800 +0000" stop="20261201163100 +0000" channel="ARA: BEIN SPORTS 2 ENGLISH [720p]">
-    <title lang="en">Orlando vs Washington - NBA Season - 2026</title>
-    <desc lang="en">The 2026–27 NBA season is the 81st season of the National Basketball Association. The current NBA champions are the New York Knicks. The regular season runs from October 20, 2026, to April 11, 2027.</desc>
-    <category lang="ar">الدوري الأميركي لكرة السلة</category>
-    <category lang="en">Basketball - NBA</category>
-  </programme>
 <programme start="20261201163100 +0000" stop="20261201170000 +0000" channel="ARA: BEIN SPORTS 2 ENGLISH [720p]">
     <title lang="en">EN One Weekly 2026 - Ep 49</title>
     <desc lang="en">The weekly show looking back at the best performances of ONE Championship's biggest stars ahead of highly anticipated upcoming bouts.</desc>
@@ -78053,12 +78167,6 @@ Covering everything from prototypes to endurance racing, karting to airplanes an
     <category lang="ar">باديل</category>
     <category lang="en">Live</category>
     <category lang="en">Padel</category>
-  </programme>
-<programme start="20261201145800 +0000" stop="20261201163100 +0000" channel="ARA: BEIN SPORTS 2 ENGLISH [H265]">
-    <title lang="en">Orlando vs Washington - NBA Season - 2026</title>
-    <desc lang="en">The 2026–27 NBA season is the 81st season of the National Basketball Association. The current NBA champions are the New York Knicks. The regular season runs from October 20, 2026, to April 11, 2027.</desc>
-    <category lang="ar">الدوري الأميركي لكرة السلة</category>
-    <category lang="en">Basketball - NBA</category>
   </programme>
 <programme start="20261201163100 +0000" stop="20261201170000 +0000" channel="ARA: BEIN SPORTS 2 ENGLISH [H265]">
     <title lang="en">EN One Weekly 2026 - Ep 49</title>
@@ -78288,12 +78396,6 @@ Covering everything from prototypes to endurance racing, karting to airplanes an
     <category lang="en">Live</category>
     <category lang="en">Padel</category>
   </programme>
-<programme start="20261201143000 +0000" stop="20261201163000 +0000" channel="ARA: BEIN SPORTS 1 FRANCE [1080p]">
-    <title lang="en">Deportivo vs Barcelonne - Liga - J14 - FOOTBALL 2026-2027</title>
-    <desc lang="en">Sport.</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Sports General</category>
-  </programme>
 <programme start="20261201163000 +0000" stop="20261201183000 +0000" channel="ARA: BEIN SPORTS 1 FRANCE [1080p]">
     <title lang="en">PSG vs Lorient - Ligue 1 - J12 - FOOTBALL 2026-2027</title>
     <desc lang="en">Sport.</desc>
@@ -78473,7 +78575,7 @@ Covering everything from prototypes to endurance racing, karting to airplanes an
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-<programme start="20261201143000 +0000" stop="20261201163000 +0000" channel="ARA: BEIN SPORTS 1 FRANCE [720p]">
+<programme start="20261203193000 +0000" stop="20261203214500 +0000" channel="ARA: BEIN SPORTS 1 FRANCE [1080p]">
     <title lang="en">Deportivo vs Barcelonne - Liga - J14 - FOOTBALL 2026-2027</title>
     <desc lang="en">Sport.</desc>
     <category lang="ar">الرياضة العام</category>
@@ -78658,8 +78760,8 @@ Covering everything from prototypes to endurance racing, karting to airplanes an
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-<programme start="20261201160000 +0000" stop="20261201163000 +0000" channel="ARA: BEIN SPORTS 2 FRANCE [1080p]">
-    <title lang="en">Ep 13 Inside Fra - This is Paris - Football 2026-2027</title>
+<programme start="20261203193000 +0000" stop="20261203214500 +0000" channel="ARA: BEIN SPORTS 1 FRANCE [720p]">
+    <title lang="en">Deportivo vs Barcelonne - Liga - J14 - FOOTBALL 2026-2027</title>
     <desc lang="en">Sport.</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
@@ -78864,12 +78966,6 @@ Covering everything from prototypes to endurance racing, karting to airplanes an
   </programme>
 <programme start="20261203190000 +0000" stop="20261203210000 +0000" channel="ARA: BEIN SPORTS 2 FRANCE [1080p]">
     <title lang="en">Lyon OU vs Monaco - Ligue 1 - J12 - FOOTBALL 2026-2027</title>
-    <desc lang="en">Sport.</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Sports General</category>
-  </programme>
-<programme start="20261201160000 +0000" stop="20261201163000 +0000" channel="ARA: BEIN SPORTS 2 FRANCE [720p]">
-    <title lang="en">Ep 13 Inside Fra - This is Paris - Football 2026-2027</title>
     <desc lang="en">Sport.</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
@@ -80212,12 +80308,6 @@ Covering everything from prototypes to endurance racing, karting to airplanes an
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-<programme start="20261201161500 +0000" stop="20261201163000 +0000" channel="ARA: BEIN SPORTS NEWS [1080p]">
-    <title lang="en">The summary 1 - 1/12/26</title>
-    <desc lang="en">'"Daily Highlights" is a brief highlight of the previous days action. A look at the goals and talking points that have taken place in the world of sport.</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Sports General</category>
-  </programme>
 <programme start="20261201163000 +0000" stop="20261201170000 +0000" channel="ARA: BEIN SPORTS NEWS [1080p]">
     <title lang="en">beIN Action | E369</title>
     <desc lang="en">A weekly round up on the highlights presented and produced by our channel as series, movies, sports leagues, entertainment programs and interviews with actors and celebrities.</desc>
@@ -80815,9 +80905,9 @@ Covering everything from prototypes to endurance racing, karting to airplanes an
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-<programme start="20261201161500 +0000" stop="20261201163000 +0000" channel="ARA: BEIN SPORTS NEWS [720p]">
-    <title lang="en">The summary 1 - 1/12/26</title>
-    <desc lang="en">'"Daily Highlights" is a brief highlight of the previous days action. A look at the goals and talking points that have taken place in the world of sport.</desc>
+<programme start="20261203193000 +0000" stop="20261203194500 +0000" channel="ARA: BEIN SPORTS NEWS [1080p]">
+    <title lang="en">Special Interview  - 3/12/26</title>
+    <desc lang="en">A  daily Special Interview related to an important issue of the day. The interview offers the background and insight into the issue chosen from the world of sport.</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
@@ -81418,9 +81508,9 @@ Covering everything from prototypes to endurance racing, karting to airplanes an
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-<programme start="20261201161500 +0000" stop="20261201163000 +0000" channel="BEIN SPORTS NEWS  [[4K-Q]-Q]">
-    <title lang="en">The summary 1 - 1/12/26</title>
-    <desc lang="en">'"Daily Highlights" is a brief highlight of the previous days action. A look at the goals and talking points that have taken place in the world of sport.</desc>
+<programme start="20261203193000 +0000" stop="20261203194500 +0000" channel="ARA: BEIN SPORTS NEWS [720p]">
+    <title lang="en">Special Interview  - 3/12/26</title>
+    <desc lang="en">A  daily Special Interview related to an important issue of the day. The interview offers the background and insight into the issue chosen from the world of sport.</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
@@ -82018,6 +82108,12 @@ Covering everything from prototypes to endurance racing, karting to airplanes an
 <programme start="20261203191500 +0000" stop="20261203193000 +0000" channel="BEIN SPORTS NEWS  [[4K-Q]-Q]">
     <title lang="en">The summary 1 - 3/12/26</title>
     <desc lang="en">'"Daily Highlights" is a brief highlight of the previous days action. A look at the goals and talking points that have taken place in the world of sport.</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
+<programme start="20261203193000 +0000" stop="20261203194500 +0000" channel="BEIN SPORTS NEWS  [[4K-Q]-Q]">
+    <title lang="en">Special Interview  - 3/12/26</title>
+    <desc lang="en">A  daily Special Interview related to an important issue of the day. The interview offers the background and insight into the issue chosen from the world of sport.</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
