@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-01T10:36:59.178Z",
+  "updated_at": "2026-12-01T10:43:12.935Z",
   "source": "Open-Meteo",
   "cities": [
     {
@@ -298,7 +298,7 @@
       "condition": "رذاذ",
       "weather_code": 53,
       "observed_at": "2026-12-01T10:30",
-      "feels_c": 8.9,
+      "feels_c": 8.8,
       "utc_offset": 0,
       "days": [
         {
@@ -312,7 +312,7 @@
           "date": "2026-12-02",
           "code": 63,
           "max": 13.8,
-          "min": 9.4,
+          "min": 9.5,
           "rain": 88
         },
         {
@@ -364,7 +364,7 @@
       "longitude": -2.2426,
       "temperature_c": 13.1,
       "humidity": 92,
-      "wind_speed": 16.9,
+      "wind_speed": 17.3,
       "rain_chance": 63,
       "condition": "غائم",
       "weather_code": 3,
@@ -375,22 +375,22 @@
         {
           "date": "2026-12-01",
           "code": 61,
-          "max": 14.5,
+          "max": 14.7,
           "min": 12.3,
           "rain": 100
         },
         {
           "date": "2026-12-02",
           "code": 61,
-          "max": 13.4,
-          "min": 3.8,
+          "max": 13.0,
+          "min": 3.7,
           "rain": 96
         },
         {
           "date": "2026-12-03",
           "code": 3,
           "max": 7.4,
-          "min": 2.9,
+          "min": 2.7,
           "rain": 0
         },
         {
@@ -422,7 +422,7 @@
           "rain": 37
         }
       ],
-      "today_max": 14.5,
+      "today_max": 14.7,
       "today_min": 12.3,
       "sunrise": "08:01",
       "sunset": "15:53",
