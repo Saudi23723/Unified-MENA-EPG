@@ -134,16 +134,20 @@ class VodActivity : BaseActivity() {
         val fixed = listOf(VodCat(SEARCH, "🔍  Search"), VodCat(RESUME, "▶  Continue watching"), VodCat(FAV, "★  Favorites"), VodCat(DL, "⬇  Downloads"))
         // the screen is there at once: Continue watching first, the groups from the device, the provider asked behind it
         cats = fixed; catAdapter.notifyDataSetChanged()
-        open(cats[1])
-        catsRv.post { catsRv.findViewHolderForAdapterPosition(1)?.itemView?.requestFocus() }
+        // where the screen opens (owner, 27 Nov 2026): Favorites when there are any, else Continue watching when there
+        // is something to go on with, else the first group (as soon as the groups are there)
+        val hasResume = Resume.list().any { it.optString("k").startsWith(if (series) "e" else "m") }
+        val startAt = if (favs().isNotEmpty()) 2 else if (hasResume) 1 else 1
+        open(cats[startAt])
+        catsRv.post { catsRv.findViewHolderForAdapterPosition(startAt)?.itemView?.requestFocus() }
         lifecycleScope.launch {
             val c = withContext(Dispatchers.IO) { try { Vod.cats(series) } catch (e: Exception) { null } }
             if (c == null) { android.widget.Toast.makeText(this@VodActivity, "Could not load the groups", android.widget.Toast.LENGTH_LONG).show(); return@launch }
             cats = fixed + Arrange.vod(series, c)
             catAdapter.notifyItemRangeInserted(4, cats.size - 4)
-            // nothing to continue: open the group that was open last time
+            // no favorites and nothing to continue: the first group
             if (items.isEmpty() && current == RESUME && c.isNotEmpty()) {
-                val first = cats.indexOfFirst { it.id == App.prefs.getString("vod_cat_$series", "") }.takeIf { it >= 4 } ?: 4
+                val first = 4
                 open(cats[first])
                 (catsRv.layoutManager as LinearLayoutManager).scrollToPositionWithOffset(first, 120)
                 catsRv.post { catsRv.findViewHolderForAdapterPosition(first)?.itemView?.requestFocus() }

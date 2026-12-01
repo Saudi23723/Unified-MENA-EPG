@@ -133,13 +133,16 @@ class VodDetailActivity : BaseActivity() {
         val last = App.prefs.getString("last_season_$id", null)?.takeIf { it in seasons } ?: seasons.keys.first()
         right.addView(episodesBox)
         showSeason(last)
-        firstBtn?.requestFocus()
+        // the episode to go on with gets the focus (owner, 27 Nov 2026): OK on it resumes at the minute it stopped
+        (target ?: firstBtn)?.requestFocus()
     }
+    /** the episode to go on with: the one left in the middle, else the one after the last watched, else the first */
+    private var target: View? = null
 
     private fun showSeason(s: String) {
         App.prefs.edit().putString("last_season_$id", s).apply()
         episodesBox.removeAllViews()
-        var resumeRow: View? = null
+        var resumeRow: View? = null; var nextRow: View? = null; var afterDone = false; var firstRow: View? = null
         for (e in seasons[s] ?: emptyList()) {
             val key = "e${e.id}"
             val pos = Resume.get(key)
@@ -162,7 +165,8 @@ class VodDetailActivity : BaseActivity() {
                     showSeason(s); true
                 }
             }
-            if (pos > 0 && resumeRow == null) resumeRow = row
+            if (pos > 0 && !done && resumeRow == null) resumeRow = row
+            if (done) { afterDone = true; nextRow = null } else if (afterDone && nextRow == null) nextRow = row
             // watched / half watched / not yet (owner, 11 Nov 2026): a red ✓ for a finished episode, amber with a bar
             // for one left in the middle, a green dot for one not seen yet
             val durMs = Resume.dur(key).takeIf { it > 0 } ?: parseDur(e.duration)
@@ -194,8 +198,10 @@ class VodDetailActivity : BaseActivity() {
                 row.addView(bar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (4 * d).toInt()).apply { topMargin = (6 * d).toInt() })
             }
             if (done) row.alpha = 0.72f
+            if (firstRow == null) firstRow = row
             episodesBox.addView(row, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = (6 * d).toInt() })
         }
+        target = resumeRow ?: nextRow ?: firstRow
     }
 
     private fun favButton(rating: String): TextView {
@@ -250,6 +256,6 @@ class VodDetailActivity : BaseActivity() {
 
     override fun onResume() {
         super.onResume()
-        if (series && seasons.isNotEmpty()) App.prefs.getString("last_season_$id", null)?.let { showSeason(it) }
+        if (series && seasons.isNotEmpty()) App.prefs.getString("last_season_$id", null)?.let { showSeason(it); target?.post { target?.requestFocus() } }
     }
 }
