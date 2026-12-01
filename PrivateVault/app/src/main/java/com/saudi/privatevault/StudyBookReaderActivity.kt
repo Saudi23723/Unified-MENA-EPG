@@ -173,6 +173,7 @@ class StudyBookReaderActivity : BaseActivity() {
             else -> noteTemplate(col, p)
         }
         figure(col, p)
+        aiBlock(col, p)
         myNote(col, p)
         val src = p.optString("u")
         if (src.isNotEmpty()) col.addView(EfbUi.text(this, src, 10.5f, 0xFF5D6873.toInt()).apply {
@@ -489,6 +490,12 @@ class StudyBookReaderActivity : BaseActivity() {
             background = EfbUi.cardBg(this@StudyBookReaderActivity, 0x99000000.toInt(), 24)
             setOnClickListener { dlg.dismiss() }
         }, android.widget.FrameLayout.LayoutParams(dp(48), dp(48), Gravity.TOP or Gravity.END).apply { setMargins(0, dp(28), dp(16), 0) })
+        // The pen palette over the picture itself: write on it, measure on it, lay the plotter on it.
+        box.addView(android.widget.TextView(this).apply {
+            text = "✏"; textSize = 20f; setTextColor(0xFFFFFFFF.toInt()); gravity = Gravity.CENTER
+            background = EfbUi.cardBg(this@StudyBookReaderActivity, 0xCC2D7FF9.toInt(), 24)
+            setOnClickListener { InkSheet.toggle(this@StudyBookReaderActivity, box) }
+        }, android.widget.FrameLayout.LayoutParams(dp(48), dp(48), Gravity.TOP or Gravity.END).apply { setMargins(0, dp(28), dp(76), 0) })
         dlg.setContentView(box)
         dlg.show()
     }
@@ -575,6 +582,95 @@ class StudyBookReaderActivity : BaseActivity() {
     }
 
     /** What the pilot wrote for themselves, which is the part worth the book. */
+    /** What the page says, as plain text for the assistant: the question, its choices and verdicts, or the lesson's points. */
+    private fun pageText(p: org.json.JSONObject): String {
+        val sb = StringBuilder()
+        if (p.optString("kind") == "qa") {
+            sb.append("QUESTION: ").append(p.optString("q")).append("\n")
+            val ans = p.optString("ans")
+            p.optJSONArray("ch")?.let { ch -> for (k in 0 until ch.length()) {
+                val o = ch.optJSONObject(k) ?: continue
+                val right = if (o.has("ok")) o.optBoolean("ok") else o.optString("l").equals(ans, true)
+                sb.append(o.optString("l")).append(". ").append(o.optString("t"))
+                if (ans.isNotEmpty() || o.has("ok")) sb.append(if (right) "   [CORRECT]" else "   [WRONG]")
+                sb.append("\n")
+                if (o.optString("why").isNotEmpty()) sb.append("   Book's reason: ").append(o.optString("why")).append("\n")
+            } }
+            if (p.optString("why").isNotEmpty()) sb.append("BOOK'S EXPLANATION: ").append(p.optString("why")).append("\n")
+        } else {
+            sb.append(p.optString("head")).append("\n")
+            val pl = p.optJSONArray("plist")
+            if (pl != null) for (k in 0 until pl.length()) pl.optJSONObject(k)?.let { o ->
+                if (o.has("t")) sb.append("  ".repeat(o.optInt("d"))).append(o.optString("m")).append(" ").append(o.optString("t")).append("\n")
+                o.optJSONArray("tb")?.let { rs -> for (r in 0 until rs.length()) rs.optJSONArray(r)?.let { row ->
+                    sb.append((0 until row.length()).joinToString("  |  ") { row.optJSONObject(it)?.optString("t").orEmpty() }).append("\n") } }
+            } else sb.append(p.optString("q"))
+        }
+        listOf("unit", "sub", "acs", "src").forEach { k -> p.optString(k).takeIf { it.isNotEmpty() }?.let { sb.append(k.uppercase()).append(": ").append(it).append("\n") } }
+        return sb.toString().take(12000)
+    }
+
+    /**
+     * The assistant's plain explanation of the page, under it: for a question, what it is really
+     * asking, why the right answer is right in simple words, why each other choice is wrong, and a
+     * line to remember it by; for a lesson, the idea in simple words with an example. Kept with the
+     * page once written, so it is there the next time without asking again.
+     */
+    private fun aiBlock(col: LinearLayout, p: org.json.JSONObject) {
+        val qa = p.optString("kind") == "qa"
+        label(col, "EXPLAINED SIMPLY  ·  AI", 0xFFBF5AF2.toInt())
+        val out = EfbUi.text(this, "", 14.5f, 0xFFE5DAF5.toInt()).apply {
+            setPadding(dp(12), dp(10), dp(12), dp(10))
+            background = EfbUi.cardBg(this@StudyBookReaderActivity, 0xFF1E1830.toInt(), 10)
+            setTextIsSelectable(true)
+            textDirection = if (Gemini.english(this@StudyBookReaderActivity)) View.TEXT_DIRECTION_FIRST_STRONG else View.TEXT_DIRECTION_ANY_RTL
+        }
+        val kept = p.optString("ai")
+        if (kept.isNotEmpty()) { out.text = MdText.render(kept); col.addView(out) }
+        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, dp(8), 0, 0) }
+        var busy = false
+        fun ask() {
+            if (busy) return
+            if (!Gemini.hasKey(this)) { AiKey.ask(this); return }
+            busy = true
+            if (out.parent == null) col.addView(out, col.indexOfChild(row))
+            out.text = if (Gemini.english(this)) "Thinking…" else "عم يفكّر…"
+            val prompt = (if (qa) "Explain this test question to me simply, as a patient instructor would. " +
+                    "1) What the question is really asking, in one or two plain sentences. " +
+                    "2) Why the correct answer is correct, simply, with a small real-world example from flying. " +
+                    "3) Why each wrong choice is wrong, one short bullet each. " +
+                    "4) One line to remember it by. If it refers to a figure, say what to look at in it. " +
+                    "Use the book's explanation below; do not contradict it.\n\n"
+                else "Explain this lesson section to me simply: the idea in plain words, a small example from flying, " +
+                    "and what to remember for the test. Keep the book's numbers exactly.\n\n") + pageText(p)
+            val main = android.os.Handler(mainLooper)
+            Thread {
+                val ans = try {
+                    Gemini.chat(this, listOf(Gemini.Turn(true, prompt))) { t -> main.post { out.text = MdText.render(t) } }
+                } catch (e: Exception) { null }
+                main.post {
+                    busy = false
+                    val t = ans?.text
+                    if (t.isNullOrBlank()) {
+                        out.text = (if (Gemini.english(this)) "The assistant did not answer: " else "ما ردّ المساعد: ") + (ans?.problem ?: "no connection")
+                    } else {
+                        out.text = MdText.render(t)
+                        p.put("ai", t); save()
+                    }
+                }
+            }.start()
+        }
+        row.addView(chip(if (kept.isEmpty()) "✨ Explain simply" else "↻ Explain again", 0xFF8E5CF7.toInt()) { ask() },
+            LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(6) })
+        row.addView(chip("💬 Ask more", 0xFF2A3B4D.toInt()) {
+            AiChatActivity.open(this, null, pageText(p), p.optString("t", "Study Book"), 0)
+        }, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(6) })
+        row.addView(chip(if (Gemini.english(this)) "EN" else "ع", 0xFF2A3B4D.toInt()) {
+            Gemini.setEnglish(this, !Gemini.english(this)); paint()
+        })
+        col.addView(row)
+    }
+
     private fun myNote(col: LinearLayout, p: org.json.JSONObject) {
         val mineTx = p.optString("e")
         label(col, "MY NOTE", 0xFFA5D6A7.toInt())
@@ -781,6 +877,17 @@ class StudyBookReaderActivity : BaseActivity() {
             if (!live) return false
             val w = pxWidth().toFloat()
             val x = e.x / w; val y = e.y / w
+            // The pen's side button rubs out what it passes over.
+            if (Stylus.erasing(e)) {
+                if (current != null) { strokes.removeAll { it.third === current }; current = null }
+                val r = 16 * resources.displayMetrics.density / w
+                val before = strokes.size
+                strokes.removeAll { st -> (0 until st.third.size / 2).any { k -> Math.hypot((st.third[2 * k] - x).toDouble(), (st.third[2 * k + 1] - y).toDouble()) < r } }
+                if (strokes.size != before) commit()
+                parent?.requestDisallowInterceptTouchEvent(true)
+                invalidate()
+                return true
+            }
             when (e.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
                     current = ArrayList<Float>().apply { add(x); add(y) }

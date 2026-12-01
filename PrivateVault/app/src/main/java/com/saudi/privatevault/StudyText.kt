@@ -69,7 +69,9 @@ object StudyText {
             if (para.isEmpty()) para.append(l)
             else {
                 val p = para.toString()
-                val joins = !Regex("[.:!?)]$").containsMatchIn(p) || l.first().isLowerCase() || l.first() in "(.,;"
+                // A numbered step ("2. Approved separation…") always starts its own line.
+                val joins = !Regex("^(\\d{1,2}|[a-z]|[ivx]{1,4})[.)]\\s").containsMatchIn(l) &&
+                    (!Regex("[.:!?)]$").containsMatchIn(p) || l.first().isLowerCase() || l.first() in "(.,;")
                 if (joins) para.append(if (l.first() in ".,;)") "" else " ").append(l)
                 else para.append('\n').append(l)
             }

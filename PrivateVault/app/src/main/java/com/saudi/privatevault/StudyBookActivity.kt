@@ -742,7 +742,17 @@ class StudyBookActivity : BaseActivity() {
     private fun grabLinkedFigures(done: (Int) -> Unit) {
         val dir = java.io.File(filesDir, "studybook").apply { mkdirs() }
         web.evaluateJavascript(linkFigJs) { raw ->
-            val arr = try { org.json.JSONArray(unJs(raw)) } catch (e: Exception) { org.json.JSONArray() }
+            val arr0 = try { org.json.JSONArray(unJs(raw)) } catch (e: Exception) { org.json.JSONArray() }
+            // The toolbar's Image Viewer opens the whole question page again, whose only picture is the
+            // thumbnail: kept, it came back as a second, blurred copy of the figure. It is tried only
+            // when the page names no figure of its own.
+            val named = (0 until arr0.length()).any { arr0.optJSONObject(it)?.optBoolean("fig") == true }
+            val arr = org.json.JSONArray()
+            for (k in 0 until arr0.length()) {
+                val o = arr0.optJSONObject(k) ?: continue
+                if (named && !o.optBoolean("fig") && o.optString("t").trim().equals("Image Viewer", true)) continue
+                arr.put(o)
+            }
             note("figure links: " + arr.toString())
             if (arr.length() == 0) { done(0); return@evaluateJavascript }
             var made = 0
@@ -850,7 +860,7 @@ class StudyBookActivity : BaseActivity() {
                     Regex("<meta[^>]+property=[\"']og:image[\"'][^>]+content=[\"']([^\"']+)", RegexOption.IGNORE_CASE).findAll(html).forEach { cands.add(it.groupValues[1]) }
                     Regex("<img[^>]+?(?:data-src|data-large|data-full|src)=[\"']([^\"']+)", RegexOption.IGNORE_CASE).findAll(html).forEach { cands.add(it.groupValues[1]) }
                     Regex("[\"']([^\"'\\s<>]+\\.(?:png|jpe?g|webp|gif)(?:\\?[^\"'\\s<>]*)?)[\"']", RegexOption.IGNORE_CASE).findAll(html).forEach { cands.add(it.groupValues[1]) }
-                    for (c in cands.filterNot { Regex("logo|icon|banner|header|sprite|button|spacer|avatar", RegexOption.IGNORE_CASE).containsMatchIn(it) }.take(12)) {
+                    for (c in cands.filterNot { Regex("logo|icon|banner|header|sprite|button|spacer|avatar|page=thumb", RegexOption.IGNORE_CASE).containsMatchIn(it) }.take(12)) {
                         val abs = try { java.net.URL(java.net.URL(link), c.replace("&amp;", "&")).toString() } catch (e: Throwable) { continue }
                         if (abs.startsWith("http")) { val cb = fetchBytes(abs); note("  candidate $abs -> " + (cb?.let { b -> dims(b).let { d -> "${d.first}x${d.second}" } } ?: "nothing")); src = abs; consider(cb) }
                     }

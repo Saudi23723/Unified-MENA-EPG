@@ -25,9 +25,18 @@ import android.widget.TextView
  */
 @SuppressLint("ViewConstructor", "ClickableViewAccessibility")
 class InkSheet(ctx: Context) : View(ctx) {
-    enum class Tool { HAND, PEN, MARKER, PENCIL, ERASER, RULER, PLANE, NEON, NEON_FADE }
+    enum class Tool { HAND, PEN, MARKER, PENCIL, ERASER, RULER, PLANE, NEON, NEON_FADE, HILINE, SHAPE, MEASURE, POLY }
+    enum class Shape { LINE, ARROW, RECT, OVAL, TRIANGLE }
 
-    private class Mark(val tool: Tool, val color: Int, val pts: ArrayList<Float>, var t: Long = 0L, val w: Float = 1f)
+    private class Mark(val tool: Tool, val color: Int, val pts: ArrayList<Float>, var t: Long = 0L, val w: Float = 1f,
+                       var shape: Shape? = null, var open: Boolean = false)
+
+    /** The shape the shape tool draws. */
+    var shape = Shape.LINE
+    /** Screen pixels to a nautical mile, once a measured line has been told its length; 0 until then. */
+    var pxPerNm = 0f
+    /** Asks for the real length of a measured line, to set the scale (the palette shows the question). */
+    var onScale: ((Float) -> Unit)? = null
 
     var tool = Tool.PEN
     var color = 0xFFFF3B30.toInt()
@@ -43,17 +52,65 @@ class InkSheet(ctx: Context) : View(ctx) {
     private val f = Paint(Paint.ANTI_ALIAS_FLAG)
     private val tx = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 13f * ctx.resources.displayMetrics.density; isFakeBoldText = true }
 
+    /** Holding still at the end of a stroke straightens it into the shape it was meant to be. */
+    private var stillX = 0f
+    private var stillY = 0f
+    private var held = false
+    private val snap = Runnable { cur?.let { m -> if (recognize(m)) { held = true; tick(); invalidate() } } }
+    /** The pen's side button (or its eraser end) rubs out, whatever tool is in the hand. */
+    private var rubbing = false
+
+    private fun tick() = try {
+        performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP, android.view.HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING)
+    } catch (e: Exception) { false }
+
+    private fun stylusErase(e: MotionEvent) = Stylus.erasing(e)
+
+    /** Ends the line being drawn with the line tool, so the next tap starts a new one. */
+    fun endPoly() { marks.lastOrNull()?.let { if (it.tool == Tool.POLY) it.open = false }; invalidate() }
+
     fun undo() { marks.removeLastOrNull()?.let { undone.add(it) }; invalidate() }
     fun clear() { marks.clear(); undone.clear(); invalidate() }
 
     override fun onTouchEvent(e: MotionEvent): Boolean {
-        if (tool == Tool.HAND) return false
+        if (e.actionMasked == MotionEvent.ACTION_DOWN) rubbing = stylusErase(e)
+        else if (e.actionMasked == MotionEvent.ACTION_MOVE && !rubbing && stylusErase(e)) { rubbing = true; cur = null; removeCallbacks(snap) }
+        if (tool == Tool.HAND && !rubbing) return false
         val x = e.x; val y = e.y
+        if (rubbing) {
+            when (e.actionMasked) {
+                MotionEvent.ACTION_DOWN -> { parent?.requestDisallowInterceptTouchEvent(true); erase(x, y) }
+                MotionEvent.ACTION_MOVE -> erase(x, y)
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> rubbing = false
+            }
+            invalidate()
+            return true
+        }
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 parent?.requestDisallowInterceptTouchEvent(true)
+                stillX = x; stillY = y; held = false
                 when (tool) {
                     Tool.ERASER -> erase(x, y)
+                    Tool.MEASURE -> {
+                        // A tap on a measured line's middle asks how long it really is, to set the scale.
+                        val hit = marks.lastOrNull { m -> m.tool == Tool.MEASURE && m.pts.size >= 4 &&
+                            Math.hypot(((m.pts[0] + m.pts[2]) / 2 - x).toDouble(), ((m.pts[1] + m.pts[3]) / 2 - y).toDouble()) < 26 * d }
+                        if (hit != null) {
+                            onScale?.invoke(Math.hypot((hit.pts[2] - hit.pts[0]).toDouble(), (hit.pts[3] - hit.pts[1]).toDouble()).toFloat())
+                            cur = null
+                        } else cur = Mark(Tool.MEASURE, color, arrayListOf(x, y, x, y), w = size).also { marks.add(it); undone.clear() }
+                    }
+                    Tool.POLY -> {
+                        // Each tap adds a point to the line being drawn; a tap on its last point ends it.
+                        val m = marks.lastOrNull()?.takeIf { it.tool == Tool.POLY && it.open }
+                        if (m != null && m.pts.size >= 2 && Math.hypot((m.pts[m.pts.size - 2] - x).toDouble(), (m.pts[m.pts.size - 1] - y).toDouble()) < 18 * d) {
+                            m.open = false; cur = null
+                        } else if (m != null) { m.pts.add(x); m.pts.add(y); cur = m }
+                        else cur = Mark(Tool.POLY, color, arrayListOf(x, y), w = size, open = true).also { marks.add(it); undone.clear() }
+                    }
+                    Tool.SHAPE, Tool.HILINE -> cur = Mark(tool, color, arrayListOf(x, y, x, y), w = size,
+                        shape = if (tool == Tool.SHAPE) shape else null).also { marks.add(it); undone.clear() }
                     Tool.PLANE -> { marks.add(Mark(Tool.PLANE, color, arrayListOf(x, y, 0f), w = size)); undone.clear() }
                     else -> { cur = Mark(tool, color, arrayListOf(x, y), w = size).also { marks.add(it); undone.clear() } }
                 }
@@ -61,6 +118,16 @@ class InkSheet(ctx: Context) : View(ctx) {
             MotionEvent.ACTION_MOVE -> {
                 when (tool) {
                     Tool.ERASER -> erase(x, y)
+                    Tool.MEASURE, Tool.SHAPE -> cur?.let { m -> if (m.pts.size >= 4) { m.pts[2] = x; m.pts[3] = y } }
+                    Tool.POLY -> cur?.let { m -> if (m.pts.size >= 2) { m.pts[m.pts.size - 2] = x; m.pts[m.pts.size - 1] = y } }
+                    // The straight highlighter: a bar from where it starts to the finger, laid level when it
+                    // is nearly level, as one runs it under a line of text.
+                    Tool.HILINE -> cur?.let { m ->
+                        val ang = Math.toDegrees(Math.atan2((y - m.pts[1]).toDouble(), (x - m.pts[0]).toDouble()))
+                        val level = Math.abs(ang) < 9 || Math.abs(ang) > 171
+                        m.pts[2] = x; m.pts[3] = if (level) m.pts[1] else y
+                        if (level != wasLevel) { wasLevel = level; if (level) tick() }
+                    }
                     // The airplane stamp turns toward the drag.
                     Tool.PLANE -> marks.lastOrNull()?.let { m -> m.pts[2] = Math.toDegrees(Math.atan2((x - m.pts[0]).toDouble(), -(y - m.pts[1]).toDouble())).toFloat() }
                     Tool.RULER -> cur?.let { m ->
@@ -89,17 +156,134 @@ class InkSheet(ctx: Context) : View(ctx) {
                         }
                         m.pts.add(nx); m.pts.add(ny)
                     }
-                    else -> cur?.pts?.apply { add(x); add(y) }
+                    else -> cur?.let { m ->
+                        if (m.shape != null || held) return@let
+                        m.pts.add(x); m.pts.add(y)
+                        // Moved on: the hold starts again from here.
+                        if (Math.hypot((x - stillX).toDouble(), (y - stillY).toDouble()) > 6 * d) {
+                            stillX = x; stillY = y
+                            removeCallbacks(snap); postDelayed(snap, 550)
+                        }
+                    }
                 }
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                removeCallbacks(snap)
                 cur?.let { if (it.tool == Tool.NEON_FADE) it.t = SystemClock.uptimeMillis() }
-                cur = null
+                // A shape too small to be meant is a slip of the finger.
+                cur?.let { m -> if ((m.tool == Tool.SHAPE || m.tool == Tool.MEASURE || m.tool == Tool.HILINE) && m.pts.size >= 4 &&
+                    Math.hypot((m.pts[2] - m.pts[0]).toDouble(), (m.pts[3] - m.pts[1]).toDouble()) < 6 * d) marks.remove(m) }
+                if (tool != Tool.POLY) cur = null
                 wasLevel = false
             }
         }
         invalidate()
         return true
+    }
+
+    /**
+     * What a held stroke was meant to be: a straight line, a circle, a triangle, a box or another
+     * figure with straight sides. Recognised, the stroke is redrawn clean in its place; anything
+     * else is left as it was drawn.
+     */
+    private fun recognize(m: Mark): Boolean {
+        if (m.tool !in setOf(Tool.PEN, Tool.MARKER, Tool.PENCIL, Tool.NEON, Tool.NEON_FADE) || m.shape != null) return false
+        val n = m.pts.size / 2
+        if (n < 6) return false
+        var minX = Float.MAX_VALUE; var minY = Float.MAX_VALUE; var maxX = -Float.MAX_VALUE; var maxY = -Float.MAX_VALUE
+        for (i in 0 until n) { val x = m.pts[2 * i]; val y = m.pts[2 * i + 1]
+            if (x < minX) minX = x; if (x > maxX) maxX = x; if (y < minY) minY = y; if (y > maxY) maxY = y }
+        val size = maxOf(maxX - minX, maxY - minY)
+        if (size < 24 * d) return false
+        val x0 = m.pts[0]; val y0 = m.pts[1]; val x1 = m.pts[2 * n - 2]; val y1 = m.pts[2 * n - 1]
+        val chord = Math.hypot((x1 - x0).toDouble(), (y1 - y0).toDouble()).toFloat()
+        val closed = chord < 0.22f * size
+        if (!closed) {
+            // A line: nothing strays far from the straight way between its ends.
+            var dev = 0f
+            for (i in 0 until n) dev = maxOf(dev, distSeg(m.pts[2 * i], m.pts[2 * i + 1], x0, y0, x1, y1))
+            if (dev > 0.08f * chord) return false
+            var ex = x1; var ey = y1
+            val ang = Math.toDegrees(Math.atan2((y1 - y0).toDouble(), (x1 - x0).toDouble()))
+            val step = Math.round(ang / 45.0) * 45.0
+            if (Math.abs(ang - step) < 6) {
+                ex = (x0 + chord * Math.cos(Math.toRadians(step))).toFloat(); ey = (y0 + chord * Math.sin(Math.toRadians(step))).toFloat()
+            }
+            m.pts.clear(); m.pts.addAll(listOf(x0, y0, ex, ey))
+            return true
+        }
+        // Closed: a circle when every point is about as far from the middle as the others.
+        var cx = 0f; var cy = 0f
+        for (i in 0 until n) { cx += m.pts[2 * i]; cy += m.pts[2 * i + 1] }
+        cx /= n; cy /= n
+        val r = (0 until n).map { Math.hypot((m.pts[2 * it] - cx).toDouble(), (m.pts[2 * it + 1] - cy).toDouble()) }
+        val mean = r.average()
+        val sd = Math.sqrt(r.sumOf { (it - mean) * (it - mean) } / n)
+        // The corners, found by keeping only the points the outline cannot do without.
+        val ring = ArrayList<Float>(m.pts)
+        var perim = 0.0
+        for (i in 1 until n) perim += Math.hypot((m.pts[2 * i] - m.pts[2 * i - 2]).toDouble(), (m.pts[2 * i + 1] - m.pts[2 * i - 1]).toDouble())
+        val corners = simplify(ring, (0.055 * perim).toFloat())
+        val k = corners.size / 2 - 1 // the last repeats the first
+        if (sd / mean < 0.16 && (k > 5 || k < 3)) {
+            m.shape = Shape.OVAL
+            m.pts.clear(); m.pts.addAll(listOf(minX, minY, maxX, maxY))
+            return true
+        }
+        if (k in 3..6) {
+            // A box drawn roughly square to the screen is set square to it.
+            if (k == 4) {
+                var square = true
+                for (i in 0 until 4) {
+                    val dx = corners[2 * i + 2] - corners[2 * i]; val dy = corners[2 * i + 3] - corners[2 * i + 1]
+                    val a = Math.toDegrees(Math.atan2(Math.abs(dy).toDouble(), Math.abs(dx).toDouble()))
+                    if (a > 12 && a < 78) square = false
+                }
+                if (square) { m.shape = Shape.RECT; m.pts.clear(); m.pts.addAll(listOf(minX, minY, maxX, maxY)); return true }
+            }
+            m.pts.clear()
+            for (i in 0 until k) { m.pts.add(corners[2 * i]); m.pts.add(corners[2 * i + 1]) }
+            m.pts.add(corners[0]); m.pts.add(corners[1])
+            return true
+        }
+        if (sd / mean < 0.22) {
+            m.shape = Shape.OVAL
+            m.pts.clear(); m.pts.addAll(listOf(minX, minY, maxX, maxY))
+            return true
+        }
+        return false
+    }
+
+    private fun distSeg(px: Float, py: Float, ax: Float, ay: Float, bx: Float, by: Float): Float {
+        val dx = bx - ax; val dy = by - ay
+        val l2 = dx * dx + dy * dy
+        val t = if (l2 == 0f) 0f else (((px - ax) * dx + (py - ay) * dy) / l2).coerceIn(0f, 1f)
+        return Math.hypot((ax + t * dx - px).toDouble(), (ay + t * dy - py).toDouble()).toFloat()
+    }
+
+    /** The outline with only the points that matter (Douglas–Peucker), closed: the last point is the first. */
+    private fun simplify(pts: List<Float>, eps: Float): ArrayList<Float> {
+        val n = pts.size / 2
+        val keep = BooleanArray(n)
+        keep[0] = true; keep[n - 1] = true
+        // The farthest point from the start splits the ring in two, so a closed outline simplifies well.
+        var far = 0; var fd = -1.0
+        for (i in 0 until n) { val dd = Math.hypot((pts[2 * i] - pts[0]).toDouble(), (pts[2 * i + 1] - pts[1]).toDouble()); if (dd > fd) { fd = dd; far = i } }
+        keep[far] = true
+        fun rdp(a: Int, b: Int) {
+            if (b <= a + 1) return
+            var best = -1; var bd = 0f
+            for (i in a + 1 until b) {
+                val dd = distSeg(pts[2 * i], pts[2 * i + 1], pts[2 * a], pts[2 * a + 1], pts[2 * b], pts[2 * b + 1])
+                if (dd > bd) { bd = dd; best = i }
+            }
+            if (best >= 0 && bd > eps) { keep[best] = true; rdp(a, best); rdp(best, b) }
+        }
+        rdp(0, far); rdp(far, n - 1)
+        val out = ArrayList<Float>()
+        for (i in 0 until n - 1) if (keep[i]) { out.add(pts[2 * i]); out.add(pts[2 * i + 1]) }
+        out.add(out[0]); out.add(out[1])
+        return out
     }
 
     private fun erase(x: Float, y: Float) {
@@ -116,6 +300,8 @@ class InkSheet(ctx: Context) : View(ctx) {
             val m = it.next()
             // Fading neon stays bright two seconds after the finger lifts, then fades over two more.
             if (m.tool == Tool.NEON_FADE && m.t > 0 && now - m.t > 4000) { it.remove(); continue }
+            if (m.shape != null) { drawShape(c, m); continue }
+            if (m.tool == Tool.MEASURE) { drawMeasure(c, m); continue }
             when (m.tool) {
                 Tool.PLANE -> plane(c, m.pts[0], m.pts[1], m.pts[2], m.color, m.w)
                 else -> {
@@ -142,9 +328,12 @@ class InkSheet(ctx: Context) : View(ctx) {
                             p.color = 0x00FFFFFF or ((0xF0 * fade).toInt() shl 24); p.strokeWidth = 3.5f * d * m.w
                         }
                         Tool.RULER -> { p.color = m.color; p.strokeWidth = 3 * d * m.w; p.strokeCap = Paint.Cap.ROUND }
+                        Tool.HILINE -> { p.color = (m.color and 0x00FFFFFF) or 0x66000000; p.strokeWidth = 16 * d * m.w; p.strokeCap = Paint.Cap.BUTT }
+                        Tool.POLY -> { p.color = m.color; p.strokeWidth = 2.6f * d * m.w; p.strokeCap = Paint.Cap.ROUND }
                         else -> { p.color = m.color; p.strokeWidth = 3.2f * d * m.w; p.strokeCap = Paint.Cap.ROUND }
                     }
                     c.drawPath(path, p)
+                    if (m.tool == Tool.POLY) drawLegs(c, m)
                     if (m.tool == Tool.RULER && m.pts.size >= 4) {
                         // The straightedge's angle, as a bearing on the screen.
                         val ang = (Math.toDegrees(Math.atan2((m.pts[2] - m.pts[0]).toDouble(), -(m.pts[3] - m.pts[1]).toDouble())) + 360) % 360
@@ -156,6 +345,79 @@ class InkSheet(ctx: Context) : View(ctx) {
             }
         }
         if (live) postInvalidateOnAnimation()
+    }
+
+    private fun stroke(m: Mark) {
+        p.pathEffect = null; p.color = m.color; p.strokeWidth = 3.2f * d * m.w; p.strokeCap = Paint.Cap.ROUND
+        p.style = Paint.Style.STROKE
+        when (m.tool) {
+            Tool.MARKER -> { p.color = (m.color and 0x00FFFFFF) or 0x66000000; p.strokeWidth = 12 * d * m.w }
+            Tool.PENCIL -> { p.color = (m.color and 0x00FFFFFF) or 0xCC000000.toInt(); p.strokeWidth = 1.8f * d * m.w }
+            Tool.NEON, Tool.NEON_FADE -> p.strokeWidth = 6 * d * m.w
+            else -> {}
+        }
+    }
+
+    private fun drawShape(c: Canvas, m: Mark) {
+        if (m.pts.size < 4) return
+        stroke(m)
+        val l = minOf(m.pts[0], m.pts[2]); val r = maxOf(m.pts[0], m.pts[2])
+        val t = minOf(m.pts[1], m.pts[3]); val b = maxOf(m.pts[1], m.pts[3])
+        when (m.shape) {
+            Shape.LINE -> c.drawLine(m.pts[0], m.pts[1], m.pts[2], m.pts[3], p)
+            Shape.ARROW -> {
+                c.drawLine(m.pts[0], m.pts[1], m.pts[2], m.pts[3], p)
+                val a = Math.atan2((m.pts[3] - m.pts[1]).toDouble(), (m.pts[2] - m.pts[0]).toDouble())
+                val h = 14 * d * maxOf(0.8f, m.w)
+                for (s in doubleArrayOf(2.6, -2.6)) c.drawLine(m.pts[2], m.pts[3],
+                    (m.pts[2] + h * Math.cos(a + s)).toFloat(), (m.pts[3] + h * Math.sin(a + s)).toFloat(), p)
+            }
+            Shape.RECT -> c.drawRect(l, t, r, b, p)
+            Shape.OVAL -> c.drawOval(android.graphics.RectF(l, t, r, b), p)
+            Shape.TRIANGLE -> c.drawPath(Path().apply { moveTo((l + r) / 2, t); lineTo(r, b); lineTo(l, b); close() }, p)
+            null -> {}
+        }
+    }
+
+    /** A length as the chart gives it: nautical miles once the scale is set, else screen units. */
+    private fun len(px: Float) = if (pxPerNm > 0) "%.1f NM".format(px / pxPerNm) else "%.0f".format(px / d)
+
+    private fun bearing(x0: Float, y0: Float, x1: Float, y1: Float) =
+        "%03.0f°".format((Math.toDegrees(Math.atan2((x1 - x0).toDouble(), -(y1 - y0).toDouble())) + 360) % 360)
+
+    private fun label(c: Canvas, s: String, x: Float, y: Float, color: Int) {
+        val w = tx.measureText(s)
+        f.style = Paint.Style.FILL; f.color = 0xCC000000.toInt()
+        c.drawRoundRect(x - 6 * d, y - 15 * d, x + w + 6 * d, y + 5 * d, 6 * d, 6 * d, f)
+        tx.color = color; c.drawText(s, x, y, tx)
+    }
+
+    /** Connect two points: the line, a dot at each end, its length and its course. A tap on the label sets the scale. */
+    private fun drawMeasure(c: Canvas, m: Mark) {
+        if (m.pts.size < 4) return
+        p.pathEffect = null; p.style = Paint.Style.STROKE; p.color = m.color; p.strokeWidth = 2.4f * d; p.strokeCap = Paint.Cap.ROUND
+        c.drawLine(m.pts[0], m.pts[1], m.pts[2], m.pts[3], p)
+        f.style = Paint.Style.FILL; f.color = m.color
+        c.drawCircle(m.pts[0], m.pts[1], 5 * d, f); c.drawCircle(m.pts[2], m.pts[3], 5 * d, f)
+        val l = Math.hypot((m.pts[2] - m.pts[0]).toDouble(), (m.pts[3] - m.pts[1]).toDouble()).toFloat()
+        if (l < 6 * d) return
+        label(c, len(l) + "  ·  " + bearing(m.pts[0], m.pts[1], m.pts[2], m.pts[3]) + (if (pxPerNm > 0) "" else "  · tap to set scale"),
+            (m.pts[0] + m.pts[2]) / 2 + 8 * d, (m.pts[1] + m.pts[3]) / 2 - 8 * d, m.color)
+    }
+
+    /** The line tool: each leg's course and length, and the total at the end. */
+    private fun drawLegs(c: Canvas, m: Mark) {
+        f.style = Paint.Style.FILL; f.color = m.color
+        var total = 0f
+        val n = m.pts.size / 2
+        for (i in 0 until n) c.drawCircle(m.pts[2 * i], m.pts[2 * i + 1], 4.5f * d, f)
+        for (i in 1 until n) {
+            val x0 = m.pts[2 * i - 2]; val y0 = m.pts[2 * i - 1]; val x1 = m.pts[2 * i]; val y1 = m.pts[2 * i + 1]
+            val l = Math.hypot((x1 - x0).toDouble(), (y1 - y0).toDouble()).toFloat()
+            total += l
+            if (l > 30 * d) label(c, bearing(x0, y0, x1, y1) + "  " + len(l), (x0 + x1) / 2 + 6 * d, (y0 + y1) / 2 - 6 * d, m.color)
+        }
+        if (n > 2) label(c, "Σ " + len(total), m.pts[2 * n - 2] + 10 * d, m.pts[2 * n - 1] + 22 * d, m.color)
     }
 
     private fun plane(c: Canvas, x: Float, y: Float, rot: Float, color: Int, w: Float = 1f) {
@@ -177,15 +439,36 @@ class InkSheet(ctx: Context) : View(ctx) {
         fun isOpen(act: Activity) = act.findViewById<FrameLayout>(android.R.id.content)?.findViewWithTag<View>(TAG) != null
 
         /** Opens the palette over the screen (or closes it when open). */
-        fun toggle(act: Activity) {
-            val content = act.findViewById<FrameLayout>(android.R.id.content) ?: return
+        /** The chart's scale, kept while the app runs so the plotter and measures read in miles on the next picture too. */
+        private var scaleNm = 0f
+
+        /** Opens the palette over the screen, or over [host] — a full-screen picture, say (or closes it when open). */
+        fun toggle(act: Activity, host: FrameLayout? = null) {
+            val content = host ?: act.findViewById<FrameLayout>(android.R.id.content) ?: return
             content.findViewWithTag<View>(TAG)?.let { content.removeView(it); return }
             val dd = act.resources.displayMetrics.density
             fun dp(v: Int) = (v * dd).toInt()
             val prefs = VaultLock.prefs(act)
             val box = FrameLayout(act).apply { tag = TAG; elevation = dp(30).toFloat() }
-            val ink = InkSheet(act).apply { color = prefs.getInt("ink_color", 0xFFFF3B30.toInt()) }
+            val ink = InkSheet(act).apply { color = prefs.getInt("ink_color", 0xFFFF3B30.toInt()); pxPerNm = scaleNm }
             box.addView(ink, FrameLayout.LayoutParams(-1, -1))
+            var plotter: PlotterSheet? = null
+            // A measured line, told its real length, sets the scale for every reading after it.
+            ink.onScale = { px ->
+                val field = android.widget.EditText(act).apply {
+                    inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL
+                    hint = "NM"
+                }
+                android.app.AlertDialog.Builder(act).setTitle("How many nautical miles is this line?")
+                    .setMessage("Measure a known distance on the chart (its scale bar, or two places a known distance apart).")
+                    .setView(field)
+                    .setPositiveButton("Set scale") { _, _ ->
+                        val nm = field.text.toString().toFloatOrNull()
+                        if (nm != null && nm > 0) { scaleNm = px / nm; ink.pxPerNm = scaleNm; ink.invalidate(); plotter?.invalidate() }
+                    }
+                    .setNegativeButton("Clear scale") { _, _ -> scaleNm = 0f; ink.pxPerNm = 0f; ink.invalidate(); plotter?.invalidate() }
+                    .show()
+            }
 
             // The capsule: a dark glass bar with line icons, the tool in use on a blue disc, as a
             // modern drawing app has it; the colour, the size, undo, clear, notes and done at its end.
@@ -213,14 +496,50 @@ class InkSheet(ctx: Context) : View(ctx) {
                 setPadding(dp(9), dp(9), dp(9), dp(9))
                 setOnClickListener { onClick() }
             }
+            // The shapes, under the bar when the shape tool is tapped again: line, arrow, box, circle, triangle.
+            val shapes = LinearLayout(act).apply {
+                orientation = LinearLayout.HORIZONTAL; visibility = View.GONE; setPadding(dp(8), dp(6), dp(8), dp(6))
+                background = GradientDrawable().apply { setColor(0xEB202226.toInt()); cornerRadius = dp(24).toFloat(); setStroke(dp(1), 0x26FFFFFF) }
+                elevation = dp(16).toFloat()
+            }
+            val shapeIcon = mapOf(Shape.LINE to R.drawable.ic_tool_line, Shape.ARROW to R.drawable.ic_tool_arrow, Shape.RECT to R.drawable.ic_tool_rect,
+                Shape.OVAL to R.drawable.ic_tool_oval, Shape.TRIANGLE to R.drawable.ic_tool_triangle)
+            ink.shape = try { Shape.valueOf(prefs.getString("ink_shape", "LINE") ?: "LINE") } catch (e: Exception) { Shape.LINE }
             for ((t, res) in listOf(Tool.HAND to R.drawable.ic_tool_hand, Tool.PEN to R.drawable.ic_tool_pen, Tool.MARKER to R.drawable.ic_tool_highlight,
-                Tool.ERASER to R.drawable.ic_tool_eraser, Tool.RULER to R.drawable.ic_ruler, Tool.PLANE to R.drawable.ic_tool_plane,
+                Tool.HILINE to R.drawable.ic_tool_hiline, Tool.SHAPE to (shapeIcon[ink.shape] ?: R.drawable.ic_tool_shapes),
+                Tool.ERASER to R.drawable.ic_tool_eraser, Tool.RULER to R.drawable.ic_ruler,
+                Tool.MEASURE to R.drawable.ic_tool_measure, Tool.POLY to R.drawable.ic_tool_poly, Tool.PLANE to R.drawable.ic_tool_plane,
                 Tool.NEON to R.drawable.ic_tool_neon, Tool.NEON_FADE to R.drawable.ic_tool_neon_fade)) {
-                val v = icon(res) { ink.tool = t; mark() }
+                val v = icon(res) {
+                    if (t == Tool.SHAPE && ink.tool == Tool.SHAPE) shapes.visibility = if (shapes.visibility == View.VISIBLE) View.GONE else View.VISIBLE
+                    else shapes.visibility = if (t == Tool.SHAPE) View.VISIBLE else View.GONE
+                    ink.endPoly(); ink.tool = t; mark()
+                }
                 v.contentDescription = t.name.lowercase()
                 toolViews[t] = v
                 bar.addView(v, LinearLayout.LayoutParams(dp(40), dp(40)).apply { marginEnd = dp(3) })
             }
+            for ((sh, res) in shapeIcon) {
+                shapes.addView(icon(res) {
+                    ink.shape = sh; prefs.edit().putString("ink_shape", sh.name).apply()
+                    toolViews[Tool.SHAPE]?.setImageResource(res)
+                    ink.tool = Tool.SHAPE; mark(); shapes.visibility = View.GONE
+                }, LinearLayout.LayoutParams(dp(40), dp(40)).apply { marginEnd = dp(4) })
+            }
+            // The plotter laid over the picture, and the flight computer.
+            val plotBtn = icon(R.drawable.ic_tool_plotter) {}
+            plotBtn.setOnClickListener {
+                val pl = plotter
+                if (pl != null) { box.removeView(pl); plotter = null; plotBtn.background = null }
+                else {
+                    plotter = PlotterSheet(act, ink).also { box.addView(it, 1, FrameLayout.LayoutParams(-1, -1)) }
+                    plotBtn.background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0x552D8CFF) }
+                }
+            }
+            bar.addView(plotBtn, LinearLayout.LayoutParams(dp(40), dp(40)).apply { marginEnd = dp(3) })
+            bar.addView(icon(R.drawable.ic_compass) {
+                act.startActivity(android.content.Intent(act, E6bActivity::class.java))
+            }, LinearLayout.LayoutParams(dp(40), dp(40)).apply { marginEnd = dp(3) })
             mark()
             bar.addView(View(act).apply { setBackgroundColor(0x33FFFFFF) }, LinearLayout.LayoutParams(dp(1), dp(26)).apply { setMargins(dp(5), 0, dp(8), 0) })
             // The colour: a ringed dot; a tap opens the swatches under the bar.
@@ -270,6 +589,7 @@ class InkSheet(ctx: Context) : View(ctx) {
             val holder = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL }
             holder.addView(HorizontalScrollView(act).apply { isHorizontalScrollBarEnabled = false; addView(bar) })
             holder.addView(colors, LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(6) })
+            holder.addView(shapes, LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(6) })
             box.addView(holder, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = dp(150) })
             // Dragged by its handle anywhere on the screen; the place is kept, but never off the screen:
             // a bar dragged out of sight earlier would open where nobody could see it.
@@ -297,5 +617,132 @@ class InkSheet(ctx: Context) : View(ctx) {
             holder.alpha = 0f; holder.scaleX = 0.92f; holder.scaleY = 0.92f
             holder.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(160).start()
         }
+    }
+}
+
+
+/**
+ * A plotter laid over the picture, as on the paper chart: a straightedge with a scale and a
+ * protractor on it. One finger slides it, two fingers turn it and size it to the chart's own scale.
+ * The protractor reads the course straight off: line the straightedge along the course with the
+ * centre hole on a meridian, and the degrees under the meridian are the true course.
+ */
+@SuppressLint("ViewConstructor", "ClickableViewAccessibility")
+class PlotterSheet(ctx: Context, private val sheet: InkSheet) : View(ctx) {
+    private val d = ctx.resources.displayMetrics.density
+    private var cx = 0f
+    private var cy = 0f
+    private var ang = 0f
+    private var len = 300 * d
+    private var placed = false
+    private val body = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val ln = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = 0xFF0A2540.toInt() }
+    private val tx = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF0A2540.toInt(); textAlign = Paint.Align.CENTER; textSize = 9.5f * ctx.resources.displayMetrics.density }
+
+    private var mode = 0 // 0 none, 1 move, 2 turn
+    private var lx = 0f
+    private var ly = 0f
+    private var a0 = 0f
+    private var d0 = 0f
+    private var ang0 = 0f
+    private var len0 = 0f
+
+    private fun local(x: Float, y: Float): Pair<Float, Float> {
+        val r = Math.toRadians(-ang.toDouble())
+        val dx = x - cx; val dy = y - cy
+        return ((dx * Math.cos(r) - dy * Math.sin(r)).toFloat()) to ((dx * Math.sin(r) + dy * Math.cos(r)).toFloat())
+    }
+
+    private fun inside(x: Float, y: Float): Boolean {
+        val (u, v) = local(x, y)
+        val h = 34 * d
+        return (Math.abs(u) <= len / 2 && v >= -4 * d && v <= h) || (v < 0 && Math.hypot(u.toDouble(), v.toDouble()) <= len * 0.36)
+    }
+
+    override fun onTouchEvent(e: MotionEvent): Boolean {
+        when (e.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                if (!inside(e.x, e.y)) return false
+                mode = 1; lx = e.x; ly = e.y
+                parent?.requestDisallowInterceptTouchEvent(true)
+            }
+            MotionEvent.ACTION_POINTER_DOWN -> if (e.pointerCount == 2) {
+                mode = 2
+                a0 = Math.toDegrees(Math.atan2((e.getY(1) - e.getY(0)).toDouble(), (e.getX(1) - e.getX(0)).toDouble())).toFloat()
+                d0 = Math.hypot((e.getX(1) - e.getX(0)).toDouble(), (e.getY(1) - e.getY(0)).toDouble()).toFloat()
+                ang0 = ang; len0 = len
+            }
+            MotionEvent.ACTION_MOVE -> {
+                if (mode == 1 && e.pointerCount == 1) { cx += e.x - lx; cy += e.y - ly; lx = e.x; ly = e.y }
+                else if (mode == 2 && e.pointerCount >= 2) {
+                    val a = Math.toDegrees(Math.atan2((e.getY(1) - e.getY(0)).toDouble(), (e.getX(1) - e.getX(0)).toDouble())).toFloat()
+                    val dd = Math.hypot((e.getX(1) - e.getX(0)).toDouble(), (e.getY(1) - e.getY(0)).toDouble()).toFloat()
+                    ang = ang0 + (a - a0)
+                    // A turn within a degree of square to the screen settles on it.
+                    val sq = Math.round(ang / 90f) * 90f
+                    if (Math.abs(ang - sq) < 1.2f) ang = sq
+                    if (d0 > 0) len = (len0 * dd / d0).coerceIn(120 * d, 1400 * d)
+                }
+            }
+            MotionEvent.ACTION_POINTER_UP -> if (e.pointerCount <= 2) { mode = 1; val k = if (e.actionIndex == 0) 1 else 0; lx = e.getX(k); ly = e.getY(k) }
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> mode = 0
+        }
+        invalidate()
+        return true
+    }
+
+    override fun onDraw(c: Canvas) {
+        if (!placed && width > 0) { cx = width / 2f; cy = height * 0.55f; placed = true }
+        c.save(); c.translate(cx, cy); c.rotate(ang)
+        val h = 34 * d
+        val r = len * 0.34f
+        // The protractor, a half circle on the straightedge.
+        body.style = Paint.Style.FILL; body.color = 0x66CFE8FF
+        c.drawArc(android.graphics.RectF(-r, -r, r, r), 180f, 180f, true, body)
+        body.color = 0x88E9F4FF.toInt()
+        c.drawRect(-len / 2, 0f, len / 2, h, body)
+        ln.strokeWidth = 1.2f * d
+        c.drawRect(-len / 2, 0f, len / 2, h, ln)
+        c.drawArc(android.graphics.RectF(-r, -r, r, r), 180f, 180f, false, ln)
+        for (deg in 0..180 step 5) {
+            val a = Math.toRadians(180.0 + deg)
+            val inner = r - (if (deg % 30 == 0) 12 else if (deg % 10 == 0) 8 else 5) * d
+            c.drawLine((inner * Math.cos(a)).toFloat(), (inner * Math.sin(a)).toFloat(), (r * Math.cos(a)).toFloat(), (r * Math.sin(a)).toFloat(), ln)
+            if (deg % 30 == 0) {
+                val tr = r - 20 * d
+                // Course read on the outer ring, its reciprocal underneath.
+                c.drawText("$deg", (tr * Math.cos(a)).toFloat(), (tr * Math.sin(a)).toFloat() + 3 * d, tx)
+                c.drawText("${(deg + 180) % 360}", ((tr - 13 * d) * Math.cos(a)).toFloat(), ((tr - 13 * d) * Math.sin(a)).toFloat() + 3 * d, tx)
+            }
+        }
+        // The centre hole and the straightedge's centre line.
+        c.drawCircle(0f, 0f, 3.5f * d, ln)
+        c.drawLine(0f, -r, 0f, h, ln)
+        // The scale along the edge: nautical miles once the scale is set, else plain marks.
+        val nm = sheet.pxPerNm
+        if (nm > 0) {
+            val step = if (len / nm > 80) 5 else 1
+            var i = 0
+            while (i * nm <= len) {
+                val x = -len / 2 + i * nm
+                val big = i % (step * 2) == 0
+                if (i % step == 0) {
+                    c.drawLine(x, h, x, h - (if (big) 12 else 7) * d, ln)
+                    if (big) c.drawText("$i", x, h - 15 * d, tx)
+                }
+                i++
+            }
+            tx.textAlign = Paint.Align.LEFT; c.drawText("NM", -len / 2 + 4 * d, 12 * d, tx); tx.textAlign = Paint.Align.CENTER
+        } else {
+            var x = -len / 2; var i = 0
+            while (x <= len / 2) { c.drawLine(x, h, x, h - (if (i % 5 == 0) 12 else 6) * d, ln); x += 10 * d; i++ }
+            tx.textAlign = Paint.Align.LEFT
+            c.drawText("Set the scale: measure a known distance with the two-point tool and tap its label", -len / 2 + 4 * d, 12 * d, tx)
+            tx.textAlign = Paint.Align.CENTER
+        }
+        // Its angle against the screen's north, for reading a course straight off.
+        val brg = ((ang + 90) % 360 + 360) % 360
+        tx.textAlign = Paint.Align.RIGHT; c.drawText("%03.0f° / %03.0f°".format(brg, (brg + 180) % 360), len / 2 - 4 * d, 12 * d, tx); tx.textAlign = Paint.Align.CENTER
+        c.restore()
     }
 }
