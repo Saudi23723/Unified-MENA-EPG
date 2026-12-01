@@ -288,7 +288,7 @@ class ScratchPadActivity : BaseActivity() {
             p.color = s.color
             p.alpha = when (s.kind) { 2 -> 90; else -> 255 }
             p.strokeWidth = when (s.kind) { 1 -> w * 2.2f; 2 -> w * 5f; else -> w }
-            p.strokeCap = if (s.kind == 2) Paint.Cap.SQUARE else Paint.Cap.ROUND
+            p.strokeCap = if (s.kind == 2) Paint.Cap.ROUND else Paint.Cap.ROUND
             val pts = s.pts
             val path = Path().apply {
                 moveTo(pts[0] * width, pts[1] * width)

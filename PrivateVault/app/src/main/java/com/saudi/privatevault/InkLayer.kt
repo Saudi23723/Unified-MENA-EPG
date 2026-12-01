@@ -94,7 +94,7 @@ class InkLayer(ctx: Context, private val file: File) : View(ctx) {
         when (t) {
             Tool.PEN -> PenInk.draw(c, PenStyle.BALLPOINT, color, 2.6f * d, xy)
             Tool.HIGHLIGHT -> {
-                hl.color = color; hl.alpha = 0x66; hl.strokeWidth = 16 * d; hl.strokeCap = Paint.Cap.SQUARE
+                hl.color = color; hl.alpha = 0x66; hl.strokeWidth = 16 * d; hl.strokeCap = Paint.Cap.ROUND
                 c.drawPath(path(xy), hl)
             }
             else -> {}

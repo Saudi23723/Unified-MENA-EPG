@@ -154,7 +154,7 @@ class NoteCanvas(ctx: Context, val book: NoteBook) : View(ctx) {
         paint.color = ink(s.color)
         paint.alpha = s.tool.alpha
         paint.strokeWidth = s.width
-        paint.strokeCap = if (s.tool == NotePad.Tool.HIGHLIGHTER) Paint.Cap.SQUARE else Paint.Cap.ROUND
+        paint.strokeCap = if (s.tool == NotePad.Tool.HIGHLIGHTER) Paint.Cap.ROUND else Paint.Cap.ROUND
         val p = s.pts
         if (p.size < 2) return
         if (p.size == 2) { c.drawPoint(p[0], p[1], paint); return }
