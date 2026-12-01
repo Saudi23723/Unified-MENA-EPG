@@ -1220,38 +1220,28 @@ class StudyBookActivity : BaseActivity() {
         if (!best) return JSON.stringify({ l: '' });
         var t = (best.innerText || '').trim(), m = t.match(re);
         var body = t.replace(re, '').replace(/^\s*\.?\s*(\([^)]{0,60}\))?\s*/, '').replace(/\s+/g, ' ').trim();
-        // A video explaining this answer: the link the box holds ("Click here to watch a video
-        // explanation"), with whatever the page says about where the video is.
+        // A video explaining this answer: the "watch a video explanation" link on the screen. Only one
+        // explanation is open at a time, so the link showing now is this answer's, wherever the page
+        // put it in its markup.
         var vid = '', raw = '';
-        // The link can sit beside the explanation rather than in it: the nearest box around the
-        // explanation that holds the words "watch a video" is searched (never the whole page).
-        var scope = best;
-        for (var up = 0; up < 5 && scope.parentElement; up++){
-            if (/watch a video/i.test(scope.innerText || '')) break;
-            var nx = scope.parentElement;
-            if ((nx.innerText || '').length > (best.innerText || '').length + 400) break;
-            scope = nx;
+        var all = document.querySelectorAll('body *');
+        var link = null;
+        for (var i = 0; i < all.length; i++){
+            var e = all[i];
+            if (!e.getClientRects || e.getClientRects().length === 0) continue;
+            if (!/watch a video/i.test(e.textContent || '')) continue;
+            var deeper = false;
+            for (var q = 0; q < e.children.length; q++) if (/watch a video/i.test(e.children[q].textContent || '')) { deeper = true; break; }
+            if (!deeper) { link = e; break; }
         }
-        if (!/watch a video/i.test(scope.innerText || '')){
-            var sib = best.nextElementSibling || (best.parentElement && best.parentElement.nextElementSibling);
-            if (sib && /watch a video/i.test(sib.innerText || '')) scope = sib;
-        }
-        var vs = scope.querySelectorAll('a,button,[onclick],[data-src],[data-url],[data-video],iframe,video,source,span,div,u,font');
-        for (var i = 0; i < vs.length && !vid; i++){
-            var e = vs[i];
-            // The bank's link is often plain text with a handler on it, not a link: taken by its words.
-            var tg0 = e.tagName.toLowerCase();
-            if ((tg0 === 'span' || tg0 === 'div' || tg0 === 'u' || tg0 === 'font') && !(e.children.length <= 2 && /watch a video/i.test(e.innerText || '')) &&
-                !/video/i.test((typeof e.className === 'string' ? e.className : '') + ' ' + (e.id || ''))) continue;
-            var idn = ((e.innerText || '') + ' ' + (typeof e.className === 'string' ? e.className : '') + ' ' + (e.id || '') + ' ' +
-                       (e.getAttribute('href') || '') + ' ' + (e.getAttribute('onclick') || '') + ' ' + (e.getAttribute('src') || '')).toLowerCase();
-            if (!/video|vimeo|wistia|youtube|\.mp4|m3u8|watch/.test(idn)) continue;
+        if (link){
+            var a = (link.closest && link.closest('a,[onclick],button')) || link;
             var attrs = [];
-            for (var k = 0; k < e.attributes.length; k++) attrs.push(e.attributes[k].name + '=' + e.attributes[k].value);
-            raw = e.tagName.toLowerCase() + ' ' + attrs.join(' ').slice(0, 600);
-            var cand = e.getAttribute('src') || e.getAttribute('data-src') || e.getAttribute('data-url') || e.getAttribute('data-video') || e.getAttribute('href') || '';
+            for (var k = 0; k < a.attributes.length; k++) attrs.push(a.attributes[k].name + '=' + a.attributes[k].value);
+            raw = a.tagName.toLowerCase() + ' ' + attrs.join(' ').slice(0, 600);
+            var cand = a.getAttribute('href') || a.getAttribute('data-src') || a.getAttribute('data-url') || a.getAttribute('data-video') || '';
             if (!cand || /^javascript:|^#/.test(cand)){
-                var mm = (e.getAttribute('onclick') || '').match(/['"]((?:https?:)?\/?[^'"]*(?:video|vid|\.mp4|m3u8|vimeo|wistia|youtube)[^'"]*)['"]/i);
+                var mm = (a.getAttribute('onclick') || '').match(/['"]((?:https?:)?\/?[^'"]*(?:video|vid|\.mp4|m3u8|vimeo|wistia|youtube)[^'"]*)['"]/i);
                 cand = mm ? mm[1] : '';
             }
             if (cand){ try { vid = new URL(cand, location.href).href; } catch (x) { vid = cand; } }
@@ -1369,20 +1359,19 @@ class StudyBookActivity : BaseActivity() {
 
     /** Taps the "watch a video explanation" link in the explanation now on the page. */
     private val tapVideoJs = """(function(){
-        var els = document.querySelectorAll('a,button,[onclick],span,div,img');
-        for (var i = 0; i < els.length; i++){
-            var e = els[i];
+        var all = document.querySelectorAll('body *');
+        for (var i = 0; i < all.length; i++){
+            var e = all[i];
             if (!e.getClientRects || e.getClientRects().length === 0) continue;
-            var t = (e.innerText || '').trim();
-            var idn = (t + ' ' + (typeof e.className === 'string' ? e.className : '') + ' ' + (e.getAttribute('onclick') || '') + ' ' + (e.getAttribute('href') || '')).toLowerCase();
-            if (!(/watch a video/.test(idn) || (/video/.test(idn) && t.length < 60 && (e.tagName === 'A' || e.getAttribute('onclick'))))) continue;
-            if (e.children && e.children.length > 3) continue;
-            // The innermost element with the words: a tap on a box around it never reaches the link's handler.
-            var inner = e.querySelectorAll ? e.querySelectorAll('a,button,[onclick],span,u,font,b,i') : [];
+            if (!/watch a video/i.test(e.textContent || '')) continue;
             var deeper = false;
-            for (var q = 0; q < inner.length; q++) if (/watch a video/i.test(inner[q].innerText || '')) { deeper = true; break; }
+            for (var q = 0; q < e.children.length; q++) if (/watch a video/i.test(e.children[q].textContent || '')) { deeper = true; break; }
             if (deeper) continue;
-            try { e.click(); return e.tagName + ' ' + t.slice(0, 40) + ' ' + (e.getAttribute('href') || '') + ' ' + (e.getAttribute('onclick') || '').slice(0, 200); } catch (x) {}
+            var a = (e.closest && e.closest('a,[onclick],button')) || e;
+            try {
+                a.click();
+                return a.tagName + ' ' + (a.getAttribute('href') || '') + ' ' + (a.getAttribute('onclick') || '').slice(0, 200) + ' ' + (a.getAttribute('target') || '');
+            } catch (x) { return 'click failed ' + x; }
         }
         return 'none';
     })()"""
