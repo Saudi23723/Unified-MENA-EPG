@@ -91,6 +91,8 @@ class ArrangeActivity : BaseActivity() {
                 } catch (e: Exception) { emptyList() }
             }
             if (tab != t) return@launch
+            // the shown groups first, the hidden ones after them at the end (owner, 1 Dec 2026), each part in its order
+            groups = groups.filter { !isHid(it.first) } + groups.filter { isHid(it.first) }
             gAd.notifyDataSetChanged()
             if (groups.isEmpty()) cTitle.text = if (t == 0) "Open Live TV once first" else "Open ${if (t == 1) "Movies" else "Series"} once first"
         }
@@ -176,7 +178,13 @@ class ArrangeActivity : BaseActivity() {
         if (groups.isEmpty()) return
         val to = to0.coerceIn(0, groups.size - 1)
         (gRv.layoutManager as LinearLayoutManager).scrollToPositionWithOffset(to, px(40))
-        gRv.post { gRv.findViewHolderForAdapterPosition(to)?.itemView?.requestFocus() }
+        // the row has to be laid out before it can take the focus: a long list (Movies, Series) needed more than one
+        // frame, the focus fell off the recycled row and went up to the Live TV tab (owner, 1 Dec 2026)
+        fun focus(tries: Int) {
+            val v = gRv.findViewHolderForAdapterPosition(to)?.itemView
+            if (v != null) v.requestFocus() else if (tries > 0) gRv.postDelayed({ focus(tries - 1) }, 40)
+        }
+        gRv.post { focus(10) }
     }
 
     /** carry the group from one place to another (the row keeps the focus while it moves) */
