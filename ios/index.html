@@ -29,7 +29,9 @@ header h1{flex:1;margin:0;font-size:20px;font-weight:700;white-space:nowrap;over
 .ib{width:42px;height:42px;border-radius:12px;background:var(--p);display:grid;place-items:center;font-size:20px;flex:none}
 .ib:active,.row:active,.card:active,.poster:active{opacity:.6}
 .search{width:100%;margin:6px 0 10px;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--p);color:var(--t);font-size:16px;outline:none}
-.body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:calc(var(--sb) + 20px)}
+.body{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding-bottom:calc(var(--sb) + 20px)}
+/* the lists scroll on a phone too (owner, 28 Nov 2026: "no scroll down/up"): the box holding them takes the rest of the screen */
+.split{display:flex;flex-direction:column;flex:1;min-height:0}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:12px}
 .card{border-radius:20px;background:linear-gradient(150deg,#16324a,#111725);padding:18px;min-height:120px;display:flex;flex-direction:column;justify-content:flex-end;font-size:21px;font-weight:700;text-align:left}
 .card small{font-size:13px;color:var(--t2);font-weight:400;margin-top:4px}
@@ -60,7 +62,7 @@ header h1{flex:1;margin:0;font-size:20px;font-weight:700;white-space:nowrap;over
 #s-play.calm #bar,#s-play.calm #zap{opacity:0;pointer-events:none}
 #msg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#000b;padding:12px 18px;border-radius:12px;color:#fff;text-align:center;max-width:80%;white-space:pre-line}
 #toast{position:fixed;left:50%;bottom:calc(var(--sb) + 24px);transform:translateX(-50%);background:#1d2638;padding:11px 18px;border-radius:12px;display:none;z-index:9;max-width:90%;text-align:center}
-@media (min-width:820px){ .split{display:flex;gap:16px;flex:1;min-height:0} .split .side{width:300px;overflow-y:auto;padding-bottom:20px} .split .side .chip{display:block;width:100%;text-align:left;border-radius:12px;margin-bottom:6px} .split .chips{display:block;overflow:visible}}
+@media (min-width:820px){ .split{display:flex;flex-direction:row;gap:16px;flex:1;min-height:0} .split .side{width:300px;overflow-y:auto;padding-bottom:20px} .split .side .chip{display:block;width:100%;text-align:left;border-radius:12px;margin-bottom:6px} .split .chips{display:block;overflow:visible}}
 </style>
 </head>
 <body>
@@ -104,7 +106,7 @@ header h1{flex:1;margin:0;font-size:20px;font-weight:700;white-space:nowrap;over
 
 <section class="scr" id="s-play">
   <video id="v" playsinline webkit-playsinline autoplay></video>
-  <div id="bar"><button class="ib" id="pback" style="background:#0009">‹</button><div class="tt"><b id="pt"></b><small id="ps"></small></div></div>
+  <div id="bar"><button class="ib" id="pback" style="background:#0009">‹</button><div class="tt"><b id="pt"></b><small id="ps"></small></div><a class="ib hide" id="dl" style="background:#0009;color:#fff;text-decoration:none" title="Download">⬇</a></div>
   <div id="zap"><button class="ib" id="up">▲</button><button class="ib" id="down">▼</button></div>
   <div id="msg" class="hide"></div>
 </section>
@@ -347,6 +349,13 @@ header h1{flex:1;margin:0;font-size:20px;font-weight:700;white-space:nowrap;over
     $("pt").textContent = title; $("ps").textContent = ""; $("zap").classList.toggle("hide", !live);
     v.controls = !live;
     if (cur !== "play") show("play", true);
+    // a movie or an episode can be kept on the phone (owner, 28 Nov 2026): Safari saves it to Files › Downloads
+    var dl = $("dl");
+    if (!live && location.protocol === "https:") {
+      var ext = (url.match(/\.(\w{2,4})(?:$|\?)/) || [, "mp4"])[1];
+      dl.href = SITE + "/api/px?code=" + code() + "&u=" + encodeURIComponent(url) + "&dl=" + encodeURIComponent((title || "video").replace(/[\\/:*?"<>|]/g, " ") + "." + ext);
+      dl.classList.remove("hide");
+    } else dl.classList.add("hide");
     load(url, from); wake();
   }
   function load(url, from) {
