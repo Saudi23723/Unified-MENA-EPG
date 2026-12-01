@@ -982,6 +982,10 @@ def known_team(t):
         return ""
     if t in KNOWN_TEAMS:
         return t
+    # a reading that holds a known name ("بايرن ميوند" holds "بايرن") is that team: the clean name Alwan wrote
+    inside = [k for k in KNOWN_TEAMS if len(k) >= 4 and (k in t or t in k)]
+    if inside:
+        return max(inside, key=len)
     for c in (t, t[::-1], t.replace(" ", "")):
         m = difflib.get_close_matches(c, KNOWN_TEAMS, n=1, cutoff=0.72)
         if m:
@@ -1028,51 +1032,48 @@ def parse_poster(post, post_day):
     if W < 500 or not (0.45 < H / W < 0.70):
         log(f"Alwan poster skipped: {W}x{H} is not the table's shape")
         return []
-    # Telegram's preview is ~800 px wide: the table is read at the size it was drawn (~1650 px)
-    if W < 1500:
-        im = im.resize((1650, int(H * 1650 / W)), Image.LANCZOS)
-        W, H = im.size
+    def up(box, k=None):
+        c = im.crop(box)
+        k = k or max(2, int(round(1650 / W * 2)))
+        return c.resize((c.width * k, c.height * k), Image.LANCZOS)
 
     def prep(c, th=140):
-        g = ImageOps.grayscale(c)
-        g = g.resize((g.width * 3, g.height * 3))
-        g = ImageOps.invert(g)
-        return g.point(lambda v: 0 if v < th else 255)
+        g = ImageOps.invert(ImageOps.grayscale(c))
+        return g.point(lambda v, th=th: 0 if v < th else 255)
 
     def ar(s):
         words = []
         for w in s.split():
-            if "‎" in w or "‏" in w:      # tesseract hands some names back reversed
-                w = w.replace("‎", "").replace("‏", "")[::-1]
-            w = re.sub(r"[^ء-ي\.]", "", w)
+            if "\u200e" in w or "\u200f" in w:      # tesseract hands some names back reversed
+                w = w.replace("\u200e", "").replace("\u200f", "")[::-1]
+            w = re.sub(r"[^\u0621-\u064A\.]", "", w)
             if len(w) >= 2:
                 words.append(w)
         return " ".join(words)
 
-    def read(box, lang="ara"):
-        # a few readings (Telegram's copy is smaller and softer than the drawing): the first that gives a word
+    def read(box):
+        # a few readings (Telegram's copy is ~800 px): the first that gives a word
+        c = up(box)
         for th in (140, 110, 170):
-            c = prep(im.crop(box), th)
             for psm in ("7", "8"):
-                t = ar(pytesseract.image_to_string(c, lang=lang, config="--psm " + psm))
+                t = ar(pytesseract.image_to_string(prep(c, th), lang="ara", config="--psm " + psm))
                 if len(t) >= 3:
                     return t
         return ""
 
     def badge(box):
-        # the number in the green pill is dark on light green: the dark pixels, read a few ways, the digit most agree on
-        g = ImageOps.grayscale(im.crop(box))
-        g = g.resize((g.width * 3, g.height * 3), Image.LANCZOS)
+        # the number in the dark-green pill is white: the bright pixels, read a few ways, the digit most agree on
+        g = ImageOps.grayscale(up(box, 4))
         votes = {}
-        for th in (60, 80, 100, 120):
-            bw = g.point(lambda v, th=th: 0 if v < th else 255)
+        for th in (150, 170, 190, 210):
+            bw = g.point(lambda v, th=th: 0 if v > th else 255)
             for psm in ("7", "8", "10"):
                 d0 = re.sub(r"\D", "", pytesseract.image_to_string(bw, lang="eng", config="--psm " + psm + " -c tessedit_char_whitelist=123456789"))
                 if d0:
                     votes[d0[0]] = votes.get(d0[0], 0) + 1
         return max(votes, key=votes.get) if votes else ""
 
-    head = pytesseract.image_to_string(prep(im.crop((int(.25 * W), 0, int(.75 * W), int(.16 * H)))), lang="ara+eng", config="--psm 6")
+    head = pytesseract.image_to_string(prep(up((int(.25 * W), 0, int(.75 * W), int(.16 * H)))), lang="ara+eng", config="--psm 6")
     if "مباريات" not in head and "جدول" not in head and not re.search(r"\d{1,2}\s*(" + "|".join(AR_MONTHS) + r")", head):
         log(f"Alwan poster skipped: no schedule heading ({norm(head)[:60]!r})")
         return []
@@ -1083,32 +1084,38 @@ def parse_poster(post, post_day):
             day = date(int(m.group(3) or day.year), AR_MONTHS[m.group(2)], int(m.group(1)))
         except ValueError:
             pass
-    # the kickoff times give the rows
-    d = pytesseract.image_to_data(im.crop((int(.44 * W), int(.15 * H), int(.60 * W), H)), lang="eng", config="--psm 11",
-                                  output_type=pytesseract.Output.DICT)
-    rows = []
-    for i, t in enumerate(d["text"]):
-        mm = re.match(r"(\d{1,2}):(\d{2})", t.strip())
-        if not mm:
-            continue
-        rest = " ".join(d["text"][i:i + 2]).upper()
-        ap = "pm" if "PM" in rest else ("am" if "AM" in rest else "pm")
-        y = d["top"][i] + int(.15 * H)
-        if all(abs(y - r[0]) > 20 for r in rows):
-            rows.append((y, _clock(mm.group(1), mm.group(2), ap)))
+    # the rows: one dark-green channel pill each, on the right
+    px = im.load(); rows = []; run = None
+    for y in range(int(.15 * H), H):
+        n = sum(1 for x in range(int(.90 * W), int(.98 * W)) if 55 < px[x, y][1] < 130 and px[x, y][0] < 50 and px[x, y][2] < 50)
+        on = n > int(.02 * W)
+        if on and run is None:
+            run = y
+        if not on and run is not None:
+            if y - run > int(.025 * H):
+                rows.append((run, y))
+            run = None
     out = []
-    for y, clock in rows:
-        y0, y1 = y - 14, y + 52
-        a = read((int(.755 * W), y0, int(.855 * W), y1))
-        b = read((int(.615 * W), y0, int(.725 * W), y1))
-        # the competition can sit on two lines ("الدوري الإنجليزي / الممتاز")
-        comp = known_comp(ar(pytesseract.image_to_string(prep(im.crop((int(.14 * W), y0 - 8, int(.33 * W), y1 + 8))), lang="ara", config="--psm 6")))
-        ch = badge((int(.905 * W), y - 8, int(.965 * W), y + 44))
-        if not ch:
+    for r0, r1 in rows:
+        pad = int((r1 - r0) * .35)
+        y0, y1 = r0 - pad, r1 + pad
+        ch = badge((int(.905 * W), r0, int(.97 * W), r1))
+        mm = None
+        for th in (120, 150, 100):
+            tm = pytesseract.image_to_string(prep(up((int(.43 * W), y0, int(.58 * W), y1)), th), lang="eng", config="--psm 7")
+            mm = re.search(r"(\d{1,2})[:.](\d{2})\s*([AP]M)?", tm.upper().replace(" ", ""))
+            if mm:
+                break
+        if not ch or not mm:
             continue
-        chan = int(ch[0])
-        if not (1 <= chan <= 9):
-            continue
+        chan = int(ch[0]); clock = _clock(mm.group(1), mm.group(2), (mm.group(3) or "PM").lower())
+        a = read((int(.745 * W), y0, int(.86 * W), y1))
+        b = read((int(.60 * W), y0, int(.73 * W), y1))
+        comp = ""
+        for th in (140, 110, 170):
+            comp = known_comp(ar(pytesseract.image_to_string(prep(up((int(.13 * W), y0 - pad, int(.33 * W), y1 + pad)), th), lang="ara", config="--psm 6")))
+            if comp:
+                break
         # the names checked against the ones Alwan wrote before: one known name is enough to trust the other reading
         # (a new team); neither known = the reading is noise, and the row says only the competition
         ka, kb = known_team(a), known_team(b)
@@ -1118,8 +1125,8 @@ def parse_poster(post, post_day):
             a = b = ""
         # both teams, else the competition: a match in the guide is never invented
         if len(a) >= 3 and len(b) >= 3:
-            title = f"{a} - {b}" + (f" | {comp}" if len(comp) >= 4 else "")
-        elif len(comp) >= 4:
+            title = f"{a} - {b}" + (f" | {comp}" if comp else "")
+        elif comp:
             title = f"مباراة {comp}"
         else:
             continue
