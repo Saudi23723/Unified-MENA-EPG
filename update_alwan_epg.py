@@ -1096,7 +1096,9 @@ def parse_post(post):
     listed = parse_schedule_list(text, post_day)
     if listed:
         return listed
-    if _poster_url(post) and not TIME_RE.search(text):
+    # a picture with no Arabic words beside it (Telegram's own footer — "Alwan Sports ❤ 9 3.17K views 13:04" — is
+    # not a caption) is the day's poster
+    if _poster_url(post) and not re.search(r"[\u0621-\u064A]{3}", text):
         return parse_poster(post, post_day)
     explicit_day = parse_explicit_date(text, post_day)
     default_day = explicit_day or post_day
