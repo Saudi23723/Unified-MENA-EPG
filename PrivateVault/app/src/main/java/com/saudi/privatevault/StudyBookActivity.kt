@@ -1391,11 +1391,11 @@ class StudyBookActivity : BaseActivity() {
         }
     }
 
-    /** A video's name in the vault: the question it explains and the choice. */
+    /** A video's name in the vault: the question it explains (one video per question, whichever choice links it). */
     private fun videoName(p: JSONObject, letter: String): String {
         val q = p.optString("q").replace(Regex("[\\s/\\\\:*?\"<>|]+"), " ").trim().take(60)
         val n = p.optString("n").let { if (it.isEmpty()) "" else "Q$it " }
-        return "${n}($letter) – $q.mp4"
+        return "${n}– $q.mp4"
     }
 
     /**
@@ -1404,8 +1404,12 @@ class StudyBookActivity : BaseActivity() {
      * a video is searched for the video it plays. A video the site only streams in protected pieces
      * is not taken: its link is kept and opens it instead.
      */
+    /** Videos being fetched now, so a question's one video is fetched once however many choices link it. */
+    private val fetching = java.util.Collections.synchronizedSet(HashSet<String>())
+
     private fun fetchVideo(url: String, name: String) {
         if (VaultStore.items.any { it.name == name }) return
+        if (!fetching.add(name)) return
         val app = applicationContext
         Thread {
             fun open(u: String): java.net.HttpURLConnection {
@@ -1439,8 +1443,10 @@ class StudyBookActivity : BaseActivity() {
                     u = java.net.URL(java.net.URL(u), next.replace("\\/", "/").replace("&amp;", "&")).toString()
                 }
             } catch (e: Exception) { note("video: ${e.message}") }
-            val f = target ?: return@Thread
+            val f = target ?: run { fetching.remove(name); return@Thread }
             runOnUiThread {
+                fetching.remove(name)
+                if (VaultStore.items.any { it.name == name }) { f.delete(); return@runOnUiThread }
                 val folder = VaultStore.folders.firstOrNull { it.name == "Study Book videos" && it.parentId == null }
                     ?: VaultStore.addFolder("Study Book videos", null)
                 val item = VaultStore.adopt(f, name, "video/mp4", folder.id)
