@@ -561,11 +561,6 @@ class LiveActivity : BaseActivity() {
             playing?.let { player.stop(); start(it) }
             toast("Decoder: " + if (Players.softwareVideo) "Software" else "Hardware")
         }
-        tiles += TvUi.Tile("◐", "Picture", Players.PICTURES[Players.picture]) {
-            menus.close(); Players.picture = (Players.picture + 1) % 3; Players.applyPicture(player)
-            playing?.let { player.stop(); start(it) }
-            toast("Picture: " + Players.PICTURES[Players.picture])
-        }
         if (Pip.can(this) && playing != null) tiles += TvUi.Tile("⧉", "Small window", "") { menus.close(); if (!full) setFull(true); Pip.enter(this) }
         tiles += TvUi.Tile("▦", "Multiview", "") { menus.close(); startActivity(Intent(this, MultiviewActivity::class.java).putExtra("channel", playing?.id ?: -1)) }
         tiles += TvUi.Tile(if (recording) "■" else "●", if (recording) "Stop rec." else "Record", if (recording) "On" else "") {

@@ -410,11 +410,7 @@ class PlayerActivity : BaseActivity() {
         }
         tiles += TvUi.Tile("⚙", "Decoder", if (Players.softwareVideo) "Software" else "Hardware") {
             closeMenus(); switchDecoder() }
-        tiles += TvUi.Tile("◐", "Picture", Players.PICTURES[Players.picture]) {
-            closeMenus(); Players.picture = (Players.picture + 1) % 3
-            val at = player.currentPosition; Players.applyPicture(player); player.prepare(); player.seekTo(at)
-            android.widget.Toast.makeText(this, "Picture: " + Players.PICTURES[Players.picture], android.widget.Toast.LENGTH_SHORT).show()
-        }
+
         tiles += TvUi.Tile("☾", "Night mode", if (Dim.level > 0 || Dim.warm > 0) "On" else "Off") { closeMenus(); nightDialog() }
         tiles += TvUi.Tile("i", "Info", "") {
             val v = player.videoFormat; val a = player.audioFormat

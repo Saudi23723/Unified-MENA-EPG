@@ -50,31 +50,10 @@ object Players {
         // a slow moment of the provider is covered by what is already loaded
         else b.setLoadControl(DefaultLoadControl.Builder().setBufferDurationsMs(30_000, 120_000, 1_500, 3_000)
             .setTargetBufferBytes(100 * 1024 * 1024).setPrioritizeTimeOverSizeThresholds(false).build())
-        return b.build().also { if (picture > 0 && !noEffects) applyPicture(it) }
+        // (Options › Picture, colour on the GPU, was taken out on 1 Dec 2026: it lagged and spoiled the picture)
+        App.prefs.edit().remove("pic_mode").apply()
+        return b.build()
     }
-
-    /** Options › Picture (owner, 30 Nov 2026: "Dream's picture looks stronger than TiviMate's with the same
-     *  playlist"): Normal, Vivid (more colour, a little more contrast) or Strong. Done on the GPU as the picture is
-     *  drawn; Normal adds nothing (no extra work for small TVs). */
-    val PICTURES = arrayOf("Normal", "Vivid", "Strong")
-    var picture: Int
-        get() = App.prefs.getInt("pic_mode", 0).coerceIn(0, 2)
-        set(v) = App.prefs.edit().putInt("pic_mode", v).apply()
-
-    @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
-    fun applyPicture(p: ExoPlayer) {
-        val m = picture
-        if (m == 0) { if (pictured.remove(p)) try { p.setVideoEffects(emptyList()) } catch (e: Exception) { }; return }
-        val sat = if (m == 1) 18f else 32f
-        val con = if (m == 1) 0.10f else 0.18f
-        try {
-            p.setVideoEffects(listOf(
-                androidx.media3.effect.HslAdjustment.Builder().adjustSaturation(sat).build(),
-                androidx.media3.effect.Contrast(con)))
-            pictured.add(p)
-        } catch (e: Throwable) { android.util.Log.w("SAUDI", "picture effect: $e") }
-    }
-    private val pictured = java.util.Collections.newSetFromMap(java.util.WeakHashMap<ExoPlayer, Boolean>())
 
     /** Hardware (false, the default) or software (true) picture decoding, for every player; set in the player */
     var softwareVideo: Boolean
