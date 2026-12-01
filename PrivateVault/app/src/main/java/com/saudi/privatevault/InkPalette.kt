@@ -28,7 +28,7 @@ class InkSheet(ctx: Context) : View(ctx) {
     enum class Tool { HAND, PEN, MARKER, PENCIL, ERASER, RULER, PLANE, NEON, NEON_FADE, HILINE, SHAPE, MEASURE, POLY }
     enum class Shape { LINE, ARROW, RECT, OVAL, TRIANGLE }
 
-    private class Mark(val tool: Tool, val color: Int, val pts: ArrayList<Float>, var t: Long = 0L, val w: Float = 1f,
+    private class Mark(val tool: Tool, val color: Int, val pts: ArrayList<Float>, var t: Long = 0L, var w: Float = 1f,
                        var shape: Shape? = null, var open: Boolean = false)
 
     /** The shape the shape tool draws. */
@@ -68,6 +68,66 @@ class InkSheet(ctx: Context) : View(ctx) {
 
     /** Ends the line being drawn with the line tool, so the next tap starts a new one. */
     fun endPoly() { marks.lastOrNull()?.let { if (it.tool == Tool.POLY) it.open = false }; invalidate() }
+
+    /**
+     * Moves every mark with the picture under it: [m] takes the screen as it was to the screen as it
+     * is now (a zoom or a slide of the picture), so what was written stays on what it was written on.
+     */
+    fun transform(m: android.graphics.Matrix) {
+        val v = FloatArray(9); m.getValues(v)
+        val k = Math.hypot(v[0].toDouble(), v[3].toDouble()).toFloat()
+        for (mk in marks) {
+            val n = if (mk.tool == Tool.PLANE) 2 else mk.pts.size - mk.pts.size % 2
+            val a = FloatArray(n) { mk.pts[it] }
+            m.mapPoints(a)
+            for (i in 0 until n) mk.pts[i] = a[i]
+            mk.w *= k
+        }
+        if (pxPerNm > 0) pxPerNm *= k
+        invalidate()
+    }
+
+    /** The marks in the picture's own pixels ([toImage] takes the screen to the picture), to keep with it. */
+    fun exportMarks(toImage: android.graphics.Matrix): org.json.JSONObject {
+        val v = FloatArray(9); toImage.getValues(v)
+        val k = Math.hypot(v[0].toDouble(), v[3].toDouble()).toFloat()
+        val a = org.json.JSONArray()
+        for (mk in marks) {
+            if (mk.tool == Tool.NEON_FADE) continue
+            val n = if (mk.tool == Tool.PLANE) 2 else mk.pts.size - mk.pts.size % 2
+            val q = FloatArray(n) { mk.pts[it] }
+            toImage.mapPoints(q)
+            val pts = org.json.JSONArray()
+            for (i in mk.pts.indices) pts.put((if (i < n) q[i] else mk.pts[i]).toDouble())
+            a.put(org.json.JSONObject().put("tool", mk.tool.name).put("c", mk.color).put("w", (mk.w * k).toDouble())
+                .put("s", mk.shape?.name ?: "").put("p", pts))
+        }
+        return org.json.JSONObject().put("m", a).put("nm", (pxPerNm * k).toDouble())
+    }
+
+    /** Puts kept marks back over the picture ([toScreen] takes the picture to the screen as it is now). */
+    fun importMarks(o: org.json.JSONObject?, toScreen: android.graphics.Matrix) {
+        marks.clear(); undone.clear()
+        if (o == null) { invalidate(); return }
+        val v = FloatArray(9); toScreen.getValues(v)
+        val k = Math.hypot(v[0].toDouble(), v[3].toDouble()).toFloat()
+        val a = o.optJSONArray("m")
+        if (a != null) for (i in 0 until a.length()) {
+            val j = a.optJSONObject(i) ?: continue
+            val tl = try { Tool.valueOf(j.optString("tool")) } catch (e: Exception) { continue }
+            val pa = j.optJSONArray("p") ?: continue
+            val raw = FloatArray(pa.length()) { pa.optDouble(it).toFloat() }
+            val n = if (tl == Tool.PLANE) 2 else raw.size - raw.size % 2
+            val q = raw.copyOf(n); toScreen.mapPoints(q)
+            val pts = ArrayList<Float>()
+            for (x in raw.indices) pts.add(if (x < n) q[x] else raw[x])
+            val sh = j.optString("s").takeIf { it.isNotEmpty() }?.let { try { Shape.valueOf(it) } catch (e: Exception) { null } }
+            marks.add(Mark(tl, j.optInt("c"), pts, w = j.optDouble("w", 1.0).toFloat() * k, shape = sh))
+        }
+        val nm = o.optDouble("nm", 0.0).toFloat()
+        if (nm > 0) pxPerNm = nm * k
+        invalidate()
+    }
 
     fun undo() { marks.removeLastOrNull()?.let { undone.add(it) }; invalidate() }
     fun clear() { marks.clear(); undone.clear(); invalidate() }
@@ -442,10 +502,30 @@ class InkSheet(ctx: Context) : View(ctx) {
         /** The chart's scale, kept while the app runs so the plotter and measures read in miles on the next picture too. */
         private var scaleNm = 0f
 
+        /** The ink over [host], if the palette has been opened there. */
+        fun sheetIn(host: FrameLayout): InkSheet? = (host.findViewWithTag<FrameLayout>(TAG)?.getChildAt(0)) as? InkSheet
+
+        /**
+         * Over a picture the writing stays when the bar is put away: the bar hides and the hand takes
+         * over, so the picture can be zoomed and moved with the writing on it.
+         */
+        fun showBar(host: FrameLayout, show: Boolean) {
+            val box = host.findViewWithTag<FrameLayout>(TAG) ?: return
+            val ink = box.getChildAt(0) as? InkSheet ?: return
+            box.findViewWithTag<View>("ink_holder")?.visibility = if (show) View.VISIBLE else View.GONE
+            if (!show) { ink.endPoly(); ink.tool = Tool.HAND }
+            else if (ink.tool == Tool.HAND) { ink.tool = Tool.PEN; box.findViewWithTag<View>("ink_holder")?.let { (it.getTag(R.id.tag_mark) as? (() -> Unit))?.invoke() } }
+        }
+
+        fun barShown(host: FrameLayout) = host.findViewWithTag<FrameLayout>(TAG)?.findViewWithTag<View>("ink_holder")?.visibility == View.VISIBLE
+
         /** Opens the palette over the screen, or over [host] — a full-screen picture, say (or closes it when open). */
         fun toggle(act: Activity, host: FrameLayout? = null) {
             val content = host ?: act.findViewById<FrameLayout>(android.R.id.content) ?: return
-            content.findViewWithTag<View>(TAG)?.let { content.removeView(it); return }
+            content.findViewWithTag<View>(TAG)?.let {
+                if (host != null) { showBar(host, !barShown(host)); return }
+                content.removeView(it); return
+            }
             val dd = act.resources.displayMetrics.density
             fun dp(v: Int) = (v * dd).toInt()
             val prefs = VaultLock.prefs(act)
@@ -537,9 +617,19 @@ class InkSheet(ctx: Context) : View(ctx) {
                 }
             }
             bar.addView(plotBtn, LinearLayout.LayoutParams(dp(40), dp(40)).apply { marginEnd = dp(3) })
-            bar.addView(icon(R.drawable.ic_compass) {
-                act.startActivity(android.content.Intent(act, E6bActivity::class.java))
-            }, LinearLayout.LayoutParams(dp(40), dp(40)).apply { marginEnd = dp(3) })
+            // The flight computer, floating over the picture while the chart is read; held, the full E6B.
+            var calc: View? = null
+            val calcBtn = icon(R.drawable.ic_compass) {}
+            calcBtn.setOnClickListener {
+                val c0 = calc
+                if (c0 != null) { box.removeView(c0); calc = null; calcBtn.background = null }
+                else {
+                    calc = FlightCalc.card(act).also { box.addView(it, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.START).apply { setMargins(dp(12), dp(90), 0, 0) }) }
+                    calcBtn.background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0x552D8CFF) }
+                }
+            }
+            calcBtn.setOnLongClickListener { act.startActivity(android.content.Intent(act, E6bActivity::class.java)); true }
+            bar.addView(calcBtn, LinearLayout.LayoutParams(dp(40), dp(40)).apply { marginEnd = dp(3) })
             mark()
             bar.addView(View(act).apply { setBackgroundColor(0x33FFFFFF) }, LinearLayout.LayoutParams(dp(1), dp(26)).apply { setMargins(dp(5), 0, dp(8), 0) })
             // The colour: a ringed dot; a tap opens the swatches under the bar.
@@ -582,11 +672,12 @@ class InkSheet(ctx: Context) : View(ctx) {
             bar.addView(icon(R.drawable.ic_undo) { ink.undo() }, LinearLayout.LayoutParams(dp(38), dp(40)))
             bar.addView(icon(R.drawable.ic_delete) { ink.clear() }, LinearLayout.LayoutParams(dp(38), dp(40)))
             bar.addView(icon(R.drawable.ic_tool_note) { if (NotePad.isOpen()) NotePad.close(act) else Notebooks.scratch(act) }, LinearLayout.LayoutParams(dp(38), dp(40)))
-            bar.addView(icon(R.drawable.ic_check) { (box.parent as? ViewGroup)?.removeView(box) }.apply {
+            bar.addView(icon(R.drawable.ic_check) { if (host != null) showBar(host, false) else (box.parent as? ViewGroup)?.removeView(box) }.apply {
                 background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0x332D8CFF) }
             }, LinearLayout.LayoutParams(dp(38), dp(38)).apply { marginStart = dp(2) })
 
-            val holder = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL }
+            val holder = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; tag = "ink_holder" }
+            holder.setTag(R.id.tag_mark, { mark() })
             holder.addView(HorizontalScrollView(act).apply { isHorizontalScrollBarEnabled = false; addView(bar) })
             holder.addView(colors, LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(6) })
             holder.addView(shapes, LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(6) })
@@ -744,5 +835,83 @@ class PlotterSheet(ctx: Context, private val sheet: InkSheet) : View(ctx) {
         val brg = ((ang + 90) % 360 + 360) % 360
         tx.textAlign = Paint.Align.RIGHT; c.drawText("%03.0f° / %03.0f°".format(brg, (brg + 180) % 360), len / 2 - 4 * d, 12 * d, tx); tx.textAlign = Paint.Align.CENTER
         c.restore()
+    }
+}
+
+
+/**
+ * The flight computer's working side in a small card over the chart: the wind triangle (true
+ * course, true airspeed and the wind give the correction angle, heading and groundspeed, and with
+ * the variation the magnetic heading), then time and fuel for the leg. Dragged by its title.
+ */
+object FlightCalc {
+    @SuppressLint("ClickableViewAccessibility", "SetTextI18n")
+    fun card(act: Activity): View {
+        val dd = act.resources.displayMetrics.density
+        fun dp(v: Int) = (v * dd).toInt()
+        val prefs = VaultLock.prefs(act)
+        val box = LinearLayout(act).apply {
+            orientation = LinearLayout.VERTICAL; setPadding(dp(12), dp(8), dp(12), dp(10))
+            background = GradientDrawable().apply { setColor(0xF0202226.toInt()); cornerRadius = dp(16).toFloat(); setStroke(dp(1), 0x33FFFFFF) }
+            elevation = dp(20).toFloat()
+        }
+        val title = TextView(act).apply { text = "✈ Flight computer"; setTextColor(0xFFFFD60A.toInt()); textSize = 13f; setTypeface(typeface, android.graphics.Typeface.BOLD) }
+        box.addView(title)
+        val fields = LinkedHashMap<String, android.widget.EditText>()
+        val grid = android.widget.GridLayout(act).apply { columnCount = 4 }
+        for ((k, label) in listOf("tc" to "TC °", "tas" to "TAS kt", "wd" to "Wind from °", "ws" to "Wind kt",
+            "var" to "Var (E−/W+)", "dist" to "Dist NM", "gph" to "Fuel GPH")) {
+            grid.addView(TextView(act).apply { text = label; setTextColor(0xFFA9B6C3.toInt()); textSize = 11f; setPadding(0, dp(4), dp(6), 0) })
+            val e = android.widget.EditText(act).apply {
+                setText(prefs.getString("fc_$k", "")); textSize = 14f; setTextColor(0xFFFFFFFF.toInt())
+                inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL or android.text.InputType.TYPE_NUMBER_FLAG_SIGNED
+                minWidth = dp(64); setPadding(dp(4), dp(2), dp(4), dp(2))
+            }
+            fields[k] = e
+            grid.addView(e)
+        }
+        box.addView(grid)
+        val out = TextView(act).apply { setTextColor(0xFF64D2FF.toInt()); textSize = 14f; setPadding(0, dp(6), 0, 0); setTypeface(android.graphics.Typeface.MONOSPACE, android.graphics.Typeface.BOLD) }
+        box.addView(out)
+        fun num(k: String) = fields[k]?.text?.toString()?.toDoubleOrNull()
+        fun calc() {
+            for ((k, e) in fields) prefs.edit().putString("fc_$k", e.text.toString()).apply()
+            val tc = num("tc"); val tas = num("tas")
+            if (tc == null || tas == null || tas <= 0) { out.text = "Enter TC and TAS (and the wind)"; return }
+            val wd = num("wd") ?: 0.0; val ws = num("ws") ?: 0.0
+            // The wind triangle: the angle between the wind and the course, the crosswind it gives,
+            // the correction into it, and what is left of the airspeed along the course.
+            val rel = Math.toRadians(wd - tc)
+            val sinWca = (ws * Math.sin(rel) / tas).coerceIn(-1.0, 1.0)
+            val wca = Math.toDegrees(Math.asin(sinWca))
+            val gs = tas * Math.cos(Math.asin(sinWca)) - ws * Math.cos(rel)
+            val th = ((tc + wca) % 360 + 360) % 360
+            val sb = StringBuilder()
+            sb.append("WCA %+.0f°   TH %03.0f°\n".format(wca, th))
+            num("var")?.let { v -> sb.append("MH %03.0f°   (TH %+.0f var)\n".format(((th + v) % 360 + 360) % 360, v)) }
+            sb.append("GS %.0f kt".format(gs))
+            val dist = num("dist")
+            if (dist != null && gs > 0) {
+                val min = dist / gs * 60
+                sb.append("\nETE %d:%02d".format((min / 60).toInt(), Math.round(min % 60).toInt()))
+                num("gph")?.let { g -> sb.append("   Fuel %.1f gal".format(g * min / 60)) }
+            }
+            out.text = sb.toString()
+        }
+        for (e in fields.values) e.addTextChangedListener(object : android.text.TextWatcher {
+            override fun afterTextChanged(x: android.text.Editable?) = calc()
+            override fun beforeTextChanged(x: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun onTextChanged(x: CharSequence?, a: Int, b: Int, c: Int) {}
+        })
+        calc()
+        var sx = 0f; var sy = 0f; var hx = 0f; var hy = 0f
+        title.setOnTouchListener { _, e ->
+            when (e.actionMasked) {
+                MotionEvent.ACTION_DOWN -> { sx = e.rawX; sy = e.rawY; hx = box.translationX; hy = box.translationY; box.parent?.requestDisallowInterceptTouchEvent(true) }
+                MotionEvent.ACTION_MOVE -> { box.translationX = hx + e.rawX - sx; box.translationY = hy + e.rawY - sy }
+            }
+            true
+        }
+        return box
     }
 }

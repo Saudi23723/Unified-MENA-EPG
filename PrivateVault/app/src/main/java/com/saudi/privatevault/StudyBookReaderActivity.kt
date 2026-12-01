@@ -63,9 +63,16 @@ class StudyBookReaderActivity : BaseActivity() {
             body.setPadding(0, bars.top, 0, bars.bottom); ins
         }
         paint()
+        // What the laptop holds that this phone has not got yet: taken, and the book shown again.
+        StudyBookSync.soon(this) { n ->
+            if (n > 0 && !isFinishing) {
+                pages = try { JSONArray(prefs.getString(KEY, "[]")) } catch (e: Exception) { pages }
+                if (pages.length() > 0) { at = at.coerceIn(0, pages.length() - 1); paint() }
+            }
+        }
     }
 
-    override fun onPause() { super.onPause(); save() }
+    override fun onPause() { super.onPause(); save(); StudyBookSync.soon(this) }
 
     private fun save() {
         sketch?.commit()
@@ -482,20 +489,49 @@ class StudyBookReaderActivity : BaseActivity() {
     /** A figure full screen, on black, to pinch, zoom and pan; a tap on the ✕ or back closes it. */
     private fun zoomFigure(f: java.io.File) {
         val bmp = android.graphics.BitmapFactory.decodeFile(f.path) ?: return
+        val pg = page()
         val dlg = android.app.Dialog(this, android.R.style.Theme_Black_NoTitleBar_Fullscreen)
         val box = android.widget.FrameLayout(this).apply { setBackgroundColor(0xFF000000.toInt()) }
-        box.addView(ZoomImageView(this).apply { setImageBitmap(bmp) }, android.widget.FrameLayout.LayoutParams(-1, -1))
-        box.addView(android.widget.TextView(this).apply {
+        val zv = ZoomImageView(this)
+        box.addView(zv, android.widget.FrameLayout.LayoutParams(-1, -1))
+        // The writing on a figure belongs to the figure: it is laid over the picture, moves and zooms
+        // with it, and is kept with the page, so it is there the next time the figure is opened.
+        InkSheet.toggle(this, box)
+        InkSheet.showBar(box, false)
+        val sheet = InkSheet.sheetIn(box)
+        var last: android.graphics.Matrix? = null
+        zv.onMoved = {
+            val now = android.graphics.Matrix(zv.imageMatrix)
+            val l = last
+            if (l == null) sheet?.importMarks(pg.optJSONObject("fink")?.optJSONObject(f.name), now)
+            else { val inv = android.graphics.Matrix(); if (l.invert(inv)) { inv.postConcat(now); sheet?.transform(inv) } }
+            last = now
+        }
+        zv.setImageBitmap(bmp)
+        val close = android.widget.TextView(this).apply {
             text = "✕"; textSize = 22f; setTextColor(0xFFFFFFFF.toInt()); gravity = Gravity.CENTER
             background = EfbUi.cardBg(this@StudyBookReaderActivity, 0x99000000.toInt(), 24)
             setOnClickListener { dlg.dismiss() }
-        }, android.widget.FrameLayout.LayoutParams(dp(48), dp(48), Gravity.TOP or Gravity.END).apply { setMargins(0, dp(28), dp(16), 0) })
+        }
+        box.addView(close, android.widget.FrameLayout.LayoutParams(dp(48), dp(48), Gravity.TOP or Gravity.END).apply { setMargins(0, dp(28), dp(16), 0) })
         // The pen palette over the picture itself: write on it, measure on it, lay the plotter on it.
-        box.addView(android.widget.TextView(this).apply {
+        val pen = android.widget.TextView(this).apply {
             text = "✏"; textSize = 20f; setTextColor(0xFFFFFFFF.toInt()); gravity = Gravity.CENTER
             background = EfbUi.cardBg(this@StudyBookReaderActivity, 0xCC2D7FF9.toInt(), 24)
             setOnClickListener { InkSheet.toggle(this@StudyBookReaderActivity, box) }
-        }, android.widget.FrameLayout.LayoutParams(dp(48), dp(48), Gravity.TOP or Gravity.END).apply { setMargins(0, dp(28), dp(76), 0) })
+        }
+        box.addView(pen, android.widget.FrameLayout.LayoutParams(dp(48), dp(48), Gravity.TOP or Gravity.END).apply { setMargins(0, dp(28), dp(76), 0) })
+        dlg.setOnDismissListener {
+            val l = last ?: return@setOnDismissListener
+            val inv = android.graphics.Matrix()
+            if (sheet != null && l.invert(inv)) {
+                val o = sheet.exportMarks(inv)
+                val all = pg.optJSONObject("fink") ?: JSONObject()
+                if ((o.optJSONArray("m")?.length() ?: 0) > 0 || o.optDouble("nm", 0.0) > 0) all.put(f.name, o) else all.remove(f.name)
+                if (all.length() > 0) pg.put("fink", all) else pg.remove("fink")
+                save()
+            }
+        }
         dlg.setContentView(box)
         dlg.show()
     }
@@ -774,8 +810,11 @@ class StudyBookReaderActivity : BaseActivity() {
         items.add("✕  Take this page out of the book" to {
             MaterialAlertDialogBuilder(this).setMessage("Take page ${at + 1} out of the book?")
                 .setPositiveButton(R.string.delete) { _, _ ->
+                    // Taken out on purpose: the laptop's copy is taken out too at the next sync.
+                    val gone = StudyBookSync.idOf(page())
                     pages.remove(at)
-                    prefs.edit().putString(KEY, pages.toString()).apply()
+                    prefs.edit().putString(KEY, pages.toString())
+                        .putStringSet("sb_deleted", (prefs.getStringSet("sb_deleted", emptySet())!! + gone)).apply()
                     if (pages.length() == 0) finish() else go(at.coerceAtMost(pages.length() - 1))
                 }
                 .setNegativeButton(R.string.cancel, null).show()

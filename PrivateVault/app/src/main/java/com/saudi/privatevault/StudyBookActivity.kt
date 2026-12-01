@@ -1535,6 +1535,7 @@ class StudyBookActivity : BaseActivity() {
         clipFile = null; showClip()
         pending = null; figures.clear(); showPending()
         Toast.makeText(this, "Page ${pages.length()} · filed under $topic", Toast.LENGTH_SHORT).show()
+        StudyBookSync.soon(this)
     }
 
     private fun load(): JSONArray =
