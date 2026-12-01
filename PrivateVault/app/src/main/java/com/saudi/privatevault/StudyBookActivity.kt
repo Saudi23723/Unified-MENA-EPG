@@ -101,6 +101,13 @@ class StudyBookActivity : BaseActivity() {
         CookieManager.getInstance().setAcceptThirdPartyCookies(web, true)
         web.webViewClient = object : WebViewClient() {
             // An address of "…/undefined" is the bank's own script going wrong, never a page.
+            // Every video request the page makes is noted, so a player's file can be found and fetched.
+            override fun shouldInterceptRequest(v: WebView?, req: android.webkit.WebResourceRequest?): android.webkit.WebResourceResponse? {
+                val u = req?.url?.toString() ?: return null
+                if (Regex("\\.(mp4|m4v|webm|mov|m3u8|mpd)(\\?|$)|/videos?/|vimeo|wistia|brightcove|kaltura|jwplayer|mediadelivery|bunnycdn", RegexOption.IGNORE_CASE).containsMatchIn(u))
+                    synchronized(mediaSeen) { if (u !in mediaSeen) mediaSeen.add(u) }
+                return null
+            }
             override fun shouldOverrideUrlLoading(v: WebView?, req: android.webkit.WebResourceRequest?): Boolean {
                 val u = req?.url?.toString() ?: return false
                 if (u.endsWith("/undefined")) return true
@@ -1217,9 +1224,13 @@ class StudyBookActivity : BaseActivity() {
         // explanation"), with whatever the page says about where the video is.
         var vid = '', raw = '';
         var scope = best.parentElement || best;
-        var vs = scope.querySelectorAll('a,button,[onclick],[data-src],[data-url],[data-video],iframe,video,source');
+        var vs = scope.querySelectorAll('a,button,[onclick],[data-src],[data-url],[data-video],iframe,video,source,span,div,u,font');
         for (var i = 0; i < vs.length && !vid; i++){
             var e = vs[i];
+            // The bank's link is often plain text with a handler on it, not a link: taken by its words.
+            var tg0 = e.tagName.toLowerCase();
+            if ((tg0 === 'span' || tg0 === 'div' || tg0 === 'u' || tg0 === 'font') && !(e.children.length <= 2 && /watch a video/i.test(e.innerText || '')) &&
+                !/video/i.test((typeof e.className === 'string' ? e.className : '') + ' ' + (e.id || ''))) continue;
             var idn = ((e.innerText || '') + ' ' + (typeof e.className === 'string' ? e.className : '') + ' ' + (e.id || '') + ' ' +
                        (e.getAttribute('href') || '') + ' ' + (e.getAttribute('onclick') || '') + ' ' + (e.getAttribute('src') || '')).toLowerCase();
             if (!/video|vimeo|wistia|youtube|\.mp4|m3u8|watch/.test(idn)) continue;
@@ -1296,20 +1307,27 @@ class StudyBookActivity : BaseActivity() {
                 videoDone = true
                 val name = videoName(p, "")
                 web.evaluateJavascript(hookJs, null)
+                synchronized(mediaSeen) { mediaSeen.clear() }
                 web.evaluateJavascript(tapVideoJs) { r ->
                     note("video link tapped: " + unJs(r))
+                    // The player opens paused: it is started, so it asks for its video and the address shows.
+                    web.postDelayed({ web.evaluateJavascript(playJs) { pr -> note("player started: " + unJs(pr)) } }, 2200)
                     web.postDelayed({
                         web.evaluateJavascript(findVideoJs) { f ->
-                            val u = unJs(f)
+                            val seen = synchronized(mediaSeen) { mediaSeen.toList() }
+                            note("media the page asked for: " + seen.joinToString("  "))
+                            val file = seen.lastOrNull { Regex("\\.(mp4|m4v|webm|mov)(\\?|$)", RegexOption.IGNORE_CASE).containsMatchIn(it) }
+                            val u = file ?: unJs(f).takeIf { it.startsWith("http") } ?: seen.lastOrNull().orEmpty()
                             note("video found after the tap: $u")
                             web.evaluateJavascript(unhookJs, null)
                             if (u.startsWith("http")) {
                                 for (k in 0 until ch.length()) ch.optJSONObject(k)?.let { c -> if (c.optString("vid").isNotEmpty()) c.put("vid", u).put("vidName", name) }
                                 fetchVideo(u, name)
                             }
+                            web.evaluateJavascript(stopJs, null)
                             web.evaluateJavascript(closeJs) { _ -> web.postDelayed({ then() }, 600) }
                         }
-                    }, 3000)
+                    }, 6500)
                 }
             }
             val tap0 = put(start, w0!!.optBoolean("ok"), w0.optString("t"), w0)
@@ -1350,6 +1368,28 @@ class StudyBookActivity : BaseActivity() {
         return 'none';
     })()"""
 
+    /** Every video the page asks the network for while a video link is being followed. */
+    private val mediaSeen = ArrayList<String>()
+
+    /** Starts the player the link opened: its play button, or the video itself, muted. */
+    private val playJs = """(function(){
+        var out = [];
+        var vv = document.querySelectorAll('video');
+        for (var i = 0; i < vv.length; i++){ try { vv[i].muted = true; var pr = vv[i].play(); if (pr && pr.catch) pr.catch(function(){}); out.push('video'); } catch (x) {} }
+        var bs = document.querySelectorAll('button,[role=button],[aria-label],div,span');
+        for (var i = 0; i < bs.length; i++){
+            var e = bs[i];
+            if (!e.getClientRects || e.getClientRects().length === 0) continue;
+            var idn = ((e.getAttribute('aria-label') || '') + ' ' + (e.getAttribute('title') || '') + ' ' + (typeof e.className === 'string' ? e.className : '')).toLowerCase();
+            if (!/(^|[ _-])play([ _-]|$)|big-play|play-button|playbutton|vjs-big-play|plyr__control--overlaid/.test(idn)) continue;
+            try { e.click(); out.push('button ' + idn.slice(0, 40)); break; } catch (x) {}
+        }
+        return out.join(', ') || 'nothing to start';
+    })()"""
+
+    /** Stops whatever video is playing, before the player is closed. */
+    private val stopJs = """(function(){ var vv = document.querySelectorAll('video'); for (var i = 0; i < vv.length; i++) try { vv[i].pause(); } catch (x) {} return 'ok'; })()"""
+
     /** Where the tap led: the window it tried to open, or the video, its source or its player now on the page. */
     private val findVideoJs = """(function(){
         if (window.__sbOpened) return window.__sbOpened;
@@ -1361,6 +1401,11 @@ class StudyBookActivity : BaseActivity() {
             if (!u || /^blob:/.test(u)) continue;
             if (e.tagName === 'IFRAME' && !/video|vimeo|wistia|youtube|player|mp4|m3u8|kaltura|brightcove|jwplayer/i.test(u)) continue;
             try { best = new URL(u, location.href).href; } catch (x) { best = u; }
+        }
+        if (!best && window.performance && performance.getEntriesByType){
+            var rs = performance.getEntriesByType('resource');
+            for (var i = rs.length - 1; i >= 0 && !best; i--) if (/\.(mp4|m4v|webm|mov)(\?|$)/i.test(rs[i].name)) best = rs[i].name;
+            for (var i = rs.length - 1; i >= 0 && !best; i--) if (/\.(m3u8|mpd)(\?|$)/i.test(rs[i].name)) best = rs[i].name;
         }
         if (!best){
             var vv = document.querySelectorAll('video');
