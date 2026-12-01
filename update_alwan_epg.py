@@ -876,6 +876,211 @@ def event_from_block(block):
     return said
 
 
+
+# ---------------------------------------------------------------------------
+# THE SCHEDULE LIST (Alwan's format since October 2026) AND THE POSTER (since
+# 29 Nov 2026). Owner, 1 Dec 2026: "they write it like this now - find a way,
+# whether they write it this way or like before".
+#
+# The list, one post per day, a line per piece:
+#   📆 ¦ جدول مباريات الغد 26-11-2026 ¦ الدوري الأوروبي ¦ 🇪🇺 ¦ 🇬🇷 ¦ أولمبياكوس ¦ 🆚 ¦ ميلان ¦ ⚽️ ¦ 8:45pmالوان ¦ 1⃣ ¦ ...
+# the kickoff glued to the word الوان and the channel a keycap digit on the next
+# line - which the old reader never matched, so every post since then gave none.
+# The poster: a picture of the same table (number pill, home - away, time,
+# competition), read with tesseract like Fajer's posters.
+
+KEYCAP_RE = re.compile(r"((?:[0-9]️?⃣)+)")
+LIST_TIME_RE = re.compile(r"(\d{1,2})[:.](\d{2})\s*(am|pm|ص|م)?", re.I)
+HEAD_DATE_RE = re.compile(r"(\d{1,2})-(\d{1,2})-(20\d\d)")
+SEP_LINE = "🆚"
+
+
+def _plain(line):
+    """Only the words of a line (flags, ⚽️, 🆚 and the like gone)."""
+    return norm(re.sub(r"[^\w؀-ۿ\s\.\-']", " ", line)).strip()
+
+
+def _is_wordy(line):
+    return len(re.sub(r"[^؀-ۿA-Za-z]", "", line)) >= 2
+
+
+def _clock(h, m, ap):
+    h = int(h); m = int(m); ap = (ap or "").lower()
+    if ap in ("pm", "م") and 1 <= h <= 11:
+        h += 12
+    if ap in ("am", "ص") and h == 12:
+        h = 0
+    return h, m
+
+
+def parse_schedule_list(text, post_day):
+    """The day's list post -> events (channel, start, title). [] when it is not one."""
+    if SEP_LINE not in text or not KEYCAP_RE.search(text):
+        return []
+    lines = [x.strip() for x in text.split("\n") if x.strip()]
+    head = HEAD_DATE_RE.search(text)
+    day = post_day
+    if head:
+        try:
+            day = date(int(head.group(3)), int(head.group(2)), int(head.group(1)))
+        except ValueError:
+            day = post_day
+    out, comp = [], ""
+    for i, line in enumerate(lines):
+        if line != SEP_LINE:
+            # a competition heading: words, not next to 🆚, not a clock
+            if _is_wordy(line) and "جدول" not in line and not LIST_TIME_RE.search(line) and \
+                    (i + 1 >= len(lines) or lines[i + 1] != SEP_LINE) and (i == 0 or lines[i - 1] != SEP_LINE):
+                nxt = [x for x in lines[i + 1:i + 4]]
+                if not any(x == SEP_LINE for x in nxt[:2]):
+                    comp = _plain(line)
+            continue
+        a = next((_plain(x) for x in reversed(lines[max(0, i - 3):i]) if _is_wordy(x)), "")
+        b = next((_plain(x) for x in lines[i + 1:i + 4] if _is_wordy(x) and not LIST_TIME_RE.search(x)), "")
+        clock, chan = None, None
+        for x in lines[i + 1:i + 8]:
+            if clock is None:
+                m = LIST_TIME_RE.search(x)
+                if m:
+                    clock = _clock(m.group(1), m.group(2), m.group(3)); continue
+            if clock is not None:
+                k = KEYCAP_RE.search(x)
+                if k:
+                    chan = int(re.sub(r"\D", "", k.group(1))); break
+            if x == SEP_LINE:
+                break
+        if not (a and b and clock and chan):
+            continue
+        start = datetime(day.year, day.month, day.day, clock[0], clock[1], tzinfo=TZ)
+        if in_window(start):
+            out.append({"channel": chan, "start": start, "title": f"{a} - {b}" + (f" | {comp}" if comp else ""),
+                        "source": TELEGRAM_URL})
+    return out
+
+
+AR_MONTHS = {"يناير": 1, "فبراير": 2, "مارس": 3, "ابريل": 4, "أبريل": 4, "مايو": 5, "يونيو": 6, "يوليو": 7,
+             "اغسطس": 8, "أغسطس": 8, "سبتمبر": 9, "اكتوبر": 10, "أكتوبر": 10, "نوفمبر": 11, "ديسمبر": 12}
+
+
+KNOWN_COMPS = ["الدوري الإنجليزي الممتاز", "الدوري الإسباني", "الدوري الإيطالي", "الدوري الألماني", "الدوري الفرنسي",
+               "الدوري التركي", "الدوري البرتغالي", "الدوري الهولندي", "كأس ألمانيا", "كأس إيطاليا", "كأس إسبانيا",
+               "كأس الرابطة الإنجليزية", "كأس الاتحاد الإنجليزي", "كأس فرنسا", "كأس العالم تحت 17", "كأس العالم تحت 20",
+               "دوري أبطال أوروبا", "الدوري الأوروبي", "دوري المؤتمر الأوروبي", "دوري الأمم الأوروبية",
+               "دوري أبطال إفريقيا", "كأس الكونفيدرالية", "دوري أبطال آسيا للنخبة", "دوري أبطال آسيا 2",
+               "كأس العالم للأندية", "تصفيات كأس العالم", "مباراة ودية"]
+
+
+def known_comp(read_text):
+    """The competition as Alwan names it, when the picture's text is close enough to one; else nothing."""
+    import difflib
+    t = norm(read_text)
+    if len(t) < 4:
+        return ""
+    best = max(KNOWN_COMPS, key=lambda k: difflib.SequenceMatcher(None, t, k).ratio())
+    return best if difflib.SequenceMatcher(None, t, best).ratio() >= 0.7 else ""
+
+
+def _poster_url(post):
+    for w in post.select(".tgme_widget_message_photo_wrap"):
+        m = re.search(r"url\('([^']+)'\)", w.get("style", ""))
+        if m:
+            return m.group(1)
+    return None
+
+
+def parse_poster(post, post_day):
+    """The day's table as a picture -> events. [] when tesseract is missing or it is not the table."""
+    url = _poster_url(post)
+    if not url:
+        return []
+    try:
+        import io
+        import pytesseract
+        from PIL import Image, ImageOps
+    except Exception:
+        log("Alwan poster: no OCR here (pytesseract/tesseract missing), skipped")
+        return []
+    try:
+        im = Image.open(io.BytesIO(requests.get(url, headers=HEADERS, timeout=35).content)).convert("RGB")
+    except Exception as exc:
+        warn(f"Alwan poster not read: {exc}")
+        return []
+    W, H = im.size
+    if W < 900 or not (0.45 < H / W < 0.70):
+        return []
+
+    def prep(c, th=140):
+        g = ImageOps.grayscale(c)
+        g = g.resize((g.width * 3, g.height * 3))
+        g = ImageOps.invert(g)
+        return g.point(lambda v: 0 if v < th else 255)
+
+    def ar(s):
+        words = []
+        for w in s.split():
+            if "‎" in w or "‏" in w:      # tesseract hands some names back reversed
+                w = w.replace("‎", "").replace("‏", "")[::-1]
+            w = re.sub(r"[^ء-ي\.]", "", w)
+            if len(w) >= 2:
+                words.append(w)
+        return " ".join(words)
+
+    def read(box, lang="ara"):
+        c = prep(im.crop(box))
+        t = ar(pytesseract.image_to_string(c, lang=lang, config="--psm 7"))
+        return t or ar(pytesseract.image_to_string(c, lang=lang, config="--psm 8"))
+
+    head = pytesseract.image_to_string(prep(im.crop((int(.25 * W), 0, int(.75 * W), int(.16 * H)))), lang="ara+eng", config="--psm 6")
+    if "مباريات" not in head and "جدول" not in head:
+        return []
+    day = post_day + timedelta(days=1)                 # "جدول مباريات الغد": tomorrow's table
+    m = re.search(r"(\d{1,2})\s*(" + "|".join(AR_MONTHS) + r")\s*(20\d\d)?", head)
+    if m:
+        try:
+            day = date(int(m.group(3) or day.year), AR_MONTHS[m.group(2)], int(m.group(1)))
+        except ValueError:
+            pass
+    # the kickoff times give the rows
+    d = pytesseract.image_to_data(im.crop((int(.44 * W), int(.15 * H), int(.60 * W), H)), lang="eng", config="--psm 11",
+                                  output_type=pytesseract.Output.DICT)
+    rows = []
+    for i, t in enumerate(d["text"]):
+        mm = re.match(r"(\d{1,2}):(\d{2})", t.strip())
+        if not mm:
+            continue
+        rest = " ".join(d["text"][i:i + 2]).upper()
+        ap = "pm" if "PM" in rest else ("am" if "AM" in rest else "pm")
+        y = d["top"][i] + int(.15 * H)
+        if all(abs(y - r[0]) > 20 for r in rows):
+            rows.append((y, _clock(mm.group(1), mm.group(2), ap)))
+    out = []
+    for y, clock in rows:
+        y0, y1 = y - 22, y + 52
+        a = read((int(.755 * W), y0, int(.855 * W), y1))
+        b = read((int(.615 * W), y0, int(.725 * W), y1))
+        # the competition can sit on two lines ("الدوري الإنجليزي / الممتاز")
+        comp = known_comp(ar(pytesseract.image_to_string(prep(im.crop((int(.14 * W), y0 - 8, int(.33 * W), y1 + 8))), lang="ara", config="--psm 6")))
+        ch = re.sub(r"\D", "", pytesseract.image_to_string(prep(im.crop((int(.895 * W), y0, int(.975 * W), y1))), lang="eng",
+                                                           config="--psm 7 -c tessedit_char_whitelist=0123456789"))
+        if not ch:
+            continue
+        chan = int(ch[0])
+        if not (1 <= chan <= 9):
+            continue
+        # both teams, else the competition: a match in the guide is never invented
+        if len(a) >= 3 and len(b) >= 3:
+            title = f"{a} - {b}" + (f" | {comp}" if len(comp) >= 4 else "")
+        elif len(comp) >= 4:
+            title = f"مباراة {comp}"
+        else:
+            continue
+        start = datetime(day.year, day.month, day.day, clock[0], clock[1], tzinfo=TZ)
+        if in_window(start):
+            out.append({"channel": chan, "start": start, "title": title, "source": TELEGRAM_URL})
+    log(f"Alwan poster {day}: {len(out)} match(es) read")
+    return out
+
+
 def parse_post(post):
     text = post_text(post)
 
@@ -887,6 +1092,12 @@ def parse_post(post):
         return []
 
     post_day = telegram_post_date(post)
+    # the day's list (Oct 2026 on) or the day's poster (29 Nov 2026 on)
+    listed = parse_schedule_list(text, post_day)
+    if listed:
+        return listed
+    if _poster_url(post) and not TIME_RE.search(text):
+        return parse_poster(post, post_day)
     explicit_day = parse_explicit_date(text, post_day)
     default_day = explicit_day or post_day
 

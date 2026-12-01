@@ -29,9 +29,13 @@ jobs:
         with:
           python-version: "3.12"
 
+      # Alwan posts its day as a picture since 29 Nov 2026: the poster is read like Fajer's
+      - name: Install the OCR engine
+        run: tools/apt_install.sh tesseract-ocr tesseract-ocr-ara tesseract-ocr-eng
+
       - name: Install dependencies
         run: |
-          pip install requests beautifulsoup4
+          pip install requests beautifulsoup4 pytesseract pillow
 
       - name: Build Alwan XMLTV
         run: |
