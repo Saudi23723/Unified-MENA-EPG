@@ -234,7 +234,8 @@ class MultiviewActivity : BaseActivity() {
             lifecycleScope.launch {
                 val ok = withContext(Dispatchers.IO) { try { src.load() } catch (e: Exception) { false } }
                 if (!ok) { (t.empty as? TextView)?.text = "${src.name}: could not load"; return@launch }
-                (first?.let { src.same(it) } ?: want?.let { src.same(it) })?.let { if (t.src === src) set(k, it) }
+                // a screen of another playlist starts empty with its channel list open: the viewer picks (owner, 1 Dec 2026)
+                if (t.src === src && t.channel == null && !pickedOnce) { pickedOnce = true; tiles[k].root.requestFocus(); pick(k) }
             }
         }
     }
@@ -297,6 +298,7 @@ class MultiviewActivity : BaseActivity() {
     }
 
     /** the same for a channel of the other playlist: its HD copy there when the channel is 4K / HEVC */
+    private var pickedOnce = false
     private fun lightIn(src: OtherList, c: Channel): Channel {
         if (!heavy.containsMatchIn(c.name)) return c
         val b = Api.baseName(c.name)
@@ -377,7 +379,7 @@ class MultiviewActivity : BaseActivity() {
                     else lifecycleScope.launch {
                         val ok = withContext(Dispatchers.IO) { try { src.load() } catch (e: Exception) { false } }
                         if (!ok) { say("${src.name}: could not load"); return@launch }
-                        c?.let { src.same(it) }?.let { set(i, it) } ?: pick(i)
+                        pick(i)
                     } }
                 screensItem -> {
                     val opts = (2..most).toList()

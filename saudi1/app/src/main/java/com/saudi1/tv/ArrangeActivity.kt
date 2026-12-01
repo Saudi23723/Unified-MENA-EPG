@@ -177,14 +177,16 @@ class ArrangeActivity : BaseActivity() {
     private fun jump(to0: Int) {
         if (groups.isEmpty()) return
         val to = to0.coerceIn(0, groups.size - 1)
+        // the list holds the focus itself while it scrolls: the focused row is recycled on the way, and the focus
+        // fell onto the tabs, which switch on focus (Movies/Series went to Live TV, owner 1 Dec 2026)
+        gRv.descendantFocusability = ViewGroup.FOCUS_BEFORE_DESCENDANTS; gRv.isFocusable = true; gRv.requestFocus()
         (gRv.layoutManager as LinearLayoutManager).scrollToPositionWithOffset(to, px(40))
-        // the row has to be laid out before it can take the focus: a long list (Movies, Series) needed more than one
-        // frame, the focus fell off the recycled row and went up to the Live TV tab (owner, 1 Dec 2026)
+        fun done() { gRv.isFocusable = false; gRv.descendantFocusability = ViewGroup.FOCUS_AFTER_DESCENDANTS }
         fun focus(tries: Int) {
             val v = gRv.findViewHolderForAdapterPosition(to)?.itemView
-            if (v != null) v.requestFocus() else if (tries > 0) gRv.postDelayed({ focus(tries - 1) }, 40)
+            if (v != null) { done(); v.requestFocus() } else if (tries > 0) gRv.postDelayed({ focus(tries - 1) }, 40) else done()
         }
-        gRv.post { focus(10) }
+        gRv.post { focus(15) }
     }
 
     /** carry the group from one place to another (the row keeps the focus while it moves) */
