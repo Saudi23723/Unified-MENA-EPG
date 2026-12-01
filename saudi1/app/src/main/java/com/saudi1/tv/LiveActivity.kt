@@ -194,9 +194,12 @@ class LiveActivity : BaseActivity() {
                 // smooth first (owner, 9 Nov 2026: short freezes): what the provider sends ahead is KEPT as a reserve
                 // (up to ~9 s) so its small gaps do not show; only more than that is caught up. Being a few seconds
                 // behind live costs nothing, a spinner every few minutes does.
-                val want = when { ahead > 14_000 -> 1.05f; fast && ahead > 9_000 -> 1.05f; else -> 1f }
+                // owner, 29 Nov 2026 ("buffer sometimes"): a bigger reserve — catch up only past 25 s ahead, down to 15 s
+                val want = when { ahead > 25_000 -> 1.04f; fast && ahead > 15_000 -> 1.04f; else -> 1f }
                 if (want != player.playbackParameters.speed) player.setPlaybackSpeed(want)
-                if (lag > 12_000 && ahead < 2_500) { lag = 0; playing?.let { start(it) } }
+                // far behind after long stalls: back to live only when nothing is in reserve and it is really far (20 s),
+                // not after a few short waits (a restart is itself a black moment)
+                if (lag > 20_000 && ahead < 1_500) { lag = 0; playing?.let { start(it) } }
             }
         }
         // a picture that stops moving (the provider's stream stalls) starts again by itself
@@ -557,6 +560,11 @@ class LiveActivity : BaseActivity() {
             menus.close(); Players.softwareVideo = !Players.softwareVideo
             playing?.let { player.stop(); start(it) }
             toast("Decoder: " + if (Players.softwareVideo) "Software" else "Hardware")
+        }
+        tiles += TvUi.Tile("◐", "Picture", Players.PICTURES[Players.picture]) {
+            menus.close(); Players.picture = (Players.picture + 1) % 3; Players.applyPicture(player)
+            playing?.let { player.stop(); start(it) }
+            toast("Picture: " + Players.PICTURES[Players.picture])
         }
         if (Pip.can(this) && playing != null) tiles += TvUi.Tile("⧉", "Small window", "") { menus.close(); if (!full) setFull(true); Pip.enter(this) }
         tiles += TvUi.Tile("▦", "Multiview", "") { menus.close(); startActivity(Intent(this, MultiviewActivity::class.java).putExtra("channel", playing?.id ?: -1)) }

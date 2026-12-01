@@ -64,7 +64,7 @@ class MultiviewActivity : BaseActivity() {
             if (two) { v.setPadding(0, 0, 0, 0); v.background = null } else v.findViewById<View>(R.id.clip).apply { outlineProvider = round; clipToOutline = true }
             val pv = v.findViewById<PlayerView>(R.id.pv)
             // no audio focus: with it, each new screen took the focus and the other one paused (froze)
-            val p = Players.make(this, live = true, audioFocus = false, maxHd = true)
+            val p = Players.make(this, live = true, audioFocus = false, maxHd = true, noEffects = true)
             pv.player = p
             val t = Tile(v, pv, p, v.findViewById(R.id.bar), v.findViewById(R.id.logo), v.findViewById(R.id.name),
                 v.findViewById(R.id.now), v.findViewById(R.id.sound), v.findViewById(R.id.empty))

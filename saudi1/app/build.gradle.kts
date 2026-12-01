@@ -54,6 +54,8 @@ dependencies {
     implementation("androidx.media3:media3-exoplayer-hls:1.3.1")
     implementation("androidx.media3:media3-ui:1.3.1")
     implementation("androidx.media3:media3-datasource-okhttp:1.3.1")
+    // Options › Picture (owner, 30 Nov 2026: "a picture as strong as Dream's"): colour and contrast on the GPU
+    implementation("androidx.media3:media3-effect:1.3.1")
     // AC3 / E-AC3 / MP2 / DTS sound on TVs and phones without those decoders
     // (the version that matches Media3 is looked up by the build; without one the app is built without it)
     System.getenv("FFMPEG_VER")?.takeIf { it.isNotBlank() }?.let { implementation("org.jellyfin.media3:media3-ffmpeg-decoder:$it") }
