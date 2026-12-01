@@ -227,7 +227,12 @@ class LiveActivity : BaseActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        if (intent.getBooleanExtra("external", false)) external?.let { external = null; play(it); focused = it; setFull(true); return }
         if (intent.hasExtra("channel")) Api.byId[intent.getIntExtra("channel", 0)]?.let { tune(it) }
+    }
+    companion object {
+        /** a channel of another playlist of the device (from Multiview), played full screen as it is */
+        @JvmStatic var external: Channel? = null
     }
 
     /** a reminder: straight to the channel, full screen */
@@ -258,8 +263,8 @@ class LiveActivity : BaseActivity() {
         val g = Api.group(wantGroup ?: mine ?: asked?.group ?: last?.group ?: Prefs.lastGroup.takeIf { it != Api.DASH })?.takeIf { it.channels.isNotEmpty() && !Parental.isLocked(it.id, it.name) }
             ?: Api.groups.firstOrNull { it.id != Api.FAV && it.id != Api.ALL && it.id != Api.SEARCH && it.channels.isNotEmpty() } ?: Api.groups[0]
         showGroup(g, last)
-        last?.let { play(it) }
-        if (asked != null) setFull(true)
+        if (intent.getBooleanExtra("external", false) && external != null) { val x = external!!; external = null; play(x); setFull(true) }
+        else { last?.let { play(it) }; if (asked != null) setFull(true) }
         // today's event names (NBA, PPV...) change: fresh lists every 15 minutes while the screen is open
         while (true) {
             delay(15 * 60_000)
@@ -322,10 +327,10 @@ class LiveActivity : BaseActivity() {
     }
 
     private fun play(c: Channel) {
-        if (playing?.id == c.id && player.playbackState != Player.STATE_IDLE) return
+        if (playing?.id == c.id && playing?.url == c.url && player.playbackState != Player.STATE_IDLE) return
         val old = playing
         if (old != null && old.id != c.id) previous = old
-        if (c.id > 0) { History.add(c.id); Prefs.lastChannel = c.id }
+        if (c.id > 0 && c.url.isEmpty()) { History.add(c.id); Prefs.lastChannel = c.id }
         playing = c
         tries = 0; if (c.id != loweredFor) stalls.clear()
         start(c)

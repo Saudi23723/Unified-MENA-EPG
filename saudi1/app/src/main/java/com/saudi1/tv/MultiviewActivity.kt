@@ -346,8 +346,12 @@ class MultiviewActivity : BaseActivity() {
 
     private fun openFull(c0: Channel) {
         // a channel of the other playlist opens full screen as the same channel of the playlist in use
-        val c = if (Api.byId[c0.id]?.name == c0.name) c0 else Api.qualities(c0).firstOrNull { Api.byId[it.id] != null && it.url.isEmpty() } ?: c0
-        startActivity(android.content.Intent(this, LiveActivity::class.java).putExtra("channel", c.id).addFlags(android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP))
+        val c = if (Api.byId[c0.id]?.name == c0.name && c0.url.isEmpty()) c0 else Api.qualities(c0).firstOrNull { Api.byId[it.id] != null && it.url.isEmpty() }
+        // a channel only the other playlist has (owner, 1 Dec 2026: "full screen goes back to the first one") plays
+        // full screen from that playlist itself
+        val i = android.content.Intent(this, LiveActivity::class.java).addFlags(android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        if (c != null) i.putExtra("channel", c.id) else { LiveActivity.external = c0; i.putExtra("external", true) }
+        startActivity(i)
         finish()
     }
 
