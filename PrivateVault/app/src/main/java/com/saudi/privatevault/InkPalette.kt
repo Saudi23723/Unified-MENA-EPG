@@ -558,6 +558,13 @@ class InkSheet(ctx: Context) : View(ctx) {
                 background = GradientDrawable().apply { setColor(0xEB202226.toInt()); cornerRadius = dp(28).toFloat(); setStroke(dp(1), 0x26FFFFFF) }
                 elevation = dp(16).toFloat()
             }
+            // A second row under the first: the bar no longer runs off the screen, and done is always in reach.
+            val bar2 = LinearLayout(act).apply {
+                orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(8), dp(4), dp(8), dp(4)); layoutDirection = View.LAYOUT_DIRECTION_LTR
+                background = GradientDrawable().apply { setColor(0xEB202226.toInt()); cornerRadius = dp(24).toFloat(); setStroke(dp(1), 0x26FFFFFF) }
+                elevation = dp(16).toFloat()
+            }
             // The handle to drag it by: a short pill, not a symbol.
             val grip = FrameLayout(act).apply {
                 addView(View(act).apply { background = GradientDrawable().apply { setColor(0x66FFFFFF); cornerRadius = dp(2).toFloat() } },
@@ -597,7 +604,8 @@ class InkSheet(ctx: Context) : View(ctx) {
                 }
                 v.contentDescription = t.name.lowercase()
                 toolViews[t] = v
-                bar.addView(v, LinearLayout.LayoutParams(dp(40), dp(40)).apply { marginEnd = dp(3) })
+                (if (t == Tool.PLANE || t == Tool.NEON || t == Tool.NEON_FADE) bar2 else bar)
+                    .addView(v, LinearLayout.LayoutParams(dp(38), dp(38)).apply { marginEnd = dp(2) })
             }
             for ((sh, res) in shapeIcon) {
                 shapes.addView(icon(res) {
@@ -616,7 +624,7 @@ class InkSheet(ctx: Context) : View(ctx) {
                     plotBtn.background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0x552D8CFF) }
                 }
             }
-            bar.addView(plotBtn, LinearLayout.LayoutParams(dp(40), dp(40)).apply { marginEnd = dp(3) })
+            bar2.addView(plotBtn, LinearLayout.LayoutParams(dp(40), dp(40)).apply { marginEnd = dp(3) })
             // The flight computer, floating over the picture while the chart is read; held, the full E6B.
             var calc: View? = null
             val calcBtn = icon(R.drawable.ic_compass) {}
@@ -629,9 +637,9 @@ class InkSheet(ctx: Context) : View(ctx) {
                 }
             }
             calcBtn.setOnLongClickListener { act.startActivity(android.content.Intent(act, E6bActivity::class.java)); true }
-            bar.addView(calcBtn, LinearLayout.LayoutParams(dp(40), dp(40)).apply { marginEnd = dp(3) })
+            bar2.addView(calcBtn, LinearLayout.LayoutParams(dp(40), dp(40)).apply { marginEnd = dp(3) })
             mark()
-            bar.addView(View(act).apply { setBackgroundColor(0x33FFFFFF) }, LinearLayout.LayoutParams(dp(1), dp(26)).apply { setMargins(dp(5), 0, dp(8), 0) })
+            bar2.addView(View(act).apply { setBackgroundColor(0x33FFFFFF) }, LinearLayout.LayoutParams(dp(1), dp(26)).apply { setMargins(dp(5), 0, dp(8), 0) })
             // The colour: a ringed dot; a tap opens the swatches under the bar.
             val swatch = View(act)
             fun paintSwatch() { swatch.background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(ink.color); setStroke(dp(2), 0xFFFFFFFF.toInt()) } }
@@ -649,7 +657,7 @@ class InkSheet(ctx: Context) : View(ctx) {
                 }, LinearLayout.LayoutParams(dp(30), dp(30)).apply { marginEnd = dp(8) })
             }
             swatch.setOnClickListener { colors.visibility = if (colors.visibility == View.VISIBLE) View.GONE else View.VISIBLE }
-            bar.addView(swatch, LinearLayout.LayoutParams(dp(26), dp(26)).apply { marginEnd = dp(8) })
+            bar2.addView(swatch, LinearLayout.LayoutParams(dp(26), dp(26)).apply { marginEnd = dp(8) })
             // The size: a dot that grows with it.
             val sizes = floatArrayOf(0.45f, 1f, 1.8f)
             ink.size = sizes[prefs.getInt("ink_size", 1).coerceIn(0, 2)]
@@ -668,17 +676,19 @@ class InkSheet(ctx: Context) : View(ctx) {
                 val i = (sizes.indexOfFirst { it == ink.size } + 1) % sizes.size
                 ink.size = sizes[i]; prefs.edit().putInt("ink_size", i).apply(); paintSize()
             }
-            bar.addView(sizeBtn, LinearLayout.LayoutParams(dp(32), dp(32)).apply { marginEnd = dp(6) })
-            bar.addView(icon(R.drawable.ic_undo) { ink.undo() }, LinearLayout.LayoutParams(dp(38), dp(40)))
-            bar.addView(icon(R.drawable.ic_delete) { ink.clear() }, LinearLayout.LayoutParams(dp(38), dp(40)))
-            bar.addView(icon(R.drawable.ic_tool_note) { if (NotePad.isOpen()) NotePad.close(act) else Notebooks.scratch(act) }, LinearLayout.LayoutParams(dp(38), dp(40)))
-            bar.addView(icon(R.drawable.ic_check) { if (host != null) showBar(host, false) else (box.parent as? ViewGroup)?.removeView(box) }.apply {
+            bar2.addView(sizeBtn, LinearLayout.LayoutParams(dp(32), dp(32)).apply { marginEnd = dp(6) })
+            bar2.addView(icon(R.drawable.ic_undo) { ink.undo() }, LinearLayout.LayoutParams(dp(38), dp(40)))
+            bar2.addView(icon(R.drawable.ic_delete) { ink.clear() }, LinearLayout.LayoutParams(dp(38), dp(40)))
+            bar2.addView(icon(R.drawable.ic_tool_note) { if (NotePad.isOpen()) NotePad.close(act) else Notebooks.scratch(act) }, LinearLayout.LayoutParams(dp(38), dp(40)))
+            bar2.addView(icon(R.drawable.ic_check) { if (host != null) showBar(host, false) else (box.parent as? ViewGroup)?.removeView(box) }.apply {
                 background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0x332D8CFF) }
             }, LinearLayout.LayoutParams(dp(38), dp(38)).apply { marginStart = dp(2) })
 
             val holder = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; tag = "ink_holder" }
             holder.setTag(R.id.tag_mark, { mark() })
             holder.addView(HorizontalScrollView(act).apply { isHorizontalScrollBarEnabled = false; addView(bar) })
+            holder.addView(HorizontalScrollView(act).apply { isHorizontalScrollBarEnabled = false; addView(bar2) },
+                LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(6) })
             holder.addView(colors, LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(6) })
             holder.addView(shapes, LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(6) })
             box.addView(holder, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = dp(150) })
