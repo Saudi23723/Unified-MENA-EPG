@@ -117,6 +117,10 @@ header h1{flex:1;margin:0;font-size:20px;font-weight:700;white-space:nowrap;over
 (function () {
   "use strict";
   var SITE = "https://saudi1.1saifsaudi.workers.dev";
+  // the video relay outside Cloudflare (px_relay/, owner 1 Dec 2026): for the providers that refuse Cloudflare
+  // (everything but argon). Empty until it is running; then their video goes through it instead of SITE/api/px
+  var PX2 = "";
+  function pxBase() { return (PX2 && st.pl && st.pl.name !== "argon") ? PX2 + "/px" : SITE + "/api/px"; }
   var $ = function (id) { return document.getElementById(id); };
   var LS = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
              set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) { } },
@@ -353,7 +357,7 @@ header h1{flex:1;margin:0;font-size:20px;font-weight:700;white-space:nowrap;over
     var dl = $("dl");
     if (!live && location.protocol === "https:") {
       var ext = (url.match(/\.(\w{2,4})(?:$|\?)/) || [, "mp4"])[1];
-      dl.href = SITE + "/api/px?code=" + code() + "&u=" + encodeURIComponent(url) + "&dl=" + encodeURIComponent((title || "video").replace(/[\\/:*?"<>|]/g, " ") + "." + ext);
+      dl.href = pxBase() + "?code=" + code() + "&u=" + encodeURIComponent(url) + "&dl=" + encodeURIComponent((title || "video").replace(/[\\/:*?"<>|]/g, " ") + "." + ext);
       dl.classList.remove("hide");
     } else dl.classList.add("hide");
     load(url, from); wake();
@@ -362,7 +366,7 @@ header h1{flex:1;margin:0;font-size:20px;font-weight:700;white-space:nowrap;over
     msg(""); st.url = url;
     // second line of defence: the same link, but through our own server (it fixes http redirects, missing CORS, ts links)
     var raw = url;
-    if (st.viaPx) url = SITE + "/api/px?code=" + code() + "&u=" + encodeURIComponent(raw);
+    if (st.viaPx) url = pxBase() + "?code=" + code() + "&u=" + encodeURIComponent(raw);
     if (hls) { hls.destroy(); hls = null; }
     v.removeAttribute("src");
     var native = v.canPlayType("application/vnd.apple.mpegurl");
