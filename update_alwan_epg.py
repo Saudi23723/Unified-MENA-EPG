@@ -1060,12 +1060,14 @@ def parse_poster(post, post_day):
         return ""
 
     def badge(box):
-        # the number in the green pill: the digit most readings agree on
+        # the number in the green pill is dark on light green: the dark pixels, read a few ways, the digit most agree on
+        g = ImageOps.grayscale(im.crop(box))
+        g = g.resize((g.width * 3, g.height * 3), Image.LANCZOS)
         votes = {}
-        for th in (110, 140, 170, 200):
+        for th in (60, 80, 100, 120):
+            bw = g.point(lambda v, th=th: 0 if v < th else 255)
             for psm in ("7", "8", "10"):
-                d0 = re.sub(r"\D", "", pytesseract.image_to_string(prep(im.crop(box), th), lang="eng",
-                                                                   config="--psm " + psm + " -c tessedit_char_whitelist=123456789"))
+                d0 = re.sub(r"\D", "", pytesseract.image_to_string(bw, lang="eng", config="--psm " + psm + " -c tessedit_char_whitelist=123456789"))
                 if d0:
                     votes[d0[0]] = votes.get(d0[0], 0) + 1
         return max(votes, key=votes.get) if votes else ""
@@ -1101,7 +1103,7 @@ def parse_poster(post, post_day):
         b = read((int(.615 * W), y0, int(.725 * W), y1))
         # the competition can sit on two lines ("الدوري الإنجليزي / الممتاز")
         comp = known_comp(ar(pytesseract.image_to_string(prep(im.crop((int(.14 * W), y0 - 8, int(.33 * W), y1 + 8))), lang="ara", config="--psm 6")))
-        ch = badge((int(.895 * W), y0, int(.975 * W), y1))
+        ch = badge((int(.905 * W), y - 8, int(.965 * W), y + 44))
         if not ch:
             continue
         chan = int(ch[0])
