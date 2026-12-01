@@ -975,22 +975,28 @@ KNOWN_COMPS = ["الدوري الإنجليزي الممتاز", "الدوري �
 
 
 def known_team(t):
-    """The name as Alwan writes it when the reading is close to one it wrote before (also read backwards: tesseract
-    hands some Arabic words back reversed); "" when it is not close to any."""
+    """The name as Alwan writes it when the reading is clearly one it wrote before; "" when it is not.
+
+    Strict on purpose (a wrong team is worse than a raw reading): a near-identical spelling, the same name read
+    backwards (tesseract hands some Arabic words back reversed), or the known name inside a reading barely longer."""
     import difflib
     if not t or not KNOWN_TEAMS:
         return ""
     if t in KNOWN_TEAMS:
         return t
-    # a reading that holds a known name ("بايرن ميوند" holds "بايرن") is that team: the clean name Alwan wrote
-    inside = [k for k in KNOWN_TEAMS if len(k) >= 4 and (k in t or t in k)]
-    if inside:
-        return max(inside, key=len)
-    for c in (t, t[::-1], t.replace(" ", "")):
-        m = difflib.get_close_matches(c, KNOWN_TEAMS, n=1, cutoff=0.72)
-        if m:
-            return m[0]
-    return ""
+
+    def close(c, cut, longer_ok):
+        m = difflib.get_close_matches(c, KNOWN_TEAMS, n=1, cutoff=cut)
+        if not m or abs(len(m[0]) - len(c)) > 2:
+            return ""
+        # a reading with a letter too many is the known name ("جندوى" = "جنوى"); a known name LONGER than a clean
+        # reading is another team ("تشيلي" Chile is not "تشيلسي" Chelsea)
+        return m[0] if longer_ok or len(m[0]) <= len(c) else ""
+    hit = close(t, 0.8, False) or close(t[::-1], 0.86, True)
+    if hit:
+        return hit
+    inside = [k for k in KNOWN_TEAMS if len(k) >= 4 and k in t and len(t) - len(k) <= 7 and (t.startswith(k) or t.endswith(k))]
+    return max(inside, key=len) if inside else ""
 
 
 def known_comp(read_text):
