@@ -2,7 +2,10 @@
 import sys, traceback
 sys.path.insert(0, ".")
 import update_alwan_epg as a
-posts = a.fetch_posts(1)
+posts = a.fetch_posts(3)
+for p in posts:
+    a.parse_schedule_list(a.post_text(p), a.telegram_post_date(p), everything=True)
+print("known teams", len(a.KNOWN_TEAMS))
 for p in posts:
     u = a._poster_url(p)
     if not u:

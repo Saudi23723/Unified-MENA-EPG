@@ -913,7 +913,10 @@ def _clock(h, m, ap):
     return h, m
 
 
-def parse_schedule_list(text, post_day):
+KNOWN_TEAMS = set()   # every team name Alwan wrote in its list posts: the poster's reading is checked against them
+
+
+def parse_schedule_list(text, post_day, everything=False):
     """The day's list post -> events (channel, start, title). [] when it is not one."""
     if SEP_LINE not in text or not KEYCAP_RE.search(text):
         return []
@@ -951,8 +954,9 @@ def parse_schedule_list(text, post_day):
                 break
         if not (a and b and clock and chan):
             continue
+        KNOWN_TEAMS.update((a, b))
         start = datetime(day.year, day.month, day.day, clock[0], clock[1], tzinfo=TZ)
-        if in_window(start):
+        if everything or in_window(start):
             out.append({"channel": chan, "start": start, "title": f"{a} - {b}" + (f" | {comp}" if comp else ""),
                         "source": TELEGRAM_URL})
     return out
@@ -968,6 +972,21 @@ KNOWN_COMPS = ["الدوري الإنجليزي الممتاز", "الدوري �
                "دوري أبطال أوروبا", "الدوري الأوروبي", "دوري المؤتمر الأوروبي", "دوري الأمم الأوروبية",
                "دوري أبطال إفريقيا", "كأس الكونفيدرالية", "دوري أبطال آسيا للنخبة", "دوري أبطال آسيا 2",
                "كأس العالم للأندية", "تصفيات كأس العالم", "مباراة ودية"]
+
+
+def known_team(t):
+    """The name as Alwan writes it when the reading is close to one it wrote before (also read backwards: tesseract
+    hands some Arabic words back reversed); "" when it is not close to any."""
+    import difflib
+    if not t or not KNOWN_TEAMS:
+        return ""
+    if t in KNOWN_TEAMS:
+        return t
+    for c in (t, t[::-1], t.replace(" ", "")):
+        m = difflib.get_close_matches(c, KNOWN_TEAMS, n=1, cutoff=0.72)
+        if m:
+            return m[0]
+    return ""
 
 
 def known_comp(read_text):
@@ -1052,7 +1071,7 @@ def parse_poster(post, post_day):
         return max(votes, key=votes.get) if votes else ""
 
     head = pytesseract.image_to_string(prep(im.crop((int(.25 * W), 0, int(.75 * W), int(.16 * H)))), lang="ara+eng", config="--psm 6")
-    if "مباريات" not in head and "جدول" not in head:
+    if "مباريات" not in head and "جدول" not in head and not re.search(r"\d{1,2}\s*(" + "|".join(AR_MONTHS) + r")", head):
         log(f"Alwan poster skipped: no schedule heading ({norm(head)[:60]!r})")
         return []
     day = post_day + timedelta(days=1)                 # "جدول مباريات الغد": tomorrow's table
@@ -1077,7 +1096,7 @@ def parse_poster(post, post_day):
             rows.append((y, _clock(mm.group(1), mm.group(2), ap)))
     out = []
     for y, clock in rows:
-        y0, y1 = y - 22, y + 52
+        y0, y1 = y - 14, y + 52
         a = read((int(.755 * W), y0, int(.855 * W), y1))
         b = read((int(.615 * W), y0, int(.725 * W), y1))
         # the competition can sit on two lines ("الدوري الإنجليزي / الممتاز")
@@ -1088,6 +1107,13 @@ def parse_poster(post, post_day):
         chan = int(ch[0])
         if not (1 <= chan <= 9):
             continue
+        # the names checked against the ones Alwan wrote before: one known name is enough to trust the other reading
+        # (a new team); neither known = the reading is noise, and the row says only the competition
+        ka, kb = known_team(a), known_team(b)
+        if ka or kb:
+            a, b = ka or a, kb or b
+        elif KNOWN_TEAMS:
+            a = b = ""
         # both teams, else the competition: a match in the guide is never invented
         if len(a) >= 3 and len(b) >= 3:
             title = f"{a} - {b}" + (f" | {comp}" if len(comp) >= 4 else "")
@@ -1756,6 +1782,14 @@ def main():
 
     fresh = []
     debug_count = 0
+
+    # the team names of every list post first (the posters' readings are checked against them)
+    for post in posts:
+        try:
+            parse_schedule_list(post_text(post), telegram_post_date(post), everything=True)
+        except Exception:
+            pass
+    log(f"Alwan team names known from its lists: {len(KNOWN_TEAMS)}")
 
     for post in posts:
         parsed = parse_post(post)
