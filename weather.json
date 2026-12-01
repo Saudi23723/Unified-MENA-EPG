@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-01T11:51:11.816Z",
+  "updated_at": "2026-12-01T11:56:48.589Z",
   "source": "Open-Meteo",
   "cities": [
     {
@@ -8,27 +8,27 @@
       "latitude": 31.9454,
       "longitude": 35.9284,
       "temperature_c": 15.8,
-      "humidity": 47,
-      "wind_speed": 10.6,
+      "humidity": 49,
+      "wind_speed": 10.5,
       "rain_chance": 0,
-      "condition": "صافٍ غالباً",
-      "weather_code": 1,
+      "condition": "غائم جزئياً",
+      "weather_code": 2,
       "observed_at": "2026-12-01T14:45",
-      "feels_c": 12.9,
+      "feels_c": 13.1,
       "utc_offset": 10800,
       "days": [
         {
           "date": "2026-12-01",
           "code": 80,
           "max": 15.8,
-          "min": 9.7,
+          "min": 9.9,
           "rain": 78
         },
         {
           "date": "2026-12-02",
           "code": 3,
-          "max": 13.0,
-          "min": 9.5,
+          "max": 13.6,
+          "min": 9.7,
           "rain": 63
         },
         {
@@ -68,7 +68,7 @@
         }
       ],
       "today_max": 15.8,
-      "today_min": 9.7,
+      "today_min": 9.9,
       "sunrise": "07:18",
       "sunset": "17:31",
       "uv": 4
@@ -78,28 +78,28 @@
       "country": "الأردن",
       "latitude": 29.532,
       "longitude": 35.006,
-      "temperature_c": 23.1,
-      "humidity": 36,
-      "wind_speed": 7.1,
+      "temperature_c": 23.4,
+      "humidity": 35,
+      "wind_speed": 3.7,
       "rain_chance": 0,
       "condition": "صافٍ",
       "weather_code": 0,
       "observed_at": "2026-12-01T14:45",
-      "feels_c": 21.3,
+      "feels_c": 22.1,
       "utc_offset": 10800,
       "days": [
         {
           "date": "2026-12-01",
           "code": 3,
-          "max": 23.3,
+          "max": 23.5,
           "min": 17.3,
           "rain": 53
         },
         {
           "date": "2026-12-02",
-          "code": 80,
-          "max": 19.3,
-          "min": 16.5,
+          "code": 3,
+          "max": 21.1,
+          "min": 17.4,
           "rain": 35
         },
         {
@@ -138,7 +138,7 @@
           "rain": 3
         }
       ],
-      "today_max": 23.3,
+      "today_max": 23.5,
       "today_min": 17.3,
       "sunrise": "07:17",
       "sunset": "17:40",
@@ -220,28 +220,28 @@
       "country": "الإمارات",
       "latitude": 25.2048,
       "longitude": 55.2708,
-      "temperature_c": 28.6,
-      "humidity": 56,
-      "wind_speed": 13.7,
+      "temperature_c": 28.2,
+      "humidity": 60,
+      "wind_speed": 15.6,
       "rain_chance": 0,
       "condition": "صافٍ",
       "weather_code": 0,
       "observed_at": "2026-12-01T15:45",
-      "feels_c": 30.0,
+      "feels_c": 29.7,
       "utc_offset": 14400,
       "days": [
         {
           "date": "2026-12-01",
           "code": 0,
-          "max": 31.0,
+          "max": 30.8,
           "min": 24.1,
           "rain": 0
         },
         {
           "date": "2026-12-02",
           "code": 0,
-          "max": 30.3,
-          "min": 24.2,
+          "max": 30.0,
+          "min": 24.0,
           "rain": 0
         },
         {
@@ -280,7 +280,7 @@
           "rain": 0
         }
       ],
-      "today_max": 31.0,
+      "today_max": 30.8,
       "today_min": 24.1,
       "sunrise": "06:47",
       "sunset": "17:28",
