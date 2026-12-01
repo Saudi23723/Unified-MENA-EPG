@@ -1520,54 +1520,162 @@ class StudyBookActivity : BaseActivity() {
     /** Videos being fetched now, so a question's one video is fetched once however many choices link it. */
     private val fetching = java.util.Collections.synchronizedSet(HashSet<String>())
 
+    private fun httpOpen(u: String): java.net.HttpURLConnection {
+        val c = java.net.URL(u).openConnection() as java.net.HttpURLConnection
+        c.connectTimeout = 15000; c.readTimeout = 60000; c.instanceFollowRedirects = true
+        c.setRequestProperty("User-Agent", android.webkit.WebSettings.getDefaultUserAgent(applicationContext))
+        c.setRequestProperty("Referer", prefs.getString("study_last_url", "") ?: "")
+        android.webkit.CookieManager.getInstance().getCookie(u)?.let { c.setRequestProperty("Cookie", it) }
+        return c
+    }
+
+    private val videoRe = Regex("\\.(mp4|m4v|mov|webm)(\\?|$)", RegexOption.IGNORE_CASE)
+
     private fun fetchVideo(url: String, name: String) {
         if (VaultStore.items.any { it.name == name }) return
         if (!fetching.add(name)) return
-        val app = applicationContext
         Thread {
-            fun open(u: String): java.net.HttpURLConnection {
-                val c = java.net.URL(u).openConnection() as java.net.HttpURLConnection
-                c.connectTimeout = 15000; c.readTimeout = 60000; c.instanceFollowRedirects = true
-                c.setRequestProperty("User-Agent", android.webkit.WebSettings.getDefaultUserAgent(app))
-                c.setRequestProperty("Referer", prefs.getString("study_last_url", "") ?: "")
-                android.webkit.CookieManager.getInstance().getCookie(u)?.let { c.setRequestProperty("Cookie", it) }
-                return c
-            }
             var target: java.io.File? = null
+            var page: String? = null
             try {
                 var u = url
                 for (hop in 0..2) {
-                    val c = open(u)
+                    val c = httpOpen(u)
                     val type = (c.contentType ?: "").lowercase()
                     if (c.responseCode != 200) { note("video: HTTP ${c.responseCode} for $u"); c.disconnect(); break }
-                    if (type.startsWith("video/") || Regex("\\.(mp4|m4v|mov|webm)(\\?|$)", RegexOption.IGNORE_CASE).containsMatchIn(u) && !type.contains("html")) {
+                    if (type.startsWith("video/") || videoRe.containsMatchIn(u) && !type.contains("html")) {
                         val f = VaultStore.downloadTarget(name)
                         c.inputStream.use { inp -> f.outputStream().use { inp.copyTo(it, 1 shl 16) } }
                         c.disconnect()
                         if (f.length() > 50_000) target = f else f.delete()
                         break
                     }
-                    if (type.contains("mpegurl")) { note("video: streamed in pieces (HLS), link kept: $u"); c.disconnect(); break }
+                    if (type.contains("mpegurl")) { c.disconnect(); target = hls(u, name); break }
                     val html = c.inputStream.use { it.readBytes().take(4_000_000).toByteArray() }.toString(Charsets.UTF_8)
                     c.disconnect()
                     val next = Regex("<(?:source|video)[^>]+src=[\"']([^\"']+)", RegexOption.IGNORE_CASE).find(html)?.groupValues?.get(1)
-                        ?: Regex("[\"']([^\"'\\s<>]+\\.(?:mp4|m4v|webm)(?:\\?[^\"'\\s<>]*)?)[\"']", RegexOption.IGNORE_CASE).find(html)?.groupValues?.get(1)
-                    if (next == null) { note("video: the page holds no video file, link kept: $u"); break }
+                        ?: Regex("[\"']([^\"'\\s<>]+\\.(?:mp4|m4v|webm|m3u8)(?:\\?[^\"'\\s<>]*)?)[\"']", RegexOption.IGNORE_CASE).find(html)?.groupValues?.get(1)
+                    // A page whose player finds its video only when it runs: played behind the scenes.
+                    if (next == null) { page = u; break }
                     u = java.net.URL(java.net.URL(u), next.replace("\\/", "/").replace("&amp;", "&")).toString()
                 }
             } catch (e: Exception) { note("video: ${e.message}") }
-            val f = target ?: run { fetching.remove(name); return@Thread }
-            runOnUiThread {
-                fetching.remove(name)
-                if (VaultStore.items.any { it.name == name }) { f.delete(); return@runOnUiThread }
-                val folder = VaultStore.folders.firstOrNull { it.name == "Study Book videos" && it.parentId == null }
-                    ?: VaultStore.addFolder("Study Book videos", null)
-                val item = VaultStore.adopt(f, name, "video/mp4", folder.id)
-                Thread { try { VaultStore.makeThumb(item) } catch (e: Exception) { } }.start()
-                note("video saved: $name")
-                Toast.makeText(this, "🎬 Video saved: $name", Toast.LENGTH_SHORT).show()
-            }
+            val f = target
+            if (f != null) runOnUiThread { keepVideo(f, name) }
+            else if (page != null) runOnUiThread { playBehind(page, name) }
+            else fetching.remove(name)
         }.start()
+    }
+
+    /** Puts a fetched video in the vault's "Study Book videos" folder, under the question's name. */
+    private fun keepVideo(f: java.io.File, name: String) {
+        fetching.remove(name)
+        if (VaultStore.items.any { it.name == name }) { f.delete(); return }
+        val folder = VaultStore.folders.firstOrNull { it.name == "Study Book videos" && it.parentId == null }
+            ?: VaultStore.addFolder("Study Book videos", null)
+        val mime = if (f.name.endsWith(".ts")) "video/mp2t" else "video/mp4"
+        val item = VaultStore.adopt(f, name, mime, folder.id)
+        Thread { try { VaultStore.makeThumb(item) } catch (e: Exception) { } }.start()
+        note("video saved: $name (${f.length() / 1024} KB)")
+        Toast.makeText(this, "🎬 Video saved on the phone: $name", Toast.LENGTH_LONG).show()
+    }
+
+    /**
+     * The video page opened out of sight and its player started, as the pilot would start it: the
+     * file it asks the network for is the video, and that file is fetched. Nothing is shown and the
+     * question page is not touched.
+     */
+    @android.annotation.SuppressLint("SetJavaScriptEnabled")
+    private fun playBehind(url: String, name: String) {
+        note("video: playing its page behind the scenes: $url")
+        val seen = java.util.Collections.synchronizedList(ArrayList<String>())
+        val wv = WebView(this)
+        wv.settings.javaScriptEnabled = true
+        wv.settings.domStorageEnabled = true
+        wv.settings.mediaPlaybackRequiresUserGesture = false
+        wv.webChromeClient = android.webkit.WebChromeClient()
+        wv.webViewClient = object : WebViewClient() {
+            override fun shouldInterceptRequest(v: WebView?, req: android.webkit.WebResourceRequest?): android.webkit.WebResourceResponse? {
+                val u = req?.url?.toString() ?: return null
+                if (Regex("\\.(mp4|m4v|webm|mov|m3u8)(\\?|$)", RegexOption.IGNORE_CASE).containsMatchIn(u) && u !in seen) seen.add(u)
+                return null
+            }
+        }
+        val holder = window.decorView as android.view.ViewGroup
+        holder.addView(wv, android.view.ViewGroup.LayoutParams(dp(320), dp(180)))
+        wv.alpha = 0.01f
+        wv.translationX = -dp(400).toFloat()
+        wv.loadUrl(url)
+        var tries = 0
+        fun finish(found: String?) {
+            try { wv.evaluateJavascript(stopJs, null) } catch (e: Exception) { }
+            holder.removeView(wv); wv.destroy()
+            if (found == null) { note("video: its player asked for no video file — kept as a link to watch online"); fetching.remove(name); return }
+            note("video: the player asked for $found")
+            Thread {
+                val f = try {
+                    if (found.contains(".m3u8", true)) hls(found, name)
+                    else {
+                        val c = httpOpen(found)
+                        if (c.responseCode != 200) { note("video: HTTP ${c.responseCode}"); c.disconnect(); null }
+                        else {
+                            val t = VaultStore.downloadTarget(name)
+                            c.inputStream.use { inp -> t.outputStream().use { inp.copyTo(it, 1 shl 16) } }
+                            c.disconnect()
+                            if (t.length() > 50_000) t else { t.delete(); null }
+                        }
+                    }
+                } catch (e: Exception) { note("video: ${e.message}"); null }
+                if (f != null) runOnUiThread { keepVideo(f, name) } else fetching.remove(name)
+            }.start()
+        }
+        fun poll() {
+            tries++
+            if (tries == 2 || tries == 5) wv.evaluateJavascript(playJs) { r -> note("video page: started " + unJs(r)) }
+            val file = synchronized(seen) { seen.lastOrNull { videoRe.containsMatchIn(it) } ?: seen.lastOrNull() }
+            if (file != null) { finish(file); return }
+            if (tries >= 16) {
+                // Last look: the video element's own address.
+                wv.evaluateJavascript(findVideoJs) { r -> val u = unJs(r); finish(u.takeIf { it.startsWith("http") }) }
+                return
+            }
+            wv.postDelayed({ poll() }, 1500)
+        }
+        wv.postDelayed({ poll() }, 2500)
+    }
+
+    /**
+     * A video sent in pieces (HLS): the best quality's pieces fetched in order into one file the
+     * player plays. A stream sent encrypted is left alone and kept as a link.
+     */
+    private fun hls(url: String, name: String): java.io.File? {
+        fun get(u: String): String { val c = httpOpen(u); try { return c.inputStream.bufferedReader().readText() } finally { c.disconnect() } }
+        var u = url
+        var list = get(u)
+        if (list.contains("#EXT-X-STREAM-INF")) {
+            val lines = list.lines()
+            var best = -1L; var pick: String? = null
+            for (i in lines.indices) if (lines[i].startsWith("#EXT-X-STREAM-INF")) {
+                val bw = Regex("BANDWIDTH=(\\d+)").find(lines[i])?.groupValues?.get(1)?.toLongOrNull() ?: 0
+                val next = lines.drop(i + 1).firstOrNull { it.isNotBlank() && !it.startsWith("#") } ?: continue
+                if (bw > best) { best = bw; pick = next }
+            }
+            u = java.net.URL(java.net.URL(u), pick ?: return null).toString()
+            list = get(u)
+        }
+        if (Regex("#EXT-X-KEY:METHOD=(?!NONE)").containsMatchIn(list)) { note("video: the stream is encrypted — kept as a link to watch online"); return null }
+        val base = java.net.URL(u)
+        val init = Regex("#EXT-X-MAP:URI=\"([^\"]+)\"").find(list)?.groupValues?.get(1)
+        val segs = list.lines().filter { it.isNotBlank() && !it.startsWith("#") }
+        if (segs.isEmpty()) return null
+        val out = VaultStore.downloadTarget(if (init == null) name.removeSuffix(".mp4") + ".ts" else name)
+        out.outputStream().use { o ->
+            fun pull(seg: String) { val c = httpOpen(java.net.URL(base, seg).toString()); try { c.inputStream.use { it.copyTo(o, 1 shl 16) } } finally { c.disconnect() } }
+            init?.let { pull(it) }
+            for (sg in segs) pull(sg)
+        }
+        note("video: ${segs.size} pieces joined")
+        return if (out.length() > 50_000) out else { out.delete(); null }
     }
 
     /** Closes the picture viewer the tap opened, the way its own close button would. */
