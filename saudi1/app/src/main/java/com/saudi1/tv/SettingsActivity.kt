@@ -294,7 +294,11 @@ class SettingsActivity : BaseActivity() {
         lifecycleScope.launch {
             val ok = withContext(Dispatchers.IO) {
                 if (!Device.manual) Device.check()
-                try { Prefs.ready && Api.load(cached = false) } catch (e: Exception) { false }
+                Api.forceProvider = true
+                val r = try { Prefs.ready && Api.load(cached = false) } catch (e: Exception) { false }
+                // the movie and series groups too: a group the provider added comes in hidden, at the end
+                if (r) for (sr in listOf(false, true)) try { Arrange.vod(sr, Vod.cats(sr, true)) } catch (e: Exception) { }
+                r
             }
             val n = Api.groups.firstOrNull { it.id == Api.ALL }?.channels?.size ?: 0
             android.widget.Toast.makeText(this@SettingsActivity, if (ok) "Updated · $n channels" else "Could not reach the server", android.widget.Toast.LENGTH_LONG).show()

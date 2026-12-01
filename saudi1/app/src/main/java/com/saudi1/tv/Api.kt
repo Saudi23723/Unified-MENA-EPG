@@ -144,7 +144,13 @@ object Api {
         // already shown at the next check and drop out, then come back the check after)
         val known = byId.values.filter { it.id > 0 && !it.group.startsWith("pv") }.map { it.id }.toSet(); val pl = Prefs.playlist
         val events = HashMap(eventNames)
-        if (probe != null) Thread {
+        // Reload (owner, 30 Nov 2026: "instantly, as soon as the customer reloads, the new ones show in hidden"): the
+        // provider is asked right now, and Reload waits for it, instead of the every-6-hours check behind the screen
+        val now = forceProvider; forceProvider = false
+        if (probe != null && now) {
+            try { if (NewGroups.check(known, probe, events.keys, force = true) || NewGroups.names(events)) build(cf.inputStream(), sf.inputStream()) }
+            catch (e: Exception) { android.util.Log.w("SAUDI", "new groups: $e") }
+        } else if (probe != null) Thread {
             try {
                 val a = NewGroups.check(known, probe, events.keys)
                 // today's names of the event / PPV channels (the provider renames them for each game), asked from the
@@ -168,6 +174,8 @@ object Api {
     }
 
     @Volatile var rawGroups: List<Group> = emptyList()
+    /** set by Reload: the next load asks the provider for its groups at once */
+    @Volatile var forceProvider = false
     /** our event / PPV channels with the names the playlist gave them (before today's names from the provider) */
     @Volatile private var eventNames: Map<Int, String> = emptyMap()
 

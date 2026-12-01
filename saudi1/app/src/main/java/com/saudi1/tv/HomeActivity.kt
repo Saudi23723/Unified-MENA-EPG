@@ -303,7 +303,11 @@ class HomeActivity : BaseActivity() {
             val ok = withContext(Dispatchers.IO) {
                 // the owner may have changed this device's playlist or login on the admin site
                 if (!Device.manual) Device.check()
-                try { Prefs.ready && Api.load(cached = false) } catch (e: Exception) { false }
+                Api.forceProvider = true
+                val r = try { Prefs.ready && Api.load(cached = false) } catch (e: Exception) { false }
+                // the movie and series groups too: a group the provider added comes in hidden, at the end
+                if (r) for (sr in listOf(false, true)) try { Arrange.vod(sr, Vod.cats(sr, true)) } catch (e: Exception) { }
+                r
             }
             if (!Prefs.ready) { startActivity(Intent(this@HomeActivity, SetupActivity::class.java)); return@launch }
             val n = Api.groups.firstOrNull { it.id == Api.ALL }?.channels?.size ?: 0
