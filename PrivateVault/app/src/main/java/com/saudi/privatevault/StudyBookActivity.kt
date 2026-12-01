@@ -1213,7 +1213,28 @@ class StudyBookActivity : BaseActivity() {
         if (!best) return JSON.stringify({ l: '' });
         var t = (best.innerText || '').trim(), m = t.match(re);
         var body = t.replace(re, '').replace(/^\s*\.?\s*(\([^)]{0,60}\))?\s*/, '').replace(/\s+/g, ' ').trim();
-        return JSON.stringify({ l: m[1].toUpperCase(), ok: /^correct$/i.test(m[2]), t: body });
+        // A video explaining this answer: the link the box holds ("Click here to watch a video
+        // explanation"), with whatever the page says about where the video is.
+        var vid = '', raw = '';
+        var scope = best.parentElement || best;
+        var vs = scope.querySelectorAll('a,button,[onclick],[data-src],[data-url],[data-video],iframe,video,source');
+        for (var i = 0; i < vs.length && !vid; i++){
+            var e = vs[i];
+            var idn = ((e.innerText || '') + ' ' + (typeof e.className === 'string' ? e.className : '') + ' ' + (e.id || '') + ' ' +
+                       (e.getAttribute('href') || '') + ' ' + (e.getAttribute('onclick') || '') + ' ' + (e.getAttribute('src') || '')).toLowerCase();
+            if (!/video|vimeo|wistia|youtube|\.mp4|m3u8|watch/.test(idn)) continue;
+            var attrs = [];
+            for (var k = 0; k < e.attributes.length; k++) attrs.push(e.attributes[k].name + '=' + e.attributes[k].value);
+            raw = e.tagName.toLowerCase() + ' ' + attrs.join(' ').slice(0, 600);
+            var cand = e.getAttribute('src') || e.getAttribute('data-src') || e.getAttribute('data-url') || e.getAttribute('data-video') || e.getAttribute('href') || '';
+            if (!cand || /^javascript:|^#/.test(cand)){
+                var mm = (e.getAttribute('onclick') || '').match(/['"]((?:https?:)?\/?[^'"]*(?:video|vid|\.mp4|m3u8|vimeo|wistia|youtube)[^'"]*)['"]/i);
+                cand = mm ? mm[1] : '';
+            }
+            if (cand){ try { vid = new URL(cand, location.href).href; } catch (x) { vid = cand; } }
+            else vid = 'js:';
+        }
+        return JSON.stringify({ l: m[1].toUpperCase(), ok: /^correct$/i.test(m[2]), t: body, v: vid, vr: raw });
     })()"""
 
     /** The answer button for a letter (A, B, C at the foot of the question), tapped. */
@@ -1248,16 +1269,24 @@ class StudyBookActivity : BaseActivity() {
             val w0 = try { JSONObject(unJs(raw0)) } catch (e: Exception) { null }
             val start = w0?.optString("l").orEmpty()
             if (start.isEmpty()) { done(); return@evaluateJavascript }
-            fun put(l: String, ok: Boolean, t: String) {
+            fun put(l: String, ok: Boolean, t: String, w: JSONObject? = null) {
                 if (t.isBlank()) return
                 for (k in 0 until ch.length()) {
                     val c = ch.optJSONObject(k) ?: continue
                     if (!c.optString("l").equals(l, true)) continue
-                    if (c.optString("why").isEmpty()) c.put("why", t)
+                    if (c.optString("why").isEmpty()) c.put("why", t.replace(Regex("\\s*Click here to watch a video explanation\\.?", RegexOption.IGNORE_CASE), ""))
                     if (!c.has("ok")) c.put("ok", ok)
+                    // Its video, fetched onto the phone under the question's name.
+                    val v = w?.optString("v").orEmpty()
+                    if (v.isNotEmpty()) {
+                        note("video for $l: $v  [${w?.optString("vr")}]")
+                        val name = videoName(p, l)
+                        c.put("vid", v).put("vidName", name)
+                        if (v.startsWith("http")) fetchVideo(v, name)
+                    }
                 }
             }
-            put(start, w0!!.optBoolean("ok"), w0.optString("t"))
+            put(start, w0!!.optBoolean("ok"), w0.optString("t"), w0)
             val letters = (0 until ch.length()).map { ch.optJSONObject(it)?.optString("l").orEmpty().trim().trimEnd('.') }
                 .filter { it.length == 1 && !it.equals(start, true) }
             fun step(k: Int) {
@@ -1270,7 +1299,7 @@ class StudyBookActivity : BaseActivity() {
                     web.postDelayed({
                         web.evaluateJavascript(whyJs) { r ->
                             val w = try { JSONObject(unJs(r)) } catch (e: Exception) { null }
-                            if (w != null && w.optString("l").equals(letters[k], true)) put(letters[k], w.optBoolean("ok"), w.optString("t"))
+                            if (w != null && w.optString("l").equals(letters[k], true)) put(letters[k], w.optBoolean("ok"), w.optString("t"), w)
                             step(k + 1)
                         }
                     }, 1300)
@@ -1318,11 +1347,24 @@ class StudyBookActivity : BaseActivity() {
             if (!/figure|fig\.|image|viewer|exhibit|continue/i.test(t + ' ' + h)) continue;
             n++; out.push('el text="' + cut(t, 80) + '" ' + desc(e));
         }
+        out.push('--- VIDEO THINGS');
+        var vv = document.querySelectorAll('*');
+        for (var i = 0, n = 0; i < vv.length && n < 30; i++){
+            var e = vv[i];
+            var idn = ((typeof e.className === 'string' ? e.className : '') + ' ' + (e.id || '') + ' ' + (e.getAttribute && (e.getAttribute('href') || '') + ' ' + (e.getAttribute('onclick') || '') + ' ' + (e.getAttribute('src') || ''))).toLowerCase();
+            var tg = e.tagName.toLowerCase();
+            if (!(tg === 'iframe' || tg === 'video' || tg === 'source' || /video|vimeo|wistia|youtube|\.mp4|m3u8/.test(idn) ||
+                  (e.children && e.children.length === 0 && /watch a video/i.test(e.innerText || '')))) continue;
+            n++;
+            var attrs = [];
+            for (var k = 0; k < e.attributes.length; k++) attrs.push(e.attributes[k].name + '="' + cut(e.attributes[k].value, 200) + '"');
+            out.push('vid ' + tg + ' shown=' + (e.getClientRects().length > 0) + ' text="' + cut((e.innerText || '').trim(), 60) + '" ' + attrs.join(' '));
+        }
         out.push('--- PAGE FUNCTIONS (viewer)');
         var seen = 0;
         try { for (var k in window){
             if (seen > 25) break;
-            if (!/image|viewer|fig|popup|open|exhibit|continue/i.test(k)) continue;
+            if (!/image|viewer|fig|popup|open|exhibit|continue|video/i.test(k)) continue;
             var f; try { f = window[k]; } catch (x) { continue; }
             if (typeof f !== 'function') continue;
             var src = ''; try { src = Function.prototype.toString.call(f); } catch (x) {}
@@ -1347,6 +1389,66 @@ class StudyBookActivity : BaseActivity() {
                 type = "text/plain"; putExtra(Intent.EXTRA_STREAM, uri); addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }, "Study Book report"))
         }
+    }
+
+    /** A video's name in the vault: the question it explains and the choice. */
+    private fun videoName(p: JSONObject, letter: String): String {
+        val q = p.optString("q").replace(Regex("[\\s/\\\\:*?\"<>|]+"), " ").trim().take(60)
+        val n = p.optString("n").let { if (it.isEmpty()) "" else "Q$it " }
+        return "${n}($letter) – $q.mp4"
+    }
+
+    /**
+     * The video explaining an answer, onto the phone, into the vault's "Study Book videos" folder,
+     * named after the question. The link is fetched signed in, as the page would; a page rather than
+     * a video is searched for the video it plays. A video the site only streams in protected pieces
+     * is not taken: its link is kept and opens it instead.
+     */
+    private fun fetchVideo(url: String, name: String) {
+        if (VaultStore.items.any { it.name == name }) return
+        val app = applicationContext
+        Thread {
+            fun open(u: String): java.net.HttpURLConnection {
+                val c = java.net.URL(u).openConnection() as java.net.HttpURLConnection
+                c.connectTimeout = 15000; c.readTimeout = 60000; c.instanceFollowRedirects = true
+                c.setRequestProperty("User-Agent", android.webkit.WebSettings.getDefaultUserAgent(app))
+                c.setRequestProperty("Referer", prefs.getString("study_last_url", "") ?: "")
+                android.webkit.CookieManager.getInstance().getCookie(u)?.let { c.setRequestProperty("Cookie", it) }
+                return c
+            }
+            var target: java.io.File? = null
+            try {
+                var u = url
+                for (hop in 0..2) {
+                    val c = open(u)
+                    val type = (c.contentType ?: "").lowercase()
+                    if (c.responseCode != 200) { note("video: HTTP ${c.responseCode} for $u"); c.disconnect(); break }
+                    if (type.startsWith("video/") || Regex("\\.(mp4|m4v|mov|webm)(\\?|$)", RegexOption.IGNORE_CASE).containsMatchIn(u) && !type.contains("html")) {
+                        val f = VaultStore.downloadTarget(name)
+                        c.inputStream.use { inp -> f.outputStream().use { inp.copyTo(it, 1 shl 16) } }
+                        c.disconnect()
+                        if (f.length() > 50_000) target = f else f.delete()
+                        break
+                    }
+                    if (type.contains("mpegurl")) { note("video: streamed in pieces (HLS), link kept: $u"); c.disconnect(); break }
+                    val html = c.inputStream.use { it.readBytes().take(4_000_000).toByteArray() }.toString(Charsets.UTF_8)
+                    c.disconnect()
+                    val next = Regex("<(?:source|video)[^>]+src=[\"']([^\"']+)", RegexOption.IGNORE_CASE).find(html)?.groupValues?.get(1)
+                        ?: Regex("[\"']([^\"'\\s<>]+\\.(?:mp4|m4v|webm)(?:\\?[^\"'\\s<>]*)?)[\"']", RegexOption.IGNORE_CASE).find(html)?.groupValues?.get(1)
+                    if (next == null) { note("video: the page holds no video file, link kept: $u"); break }
+                    u = java.net.URL(java.net.URL(u), next.replace("\\/", "/").replace("&amp;", "&")).toString()
+                }
+            } catch (e: Exception) { note("video: ${e.message}") }
+            val f = target ?: return@Thread
+            runOnUiThread {
+                val folder = VaultStore.folders.firstOrNull { it.name == "Study Book videos" && it.parentId == null }
+                    ?: VaultStore.addFolder("Study Book videos", null)
+                val item = VaultStore.adopt(f, name, "video/mp4", folder.id)
+                Thread { try { VaultStore.makeThumb(item) } catch (e: Exception) { } }.start()
+                note("video saved: $name")
+                Toast.makeText(this, "🎬 Video saved: $name", Toast.LENGTH_SHORT).show()
+            }
+        }.start()
     }
 
     /** Closes the picture viewer the tap opened, the way its own close button would. */

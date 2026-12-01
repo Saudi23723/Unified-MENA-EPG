@@ -281,6 +281,9 @@ class StudyBookReaderActivity : BaseActivity() {
                     })
                     rich(card, reason, 13f, if (right) 0xFFB7D9C2.toInt() else 0xFFD9B7BC.toInt(), dp(42))
                 }
+                // Its video explanation, when the bank gave one: played from the phone once fetched.
+                if (o.optString("vid").isNotEmpty()) card.addView(chip("▶  Video explanation", 0xFF8E5CF7.toInt()) { playVideo(o) },
+                    LinearLayout.LayoutParams(-2, -2).apply { setMargins(dp(42), dp(8), 0, 0) })
                 col.addView(card, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(7) })
             }
         }
@@ -618,6 +621,35 @@ class StudyBookReaderActivity : BaseActivity() {
     }
 
     /** What the pilot wrote for themselves, which is the part worth the book. */
+    /** The video for a choice: from the vault when it was fetched, else its page, signed in, in a window over the book. */
+    private fun playVideo(o: org.json.JSONObject) {
+        val item = VaultStore.items.firstOrNull { it.name == o.optString("vidName") }
+        if (item != null) {
+            startActivity(Intent(this, VideoPlayerActivity::class.java).putExtra(Viewers.EXTRA_ID, item.id))
+            return
+        }
+        val url = o.optString("vid")
+        if (!url.startsWith("http")) { Toast.makeText(this, "This video opens only on the Gleim page", Toast.LENGTH_LONG).show(); return }
+        val dlg = android.app.Dialog(this, android.R.style.Theme_Black_NoTitleBar_Fullscreen)
+        val box = android.widget.FrameLayout(this)
+        val web = android.webkit.WebView(this).apply {
+            settings.javaScriptEnabled = true; settings.domStorageEnabled = true
+            settings.mediaPlaybackRequiresUserGesture = false
+            webChromeClient = android.webkit.WebChromeClient()
+            webViewClient = android.webkit.WebViewClient()
+            loadUrl(url)
+        }
+        box.addView(web, android.widget.FrameLayout.LayoutParams(-1, -1))
+        box.addView(TextView(this).apply {
+            text = "✕"; textSize = 22f; setTextColor(0xFFFFFFFF.toInt()); gravity = Gravity.CENTER
+            background = EfbUi.cardBg(this@StudyBookReaderActivity, 0x99000000.toInt(), 24)
+            setOnClickListener { dlg.dismiss() }
+        }, android.widget.FrameLayout.LayoutParams(dp(48), dp(48), Gravity.TOP or Gravity.END).apply { setMargins(0, dp(28), dp(16), 0) })
+        dlg.setOnDismissListener { web.destroy() }
+        dlg.setContentView(box)
+        dlg.show()
+    }
+
     /** What the page says, as plain text for the assistant: the question, its choices and verdicts, or the lesson's points. */
     private fun pageText(p: org.json.JSONObject): String {
         val sb = StringBuilder()
