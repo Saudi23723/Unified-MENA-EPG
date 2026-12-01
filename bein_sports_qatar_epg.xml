@@ -1333,12 +1333,6 @@
     <display-name lang="ar">الرابعة قرآن</display-name>
     <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/main/logos/alrabiaa_quran.png" />
   </channel>
-  <programme start="20261130171700 +0000" stop="20261130191700 +0000" channel="beIN4K.qa">
-    <title lang="en">Everton v Liverpool - English Premier League 2026/2027</title>
-    <desc lang="en">Everton have won just two of their last 31 Premier League games against Liverpool, beating them 2-0 at Anfield in February 2021 and 2-0 at Goodison Park in April 2024. Liverpool have lost just one of their last 15 Premier League away games against Everton, with 10 of their last 14 visits finishing level.</desc>
-    <category lang="ar">الدوري الإنجليزي الممتاز</category>
-    <category lang="en">English Premier League</category>
-  </programme>
   <programme start="20261130191700 +0000" stop="20261130211500 +0000" channel="beIN4K.qa">
     <title lang="en">F1 Qatar Grand Prix - 2026 - Main Race - FIA Formula 1 World Championship 2026</title>
     <desc lang="en">24 Grand Prix from the Formula 1 Season are live and exclusive only on beIN.
@@ -4721,12 +4715,6 @@ Kingdom Arena Stadium</desc>
     <category lang="en">Live</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20261130170500 +0000" stop="20261130191500 +0000" channel="beINSports4.qa">
-    <title lang="en">Lyon vs Monaco - French Ligue 1 2026/2027 - Week 12</title>
-    <desc lang="en">All 306 matches from the Ligue 1 2026 – 2027 season are live and exclusive only on beIN SPORTS. Paris Saint-Germain are the defending Champions having secured their historic 14th top-flight title last season.</desc>
-    <category lang="ar">الدوري الفرنسي</category>
-    <category lang="en">French League - Ligue 1</category>
-  </programme>
   <programme start="20261130191500 +0000" stop="20261130210000 +0000" channel="beINSports4.qa">
     <title lang="en">Auxerre vs Marseille - French Ligue 1 2026/2027 - Week 12</title>
     <desc lang="en">All 306 matches from the Ligue 1 2026 – 2027 season are live and exclusive only on beIN SPORTS. Paris Saint-Germain are the defending Champions having secured their historic 14th top-flight title last season.</desc>
@@ -6795,12 +6783,6 @@ El Sadar Stadium</desc>
     <category lang="ar">دوري أبطال أفريقيا</category>
     <category lang="en">CAF Champions league</category>
   </programme>
-  <programme start="20261130170000 +0000" stop="20261130191500 +0000" channel="beINSports7.qa">
-    <title lang="en">Italy vs Spain - Final - Davis Cup Final 8 - 2026</title>
-    <desc lang="en">The Davis Cup Final 8 is the season-ending stage of the men's premier international team tennis competition, featuring eight nations competing in a straight knockout format. The tournament consists of quarterfinals, semi-finals and a final, with each tie featuring up to two singles matches and one doubles match.</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Sports General</category>
-  </programme>
   <programme start="20261130191500 +0000" stop="20261130222000 +0000" channel="beINSports7.qa">
     <title lang="en">Premier Padel - Mexico Major 2026 - SF - Ariana Sanchez Fallada (ESP) / Andrea Ustero Prieto (ESP) v</title>
     <desc lang="en">The Premier Padel 2026 Calendar features a total of 26 tournaments, spread across 18 different countries, bringing the very best padel in the world to iconic cities such as Barcelona, Paris, Doha, London, Miami and Buenos Aires.</desc>
@@ -8561,12 +8543,6 @@ Estadio de Vallecas Stadium</desc>
     <desc lang="en">The Longines Global Champions Tour 2026 is a premier international show jumping series featuring the world’s top horse-and-rider combinations. The season spans 17 stages across four continents, with riders competing for individual championship points at each Grand Prix. The tour also features the Global Champions League, bringing elite teams togeth</desc>
     <category lang="ar">الفروسية</category>
     <category lang="en">Equestrian</category>
-  </programme>
-  <programme start="20261130190000 +0000" stop="20261130192600 +0000" channel="beINSportsEn1.qa">
-    <title lang="en">EN UCL Magazine 2026/27 | E13</title>
-    <desc lang="en">A recap of the best of the action, plus a look forward to the next Match Day in Europe’s premium football competition, the UEFA Champions League. All matches from the UEFA Champions League are live and exclusive only on beIN.</desc>
-    <category lang="ar">مسلسلات</category>
-    <category lang="en">Series</category>
   </programme>
   <programme start="20261130192600 +0000" stop="20261130193700 +0000" channel="beINSportsEn1.qa">
     <title lang="en">Manchester United vs Brentford - English Premier League 2026/2027 - Week 12</title>
@@ -12630,13 +12606,6 @@ Kingdom Arena Stadium</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20261130190000 +0000" stop="20261130191500 +0000" channel="beINSportsNews.qa">
-    <title lang="en">Al Jawla ‎• Live 🔵‎</title>
-    <desc lang="en">Al Jawla covers the latest news and stories from sporting events across the planet. Including latest results and latest scores from the most recent games taking place. This daily look at the latest stories provides a fast paced update to sporting events.</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Live</category>
-    <category lang="en">Sports General</category>
-  </programme>
   <programme start="20261130191500 +0000" stop="20261130193000 +0000" channel="beINSportsNews.qa">
     <title lang="en">The summary 1 - 30/11/26</title>
     <desc lang="en">'"Daily Highlights" is a brief highlight of the previous days action. A look at the goals and talking points that have taken place in the world of sport.</desc>
@@ -14487,6 +14456,12 @@ Kingdom Arena Stadium</desc>
     <desc lang="en">Al Jawla covers the latest news and stories from sporting events across the planet. Including latest results and latest scores from the most recent games taking place. This daily look at the latest stories provides a fast paced update to sporting events.</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Live</category>
+    <category lang="en">Sports General</category>
+  </programme>
+  <programme start="20261207191500 +0000" stop="20261207193000 +0000" channel="beINSportsNews.qa">
+    <title lang="en">The summary 1 - 7/12/26</title>
+    <desc lang="en">'"Daily Highlights" is a brief highlight of the previous days action. A look at the goals and talking points that have taken place in the world of sport.</desc>
+    <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
   <programme start="20261130190000 +0000" stop="20261130200000 +0000" channel="beINSportsXtra1.qa">
@@ -75613,4 +75588,4 @@ enjoying – what else? – a milkshake.</desc>
     <title lang="en">24/7 Program</title>
     <desc lang="ar">IQ| Al Rabiaa Quran — الرابعة قرآن</desc>
   </programme>
-<programme start="20261205130000 +0000" stop="20261205153000 +0000" channel="beINSports.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261206050000 +0000" stop="20261206073000 +0000" channel="beINSports.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261206204000 +0000" stop="20261207133500 +0000" channel="beINSports2.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261201005500 +0000" stop="20261201050000 +0000" channel="beINSportsFr2.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261202235959 +0000" stop="20261203191437 +0000" channel="beINBoxOffice2.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme></tv>
+<programme start="20261205130000 +0000" stop="20261205153000 +0000" channel="beINSports.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261206050000 +0000" stop="20261206073000 +0000" channel="beINSports.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261206204000 +0000" stop="20261207133500 +0000" channel="beINSports2.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261201005500 +0000" stop="20261201050000 +0000" channel="beINSportsFr2.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261202235959 +0000" stop="20261203193002 +0000" channel="beINBoxOffice2.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme></tv>
