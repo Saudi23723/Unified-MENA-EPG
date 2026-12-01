@@ -5,63 +5,8 @@
     <display-name lang="ar">مباريات اليوم</display-name>
     <display-name lang="en">Today's Matches</display-name>
   </channel>
-  <programme start="20261130200000 +0000" stop="20261130214500 +0000" channel="TodayMatchesDubai">
-    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨Espanyol - Getafe · beIN 2 · Available on-demand · beIN EN 1 +1⁩⁩</title>
-    <desc lang="ar">مباريات الثلاثاء 01/12 — بتوقيت الإمارات
-⁦🔴 23:50  Espanyol - Getafe⁩
-        beIN 2 · Available on-demand · beIN EN 1 +1
-⁦⏳ 14:00  Pohang - Shanghai Port⁩
-        beIN 4 · beIN EN 2
-⁦⚪ 14:00  Kashiwa Reysol - Cong An Ha Noi FC⁩
-        beIN 3
-⁦⚪ 14:00  Vissel Kobe - Newcastle Jets⁩
-        beIN 2 · beIN EN 1
-⁦⚪ 16:15  Beijing Guoan - Ratchaburi FC⁩
-        beIN 6
-⁦⚪ 16:15  Buriram United - Kyoto⁩
-        beIN 7 · beIN EN 2
-⁦⚪ 16:15  Johor Darul Takzim - Daejeon Citizen⁩
-        beIN 5 · beIN 1 EN
-⁦⚪ 18:00  Papua New Guinea Women - Chinese Taipei Women⁩
-        DAZN
-⁦⚪ 18:15  Round of 32 - Greece - Ecuador⁩
-        TSN3
-⁦⚪ 19:00  National Bank - Smouha⁩
-        On Sport Max
-⁦⚪ 20:30  Uzbekistan Women - Ghana Women⁩
-        DAZN
-⁦⚪ 21:00  Stuttgart - SG Dynamo Dresden⁩
-        Abu Dhabi Sports
-⁦⚪ 21:00  Holstein Kiel - FC Koln⁩
-        Abu Dhabi Sports · DFB Play
-⁦⚪ 21:00  VfB Stuttgart - Dynamo Dresden⁩
-        DFB Play
-⁦⚪ 21:00  Ukraine Women - England Women⁩
-        ITV1 · STV · ITVX
-⁦⚪ 22:00  Antequera - Levante⁩
-        MBC Shahid
-⁦⚪ 22:00  Reus FC Reddis - Racing Santander⁩
-        MBC Shahid
-⁦⚪ 22:00  Pyramids FC - Future FC⁩
-        ON Sport
-⁦⚪ 22:25  Scotland Women - Sweden Women⁩
-        BBC Scotland
-⁦⚪ 23:00  CR Belouizdad - AS Douanes Nouakchott⁩
-        القناة الأرضية الجزائرية
-⁦⚪ 23:00  South Africa Women - Ecuador Women⁩
-        DAZN
-⁦⚪ 23:15  Wales Women - Norway Women⁩
-        BBC One Wales
-⁦⚪ 23:45  Bayern Munich - Hertha Berlin⁩
-        AD Sports 1 · Premier Sports 2 · Abu Dhabi Sports
-⁦⚪ 23:45  B. Monchengladbach - Darmstadt⁩
-        Abu Dhabi Sports
-⁦⚪ 23:45  Borussia Mönchengladbach - Darmstadt⁩
-        DFB Play</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/dubai_matches_0.png" />
-  </programme>
-  <programme start="20261130214500 +0000" stop="20261201070000 +0000" channel="TodayMatchesDubai">
-    <title lang="ar">⁦⏳ بعد 12 ساعة و15 دقيقة ⁨·⁩ ⁨Pohang - Shanghai Port · beIN 4 · beIN EN 2⁩⁩</title>
+  <programme start="20261130200000 +0000" stop="20261201070000 +0000" channel="TodayMatchesDubai">
+    <title lang="ar">⁦⏳ بعد 14 ساعة ⁨·⁩ ⁨Pohang - Shanghai Port · beIN 4 · beIN EN 2⁩⁩</title>
     <desc lang="ar">مباريات الثلاثاء 01/12 — بتوقيت الإمارات
 ⁦⏳ 14:00  Pohang - Shanghai Port⁩
         beIN 4 · beIN EN 2
@@ -86,7 +31,7 @@
 ⁦⚪ 21:00  Stuttgart - SG Dynamo Dresden⁩
         Abu Dhabi Sports
 ⁦⚪ 21:00  Holstein Kiel - FC Koln⁩
-        Abu Dhabi Sports · DFB Play
+        Abu Dhabi Sports · DFB Play · DAZN Canada +2
 ⁦⚪ 21:00  VfB Stuttgart - Dynamo Dresden⁩
         DFB Play
 ⁦⚪ 21:00  Ukraine Women - England Women⁩
@@ -94,7 +39,7 @@
 ⁦⚪ 22:00  Antequera - Levante⁩
         MBC Shahid
 ⁦⚪ 22:00  Reus FC Reddis - Racing Santander⁩
-        MBC Shahid
+        MBC Shahid · ESPN+ · fuboTV +2
 ⁦⚪ 22:00  Pyramids FC - Future FC⁩
         ON Sport
 ⁦⚪ 22:25  Scotland Women - Sweden Women⁩
@@ -108,9 +53,9 @@
 ⁦⚪ 23:45  Bayern Munich - Hertha Berlin⁩
         AD Sports 1 · Premier Sports 2 · Abu Dhabi Sports
 ⁦⚪ 23:45  B. Monchengladbach - Darmstadt⁩
-        Abu Dhabi Sports
+        Abu Dhabi Sports · DFB Play · DAZN Canada +2
 ⁦⚪ 23:45  Borussia Mönchengladbach - Darmstadt⁩
-        DFB Play</desc>
+        DFB Play · DAZN Canada · fuboTV Canada +1</desc>
     <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/dubai_matches_0.png" />
   </programme>
   <programme start="20261201070000 +0000" stop="20261201080000 +0000" channel="TodayMatchesDubai">
@@ -139,7 +84,7 @@
 ⁦⚪ 21:00  Stuttgart - SG Dynamo Dresden⁩
         Abu Dhabi Sports
 ⁦⚪ 21:00  Holstein Kiel - FC Koln⁩
-        Abu Dhabi Sports · DFB Play
+        Abu Dhabi Sports · DFB Play · DAZN Canada +2
 ⁦⚪ 21:00  VfB Stuttgart - Dynamo Dresden⁩
         DFB Play
 ⁦⚪ 21:00  Ukraine Women - England Women⁩
@@ -147,7 +92,7 @@
 ⁦⚪ 22:00  Antequera - Levante⁩
         MBC Shahid
 ⁦⚪ 22:00  Reus FC Reddis - Racing Santander⁩
-        MBC Shahid
+        MBC Shahid · ESPN+ · fuboTV +2
 ⁦⚪ 22:00  Pyramids FC - Future FC⁩
         ON Sport
 ⁦⚪ 22:25  Scotland Women - Sweden Women⁩
@@ -161,9 +106,9 @@
 ⁦⚪ 23:45  Bayern Munich - Hertha Berlin⁩
         AD Sports 1 · Premier Sports 2 · Abu Dhabi Sports
 ⁦⚪ 23:45  B. Monchengladbach - Darmstadt⁩
-        Abu Dhabi Sports
+        Abu Dhabi Sports · DFB Play · DAZN Canada +2
 ⁦⚪ 23:45  Borussia Mönchengladbach - Darmstadt⁩
-        DFB Play</desc>
+        DFB Play · DAZN Canada · fuboTV Canada +1</desc>
     <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/dubai_matches_0.png" />
   </programme>
   <programme start="20261201080000 +0000" stop="20261201090000 +0000" channel="TodayMatchesDubai">
@@ -192,7 +137,7 @@
 ⁦⚪ 21:00  Stuttgart - SG Dynamo Dresden⁩
         Abu Dhabi Sports
 ⁦⚪ 21:00  Holstein Kiel - FC Koln⁩
-        Abu Dhabi Sports · DFB Play
+        Abu Dhabi Sports · DFB Play · DAZN Canada +2
 ⁦⚪ 21:00  VfB Stuttgart - Dynamo Dresden⁩
         DFB Play
 ⁦⚪ 21:00  Ukraine Women - England Women⁩
@@ -200,7 +145,7 @@
 ⁦⚪ 22:00  Antequera - Levante⁩
         MBC Shahid
 ⁦⚪ 22:00  Reus FC Reddis - Racing Santander⁩
-        MBC Shahid
+        MBC Shahid · ESPN+ · fuboTV +2
 ⁦⚪ 22:00  Pyramids FC - Future FC⁩
         ON Sport
 ⁦⚪ 22:25  Scotland Women - Sweden Women⁩
@@ -214,9 +159,9 @@
 ⁦⚪ 23:45  Bayern Munich - Hertha Berlin⁩
         AD Sports 1 · Premier Sports 2 · Abu Dhabi Sports
 ⁦⚪ 23:45  B. Monchengladbach - Darmstadt⁩
-        Abu Dhabi Sports
+        Abu Dhabi Sports · DFB Play · DAZN Canada +2
 ⁦⚪ 23:45  Borussia Mönchengladbach - Darmstadt⁩
-        DFB Play</desc>
+        DFB Play · DAZN Canada · fuboTV Canada +1</desc>
     <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/dubai_matches_0.png" />
   </programme>
   <programme start="20261201090000 +0000" stop="20261201091500 +0000" channel="TodayMatchesDubai">
@@ -245,7 +190,7 @@
 ⁦⚪ 21:00  Stuttgart - SG Dynamo Dresden⁩
         Abu Dhabi Sports
 ⁦⚪ 21:00  Holstein Kiel - FC Koln⁩
-        Abu Dhabi Sports · DFB Play
+        Abu Dhabi Sports · DFB Play · DAZN Canada +2
 ⁦⚪ 21:00  VfB Stuttgart - Dynamo Dresden⁩
         DFB Play
 ⁦⚪ 21:00  Ukraine Women - England Women⁩
@@ -253,7 +198,7 @@
 ⁦⚪ 22:00  Antequera - Levante⁩
         MBC Shahid
 ⁦⚪ 22:00  Reus FC Reddis - Racing Santander⁩
-        MBC Shahid
+        MBC Shahid · ESPN+ · fuboTV +2
 ⁦⚪ 22:00  Pyramids FC - Future FC⁩
         ON Sport
 ⁦⚪ 22:25  Scotland Women - Sweden Women⁩
@@ -267,9 +212,9 @@
 ⁦⚪ 23:45  Bayern Munich - Hertha Berlin⁩
         AD Sports 1 · Premier Sports 2 · Abu Dhabi Sports
 ⁦⚪ 23:45  B. Monchengladbach - Darmstadt⁩
-        Abu Dhabi Sports
+        Abu Dhabi Sports · DFB Play · DAZN Canada +2
 ⁦⚪ 23:45  Borussia Mönchengladbach - Darmstadt⁩
-        DFB Play</desc>
+        DFB Play · DAZN Canada · fuboTV Canada +1</desc>
     <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/dubai_matches_0.png" />
   </programme>
   <programme start="20261201091500 +0000" stop="20261201093000 +0000" channel="TodayMatchesDubai">
@@ -298,7 +243,7 @@
 ⁦⚪ 21:00  Stuttgart - SG Dynamo Dresden⁩
         Abu Dhabi Sports
 ⁦⚪ 21:00  Holstein Kiel - FC Koln⁩
-        Abu Dhabi Sports · DFB Play
+        Abu Dhabi Sports · DFB Play · DAZN Canada +2
 ⁦⚪ 21:00  VfB Stuttgart - Dynamo Dresden⁩
         DFB Play
 ⁦⚪ 21:00  Ukraine Women - England Women⁩
@@ -306,7 +251,7 @@
 ⁦⚪ 22:00  Antequera - Levante⁩
         MBC Shahid
 ⁦⚪ 22:00  Reus FC Reddis - Racing Santander⁩
-        MBC Shahid
+        MBC Shahid · ESPN+ · fuboTV +2
 ⁦⚪ 22:00  Pyramids FC - Future FC⁩
         ON Sport
 ⁦⚪ 22:25  Scotland Women - Sweden Women⁩
@@ -320,9 +265,9 @@
 ⁦⚪ 23:45  Bayern Munich - Hertha Berlin⁩
         AD Sports 1 · Premier Sports 2 · Abu Dhabi Sports
 ⁦⚪ 23:45  B. Monchengladbach - Darmstadt⁩
-        Abu Dhabi Sports
+        Abu Dhabi Sports · DFB Play · DAZN Canada +2
 ⁦⚪ 23:45  Borussia Mönchengladbach - Darmstadt⁩
-        DFB Play</desc>
+        DFB Play · DAZN Canada · fuboTV Canada +1</desc>
     <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/dubai_matches_0.png" />
   </programme>
   <programme start="20261201093000 +0000" stop="20261201100000 +0000" channel="TodayMatchesDubai">
@@ -351,7 +296,7 @@
 ⁦⚪ 21:00  Stuttgart - SG Dynamo Dresden⁩
         Abu Dhabi Sports
 ⁦⚪ 21:00  Holstein Kiel - FC Koln⁩
-        Abu Dhabi Sports · DFB Play
+        Abu Dhabi Sports · DFB Play · DAZN Canada +2
 ⁦⚪ 21:00  VfB Stuttgart - Dynamo Dresden⁩
         DFB Play
 ⁦⚪ 21:00  Ukraine Women - England Women⁩
@@ -359,7 +304,7 @@
 ⁦⚪ 22:00  Antequera - Levante⁩
         MBC Shahid
 ⁦⚪ 22:00  Reus FC Reddis - Racing Santander⁩
-        MBC Shahid
+        MBC Shahid · ESPN+ · fuboTV +2
 ⁦⚪ 22:00  Pyramids FC - Future FC⁩
         ON Sport
 ⁦⚪ 22:25  Scotland Women - Sweden Women⁩
@@ -373,9 +318,9 @@
 ⁦⚪ 23:45  Bayern Munich - Hertha Berlin⁩
         AD Sports 1 · Premier Sports 2 · Abu Dhabi Sports
 ⁦⚪ 23:45  B. Monchengladbach - Darmstadt⁩
-        Abu Dhabi Sports
+        Abu Dhabi Sports · DFB Play · DAZN Canada +2
 ⁦⚪ 23:45  Borussia Mönchengladbach - Darmstadt⁩
-        DFB Play</desc>
+        DFB Play · DAZN Canada · fuboTV Canada +1</desc>
     <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/dubai_matches_0.png" />
   </programme>
   <programme start="20261201100000 +0000" stop="20261201115500 +0000" channel="TodayMatchesDubai">
@@ -404,7 +349,7 @@
 ⁦⚪ 21:00  Stuttgart - SG Dynamo Dresden⁩
         Abu Dhabi Sports
 ⁦⚪ 21:00  Holstein Kiel - FC Koln⁩
-        Abu Dhabi Sports · DFB Play
+        Abu Dhabi Sports · DFB Play · DAZN Canada +2
 ⁦⚪ 21:00  VfB Stuttgart - Dynamo Dresden⁩
         DFB Play
 ⁦⚪ 21:00  Ukraine Women - England Women⁩
@@ -412,7 +357,7 @@
 ⁦⚪ 22:00  Antequera - Levante⁩
         MBC Shahid
 ⁦⚪ 22:00  Reus FC Reddis - Racing Santander⁩
-        MBC Shahid
+        MBC Shahid · ESPN+ · fuboTV +2
 ⁦⚪ 22:00  Pyramids FC - Future FC⁩
         ON Sport
 ⁦⚪ 22:25  Scotland Women - Sweden Women⁩
@@ -426,9 +371,9 @@
 ⁦⚪ 23:45  Bayern Munich - Hertha Berlin⁩
         AD Sports 1 · Premier Sports 2 · Abu Dhabi Sports
 ⁦⚪ 23:45  B. Monchengladbach - Darmstadt⁩
-        Abu Dhabi Sports
+        Abu Dhabi Sports · DFB Play · DAZN Canada +2
 ⁦⚪ 23:45  Borussia Mönchengladbach - Darmstadt⁩
-        DFB Play</desc>
+        DFB Play · DAZN Canada · fuboTV Canada +1</desc>
     <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/dubai_matches_0.png" />
   </programme>
   <programme start="20261201115500 +0000" stop="20261201120000 +0000" channel="TodayMatchesDubai">
@@ -451,7 +396,7 @@
 ⁦⚪ 21:00  Stuttgart - SG Dynamo Dresden⁩
         Abu Dhabi Sports
 ⁦⚪ 21:00  Holstein Kiel - FC Koln⁩
-        Abu Dhabi Sports · DFB Play
+        Abu Dhabi Sports · DFB Play · DAZN Canada +2
 ⁦⚪ 21:00  VfB Stuttgart - Dynamo Dresden⁩
         DFB Play
 ⁦⚪ 21:00  Ukraine Women - England Women⁩
@@ -459,7 +404,7 @@
 ⁦⚪ 22:00  Antequera - Levante⁩
         MBC Shahid
 ⁦⚪ 22:00  Reus FC Reddis - Racing Santander⁩
-        MBC Shahid
+        MBC Shahid · ESPN+ · fuboTV +2
 ⁦⚪ 22:00  Pyramids FC - Future FC⁩
         ON Sport
 ⁦⚪ 22:25  Scotland Women - Sweden Women⁩
@@ -473,9 +418,9 @@
 ⁦⚪ 23:45  Bayern Munich - Hertha Berlin⁩
         AD Sports 1 · Premier Sports 2 · Abu Dhabi Sports
 ⁦⚪ 23:45  B. Monchengladbach - Darmstadt⁩
-        Abu Dhabi Sports
+        Abu Dhabi Sports · DFB Play · DAZN Canada +2
 ⁦⚪ 23:45  Borussia Mönchengladbach - Darmstadt⁩
-        DFB Play</desc>
+        DFB Play · DAZN Canada · fuboTV Canada +1</desc>
     <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/dubai_matches_0.png" />
   </programme>
   <programme start="20261201120000 +0000" stop="20261201121500 +0000" channel="TodayMatchesDubai">
@@ -498,7 +443,7 @@
 ⁦⚪ 21:00  Stuttgart - SG Dynamo Dresden⁩
         Abu Dhabi Sports
 ⁦⚪ 21:00  Holstein Kiel - FC Koln⁩
-        Abu Dhabi Sports · DFB Play
+        Abu Dhabi Sports · DFB Play · DAZN Canada +2
 ⁦⚪ 21:00  VfB Stuttgart - Dynamo Dresden⁩
         DFB Play
 ⁦⚪ 21:00  Ukraine Women - England Women⁩
@@ -506,7 +451,7 @@
 ⁦⚪ 22:00  Antequera - Levante⁩
         MBC Shahid
 ⁦⚪ 22:00  Reus FC Reddis - Racing Santander⁩
-        MBC Shahid
+        MBC Shahid · ESPN+ · fuboTV +2
 ⁦⚪ 22:00  Pyramids FC - Future FC⁩
         ON Sport
 ⁦⚪ 22:25  Scotland Women - Sweden Women⁩
@@ -520,9 +465,9 @@
 ⁦⚪ 23:45  Bayern Munich - Hertha Berlin⁩
         AD Sports 1 · Premier Sports 2 · Abu Dhabi Sports
 ⁦⚪ 23:45  B. Monchengladbach - Darmstadt⁩
-        Abu Dhabi Sports
+        Abu Dhabi Sports · DFB Play · DAZN Canada +2
 ⁦⚪ 23:45  Borussia Mönchengladbach - Darmstadt⁩
-        DFB Play</desc>
+        DFB Play · DAZN Canada · fuboTV Canada +1</desc>
     <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/dubai_matches_0.png" />
   </programme>
   <programme start="20261201121500 +0000" stop="20261201140000 +0000" channel="TodayMatchesDubai">
@@ -545,7 +490,7 @@
 ⁦⚪ 21:00  Stuttgart - SG Dynamo Dresden⁩
         Abu Dhabi Sports
 ⁦⚪ 21:00  Holstein Kiel - FC Koln⁩
-        Abu Dhabi Sports · DFB Play
+        Abu Dhabi Sports · DFB Play · DAZN Canada +2
 ⁦⚪ 21:00  VfB Stuttgart - Dynamo Dresden⁩
         DFB Play
 ⁦⚪ 21:00  Ukraine Women - England Women⁩
@@ -553,7 +498,7 @@
 ⁦⚪ 22:00  Antequera - Levante⁩
         MBC Shahid
 ⁦⚪ 22:00  Reus FC Reddis - Racing Santander⁩
-        MBC Shahid
+        MBC Shahid · ESPN+ · fuboTV +2
 ⁦⚪ 22:00  Pyramids FC - Future FC⁩
         ON Sport
 ⁦⚪ 22:25  Scotland Women - Sweden Women⁩
@@ -567,9 +512,9 @@
 ⁦⚪ 23:45  Bayern Munich - Hertha Berlin⁩
         AD Sports 1 · Premier Sports 2 · Abu Dhabi Sports
 ⁦⚪ 23:45  B. Monchengladbach - Darmstadt⁩
-        Abu Dhabi Sports
+        Abu Dhabi Sports · DFB Play · DAZN Canada +2
 ⁦⚪ 23:45  Borussia Mönchengladbach - Darmstadt⁩
-        DFB Play</desc>
+        DFB Play · DAZN Canada · fuboTV Canada +1</desc>
     <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/dubai_matches_0.png" />
   </programme>
   <programme start="20261201140000 +0000" stop="20261201141000 +0000" channel="TodayMatchesDubai">
@@ -592,7 +537,7 @@
 ⁦⚪ 21:00  Stuttgart - SG Dynamo Dresden⁩
         Abu Dhabi Sports
 ⁦⚪ 21:00  Holstein Kiel - FC Koln⁩
-        Abu Dhabi Sports · DFB Play
+        Abu Dhabi Sports · DFB Play · DAZN Canada +2
 ⁦⚪ 21:00  VfB Stuttgart - Dynamo Dresden⁩
         DFB Play
 ⁦⚪ 21:00  Ukraine Women - England Women⁩
@@ -600,7 +545,7 @@
 ⁦⚪ 22:00  Antequera - Levante⁩
         MBC Shahid
 ⁦⚪ 22:00  Reus FC Reddis - Racing Santander⁩
-        MBC Shahid
+        MBC Shahid · ESPN+ · fuboTV +2
 ⁦⚪ 22:00  Pyramids FC - Future FC⁩
         ON Sport
 ⁦⚪ 22:25  Scotland Women - Sweden Women⁩
@@ -614,9 +559,9 @@
 ⁦⚪ 23:45  Bayern Munich - Hertha Berlin⁩
         AD Sports 1 · Premier Sports 2 · Abu Dhabi Sports
 ⁦⚪ 23:45  B. Monchengladbach - Darmstadt⁩
-        Abu Dhabi Sports
+        Abu Dhabi Sports · DFB Play · DAZN Canada +2
 ⁦⚪ 23:45  Borussia Mönchengladbach - Darmstadt⁩
-        DFB Play</desc>
+        DFB Play · DAZN Canada · fuboTV Canada +1</desc>
     <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/dubai_matches_0.png" />
   </programme>
   <programme start="20261201141000 +0000" stop="20261201141500 +0000" channel="TodayMatchesDubai">
@@ -633,7 +578,7 @@
 ⁦⚪ 21:00  Stuttgart - SG Dynamo Dresden⁩
         Abu Dhabi Sports
 ⁦⚪ 21:00  Holstein Kiel - FC Koln⁩
-        Abu Dhabi Sports · DFB Play
+        Abu Dhabi Sports · DFB Play · DAZN Canada +2
 ⁦⚪ 21:00  VfB Stuttgart - Dynamo Dresden⁩
         DFB Play
 ⁦⚪ 21:00  Ukraine Women - England Women⁩
@@ -641,7 +586,7 @@
 ⁦⚪ 22:00  Antequera - Levante⁩
         MBC Shahid
 ⁦⚪ 22:00  Reus FC Reddis - Racing Santander⁩
-        MBC Shahid
+        MBC Shahid · ESPN+ · fuboTV +2
 ⁦⚪ 22:00  Pyramids FC - Future FC⁩
         ON Sport
 ⁦⚪ 22:25  Scotland Women - Sweden Women⁩
@@ -655,9 +600,9 @@
 ⁦⚪ 23:45  Bayern Munich - Hertha Berlin⁩
         AD Sports 1 · Premier Sports 2 · Abu Dhabi Sports
 ⁦⚪ 23:45  B. Monchengladbach - Darmstadt⁩
-        Abu Dhabi Sports
+        Abu Dhabi Sports · DFB Play · DAZN Canada +2
 ⁦⚪ 23:45  Borussia Mönchengladbach - Darmstadt⁩
-        DFB Play</desc>
+        DFB Play · DAZN Canada · fuboTV Canada +1</desc>
     <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/dubai_matches_0.png" />
   </programme>
   <programme start="20261201141500 +0000" stop="20261201150000 +0000" channel="TodayMatchesDubai">
@@ -674,7 +619,7 @@
 ⁦⚪ 21:00  Stuttgart - SG Dynamo Dresden⁩
         Abu Dhabi Sports
 ⁦⚪ 21:00  Holstein Kiel - FC Koln⁩
-        Abu Dhabi Sports · DFB Play
+        Abu Dhabi Sports · DFB Play · DAZN Canada +2
 ⁦⚪ 21:00  VfB Stuttgart - Dynamo Dresden⁩
         DFB Play
 ⁦⚪ 21:00  Ukraine Women - England Women⁩
@@ -682,7 +627,7 @@
 ⁦⚪ 22:00  Antequera - Levante⁩
         MBC Shahid
 ⁦⚪ 22:00  Reus FC Reddis - Racing Santander⁩
-        MBC Shahid
+        MBC Shahid · ESPN+ · fuboTV +2
 ⁦⚪ 22:00  Pyramids FC - Future FC⁩
         ON Sport
 ⁦⚪ 22:25  Scotland Women - Sweden Women⁩
@@ -696,9 +641,9 @@
 ⁦⚪ 23:45  Bayern Munich - Hertha Berlin⁩
         AD Sports 1 · Premier Sports 2 · Abu Dhabi Sports
 ⁦⚪ 23:45  B. Monchengladbach - Darmstadt⁩
-        Abu Dhabi Sports
+        Abu Dhabi Sports · DFB Play · DAZN Canada +2
 ⁦⚪ 23:45  Borussia Mönchengladbach - Darmstadt⁩
-        DFB Play</desc>
+        DFB Play · DAZN Canada · fuboTV Canada +1</desc>
     <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/dubai_matches_0.png" />
   </programme>
   <programme start="20261201150000 +0000" stop="20261201155500 +0000" channel="TodayMatchesDubai">
@@ -715,7 +660,7 @@
 ⁦⚪ 21:00  Stuttgart - SG Dynamo Dresden⁩
         Abu Dhabi Sports
 ⁦⚪ 21:00  Holstein Kiel - FC Koln⁩
-        Abu Dhabi Sports · DFB Play
+        Abu Dhabi Sports · DFB Play · DAZN Canada +2
 ⁦⚪ 21:00  VfB Stuttgart - Dynamo Dresden⁩
         DFB Play
 ⁦⚪ 21:00  Ukraine Women - England Women⁩
@@ -723,7 +668,7 @@
 ⁦⚪ 22:00  Antequera - Levante⁩
         MBC Shahid
 ⁦⚪ 22:00  Reus FC Reddis - Racing Santander⁩
-        MBC Shahid
+        MBC Shahid · ESPN+ · fuboTV +2
 ⁦⚪ 22:00  Pyramids FC - Future FC⁩
         ON Sport
 ⁦⚪ 22:25  Scotland Women - Sweden Women⁩
@@ -737,9 +682,9 @@
 ⁦⚪ 23:45  Bayern Munich - Hertha Berlin⁩
         AD Sports 1 · Premier Sports 2 · Abu Dhabi Sports
 ⁦⚪ 23:45  B. Monchengladbach - Darmstadt⁩
-        Abu Dhabi Sports
+        Abu Dhabi Sports · DFB Play · DAZN Canada +2
 ⁦⚪ 23:45  Borussia Mönchengladbach - Darmstadt⁩
-        DFB Play</desc>
+        DFB Play · DAZN Canada · fuboTV Canada +1</desc>
     <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/dubai_matches_0.png" />
   </programme>
   <programme start="20261201155500 +0000" stop="20261201161000 +0000" channel="TodayMatchesDubai">
@@ -754,7 +699,7 @@
 ⁦⚪ 21:00  Stuttgart - SG Dynamo Dresden⁩
         Abu Dhabi Sports
 ⁦⚪ 21:00  Holstein Kiel - FC Koln⁩
-        Abu Dhabi Sports · DFB Play
+        Abu Dhabi Sports · DFB Play · DAZN Canada +2
 ⁦⚪ 21:00  VfB Stuttgart - Dynamo Dresden⁩
         DFB Play
 ⁦⚪ 21:00  Ukraine Women - England Women⁩
@@ -762,7 +707,7 @@
 ⁦⚪ 22:00  Antequera - Levante⁩
         MBC Shahid
 ⁦⚪ 22:00  Reus FC Reddis - Racing Santander⁩
-        MBC Shahid
+        MBC Shahid · ESPN+ · fuboTV +2
 ⁦⚪ 22:00  Pyramids FC - Future FC⁩
         ON Sport
 ⁦⚪ 22:25  Scotland Women - Sweden Women⁩
@@ -776,9 +721,9 @@
 ⁦⚪ 23:45  Bayern Munich - Hertha Berlin⁩
         AD Sports 1 · Premier Sports 2 · Abu Dhabi Sports
 ⁦⚪ 23:45  B. Monchengladbach - Darmstadt⁩
-        Abu Dhabi Sports
+        Abu Dhabi Sports · DFB Play · DAZN Canada +2
 ⁦⚪ 23:45  Borussia Mönchengladbach - Darmstadt⁩
-        DFB Play</desc>
+        DFB Play · DAZN Canada · fuboTV Canada +1</desc>
     <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/dubai_matches_0.png" />
   </programme>
   <programme start="20261201161000 +0000" stop="20261201163000 +0000" channel="TodayMatchesDubai">
@@ -791,7 +736,7 @@
 ⁦⚪ 21:00  Stuttgart - SG Dynamo Dresden⁩
         Abu Dhabi Sports
 ⁦⚪ 21:00  Holstein Kiel - FC Koln⁩
-        Abu Dhabi Sports · DFB Play
+        Abu Dhabi Sports · DFB Play · DAZN Canada +2
 ⁦⚪ 21:00  VfB Stuttgart - Dynamo Dresden⁩
         DFB Play
 ⁦⚪ 21:00  Ukraine Women - England Women⁩
@@ -799,7 +744,7 @@
 ⁦⚪ 22:00  Antequera - Levante⁩
         MBC Shahid
 ⁦⚪ 22:00  Reus FC Reddis - Racing Santander⁩
-        MBC Shahid
+        MBC Shahid · ESPN+ · fuboTV +2
 ⁦⚪ 22:00  Pyramids FC - Future FC⁩
         ON Sport
 ⁦⚪ 22:25  Scotland Women - Sweden Women⁩
@@ -813,9 +758,9 @@
 ⁦⚪ 23:45  Bayern Munich - Hertha Berlin⁩
         AD Sports 1 · Premier Sports 2 · Abu Dhabi Sports
 ⁦⚪ 23:45  B. Monchengladbach - Darmstadt⁩
-        Abu Dhabi Sports
+        Abu Dhabi Sports · DFB Play · DAZN Canada +2
 ⁦⚪ 23:45  Borussia Mönchengladbach - Darmstadt⁩
-        DFB Play</desc>
+        DFB Play · DAZN Canada · fuboTV Canada +1</desc>
     <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/dubai_matches_0.png" />
   </programme>
   <programme start="20261201163000 +0000" stop="20261201165500 +0000" channel="TodayMatchesDubai">
@@ -828,7 +773,7 @@
 ⁦⏳ 21:00  Stuttgart - SG Dynamo Dresden⁩
         Abu Dhabi Sports
 ⁦⚪ 21:00  Holstein Kiel - FC Koln⁩
-        Abu Dhabi Sports · DFB Play
+        Abu Dhabi Sports · DFB Play · DAZN Canada +2
 ⁦⚪ 21:00  VfB Stuttgart - Dynamo Dresden⁩
         DFB Play
 ⁦⚪ 21:00  Ukraine Women - England Women⁩
@@ -836,7 +781,7 @@
 ⁦⚪ 22:00  Antequera - Levante⁩
         MBC Shahid
 ⁦⚪ 22:00  Reus FC Reddis - Racing Santander⁩
-        MBC Shahid
+        MBC Shahid · ESPN+ · fuboTV +2
 ⁦⚪ 22:00  Pyramids FC - Future FC⁩
         ON Sport
 ⁦⚪ 22:25  Scotland Women - Sweden Women⁩
@@ -850,9 +795,9 @@
 ⁦⚪ 23:45  Bayern Munich - Hertha Berlin⁩
         AD Sports 1 · Premier Sports 2 · Abu Dhabi Sports
 ⁦⚪ 23:45  B. Monchengladbach - Darmstadt⁩
-        Abu Dhabi Sports
+        Abu Dhabi Sports · DFB Play · DAZN Canada +2
 ⁦⚪ 23:45  Borussia Mönchengladbach - Darmstadt⁩
-        DFB Play</desc>
+        DFB Play · DAZN Canada · fuboTV Canada +1</desc>
     <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/dubai_matches_0.png" />
   </programme>
   <programme start="20261201165500 +0000" stop="20261201170000 +0000" channel="TodayMatchesDubai">
@@ -863,7 +808,7 @@
 ⁦⏳ 21:00  Stuttgart - SG Dynamo Dresden⁩
         Abu Dhabi Sports
 ⁦⚪ 21:00  Holstein Kiel - FC Koln⁩
-        Abu Dhabi Sports · DFB Play
+        Abu Dhabi Sports · DFB Play · DAZN Canada +2
 ⁦⚪ 21:00  VfB Stuttgart - Dynamo Dresden⁩
         DFB Play
 ⁦⚪ 21:00  Ukraine Women - England Women⁩
@@ -871,7 +816,7 @@
 ⁦⚪ 22:00  Antequera - Levante⁩
         MBC Shahid
 ⁦⚪ 22:00  Reus FC Reddis - Racing Santander⁩
-        MBC Shahid
+        MBC Shahid · ESPN+ · fuboTV +2
 ⁦⚪ 22:00  Pyramids FC - Future FC⁩
         ON Sport
 ⁦⚪ 22:25  Scotland Women - Sweden Women⁩
@@ -885,9 +830,9 @@
 ⁦⚪ 23:45  Bayern Munich - Hertha Berlin⁩
         AD Sports 1 · Premier Sports 2 · Abu Dhabi Sports
 ⁦⚪ 23:45  B. Monchengladbach - Darmstadt⁩
-        Abu Dhabi Sports
+        Abu Dhabi Sports · DFB Play · DAZN Canada +2
 ⁦⚪ 23:45  Borussia Mönchengladbach - Darmstadt⁩
-        DFB Play</desc>
+        DFB Play · DAZN Canada · fuboTV Canada +1</desc>
     <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/dubai_matches_0.png" />
   </programme>
   <programme start="20261201170000 +0000" stop="20261201180000 +0000" channel="TodayMatchesDubai">
@@ -898,7 +843,7 @@
 ⁦🔴 21:00  Stuttgart - SG Dynamo Dresden⁩
         Abu Dhabi Sports
 ⁦🔴 21:00  Holstein Kiel - FC Koln⁩
-        Abu Dhabi Sports · DFB Play
+        Abu Dhabi Sports · DFB Play · DAZN Canada +2
 ⁦🔴 21:00  VfB Stuttgart - Dynamo Dresden⁩
         DFB Play
 ⁦🔴 21:00  Ukraine Women - England Women⁩
@@ -906,7 +851,7 @@
 ⁦⏳ 22:00  Antequera - Levante⁩
         MBC Shahid
 ⁦⚪ 22:00  Reus FC Reddis - Racing Santander⁩
-        MBC Shahid
+        MBC Shahid · ESPN+ · fuboTV +2
 ⁦⚪ 22:00  Pyramids FC - Future FC⁩
         ON Sport
 ⁦⚪ 22:25  Scotland Women - Sweden Women⁩
@@ -920,9 +865,9 @@
 ⁦⚪ 23:45  Bayern Munich - Hertha Berlin⁩
         AD Sports 1 · Premier Sports 2 · Abu Dhabi Sports
 ⁦⚪ 23:45  B. Monchengladbach - Darmstadt⁩
-        Abu Dhabi Sports
+        Abu Dhabi Sports · DFB Play · DAZN Canada +2
 ⁦⚪ 23:45  Borussia Mönchengladbach - Darmstadt⁩
-        DFB Play</desc>
+        DFB Play · DAZN Canada · fuboTV Canada +1</desc>
     <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/dubai_matches_0.png" />
   </programme>
   <programme start="20261201180000 +0000" stop="20261201182500 +0000" channel="TodayMatchesDubai">
@@ -933,7 +878,7 @@
 ⁦🔴 21:00  Stuttgart - SG Dynamo Dresden⁩
         Abu Dhabi Sports
 ⁦🔴 21:00  Holstein Kiel - FC Koln⁩
-        Abu Dhabi Sports · DFB Play
+        Abu Dhabi Sports · DFB Play · DAZN Canada +2
 ⁦🔴 21:00  VfB Stuttgart - Dynamo Dresden⁩
         DFB Play
 ⁦🔴 21:00  Ukraine Women - England Women⁩
@@ -941,7 +886,7 @@
 ⁦🔴 22:00  Antequera - Levante⁩
         MBC Shahid
 ⁦🔴 22:00  Reus FC Reddis - Racing Santander⁩
-        MBC Shahid
+        MBC Shahid · ESPN+ · fuboTV +2
 ⁦🔴 22:00  Pyramids FC - Future FC⁩
         ON Sport
 ⁦⏳ 22:25  Scotland Women - Sweden Women⁩
@@ -955,9 +900,9 @@
 ⁦⚪ 23:45  Bayern Munich - Hertha Berlin⁩
         AD Sports 1 · Premier Sports 2 · Abu Dhabi Sports
 ⁦⚪ 23:45  B. Monchengladbach - Darmstadt⁩
-        Abu Dhabi Sports
+        Abu Dhabi Sports · DFB Play · DAZN Canada +2
 ⁦⚪ 23:45  Borussia Mönchengladbach - Darmstadt⁩
-        DFB Play</desc>
+        DFB Play · DAZN Canada · fuboTV Canada +1</desc>
     <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/dubai_matches_0.png" />
   </programme>
   <programme start="20261201182500 +0000" stop="20261201185500 +0000" channel="TodayMatchesDubai">
@@ -966,7 +911,7 @@
 ⁦🔴 21:00  Stuttgart - SG Dynamo Dresden⁩
         Abu Dhabi Sports
 ⁦🔴 21:00  Holstein Kiel - FC Koln⁩
-        Abu Dhabi Sports · DFB Play
+        Abu Dhabi Sports · DFB Play · DAZN Canada +2
 ⁦🔴 21:00  VfB Stuttgart - Dynamo Dresden⁩
         DFB Play
 ⁦🔴 21:00  Ukraine Women - England Women⁩
@@ -974,7 +919,7 @@
 ⁦🔴 22:00  Antequera - Levante⁩
         MBC Shahid
 ⁦🔴 22:00  Reus FC Reddis - Racing Santander⁩
-        MBC Shahid
+        MBC Shahid · ESPN+ · fuboTV +2
 ⁦🔴 22:00  Pyramids FC - Future FC⁩
         ON Sport
 ⁦🔴 22:25  Scotland Women - Sweden Women⁩
@@ -988,9 +933,9 @@
 ⁦⚪ 23:45  Bayern Munich - Hertha Berlin⁩
         AD Sports 1 · Premier Sports 2 · Abu Dhabi Sports
 ⁦⚪ 23:45  B. Monchengladbach - Darmstadt⁩
-        Abu Dhabi Sports
+        Abu Dhabi Sports · DFB Play · DAZN Canada +2
 ⁦⚪ 23:45  Borussia Mönchengladbach - Darmstadt⁩
-        DFB Play</desc>
+        DFB Play · DAZN Canada · fuboTV Canada +1</desc>
     <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/dubai_matches_0.png" />
   </programme>
   <programme start="20261201185500 +0000" stop="20261201190000 +0000" channel="TodayMatchesDubai">
@@ -999,7 +944,7 @@
 ⁦🔴 22:00  Antequera - Levante⁩
         MBC Shahid
 ⁦🔴 22:00  Reus FC Reddis - Racing Santander⁩
-        MBC Shahid
+        MBC Shahid · ESPN+ · fuboTV +2
 ⁦🔴 22:00  Pyramids FC - Future FC⁩
         ON Sport
 ⁦🔴 22:25  Scotland Women - Sweden Women⁩
@@ -1013,9 +958,9 @@
 ⁦⚪ 23:45  Bayern Munich - Hertha Berlin⁩
         AD Sports 1 · Premier Sports 2 · Abu Dhabi Sports
 ⁦⚪ 23:45  B. Monchengladbach - Darmstadt⁩
-        Abu Dhabi Sports
+        Abu Dhabi Sports · DFB Play · DAZN Canada +2
 ⁦⚪ 23:45  Borussia Mönchengladbach - Darmstadt⁩
-        DFB Play</desc>
+        DFB Play · DAZN Canada · fuboTV Canada +1</desc>
     <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/dubai_matches_0.png" />
   </programme>
   <programme start="20261201190000 +0000" stop="20261201191500 +0000" channel="TodayMatchesDubai">
@@ -1024,7 +969,7 @@
 ⁦🔴 22:00  Antequera - Levante⁩
         MBC Shahid
 ⁦🔴 22:00  Reus FC Reddis - Racing Santander⁩
-        MBC Shahid
+        MBC Shahid · ESPN+ · fuboTV +2
 ⁦🔴 22:00  Pyramids FC - Future FC⁩
         ON Sport
 ⁦🔴 22:25  Scotland Women - Sweden Women⁩
@@ -1038,9 +983,9 @@
 ⁦⚪ 23:45  Bayern Munich - Hertha Berlin⁩
         AD Sports 1 · Premier Sports 2 · Abu Dhabi Sports
 ⁦⚪ 23:45  B. Monchengladbach - Darmstadt⁩
-        Abu Dhabi Sports
+        Abu Dhabi Sports · DFB Play · DAZN Canada +2
 ⁦⚪ 23:45  Borussia Mönchengladbach - Darmstadt⁩
-        DFB Play</desc>
+        DFB Play · DAZN Canada · fuboTV Canada +1</desc>
     <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/dubai_matches_0.png" />
   </programme>
   <programme start="20261201191500 +0000" stop="20261201194500 +0000" channel="TodayMatchesDubai">
@@ -1049,7 +994,7 @@
 ⁦🔴 22:00  Antequera - Levante⁩
         MBC Shahid
 ⁦🔴 22:00  Reus FC Reddis - Racing Santander⁩
-        MBC Shahid
+        MBC Shahid · ESPN+ · fuboTV +2
 ⁦🔴 22:00  Pyramids FC - Future FC⁩
         ON Sport
 ⁦🔴 22:25  Scotland Women - Sweden Women⁩
@@ -1063,18 +1008,18 @@
 ⁦⏳ 23:45  Bayern Munich - Hertha Berlin⁩
         AD Sports 1 · Premier Sports 2 · Abu Dhabi Sports
 ⁦⚪ 23:45  B. Monchengladbach - Darmstadt⁩
-        Abu Dhabi Sports
+        Abu Dhabi Sports · DFB Play · DAZN Canada +2
 ⁦⚪ 23:45  Borussia Mönchengladbach - Darmstadt⁩
-        DFB Play</desc>
+        DFB Play · DAZN Canada · fuboTV Canada +1</desc>
     <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/dubai_matches_0.png" />
   </programme>
   <programme start="20261201194500 +0000" stop="20261201195500 +0000" channel="TodayMatchesDubai">
-    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨Borussia Mönchengladbach - Darmstadt · DFB Play⁩⁩</title>
+    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨Borussia Mönchengladbach - Darmstadt · DFB Play · DAZN Canada · fuboTV Canada +1⁩⁩</title>
     <desc lang="ar">مباريات الثلاثاء 01/12 — بتوقيت الإمارات
 ⁦🔴 22:00  Antequera - Levante⁩
         MBC Shahid
 ⁦🔴 22:00  Reus FC Reddis - Racing Santander⁩
-        MBC Shahid
+        MBC Shahid · ESPN+ · fuboTV +2
 ⁦🔴 22:00  Pyramids FC - Future FC⁩
         ON Sport
 ⁦🔴 22:25  Scotland Women - Sweden Women⁩
@@ -1088,13 +1033,13 @@
 ⁦🔴 23:45  Bayern Munich - Hertha Berlin⁩
         AD Sports 1 · Premier Sports 2 · Abu Dhabi Sports
 ⁦🔴 23:45  B. Monchengladbach - Darmstadt⁩
-        Abu Dhabi Sports
+        Abu Dhabi Sports · DFB Play · DAZN Canada +2
 ⁦🔴 23:45  Borussia Mönchengladbach - Darmstadt⁩
-        DFB Play</desc>
+        DFB Play · DAZN Canada · fuboTV Canada +1</desc>
     <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/dubai_matches_0.png" />
   </programme>
   <programme start="20261201195500 +0000" stop="20261201200000 +0000" channel="TodayMatchesDubai">
-    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨Borussia Mönchengladbach - Darmstadt · DFB Play⁩⁩</title>
+    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨Borussia Mönchengladbach - Darmstadt · DFB Play · DAZN Canada · fuboTV Canada +1⁩⁩</title>
     <desc lang="ar">مباريات الثلاثاء 01/12 — بتوقيت الإمارات
 ⁦🔴 22:25  Scotland Women - Sweden Women⁩
         BBC Scotland
@@ -1107,9 +1052,9 @@
 ⁦🔴 23:45  Bayern Munich - Hertha Berlin⁩
         AD Sports 1 · Premier Sports 2 · Abu Dhabi Sports
 ⁦🔴 23:45  B. Monchengladbach - Darmstadt⁩
-        Abu Dhabi Sports
+        Abu Dhabi Sports · DFB Play · DAZN Canada +2
 ⁦🔴 23:45  Borussia Mönchengladbach - Darmstadt⁩
-        DFB Play</desc>
+        DFB Play · DAZN Canada · fuboTV Canada +1</desc>
     <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/dubai_matches_0.png" />
   </programme>
   <programme start="20261201200000 +0000" stop="20261201202000 +0000" channel="TodayMatchesDubai">
@@ -1126,21 +1071,21 @@
 ⁦🔴 23:45  Bayern Munich - Hertha Berlin⁩
         AD Sports 1 · Premier Sports 2 · Abu Dhabi Sports
 ⁦🔴 23:45  B. Monchengladbach - Darmstadt⁩
-        Abu Dhabi Sports
+        Abu Dhabi Sports · DFB Play · DAZN Canada +2
 ⁦🔴 23:45  Borussia Mönchengladbach - Darmstadt⁩
-        DFB Play
+        DFB Play · DAZN Canada · fuboTV Canada +1
 ⁦🔴 00:00  Coventry - Ipswich⁩
         beIN 1 · Sky Main Event · beIN 3 TR +3
 ⁦🔴 00:00  Numancia - Ath Bilbao⁩
-        MBC Shahid
+        MBC Shahid · ESPN+ · fuboTV +2
 ⁦🔴 00:00  Torrelavega - Alaves⁩
         beIN 1 · beIN EN 1 · MBC Shahid
 ⁦🔴 00:00  FC Cartagena SAD - Elche⁩
-        beIN 3 · MBC Shahid
+        beIN 3 · ESPN+ · fuboTV +3
 ⁦🔴 00:00  CE Europa - Rayo Vallecano⁩
-        MBC Shahid
+        MBC Shahid · ESPN+ · fuboTV +2
 ⁦🔴 00:00  CD Extremadura - Betis⁩
-        MBC Shahid
+        MBC Shahid · Sky Mexico · ESPN+ +2
 ⁦🔴 00:00  Inter - Genoa⁩
         MBC Shahid · Premier Sports 1 · MBC Action
 ⁦⏳ 14:00  Jeonbuk - Gamba Osaka⁩
@@ -1201,21 +1146,21 @@
 ⁦🔴 23:45  Bayern Munich - Hertha Berlin⁩
         AD Sports 1 · Premier Sports 2 · Abu Dhabi Sports
 ⁦🔴 23:45  B. Monchengladbach - Darmstadt⁩
-        Abu Dhabi Sports
+        Abu Dhabi Sports · DFB Play · DAZN Canada +2
 ⁦🔴 23:45  Borussia Mönchengladbach - Darmstadt⁩
-        DFB Play
+        DFB Play · DAZN Canada · fuboTV Canada +1
 ⁦🔴 00:00  Coventry - Ipswich⁩
         beIN 1 · Sky Main Event · beIN 3 TR +3
 ⁦🔴 00:00  Numancia - Ath Bilbao⁩
-        MBC Shahid
+        MBC Shahid · ESPN+ · fuboTV +2
 ⁦🔴 00:00  Torrelavega - Alaves⁩
         beIN 1 · beIN EN 1 · MBC Shahid
 ⁦🔴 00:00  FC Cartagena SAD - Elche⁩
-        beIN 3 · MBC Shahid
+        beIN 3 · ESPN+ · fuboTV +3
 ⁦🔴 00:00  CE Europa - Rayo Vallecano⁩
-        MBC Shahid
+        MBC Shahid · ESPN+ · fuboTV +2
 ⁦🔴 00:00  CD Extremadura - Betis⁩
-        MBC Shahid
+        MBC Shahid · Sky Mexico · ESPN+ +2
 ⁦🔴 00:00  Inter - Genoa⁩
         MBC Shahid · Premier Sports 1 · MBC Action
 ⁦⏳ 14:00  Jeonbuk - Gamba Osaka⁩
@@ -1272,21 +1217,21 @@
 ⁦🔴 23:45  Bayern Munich - Hertha Berlin⁩
         AD Sports 1 · Premier Sports 2 · Abu Dhabi Sports
 ⁦🔴 23:45  B. Monchengladbach - Darmstadt⁩
-        Abu Dhabi Sports
+        Abu Dhabi Sports · DFB Play · DAZN Canada +2
 ⁦🔴 23:45  Borussia Mönchengladbach - Darmstadt⁩
-        DFB Play
+        DFB Play · DAZN Canada · fuboTV Canada +1
 ⁦🔴 00:00  Coventry - Ipswich⁩
         beIN 1 · Sky Main Event · beIN 3 TR +3
 ⁦🔴 00:00  Numancia - Ath Bilbao⁩
-        MBC Shahid
+        MBC Shahid · ESPN+ · fuboTV +2
 ⁦🔴 00:00  Torrelavega - Alaves⁩
         beIN 1 · beIN EN 1 · MBC Shahid
 ⁦🔴 00:00  FC Cartagena SAD - Elche⁩
-        beIN 3 · MBC Shahid
+        beIN 3 · ESPN+ · fuboTV +3
 ⁦🔴 00:00  CE Europa - Rayo Vallecano⁩
-        MBC Shahid
+        MBC Shahid · ESPN+ · fuboTV +2
 ⁦🔴 00:00  CD Extremadura - Betis⁩
-        MBC Shahid
+        MBC Shahid · Sky Mexico · ESPN+ +2
 ⁦🔴 00:00  Inter - Genoa⁩
         MBC Shahid · Premier Sports 1 · MBC Action
 ⁦⏳ 14:00  Jeonbuk - Gamba Osaka⁩
@@ -1341,21 +1286,21 @@
 ⁦🔴 23:45  Bayern Munich - Hertha Berlin⁩
         AD Sports 1 · Premier Sports 2 · Abu Dhabi Sports
 ⁦🔴 23:45  B. Monchengladbach - Darmstadt⁩
-        Abu Dhabi Sports
+        Abu Dhabi Sports · DFB Play · DAZN Canada +2
 ⁦🔴 23:45  Borussia Mönchengladbach - Darmstadt⁩
-        DFB Play
+        DFB Play · DAZN Canada · fuboTV Canada +1
 ⁦🔴 00:00  Coventry - Ipswich⁩
         beIN 1 · Sky Main Event · beIN 3 TR +3
 ⁦🔴 00:00  Numancia - Ath Bilbao⁩
-        MBC Shahid
+        MBC Shahid · ESPN+ · fuboTV +2
 ⁦🔴 00:00  Torrelavega - Alaves⁩
         beIN 1 · beIN EN 1 · MBC Shahid
 ⁦🔴 00:00  FC Cartagena SAD - Elche⁩
-        beIN 3 · MBC Shahid
+        beIN 3 · ESPN+ · fuboTV +3
 ⁦🔴 00:00  CE Europa - Rayo Vallecano⁩
-        MBC Shahid
+        MBC Shahid · ESPN+ · fuboTV +2
 ⁦🔴 00:00  CD Extremadura - Betis⁩
-        MBC Shahid
+        MBC Shahid · Sky Mexico · ESPN+ +2
 ⁦🔴 00:00  Inter - Genoa⁩
         MBC Shahid · Premier Sports 1 · MBC Action
 ⁦⏳ 14:00  Jeonbuk - Gamba Osaka⁩
@@ -1410,15 +1355,15 @@
 ⁦🔴 00:00  Coventry - Ipswich⁩
         beIN 1 · Sky Main Event · beIN 3 TR +3
 ⁦🔴 00:00  Numancia - Ath Bilbao⁩
-        MBC Shahid
+        MBC Shahid · ESPN+ · fuboTV +2
 ⁦🔴 00:00  Torrelavega - Alaves⁩
         beIN 1 · beIN EN 1 · MBC Shahid
 ⁦🔴 00:00  FC Cartagena SAD - Elche⁩
-        beIN 3 · MBC Shahid
+        beIN 3 · ESPN+ · fuboTV +3
 ⁦🔴 00:00  CE Europa - Rayo Vallecano⁩
-        MBC Shahid
+        MBC Shahid · ESPN+ · fuboTV +2
 ⁦🔴 00:00  CD Extremadura - Betis⁩
-        MBC Shahid
+        MBC Shahid · Sky Mexico · ESPN+ +2
 ⁦🔴 00:00  Inter - Genoa⁩
         MBC Shahid · Premier Sports 1 · MBC Action
 ⁦⏳ 14:00  Jeonbuk - Gamba Osaka⁩
@@ -2348,7 +2293,41 @@
 ⁦⚪ 00:15  AFC Bournemouth - Brighton &amp; Hove Albion⁩
         beIN 7 · Sky Tennis
 ⁦⚪ 00:30  Barcelona - Atl. Madrid⁩
-        beIN 1 · Premier Sports 2 · beIN EN 1</desc>
+        beIN 1 · Premier Sports 2 · beIN EN 1
+⁦⚪ 14:00  Adelaide United - BG Pathum United⁩
+        beIN 5
+⁦⚪ 14:00  Shanghai Shenhua - Svay Rieng FC⁩
+        beIN 3
+⁦⚪ 14:00  Lion City Sailors FC - Tai Po FC⁩
+        beIN 4
+⁦⚪ 14:00  Machida Zelvia - Tampine Rovers⁩
+        beIN 2
+⁦⚪ 16:15  Kitchee - Kuching City⁩
+        beIN 6
+⁦⚪ 16:15  Phnom Penh Crown FC - Gangwon⁩
+        beIN 8
+⁦⚪ 16:30  Pharco FC - Ismaily SC⁩
+        ON Sport
+⁦⚪ 16:30  El-Mansoura SC - Al-Sekka Al-Hadid⁩
+        On Sport Plus
+⁧⚪ 17:00  السلط - العربي⁩
+        الأردن الرياضية
+⁦⚪ 18:40  Al Shabab FC - Al Ettifaq⁩
+        Thmanyah
+⁦⚪ 18:45  Al Taawoun FC - Abha Club⁩
+        Thmanyah
+⁦⚪ 19:00  Asyut Petroleum - El-Mokawloon⁩
+        On Sport Max
+⁧⚪ 20:00  الجزيرة - الحسين⁩
+        الأردن الرياضية
+⁦⚪ 21:30  Al Hilal - Al Draih⁩
+        Thmanyah
+⁦⚪ 22:00  Real Avila - Getafe⁩
+        beIN 3 · MBC Shahid
+⁦⚪ 22:00  Atl. Paso - Sevilla⁩
+        MBC Shahid
+⁦⚪ 22:00  El Geish - Al Ittihad Alexandria⁩
+        ON Sport</desc>
     <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/dubai_matches_7.png" />
   </programme>
   <programme start="20261202201500 +0000" stop="20261202203000 +0000" channel="TodayMatchesDubai">
@@ -2387,7 +2366,41 @@
 ⁦🔴 00:15  AFC Bournemouth - Brighton &amp; Hove Albion⁩
         beIN 7 · Sky Tennis
 ⁦⏳ 00:30  Barcelona - Atl. Madrid⁩
-        beIN 1 · Premier Sports 2 · beIN EN 1</desc>
+        beIN 1 · Premier Sports 2 · beIN EN 1
+⁦⚪ 14:00  Adelaide United - BG Pathum United⁩
+        beIN 5
+⁦⚪ 14:00  Shanghai Shenhua - Svay Rieng FC⁩
+        beIN 3
+⁦⚪ 14:00  Lion City Sailors FC - Tai Po FC⁩
+        beIN 4
+⁦⚪ 14:00  Machida Zelvia - Tampine Rovers⁩
+        beIN 2
+⁦⚪ 16:15  Kitchee - Kuching City⁩
+        beIN 6
+⁦⚪ 16:15  Phnom Penh Crown FC - Gangwon⁩
+        beIN 8
+⁦⚪ 16:30  Pharco FC - Ismaily SC⁩
+        ON Sport
+⁦⚪ 16:30  El-Mansoura SC - Al-Sekka Al-Hadid⁩
+        On Sport Plus
+⁧⚪ 17:00  السلط - العربي⁩
+        الأردن الرياضية
+⁦⚪ 18:40  Al Shabab FC - Al Ettifaq⁩
+        Thmanyah
+⁦⚪ 18:45  Al Taawoun FC - Abha Club⁩
+        Thmanyah
+⁦⚪ 19:00  Asyut Petroleum - El-Mokawloon⁩
+        On Sport Max
+⁧⚪ 20:00  الجزيرة - الحسين⁩
+        الأردن الرياضية
+⁦⚪ 21:30  Al Hilal - Al Draih⁩
+        Thmanyah
+⁦⚪ 22:00  Real Avila - Getafe⁩
+        beIN 3 · MBC Shahid
+⁦⚪ 22:00  Atl. Paso - Sevilla⁩
+        MBC Shahid
+⁦⚪ 22:00  El Geish - Al Ittihad Alexandria⁩
+        ON Sport</desc>
     <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/dubai_matches_7.png" />
   </programme>
   <programme start="20261202203000 +0000" stop="20261202205500 +0000" channel="TodayMatchesDubai">
@@ -2426,7 +2439,41 @@
 ⁦🔴 00:15  AFC Bournemouth - Brighton &amp; Hove Albion⁩
         beIN 7 · Sky Tennis
 ⁦🔴 00:30  Barcelona - Atl. Madrid⁩
-        beIN 1 · Premier Sports 2 · beIN EN 1</desc>
+        beIN 1 · Premier Sports 2 · beIN EN 1
+⁦⏳ 14:00  Adelaide United - BG Pathum United⁩
+        beIN 5
+⁦⚪ 14:00  Shanghai Shenhua - Svay Rieng FC⁩
+        beIN 3
+⁦⚪ 14:00  Lion City Sailors FC - Tai Po FC⁩
+        beIN 4
+⁦⚪ 14:00  Machida Zelvia - Tampine Rovers⁩
+        beIN 2
+⁦⚪ 16:15  Kitchee - Kuching City⁩
+        beIN 6
+⁦⚪ 16:15  Phnom Penh Crown FC - Gangwon⁩
+        beIN 8
+⁦⚪ 16:30  Pharco FC - Ismaily SC⁩
+        ON Sport
+⁦⚪ 16:30  El-Mansoura SC - Al-Sekka Al-Hadid⁩
+        On Sport Plus
+⁧⚪ 17:00  السلط - العربي⁩
+        الأردن الرياضية
+⁦⚪ 18:40  Al Shabab FC - Al Ettifaq⁩
+        Thmanyah
+⁦⚪ 18:45  Al Taawoun FC - Abha Club⁩
+        Thmanyah
+⁦⚪ 19:00  Asyut Petroleum - El-Mokawloon⁩
+        On Sport Max
+⁧⚪ 20:00  الجزيرة - الحسين⁩
+        الأردن الرياضية
+⁦⚪ 21:30  Al Hilal - Al Draih⁩
+        Thmanyah
+⁦⚪ 22:00  Real Avila - Getafe⁩
+        beIN 3 · MBC Shahid
+⁦⚪ 22:00  Atl. Paso - Sevilla⁩
+        MBC Shahid
+⁦⚪ 22:00  El Geish - Al Ittihad Alexandria⁩
+        ON Sport</desc>
     <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/dubai_matches_7.png" />
   </programme>
   <programme start="20261202205500 +0000" stop="20261202212500 +0000" channel="TodayMatchesDubai">
@@ -2463,7 +2510,41 @@
 ⁦🔴 00:15  AFC Bournemouth - Brighton &amp; Hove Albion⁩
         beIN 7 · Sky Tennis
 ⁦🔴 00:30  Barcelona - Atl. Madrid⁩
-        beIN 1 · Premier Sports 2 · beIN EN 1</desc>
+        beIN 1 · Premier Sports 2 · beIN EN 1
+⁦⏳ 14:00  Adelaide United - BG Pathum United⁩
+        beIN 5
+⁦⚪ 14:00  Shanghai Shenhua - Svay Rieng FC⁩
+        beIN 3
+⁦⚪ 14:00  Lion City Sailors FC - Tai Po FC⁩
+        beIN 4
+⁦⚪ 14:00  Machida Zelvia - Tampine Rovers⁩
+        beIN 2
+⁦⚪ 16:15  Kitchee - Kuching City⁩
+        beIN 6
+⁦⚪ 16:15  Phnom Penh Crown FC - Gangwon⁩
+        beIN 8
+⁦⚪ 16:30  Pharco FC - Ismaily SC⁩
+        ON Sport
+⁦⚪ 16:30  El-Mansoura SC - Al-Sekka Al-Hadid⁩
+        On Sport Plus
+⁧⚪ 17:00  السلط - العربي⁩
+        الأردن الرياضية
+⁦⚪ 18:40  Al Shabab FC - Al Ettifaq⁩
+        Thmanyah
+⁦⚪ 18:45  Al Taawoun FC - Abha Club⁩
+        Thmanyah
+⁦⚪ 19:00  Asyut Petroleum - El-Mokawloon⁩
+        On Sport Max
+⁧⚪ 20:00  الجزيرة - الحسين⁩
+        الأردن الرياضية
+⁦⚪ 21:30  Al Hilal - Al Draih⁩
+        Thmanyah
+⁦⚪ 22:00  Real Avila - Getafe⁩
+        beIN 3 · MBC Shahid
+⁦⚪ 22:00  Atl. Paso - Sevilla⁩
+        MBC Shahid
+⁦⚪ 22:00  El Geish - Al Ittihad Alexandria⁩
+        ON Sport</desc>
     <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/dubai_matches_7.png" />
   </programme>
   <programme start="20261202212500 +0000" stop="20261202214000 +0000" channel="TodayMatchesDubai">
@@ -2490,7 +2571,41 @@
 ⁦🔴 00:15  AFC Bournemouth - Brighton &amp; Hove Albion⁩
         beIN 7 · Sky Tennis
 ⁦🔴 00:30  Barcelona - Atl. Madrid⁩
-        beIN 1 · Premier Sports 2 · beIN EN 1</desc>
+        beIN 1 · Premier Sports 2 · beIN EN 1
+⁦⏳ 14:00  Adelaide United - BG Pathum United⁩
+        beIN 5
+⁦⚪ 14:00  Shanghai Shenhua - Svay Rieng FC⁩
+        beIN 3
+⁦⚪ 14:00  Lion City Sailors FC - Tai Po FC⁩
+        beIN 4
+⁦⚪ 14:00  Machida Zelvia - Tampine Rovers⁩
+        beIN 2
+⁦⚪ 16:15  Kitchee - Kuching City⁩
+        beIN 6
+⁦⚪ 16:15  Phnom Penh Crown FC - Gangwon⁩
+        beIN 8
+⁦⚪ 16:30  Pharco FC - Ismaily SC⁩
+        ON Sport
+⁦⚪ 16:30  El-Mansoura SC - Al-Sekka Al-Hadid⁩
+        On Sport Plus
+⁧⚪ 17:00  السلط - العربي⁩
+        الأردن الرياضية
+⁦⚪ 18:40  Al Shabab FC - Al Ettifaq⁩
+        Thmanyah
+⁦⚪ 18:45  Al Taawoun FC - Abha Club⁩
+        Thmanyah
+⁦⚪ 19:00  Asyut Petroleum - El-Mokawloon⁩
+        On Sport Max
+⁧⚪ 20:00  الجزيرة - الحسين⁩
+        الأردن الرياضية
+⁦⚪ 21:30  Al Hilal - Al Draih⁩
+        Thmanyah
+⁦⚪ 22:00  Real Avila - Getafe⁩
+        beIN 3 · MBC Shahid
+⁦⚪ 22:00  Atl. Paso - Sevilla⁩
+        MBC Shahid
+⁦⚪ 22:00  El Geish - Al Ittihad Alexandria⁩
+        ON Sport</desc>
     <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/dubai_matches_7.png" />
   </programme>
   <programme start="20261202214000 +0000" stop="20261202215500 +0000" channel="TodayMatchesDubai">
@@ -2513,7 +2628,41 @@
 ⁦🔴 00:15  AFC Bournemouth - Brighton &amp; Hove Albion⁩
         beIN 7 · Sky Tennis
 ⁦🔴 00:30  Barcelona - Atl. Madrid⁩
-        beIN 1 · Premier Sports 2 · beIN EN 1</desc>
+        beIN 1 · Premier Sports 2 · beIN EN 1
+⁦⏳ 14:00  Adelaide United - BG Pathum United⁩
+        beIN 5
+⁦⚪ 14:00  Shanghai Shenhua - Svay Rieng FC⁩
+        beIN 3
+⁦⚪ 14:00  Lion City Sailors FC - Tai Po FC⁩
+        beIN 4
+⁦⚪ 14:00  Machida Zelvia - Tampine Rovers⁩
+        beIN 2
+⁦⚪ 16:15  Kitchee - Kuching City⁩
+        beIN 6
+⁦⚪ 16:15  Phnom Penh Crown FC - Gangwon⁩
+        beIN 8
+⁦⚪ 16:30  Pharco FC - Ismaily SC⁩
+        ON Sport
+⁦⚪ 16:30  El-Mansoura SC - Al-Sekka Al-Hadid⁩
+        On Sport Plus
+⁧⚪ 17:00  السلط - العربي⁩
+        الأردن الرياضية
+⁦⚪ 18:40  Al Shabab FC - Al Ettifaq⁩
+        Thmanyah
+⁦⚪ 18:45  Al Taawoun FC - Abha Club⁩
+        Thmanyah
+⁦⚪ 19:00  Asyut Petroleum - El-Mokawloon⁩
+        On Sport Max
+⁧⚪ 20:00  الجزيرة - الحسين⁩
+        الأردن الرياضية
+⁦⚪ 21:30  Al Hilal - Al Draih⁩
+        Thmanyah
+⁦⚪ 22:00  Real Avila - Getafe⁩
+        beIN 3 · MBC Shahid
+⁦⚪ 22:00  Atl. Paso - Sevilla⁩
+        MBC Shahid
+⁦⚪ 22:00  El Geish - Al Ittihad Alexandria⁩
+        ON Sport</desc>
     <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/dubai_matches_7.png" />
   </programme>
   <programme start="20261202215500 +0000" stop="20261202221000 +0000" channel="TodayMatchesDubai">
@@ -2530,20 +2679,801 @@
 ⁦🔴 00:15  AFC Bournemouth - Brighton &amp; Hove Albion⁩
         beIN 7 · Sky Tennis
 ⁦🔴 00:30  Barcelona - Atl. Madrid⁩
-        beIN 1 · Premier Sports 2 · beIN EN 1</desc>
+        beIN 1 · Premier Sports 2 · beIN EN 1
+⁦⏳ 14:00  Adelaide United - BG Pathum United⁩
+        beIN 5
+⁦⚪ 14:00  Shanghai Shenhua - Svay Rieng FC⁩
+        beIN 3
+⁦⚪ 14:00  Lion City Sailors FC - Tai Po FC⁩
+        beIN 4
+⁦⚪ 14:00  Machida Zelvia - Tampine Rovers⁩
+        beIN 2
+⁦⚪ 16:15  Kitchee - Kuching City⁩
+        beIN 6
+⁦⚪ 16:15  Phnom Penh Crown FC - Gangwon⁩
+        beIN 8
+⁦⚪ 16:30  Pharco FC - Ismaily SC⁩
+        ON Sport
+⁦⚪ 16:30  El-Mansoura SC - Al-Sekka Al-Hadid⁩
+        On Sport Plus
+⁧⚪ 17:00  السلط - العربي⁩
+        الأردن الرياضية
+⁦⚪ 18:40  Al Shabab FC - Al Ettifaq⁩
+        Thmanyah
+⁦⚪ 18:45  Al Taawoun FC - Abha Club⁩
+        Thmanyah
+⁦⚪ 19:00  Asyut Petroleum - El-Mokawloon⁩
+        On Sport Max
+⁧⚪ 20:00  الجزيرة - الحسين⁩
+        الأردن الرياضية
+⁦⚪ 21:30  Al Hilal - Al Draih⁩
+        Thmanyah
+⁦⚪ 22:00  Real Avila - Getafe⁩
+        beIN 3 · MBC Shahid
+⁦⚪ 22:00  Atl. Paso - Sevilla⁩
+        MBC Shahid
+⁦⚪ 22:00  El Geish - Al Ittihad Alexandria⁩
+        ON Sport</desc>
     <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/dubai_matches_7.png" />
   </programme>
   <programme start="20261202221000 +0000" stop="20261202222500 +0000" channel="TodayMatchesDubai">
     <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨Barcelona - Atl. Madrid · beIN 1 · Premier Sports 2 · beIN EN 1⁩⁩</title>
     <desc lang="ar">مباريات الخميس 03/12 — بتوقيت الإمارات
 ⁦🔴 00:30  Barcelona - Atl. Madrid⁩
-        beIN 1 · Premier Sports 2 · beIN EN 1</desc>
+        beIN 1 · Premier Sports 2 · beIN EN 1
+⁦⏳ 14:00  Adelaide United - BG Pathum United⁩
+        beIN 5
+⁦⚪ 14:00  Shanghai Shenhua - Svay Rieng FC⁩
+        beIN 3
+⁦⚪ 14:00  Lion City Sailors FC - Tai Po FC⁩
+        beIN 4
+⁦⚪ 14:00  Machida Zelvia - Tampine Rovers⁩
+        beIN 2
+⁦⚪ 16:15  Kitchee - Kuching City⁩
+        beIN 6
+⁦⚪ 16:15  Phnom Penh Crown FC - Gangwon⁩
+        beIN 8
+⁦⚪ 16:30  Pharco FC - Ismaily SC⁩
+        ON Sport
+⁦⚪ 16:30  El-Mansoura SC - Al-Sekka Al-Hadid⁩
+        On Sport Plus
+⁧⚪ 17:00  السلط - العربي⁩
+        الأردن الرياضية
+⁦⚪ 18:40  Al Shabab FC - Al Ettifaq⁩
+        Thmanyah
+⁦⚪ 18:45  Al Taawoun FC - Abha Club⁩
+        Thmanyah
+⁦⚪ 19:00  Asyut Petroleum - El-Mokawloon⁩
+        On Sport Max
+⁧⚪ 20:00  الجزيرة - الحسين⁩
+        الأردن الرياضية
+⁦⚪ 21:30  Al Hilal - Al Draih⁩
+        Thmanyah
+⁦⚪ 22:00  Real Avila - Getafe⁩
+        beIN 3 · MBC Shahid
+⁦⚪ 22:00  Atl. Paso - Sevilla⁩
+        MBC Shahid
+⁦⚪ 22:00  El Geish - Al Ittihad Alexandria⁩
+        ON Sport</desc>
     <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/dubai_matches_7.png" />
   </programme>
-  <programme start="20261202222500 +0000" stop="20261203200000 +0000" channel="TodayMatchesDubai">
-    <title lang="ar">⁧انتهت مباريات اليوم — 9 مباريات⁩</title>
+  <programme start="20261202222500 +0000" stop="20261203070000 +0000" channel="TodayMatchesDubai">
+    <title lang="ar">⁦⏳ بعد 11 ساعة و35 دقيقة ⁨·⁩ ⁨Adelaide United - BG Pathum United · beIN 5⁩⁩</title>
+    <desc lang="ar">مباريات الخميس 03/12 — بتوقيت الإمارات
+⁦⏳ 14:00  Adelaide United - BG Pathum United⁩
+        beIN 5
+⁦⚪ 14:00  Shanghai Shenhua - Svay Rieng FC⁩
+        beIN 3
+⁦⚪ 14:00  Lion City Sailors FC - Tai Po FC⁩
+        beIN 4
+⁦⚪ 14:00  Machida Zelvia - Tampine Rovers⁩
+        beIN 2
+⁦⚪ 16:15  Kitchee - Kuching City⁩
+        beIN 6
+⁦⚪ 16:15  Phnom Penh Crown FC - Gangwon⁩
+        beIN 8
+⁦⚪ 16:30  Pharco FC - Ismaily SC⁩
+        ON Sport
+⁦⚪ 16:30  El-Mansoura SC - Al-Sekka Al-Hadid⁩
+        On Sport Plus
+⁧⚪ 17:00  السلط - العربي⁩
+        الأردن الرياضية
+⁦⚪ 18:40  Al Shabab FC - Al Ettifaq⁩
+        Thmanyah
+⁦⚪ 18:45  Al Taawoun FC - Abha Club⁩
+        Thmanyah
+⁦⚪ 19:00  Asyut Petroleum - El-Mokawloon⁩
+        On Sport Max
+⁧⚪ 20:00  الجزيرة - الحسين⁩
+        الأردن الرياضية
+⁦⚪ 21:30  Al Hilal - Al Draih⁩
+        Thmanyah
+⁦⚪ 22:00  Real Avila - Getafe⁩
+        beIN 3 · MBC Shahid
+⁦⚪ 22:00  Atl. Paso - Sevilla⁩
+        MBC Shahid
+⁦⚪ 22:00  El Geish - Al Ittihad Alexandria⁩
+        ON Sport</desc>
+    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/dubai_matches_7.png" />
+  </programme>
+  <programme start="20261203070000 +0000" stop="20261203080000 +0000" channel="TodayMatchesDubai">
+    <title lang="ar">⁦⏳ بعد 3 ساعات ⁨·⁩ ⁨Adelaide United - BG Pathum United · beIN 5⁩⁩</title>
+    <desc lang="ar">مباريات الخميس 03/12 — بتوقيت الإمارات
+⁦⏳ 14:00  Adelaide United - BG Pathum United⁩
+        beIN 5
+⁦⚪ 14:00  Shanghai Shenhua - Svay Rieng FC⁩
+        beIN 3
+⁦⚪ 14:00  Lion City Sailors FC - Tai Po FC⁩
+        beIN 4
+⁦⚪ 14:00  Machida Zelvia - Tampine Rovers⁩
+        beIN 2
+⁦⚪ 16:15  Kitchee - Kuching City⁩
+        beIN 6
+⁦⚪ 16:15  Phnom Penh Crown FC - Gangwon⁩
+        beIN 8
+⁦⚪ 16:30  Pharco FC - Ismaily SC⁩
+        ON Sport
+⁦⚪ 16:30  El-Mansoura SC - Al-Sekka Al-Hadid⁩
+        On Sport Plus
+⁧⚪ 17:00  السلط - العربي⁩
+        الأردن الرياضية
+⁦⚪ 18:40  Al Shabab FC - Al Ettifaq⁩
+        Thmanyah
+⁦⚪ 18:45  Al Taawoun FC - Abha Club⁩
+        Thmanyah
+⁦⚪ 19:00  Asyut Petroleum - El-Mokawloon⁩
+        On Sport Max
+⁧⚪ 20:00  الجزيرة - الحسين⁩
+        الأردن الرياضية
+⁦⚪ 21:30  Al Hilal - Al Draih⁩
+        Thmanyah
+⁦⚪ 22:00  Real Avila - Getafe⁩
+        beIN 3 · MBC Shahid
+⁦⚪ 22:00  Atl. Paso - Sevilla⁩
+        MBC Shahid
+⁦⚪ 22:00  El Geish - Al Ittihad Alexandria⁩
+        ON Sport</desc>
+    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/dubai_matches_7.png" />
+  </programme>
+  <programme start="20261203080000 +0000" stop="20261203090000 +0000" channel="TodayMatchesDubai">
+    <title lang="ar">⁦⏳ بعد ساعتين ⁨·⁩ ⁨Adelaide United - BG Pathum United · beIN 5⁩⁩</title>
+    <desc lang="ar">مباريات الخميس 03/12 — بتوقيت الإمارات
+⁦⏳ 14:00  Adelaide United - BG Pathum United⁩
+        beIN 5
+⁦⚪ 14:00  Shanghai Shenhua - Svay Rieng FC⁩
+        beIN 3
+⁦⚪ 14:00  Lion City Sailors FC - Tai Po FC⁩
+        beIN 4
+⁦⚪ 14:00  Machida Zelvia - Tampine Rovers⁩
+        beIN 2
+⁦⚪ 16:15  Kitchee - Kuching City⁩
+        beIN 6
+⁦⚪ 16:15  Phnom Penh Crown FC - Gangwon⁩
+        beIN 8
+⁦⚪ 16:30  Pharco FC - Ismaily SC⁩
+        ON Sport
+⁦⚪ 16:30  El-Mansoura SC - Al-Sekka Al-Hadid⁩
+        On Sport Plus
+⁧⚪ 17:00  السلط - العربي⁩
+        الأردن الرياضية
+⁦⚪ 18:40  Al Shabab FC - Al Ettifaq⁩
+        Thmanyah
+⁦⚪ 18:45  Al Taawoun FC - Abha Club⁩
+        Thmanyah
+⁦⚪ 19:00  Asyut Petroleum - El-Mokawloon⁩
+        On Sport Max
+⁧⚪ 20:00  الجزيرة - الحسين⁩
+        الأردن الرياضية
+⁦⚪ 21:30  Al Hilal - Al Draih⁩
+        Thmanyah
+⁦⚪ 22:00  Real Avila - Getafe⁩
+        beIN 3 · MBC Shahid
+⁦⚪ 22:00  Atl. Paso - Sevilla⁩
+        MBC Shahid
+⁦⚪ 22:00  El Geish - Al Ittihad Alexandria⁩
+        ON Sport</desc>
+    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/dubai_matches_7.png" />
+  </programme>
+  <programme start="20261203090000 +0000" stop="20261203091500 +0000" channel="TodayMatchesDubai">
+    <title lang="ar">⁦⏳ بعد ساعة ⁨·⁩ ⁨Adelaide United - BG Pathum United · beIN 5⁩⁩</title>
+    <desc lang="ar">مباريات الخميس 03/12 — بتوقيت الإمارات
+⁦⏳ 14:00  Adelaide United - BG Pathum United⁩
+        beIN 5
+⁦⚪ 14:00  Shanghai Shenhua - Svay Rieng FC⁩
+        beIN 3
+⁦⚪ 14:00  Lion City Sailors FC - Tai Po FC⁩
+        beIN 4
+⁦⚪ 14:00  Machida Zelvia - Tampine Rovers⁩
+        beIN 2
+⁦⚪ 16:15  Kitchee - Kuching City⁩
+        beIN 6
+⁦⚪ 16:15  Phnom Penh Crown FC - Gangwon⁩
+        beIN 8
+⁦⚪ 16:30  Pharco FC - Ismaily SC⁩
+        ON Sport
+⁦⚪ 16:30  El-Mansoura SC - Al-Sekka Al-Hadid⁩
+        On Sport Plus
+⁧⚪ 17:00  السلط - العربي⁩
+        الأردن الرياضية
+⁦⚪ 18:40  Al Shabab FC - Al Ettifaq⁩
+        Thmanyah
+⁦⚪ 18:45  Al Taawoun FC - Abha Club⁩
+        Thmanyah
+⁦⚪ 19:00  Asyut Petroleum - El-Mokawloon⁩
+        On Sport Max
+⁧⚪ 20:00  الجزيرة - الحسين⁩
+        الأردن الرياضية
+⁦⚪ 21:30  Al Hilal - Al Draih⁩
+        Thmanyah
+⁦⚪ 22:00  Real Avila - Getafe⁩
+        beIN 3 · MBC Shahid
+⁦⚪ 22:00  Atl. Paso - Sevilla⁩
+        MBC Shahid
+⁦⚪ 22:00  El Geish - Al Ittihad Alexandria⁩
+        ON Sport</desc>
+    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/dubai_matches_7.png" />
+  </programme>
+  <programme start="20261203091500 +0000" stop="20261203093000 +0000" channel="TodayMatchesDubai">
+    <title lang="ar">⁦⏳ بعد 45 دقيقة ⁨·⁩ ⁨Adelaide United - BG Pathum United · beIN 5⁩⁩</title>
+    <desc lang="ar">مباريات الخميس 03/12 — بتوقيت الإمارات
+⁦⏳ 14:00  Adelaide United - BG Pathum United⁩
+        beIN 5
+⁦⚪ 14:00  Shanghai Shenhua - Svay Rieng FC⁩
+        beIN 3
+⁦⚪ 14:00  Lion City Sailors FC - Tai Po FC⁩
+        beIN 4
+⁦⚪ 14:00  Machida Zelvia - Tampine Rovers⁩
+        beIN 2
+⁦⚪ 16:15  Kitchee - Kuching City⁩
+        beIN 6
+⁦⚪ 16:15  Phnom Penh Crown FC - Gangwon⁩
+        beIN 8
+⁦⚪ 16:30  Pharco FC - Ismaily SC⁩
+        ON Sport
+⁦⚪ 16:30  El-Mansoura SC - Al-Sekka Al-Hadid⁩
+        On Sport Plus
+⁧⚪ 17:00  السلط - العربي⁩
+        الأردن الرياضية
+⁦⚪ 18:40  Al Shabab FC - Al Ettifaq⁩
+        Thmanyah
+⁦⚪ 18:45  Al Taawoun FC - Abha Club⁩
+        Thmanyah
+⁦⚪ 19:00  Asyut Petroleum - El-Mokawloon⁩
+        On Sport Max
+⁧⚪ 20:00  الجزيرة - الحسين⁩
+        الأردن الرياضية
+⁦⚪ 21:30  Al Hilal - Al Draih⁩
+        Thmanyah
+⁦⚪ 22:00  Real Avila - Getafe⁩
+        beIN 3 · MBC Shahid
+⁦⚪ 22:00  Atl. Paso - Sevilla⁩
+        MBC Shahid
+⁦⚪ 22:00  El Geish - Al Ittihad Alexandria⁩
+        ON Sport</desc>
+    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/dubai_matches_7.png" />
+  </programme>
+  <programme start="20261203093000 +0000" stop="20261203100000 +0000" channel="TodayMatchesDubai">
+    <title lang="ar">⁦⏳ بعد 30 دقيقة ⁨·⁩ ⁨Adelaide United - BG Pathum United · beIN 5⁩⁩</title>
+    <desc lang="ar">مباريات الخميس 03/12 — بتوقيت الإمارات
+⁦⏳ 14:00  Adelaide United - BG Pathum United⁩
+        beIN 5
+⁦⚪ 14:00  Shanghai Shenhua - Svay Rieng FC⁩
+        beIN 3
+⁦⚪ 14:00  Lion City Sailors FC - Tai Po FC⁩
+        beIN 4
+⁦⚪ 14:00  Machida Zelvia - Tampine Rovers⁩
+        beIN 2
+⁦⚪ 16:15  Kitchee - Kuching City⁩
+        beIN 6
+⁦⚪ 16:15  Phnom Penh Crown FC - Gangwon⁩
+        beIN 8
+⁦⚪ 16:30  Pharco FC - Ismaily SC⁩
+        ON Sport
+⁦⚪ 16:30  El-Mansoura SC - Al-Sekka Al-Hadid⁩
+        On Sport Plus
+⁧⚪ 17:00  السلط - العربي⁩
+        الأردن الرياضية
+⁦⚪ 18:40  Al Shabab FC - Al Ettifaq⁩
+        Thmanyah
+⁦⚪ 18:45  Al Taawoun FC - Abha Club⁩
+        Thmanyah
+⁦⚪ 19:00  Asyut Petroleum - El-Mokawloon⁩
+        On Sport Max
+⁧⚪ 20:00  الجزيرة - الحسين⁩
+        الأردن الرياضية
+⁦⚪ 21:30  Al Hilal - Al Draih⁩
+        Thmanyah
+⁦⚪ 22:00  Real Avila - Getafe⁩
+        beIN 3 · MBC Shahid
+⁦⚪ 22:00  Atl. Paso - Sevilla⁩
+        MBC Shahid
+⁦⚪ 22:00  El Geish - Al Ittihad Alexandria⁩
+        ON Sport</desc>
+    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/dubai_matches_7.png" />
+  </programme>
+  <programme start="20261203100000 +0000" stop="20261203115500 +0000" channel="TodayMatchesDubai">
+    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨Machida Zelvia - Tampine Rovers · beIN 2⁩⁩</title>
+    <desc lang="ar">مباريات الخميس 03/12 — بتوقيت الإمارات
+⁦🔴 14:00  Adelaide United - BG Pathum United⁩
+        beIN 5
+⁦🔴 14:00  Shanghai Shenhua - Svay Rieng FC⁩
+        beIN 3
+⁦🔴 14:00  Lion City Sailors FC - Tai Po FC⁩
+        beIN 4
+⁦🔴 14:00  Machida Zelvia - Tampine Rovers⁩
+        beIN 2
+⁦⏳ 16:15  Kitchee - Kuching City⁩
+        beIN 6
+⁦⚪ 16:15  Phnom Penh Crown FC - Gangwon⁩
+        beIN 8
+⁦⚪ 16:30  Pharco FC - Ismaily SC⁩
+        ON Sport
+⁦⚪ 16:30  El-Mansoura SC - Al-Sekka Al-Hadid⁩
+        On Sport Plus
+⁧⚪ 17:00  السلط - العربي⁩
+        الأردن الرياضية
+⁦⚪ 18:40  Al Shabab FC - Al Ettifaq⁩
+        Thmanyah
+⁦⚪ 18:45  Al Taawoun FC - Abha Club⁩
+        Thmanyah
+⁦⚪ 19:00  Asyut Petroleum - El-Mokawloon⁩
+        On Sport Max
+⁧⚪ 20:00  الجزيرة - الحسين⁩
+        الأردن الرياضية
+⁦⚪ 21:30  Al Hilal - Al Draih⁩
+        Thmanyah
+⁦⚪ 22:00  Real Avila - Getafe⁩
+        beIN 3 · MBC Shahid
+⁦⚪ 22:00  Atl. Paso - Sevilla⁩
+        MBC Shahid
+⁦⚪ 22:00  El Geish - Al Ittihad Alexandria⁩
+        ON Sport</desc>
+    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/dubai_matches_7.png" />
+  </programme>
+  <programme start="20261203115500 +0000" stop="20261203120000 +0000" channel="TodayMatchesDubai">
+    <title lang="ar">⁦⏳ بعد 20 دقيقة ⁨·⁩ ⁨Kitchee - Kuching City · beIN 6⁩⁩</title>
+    <desc lang="ar">مباريات الخميس 03/12 — بتوقيت الإمارات
+⁦⏳ 16:15  Kitchee - Kuching City⁩
+        beIN 6
+⁦⚪ 16:15  Phnom Penh Crown FC - Gangwon⁩
+        beIN 8
+⁦⚪ 16:30  Pharco FC - Ismaily SC⁩
+        ON Sport
+⁦⚪ 16:30  El-Mansoura SC - Al-Sekka Al-Hadid⁩
+        On Sport Plus
+⁧⚪ 17:00  السلط - العربي⁩
+        الأردن الرياضية
+⁦⚪ 18:40  Al Shabab FC - Al Ettifaq⁩
+        Thmanyah
+⁦⚪ 18:45  Al Taawoun FC - Abha Club⁩
+        Thmanyah
+⁦⚪ 19:00  Asyut Petroleum - El-Mokawloon⁩
+        On Sport Max
+⁧⚪ 20:00  الجزيرة - الحسين⁩
+        الأردن الرياضية
+⁦⚪ 21:30  Al Hilal - Al Draih⁩
+        Thmanyah
+⁦⚪ 22:00  Real Avila - Getafe⁩
+        beIN 3 · MBC Shahid
+⁦⚪ 22:00  Atl. Paso - Sevilla⁩
+        MBC Shahid
+⁦⚪ 22:00  El Geish - Al Ittihad Alexandria⁩
+        ON Sport</desc>
+    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/dubai_matches_7.png" />
+  </programme>
+  <programme start="20261203120000 +0000" stop="20261203121500 +0000" channel="TodayMatchesDubai">
+    <title lang="ar">⁦⏳ بعد 15 دقيقة ⁨·⁩ ⁨Kitchee - Kuching City · beIN 6⁩⁩</title>
+    <desc lang="ar">مباريات الخميس 03/12 — بتوقيت الإمارات
+⁦⏳ 16:15  Kitchee - Kuching City⁩
+        beIN 6
+⁦⚪ 16:15  Phnom Penh Crown FC - Gangwon⁩
+        beIN 8
+⁦⚪ 16:30  Pharco FC - Ismaily SC⁩
+        ON Sport
+⁦⚪ 16:30  El-Mansoura SC - Al-Sekka Al-Hadid⁩
+        On Sport Plus
+⁧⚪ 17:00  السلط - العربي⁩
+        الأردن الرياضية
+⁦⚪ 18:40  Al Shabab FC - Al Ettifaq⁩
+        Thmanyah
+⁦⚪ 18:45  Al Taawoun FC - Abha Club⁩
+        Thmanyah
+⁦⚪ 19:00  Asyut Petroleum - El-Mokawloon⁩
+        On Sport Max
+⁧⚪ 20:00  الجزيرة - الحسين⁩
+        الأردن الرياضية
+⁦⚪ 21:30  Al Hilal - Al Draih⁩
+        Thmanyah
+⁦⚪ 22:00  Real Avila - Getafe⁩
+        beIN 3 · MBC Shahid
+⁦⚪ 22:00  Atl. Paso - Sevilla⁩
+        MBC Shahid
+⁦⚪ 22:00  El Geish - Al Ittihad Alexandria⁩
+        ON Sport</desc>
+    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/dubai_matches_7.png" />
+  </programme>
+  <programme start="20261203121500 +0000" stop="20261203123000 +0000" channel="TodayMatchesDubai">
+    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨Phnom Penh Crown FC - Gangwon · beIN 8⁩⁩</title>
+    <desc lang="ar">مباريات الخميس 03/12 — بتوقيت الإمارات
+⁦🔴 16:15  Kitchee - Kuching City⁩
+        beIN 6
+⁦🔴 16:15  Phnom Penh Crown FC - Gangwon⁩
+        beIN 8
+⁦⏳ 16:30  Pharco FC - Ismaily SC⁩
+        ON Sport
+⁦⚪ 16:30  El-Mansoura SC - Al-Sekka Al-Hadid⁩
+        On Sport Plus
+⁧⚪ 17:00  السلط - العربي⁩
+        الأردن الرياضية
+⁦⚪ 18:40  Al Shabab FC - Al Ettifaq⁩
+        Thmanyah
+⁦⚪ 18:45  Al Taawoun FC - Abha Club⁩
+        Thmanyah
+⁦⚪ 19:00  Asyut Petroleum - El-Mokawloon⁩
+        On Sport Max
+⁧⚪ 20:00  الجزيرة - الحسين⁩
+        الأردن الرياضية
+⁦⚪ 21:30  Al Hilal - Al Draih⁩
+        Thmanyah
+⁦⚪ 22:00  Real Avila - Getafe⁩
+        beIN 3 · MBC Shahid
+⁦⚪ 22:00  Atl. Paso - Sevilla⁩
+        MBC Shahid
+⁦⚪ 22:00  El Geish - Al Ittihad Alexandria⁩
+        ON Sport</desc>
+    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/dubai_matches_7.png" />
+  </programme>
+  <programme start="20261203123000 +0000" stop="20261203130000 +0000" channel="TodayMatchesDubai">
+    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨El-Mansoura SC - Al-Sekka Al-Hadid · On Sport Plus⁩⁩</title>
+    <desc lang="ar">مباريات الخميس 03/12 — بتوقيت الإمارات
+⁦🔴 16:15  Kitchee - Kuching City⁩
+        beIN 6
+⁦🔴 16:15  Phnom Penh Crown FC - Gangwon⁩
+        beIN 8
+⁦🔴 16:30  Pharco FC - Ismaily SC⁩
+        ON Sport
+⁦🔴 16:30  El-Mansoura SC - Al-Sekka Al-Hadid⁩
+        On Sport Plus
+⁧⏳ 17:00  السلط - العربي⁩
+        الأردن الرياضية
+⁦⚪ 18:40  Al Shabab FC - Al Ettifaq⁩
+        Thmanyah
+⁦⚪ 18:45  Al Taawoun FC - Abha Club⁩
+        Thmanyah
+⁦⚪ 19:00  Asyut Petroleum - El-Mokawloon⁩
+        On Sport Max
+⁧⚪ 20:00  الجزيرة - الحسين⁩
+        الأردن الرياضية
+⁦⚪ 21:30  Al Hilal - Al Draih⁩
+        Thmanyah
+⁦⚪ 22:00  Real Avila - Getafe⁩
+        beIN 3 · MBC Shahid
+⁦⚪ 22:00  Atl. Paso - Sevilla⁩
+        MBC Shahid
+⁦⚪ 22:00  El Geish - Al Ittihad Alexandria⁩
+        ON Sport</desc>
+    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/dubai_matches_7.png" />
+  </programme>
+  <programme start="20261203130000 +0000" stop="20261203141000 +0000" channel="TodayMatchesDubai">
+    <title lang="ar">⁧🔴 مباشر ⁨·⁩ ⁨السلط - العربي · الأردن الرياضية⁩⁩</title>
+    <desc lang="ar">مباريات الخميس 03/12 — بتوقيت الإمارات
+⁦🔴 16:15  Kitchee - Kuching City⁩
+        beIN 6
+⁦🔴 16:15  Phnom Penh Crown FC - Gangwon⁩
+        beIN 8
+⁦🔴 16:30  Pharco FC - Ismaily SC⁩
+        ON Sport
+⁦🔴 16:30  El-Mansoura SC - Al-Sekka Al-Hadid⁩
+        On Sport Plus
+⁧🔴 17:00  السلط - العربي⁩
+        الأردن الرياضية
+⁦⏳ 18:40  Al Shabab FC - Al Ettifaq⁩
+        Thmanyah
+⁦⚪ 18:45  Al Taawoun FC - Abha Club⁩
+        Thmanyah
+⁦⚪ 19:00  Asyut Petroleum - El-Mokawloon⁩
+        On Sport Max
+⁧⚪ 20:00  الجزيرة - الحسين⁩
+        الأردن الرياضية
+⁦⚪ 21:30  Al Hilal - Al Draih⁩
+        Thmanyah
+⁦⚪ 22:00  Real Avila - Getafe⁩
+        beIN 3 · MBC Shahid
+⁦⚪ 22:00  Atl. Paso - Sevilla⁩
+        MBC Shahid
+⁦⚪ 22:00  El Geish - Al Ittihad Alexandria⁩
+        ON Sport</desc>
+    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/dubai_matches_7.png" />
+  </programme>
+  <programme start="20261203141000 +0000" stop="20261203142500 +0000" channel="TodayMatchesDubai">
+    <title lang="ar">⁧🔴 مباشر ⁨·⁩ ⁨السلط - العربي · الأردن الرياضية⁩⁩</title>
+    <desc lang="ar">مباريات الخميس 03/12 — بتوقيت الإمارات
+⁦🔴 16:30  Pharco FC - Ismaily SC⁩
+        ON Sport
+⁦🔴 16:30  El-Mansoura SC - Al-Sekka Al-Hadid⁩
+        On Sport Plus
+⁧🔴 17:00  السلط - العربي⁩
+        الأردن الرياضية
+⁦⏳ 18:40  Al Shabab FC - Al Ettifaq⁩
+        Thmanyah
+⁦⚪ 18:45  Al Taawoun FC - Abha Club⁩
+        Thmanyah
+⁦⚪ 19:00  Asyut Petroleum - El-Mokawloon⁩
+        On Sport Max
+⁧⚪ 20:00  الجزيرة - الحسين⁩
+        الأردن الرياضية
+⁦⚪ 21:30  Al Hilal - Al Draih⁩
+        Thmanyah
+⁦⚪ 22:00  Real Avila - Getafe⁩
+        beIN 3 · MBC Shahid
+⁦⚪ 22:00  Atl. Paso - Sevilla⁩
+        MBC Shahid
+⁦⚪ 22:00  El Geish - Al Ittihad Alexandria⁩
+        ON Sport</desc>
+    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/dubai_matches_7.png" />
+  </programme>
+  <programme start="20261203142500 +0000" stop="20261203144000 +0000" channel="TodayMatchesDubai">
+    <title lang="ar">⁧🔴 مباشر ⁨·⁩ ⁨السلط - العربي · الأردن الرياضية⁩⁩</title>
+    <desc lang="ar">مباريات الخميس 03/12 — بتوقيت الإمارات
+⁧🔴 17:00  السلط - العربي⁩
+        الأردن الرياضية
+⁦⏳ 18:40  Al Shabab FC - Al Ettifaq⁩
+        Thmanyah
+⁦⚪ 18:45  Al Taawoun FC - Abha Club⁩
+        Thmanyah
+⁦⚪ 19:00  Asyut Petroleum - El-Mokawloon⁩
+        On Sport Max
+⁧⚪ 20:00  الجزيرة - الحسين⁩
+        الأردن الرياضية
+⁦⚪ 21:30  Al Hilal - Al Draih⁩
+        Thmanyah
+⁦⚪ 22:00  Real Avila - Getafe⁩
+        beIN 3 · MBC Shahid
+⁦⚪ 22:00  Atl. Paso - Sevilla⁩
+        MBC Shahid
+⁦⚪ 22:00  El Geish - Al Ittihad Alexandria⁩
+        ON Sport</desc>
+    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/dubai_matches_7.png" />
+  </programme>
+  <programme start="20261203144000 +0000" stop="20261203144500 +0000" channel="TodayMatchesDubai">
+    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨Al Shabab FC - Al Ettifaq · Thmanyah⁩⁩</title>
+    <desc lang="ar">مباريات الخميس 03/12 — بتوقيت الإمارات
+⁧🔴 17:00  السلط - العربي⁩
+        الأردن الرياضية
+⁦🔴 18:40  Al Shabab FC - Al Ettifaq⁩
+        Thmanyah
+⁦⏳ 18:45  Al Taawoun FC - Abha Club⁩
+        Thmanyah
+⁦⚪ 19:00  Asyut Petroleum - El-Mokawloon⁩
+        On Sport Max
+⁧⚪ 20:00  الجزيرة - الحسين⁩
+        الأردن الرياضية
+⁦⚪ 21:30  Al Hilal - Al Draih⁩
+        Thmanyah
+⁦⚪ 22:00  Real Avila - Getafe⁩
+        beIN 3 · MBC Shahid
+⁦⚪ 22:00  Atl. Paso - Sevilla⁩
+        MBC Shahid
+⁦⚪ 22:00  El Geish - Al Ittihad Alexandria⁩
+        ON Sport</desc>
+    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/dubai_matches_7.png" />
+  </programme>
+  <programme start="20261203144500 +0000" stop="20261203145500 +0000" channel="TodayMatchesDubai">
+    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨Al Taawoun FC - Abha Club · Thmanyah⁩⁩</title>
+    <desc lang="ar">مباريات الخميس 03/12 — بتوقيت الإمارات
+⁧🔴 17:00  السلط - العربي⁩
+        الأردن الرياضية
+⁦🔴 18:40  Al Shabab FC - Al Ettifaq⁩
+        Thmanyah
+⁦🔴 18:45  Al Taawoun FC - Abha Club⁩
+        Thmanyah
+⁦⏳ 19:00  Asyut Petroleum - El-Mokawloon⁩
+        On Sport Max
+⁧⚪ 20:00  الجزيرة - الحسين⁩
+        الأردن الرياضية
+⁦⚪ 21:30  Al Hilal - Al Draih⁩
+        Thmanyah
+⁦⚪ 22:00  Real Avila - Getafe⁩
+        beIN 3 · MBC Shahid
+⁦⚪ 22:00  Atl. Paso - Sevilla⁩
+        MBC Shahid
+⁦⚪ 22:00  El Geish - Al Ittihad Alexandria⁩
+        ON Sport</desc>
+    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/dubai_matches_7.png" />
+  </programme>
+  <programme start="20261203145500 +0000" stop="20261203150000 +0000" channel="TodayMatchesDubai">
+    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨Al Taawoun FC - Abha Club · Thmanyah⁩⁩</title>
+    <desc lang="ar">مباريات الخميس 03/12 — بتوقيت الإمارات
+⁦🔴 18:40  Al Shabab FC - Al Ettifaq⁩
+        Thmanyah
+⁦🔴 18:45  Al Taawoun FC - Abha Club⁩
+        Thmanyah
+⁦⏳ 19:00  Asyut Petroleum - El-Mokawloon⁩
+        On Sport Max
+⁧⚪ 20:00  الجزيرة - الحسين⁩
+        الأردن الرياضية
+⁦⚪ 21:30  Al Hilal - Al Draih⁩
+        Thmanyah
+⁦⚪ 22:00  Real Avila - Getafe⁩
+        beIN 3 · MBC Shahid
+⁦⚪ 22:00  Atl. Paso - Sevilla⁩
+        MBC Shahid
+⁦⚪ 22:00  El Geish - Al Ittihad Alexandria⁩
+        ON Sport</desc>
+    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/dubai_matches_7.png" />
+  </programme>
+  <programme start="20261203150000 +0000" stop="20261203160000 +0000" channel="TodayMatchesDubai">
+    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨Asyut Petroleum - El-Mokawloon · On Sport Max⁩⁩</title>
+    <desc lang="ar">مباريات الخميس 03/12 — بتوقيت الإمارات
+⁦🔴 18:40  Al Shabab FC - Al Ettifaq⁩
+        Thmanyah
+⁦🔴 18:45  Al Taawoun FC - Abha Club⁩
+        Thmanyah
+⁦🔴 19:00  Asyut Petroleum - El-Mokawloon⁩
+        On Sport Max
+⁧⏳ 20:00  الجزيرة - الحسين⁩
+        الأردن الرياضية
+⁦⚪ 21:30  Al Hilal - Al Draih⁩
+        Thmanyah
+⁦⚪ 22:00  Real Avila - Getafe⁩
+        beIN 3 · MBC Shahid
+⁦⚪ 22:00  Atl. Paso - Sevilla⁩
+        MBC Shahid
+⁦⚪ 22:00  El Geish - Al Ittihad Alexandria⁩
+        ON Sport</desc>
+    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/dubai_matches_7.png" />
+  </programme>
+  <programme start="20261203160000 +0000" stop="20261203163500 +0000" channel="TodayMatchesDubai">
+    <title lang="ar">⁧🔴 مباشر ⁨·⁩ ⁨الجزيرة - الحسين · الأردن الرياضية⁩⁩</title>
+    <desc lang="ar">مباريات الخميس 03/12 — بتوقيت الإمارات
+⁦🔴 18:40  Al Shabab FC - Al Ettifaq⁩
+        Thmanyah
+⁦🔴 18:45  Al Taawoun FC - Abha Club⁩
+        Thmanyah
+⁦🔴 19:00  Asyut Petroleum - El-Mokawloon⁩
+        On Sport Max
+⁧🔴 20:00  الجزيرة - الحسين⁩
+        الأردن الرياضية
+⁦⏳ 21:30  Al Hilal - Al Draih⁩
+        Thmanyah
+⁦⚪ 22:00  Real Avila - Getafe⁩
+        beIN 3 · MBC Shahid
+⁦⚪ 22:00  Atl. Paso - Sevilla⁩
+        MBC Shahid
+⁦⚪ 22:00  El Geish - Al Ittihad Alexandria⁩
+        ON Sport</desc>
+    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/dubai_matches_7.png" />
+  </programme>
+  <programme start="20261203163500 +0000" stop="20261203164000 +0000" channel="TodayMatchesDubai">
+    <title lang="ar">⁧🔴 مباشر ⁨·⁩ ⁨الجزيرة - الحسين · الأردن الرياضية⁩⁩</title>
+    <desc lang="ar">مباريات الخميس 03/12 — بتوقيت الإمارات
+⁦🔴 18:45  Al Taawoun FC - Abha Club⁩
+        Thmanyah
+⁦🔴 19:00  Asyut Petroleum - El-Mokawloon⁩
+        On Sport Max
+⁧🔴 20:00  الجزيرة - الحسين⁩
+        الأردن الرياضية
+⁦⏳ 21:30  Al Hilal - Al Draih⁩
+        Thmanyah
+⁦⚪ 22:00  Real Avila - Getafe⁩
+        beIN 3 · MBC Shahid
+⁦⚪ 22:00  Atl. Paso - Sevilla⁩
+        MBC Shahid
+⁦⚪ 22:00  El Geish - Al Ittihad Alexandria⁩
+        ON Sport</desc>
+    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/dubai_matches_7.png" />
+  </programme>
+  <programme start="20261203164000 +0000" stop="20261203165500 +0000" channel="TodayMatchesDubai">
+    <title lang="ar">⁧🔴 مباشر ⁨·⁩ ⁨الجزيرة - الحسين · الأردن الرياضية⁩⁩</title>
+    <desc lang="ar">مباريات الخميس 03/12 — بتوقيت الإمارات
+⁦🔴 19:00  Asyut Petroleum - El-Mokawloon⁩
+        On Sport Max
+⁧🔴 20:00  الجزيرة - الحسين⁩
+        الأردن الرياضية
+⁦⏳ 21:30  Al Hilal - Al Draih⁩
+        Thmanyah
+⁦⚪ 22:00  Real Avila - Getafe⁩
+        beIN 3 · MBC Shahid
+⁦⚪ 22:00  Atl. Paso - Sevilla⁩
+        MBC Shahid
+⁦⚪ 22:00  El Geish - Al Ittihad Alexandria⁩
+        ON Sport</desc>
+    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/dubai_matches_7.png" />
+  </programme>
+  <programme start="20261203165500 +0000" stop="20261203173000 +0000" channel="TodayMatchesDubai">
+    <title lang="ar">⁧🔴 مباشر ⁨·⁩ ⁨الجزيرة - الحسين · الأردن الرياضية⁩⁩</title>
+    <desc lang="ar">مباريات الخميس 03/12 — بتوقيت الإمارات
+⁧🔴 20:00  الجزيرة - الحسين⁩
+        الأردن الرياضية
+⁦⏳ 21:30  Al Hilal - Al Draih⁩
+        Thmanyah
+⁦⚪ 22:00  Real Avila - Getafe⁩
+        beIN 3 · MBC Shahid
+⁦⚪ 22:00  Atl. Paso - Sevilla⁩
+        MBC Shahid
+⁦⚪ 22:00  El Geish - Al Ittihad Alexandria⁩
+        ON Sport</desc>
+    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/dubai_matches_7.png" />
+  </programme>
+  <programme start="20261203173000 +0000" stop="20261203175500 +0000" channel="TodayMatchesDubai">
+    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨Al Hilal - Al Draih · Thmanyah⁩⁩</title>
+    <desc lang="ar">مباريات الخميس 03/12 — بتوقيت الإمارات
+⁧🔴 20:00  الجزيرة - الحسين⁩
+        الأردن الرياضية
+⁦🔴 21:30  Al Hilal - Al Draih⁩
+        Thmanyah
+⁦⏳ 22:00  Real Avila - Getafe⁩
+        beIN 3 · MBC Shahid
+⁦⚪ 22:00  Atl. Paso - Sevilla⁩
+        MBC Shahid
+⁦⚪ 22:00  El Geish - Al Ittihad Alexandria⁩
+        ON Sport</desc>
+    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/dubai_matches_7.png" />
+  </programme>
+  <programme start="20261203175500 +0000" stop="20261203180000 +0000" channel="TodayMatchesDubai">
+    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨Al Hilal - Al Draih · Thmanyah⁩⁩</title>
+    <desc lang="ar">مباريات الخميس 03/12 — بتوقيت الإمارات
+⁦🔴 21:30  Al Hilal - Al Draih⁩
+        Thmanyah
+⁦⏳ 22:00  Real Avila - Getafe⁩
+        beIN 3 · MBC Shahid
+⁦⚪ 22:00  Atl. Paso - Sevilla⁩
+        MBC Shahid
+⁦⚪ 22:00  El Geish - Al Ittihad Alexandria⁩
+        ON Sport</desc>
+    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/dubai_matches_7.png" />
+  </programme>
+  <programme start="20261203180000 +0000" stop="20261203192500 +0000" channel="TodayMatchesDubai">
+    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨El Geish - Al Ittihad Alexandria · ON Sport⁩⁩</title>
+    <desc lang="ar">مباريات الخميس 03/12 — بتوقيت الإمارات
+⁦🔴 21:30  Al Hilal - Al Draih⁩
+        Thmanyah
+⁦🔴 22:00  Real Avila - Getafe⁩
+        beIN 3 · MBC Shahid
+⁦🔴 22:00  Atl. Paso - Sevilla⁩
+        MBC Shahid
+⁦🔴 22:00  El Geish - Al Ittihad Alexandria⁩
+        ON Sport</desc>
+    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/dubai_matches_7.png" />
+  </programme>
+  <programme start="20261203192500 +0000" stop="20261203195500 +0000" channel="TodayMatchesDubai">
+    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨El Geish - Al Ittihad Alexandria · ON Sport⁩⁩</title>
+    <desc lang="ar">مباريات الخميس 03/12 — بتوقيت الإمارات
+⁦🔴 22:00  Real Avila - Getafe⁩
+        beIN 3 · MBC Shahid
+⁦🔴 22:00  Atl. Paso - Sevilla⁩
+        MBC Shahid
+⁦🔴 22:00  El Geish - Al Ittihad Alexandria⁩
+        ON Sport</desc>
+    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/dubai_matches_7.png" />
+  </programme>
+  <programme start="20261203195500 +0000" stop="20261203200000 +0000" channel="TodayMatchesDubai">
+    <title lang="ar">⁧انتهت مباريات اليوم — 26 مباراة⁩</title>
     <desc lang="ar">مباريات الخميس 03/12 — بتوقيت الإمارات
 انتهت مباريات اليوم</desc>
     <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/dubai_matches_7.png" />
+  </programme>
+  <programme start="20261203200000 +0000" stop="20261203215500 +0000" channel="TodayMatchesDubai">
+    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨Juventus - Sassuolo · MBC Shahid · Premier Sports 1 · MBC Action⁩⁩</title>
+    <desc lang="ar">مباريات الجمعة 04/12 — بتوقيت الإمارات
+⁦🔴 00:00  Tottenham - Fulham⁩
+        beIN 1 · Sky Main Event · beIN EN 1 +1
+⁦🔴 00:00  Zaragoza - Burgos CF⁩
+        MBC Shahid
+⁦🔴 00:00  Amorebieta - Osasuna⁩
+        MBC Shahid
+⁦🔴 00:00  Jaen - Valencia⁩
+        MBC Shahid
+⁦🔴 00:00  CD Coria - Malaga⁩
+        MBC Shahid
+⁦🔴 00:00  Juventus - Sassuolo⁩
+        MBC Shahid · Premier Sports 1 · MBC Action</desc>
+    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/dubai_matches_11.png" />
+  </programme>
+  <programme start="20261203215500 +0000" stop="20261204200000 +0000" channel="TodayMatchesDubai">
+    <title lang="ar">⁧انتهت مباريات اليوم — 6 مباريات⁩</title>
+    <desc lang="ar">مباريات الجمعة 04/12 — بتوقيت الإمارات
+انتهت مباريات اليوم</desc>
+    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/dubai_matches_11.png" />
   </programme>
 </tv>
