@@ -645,6 +645,12 @@ class StudyBookReaderActivity : BaseActivity() {
             background = EfbUi.cardBg(this@StudyBookReaderActivity, 0x99000000.toInt(), 24)
             setOnClickListener { dlg.dismiss() }
         }, android.widget.FrameLayout.LayoutParams(dp(48), dp(48), Gravity.TOP or Gravity.END).apply { setMargins(0, dp(28), dp(16), 0) })
+        // The pen palette over the video, to write on it while it plays.
+        box.addView(TextView(this).apply {
+            text = "✏"; textSize = 20f; setTextColor(0xFFFFFFFF.toInt()); gravity = Gravity.CENTER
+            background = EfbUi.cardBg(this@StudyBookReaderActivity, 0xCC2D7FF9.toInt(), 24)
+            setOnClickListener { InkSheet.toggle(this@StudyBookReaderActivity, box); bringToFront() }
+        }, android.widget.FrameLayout.LayoutParams(dp(48), dp(48), Gravity.TOP or Gravity.END).apply { setMargins(0, dp(28), dp(76), 0) })
         dlg.setOnDismissListener { web.destroy() }
         dlg.setContentView(box)
         dlg.show()
