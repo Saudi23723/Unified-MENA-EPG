@@ -130,7 +130,11 @@ class VodDetailActivity : BaseActivity() {
             seasons[s]?.forEach { e -> Downloads.add(this, "e${e.id}", "$name · S$s E${e.num}", poster, Vod.episodeUrl(e.id, e.ext)) }
             toastS("Season $s: downloading ${seasons[s]?.size ?: 0} episodes"); showSeason(s)
         }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = (10 * d).toInt() })
-        val last = App.prefs.getString("last_season_$id", null)?.takeIf { it in seasons } ?: seasons.keys.first()
+        // the episode watched last (owner, 1 Dec 2026: "the selection goes to the last one"): Continue watching keeps
+        // one line per series, the episode played last (or the next one when that one was finished)
+        lastKey = Resume.list().firstOrNull { it.optInt("s") == id }?.optString("k")
+        val lastSeason = lastKey?.let { k -> seasons.entries.firstOrNull { (_, eps) -> eps.any { "e${it.id}" == k } }?.key }
+        val last = lastSeason ?: App.prefs.getString("last_season_$id", null)?.takeIf { it in seasons } ?: seasons.keys.first()
         right.addView(episodesBox)
         showSeason(last)
         // the episode to go on with gets the focus (owner, 27 Nov 2026): OK on it resumes at the minute it stopped
@@ -138,11 +142,12 @@ class VodDetailActivity : BaseActivity() {
     }
     /** the episode to go on with: the one left in the middle, else the one after the last watched, else the first */
     private var target: View? = null
+    private var lastKey: String? = null
 
     private fun showSeason(s: String) {
         App.prefs.edit().putString("last_season_$id", s).apply()
         episodesBox.removeAllViews()
-        var resumeRow: View? = null; var nextRow: View? = null; var afterDone = false; var firstRow: View? = null
+        var resumeRow: View? = null; var nextRow: View? = null; var afterDone = false; var firstRow: View? = null; var lastRow: View? = null
         for (e in seasons[s] ?: emptyList()) {
             val key = "e${e.id}"
             val pos = Resume.get(key)
@@ -165,6 +170,7 @@ class VodDetailActivity : BaseActivity() {
                     showSeason(s); true
                 }
             }
+            if (key == lastKey) lastRow = row
             if (pos > 0 && !done && resumeRow == null) resumeRow = row
             if (done) { afterDone = true; nextRow = null } else if (afterDone && nextRow == null) nextRow = row
             // watched / half watched / not yet (owner, 11 Nov 2026): a red ✓ for a finished episode, amber with a bar
@@ -201,7 +207,7 @@ class VodDetailActivity : BaseActivity() {
             if (firstRow == null) firstRow = row
             episodesBox.addView(row, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = (6 * d).toInt() })
         }
-        target = resumeRow ?: nextRow ?: firstRow
+        target = lastRow ?: resumeRow ?: nextRow ?: firstRow
     }
 
     private fun favButton(rating: String): TextView {
@@ -256,6 +262,9 @@ class VodDetailActivity : BaseActivity() {
 
     override fun onResume() {
         super.onResume()
-        if (series && seasons.isNotEmpty()) App.prefs.getString("last_season_$id", null)?.let { showSeason(it); target?.post { target?.requestFocus() } }
+        if (series && seasons.isNotEmpty()) {
+            lastKey = Resume.list().firstOrNull { it.optInt("s") == id }?.optString("k")
+            App.prefs.getString("last_season_$id", null)?.let { showSeason(it); target?.post { target?.requestFocus() } }
+        }
     }
 }
