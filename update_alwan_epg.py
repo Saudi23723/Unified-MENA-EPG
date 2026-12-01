@@ -1006,8 +1006,13 @@ def parse_poster(post, post_day):
         warn(f"Alwan poster not read: {exc}")
         return []
     W, H = im.size
-    if W < 900 or not (0.45 < H / W < 0.70):
+    if W < 500 or not (0.45 < H / W < 0.70):
+        log(f"Alwan poster skipped: {W}x{H} is not the table's shape")
         return []
+    # Telegram's preview is ~800 px wide: the table is read at the size it was drawn (~1650 px)
+    if W < 1500:
+        im = im.resize((1650, int(H * 1650 / W)), Image.LANCZOS)
+        W, H = im.size
 
     def prep(c, th=140):
         g = ImageOps.grayscale(c)
@@ -1026,12 +1031,29 @@ def parse_poster(post, post_day):
         return " ".join(words)
 
     def read(box, lang="ara"):
-        c = prep(im.crop(box))
-        t = ar(pytesseract.image_to_string(c, lang=lang, config="--psm 7"))
-        return t or ar(pytesseract.image_to_string(c, lang=lang, config="--psm 8"))
+        # a few readings (Telegram's copy is smaller and softer than the drawing): the first that gives a word
+        for th in (140, 110, 170):
+            c = prep(im.crop(box), th)
+            for psm in ("7", "8"):
+                t = ar(pytesseract.image_to_string(c, lang=lang, config="--psm " + psm))
+                if len(t) >= 3:
+                    return t
+        return ""
+
+    def badge(box):
+        # the number in the green pill: the digit most readings agree on
+        votes = {}
+        for th in (110, 140, 170, 200):
+            for psm in ("7", "8", "10"):
+                d0 = re.sub(r"\D", "", pytesseract.image_to_string(prep(im.crop(box), th), lang="eng",
+                                                                   config="--psm " + psm + " -c tessedit_char_whitelist=123456789"))
+                if d0:
+                    votes[d0[0]] = votes.get(d0[0], 0) + 1
+        return max(votes, key=votes.get) if votes else ""
 
     head = pytesseract.image_to_string(prep(im.crop((int(.25 * W), 0, int(.75 * W), int(.16 * H)))), lang="ara+eng", config="--psm 6")
     if "مباريات" not in head and "جدول" not in head:
+        log(f"Alwan poster skipped: no schedule heading ({norm(head)[:60]!r})")
         return []
     day = post_day + timedelta(days=1)                 # "جدول مباريات الغد": tomorrow's table
     m = re.search(r"(\d{1,2})\s*(" + "|".join(AR_MONTHS) + r")\s*(20\d\d)?", head)
@@ -1060,8 +1082,7 @@ def parse_poster(post, post_day):
         b = read((int(.615 * W), y0, int(.725 * W), y1))
         # the competition can sit on two lines ("الدوري الإنجليزي / الممتاز")
         comp = known_comp(ar(pytesseract.image_to_string(prep(im.crop((int(.14 * W), y0 - 8, int(.33 * W), y1 + 8))), lang="ara", config="--psm 6")))
-        ch = re.sub(r"\D", "", pytesseract.image_to_string(prep(im.crop((int(.895 * W), y0, int(.975 * W), y1))), lang="eng",
-                                                           config="--psm 7 -c tessedit_char_whitelist=0123456789"))
+        ch = badge((int(.895 * W), y0, int(.975 * W), y1))
         if not ch:
             continue
         chan = int(ch[0])
@@ -1098,8 +1119,10 @@ def parse_post(post):
         return listed
     # a picture with no Arabic words beside it (Telegram's own footer — "Alwan Sports ❤ 9 3.17K views 13:04" — is
     # not a caption) is the day's poster
-    if _poster_url(post) and not re.search(r"[\u0621-\u064A]{3}", text):
-        return parse_poster(post, post_day)
+    if _poster_url(post):
+        if not re.search(r"[\u0621-\u064A]{3}", text):
+            return parse_poster(post, post_day)
+        log(f"Alwan picture with a caption, read as text: {norm(text)[:50]!r}")
     explicit_day = parse_explicit_date(text, post_day)
     default_day = explicit_day or post_day
 
