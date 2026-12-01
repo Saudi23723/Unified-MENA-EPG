@@ -1333,12 +1333,6 @@
     <display-name lang="ar">الرابعة قرآن</display-name>
     <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/main/logos/alrabiaa_quran.png" />
   </channel>
-  <programme start="20261130211500 +0000" stop="20261130230100 +0000" channel="beIN4K.qa">
-    <title lang="en">Nottingham Forest v Chelsea - English Premier League 2026/2027</title>
-    <desc lang="en">Following a 3-1 win at Stamford Bridge in May, Nottingham Forest are looking to win consecutive league games against Chelsea for the first time since April 1979. Chelsea are unbeaten in their last five away league games against Nottingham Forest, with their three consecutive victories their longest run of league wins at the City Ground.</desc>
-    <category lang="ar">الدوري الإنجليزي الممتاز</category>
-    <category lang="en">English Premier League</category>
-  </programme>
   <programme start="20261130230100 +0000" stop="20261201004200 +0000" channel="beIN4K.qa">
     <title lang="en">Everton v Liverpool - English Premier League 2026/2027</title>
     <desc lang="en">Everton have won just two of their last 31 Premier League games against Liverpool, beating them 2-0 at Anfield in February 2021 and 2-0 at Goodison Park in April 2024. Liverpool have lost just one of their last 15 Premier League away games against Everton, with 10 of their last 14 visits finishing level.</desc>
@@ -2177,20 +2171,6 @@ For the first time 11 Teams and 22 Drivers will compete to win the World Formula
     <desc lang="en">The ultramarathon series features hundreds of participants from 90 countries, with the Asia-Pacific leg set to take place across the high mountains and tropical forests of Thailand.</desc>
     <category lang="ar">ماراثون</category>
     <category lang="en">Marathon</category>
-  </programme>
-  <programme start="20261130222500 +0000" stop="20261130230000 +0000" channel="beINSports1.qa">
-    <title lang="en">Real Madrid vs Alavés - Spanish LaLiga 2026/2027 - Week 14</title>
-    <desc lang="en">The Spanish 2026–27 La Liga season is live and exclusive only on beIN SPORTS. All 380 matches across 38 matchdays are available with a choice of Arabic and English commentary.
-Barcelona are the two-time defending champions, having won their 29th title last season.</desc>
-    <category lang="ar">الدوري الإسباني لكرة القدم</category>
-    <category lang="en">Spanish League - Primera División</category>
-  </programme>
-  <programme start="20261130230000 +0000" stop="20261130233000 +0000" channel="beINSports1.qa">
-    <title lang="en">Deportivo La Coruna vs Barcelona  - Spanish LaLiga 2026/2027 - Week 14</title>
-    <desc lang="en">The Spanish 2026–27 La Liga season is live and exclusive only on beIN SPORTS. All 380 matches across 38 matchdays are available with a choice of Arabic and English commentary.
-Barcelona are the two-time defending champions, having won their 29th title last season.</desc>
-    <category lang="ar">الدوري الإسباني لكرة القدم</category>
-    <category lang="en">Spanish League - Primera División</category>
   </programme>
   <programme start="20261130233000 +0000" stop="20261201000000 +0000" channel="beINSports1.qa">
     <title lang="en">UEFA UCL  Magazine 2026/2027 -MD5 Review</title>
@@ -4682,12 +4662,6 @@ Spotify Camp Nou Stadium</desc>
     <category lang="ar">الدوري الإسباني لكرة القدم</category>
     <category lang="en">Spanish League - Primera División</category>
   </programme>
-  <programme start="20261130210000 +0000" stop="20261130224300 +0000" channel="beINSports4.qa">
-    <title lang="en">PSG vs Lorient - French Ligue 1 2026/2027 - Week 12</title>
-    <desc lang="en">All 306 matches from the Ligue 1 2026 – 2027 season are live and exclusive only on beIN SPORTS. Paris Saint-Germain are the defending Champions having secured their historic 14th top-flight title last season.</desc>
-    <category lang="ar">الدوري الفرنسي</category>
-    <category lang="en">French League - Ligue 1</category>
-  </programme>
   <programme start="20261130224300 +0000" stop="20261201003000 +0000" channel="beINSports4.qa">
     <title lang="en">Brest vs Paris FC - French Ligue 1 2026/2027 - Week 12</title>
     <desc lang="en">All 306 matches from the Ligue 1 2026 – 2027 season are live and exclusive only on beIN SPORTS. Paris Saint-Germain are the defending Champions having secured their historic 14th top-flight title last season.</desc>
@@ -5436,12 +5410,6 @@ Basra International Stadium Stadium</desc>
     <desc lang="en">The Süper Lig is the top tier of Turkish professional football, featuring 18 competing clubs. The current Champions are Galatasaray.</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
-  </programme>
-  <programme start="20261130210000 +0000" stop="20261130230000 +0000" channel="beINSports5.qa">
-    <title lang="en">Nice vs Troyes - French Ligue 1 2026/2027 - Week 12</title>
-    <desc lang="en">All 306 matches from the Ligue 1 2026 – 2027 season are live and exclusive only on beIN SPORTS. Paris Saint-Germain are the defending Champions having secured their historic 14th top-flight title last season.</desc>
-    <category lang="ar">الدوري الفرنسي</category>
-    <category lang="en">French League - Ligue 1</category>
   </programme>
   <programme start="20261130230000 +0000" stop="20261201010000 +0000" channel="beINSports5.qa">
     <title lang="en">Real Betis vs Rayo Vallecano - Spanish LaLiga 2026/2027 - Week 14</title>
@@ -7395,98 +7363,103 @@ Chang Arena Stadium</desc>
     <category lang="en">Live</category>
     <category lang="en">English Premier League</category>
   </programme>
-  <programme start="20261202220000 +0000" stop="20261202230000 +0000" channel="beINSports8.qa">
+  <programme start="20261202220000 +0000" stop="20261202230900 +0000" channel="beINSports8.qa">
     <title lang="en">F1 Qatar Grand Prix - 2026 -Practice 1</title>
     <desc lang="en">Formula 1 is the pinnacle of international single-seater motorsport, bringing together the world’s leading drivers and constructors in a championship defined by speed, technology, strategy and precision. Across a global calendar, teams compete through a combination of practice sessions, qualifying and Grand Prix races, with every point contributing</desc>
     <category lang="ar">بطولة العالم للفورمولا وان</category>
     <category lang="en">Formula One World Championship</category>
   </programme>
-  <programme start="20261202230000 +0000" stop="20261203000000 +0000" channel="beINSports8.qa">
+  <programme start="20261202230900 +0000" stop="20261203003100 +0000" channel="beINSports8.qa">
     <title lang="en">F1 Qatar Grand Prix - 2026 -Practice 2</title>
     <desc lang="en">Formula 1 is the pinnacle of international single-seater motorsport, bringing together the world’s leading drivers and constructors in a championship defined by speed, technology, strategy and precision. Across a global calendar, teams compete through a combination of practice sessions, qualifying and Grand Prix races, with every point contributing</desc>
     <category lang="ar">بطولة العالم للفورمولا وان</category>
     <category lang="en">Formula One World Championship</category>
   </programme>
-  <programme start="20261203000000 +0000" stop="20261203010000 +0000" channel="beINSports8.qa">
+  <programme start="20261203003100 +0000" stop="20261203014100 +0000" channel="beINSports8.qa">
     <title lang="en">F1 Qatar Grand Prix - 2026 -Practice 3</title>
     <desc lang="en">Formula 1 is the pinnacle of international single-seater motorsport, bringing together the world’s leading drivers and constructors in a championship defined by speed, technology, strategy and precision. Across a global calendar, teams compete through a combination of practice sessions, qualifying and Grand Prix races, with every point contributing</desc>
     <category lang="ar">بطولة العالم للفورمولا وان</category>
     <category lang="en">Formula One World Championship</category>
   </programme>
-  <programme start="20261203010000 +0000" stop="20261203020000 +0000" channel="beINSports8.qa">
+  <programme start="20261203014100 +0000" stop="20261203024200 +0000" channel="beINSports8.qa">
     <title lang="en">F1 Qatar Grand Prix - 2026 -Main Race Qualifying</title>
     <desc lang="en">Formula 1 is the pinnacle of international single-seater motorsport, bringing together the world’s leading drivers and constructors in a championship defined by speed, technology, strategy and precision. Across a global calendar, teams compete through a combination of practice sessions, qualifying and Grand Prix races, with every point contributing</desc>
     <category lang="ar">بطولة العالم للفورمولا وان</category>
     <category lang="en">Formula One World Championship</category>
   </programme>
-  <programme start="20261203020000 +0000" stop="20261203040000 +0000" channel="beINSports8.qa">
+  <programme start="20261203024200 +0000" stop="20261203044500 +0000" channel="beINSports8.qa">
     <title lang="en">F1 Qatar Grand Prix - 2026 -Main Race</title>
     <desc lang="en">Formula 1 is the pinnacle of international single-seater motorsport, bringing together the world’s leading drivers and constructors in a championship defined by speed, technology, strategy and precision. Across a global calendar, teams compete through a combination of practice sessions, qualifying and Grand Prix races, with every point contributing</desc>
     <category lang="ar">بطولة العالم للفورمولا وان</category>
     <category lang="en">Formula One World Championship</category>
   </programme>
-  <programme start="20261203040000 +0000" stop="20261203070000 +0000" channel="beINSports8.qa">
+  <programme start="20261203044500 +0000" stop="20261203070000 +0000" channel="beINSports8.qa">
     <title lang="en">New Orleans Saints @ Cincinnati Bengals  - NFL -National Footbal League  - 2026/27</title>
     <desc lang="en">The National Football League (NFL) is composed of 32 teams and it is divided equally between the American Football Conference (AFC) and the National Football Conference (NFC). The NFL season culminates in the Super Bowl which is played in early February between the winners of the AFC and NFC championship games.</desc>
     <category lang="ar">دوري كرة القدم الأمريكية</category>
     <category lang="en">NFL- National Football League</category>
   </programme>
-  <programme start="20261203070000 +0000" stop="20261203100000 +0000" channel="beINSports8.qa">
+  <programme start="20261203070000 +0000" stop="20261203091900 +0000" channel="beINSports8.qa">
     <title lang="en">Seattle Seahawks @ San Francisco 49ers  - NFL -National Footbal League  - 2026/27</title>
     <desc lang="en">The National Football League (NFL) is composed of 32 teams and it is divided equally between the American Football Conference (AFC) and the National Football Conference (NFC). The NFL season culminates in the Super Bowl which is played in early February between the winners of the AFC and NFC championship games.</desc>
     <category lang="ar">دوري كرة القدم الأمريكية</category>
     <category lang="en">NFL- National Football League</category>
   </programme>
-  <programme start="20261203100000 +0000" stop="20261203120500 +0000" channel="beINSports8.qa">
+  <programme start="20261203091900 +0000" stop="20261203113000 +0000" channel="beINSports8.qa">
     <title lang="en">New York vs Chicago - NBA Season - 2026</title>
     <desc lang="en">The 2026–27 NBA season is the 81st season of the National Basketball Association. The current NBA champions are the New York Knicks. The regular season runs from October 20, 2026, to April 11, 2027.</desc>
     <category lang="ar">الدوري الأميركي لكرة السلة</category>
     <category lang="en">Basketball - NBA</category>
   </programme>
-  <programme start="20261203120500 +0000" stop="20261203141500 +0000" channel="beINSports8.qa">
-    <title lang="en">Phnom Penh Crown vs Gangwon - AFC Champions League Two 2026/2027 - MD 6 ‎• Live 🔵‎</title>
-    <desc lang="en">Phnom Penh Crown vs Gangwon
-At 3-12-2026, MECCA 15:15, GMT 12:15
-AFC Champions League Two
-Season 2026/2027
-Qualifier Round
-Group H
-Morodok Techo National Stadium Stadium</desc>
+  <programme start="20261203113000 +0000" stop="20261203115900 +0000" channel="beINSports8.qa">
+    <title lang="en">The talented Isack Hadjar</title>
+    <desc lang="en">Isack Hadjar, first Arab driver in Formula 1, impressed everybody for his first season in F1 with his team. . Rookie of the year 2025, beIN followed him during his season.</desc>
     <category lang="ar">الرياضة العام</category>
-    <category lang="en">Live</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20261203141500 +0000" stop="20261203151500 +0000" channel="beINSports8.qa">
+  <programme start="20261203115900 +0000" stop="20261203122600 +0000" channel="beINSports8.qa">
+    <title lang="en">The talented Isack Hadjar</title>
+    <desc lang="en">Isack Hadjar, first Arab driver in Formula 1, impressed everybody for his first season in F1 with his team. . Rookie of the year 2025, beIN followed him during his season.</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
+  <programme start="20261203122600 +0000" stop="20261203130000 +0000" channel="beINSports8.qa">
+    <title lang="en">The talented Isack Hadjar</title>
+    <desc lang="en">Isack Hadjar, first Arab driver in Formula 1, impressed everybody for his first season in F1 with his team. . Rookie of the year 2025, beIN followed him during his season.</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
+  <programme start="20261203130000 +0000" stop="20261203135400 +0000" channel="beINSports8.qa">
     <title lang="en">Sprint Race - Lusail Round - FIA Formula 2 Championship- 2026</title>
     <desc lang="en">Formula 2 is the key stepping stone to Formula 1, featuring some of the world’s most promising young drivers competing in identical single-seater cars. The championship combines speed, strategy and close racing, with drivers battling for race victories, podiums and valuable championship points. With a demanding calendar and competitive field, F2 pr</desc>
     <category lang="ar">رياضة السيارات</category>
     <category lang="en">MotorSports</category>
   </programme>
-  <programme start="20261203151500 +0000" stop="20261203163000 +0000" channel="beINSports8.qa">
+  <programme start="20261203135400 +0000" stop="20261203154200 +0000" channel="beINSports8.qa">
     <title lang="en">Feature Race - Lusail Round - FIA Formula 2 Championship- 2026</title>
     <desc lang="en">Formula 2 is the key stepping stone to Formula 1, featuring some of the world’s most promising young drivers competing in identical single-seater cars. The championship combines speed, strategy and close racing, with drivers battling for race victories, podiums and valuable championship points. With a demanding calendar and competitive field, F2 pr</desc>
     <category lang="ar">رياضة السيارات</category>
     <category lang="en">MotorSports</category>
   </programme>
-  <programme start="20261203163000 +0000" stop="20261203183000 +0000" channel="beINSports8.qa">
+  <programme start="20261203154200 +0000" stop="20261203174500 +0000" channel="beINSports8.qa">
     <title lang="en">F1 Qatar Grand Prix - 2026 -Main Race</title>
     <desc lang="en">Formula 1 is the pinnacle of international single-seater motorsport, bringing together the world’s leading drivers and constructors in a championship defined by speed, technology, strategy and precision. Across a global calendar, teams compete through a combination of practice sessions, qualifying and Grand Prix races, with every point contributing</desc>
     <category lang="ar">بطولة العالم للفورمولا وان</category>
     <category lang="en">Formula One World Championship</category>
   </programme>
-  <programme start="20261203183000 +0000" stop="20261203191500 +0000" channel="beINSports8.qa">
+  <programme start="20261203174500 +0000" stop="20261203183100 +0000" channel="beINSports8.qa">
     <title lang="en">Moto GP - Valencia GP - Qualifying</title>
     <desc lang="en">MotoGP is the premier class of the FIM Grand Prix World Championship, featuring the world’s fastest and most advanced prototype motorcycles. The 2026 season features 22 Grands Prix across five continents, with the world’s leading riders and manufacturers competing for the Riders’, Teams’ and Constructors’ Championships. The series combines extreme</desc>
     <category lang="ar">بطولة العالم للدراجات النارية</category>
     <category lang="en">Moto GP - World Championship</category>
   </programme>
-  <programme start="20261203191500 +0000" stop="20261203201500 +0000" channel="beINSports8.qa">
+  <programme start="20261203183100 +0000" stop="20261203193700 +0000" channel="beINSports8.qa">
     <title lang="en">Moto GP - Valencia GP - Sprint Race</title>
     <desc lang="en">MotoGP is the premier class of the FIM Grand Prix World Championship, featuring the world’s fastest and most advanced prototype motorcycles. The 2026 season features 22 Grands Prix across five continents, with the world’s leading riders and manufacturers competing for the Riders’, Teams’ and Constructors’ Championships. The series combines extreme</desc>
     <category lang="ar">بطولة العالم للدراجات النارية</category>
     <category lang="en">Moto GP - World Championship</category>
   </programme>
-  <programme start="20261203201500 +0000" stop="20261203210000 +0000" channel="beINSports8.qa">
+  <programme start="20261203193700 +0000" stop="20261203210000 +0000" channel="beINSports8.qa">
     <title lang="en">Moto GP - Valencia GP - Main Race</title>
     <desc lang="en">MotoGP is the premier class of the FIM Grand Prix World Championship, featuring the world’s fastest and most advanced prototype motorcycles. The 2026 season features 22 Grands Prix across five continents, with the world’s leading riders and manufacturers competing for the Riders’, Teams’ and Constructors’ Championships. The series combines extreme</desc>
     <category lang="ar">بطولة العالم للدراجات النارية</category>
@@ -7862,12 +7835,6 @@ Decathlon Arena - Stade Pierre-Mauroy Stadium</desc>
     <desc lang="en">Formula 1 is the pinnacle of international single-seater motorsport, bringing together the world’s leading drivers and constructors in a championship defined by speed, technology, strategy and precision. Across a global calendar, teams compete through a combination of practice sessions, qualifying and Grand Prix races, with every point contributing</desc>
     <category lang="ar">بطولة العالم للفورمولا وان</category>
     <category lang="en">Formula One World Championship</category>
-  </programme>
-  <programme start="20261130204500 +0000" stop="20261130230000 +0000" channel="beINSports9.qa">
-    <title lang="en">Longines Global Champions Tour - Riesenbeck  Jumping - Class 2</title>
-    <desc lang="en">The Longines Global Champions Tour 2026 is a premier international show jumping series featuring the world’s top horse-and-rider combinations. The season spans 17 stages across four continents, with riders competing for individual championship points at each Grand Prix. The tour also features the Global Champions League, bringing elite teams togeth</desc>
-    <category lang="ar">الفروسية</category>
-    <category lang="en">Equestrian</category>
   </programme>
   <programme start="20261130230000 +0000" stop="20261201000000 +0000" channel="beINSports9.qa">
     <title lang="en">HL – csi5* - Grand Prix Final</title>
@@ -8480,18 +8447,6 @@ Estadio de Vallecas Stadium</desc>
     <desc lang="en">Day 3 LGCT – Grand Prix of Mexico</desc>
     <category lang="ar">الفروسية</category>
     <category lang="en">Equestrian</category>
-  </programme>
-  <programme start="20261130223000 +0000" stop="20261130230000 +0000" channel="beINSportsEn1.qa">
-    <title lang="en">Deportivo La Coruna vs Barcelona  - Spanish LaLiga 2026/2027 - Week 14</title>
-    <desc lang="en">The Spanish 2026–27 La Liga season is live and exclusive only on beIN SPORTS. All 380 matches across 38 matchdays are available with a choice of Arabic and English commentary.
-Barcelona are the two-time defending champions, having won their 29th title last season.</desc>
-    <category lang="ar">الدوري الإسباني لكرة القدم</category>
-    <category lang="en">Spanish League - Primera División</category>
-  </programme>
-  <programme start="20261130230000 +0000" stop="20261130233000 +0000" channel="beINSportsEn1.qa">
-    <title lang="en">EFL Highlights 2026/27 | E18</title>
-    <category lang="ar">مسلسلات</category>
-    <category lang="en">Series</category>
   </programme>
   <programme start="20261130233000 +0000" stop="20261201000000 +0000" channel="beINSportsEn1.qa">
     <title lang="en">French Ligue 1 Highlights 2026/27 | E12</title>
@@ -9653,12 +9608,6 @@ Ramón Sánchez-Pizjuán Stadium</desc>
     <category lang="en">Live</category>
     <category lang="en">Spanish League - Primera División</category>
   </programme>
-  <programme start="20261130220000 +0000" stop="20261130230000 +0000" channel="beINSportsEn2.qa">
-    <title lang="en">ATP Highlights Show 2026 - ATP Finals</title>
-    <desc lang="en">A wrap up of the best material from the ATP's highest profile tournament, including player features, behind the scenes footage and match highlights.</desc>
-    <category lang="ar">ترفيه</category>
-    <category lang="en">Entertainment</category>
-  </programme>
   <programme start="20261130230000 +0000" stop="20261201000000 +0000" channel="beINSportsEn2.qa">
     <title lang="en">US OPEN TENNIS CHAMPIONSHIPS 2026 REVIEW</title>
     <desc lang="en">All the stories from the 146th edition of the US Open, the fourth and final tennis major of 2026.</desc>
@@ -10392,12 +10341,6 @@ Covering everything from prototypes to endurance racing, karting to airplanes an
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20261130220000 +0000" stop="20261130224500 +0000" channel="beINSportsFr1.qa">
-    <title lang="en">Ep 13 Inside Fra - This is Paris - Football 2026-2027</title>
-    <desc lang="en">Sport.</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Sports General</category>
-  </programme>
   <programme start="20261130224500 +0000" stop="20261130234500 +0000" channel="beINSportsFr1.qa">
     <title lang="en">Imane Khelif - A Point - Magazine 2026-2027</title>
     <desc lang="en">Sport.</desc>
@@ -10771,12 +10714,6 @@ Covering everything from prototypes to endurance racing, karting to airplanes an
   </programme>
   <programme start="20261205043000 +0000" stop="20261205050000 +0000" channel="beINSportsFr1.qa">
     <title lang="en">Doc Rse Environnement Sport50 Sport Face Au Climat - Documentaire</title>
-    <desc lang="en">Sport.</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Sports General</category>
-  </programme>
-  <programme start="20261130221500 +0000" stop="20261130224500 +0000" channel="beINSportsFr2.qa">
-    <title lang="en">Ep 13 Inside Fra - This is Paris - Football 2026-2027</title>
     <desc lang="en">Sport.</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
@@ -11161,12 +11098,6 @@ Covering everything from prototypes to endurance racing, karting to airplanes an
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20261130210000 +0000" stop="20261130230000 +0000" channel="beINSportsMax1.qa">
-    <title lang="en">beIN SPORTS MAX</title>
-    <desc lang="en">beIN SPORTS MAX Channel for exclusive coverage of major sporting tournaments.</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Sports General</category>
-  </programme>
   <programme start="20261130230000 +0000" stop="20261201010000 +0000" channel="beINSportsMax1.qa">
     <title lang="en">beIN SPORTS MAX</title>
     <desc lang="en">beIN SPORTS MAX Channel for exclusive coverage of major sporting tournaments.</desc>
@@ -11372,12 +11303,6 @@ Covering everything from prototypes to endurance racing, karting to airplanes an
     <category lang="en">Sports General</category>
   </programme>
   <programme start="20261203190000 +0000" stop="20261203205959 +0000" channel="beINSportsMax1.qa">
-    <title lang="en">beIN SPORTS MAX</title>
-    <desc lang="en">beIN SPORTS MAX Channel for exclusive coverage of major sporting tournaments.</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Sports General</category>
-  </programme>
-  <programme start="20261130210000 +0000" stop="20261130230000 +0000" channel="beINSportsMax2.qa">
     <title lang="en">beIN SPORTS MAX</title>
     <desc lang="en">beIN SPORTS MAX Channel for exclusive coverage of major sporting tournaments.</desc>
     <category lang="ar">الرياضة العام</category>
@@ -11593,12 +11518,6 @@ Covering everything from prototypes to endurance racing, karting to airplanes an
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20261130210000 +0000" stop="20261130230000 +0000" channel="beINSportsMax3.qa">
-    <title lang="en">beIN SPORTS MAX</title>
-    <desc lang="en">beIN SPORTS MAX Channel for exclusive coverage of major sporting tournaments.</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Sports General</category>
-  </programme>
   <programme start="20261130230000 +0000" stop="20261201010000 +0000" channel="beINSportsMax3.qa">
     <title lang="en">beIN SPORTS MAX</title>
     <desc lang="en">beIN SPORTS MAX Channel for exclusive coverage of major sporting tournaments.</desc>
@@ -11804,12 +11723,6 @@ Covering everything from prototypes to endurance racing, karting to airplanes an
     <category lang="en">Sports General</category>
   </programme>
   <programme start="20261203190000 +0000" stop="20261203205959 +0000" channel="beINSportsMax3.qa">
-    <title lang="en">beIN SPORTS MAX</title>
-    <desc lang="en">beIN SPORTS MAX Channel for exclusive coverage of major sporting tournaments.</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Sports General</category>
-  </programme>
-  <programme start="20261130210000 +0000" stop="20261130230000 +0000" channel="beINSportsMax4.qa">
     <title lang="en">beIN SPORTS MAX</title>
     <desc lang="en">beIN SPORTS MAX Channel for exclusive coverage of major sporting tournaments.</desc>
     <category lang="ar">الرياضة العام</category>
@@ -12025,12 +11938,6 @@ Covering everything from prototypes to endurance racing, karting to airplanes an
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20261130210000 +0000" stop="20261130230000 +0000" channel="beINSportsMax5.qa">
-    <title lang="en">beIN SPORTS MAX</title>
-    <desc lang="en">beIN SPORTS MAX Channel for exclusive coverage of major sporting tournaments.</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Sports General</category>
-  </programme>
   <programme start="20261130230000 +0000" stop="20261201010000 +0000" channel="beINSportsMax5.qa">
     <title lang="en">beIN SPORTS MAX</title>
     <desc lang="en">beIN SPORTS MAX Channel for exclusive coverage of major sporting tournaments.</desc>
@@ -12236,12 +12143,6 @@ Covering everything from prototypes to endurance racing, karting to airplanes an
     <category lang="en">Sports General</category>
   </programme>
   <programme start="20261203190000 +0000" stop="20261203205959 +0000" channel="beINSportsMax5.qa">
-    <title lang="en">beIN SPORTS MAX</title>
-    <desc lang="en">beIN SPORTS MAX Channel for exclusive coverage of major sporting tournaments.</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Sports General</category>
-  </programme>
-  <programme start="20261130210000 +0000" stop="20261130230000 +0000" channel="beINSportsMax6.qa">
     <title lang="en">beIN SPORTS MAX</title>
     <desc lang="en">beIN SPORTS MAX Channel for exclusive coverage of major sporting tournaments.</desc>
     <category lang="ar">الرياضة العام</category>
@@ -12455,20 +12356,6 @@ Covering everything from prototypes to endurance racing, karting to airplanes an
     <title lang="en">beIN SPORTS MAX</title>
     <desc lang="en">beIN SPORTS MAX Channel for exclusive coverage of major sporting tournaments.</desc>
     <category lang="ar">الرياضة العام</category>
-    <category lang="en">Sports General</category>
-  </programme>
-  <programme start="20261130220000 +0000" stop="20261130230000 +0000" channel="beINSportsNews.qa">
-    <title lang="en">Al Hassad ‎• Live 🔵‎</title>
-    <desc lang="en">Al Hassad is a nighltly studio from beIN Sports News that looks at the stories that have made the headlines in the world of sport and those stories that will be making the headlines tomorrow morning.</desc>
-    <category lang="ar">الأخبار الرياضية</category>
-    <category lang="en">Live</category>
-    <category lang="en">Sports News</category>
-  </programme>
-  <programme start="20261130230000 +0000" stop="20261130233000 +0000" channel="beINSportsNews.qa">
-    <title lang="en">News Bulletin ‎• Live 🔵‎</title>
-    <desc lang="en">Latest news from the beIn SPORTS News room, previewing and reviewing developments and scores with contribution from around the world from beIN's reporters.</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Live</category>
     <category lang="en">Sports General</category>
   </programme>
   <programme start="20261130233000 +0000" stop="20261201000000 +0000" channel="beINSportsNews.qa">
@@ -14291,12 +14178,6 @@ Covering everything from prototypes to endurance racing, karting to airplanes an
     <category lang="en">Live</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20261130220000 +0000" stop="20261130230000 +0000" channel="beINSportsXtra1.qa">
-    <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - December - 2026</title>
-    <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Sports General</category>
-  </programme>
   <programme start="20261130230000 +0000" stop="20261201000000 +0000" channel="beINSportsXtra1.qa">
     <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - December - 2026</title>
     <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
@@ -15254,12 +15135,6 @@ Stade Félix Bollaert-Delélis Stadium</desc>
     <category lang="en">Sports General</category>
   </programme>
   <programme start="20261207200000 +0000" stop="20261207205959 +0000" channel="beINSportsXtra1.qa">
-    <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - December - 2026</title>
-    <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Sports General</category>
-  </programme>
-  <programme start="20261130220000 +0000" stop="20261130230000 +0000" channel="beINSportsXtra2.qa">
     <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - December - 2026</title>
     <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
     <category lang="ar">الرياضة العام</category>
@@ -16234,12 +16109,6 @@ Stade Félix Bollaert-Delélis Stadium</desc>
     <category lang="en">Sports General</category>
   </programme>
   <programme start="20261207200000 +0000" stop="20261207205959 +0000" channel="beINSportsXtra2.qa">
-    <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - December - 2026</title>
-    <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Sports General</category>
-  </programme>
-  <programme start="20261130220000 +0000" stop="20261130230000 +0000" channel="beINSportsXtra3.qa">
     <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - December - 2026</title>
     <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
     <category lang="ar">الرياضة العام</category>
@@ -17225,12 +17094,6 @@ Stade Félix Bollaert-Delélis Stadium</desc>
     <category lang="en">Sports General</category>
   </programme>
   <programme start="20261207200000 +0000" stop="20261207205959 +0000" channel="beINSportsXtra3.qa">
-    <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - December - 2026</title>
-    <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Sports General</category>
-  </programme>
-  <programme start="20261130220000 +0000" stop="20261130230000 +0000" channel="beINSportsXtra4.qa">
     <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - December - 2026</title>
     <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
     <category lang="ar">الرياضة العام</category>
@@ -18232,12 +18095,6 @@ Stade Félix Bollaert-Delélis Stadium</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20261130220000 +0000" stop="20261130230000 +0000" channel="beINSportsXtra5.qa">
-    <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - December - 2026</title>
-    <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Sports General</category>
-  </programme>
   <programme start="20261130230000 +0000" stop="20261201000000 +0000" channel="beINSportsXtra5.qa">
     <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - December - 2026</title>
     <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
@@ -19229,12 +19086,6 @@ Stade Félix Bollaert-Delélis Stadium</desc>
     <category lang="en">Sports General</category>
   </programme>
   <programme start="20261207200000 +0000" stop="20261207205959 +0000" channel="beINSportsXtra5.qa">
-    <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - December - 2026</title>
-    <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Sports General</category>
-  </programme>
-  <programme start="20261130220000 +0000" stop="20261130230000 +0000" channel="beINSportsXtra6.qa">
     <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - December - 2026</title>
     <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
     <category lang="ar">الرياضة العام</category>
@@ -20236,12 +20087,6 @@ Stade Félix Bollaert-Delélis Stadium</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20261130220000 +0000" stop="20261130230000 +0000" channel="beINSportsXtra7.qa">
-    <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - December - 2026</title>
-    <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Sports General</category>
-  </programme>
   <programme start="20261130230000 +0000" stop="20261201000000 +0000" channel="beINSportsXtra7.qa">
     <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - December - 2026</title>
     <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
@@ -21238,12 +21083,6 @@ Stade Félix Bollaert-Delélis Stadium</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20261130220000 +0000" stop="20261130230000 +0000" channel="beINSportsXtra8.qa">
-    <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - December - 2026</title>
-    <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Sports General</category>
-  </programme>
   <programme start="20261130230000 +0000" stop="20261201000000 +0000" channel="beINSportsXtra8.qa">
     <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - December - 2026</title>
     <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
@@ -22235,12 +22074,6 @@ Stade Félix Bollaert-Delélis Stadium</desc>
     <category lang="en">Sports General</category>
   </programme>
   <programme start="20261207200000 +0000" stop="20261207205959 +0000" channel="beINSportsXtra8.qa">
-    <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - December - 2026</title>
-    <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Sports General</category>
-  </programme>
-  <programme start="20261130220000 +0000" stop="20261130230000 +0000" channel="beINSportsXtra9.qa">
     <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - December - 2026</title>
     <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
     <category lang="ar">الرياضة العام</category>
@@ -75307,4 +75140,4 @@ enjoying – what else? – a milkshake.</desc>
     <title lang="en">24/7 Program</title>
     <desc lang="ar">IQ| Al Rabiaa Quran — الرابعة قرآن</desc>
   </programme>
-<programme start="20261205130000 +0000" stop="20261205153000 +0000" channel="beINSports.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261206050000 +0000" stop="20261206073000 +0000" channel="beINSports.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261206204000 +0000" stop="20261207133500 +0000" channel="beINSports2.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261201005500 +0000" stop="20261201050000 +0000" channel="beINSportsFr2.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261203205959 +0000" stop="20261203223847 +0000" channel="beINSportsMax1.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261203205959 +0000" stop="20261203223847 +0000" channel="beINSportsMax2.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261203205959 +0000" stop="20261203223847 +0000" channel="beINSportsMax3.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261203205959 +0000" stop="20261203223847 +0000" channel="beINSportsMax4.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261203205959 +0000" stop="20261203223847 +0000" channel="beINSportsMax5.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261203205959 +0000" stop="20261203223847 +0000" channel="beINSportsMax6.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261202235959 +0000" stop="20261203223847 +0000" channel="beINBoxOffice2.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme></tv>
+<programme start="20261205130000 +0000" stop="20261205153000 +0000" channel="beINSports.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261206050000 +0000" stop="20261206073000 +0000" channel="beINSports.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261206204000 +0000" stop="20261207133500 +0000" channel="beINSports2.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261201005500 +0000" stop="20261201050000 +0000" channel="beINSportsFr2.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261203205959 +0000" stop="20261203233808 +0000" channel="beINSportsMax1.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261203205959 +0000" stop="20261203233808 +0000" channel="beINSportsMax2.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261203205959 +0000" stop="20261203233808 +0000" channel="beINSportsMax3.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261203205959 +0000" stop="20261203233808 +0000" channel="beINSportsMax4.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261203205959 +0000" stop="20261203233808 +0000" channel="beINSportsMax5.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261203205959 +0000" stop="20261203233808 +0000" channel="beINSportsMax6.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261202235959 +0000" stop="20261203233808 +0000" channel="beINBoxOffice2.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme></tv>
