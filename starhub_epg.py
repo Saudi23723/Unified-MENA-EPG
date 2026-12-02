@@ -9,8 +9,8 @@ Source: StarHub TV+'s own metadata API, the one its apps read:
   GET https://waf-starhub-metadata-api-p001.sh-ifs.com/v3.1/epg/channels    (the channel list)
   GET https://waf-starhub-metadata-api-p001.sh-ifs.com/v3.1/epg/schedules   (one channel's programmes)
 
-The Hub Premier channels are picked from StarHub's own channel list by their playback id (HubPremier1..,
-"HubPremier12" is the one StarHub titles "Hub Premier 2"), so a channel StarHub adds for a busy match round
+The Hub Premier channels are picked from StarHub's own channel list by their title ("Hub Premier 1" ... "Hub
+Premier 2 (HD)"; "Premier Sports" is another channel), so a channel StarHub adds for a busy match round
 (Hub Premier 7, 8...) is picked up on the next run. Checked 2 Dec 2026: Hub Premier 1-6 listed, schedules
 with every live match, replay and highlight, two days ahead.
 
@@ -45,11 +45,8 @@ def hub_channels(session) -> list[tuple[str, int, str, str]]:
         elif isinstance(t, list):
             t = next((x.get("value") or x.get("title") for x in t if isinstance(x, dict)), "") if t else ""
         title = str(t or "").strip()
-        pid = str(c.get("playback_id") or "")
-        m = re.search(r"(?i)hub\s*premier\s*(\d{1,2})\b", title)
-        if not m or "premier" not in pid.lower():
-            if "premier" in (title + pid).lower():
-                log(f"not taken: title={title!r} playback_id={pid!r}")
+        m = re.search(r"(?i)^hub\s*premier\s*(\d{1,2})\b", title)
+        if not m:
             continue
         n = int(m.group(1))
         if n in seen:
