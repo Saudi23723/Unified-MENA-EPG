@@ -22,12 +22,12 @@ class LogoBadge(name: String) : Drawable() {
         val b = bounds; if (b.isEmpty) return
         val h = b.height().toFloat(); val w = b.width().toFloat()
         r.set(b.left.toFloat(), b.top + h * 0.06f, b.right.toFloat(), b.bottom - h * 0.06f)
-        c.drawRoundRect(r, h * 0.16f, h * 0.16f, bg)
+        c.drawRoundRect(r, h * 0.2f, h * 0.2f, bg)
         val lines = if (text.length > 7 && text.contains(' ')) {
             val i = text.lastIndexOf(' ', text.length / 2 + 2).takeIf { it > 0 } ?: text.indexOf(' ')
             listOf(text.substring(0, i), text.substring(i + 1))
         } else listOf(text)
-        var size = h * (if (lines.size == 1) 0.42f else 0.30f)
+        var size = h * (if (lines.size == 1) 0.44f else 0.33f)
         fg.textSize = size
         val widest = lines.maxOf { fg.measureText(it) }
         if (widest > w * 0.86f) { size *= w * 0.86f / widest; fg.textSize = size }

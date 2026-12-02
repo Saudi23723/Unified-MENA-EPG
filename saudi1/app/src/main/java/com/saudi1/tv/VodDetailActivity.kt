@@ -99,7 +99,8 @@ class VodDetailActivity : BaseActivity() {
             // every season its own row, one under the other (owner, 1 Dec 2026)
             seasonV = TextView(this); countV = TextView(this)
             rowsV = androidx.leanback.widget.VerticalGridView(this).apply {
-                clipToPadding = false; clipChildren = false; setPadding(0, 0, 0, dp(12))
+                // rows are drawn only inside this area (rows sliding past were drawn over the text above it)
+                clipToPadding = true; clipChildren = true; setPadding(0, 0, 0, dp(12))
                 windowAlignment = androidx.leanback.widget.BaseGridView.WINDOW_ALIGN_NO_EDGE
                 windowAlignmentOffsetPercent = 0f; windowAlignmentOffset = 0; itemAlignmentOffsetPercent = 0f
                 adapter = rowAdapter; itemAnimator = null
@@ -360,6 +361,7 @@ class VodDetailActivity : BaseActivity() {
         }
         override fun onBindViewHolder(h: H, i: Int) {
             val (_, e) = eps[start + i]
+            if (!h.itemView.isFocused) { h.itemView.animate().cancel(); h.itemView.scaleX = 1f; h.itemView.scaleY = 1f }
             val key = "e${e.id}"
             h.title.text = "E${e.num}. " + e.title.ifBlank { name }
             val pic = e.image.takeIf { it.startsWith("http") } ?: art.ifEmpty { poster }

@@ -11,8 +11,8 @@
         <View android:id="@+id/shade" android:layout_width="match_parent" android:layout_height="64dp" android:layout_gravity="bottom"
             android:background="@drawable/tm_left_shade" android:visibility="gone"/>
         <TextView android:id="@+id/left" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="bottom|start"
-            android:layout_marginStart="8dp" android:layout_marginBottom="12dp" android:textColor="#FFC83D" android:textSize="14sp" android:textStyle="bold"
-            android:shadowColor="#E6000000" android:shadowRadius="4" android:visibility="gone"/>
+            android:layout_marginStart="7dp" android:layout_marginBottom="12dp" android:textColor="#FFFFFF" android:textSize="12sp" android:textStyle="bold"
+            android:background="@drawable/tm_pill" android:paddingStart="7dp" android:paddingEnd="7dp" android:paddingTop="2dp" android:paddingBottom="2dp" android:visibility="gone"/>
         <ProgressBar android:id="@+id/progress" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent"
             android:layout_height="6dp" android:layout_gravity="bottom" android:max="1000" android:progressDrawable="@drawable/left_progress" android:visibility="gone"/>
     </FrameLayout>

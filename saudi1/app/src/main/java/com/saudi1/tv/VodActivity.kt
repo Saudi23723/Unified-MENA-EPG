@@ -122,7 +122,10 @@ class VodActivity : BaseActivity() {
         }
         grid.adapter = gridAdapter; grid.itemAnimator = null
         // the focused poster grows a little: nothing around it cuts it off
-        grid.clipChildren = false; (grid.parent as? ViewGroup)?.clipChildren = false
+        // the posters are drawn only inside their own area: drawn outside it, rows leaving the screen showed over the big
+        // title (the "ghost" posters, owner 1 Dec 2026); the top padding leaves room for the focused one to grow
+        grid.clipChildren = true; grid.clipToPadding = false
+        grid.setPadding(grid.paddingLeft, (12 * resources.displayMetrics.density).toInt(), grid.paddingRight, grid.paddingBottom)
         findViewById<TextView>(R.id.vodSort).apply {
             setTextColor(getColorStateList(R.color.tm_text)); setOnClickListener { sortDialog() }; text = "⇅  " + sortNames[sort]
             // ▼ from the sort button goes straight back to the posters (it stayed up there before)
@@ -253,6 +256,9 @@ class VodActivity : BaseActivity() {
                 if (heroItem?.id != it.id) return@launch
                 if (h != null) heroShow(it, h)
             }
+            // the whole details too (episodes...), so opening it shows everything at once (owner: "lag while loading")
+            kotlinx.coroutines.delay(350)
+            if (heroItem?.id == it.id && VodInfo.peek(series, it.id) == null) try { VodInfo.get(series, it.id) } catch (e: Exception) { }
             // the posters on each side are read only after the focus has rested a while, two at most
             kotlinx.coroutines.delay(700)
             val i = items.indexOfFirst { x -> x.id == it.id }
@@ -462,6 +468,7 @@ class VodActivity : BaseActivity() {
         override fun onCreateViewHolder(p: ViewGroup, t: Int) = H(LayoutInflater.from(p.context).inflate(R.layout.item_group, p, false))
         override fun onBindViewHolder(h: H, i: Int) {
             val c = cats[i]
+            h.itemView.setBackgroundResource(R.drawable.item_bg_vod)
             h.name.text = c.name; h.count.text = ""
             h.itemView.isActivated = c.id == current
             h.itemView.setOnClickListener { open(c) }
@@ -531,6 +538,8 @@ class VodActivity : BaseActivity() {
         }
         override fun onBindViewHolder(h: H, i: Int) {
             val it = items[i]
+            // a poster reused for another title starts at its normal size (one left enlarged overlapped its neighbours)
+            if (!h.itemView.isFocused) { h.itemView.animate().cancel(); h.itemView.scaleX = 1f; h.itemView.scaleY = 1f }
             h.name.text = (if (isFav(it.id)) "★ " else "") + Vod.shown(it.name)
             h.rating.text = VodInfo.rating(it.rating)
             h.rating.visibility = if (h.rating.text.isEmpty()) View.GONE else View.VISIBLE
@@ -542,7 +551,9 @@ class VodActivity : BaseActivity() {
             h.progress.visibility = if (show) View.VISIBLE else View.GONE
             h.progress.progress = if (dur > 0) (pos * 1000 / dur).toInt().coerceIn(30, 1000) else 0
             val leftMin = if (dur > pos) ((dur - pos) / 60_000).coerceAtLeast(1) else 0
-            h.left.text = if (!show) "" else if (dur <= 0) "▶  " + fmtMin(pos / 60_000) else "▶  " + fmtMin(leftMin) + " left"
+            // Continue watching: the episode and what is left, in a clear box ("S2 E5 · 32 min left")
+            val ep = if (current == RESUME) Regex("S\\d+\\s*E\\d+").find(it.name)?.value else null
+            h.left.text = if (!show) "" else (ep?.let { e -> "$e  ·  " } ?: "") + (if (dur <= 0) fmtMin(pos / 60_000) + " watched" else fmtMin(leftMin) + " left")
             h.left.visibility = if (show) View.VISIBLE else View.GONE
             h.shade.visibility = h.left.visibility
         }

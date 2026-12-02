@@ -69,7 +69,7 @@ class HomeActivity : BaseActivity() {
 
     /** focus: fill with the card's colour, even white edge, eased grow */
     private fun focusFx(v: View, rest: android.graphics.drawable.Drawable, on: android.graphics.drawable.Drawable, r: Float, also: (Boolean) -> Unit = {}) {
-        val ring = solid(0, r).apply { setStroke(dp(2.5f), 0xFFFFFFFF.toInt()) }
+        val ring = solid(0, r).apply { setStroke(dp(1.5f), 0x66FFFFFF) }
         v.background = rest
         v.setOnFocusChangeListener { _, f ->
             v.background = if (f) on else rest
@@ -108,9 +108,9 @@ class HomeActivity : BaseActivity() {
         val ic = tv(icon, 18f, 0xFFFFFFFF.toInt()); val lb = tv(label, 16f, 0xFFE6E9F0.toInt(), true)
         v.addView(ic); v.addView(lb, LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(10f) })
         v.setOnClickListener { go() }
-        focusFx(v, solid(0xFF16284A.toInt(), 10f, 0x33FFFFFF), solid(0xFFF4F6FB.toInt(), 10f), 10f) { f -> lb.setTextColor(if (f) 0xFF0D1A30.toInt() else 0xFFE6E9F0.toInt()); ic.setTextColor(if (f) 0xFF0D1A30.toInt() else 0xFFFFFFFF.toInt()) }
-        row.addView(v, LinearLayout.LayoutParams(-2, dp(46f * k)).apply { if (!last) marginEnd = dp(12f) })
-        v.setPadding(dp(18f), 0, dp(18f), 0)
+        val t = Theme.now
+        focusFx(v, solid(t.tile, 12f, 0x26FFFFFF), solid(t.focus, 12f), 12f) { f -> lb.setTextColor(if (f) t.ink else 0xFFE6E9F0.toInt()); ic.setTextColor(if (f) t.ink else 0xFFFFFFFF.toInt()) }
+        row.addView(v, LinearLayout.LayoutParams(0, dp(48f * k), 1f).apply { if (!last) marginEnd = dp(12f) })
     }
 
     // VPN ON / OFF on Home, only on a device that has a VPN (owner, 11 Nov 2026): green ON, grey OFF
@@ -125,7 +125,7 @@ class HomeActivity : BaseActivity() {
         v.addView(lb)
         v.setOnClickListener { vpnTap() }
         focusFx(v, vpnBg, solid(0xFFF2F4F8.toInt(), 16f), 16f) { f -> lb.setTextColor(if (f) 0xFF0B0E14.toInt() else 0xFFFFFFFF.toInt()) }
-        row.addView(v, LinearLayout.LayoutParams(-2, dp(46f * k)).apply { marginEnd = dp(12f) }); v.setPadding(dp(18f), 0, dp(18f), 0)
+        row.addView(v, LinearLayout.LayoutParams(0, dp(48f * k), 1f).apply { marginEnd = dp(12f) })
         vpnBtn = v; vpnLb = lb
         vpnShow()
     }
@@ -159,76 +159,82 @@ class HomeActivity : BaseActivity() {
         if (req == 20 && res == RESULT_OK) vpnGo()
     }
 
-    /** Home in HotPlayer's style (preview, owner 1 Dec 2026): five square tiles in the middle (Live TV, Movies,
-     *  Series, TV Guide, Sports today), navy with a thin edge, yellow when focused; the channel that was on under them;
-     *  a row of small buttons below (Search, Playlists, Reload, Update EPG, VPN, Settings). */
+    /** Home (owner, 1 Dec 2026: "modern, professional, well organised"): one block in the middle, every row the same
+     *  width — three large tiles (Live TV with the channel that was on, Movies, Series), TV Guide and Sports today
+     *  under them, the small buttons last. Colours from Settings › Theme. */
     private fun buildCards() {
+        val t = Theme.now
         val main = findViewById<LinearLayout>(R.id.mainRow); val small = findViewById<LinearLayout>(R.id.smallRow)
+        val col = findViewById<LinearLayout>(R.id.homeCol)
+        findViewById<View>(R.id.homeBg).background = Theme.background()
+        Theme.band(this)?.let { (findViewById<View>(R.id.homeBg).parent as android.widget.FrameLayout).addView(it, 1, android.widget.FrameLayout.LayoutParams(-1, dp(5f), android.view.Gravity.TOP)) }
+        val logo = SpannableString("SAUDI.TV"); logo.setSpan(ForegroundColorSpan(t.accent), 5, 8, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        findViewById<TextView>(R.id.logo).text = logo
         main.gravity = android.view.Gravity.CENTER_HORIZONTAL
-        val size = dp(172f * k)
-        // focus: a clean white tile with navy text (owner, 1 Dec 2026: "a more professional, modern colour")
-        val FOCUS = 0xFFF4F6FB.toInt(); val INK = 0xFF0D1A30.toInt()
-        fun tile(icon: Int, title: String, go: () -> Unit): View {
-            val v = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = android.view.Gravity.CENTER; isFocusable = true; isClickable = true }
-            val ic = android.widget.ImageView(this).apply { setImageResource(icon); imageTintList = android.content.res.ColorStateList.valueOf(0xFFFFFFFF.toInt()) }
-            val lb = tv(title, 17f, 0xFFFFFFFF.toInt(), true).apply { gravity = android.view.Gravity.CENTER }
-            v.addView(ic, LinearLayout.LayoutParams(dp(64f * k), dp(64f * k)))
-            v.addView(lb.apply { textSize = 19f * k }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(14f) })
-            v.setOnClickListener { go() }
-            val rest = solid(0xFF16284A.toInt(), 16f, 0x33FFFFFF); val on = solid(FOCUS, 16f)
+        val size = dp(176f * k); val gap = dp(24f); val width = size * 3 + gap * 2
+        fun focusable(v: View, r: Float, parts: List<View>) {
+            val rest = solid(t.tile, r, 0x26FFFFFF); val on = solid(t.focus, r)
             v.background = rest
             v.setOnFocusChangeListener { _, f ->
                 v.background = if (f) on else rest
-                val c = if (f) INK else 0xFFFFFFFF.toInt()
-                ic.imageTintList = android.content.res.ColorStateList.valueOf(c); lb.setTextColor(c)
-                v.animate().scaleX(if (f) 1.06f else 1f).scaleY(if (f) 1.06f else 1f).setDuration(150).start()
+                val c = if (f) t.ink else 0xFFFFFFFF.toInt()
+                for (p in parts) when (p) { is android.widget.ImageView -> p.imageTintList = android.content.res.ColorStateList.valueOf(c); is TextView -> p.setTextColor(if (f) t.ink else (p.tag as? Int ?: 0xFFFFFFFF.toInt())) }
+                v.animate().scaleX(if (f) 1.05f else 1f).scaleY(if (f) 1.05f else 1f).setDuration(150).start()
             }
-            main.addView(v, LinearLayout.LayoutParams(size, size).apply { marginStart = dp(14f); marginEnd = dp(14f) })
+        }
+        fun tile(icon: Int, title: String, last: Boolean, go: () -> Unit): LinearLayout {
+            val v = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = android.view.Gravity.CENTER; isFocusable = true; isClickable = true }
+            val ic = android.widget.ImageView(this).apply { setImageResource(icon); imageTintList = android.content.res.ColorStateList.valueOf(0xFFFFFFFF.toInt()) }
+            val lb = tv(title, 19f, 0xFFFFFFFF.toInt(), true).apply { gravity = android.view.Gravity.CENTER }
+            v.addView(ic, LinearLayout.LayoutParams(dp(60f * k), dp(60f * k)))
+            v.addView(lb, LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(12f) })
+            v.setOnClickListener { go() }
+            focusable(v, 18f, listOf(ic, lb))
+            main.addView(v, LinearLayout.LayoutParams(size, size).apply { if (!last) marginEnd = gap })
             return v
         }
-        val live = tile(R.drawable.hp_ic_live, "Live TV") { open(LiveActivity::class.java) }
-        tile(R.drawable.hp_ic_movies, "Movies") { startActivity(Intent(this, VodActivity::class.java).putExtra("series", false)) }
-        tile(R.drawable.hp_ic_series, "Series") { startActivity(Intent(this, VodActivity::class.java).putExtra("series", true)) }
-        liveCard = live
-        // the channel that was on, what is on it now and how far along, in one line under the tiles
-        val col = findViewById<LinearLayout>(R.id.homeCol)
-        val strip = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = android.view.Gravity.CENTER_HORIZONTAL }
-        liveName = tv("", 15f, 0xE6FFFFFF.toInt(), true).apply { gravity = android.view.Gravity.CENTER }.also { strip.addView(it) }
-        liveNow = tv("", 13f, 0xB3FFFFFF.toInt()).apply { gravity = android.view.Gravity.CENTER }.also { strip.addView(it, LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(2f) }) }
+        val live = tile(R.drawable.hp_ic_live, "Live TV", false) { open(LiveActivity::class.java) }
+        // the channel that was on, small, inside the Live TV tile
+        liveName = tv("", 12.5f, 0xB3FFFFFF.toInt()).apply { gravity = android.view.Gravity.CENTER; tag = 0xB3FFFFFF.toInt() }.also { live.addView(it, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4f); marginStart = dp(10f); marginEnd = dp(10f) }) }
         liveBar = android.widget.ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
             max = 1000; progressDrawable = resources.getDrawable(R.drawable.hp_progress, theme); visibility = View.INVISIBLE
-        }.also { strip.addView(it, LinearLayout.LayoutParams(dp(260f), dp(3f)).apply { topMargin = dp(6f) }) }
-        col.addView(strip, col.indexOfChild(small), LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(18f) })
+        }.also { live.addView(it, LinearLayout.LayoutParams(dp(110f), dp(3f)).apply { topMargin = dp(6f) }) }
+        live.setOnFocusChangeListener(null)
+        focusable(live, 18f, listOf(live.getChildAt(0), live.getChildAt(1), liveName!!))
+        liveNow = null
+        tile(R.drawable.hp_ic_movies, "Movies", false) { startActivity(Intent(this, VodActivity::class.java).putExtra("series", false)) }
+        tile(R.drawable.hp_ic_series, "Series", true) { startActivity(Intent(this, VodActivity::class.java).putExtra("series", true)) }
+        liveCard = live
 
-        small.gravity = android.view.Gravity.CENTER_HORIZONTAL
-        chip(small, "🔍", "Search") { open(SearchActivity::class.java) }
-        chip(small, "☰", "Playlists") { playlists() }
-        chip(small, "⟳", "Reload") { reload() }
-        chip(small, "🗓", "Update EPG") { updateEpg() }
-        vpnChip(small)
-        chip(small, "⚙", "Settings", last = true) { startActivity(Intent(this, SettingsActivity::class.java)) }
-        // TV Guide and Sports today: two smaller tiles side by side under the buttons, in the middle
-        val extra = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER_HORIZONTAL; clipChildren = false }
-        fun wide(icon: Int, title: String, go: () -> Unit) {
+        // TV Guide and Sports today: one row, the same width as the tiles above
+        val two = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; clipChildren = false }
+        fun wide(icon: Int, title: String, last: Boolean, go: () -> Unit) {
             val v = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER; isFocusable = true; isClickable = true }
             val ic = android.widget.ImageView(this).apply { setImageResource(icon); imageTintList = android.content.res.ColorStateList.valueOf(0xFFFFFFFF.toInt()) }
             val lb = tv(title, 17f, 0xFFFFFFFF.toInt(), true)
-            v.addView(ic, LinearLayout.LayoutParams(dp(30f * k), dp(30f * k)))
+            v.addView(ic, LinearLayout.LayoutParams(dp(28f * k), dp(28f * k)))
             v.addView(lb, LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(12f) })
             v.setOnClickListener { go() }
-            val rest = solid(0xFF16284A.toInt(), 14f, 0x33FFFFFF); val on = solid(FOCUS, 14f)
-            v.background = rest
-            v.setOnFocusChangeListener { _, f ->
-                v.background = if (f) on else rest
-                val c = if (f) INK else 0xFFFFFFFF.toInt()
-                ic.imageTintList = android.content.res.ColorStateList.valueOf(c); lb.setTextColor(c)
-                v.animate().scaleX(if (f) 1.05f else 1f).scaleY(if (f) 1.05f else 1f).setDuration(150).start()
-            }
-            extra.addView(v, LinearLayout.LayoutParams(dp(230f * k), dp(72f * k)).apply { marginStart = dp(10f); marginEnd = dp(10f) })
+            focusable(v, 14f, listOf(ic, lb))
+            two.addView(v, LinearLayout.LayoutParams(0, dp(66f * k), 1f).apply { if (!last) marginEnd = gap })
         }
-        wide(R.drawable.hp_ic_guide, "TV Guide") { open(GuideActivity::class.java) }
-        wide(R.drawable.hp_ic_sports, "Sports today") { open(SportsActivity::class.java) }
-        col.addView(extra, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(18f) })
+        wide(R.drawable.hp_ic_guide, "TV Guide", false) { open(GuideActivity::class.java) }
+        wide(R.drawable.hp_ic_sports, "Sports today", true) { open(SportsActivity::class.java) }
+        val wrap2 = LinearLayout(this).apply { gravity = android.view.Gravity.CENTER_HORIZONTAL; clipChildren = false }
+        wrap2.addView(two, LinearLayout.LayoutParams(width, -2))
+        col.addView(wrap2, col.indexOfChild(small), LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(20f) })
+
+        // the small buttons: one even row, the same width again
+        small.gravity = android.view.Gravity.CENTER_HORIZONTAL
+        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; clipChildren = false }
+        small.addView(row, LinearLayout.LayoutParams(width, -2))
+        chip(row, "🔍", "Search") { open(SearchActivity::class.java) }
+        chip(row, "☰", "Playlists") { playlists() }
+        chip(row, "⟳", "Reload") { reload() }
+        chip(row, "🗓", "Update EPG") { updateEpg() }
+        vpnChip(row)
+        chip(row, "⚙", "Settings", last = true) { startActivity(Intent(this, SettingsActivity::class.java)) }
+        (small.layoutParams as? LinearLayout.LayoutParams)?.topMargin = dp(14f)
         live.requestFocus()
         if (isTouch) findViewById<View>(R.id.homeCol).setPadding(dp(22f), dp(14f), dp(22f), dp(40f))
     }
@@ -242,19 +248,22 @@ class HomeActivity : BaseActivity() {
         lifecycleScope.launch {
             try {
                 status.text = "Updating EPG…"
-                Api.clearGuides()
+                // nothing is thrown away (owner, 1 Dec 2026): each guide is read again and replaces the one kept
+                // only when the new one came in; a channel whose new guide fails keeps the one it had
                 val fav = Api.groups.firstOrNull { it.id == Api.FAV }?.channels ?: emptyList()
                 val last = Api.groups.firstOrNull { it.id == Prefs.lastGroup }?.channels ?: emptyList()
-                val list = (fav + last).filter { it.id > 0 }.distinctBy { it.id }.take(400)
-                var done = 0; var with = 0
+                val on = listOfNotNull(Api.byId[Prefs.lastChannel])
+                val list = (on + fav + last).filter { it.id > 0 }.distinctBy { it.id }.take(400)
+                var done = 0; var fresh = 0
                 withContext(Dispatchers.IO) {
+                    Api.refreshMaps(list)
                     list.chunked(8).forEach { part ->
-                        part.map { c -> async { try { Api.guide(c).isNotEmpty() } catch (e: Exception) { false } } }.forEach { if (it.await()) with++ }
+                        part.map { c -> async { try { Api.refreshGuide(c) } catch (e: Exception) { false } } }.forEach { if (it.await()) fresh++ }
                         done += part.size
                         withContext(Dispatchers.Main) { status.text = "Updating EPG…  $done / ${list.size}" }
                     }
                 }
-                status.text = "EPG updated · $with channels with a guide"
+                status.text = "EPG updated · $fresh of ${list.size} channels refreshed"
                 android.widget.Toast.makeText(this@HomeActivity, "EPG updated", android.widget.Toast.LENGTH_SHORT).show()
                 showLast()
             } finally { epgBusy = false }
@@ -287,7 +296,9 @@ class HomeActivity : BaseActivity() {
     // Home left with the welcome still up (another screen opened, HOME pressed): it goes at once
     override fun onStop() { Welcome.dismiss(); super.onStop() }
 
+    private var themeShown = ""
     override fun onResume() {
+        if (themeShown.isNotEmpty() && themeShown != Theme.key) { themeShown = Theme.key; recreate() } else themeShown = Theme.key
         super.onResume(); Backup.syncSoon()
         armIdle()
         var welcomed = false
