@@ -29,7 +29,7 @@ import java.util.Locale
  */
 object ExplainAnim {
     /** Bumped when the way animations are made gets better, so older ones are made again. */
-    const val VERSION = 8
+    const val VERSION = 9
 
     private val SYSTEM = "You are an experienced FAA flight instructor (CFI) making a short whiteboard explainer for a student pilot " +
         "preparing for the FAA knowledge test. Use correct FAA and ICAO aviation terminology exactly as in the FAR/AIM, PHAK, AFH and " +
@@ -84,12 +84,20 @@ THE PICTURES. Every scene has ONE moving picture "vis" that the app animates for
 Optional extra labels on top ("draw"), coordinates are fractions 0..1 of a 16:9 board, keep them few and short:
 {"k":"text","x":0.06,"y":0.12,"t":"Pilot-controlled lighting"}  {"k":"num","x":0.7,"y":0.2,"t":"5 clicks"}  {"k":"arrow","a":[x1,y1,x2,y2],"t":"label"}
 
-THE STORY (4 to 6 scenes):
+FIT THE TOPIC — every topic gets its own kind of explainer, not one template:
+ - a simple fact or rule (a regulation, a definition, a light signal): 3 to 4 scenes;
+ - an idea of how something works (aerodynamics, weather, systems, instruments): 4 to 5 scenes;
+ - a calculation or a procedure (weight and balance, wind, density altitude, fuel, a holding entry): 5 to 7 scenes, the sum worked step by step.
+ Pick the pictures that belong to THAT topic (weather → weather and flight; instruments → gauge; regulations → timeline and points;
+ performance → density, flight; navigation → wind, pattern, holding; aerodynamics → forces, stall, turn, axes).
+ Each scene may set "theme": "sky" (side views, weather, aerodynamics), "map" (from above: navigation, pattern, wind),
+ "panel" (instruments, radios, systems) or "board" (rules, sums, choices, summaries); if left out the app picks one from the picture.
+THE STORY:
  1) the situation, shown with a picture (not the question text);
  2–3) the idea, one simple step per scene, each with its own picture (and the sum with "calc" if there are numbers);
  4) "compare": why the right choice is right and the others wrong;
  last) "points": 2 to 4 short things to remember (a rule of thumb, a mnemonic).
-Each scene also has "strip": up to 4 key facts shown like cockpit readouts, label 1–5 letters, value very short,
+Add "strip" only when the topic has real key numbers or facts to show: up to 4 key facts shown like cockpit readouts, label 1–5 letters, value very short,
 e.g. {"AXIS":"Lateral","MOVE":"Pitch","CTRL":"Elevator"} or {"IAS":"66","ALT":"500","FLAP":"30°"} or {"CLICKS":"5","LIGHTS":"MED"}.
 "cap" is a short step label of 2 to 5 words like "Base: descend · flaps" or "Elevator → pitch".
 Use a DIFFERENT picture in most scenes. Each "cap" is at most 6 words. Each scene also has "ar": the narration in clear Arabic
@@ -272,6 +280,7 @@ $pageText"""
             val est = estimateMs(say)
             board.start(withPicture(sc), est, visOf(sc))
             board.label(sc.optString("cap"), sc.optJSONObject("strip"), i, scenes.length())
+            board.theme(sc.optString("theme"))
             val t = tts
             if (!muted && ready && t != null && say.isNotEmpty()) {
                 voiceFor(t, lang == 2 && ar.isNotEmpty())
@@ -389,11 +398,50 @@ $pageText"""
 
         private val bg = Paint(Paint.ANTI_ALIAS_FLAG)
 
-        /** The ground under everything: a soft checkerboard of fields, like the maneuver map. */
+        private var sceneTheme = ""
+        fun theme(t: String) { sceneTheme = t }
+
+        /** The look that fits the picture: sky for side views, fields from above, a panel for instruments, a board for rules and sums. */
+        private fun themeNow(): String {
+            sceneTheme.lowercase().takeIf { it in setOf("sky", "map", "panel", "board") }?.let { return it }
+            return when (vis?.optString("type")?.lowercase()) {
+                "wind", "pattern", "holding" -> "map"
+                "flight", "weather", "stall", "turn", "forces", "axes", "papi", "vasi", "density", "airspace" -> "sky"
+                "gauge", "radio" -> "panel"
+                else -> "board"
+            }
+        }
+
+        /** The background of the board, by theme. */
         private fun ground(c: Canvas, r: RectF) {
             val rr = 14 * d
             c.save()
             c.clipPath(android.graphics.Path().apply { addRoundRect(r, rr, rr, android.graphics.Path.Direction.CW) })
+            when (themeNow()) {
+                "sky" -> {
+                    bg.shader = android.graphics.LinearGradient(0f, r.top, 0f, r.bottom, 0xFF0F3254.toInt(), 0xFF3B76A8.toInt(), android.graphics.Shader.TileMode.CLAMP)
+                    c.drawRect(r, bg); bg.shader = null
+                    c.restore(); return
+                }
+                "panel" -> {
+                    bg.color = 0xFF1B1E23.toInt(); c.drawRect(r, bg)
+                    p.color = 0x0DFFFFFF; p.strokeWidth = 1f
+                    var yy = r.top; while (yy < r.bottom) { c.drawLine(r.left, yy, r.right, yy, p); yy += 3 * d }
+                    bg.color = 0xFF3A3F47.toInt()
+                    for ((sx, sy) in listOf(r.left + 12 * d to r.top + 12 * d, r.right - 12 * d to r.top + 12 * d, r.left + 12 * d to r.bottom - 12 * d, r.right - 12 * d to r.bottom - 12 * d)) {
+                        c.drawCircle(sx, sy, 5 * d, bg); p.color = 0x55000000; p.strokeWidth = 1.5f * d; c.drawLine(sx - 3 * d, sy, sx + 3 * d, sy, p)
+                    }
+                    c.restore(); return
+                }
+                "board" -> {
+                    bg.color = 0xFF1D2A25.toInt(); c.drawRect(r, bg)
+                    p.color = 0x10FFFFFF; p.strokeWidth = 1f
+                    val g = r.height() / 12f
+                    var xx = r.left; while (xx < r.right) { c.drawLine(xx, r.top, xx, r.bottom, p); xx += g }
+                    var yy = r.top; while (yy < r.bottom) { c.drawLine(r.left, yy, r.right, yy, p); yy += g }
+                    c.restore(); return
+                }
+            }
             bg.color = 0xFF2B4F33.toInt(); c.drawRect(r, bg)
             val tile = r.height() / 7f
             var row = 0; var y = r.top
