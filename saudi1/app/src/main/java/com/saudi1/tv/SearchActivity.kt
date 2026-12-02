@@ -173,7 +173,8 @@ class SearchActivity : BaseActivity() {
                 if (kind == 0 || kind == 3) {
                     v.findViewById<TextView>(R.id.num).text = if (kind == 3) "" else it.channel?.num?.toString() ?: ""
                     v.findViewById<TextView>(R.id.now).text = if (kind == 3) it.sub else Api.group(it.channel?.group)?.name ?: ""
-                    v.findViewById<ImageView>(R.id.logo).let { img -> if (it.image.isEmpty()) img.setImageDrawable(null) else img.load(it.image) { size(124, 80) } }
+                    // the channel's logo, or its name tile (no logo, or one that is not its own), as everywhere else
+                    LogoBadge.into(v.findViewById(R.id.logo), it.image, it.channel?.name ?: it.name)
                 } else {
                     val img = v.findViewById<ImageView>(R.id.poster)
                     if (it.image.isEmpty()) img.setImageResource(R.drawable.banner) else img.load(it.image) { size(240, 360); error(R.drawable.banner) }

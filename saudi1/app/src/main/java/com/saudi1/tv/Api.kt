@@ -342,7 +342,7 @@ object Api {
      *  group, round placeholders): one picture used for three or more different channels (their names without numbers
      *  differ), and every logo of a group where most channels carry such a picture. These get the name tile instead. */
     @Volatile var genericLogos: Set<String> = emptySet()
-    private fun findGeneric(gs: List<Group>): Set<String> {
+    fun findGeneric(gs: List<Group>): Set<String> {
         val base = { n: String -> LogoBadge.short(n).lowercase().replace(Regex("[0-9]+"), "").replace(Regex("\\s+"), " ").trim() }
         val names = HashMap<String, HashSet<String>>()
         for (g in gs) for (c in g.channels) if (c.logo.isNotBlank()) names.getOrPut(c.logo) { HashSet() }.add(base(c.name))
