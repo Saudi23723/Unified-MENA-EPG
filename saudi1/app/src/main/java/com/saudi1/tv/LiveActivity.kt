@@ -399,7 +399,8 @@ class LiveActivity : BaseActivity() {
         // HLS: the player itself stays 6 s from live, a little faster / slower to keep there
         val liveCfg = MediaItem.LiveConfiguration.Builder().setTargetOffsetMs(6_000).setMinOffsetMs(3_000).setMaxOffsetMs(20_000)
             .setMinPlaybackSpeed(0.97f).setMaxPlaybackSpeed(1.06f).build()
-        player.setMediaItem(if (usingHls) MediaItem.Builder().setUri(u.removeSuffix(".ts") + ".m3u8")
+        // (a playlist played as HLS from the start, 1cent: its .m3u8 link is HLS whatever the redirects lead to)
+        player.setMediaItem(if (usingHls || u.endsWith(".m3u8")) MediaItem.Builder().setUri(if (usingHls) u.removeSuffix(".ts") + ".m3u8" else u)
             .setMimeType(androidx.media3.common.MimeTypes.APPLICATION_M3U8).setLiveConfiguration(liveCfg).build() else MediaItem.fromUri(u))
         lag = 0; bufStart = 0
         player.setPlaybackSpeed(1f)
