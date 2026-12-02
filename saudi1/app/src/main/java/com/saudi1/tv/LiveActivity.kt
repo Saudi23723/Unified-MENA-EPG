@@ -524,7 +524,7 @@ class LiveActivity : BaseActivity() {
         val c = playing ?: return
         findViewById<TextView>(R.id.bNum).text = c.num.toString()
         findViewById<TextView>(R.id.bName).text = c.name + qualityTag()
-        findViewById<ImageView>(R.id.bLogo).load(c.logo.ifEmpty { null })
+        LogoBadge.into(findViewById(R.id.bLogo), c.logo, c.name, 240, 136)
         banner.visibility = View.VISIBLE
         banner.bringToFront(); fullClock.bringToFront()
         fillNow(c, findViewById(R.id.bNow), findViewById(R.id.bProgress), null, findViewById(R.id.bNext))
@@ -992,7 +992,7 @@ class LiveActivity : BaseActivity() {
             h.now.text = if (playing?.id == c.id) "▶ Playing" else ""
             h.itemView.isActivated = playing?.id == c.id
             h.fav.visibility = if (c.id.toString() in Prefs.favorites) View.VISIBLE else View.GONE
-            if (c.logo.isEmpty()) h.logo.setImageDrawable(null) else h.logo.load(c.logo) { size(124, 80) }
+            LogoBadge.into(h.logo, c.logo, c.name)
         }
     }
 

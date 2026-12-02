@@ -1,0 +1,59 @@
+package com.saudi1.tv
+
+import android.graphics.Canvas
+import android.graphics.ColorFilter
+import android.graphics.Paint
+import android.graphics.PixelFormat
+import android.graphics.RectF
+import android.graphics.Typeface
+import android.graphics.drawable.Drawable
+import android.widget.ImageView
+import coil.load
+
+/** A channel with no logo, or a logo that does not load, still gets one (owner, 1 Dec 2026: "make sure you include
+ *  all logos"): a neat rounded tile in a colour of its own with the channel's short name, drawn on the TV itself. */
+class LogoBadge(name: String) : Drawable() {
+    private val text = short(name)
+    private val bg = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = COLORS[Math.floorMod(text.hashCode(), COLORS.size)] }
+    private val fg = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFFFFFFF.toInt(); typeface = Typeface.create("sans-serif-condensed", Typeface.BOLD); textAlign = Paint.Align.CENTER }
+    private val r = RectF()
+
+    override fun draw(c: Canvas) {
+        val b = bounds; if (b.isEmpty) return
+        val h = b.height().toFloat(); val w = b.width().toFloat()
+        r.set(b.left.toFloat(), b.top + h * 0.06f, b.right.toFloat(), b.bottom - h * 0.06f)
+        c.drawRoundRect(r, h * 0.16f, h * 0.16f, bg)
+        val lines = if (text.length > 7 && text.contains(' ')) {
+            val i = text.lastIndexOf(' ', text.length / 2 + 2).takeIf { it > 0 } ?: text.indexOf(' ')
+            listOf(text.substring(0, i), text.substring(i + 1))
+        } else listOf(text)
+        var size = h * (if (lines.size == 1) 0.42f else 0.30f)
+        fg.textSize = size
+        val widest = lines.maxOf { fg.measureText(it) }
+        if (widest > w * 0.86f) { size *= w * 0.86f / widest; fg.textSize = size }
+        val lh = size * 1.05f
+        var y = b.exactCenterY() - lh * (lines.size - 1) / 2 - (fg.descent() + fg.ascent()) / 2
+        for (l in lines) { c.drawText(l, b.exactCenterX(), y, fg); y += lh }
+    }
+    override fun setAlpha(a: Int) { bg.alpha = a; fg.alpha = a }
+    override fun setColorFilter(cf: ColorFilter?) { fg.colorFilter = cf }
+    @Deprecated("Deprecated in Java") override fun getOpacity() = PixelFormat.TRANSLUCENT
+
+    companion object {
+        private val COLORS = intArrayOf(0xFF2563EB.toInt(), 0xFF7C3AED.toInt(), 0xFFDB2777.toInt(), 0xFFDC2626.toInt(), 0xFFEA580C.toInt(),
+            0xFF0D9488.toInt(), 0xFF059669.toInt(), 0xFF4F46E5.toInt(), 0xFF9333EA.toInt(), 0xFF0284C7.toInt())
+        private val prefix = Regex("^\\s*([A-Z]{2,4}|[^:|]{1,6})\\s*[:|]\\s*")
+        private val decor = Regex("[\\u02B0-\\u02FF\\u1D00-\\u1DBF\\u2070-\\u209F\\u00B2\\u00B3\\u00B9]+|\\b(HD|FHD|UHD|SD|4K|8K|RAW|HEVC|H265|60FPS|50FPS)\\b|[()\\[\\]#*]")
+        /** "US: NBC BOSTON NEWS (PC) ᴿᴬᵂ" -> "NBC BOSTON NEWS" */
+        fun short(n: String): String {
+            val s = Vod.shown(n).replace(prefix, "").replace(decor, " ").replace(Regex("\\s{2,}"), " ").trim()
+            val t = s.ifEmpty { n.trim() }
+            return if (t.length <= 16) t else t.split(' ').filter { it.isNotBlank() }.take(3).joinToString(" ").take(16)
+        }
+        /** the channel's logo, or the tile when there is none or it does not load */
+        fun into(v: ImageView, logo: String, name: String, w: Int = 124, h: Int = 80) {
+            val badge = LogoBadge(name)
+            v.load(logo.ifBlank { null }) { size(w, h); error(badge); fallback(badge) }
+        }
+    }
+}
