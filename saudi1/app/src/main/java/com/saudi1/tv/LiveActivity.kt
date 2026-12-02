@@ -419,7 +419,12 @@ class LiveActivity : BaseActivity() {
         browse.background = ColorDrawable(getColor(R.color.bg))
         rightCol.visibility = View.VISIBLE
         channelCol.background = null
-        browse.visibility = if (on) View.INVISIBLE else View.VISIBLE
+        // to full screen: the picture grows first and the list goes two frames later (owner, 2 Dec 2026: a moment of a small
+        // picture on an empty screen — the video layer follows the new size a frame or two after the rest)
+        if (on) {
+            val ch = android.view.Choreographer.getInstance()
+            ch.postFrameCallback { ch.postFrameCallback { ch.postFrameCallback { if (full && !overlay) browse.visibility = View.INVISIBLE } } }
+        } else browse.visibility = View.VISIBLE
         fullClock.visibility = if (on && App.prefs.getBoolean("clock", true)) View.VISIBLE else View.GONE
         place()
         if (on) showBanner() else {
