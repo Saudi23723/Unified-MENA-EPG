@@ -586,9 +586,15 @@ class VodActivity : BaseActivity() {
             val leftMin = if (dur > pos) ((dur - pos) / 60_000).coerceAtLeast(1) else 0
             // Continue watching: the episode and what is left, in a clear box ("S2 E5 · 32 min left")
             val ep = if (current == RESUME) Regex("S\\d+\\s*E\\d+").find(it.name)?.value else null
-            h.left.text = if (!show) "" else if (upNext) (if (fin) (ep?.let { e -> "$e ✓  ·  " } ?: "") + "Next episode" else (ep?.let { e -> "$e  ·  " } ?: "") + "Up next")
+            h.left.text = if (!show) "" else if (upNext) (if (fin) "✓  " + (ep ?: "") + " watched\n▶  Next episode" else "▶  Up next" + (ep?.let { e -> " · $e" } ?: ""))
                 else (ep?.let { e -> "$e  ·  " } ?: "") + (if (dur <= 0) fmtMin(pos / 60_000) + " watched" else fmtMin(leftMin) + " left")
-            if (upNext) h.progress.visibility = View.GONE
+            // a finished one / the next one: a solid green pill, the poster a little dimmed, a full green line (owner, 2 Dec 2026)
+            h.left.setBackgroundResource(if (upNext) R.drawable.tm_pill_next else R.drawable.tm_pill)
+            h.left.textSize = if (upNext) 13f else 12f
+            h.poster.alpha = if (fin) 0.7f else 1f
+            if (upNext) { h.progress.visibility = if (fin) View.VISIBLE else View.GONE; h.progress.progress = 1000
+                h.progress.progressTintList = android.content.res.ColorStateList.valueOf(0xFF22C55E.toInt()) }
+            else h.progress.progressTintList = null
             h.left.visibility = if (show) View.VISIBLE else View.GONE
             h.shade.visibility = h.left.visibility
         }
