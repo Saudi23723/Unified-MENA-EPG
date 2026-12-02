@@ -1540,7 +1540,7 @@ class StudyBookActivity : BaseActivity() {
 
     private fun fetchVideo(url: String, name: String) {
         // A short copy kept before (the black lead-in) is taken out, so the real video replaces it.
-        VaultStore.items.filter { it.name == name && VaultStore.fileOf(it).length() < 1_500_000 }.forEach { VaultStore.deleteItem(it) }
+        VaultStore.items.filter { it.name == name && VaultStore.fileOf(it).length() < 200_000 }.forEach { VaultStore.deleteItem(it) }
         if (VaultStore.items.any { it.name == name }) return
         if (!fetching.add(name)) return
         Thread {
@@ -1645,7 +1645,7 @@ class StudyBookActivity : BaseActivity() {
                             c.inputStream.use { inp -> t.outputStream().use { inp.copyTo(it, 1 shl 16) } }
                             c.disconnect()
                             // A few seconds of black is not the lesson.
-                            if (t.length() > 1_500_000) t else { note("video: only ${t.length() / 1024} KB — not the lesson, not kept"); t.delete(); null }
+                            if (t.length() > 200_000) t else { note("video: only ${t.length() / 1024} KB — not the lesson, not kept"); t.delete(); null }
                         }
                     }
                 } catch (e: Exception) { note("video: ${e.message}"); null }
@@ -1771,7 +1771,7 @@ class StudyBookActivity : BaseActivity() {
                 }
             }
             m.stop(); m.release(); vEx.release(); aEx.release()
-            out.length() > 1_500_000
+            out.length() > 50_000
         }
     } catch (e: Exception) { note("video: joining failed: ${e.message}"); false }
 
@@ -1810,7 +1810,8 @@ class StudyBookActivity : BaseActivity() {
             for (sg in segs) pull(sg)
         }
         note("video: ${segs.size} pieces joined")
-        if (out.length() < 1_500_000) { out.delete(); return null }
+        // A lesson with slides is small: what counts is that the whole of it came, not its size.
+        if (segs.size < 3 || out.length() < 50_000) { note("video: only ${segs.size} pieces, ${out.length() / 1024} KB — not kept"); out.delete(); return null }
         if (audioList != null && !tracksOf(out.path).second) {
             val af = java.io.File(cacheDir, "sb_a.ts")
             val al = get(audioList)
