@@ -1104,7 +1104,9 @@ def build() -> int:
             assign(("own", ALKASS_IDS[number]), name, ALKASS_LOGO.format(number),
                    [epg] if re.fullmatch(r"alkass\w+\.qa", epg or "", re.I) else [])
             counts["Alkass"] += 1
-        elif SOLO.search(cat):
+        # the Spanish channels the provider files under SOLO (M+ Deportes, DAZN F1) are real channels with real
+        # guides, matched by name like any other (owner, 1 Dec 2026: "make sure to put all its epg's")
+        elif SOLO.search(cat) and not re.match(r"\s*ES\s*:", name):
             solo.append(name)
         elif BEIN.search(cat) and bein_target(name):
             assign(("own", bein_target(name)), name)

@@ -2481,7 +2481,8 @@
   "stream_id": 1353139,
   "name": "OSN YAHALA AFLAM ᴴᴰ",
   "group": "🔘 | OSN ᴘʟᴜѕ ᴴᴰ",
-  "epg": "u:OSNYaHalaAflam.osn"
+  "epg": "u:OSNYaHalaAflam.osn",
+  "sort": 1000
  },
  {
   "stream_id": 1353125,
@@ -2925,7 +2926,7 @@
   "stream_id": 1820226,
   "name": "US: NBC BOSTON NEWS (PC) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": ""
+  "epg": "a:Playlist.iptvepgNBCWBTSus"
  },
  {
   "stream_id": 1820466,
@@ -2979,7 +2980,7 @@
   "stream_id": 1820209,
   "name": "US: NBC LOS ANGELES NEWS (PC) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": ""
+  "epg": "a:Playlist.fertequeknbcus"
  },
  {
   "stream_id": 1820047,
@@ -3039,7 +3040,7 @@
   "stream_id": 1820220,
   "name": "US: NBC SOUTH FLORIDA NEWS (PC) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": ""
+  "epg": "a:Playlist.fertequewtvjus"
  },
  {
   "stream_id": 1820218,
@@ -14302,19 +14303,19 @@
   "stream_id": 4186,
   "name": "ON SPORT 4K",
   "group": "🌍 | ARABIC ꜱᴘᴏʀᴛꜱ",
-  "epg": ""
+  "epg": "u:ONSport1"
  },
  {
   "stream_id": 819644,
   "name": "ON SPORT RAW",
   "group": "🌍 | ARABIC ꜱᴘᴏʀᴛꜱ",
-  "epg": ""
+  "epg": "u:ONSport1"
  },
  {
   "stream_id": 414813,
   "name": "ON SPORT SD",
   "group": "🌍 | ARABIC ꜱᴘᴏʀᴛꜱ",
-  "epg": ""
+  "epg": "u:ONSport1"
  },
  {
   "stream_id": 1842033,
@@ -14356,13 +14357,13 @@
   "stream_id": 1691271,
   "name": "STC 1 ᴿᴬᵂ",
   "group": "🌍 | ARABIC ꜱᴘᴏʀᴛꜱ",
-  "epg": ""
+  "epg": "u:Starz_starzplaysports1"
  },
  {
   "stream_id": 1691270,
   "name": "STC 2 ᴿᴬᵂ",
   "group": "🌍 | ARABIC ꜱᴘᴏʀᴛꜱ",
-  "epg": ""
+  "epg": "u:Starz_starzplaysports2"
  },
  {
   "stream_id": 1691267,
@@ -14799,44 +14800,44 @@
  {
   "stream_id": 1577195,
   "name": "ES: DAZNT F1 ᴴᴰ",
-  "group": "🕺🏻| SOLO ꜱᴘᴏʀᴛꜱ",
-  "epg": ""
+  "group": "🇪🇸 | SPAIN ꜱᴘᴏʀᴛꜱ",
+  "epg": "a:daznf1.es"
  },
  {
   "stream_id": 1577194,
   "name": "ES: M+ DEPORTES 1 ᴴᴰ",
-  "group": "🕺🏻| SOLO ꜱᴘᴏʀᴛꜱ",
-  "epg": "a:Playlist.ES1MovistarDeportes1es"
+  "group": "🇪🇸 | SPAIN ꜱᴘᴏʀᴛꜱ",
+  "epg": "a:movistardeportes1.es"
  },
  {
   "stream_id": 1577193,
   "name": "ES: M+ DEPORTES 2 ᴴᴰ",
-  "group": "🕺🏻| SOLO ꜱᴘᴏʀᴛꜱ",
-  "epg": "a:Playlist.ES1MDeportes2es"
+  "group": "🇪🇸 | SPAIN ꜱᴘᴏʀᴛꜱ",
+  "epg": "a:movistardeportes2.es"
  },
  {
   "stream_id": 1577192,
   "name": "ES: M+ DEPORTES 3 ᴴᴰ",
-  "group": "🕺🏻| SOLO ꜱᴘᴏʀᴛꜱ",
-  "epg": "a:Playlist.ES1MDeportes3es"
+  "group": "🇪🇸 | SPAIN ꜱᴘᴏʀᴛꜱ",
+  "epg": "a:movistardeportes3.es"
  },
  {
   "stream_id": 1577191,
   "name": "ES: M+ DEPORTES 4 ᴴᴰ",
-  "group": "🕺🏻| SOLO ꜱᴘᴏʀᴛꜱ",
-  "epg": ""
+  "group": "🇪🇸 | SPAIN ꜱᴘᴏʀᴛꜱ",
+  "epg": "a:movistardeportes4.es"
  },
  {
   "stream_id": 1577190,
   "name": "ES: M+ DEPORTES 5 ᴴᴰ",
-  "group": "🕺🏻| SOLO ꜱᴘᴏʀᴛꜱ",
-  "epg": ""
+  "group": "🇪🇸 | SPAIN ꜱᴘᴏʀᴛꜱ",
+  "epg": "a:movistardeportes5.es"
  },
  {
   "stream_id": 1577189,
   "name": "ES: M+ DEPORTES 6 ᴴᴰ",
-  "group": "🕺🏻| SOLO ꜱᴘᴏʀᴛꜱ",
-  "epg": ""
+  "group": "🇪🇸 | SPAIN ꜱᴘᴏʀᴛꜱ",
+  "epg": "a:movistardeportes6.es"
  },
  {
   "stream_id": 1535961,
