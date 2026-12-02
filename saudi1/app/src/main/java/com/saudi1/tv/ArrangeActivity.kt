@@ -51,7 +51,8 @@ class ArrangeActivity : BaseActivity() {
                 text = t; textSize = 17f; isFocusable = true; setBackgroundResource(R.drawable.item_bg)
                 setTextColor(getColorStateList(R.color.on_focus)); setPadding(px(18), px(8), px(18), px(8))
                 setOnClickListener { pick(i) }
-                setOnFocusChangeListener { _, f -> if (f && tab != i) pick(i) }
+                // a tab switches on focus only when the remote really goes there, never while a jump scrolls the list
+                setOnFocusChangeListener { _, f -> if (f && tab != i && !jumping) pick(i) }
             }
             tabs.add(v)
             tabRow.addView(v, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = px(10) })
@@ -174,19 +175,24 @@ class ArrangeActivity : BaseActivity() {
         "📰", "⚽", "🏀", "🏈", "⚾", "🏒", "🎾", "⛳", "🏏", "🥊", "🤼", "🏎", "🏇", "🎬", "🎞", "📺",
         "🧸", "🕌", "📻", "🎵", "🎤", "🍿", "👑", "💎", "❤️", "✅")
 
+    private var jumping = false
+    /** ◀: to the first group, ◀ again: to the last (owner, 26 Nov / 1 Dec 2026). The focus is moved only once the
+     *  target row is on screen; while the list scrolls the tabs ignore the focus (they used to take it and switch). */
     private fun jump(to0: Int) {
         if (groups.isEmpty()) return
         val to = to0.coerceIn(0, groups.size - 1)
-        // the list holds the focus itself while it scrolls: the focused row is recycled on the way, and the focus
-        // fell onto the tabs, which switch on focus (Movies/Series went to Live TV, owner 1 Dec 2026)
-        gRv.descendantFocusability = ViewGroup.FOCUS_BEFORE_DESCENDANTS; gRv.isFocusable = true; gRv.requestFocus()
+        jumping = true
+        gRv.stopScroll()
         (gRv.layoutManager as LinearLayoutManager).scrollToPositionWithOffset(to, px(40))
-        fun done() { gRv.isFocusable = false; gRv.descendantFocusability = ViewGroup.FOCUS_AFTER_DESCENDANTS }
         fun focus(tries: Int) {
             val v = gRv.findViewHolderForAdapterPosition(to)?.itemView
-            if (v != null) { done(); v.requestFocus() } else if (tries > 0) gRv.postDelayed({ focus(tries - 1) }, 40) else done()
+            when {
+                v != null -> { v.requestFocus(); gRv.post { jumping = false } }
+                tries > 0 -> gRv.postDelayed({ focus(tries - 1) }, 30)
+                else -> { (gRv.layoutManager as LinearLayoutManager).findViewByPosition(to)?.requestFocus() ?: gRv.getChildAt(0)?.requestFocus(); jumping = false }
+            }
         }
-        gRv.post { focus(15) }
+        gRv.post { focus(20) }
     }
 
     /** carry the group from one place to another (the row keeps the focus while it moves) */

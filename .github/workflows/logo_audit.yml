@@ -1,0 +1,23 @@
+name: "Logo audit (one-off)"
+
+# Owner, 1 Dec 2026: "make sure you include all logos". Fetches every playlist logo the way the app does.
+on:
+  push:
+    branches: [preview]
+    paths: ["tools/logo_audit.py", ".github/workflows/logo_audit.yml"]
+  workflow_dispatch:
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - name: Get the audit script from the preview branch
+        run: git fetch -q origin preview && git show origin/preview:tools/logo_audit.py > /tmp/logo_audit.py
+      - run: pip install pillow
+      - name: Audit
+        run: python /tmp/logo_audit.py
+      - uses: actions/upload-artifact@v4
+        with: { name: logo-audit, path: logo_audit.json }

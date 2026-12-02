@@ -24,7 +24,7 @@ import org.json.JSONObject
 
 /** A movie or a series in TiviMate's style (preview, owner 1 Dec 2026): the picture large on the right fading into
  *  the screen, the title, rating, year, seasons, genres, cast and plot on the left, one row of buttons
- *  (Play S4 E5 / Resume, Trailer, Favorites, History, Download, external player) and, for a series, every episode of
+ *  (Play S4 E5 / Resume, Trailer, Favorites, History, Download) and, for a series, every episode of
  *  every season in one row of pictures; the season's name and "5 / 15" follow the focused episode. */
 @SuppressLint("SetTextI18n", "NotifyDataSetChanged")
 class VodDetailActivity : BaseActivity() {
@@ -51,6 +51,9 @@ class VodDetailActivity : BaseActivity() {
     private var epGrid: androidx.leanback.widget.HorizontalGridView? = null
     private var rowsV: androidx.leanback.widget.VerticalGridView? = null
     private val rowAdapter = RowAdapter()
+    /** how long each started episode is (read once, not for every card drawn) */
+    private var durs: Map<String, Long> = emptyMap()
+    private fun readDurs() { durs = Resume.list().associate { it.optString("k") to it.optLong("dur") } }
     private var seasonKeys: List<String> = emptyList()
     private var seasonStart: List<Int> = emptyList()
     private var playBtn: TextView? = null
@@ -108,6 +111,7 @@ class VodDetailActivity : BaseActivity() {
         } else col.addView(View(this), LinearLayout.LayoutParams(1, (dm.heightPixels * 0.18f).toInt()))
         root.addView(col, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         setContentView(root)
+        window.setBackgroundDrawable(null)
 
         // what the list already knew shows at once
         VodInfo.peek(series, id)?.let { fill(it) } ?: run { if (poster.isNotEmpty()) artView.load(poster) { size(1280, 720) } }
@@ -164,10 +168,6 @@ class VodDetailActivity : BaseActivity() {
             toastS("Removed from History"); refresh()
         }
         add(histBtn!!)
-        add(button("⧉  Open in external player") {
-            val u = url() ?: return@button
-            try { startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(android.net.Uri.parse(u), "video/*")) } catch (e: Exception) { toastS("No other player on this TV") }
-        })
     }
 
     private fun movieButtons(data: JSONObject?) {
@@ -206,6 +206,7 @@ class VodDetailActivity : BaseActivity() {
             seasons[s]?.forEach { e -> Downloads.add(this, "e${e.id}", "$name · S$s E${e.num}", poster, Vod.episodeUrl(e.id, e.ext)) }
             toastS("Season $s: downloading ${seasons[s]?.size ?: 0} episodes"); rowAdapter.notifyDataSetChanged()
         })
+        readDurs()
         rowAdapter.notifyDataSetChanged()
         refresh()
         val t = targetIdx()
@@ -296,7 +297,7 @@ class VodDetailActivity : BaseActivity() {
 
     // ---- the episodes: one row of pictures for every season ----
     inner class EpAdapter(private val start: Int, private val n: Int, private val row: Int, private val onFocus: (Int) -> Unit) : RecyclerView.Adapter<EpAdapter.H>() {
-        inner class H(v: View, val img: ImageView, val bar: ProgressBar, val title: TextView, val mark: TextView) : RecyclerView.ViewHolder(v)
+        inner class H(v: View, val img: ImageView, val bar: ProgressBar, val title: TextView, val mark: TextView, val state: TextView, val shade: View) : RecyclerView.ViewHolder(v)
         override fun getItemCount() = n
         override fun onCreateViewHolder(p: ViewGroup, t: Int): H {
             val w = dp(236); val ih = w * 9 / 16
@@ -309,13 +310,25 @@ class VodDetailActivity : BaseActivity() {
             val box = FrameLayout(this@VodDetailActivity)
             val img = ImageView(this@VodDetailActivity).apply { scaleType = ImageView.ScaleType.CENTER_CROP; setBackgroundColor(0xFF1B2130.toInt()) }
             box.addView(img, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-            val mark = TextView(this@VodDetailActivity).apply { textSize = 11f; setTypeface(typeface, Typeface.BOLD); setTextColor(0xFFFFFFFF.toInt()); setBackgroundResource(R.drawable.tm_badge); setPadding(dp(5), 0, dp(5), 0) }
-            box.addView(mark, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.END).apply { setMargins(dp(6), dp(6), dp(6), dp(6)) })
-            val bar = ProgressBar(this@VodDetailActivity, null, android.R.attr.progressBarStyleHorizontal).apply {
-                max = 1000; progressTintList = android.content.res.ColorStateList.valueOf(0xFFFFC83D.toInt())
-                progressBackgroundTintList = android.content.res.ColorStateList.valueOf(0x55FFFFFF)
+            // where the episode is, as streaming apps show it (owner, 1 Dec 2026): a soft shade at the bottom of the
+            // picture with "32 min left" / "Watched", a thick line along the bottom edge (amber: under way, green: done)
+            val shade = View(this@VodDetailActivity).apply {
+                background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(0x00000000, 0x99000000.toInt(), 0xE6000000.toInt()))
             }
-            box.addView(bar, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(4), Gravity.BOTTOM).apply { setMargins(dp(8), 0, dp(8), dp(6)) })
+            box.addView(shade, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ih / 2, Gravity.BOTTOM))
+            val state = TextView(this@VodDetailActivity).apply {
+                textSize = 12f; setTypeface(typeface, Typeface.BOLD); setTextColor(0xFFFFFFFF.toInt()); setShadowLayer(4f, 0f, 1f, 0xCC000000.toInt())
+                compoundDrawablePadding = dp(4)
+            }
+            box.addView(state, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.START).apply { setMargins(dp(10), 0, dp(10), dp(12)) })
+            val mark = TextView(this@VodDetailActivity).apply {
+                textSize = 11f; setTypeface(typeface, Typeface.BOLD); setTextColor(0xFFFFFFFF.toInt()); setPadding(dp(7), dp(2), dp(7), dp(2))
+            }
+            box.addView(mark, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.END).apply { setMargins(dp(8), dp(8), dp(8), dp(8)) })
+            val bar = ProgressBar(this@VodDetailActivity, null, android.R.attr.progressBarStyleHorizontal).apply {
+                max = 1000; progressDrawable = androidx.core.content.ContextCompat.getDrawable(context, R.drawable.ep_progress)
+            }
+            box.addView(bar, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(5), Gravity.BOTTOM))
             card.addView(box, LinearLayout.LayoutParams(w, ih))
             val title = TextView(this@VodDetailActivity).apply {
                 textSize = 13f; setTypeface(typeface, Typeface.BOLD); setTextColor(getColorStateList(R.color.tm_text)); isDuplicateParentStateEnabled = true
@@ -323,10 +336,10 @@ class VodDetailActivity : BaseActivity() {
                 setPadding(dp(10), 0, dp(10), 0)
             }
             card.addView(title, LinearLayout.LayoutParams(w, dp(34)))
-            val h = H(card, img, bar, title, mark)
+            val h = H(card, img, bar, title, mark, state, shade)
             card.setOnFocusChangeListener { v, f ->
                 title.isSelected = f
-                v.animate().scaleX(if (f) 1.06f else 1f).scaleY(if (f) 1.06f else 1f).translationZ(if (f) 12f else 0f).setDuration(130).start()
+                v.animate().scaleX(if (f) 1.06f else 1f).scaleY(if (f) 1.06f else 1f).setDuration(110).start()
                 if (f && h.bindingAdapterPosition >= 0) onFocus(h.bindingAdapterPosition)
             }
             card.setOnClickListener {
@@ -355,14 +368,24 @@ class VodDetailActivity : BaseActivity() {
             val pic = e.image.takeIf { it.startsWith("http") } ?: art.ifEmpty { poster }
             if (pic.isNotEmpty()) h.img.load(pic) { size(480, 270); crossfade(150) } else h.img.setImageDrawable(null)
             val pos = Resume.get(key); val done = Resume.done(key)
-            val dur = Resume.dur(key).takeIf { it > 0 } ?: parseDur(e.duration)
-            // a line on every episode started: how far it got, the whole line when it was finished (owner, 1 Dec 2026)
-            h.bar.visibility = if (done || (pos > 0 && dur > 0)) View.VISIBLE else View.GONE
-            h.bar.progress = if (done) 1000 else if (dur > 0) (pos * 1000 / dur).toInt().coerceIn(20, 1000) else 0
+            val dur = durs[key]?.takeIf { it > 0 } ?: parseDur(e.duration)
+            val started = pos > 0 && !done
+            h.bar.visibility = if (done || (started && dur > 0)) View.VISIBLE else View.GONE
+            h.bar.progress = if (done) 1000 else if (dur > 0) (pos * 1000 / dur).toInt().coerceIn(30, 1000) else 0
+            h.bar.progressTintList = android.content.res.ColorStateList.valueOf(if (done) 0xFF22C55E.toInt() else 0xFFFFC83D.toInt())
+            h.state.text = when {
+                done -> "✓  Watched"
+                started && dur > 0 -> { val left = ((dur - pos) / 60_000).coerceAtLeast(1); "▶  " + (if (left >= 60) "${left / 60}h ${left % 60}m" else "$left min") + " left" }
+                started -> "▶  " + hms(pos)
+                else -> e.duration.takeIf { it.isNotBlank() }?.let { d -> parseDur(d).takeIf { it > 0 }?.let { "${it / 60_000} min" } } ?: ""
+            }
+            h.state.setTextColor(if (done) 0xFF86EFAC.toInt() else 0xFFFFFFFF.toInt())
+            h.shade.visibility = if (h.state.text.isEmpty()) View.GONE else View.VISIBLE
             val dl = Downloads.get(key)
-            h.mark.text = when { done -> "✓"; dl != null -> if (dl.done) "⬇✓" else "⬇…"; else -> "" }
+            h.mark.text = if (dl != null) (if (dl.done) "⬇ Saved" else "⬇ …") else ""
+            h.mark.background = GradientDrawable().apply { cornerRadius = dp(10).toFloat(); setColor(0xCC0B0E14.toInt()) }
             h.mark.visibility = if (h.mark.text.isEmpty()) View.GONE else View.VISIBLE
-            h.itemView.alpha = if (done) 0.75f else 1f
+            h.img.alpha = if (done) 0.6f else 1f
         }
     }
 
@@ -406,11 +429,15 @@ class VodDetailActivity : BaseActivity() {
 
     private fun hms(ms: Long): String { val t = ms / 1000; return if (t >= 3600) "%d:%02d:%02d".format(t / 3600, t / 60 % 60, t % 60) else "%d:%02d".format(t / 60, t % 60) }
 
+    private var perf: Perf? = null
+    override fun onPause() { perf?.stop(this); perf = null; super.onPause() }
     override fun onResume() {
         super.onResume()
+        perf = Perf.start(this, if (series) "Series details" else "Movie details")
         // back from the player: the marks, the bars and "Resume S4 E6" follow what was just watched
         if (eps.isNotEmpty()) {
             val had = rowsV?.hasFocus() == true
+            readDurs()
             rowAdapter.notifyDataSetChanged()
             refresh()
             val t = targetIdx()

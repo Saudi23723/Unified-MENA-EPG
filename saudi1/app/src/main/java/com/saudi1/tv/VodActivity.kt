@@ -91,6 +91,8 @@ class VodActivity : BaseActivity() {
         series = intent.getBooleanExtra("series", false)
         findViewById<TextView>(R.id.title).text = if (series) "Series" else "Movies"
         catsRv = findViewById(R.id.cats); grid = findViewById(R.id.grid)
+        // the screen paints its own background: the window's one under it was a whole extra screen to draw each frame
+        window.setBackgroundDrawable(null)
         heroSetup()
         if (isTouch) {
             val old = grid; val parent = old.parent as ViewGroup; val i = parent.indexOfChild(old)
@@ -216,10 +218,10 @@ class VodActivity : BaseActivity() {
         }
         if (heroItem?.id == it.id) return
         heroItem = it
-        heroHandler.removeCallbacks(heroRun)
-        // what is already known shows at once; moving fast through the posters waits a moment (no work per poster)
-        val known = VodInfo.heroPeek(series, it.id)
-        if (known != null) heroShow(it, known) else heroHandler.postDelayed(heroRun, 90)
+        heroHandler.removeCallbacks(heroRun); heroJob?.cancel()
+        // nothing at all is done while the remote moves: the top changes once the focus rests (a picture decoded and
+        // faded in at every step was the lag, owner 1 Dec 2026)
+        heroHandler.postDelayed(heroRun, if (VodInfo.heroPeek(series, it.id) != null) 140 else 200)
     }
 
     private fun heroShow(it: VodItem, h: VodInfo.Hero?) {
@@ -232,30 +234,41 @@ class VodActivity : BaseActivity() {
         heroPlot.text = h?.plot ?: ""
         // the picture: the wide one when known, the poster at once otherwise (never an empty corner)
         val art = h?.art?.ifEmpty { null } ?: it.poster
-        if (art.isNotEmpty() && art != heroArtUrl) { heroArtUrl = art; heroArt.load(art) { crossfade(200); size(1280, 720) } }
+        if (art.isNotEmpty() && art != heroArtUrl) { heroArtUrl = art; heroArt.load(art) { crossfade(180); size(960, 540) } }
     }
 
     private var heroJob: kotlinx.coroutines.Job? = null
     private fun heroLoad() {
         val it = heroItem ?: return
-        heroShow(it, null)
+        perf?.note("top")
+        val known = VodInfo.heroPeek(series, it.id)
+        heroShow(it, known)
         heroJob?.cancel()
         heroJob = lifecycleScope.launch {
-            val h = VodInfo.hero(series, it.id, it.poster)
-            if (heroItem?.id == it.id && h != null) heroShow(it, h)
-            // the next posters along are read now, one after another, so they show at once when reached
+            if (known == null) {
+                val h = VodInfo.hero(series, it.id, it.poster)
+                if (heroItem?.id != it.id) return@launch
+                if (h != null) heroShow(it, h)
+            }
+            // the posters on each side are read only after the focus has rested a while, two at most
+            kotlinx.coroutines.delay(700)
             val i = items.indexOfFirst { x -> x.id == it.id }
-            if (i >= 0) for (n in listOf(i + 1, i + 2, i + 3, i + COLS, i - 1)) {
+            if (i >= 0) for (n in listOf(i + 1, i - 1)) {
                 val x = items.getOrNull(n) ?: continue
+                if (heroItem?.id != it.id) return@launch
                 if (VodInfo.heroPeek(series, x.id) == null) try { VodInfo.hero(series, x.id, x.poster) } catch (e: Exception) { }
             }
         }
     }
 
+    private var perf: Perf? = null
+    override fun onPause() { perf?.stop(this); perf = null; super.onPause() }
+
     override fun onDestroy() { heroHandler.removeCallbacksAndMessages(null); super.onDestroy() }
 
     override fun onResume() {
         super.onResume()
+        perf = Perf.start(this, if (series) "Series" else "Movies")
         refreshMarks()
         if (current == RESUME || current == DL) open(cats.first { it.id == current })
         else if (lastPos >= 0) {

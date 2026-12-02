@@ -85,6 +85,8 @@ class PlayerActivity : BaseActivity() {
         // the ⚙ on the player's bar opens this app's options (picture, audio, subtitles, speed...), not the small built-in menu
         view.findViewById<View>(androidx.media3.ui.R.id.exo_settings)?.setOnClickListener { options() }
         view.findViewById<View>(R.id.tm_restart)?.setOnClickListener { player.seekTo(0); player.play() }
+        view.findViewById<View>(R.id.tm_prev)?.setOnClickListener { player.seekTo(0); player.play() }
+        view.findViewById<View>(R.id.tm_next)?.apply { alpha = if (nextUrls.isNotEmpty()) 1f else 0.35f; setOnClickListener { if (nextUrls.isNotEmpty()) playNext() } }
         // the picture: TiviMate's display modes (owner, 15 Nov 2026), for this title or for all movies and shows
         applyMode()
         load(url, intent.getLongExtra("from", Resume.get(key)))
@@ -159,7 +161,7 @@ class PlayerActivity : BaseActivity() {
         if (nextUrls.isEmpty()) { finish(); return }
         save()
         url = nextUrls.removeAt(0); title = nextTitles.removeAt(0); key = nextKeys.removeAt(0)
-        view.setShowNextButton(nextUrls.isNotEmpty())
+        view.setShowNextButton(nextUrls.isNotEmpty()); view.findViewById<View>(R.id.tm_next)?.alpha = if (nextUrls.isNotEmpty()) 1f else 0.35f
         load(url, Resume.get(key))
         creditsAsked = false; hideSkip()
         android.widget.Toast.makeText(this, title, android.widget.Toast.LENGTH_SHORT).show()

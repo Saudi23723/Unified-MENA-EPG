@@ -560,7 +560,9 @@ class LiveActivity : BaseActivity() {
         if (menus.open) return
         val recording = Recorder.current != null
         val tiles = ArrayList<TvUi.Tile>()
-        tiles += TvUi.Tile("⌕", "Search", "") { menus.close(); startActivity(Intent(this, SearchActivity::class.java)) }
+        // Search from full screen: back to the list with the search box open and the keyboard up, results filling
+        // in while typing, the picture keeps playing in the corner (owner, 1 Dec 2026)
+        tiles += TvUi.Tile("⌕", "Search", "") { menus.close(); if (full) setFull(false); channelsRv.post { openSearch() } }
         tiles += TvUi.Tile("☾", "Night mode", if (Dim.level > 0 || Dim.warm > 0) "On" else "Off") { menus.close(); dimDialog() }
         // Hardware ↔ Software picture decoding (a channel the TV's chip shows badly), at once
         tiles += TvUi.Tile("⚙", "Decoder", if (Players.softwareVideo) "Software" else "Hardware") {
