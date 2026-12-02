@@ -278,6 +278,7 @@ class LiveActivity : BaseActivity() {
         groupAdapter.notifyDataSetChanged()
         val g = Api.group(gid) ?: return
         group = g
+        if (searchQ != null) { searchRun(searchQ ?: ""); return }
         channelAdapter.items = g.channels
         channelAdapter.notifyDataSetChanged()
         if (fid != null) focused = Api.byId[fid]
@@ -285,6 +286,7 @@ class LiveActivity : BaseActivity() {
     }
 
     private fun showGroup(g: Group, select: Channel? = null) {
+        if (searchQ != null) endSearchBox()
         group = g
         // the guide screens (Sports today) are not a real group: Live TV opens on the normal channels next time
         if (g.id != Api.DASH) Prefs.lastGroup = g.id
@@ -653,7 +655,12 @@ class LiveActivity : BaseActivity() {
                 desc?.text = cur.desc
             } else now.text = "No guide"
             next?.text = nx?.let { "Next  ${time.format(Date(it.start * 1000))}   ${it.title}" } ?: ""
-            if (desc != null) { programAdapter.items = list.filter { it.stop > t }.take(12); programAdapter.notifyDataSetChanged() }
+            if (desc != null) {
+                programAdapter.items = list.filter { it.stop > t }.take(12); programAdapter.notifyDataSetChanged()
+                // the cards say it all; the old lines stay only for "No guide"
+                bar.visibility = View.GONE; desc.visibility = View.GONE
+                now.visibility = if (programAdapter.items.isEmpty()) View.VISIBLE else View.GONE
+            }
         }
     }
 
@@ -720,6 +727,9 @@ class LiveActivity : BaseActivity() {
         // hold Back in the list: back to full screen on the channel playing (owner, 17 and 19 Nov 2026). The app times
         // the hold itself (0.3 s): waiting for the remote's own repeat took 0.5 s to a second, and some remotes
         // never repeat Back at all, which felt like lag
+        if (!full && searchQ != null && e.keyCode == KeyEvent.KEYCODE_BACK && groupsPanel.visibility != View.VISIBLE) {
+            if (!down) closeSearch(); return true
+        }
         if (!full && e.keyCode == KeyEvent.KEYCODE_BACK && playing != null) {
             if (down) {
                 if (e.repeatCount == 0) { backDown = true; handler.removeCallbacks(backHold); handler.postDelayed(backHold, 300) }
@@ -742,6 +752,57 @@ class LiveActivity : BaseActivity() {
             }
         }
         return super.dispatchKeyEvent(e)
+    }
+
+    // ---- search inside Live TV (preview, owner 1 Dec 2026: like HotPlayer) ----
+    private var searchQ: String? = null
+    private val searchBox by lazy {
+        findViewById<android.widget.EditText>(R.id.liveSearch).also { b ->
+            b.addTextChangedListener(object : android.text.TextWatcher {
+                override fun beforeTextChanged(t: CharSequence?, a: Int, c: Int, d: Int) {}
+                override fun onTextChanged(t: CharSequence?, a: Int, c: Int, d: Int) {}
+                override fun afterTextChanged(t: android.text.Editable?) { if (searchQ != null) searchRun(t?.toString() ?: "") }
+            })
+            // OK / Search on the keyboard, or ▼: down to the results
+            b.setOnEditorActionListener { _, _, _ -> toResults(); true }
+            b.setOnKeyListener { _, k, e ->
+                if (e.action == KeyEvent.ACTION_DOWN && k == KeyEvent.KEYCODE_DPAD_DOWN && channelAdapter.items.isNotEmpty()) { toResults(); true } else false
+            }
+        }
+    }
+    private fun openSearch() {
+        groupsPanel.visibility = View.GONE
+        searchQ = ""
+        findViewById<View>(R.id.groupName).visibility = View.GONE
+        searchBox.visibility = View.VISIBLE; searchBox.setText("")
+        channelAdapter.items = emptyList(); channelAdapter.notifyDataSetChanged()
+        findViewById<TextView>(R.id.groupCount).text = ""
+        searchBox.requestFocus()
+        searchBox.post { (getSystemService(INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager).showSoftInput(searchBox, 0) }
+    }
+    private fun searchRun(q0: String) {
+        searchQ = q0
+        val q = q0.trim()
+        val all = Api.groups.firstOrNull { it.id == Api.ALL }?.channels ?: emptyList()
+        val hits = if (q.isEmpty()) emptyList() else {
+            val num = q.toIntOrNull()
+            all.filter { c -> (num != null && c.num == num) || c.name.contains(q, true) || Vod.shown(c.name).contains(q, true) }.take(400)
+        }
+        channelAdapter.items = hits; channelAdapter.notifyDataSetChanged()
+        findViewById<TextView>(R.id.groupCount).text = if (q.isEmpty()) "" else hits.size.toString()
+    }
+    private fun toResults() {
+        (getSystemService(INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager).hideSoftInputFromWindow(searchBox.windowToken, 0)
+        if (channelAdapter.items.isNotEmpty()) { channelsRv.scrollToPosition(0); channelsRv.post { channelsRv.findViewHolderForAdapterPosition(0)?.itemView?.requestFocus() } }
+    }
+    private fun endSearchBox() {
+        searchQ = null
+        (getSystemService(INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager).hideSoftInputFromWindow(searchBox.windowToken, 0)
+        searchBox.visibility = View.GONE; findViewById<View>(R.id.groupName).visibility = View.VISIBLE
+    }
+    private fun closeSearch() {
+        endSearchBox()
+        group?.let { showGroup(it, focused) }
     }
 
     private fun jumpTo(rv: RecyclerView, pos: Int) {
@@ -868,7 +929,7 @@ class LiveActivity : BaseActivity() {
             h.itemView.isActivated = g.id == group?.id
             h.name.text = (if (Parental.isLocked(g.id, g.name)) "🔒 " else "") + g.name
             h.itemView.setOnClickListener {
-                if (g.id == Api.SEARCH) { startActivity(Intent(this@LiveActivity, SearchActivity::class.java).putExtra("mode", "live")); return@setOnClickListener }
+                if (g.id == Api.SEARCH) { openSearch(); return@setOnClickListener }
                 if (g.channels.isEmpty()) return@setOnClickListener
                 Parental.ask(this@LiveActivity) { groupsPanel.visibility = View.GONE; channelsRv.post { showGroup(g); groupAdapter.notifyDataSetChanged() } }
             }
@@ -944,14 +1005,30 @@ class LiveActivity : BaseActivity() {
             val p = items[i]
             h.time.text = time.format(Date(p.start * 1000)) + " – " + time.format(Date(p.stop * 1000))
             h.title.text = Reminders.mark(currentChannelForPrograms(), p.start) + p.title
-            // HotPlayer (preview): the program on now in a yellow card with how far it is, the others plain
+            // NOW in a yellow card (story, how far), NEXT in a light card under it, the rest plain (owner, 1 Dec 2026:
+            // "see the guide on the right clearly, now and next")
+            h.time.text = time.format(Date(p.start * 1000)) + " – " + time.format(Date(p.stop * 1000))
             val now = p.now()
-            if (now) h.itemView.setBackgroundResource(R.drawable.hp_now) else h.itemView.background = null
+            val next = !now && (i == 0 || items[i - 1].now())
             val dark = 0xFF0D1A30.toInt()
+            when {
+                now -> h.itemView.setBackgroundResource(R.drawable.hp_now)
+                next -> h.itemView.setBackgroundColor(0xFF21406E.toInt())
+                else -> h.itemView.background = null
+            }
             h.title.setTextColor(if (now) dark else 0xFFFFFFFF.toInt()); h.time.setTextColor(if (now) dark else 0xFF9FB0CC.toInt())
+            val tag = h.itemView.findViewById<TextView>(R.id.tag)
+            tag.visibility = if (now || next) View.VISIBLE else View.GONE
+            tag.text = if (now) "NOW" else "NEXT"
+            tag.setTextColor(if (now) 0xFFF2C230.toInt() else dark)
+            tag.background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = 3 * resources.displayMetrics.density; setColor(if (now) dark else 0xFFF2C230.toInt()) }
+            val desc = h.itemView.findViewById<TextView>(R.id.desc)
+            desc.visibility = if (now && p.desc.isNotBlank()) View.VISIBLE else View.GONE
+            desc.text = p.desc; desc.setTextColor(0xFF33405A.toInt())
             val bar = h.itemView.findViewById<ProgressBar>(R.id.bar)
+            bar.visibility = if (now) View.VISIBLE else View.GONE
             val nowS = System.currentTimeMillis() / 1000
-            bar?.progress = if (p.stop > p.start) ((nowS - p.start) * 1000 / (p.stop - p.start)).toInt().coerceIn(0, 1000) else 0
+            bar.progress = if (p.stop > p.start) ((nowS - p.start) * 1000 / (p.stop - p.start)).toInt().coerceIn(0, 1000) else 0
         }
     }
 

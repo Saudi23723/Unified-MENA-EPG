@@ -49,9 +49,12 @@ class VodDetailActivity : BaseActivity() {
     private lateinit var seasonV: TextView
     private lateinit var countV: TextView
     private var epGrid: androidx.leanback.widget.HorizontalGridView? = null
+    private var rowsV: androidx.leanback.widget.VerticalGridView? = null
+    private val rowAdapter = RowAdapter()
+    private var seasonKeys: List<String> = emptyList()
+    private var seasonStart: List<Int> = emptyList()
     private var playBtn: TextView? = null
     private var histBtn: TextView? = null
-    private val epAdapter = EpAdapter()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -89,23 +92,19 @@ class VodDetailActivity : BaseActivity() {
             setLineSpacing(0f, 1.12f); textDirection = View.TEXT_DIRECTION_FIRST_STRONG; textAlignment = View.TEXT_ALIGNMENT_TEXT_START
         }
         col.addView(plotV, LinearLayout.LayoutParams(textW, ViewGroup.LayoutParams.WRAP_CONTENT))
-        col.addView(View(this), LinearLayout.LayoutParams(1, 0, 1f))
+        if (!series) col.addView(View(this), LinearLayout.LayoutParams(1, 0, 1f)) else col.addView(View(this), LinearLayout.LayoutParams(1, dp(16)))
         buttons = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, dp(4), dp(44), dp(4)) }
         col.addView(HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; clipToPadding = false; addView(buttons) })
         if (series) {
-            val head = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(0, dp(14), dp(44), dp(6)) }
-            seasonV = TextView(this).apply { textSize = 16f; setTypeface(typeface, Typeface.BOLD); setTextColor(0xFFFFFFFF.toInt()) }
-            countV = TextView(this).apply { textSize = 14f; setTextColor(0xFFB4BCCB.toInt()) }
-            head.addView(seasonV, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)); head.addView(countV)
-            col.addView(head)
-            val cardW = dp(236); val cardH = cardW * 9 / 16 + dp(34)
-            epGrid = androidx.leanback.widget.HorizontalGridView(this).apply {
-                setNumRows(1); setItemSpacing(dp(14)); clipToPadding = false; clipChildren = false; setPadding(dp(8), dp(10), dp(44), dp(10))
+            // every season its own row, one under the other (owner, 1 Dec 2026)
+            seasonV = TextView(this); countV = TextView(this)
+            rowsV = androidx.leanback.widget.VerticalGridView(this).apply {
+                clipToPadding = false; clipChildren = false; setPadding(0, 0, 0, dp(40))
                 windowAlignment = androidx.leanback.widget.BaseGridView.WINDOW_ALIGN_NO_EDGE
                 windowAlignmentOffsetPercent = 0f; windowAlignmentOffset = 0; itemAlignmentOffsetPercent = 0f
-                adapter = epAdapter; itemAnimator = null
+                adapter = rowAdapter; itemAnimator = null
             }
-            col.addView(epGrid, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, cardH + dp(26)))
+            col.addView(rowsV, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         } else col.addView(View(this), LinearLayout.LayoutParams(1, (dm.heightPixels * 0.18f).toInt()))
         root.addView(col, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         setContentView(root)
@@ -142,7 +141,7 @@ class VodDetailActivity : BaseActivity() {
         setOnClickListener { go() }
         // ▼ from any button goes to the episode to go on with
         setOnKeyListener { _, k, e ->
-            if (e.action == KeyEvent.ACTION_DOWN && k == KeyEvent.KEYCODE_DPAD_DOWN && epGrid != null && eps.isNotEmpty()) { focusEpisode(targetIdx()); true } else false
+            if (e.action == KeyEvent.ACTION_DOWN && k == KeyEvent.KEYCODE_DPAD_DOWN && rowsV != null && eps.isNotEmpty()) { focusEpisode(targetIdx()); true } else false
         }
     }
     private fun add(b: TextView) { buttons.addView(b, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginEnd = dp(12) }) }
@@ -194,8 +193,10 @@ class VodDetailActivity : BaseActivity() {
     private fun seriesUi(j: JSONObject) {
         seasons = Vod.episodes(j)
         eps = seasons.flatMap { (s, l) -> l.map { s to it } }
+        seasonKeys = seasons.keys.toList()
+        var acc = 0; seasonStart = seasonKeys.map { k -> acc.also { acc += seasons[k]?.size ?: 0 } }
         buttons.removeAllViews()
-        if (eps.isEmpty()) { seasonV.text = "No episodes"; commonButtons { null }; return }
+        if (eps.isEmpty()) { toastS("No episodes"); commonButtons { null }; return }
         playBtn = button("") { val t = targetIdx(); playEp(t, resume = true) }
         add(playBtn!!)
         commonButtons { eps.getOrNull(targetIdx())?.let { (_, e) -> Vod.episodeUrl(e.id, e.ext) } }
@@ -203,12 +204,12 @@ class VodDetailActivity : BaseActivity() {
             val s = eps.getOrNull(targetIdx())?.first ?: return@button
             askNotify()
             seasons[s]?.forEach { e -> Downloads.add(this, "e${e.id}", "$name · S$s E${e.num}", poster, Vod.episodeUrl(e.id, e.ext)) }
-            toastS("Season $s: downloading ${seasons[s]?.size ?: 0} episodes"); epAdapter.notifyDataSetChanged()
+            toastS("Season $s: downloading ${seasons[s]?.size ?: 0} episodes"); rowAdapter.notifyDataSetChanged()
         })
-        epAdapter.notifyDataSetChanged()
+        rowAdapter.notifyDataSetChanged()
         refresh()
         val t = targetIdx()
-        epGrid?.selectedPosition = t; label(t)
+        rowsV?.selectedPosition = rowOf(t)
         playBtn?.requestFocus()
     }
 
@@ -223,18 +224,53 @@ class VodDetailActivity : BaseActivity() {
         return if (mid >= 0) mid else 0
     }
 
-    private fun label(i: Int) {
-        val (s, e) = eps.getOrNull(i) ?: return
-        seasonV.text = "Season $s"
-        val l = seasons[s] ?: emptyList()
-        countV.text = "${l.indexOf(e) + 1} / ${l.size}"
-    }
+    private fun label(i: Int) { }
+
+    /** the season row an episode (index in the whole list) is in */
+    private fun rowOf(i: Int): Int = seasonStart.indexOfLast { it <= i }.coerceAtLeast(0)
 
     private fun focusEpisode(i: Int) {
-        val g = epGrid ?: return
-        g.selectedPosition = i
-        g.post { g.findViewHolderForAdapterPosition(i)?.itemView?.requestFocus() ?: g.requestFocus() }
+        val rv = rowsV ?: return
+        val r = rowOf(i); val p = i - (seasonStart.getOrNull(r) ?: 0)
+        rv.selectedPosition = r
+        fun go(n: Int) {
+            val hg = (rv.findViewHolderForAdapterPosition(r) as? RowAdapter.H)?.grid
+            if (hg == null) { if (n < 10) rv.postDelayed({ go(n + 1) }, 40); return }
+            hg.selectedPosition = p
+            hg.post { hg.findViewHolderForAdapterPosition(p)?.itemView?.requestFocus() ?: hg.requestFocus() }
+        }
+        rv.post { go(0) }
     }
+
+    /** one row per season: "Season 2" and "5 / 15" above its episodes */
+    inner class RowAdapter : RecyclerView.Adapter<RowAdapter.H>() {
+        inner class H(v: View, val title: TextView, val count: TextView, val grid: androidx.leanback.widget.HorizontalGridView) : RecyclerView.ViewHolder(v)
+        override fun getItemCount() = seasonKeys.size
+        override fun onCreateViewHolder(p: ViewGroup, t: Int): H {
+            val box = LinearLayout(this@VodDetailActivity).apply { orientation = LinearLayout.VERTICAL }
+            val head = LinearLayout(this@VodDetailActivity).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(0, dp(8), dp(44), dp(2)) }
+            val title = TextView(this@VodDetailActivity).apply { textSize = 16f; setTypeface(typeface, Typeface.BOLD); setTextColor(0xFFFFFFFF.toInt()) }
+            val count = TextView(this@VodDetailActivity).apply { textSize = 14f; setTextColor(0xFFB4BCCB.toInt()) }
+            head.addView(title, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)); head.addView(count)
+            box.addView(head, LinearLayout.LayoutParams(dm().widthPixels - dp(44), ViewGroup.LayoutParams.WRAP_CONTENT))
+            val cardW = dp(236); val cardH = cardW * 9 / 16 + dp(34)
+            val hg = androidx.leanback.widget.HorizontalGridView(this@VodDetailActivity).apply {
+                setNumRows(1); setItemSpacing(dp(14)); clipToPadding = false; clipChildren = false; setPadding(dp(8), dp(10), dp(44), dp(10))
+                windowAlignment = androidx.leanback.widget.BaseGridView.WINDOW_ALIGN_NO_EDGE
+                windowAlignmentOffsetPercent = 0f; windowAlignmentOffset = 0; itemAlignmentOffsetPercent = 0f; itemAnimator = null
+            }
+            box.addView(hg, LinearLayout.LayoutParams(dm().widthPixels - dp(44), cardH + dp(26)))
+            return H(box, title, count, hg)
+        }
+        override fun onBindViewHolder(h: H, r: Int) {
+            val s = seasonKeys[r]; val n = seasons[s]?.size ?: 0
+            val seen = seasons[s]?.count { Resume.done("e${it.id}") } ?: 0
+            h.title.text = "Season $s" + if (seen > 0) "   ·   ✓ $seen / $n" else ""
+            h.count.text = "$n episodes"
+            h.grid.adapter = EpAdapter(seasonStart[r], n, r) { k -> h.count.text = "${k + 1} / $n" }
+        }
+    }
+    private fun dm() = resources.displayMetrics
 
     /** the Play button and History follow what was watched (also when back from the player) */
     private fun refresh() {
@@ -259,9 +295,9 @@ class VodDetailActivity : BaseActivity() {
     }
 
     // ---- the episodes: one row of pictures for every season ----
-    inner class EpAdapter : RecyclerView.Adapter<EpAdapter.H>() {
+    inner class EpAdapter(private val start: Int, private val n: Int, private val row: Int, private val onFocus: (Int) -> Unit) : RecyclerView.Adapter<EpAdapter.H>() {
         inner class H(v: View, val img: ImageView, val bar: ProgressBar, val title: TextView, val mark: TextView) : RecyclerView.ViewHolder(v)
-        override fun getItemCount() = eps.size
+        override fun getItemCount() = n
         override fun onCreateViewHolder(p: ViewGroup, t: Int): H {
             val w = dp(236); val ih = w * 9 / 16
             val card = LinearLayout(this@VodDetailActivity).apply {
@@ -291,10 +327,10 @@ class VodDetailActivity : BaseActivity() {
             card.setOnFocusChangeListener { v, f ->
                 title.isSelected = f
                 v.animate().scaleX(if (f) 1.06f else 1f).scaleY(if (f) 1.06f else 1f).translationZ(if (f) 12f else 0f).setDuration(130).start()
-                if (f) label(h.bindingAdapterPosition)
+                if (f && h.bindingAdapterPosition >= 0) onFocus(h.bindingAdapterPosition)
             }
             card.setOnClickListener {
-                val i = h.bindingAdapterPosition; val (s, e) = eps.getOrNull(i) ?: return@setOnClickListener
+                val i = start + h.bindingAdapterPosition; val (s, e) = eps.getOrNull(i) ?: return@setOnClickListener
                 val key = "e${e.id}"; val p = Resume.get(key)
                 if (p <= 0 || Resume.done(key)) playEp(i, false)
                 else androidx.appcompat.app.AlertDialog.Builder(this@VodDetailActivity).setTitle("S$s E${e.num}  ·  ${e.title}")
@@ -302,26 +338,27 @@ class VodDetailActivity : BaseActivity() {
             }
             // hold OK: download this episode (or delete the download)
             card.setOnLongClickListener {
-                val i = h.bindingAdapterPosition; val (s, e) = eps.getOrNull(i) ?: return@setOnLongClickListener true
+                val i = start + h.bindingAdapterPosition; val (s, e) = eps.getOrNull(i) ?: return@setOnLongClickListener true
                 val key = "e${e.id}"
                 if (Downloads.get(key) == null) { askNotify(); Downloads.add(this@VodDetailActivity, key, "$name · S$s E${e.num}", poster, Vod.episodeUrl(e.id, e.ext)); toastS("⬇ Downloading E${e.num}") }
                 else { Downloads.remove(this@VodDetailActivity, key); toastS("Download deleted") }
-                notifyItemChanged(i); true
+                notifyItemChanged(i - start); true
             }
             // ▲ back to the buttons (Play first)
-            card.setOnKeyListener { _, k, e -> if (e.action == KeyEvent.ACTION_DOWN && k == KeyEvent.KEYCODE_DPAD_UP) { playBtn?.requestFocus(); true } else false }
+            card.setOnKeyListener { _, k, e -> if (e.action == KeyEvent.ACTION_DOWN && k == KeyEvent.KEYCODE_DPAD_UP && row == 0) { playBtn?.requestFocus(); true } else false }
             return h
         }
         override fun onBindViewHolder(h: H, i: Int) {
-            val (_, e) = eps[i]
+            val (_, e) = eps[start + i]
             val key = "e${e.id}"
             h.title.text = "E${e.num}. " + e.title.ifBlank { name }
             val pic = e.image.takeIf { it.startsWith("http") } ?: art.ifEmpty { poster }
             if (pic.isNotEmpty()) h.img.load(pic) { size(480, 270); crossfade(150) } else h.img.setImageDrawable(null)
             val pos = Resume.get(key); val done = Resume.done(key)
             val dur = Resume.dur(key).takeIf { it > 0 } ?: parseDur(e.duration)
-            h.bar.visibility = if (pos > 0 && dur > 0 && !done) View.VISIBLE else View.GONE
-            h.bar.progress = if (dur > 0) (pos * 1000 / dur).toInt().coerceIn(0, 1000) else 0
+            // a line on every episode started: how far it got, the whole line when it was finished (owner, 1 Dec 2026)
+            h.bar.visibility = if (done || (pos > 0 && dur > 0)) View.VISIBLE else View.GONE
+            h.bar.progress = if (done) 1000 else if (dur > 0) (pos * 1000 / dur).toInt().coerceIn(20, 1000) else 0
             val dl = Downloads.get(key)
             h.mark.text = when { done -> "✓"; dl != null -> if (dl.done) "⬇✓" else "⬇…"; else -> "" }
             h.mark.visibility = if (h.mark.text.isEmpty()) View.GONE else View.VISIBLE
@@ -373,11 +410,11 @@ class VodDetailActivity : BaseActivity() {
         super.onResume()
         // back from the player: the marks, the bars and "Resume S4 E6" follow what was just watched
         if (eps.isNotEmpty()) {
-            epAdapter.notifyDataSetChanged()
-            val had = epGrid?.hasFocus() == true
+            val had = rowsV?.hasFocus() == true
+            rowAdapter.notifyDataSetChanged()
             refresh()
-            val t = targetIdx(); label(t)
-            if (had) focusEpisode(t) else epGrid?.selectedPosition = t
+            val t = targetIdx()
+            if (had) focusEpisode(t) else rowsV?.selectedPosition = rowOf(t)
         } else if (!series && info != null) refresh()
     }
 }

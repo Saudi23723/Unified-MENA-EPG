@@ -216,28 +216,39 @@ class VodActivity : BaseActivity() {
         }
         if (heroItem?.id == it.id) return
         heroItem = it
-        heroTitle.text = Vod.shown(it.name)
-        val known = VodInfo.peek(series, it.id)
-        heroFill(it, known)
         heroHandler.removeCallbacks(heroRun)
-        if (known == null) heroHandler.postDelayed(heroRun, 300)
+        // what is already known shows at once; moving fast through the posters waits a moment (no work per poster)
+        val known = VodInfo.heroPeek(series, it.id)
+        if (known != null) heroShow(it, known) else heroHandler.postDelayed(heroRun, 90)
     }
 
-    private fun heroFill(it: VodItem, j: org.json.JSONObject?) {
-        val r = VodInfo.rating(it.rating.ifEmpty { VodInfo.info(j).optString("rating") })
+    private fun heroShow(it: VodItem, h: VodInfo.Hero?) {
+        heroTitle.text = Vod.shown(it.name)
+        val r = VodInfo.rating(it.rating.ifEmpty { h?.rating ?: "" })
         heroRating.text = r; heroRating.visibility = if (r.isEmpty()) View.GONE else View.VISIBLE
-        heroLine.text = if (j != null) VodInfo.line(j, series, it.year) else it.year
-        heroCast.text = VodInfo.cast(j); heroPlot.text = VodInfo.plot(j)
-        // the picture changes only when the details are there (a poster stretched wide looked poor)
-        val art = if (j != null) VodInfo.backdrop(j, it.poster) else ""
-        if (art.isNotEmpty() && art != heroArtUrl) { heroArtUrl = art; heroArt.load(art) { crossfade(250); size(1280, 720) } }
+        heroLine.text = h?.line?.ifEmpty { null } ?: it.year
+        heroCast.text = h?.cast?.let { c -> if (c.startsWith("Cast:")) android.text.SpannableString(c).apply {
+            setSpan(android.text.style.ForegroundColorSpan(0xFFB4BCCB.toInt()), 0, 5, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE) } else c } ?: ""
+        heroPlot.text = h?.plot ?: ""
+        // the picture: the wide one when known, the poster at once otherwise (never an empty corner)
+        val art = h?.art?.ifEmpty { null } ?: it.poster
+        if (art.isNotEmpty() && art != heroArtUrl) { heroArtUrl = art; heroArt.load(art) { crossfade(200); size(1280, 720) } }
     }
 
+    private var heroJob: kotlinx.coroutines.Job? = null
     private fun heroLoad() {
         val it = heroItem ?: return
-        lifecycleScope.launch {
-            val j = VodInfo.get(series, it.id) ?: return@launch
-            if (heroItem?.id == it.id) heroFill(it, j)
+        heroShow(it, null)
+        heroJob?.cancel()
+        heroJob = lifecycleScope.launch {
+            val h = VodInfo.hero(series, it.id, it.poster)
+            if (heroItem?.id == it.id && h != null) heroShow(it, h)
+            // the next posters along are read now, one after another, so they show at once when reached
+            val i = items.indexOfFirst { x -> x.id == it.id }
+            if (i >= 0) for (n in listOf(i + 1, i + 2, i + 3, i + COLS, i - 1)) {
+                val x = items.getOrNull(n) ?: continue
+                if (VodInfo.heroPeek(series, x.id) == null) try { VodInfo.hero(series, x.id, x.poster) } catch (e: Exception) { }
+            }
         }
     }
 
@@ -452,7 +463,6 @@ class VodActivity : BaseActivity() {
         override fun getItemCount() = items.size
         override fun onCreateViewHolder(p: ViewGroup, t: Int): H {
             val h = H(LayoutInflater.from(p.context).inflate(R.layout.item_poster_tm, p, false))
-            h.itemView.clipToOutline = true
             // a poster a little taller than wide: two whole rows and the start of the third on the screen
             (h.poster.parent as View).layoutParams.height = ph
             h.itemView.setOnClickListener { lastPos = h.bindingAdapterPosition; items.getOrNull(h.bindingAdapterPosition)?.let { play(it) } }
@@ -474,7 +484,7 @@ class VodActivity : BaseActivity() {
             // the focused poster stands out (owner, 1 Dec 2026: "I can't see which one I'm on"): a white frame, a bit bigger, on top
             h.itemView.setOnFocusChangeListener { v, f ->
                 h.name.isSelected = f
-                v.animate().scaleX(if (f) 1.08f else 1f).scaleY(if (f) 1.08f else 1f).translationZ(if (f) 12f else 0f).setDuration(130).start()
+                v.animate().scaleX(if (f) 1.07f else 1f).scaleY(if (f) 1.07f else 1f).setDuration(110).start()
                 if (f) items.getOrNull(h.bindingAdapterPosition)?.let { hero(it) }
             }
             // the focus stays in the posters: ▼ goes to the poster below (loading it first if needed), never back to the groups

@@ -7,7 +7,7 @@
     <View android:id="@id/exo_controls_background" android:layout_width="match_parent" android:layout_height="230dp"
         android:layout_gravity="bottom" android:background="@drawable/tm_player_fade"/>
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="bottom"
-        android:orientation="vertical" android:paddingStart="40dp" android:paddingEnd="40dp" android:paddingBottom="10dp">
+        android:orientation="vertical" android:paddingStart="40dp" android:paddingEnd="40dp" android:paddingBottom="14dp">
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="bottom">
             <TextView android:id="@+id/tm_title" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
                 android:singleLine="true" android:ellipsize="end" android:textColor="#FFFFFF" android:textSize="20sp" android:textStyle="bold"
@@ -19,7 +19,7 @@
             android:layout_marginTop="6dp" android:focusable="false"
             app:bar_height="3dp" app:played_color="#FFFFFFFF" app:scrubber_color="#FFFFFFFF" app:buffered_color="#80FFFFFF"
             app:unplayed_color="#40FFFFFF" app:scrubber_enabled_size="10dp" app:scrubber_dragged_size="14dp"/>
-        <FrameLayout android:layout_width="match_parent" android:layout_height="60dp">
+        <FrameLayout android:layout_width="match_parent" android:layout_height="64dp" android:layout_marginTop="6dp">
             <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="start|center_vertical" android:orientation="horizontal">
                 <TextView android:id="@id/exo_position" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#FFFFFF" android:textSize="15sp" android:textStyle="bold"/>
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="  /  " android:textColor="#B3FFFFFF" android:textSize="15sp"/>
@@ -36,7 +36,8 @@
             <ImageButton android:id="@+id/tm_restart" android:layout_width="44dp" android:layout_height="44dp" android:layout_gravity="end|center_vertical"
                 android:background="@null" android:focusable="false" android:src="@drawable/tm_ic_restart" android:scaleType="center"/>
         </FrameLayout>
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:text="⌄"
-            android:textColor="#CCFFFFFF" android:textSize="18sp" android:layout_marginTop="-8dp"/>
+        <!-- ▼ opens the options: a clean arrow centred under Play / Pause, with room around it -->
+        <ImageView android:layout_width="match_parent" android:layout_height="22dp" android:layout_marginTop="2dp"
+            android:src="@drawable/tm_ic_more" android:scaleType="fitCenter"/>
     </LinearLayout>
 </merge>

@@ -10,7 +10,32 @@ import org.json.JSONObject
 /** The details of a movie or a series (plot, cast, picture), kept for 20 minutes: the big title at the top of
  *  Movies / Series and the details screen read the same copy (TiviMate-style preview, owner 1 Dec 2026). */
 object VodInfo {
-    private val cache = android.util.LruCache<String, Pair<Long, JSONObject>>(150)
+    // the whole answer (episodes included) for the few last opened; the short top-of-screen details for many more,
+    // kept on the device too so they show at once next time (owner, 1 Dec 2026: "slow, the picture does not show")
+    private val cache = android.util.LruCache<String, Pair<Long, JSONObject>>(12)
+    class Hero(val line: String, val cast: String, val plot: String, val art: String, val rating: String)
+    private val heroes = android.util.LruCache<String, Hero>(600)
+    private fun heroFile(key: String) = java.io.File(App.app.cacheDir, "hero/$key.txt")
+
+    /** the short details: memory, else the device (read on a background thread by the caller), else null */
+    fun heroPeek(series: Boolean, id: Int): Hero? = heroes.get(k(series, id))
+    fun heroDisk(series: Boolean, id: Int): Hero? = try {
+        val f = heroFile(k(series, id))
+        if (!f.isFile || System.currentTimeMillis() - f.lastModified() > 7 * 86400_000L) null
+        else f.readText().split('\u0001').let { p -> if (p.size < 5) null else Hero(p[0], p[1], p[2], p[3], p[4]).also { heroes.put(k(series, id), it) } }
+    } catch (e: Exception) { null }
+    private fun keepHero(series: Boolean, id: Int, j: JSONObject, poster: String) {
+        val h = Hero(line(j, series, ""), cast(j).toString(), plot(j), backdrop(j, poster), info(j).optString("rating"))
+        heroes.put(k(series, id), h)
+        try { heroFile(k(series, id)).apply { parentFile?.mkdirs() }.writeText(listOf(h.line, h.cast, h.plot, h.art, h.rating).joinToString("\u0001") { it.replace('\u0001', ' ') }) } catch (e: Exception) { }
+    }
+    /** the short details from the provider (and kept) */
+    suspend fun hero(series: Boolean, id: Int, poster: String): Hero? {
+        heroPeek(series, id)?.let { return it }
+        withContext(Dispatchers.IO) { heroDisk(series, id) }?.let { return it }
+        val j = get(series, id) ?: return null
+        return withContext(Dispatchers.IO) { keepHero(series, id, j, poster); heroes.get(k(series, id)) }
+    }
     private fun k(series: Boolean, id: Int) = (if (series) "s" else "m") + Resume.pl() + "_" + id
 
     fun peek(series: Boolean, id: Int): JSONObject? =

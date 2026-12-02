@@ -14,6 +14,11 @@
                 android:gravity="center_vertical" android:paddingStart="12dp" android:paddingEnd="12dp">
                 <TextView android:id="@+id/groupName" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
                     android:singleLine="true" android:ellipsize="end" android:textSize="19sp" android:textStyle="bold"/>
+                <!-- search inside Live TV, the list below filters while typing (preview, owner 1 Dec 2026) -->
+                <EditText android:id="@+id/liveSearch" android:layout_width="0dp" android:layout_weight="1" android:layout_height="40dp"
+                    android:background="@drawable/hp_row" android:hint="🔍  Search channels" android:textColorHint="#9FB0CC" android:textColor="#FFFFFF"
+                    android:paddingStart="12dp" android:paddingEnd="12dp" android:singleLine="true" android:imeOptions="actionSearch" android:inputType="text"
+                    android:textSize="16sp" android:visibility="gone"/>
                 <TextView android:id="@+id/groupCount" android:layout_width="wrap_content" android:layout_height="wrap_content"
                     android:textColor="@color/text2" android:textSize="16sp"/>
             </LinearLayout>
@@ -49,9 +54,9 @@
             <TextView android:id="@+id/nowTitle" android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:layout_marginTop="4dp" android:singleLine="true" android:ellipsize="end" android:textSize="17sp"/>
             <ProgressBar android:id="@+id/nowProgress" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent"
-                android:layout_height="4dp" android:layout_marginTop="6dp" android:max="1000" android:progressDrawable="@drawable/hp_progress"/>
+                android:layout_height="4dp" android:layout_marginTop="6dp" android:max="1000" android:progressDrawable="@drawable/hp_progress" android:visibility="gone"/>
             <TextView android:id="@+id/nowDesc" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="6dp" android:maxLines="2" android:ellipsize="end" android:textColor="@color/text2" android:textSize="14sp"/>
+                android:layout_marginTop="6dp" android:maxLines="2" android:ellipsize="end" android:textColor="@color/text2" android:textSize="14sp" android:visibility="gone"/>
             <androidx.recyclerview.widget.RecyclerView android:id="@+id/programs" android:layout_width="match_parent"
                 android:layout_height="match_parent" android:layout_marginTop="8dp" android:focusable="false"/>
         </LinearLayout>
