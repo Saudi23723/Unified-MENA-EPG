@@ -39,10 +39,17 @@ def hub_channels(session) -> list[tuple[str, int, str, str]]:
                                                      "limit": 500, "page": 1}).json()
     out, seen = [], set()
     for c in data.get("resources") or []:
-        title = str(c.get("title") or "").strip()
+        t = c.get("title")
+        if isinstance(t, dict):
+            t = t.get("en_US") or t.get("en") or next(iter(t.values()), "")
+        elif isinstance(t, list):
+            t = next((x.get("value") or x.get("title") for x in t if isinstance(x, dict)), "") if t else ""
+        title = str(t or "").strip()
         pid = str(c.get("playback_id") or "")
-        m = re.match(r"(?i)hub\s*premier\s*(\d{1,2})\b", title)
-        if not m or not re.match(r"(?i)HubPremier\d", pid):
+        m = re.search(r"(?i)hub\s*premier\s*(\d{1,2})\b", title)
+        if not m or "premier" not in pid.lower():
+            if "premier" in (title + pid).lower():
+                log(f"not taken: title={title!r} playback_id={pid!r}")
             continue
         n = int(m.group(1))
         if n in seen:

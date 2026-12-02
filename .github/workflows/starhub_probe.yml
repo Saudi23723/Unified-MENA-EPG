@@ -1,5 +1,5 @@
 name: "StarHub probe (one-off)"
-# owner, 2 Dec 2026: "Hub Premier channels EPG" - does StarHub's own guide answer, and what are Hub Premier 1-11's ids?
+# owner, 2 Dec 2026: "Hub Premier channels EPG" (run 2) - does StarHub's own guide answer, and what are Hub Premier 1-11's ids?
 on:
   push:
     branches: [preview]
