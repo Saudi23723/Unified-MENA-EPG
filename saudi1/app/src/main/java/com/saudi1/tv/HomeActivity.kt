@@ -186,7 +186,8 @@ class HomeActivity : BaseActivity() {
         val col = findViewById<LinearLayout>(R.id.homeCol)
         findViewById<View>(R.id.homeBg).background = Theme.background()
         Theme.band(this)?.let { (findViewById<View>(R.id.homeBg).parent as android.widget.FrameLayout).addView(it, 1, android.widget.FrameLayout.LayoutParams(-1, dp(5f), android.view.Gravity.TOP)) }
-        val logo = SpannableString("SAUDI.TV"); logo.setSpan(ForegroundColorSpan(t.accent), 5, 8, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        // USA and Jordan: only the dot in the accent, "TV" white (owner, 2 Dec 2026)
+        val logo = SpannableString("SAUDI.TV"); logo.setSpan(ForegroundColorSpan(t.accent), 5, if (t.key == "usa" || t.key == "jordan") 6 else 8, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         findViewById<TextView>(R.id.logo).text = logo
         main.gravity = android.view.Gravity.CENTER_HORIZONTAL
         val size = dp(188f * k); val gap = dp(36f * k); val width = size * 3 + gap * 2
