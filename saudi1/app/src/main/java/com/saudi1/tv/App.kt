@@ -62,7 +62,7 @@ class App : Application(), ImageLoaderFactory {
                 val size = img.sumOf { d -> d.walkBottomUp().filter { it.isFile }.sumOf { it.length() } }
                 for (d in img) d.walkBottomUp().forEach { if (it.isFile && (force || size > 350L * 1024 * 1024 || now - it.lastModified() > 3 * 86400_000L)) del(it) }
                 if (force || size > 350L * 1024 * 1024) try { imageLoader.diskCache?.clear() } catch (e: Exception) { }
-                java.io.File(cacheDir, "vod").walkBottomUp().forEach { if (it.isFile && (force || now - it.lastModified() > 14 * 86400_000L)) del(it) else if (it.isDirectory && it.list()?.isEmpty() == true) it.delete() }
+                java.io.File(cacheDir, "vod").walkBottomUp().forEach { if (it.isFile && now - it.lastModified() > 14 * 86400_000L) del(it) else if (it.isDirectory && it.list()?.isEmpty() == true) it.delete() }
                 // limits (owner, 2 Dec 2026: a 4 GB Chromecast was full): the Movies/Series lists 150 MB, the details
                 // 60 MB, the oldest go first
                 fun cap(dirs: List<java.io.File>, max: Long) {
@@ -70,9 +70,19 @@ class App : Application(), ImageLoaderFactory {
                     var total = fs.sumOf { it.length() }
                     for (f in fs) { if (total <= max) break; total -= f.length(); del(f) }
                 }
-                cap(listOf(java.io.File(cacheDir, "vod")), 150L * 1024 * 1024)
-                cap(listOf(java.io.File(cacheDir, "info"), java.io.File(cacheDir, "hero")), 60L * 1024 * 1024)
-                if (force) { java.io.File(cacheDir, "info").walkBottomUp().forEach { if (it.isFile) del(it) }; java.io.File(cacheDir, "hero").walkBottomUp().forEach { if (it.isFile) del(it) } }
+                // only where space is short (owner, 2 Dec 2026: "the devices with room would lose"): a device of 8 GB or
+                // less, or one with under 2 GB free, gets the limits; under 700 MB free, these copies are all let go by
+                // themselves (nobody has to press Clear the cache). Big devices keep everything as before.
+                val st = try { android.os.StatFs(filesDir.path) } catch (e: Exception) { null }
+                val free = st?.availableBytes ?: Long.MAX_VALUE; val disk = st?.totalBytes ?: Long.MAX_VALUE
+                val gb = 1024L * 1024 * 1024
+                if (free < 700L * 1024 * 1024) {
+                    for (n in listOf("vod", "info", "hero")) java.io.File(cacheDir, n).walkBottomUp().forEach { if (it.isFile) del(it) }
+                    try { imageLoader.diskCache?.clear() } catch (e: Exception) { }
+                } else if (disk <= 8 * gb || free < 2 * gb) {
+                    cap(listOf(java.io.File(cacheDir, "vod")), 150L * 1024 * 1024)
+                    cap(listOf(java.io.File(cacheDir, "info"), java.io.File(cacheDir, "hero")), 60L * 1024 * 1024)
+                }
                 storageReport()
                 cacheDir.listFiles()?.forEach { if (it.isFile && (force || now - it.lastModified() > 3 * 86400_000L)) del(it) }
                 if (force) try { imageLoader.memoryCache?.clear() } catch (e: Exception) { }
