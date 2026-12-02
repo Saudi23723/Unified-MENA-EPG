@@ -254,6 +254,8 @@ $pageText"""
         // 0 English, 1 English voice with Arabic words underneath, 2 Arabic voice and words.
         var lang = prefs.getInt("anim_lang", 0)
         var gen = 0
+        var speed = prefs.getFloat("anim_speed", 1f)
+        board.speed = speed
 
         fun voiceFor(t: TextToSpeech, arabic: Boolean) {
             t.language = if (arabic) Locale("ar") else Locale.US
@@ -263,10 +265,10 @@ $pageText"""
                         .thenByDescending { it.locale.country == "US" }.thenBy { it.isNetworkConnectionRequired })
                     ?.firstOrNull()?.let { t.voice = it }
             } catch (e: Exception) { }
-            t.setSpeechRate(if (arabic) 0.95f else 0.92f); t.setPitch(1.0f)
+            t.setSpeechRate((if (arabic) 0.95f else 0.92f) * speed); t.setPitch(1.0f)
         }
 
-        fun show(i: Int) {
+        fun show(i: Int, speak: Boolean = true) {
             gen++
             val g = gen
             if (i >= scenes.length()) { cap.text = "✓"; arSub.text = ""; return }
@@ -282,12 +284,13 @@ $pageText"""
             board.label(sc.optString("cap"), sc.optJSONObject("strip"), i, scenes.length())
             board.theme(sc.optString("theme"))
             val t = tts
+            if (!speak) return
             if (!muted && ready && t != null && say.isNotEmpty()) {
                 voiceFor(t, lang == 2 && ar.isNotEmpty())
                 t.speak(say, TextToSpeech.QUEUE_FLUSH, null, "s$i:$g")
             } else {
                 // Without the voice the scene still gets its time, then moves on.
-                main.postDelayed({ if (g == gen && !paused) show(i + 1) }, maxOf(est + 900L, board.remainingMs() + 600L))
+                main.postDelayed({ if (g == gen && !paused) show(i + 1) }, maxOf((est / speed).toLong() + 900L, (board.remainingMs() / speed).toLong() + 600L))
             }
         }
         tts = TextToSpeech(act) { st ->
@@ -303,7 +306,7 @@ $pageText"""
                         main.post {
                             val g = id?.substringAfter(':')?.toIntOrNull() ?: return@post
                             // The drawing finishes before the next scene, and the eye gets a moment on it.
-                            if (g == gen && !paused) main.postDelayed({ if (g == gen && !paused) show(at + 1) }, maxOf(900L, board.remainingMs() + 600L))
+                            if (g == gen && !paused) main.postDelayed({ if (g == gen && !paused) show(at + 1) }, maxOf(900L, (board.remainingMs() / speed).toLong() + 600L))
                         }
                     }
                 })
@@ -316,10 +319,44 @@ $pageText"""
         pp.setOnClickListener {
             paused = !paused
             pp.text = if (paused) "▶" else "⏸"
+            board.frozen = paused
             if (paused) { gen++; tts?.stop() } else show(at)
+        }
+        // Dragging the bar: the picture follows the finger; let go and it plays on from there.
+        board.onSeek = { f, done ->
+            val n = scenes.length()
+            val pos = f * n
+            val i = pos.toInt().coerceIn(0, n - 1)
+            val within = pos - i
+            gen++; tts?.stop()
+            if (!done) {
+                if (i != at) show(i, false)
+                board.frozen = true; board.seekFrac(within)
+            } else if (paused) {
+                show(i, false); board.frozen = true; board.seekFrac(within)
+            } else {
+                board.frozen = false; show(i); board.seekFrac(within)
+            }
         }
         bar.addView(pp, lp())
         bar.addView(btn("⏭") { tts?.stop(); show(at + 1) }, lp())
+        // Stop: back to the start, waiting.
+        bar.addView(btn("⏹") {
+            gen++; tts?.stop(); paused = true; pp.text = "▶"
+            show(0, false); board.frozen = true
+        }, lp())
+        val speeds = floatArrayOf(0.75f, 1f, 1.25f, 1.5f, 2f)
+        fun speedLabel() = (if (speed % 1f == 0f) "${speed.toInt()}" else "$speed".trimEnd('0')) + "×"
+        val sp = btn(speedLabel()) {}
+        sp.textSize = 14f
+        sp.setOnClickListener {
+            val k = speeds.indexOfFirst { kotlin.math.abs(it - speed) < 0.01f }
+            speed = speeds[(k + 1) % speeds.size]
+            prefs.edit().putFloat("anim_speed", speed).apply()
+            board.speed = speed; sp.text = speedLabel()
+            tts?.stop(); if (!paused) show(at)
+        }
+        bar.addView(sp, LinearLayout.LayoutParams((52 * d).toInt(), (44 * d).toInt()).apply { marginEnd = (6 * d).toInt() })
         val mute = btn(if (muted) "🔇" else "🔊") {}
         mute.setOnClickListener {
             muted = !muted; prefs.edit().putBoolean("anim_mute", muted).apply()
@@ -365,6 +402,37 @@ $pageText"""
         private val d = ctx.resources.displayMetrics.density
         private var items = JSONArray()
         private var t0 = 0L
+        /** Playing speed, and the scene's own clock that runs at it and stands still when paused. */
+        var speed = 1f
+        var frozen = false
+        private var acc = 0L
+        private var lastReal = 0L
+        private fun clock(): Long {
+            val now = SystemClock.uptimeMillis()
+            if (!frozen && lastReal > 0) acc += ((now - lastReal) * speed).toLong()
+            lastReal = now
+            return acc
+        }
+        /** Jumps to a point in the scene, 0..1. */
+        fun seekFrac(f: Float) { acc = (f.coerceIn(0f, 1f) * flyMs * 0.9f).toLong(); lastReal = SystemClock.uptimeMillis(); invalidate() }
+        /** Called while the progress bar is dragged (done = false) and when it is let go. */
+        var onSeek: ((Float, Boolean) -> Unit)? = null
+        private var barRect = RectF()
+        private var scrubbing = false
+
+        override fun onTouchEvent(e: android.view.MotionEvent): Boolean {
+            val hit = RectF(barRect.left - 12 * d, barRect.top - 22 * d, barRect.right + 12 * d, barRect.bottom + 22 * d)
+            if (e.actionMasked == android.view.MotionEvent.ACTION_DOWN && !hit.contains(e.x, e.y)) return false
+            val f = ((e.x - barRect.left) / maxOf(1f, barRect.width())).coerceIn(0f, 0.999f)
+            when (e.actionMasked) {
+                android.view.MotionEvent.ACTION_DOWN -> { scrubbing = true; parent?.requestDisallowInterceptTouchEvent(true); onSeek?.invoke(f, false) }
+                android.view.MotionEvent.ACTION_MOVE -> if (scrubbing) onSeek?.invoke(f, false)
+                android.view.MotionEvent.ACTION_UP -> { if (scrubbing) onSeek?.invoke(f, true); scrubbing = false }
+                android.view.MotionEvent.ACTION_CANCEL -> scrubbing = false
+            }
+            invalidate()
+            return true
+        }
         private var per = 700L
         private var flyMs = 6000L
         private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND }
@@ -380,7 +448,7 @@ $pageText"""
                 if (o.optString("k").isEmpty()) o.put("k", o.optString("type").ifEmpty { o.optString("kind") }.lowercase())
             }
             fit(a)
-            items = a; t0 = SystemClock.uptimeMillis()
+            items = a; t0 = SystemClock.uptimeMillis(); acc = 0L; lastReal = t0
             // The drawing keeps pace with the voice: spread over about three quarters of the sentence.
             per = if (a.length() == 0) 700L else (speakMs * 3 / 4 / a.length()).coerceIn(350L, 1400L)
             flyMs = speakMs
@@ -493,8 +561,12 @@ $pageText"""
             }
             // Progress through the whole explainer.
             val all = ((sceneAt + prog) / sceneN).coerceIn(0f, 1f)
-            bg.color = 0x33FFFFFF; c.drawRect(r.left, r.bottom + 4 * d, r.right, r.bottom + 7 * d, bg)
-            bg.color = 0xFF2D8CFF.toInt(); c.drawRect(r.left, r.bottom + 4 * d, r.left + r.width() * all, r.bottom + 7 * d, bg)
+            // A bar you can drag: back to rewind, forward to skip.
+            barRect = RectF(r.left, r.bottom + 6 * d, r.right, r.bottom + 12 * d)
+            bg.color = 0x33FFFFFF; c.drawRoundRect(barRect, 3 * d, 3 * d, bg)
+            bg.color = 0xFF2D8CFF.toInt(); c.drawRoundRect(RectF(r.left, barRect.top, r.left + r.width() * all, barRect.bottom), 3 * d, 3 * d, bg)
+            for (k in 1 until sceneN) { bg.color = 0x66000000; val x = r.left + r.width() * k / sceneN; c.drawRect(x - d, barRect.top, x + d, barRect.bottom, bg) }
+            bg.color = 0xFFFFFFFF.toInt(); c.drawCircle(r.left + r.width() * all, barRect.centerY(), (if (scrubbing) 11 else 8) * d, bg)
         }
 
         /**
@@ -540,7 +612,7 @@ $pageText"""
             if (line.isNotEmpty()) c.drawText(line, x, yy, tx)
         }
         fun remainingMs(): Long {
-            val el = SystemClock.uptimeMillis() - t0
+            val el = clock()
             val v = if (vis != null) (flyMs * 9 / 10 + 800) - el else 0L
             return maxOf(0L, items.length() * per - el, v)
         }
@@ -558,7 +630,7 @@ $pageText"""
             val ox = (w0 - bw) / 2; val oy = height * 0.11f + (h0 - bh) / 2
             fun X(v: Double) = (ox + v * bw).toFloat()
             fun Y(v: Double) = (oy + v * bh).toFloat()
-            val el = SystemClock.uptimeMillis() - t0
+            val el = clock()
             ground(c, RectF(ox, oy, ox + bw, oy + bh))
             // The moving picture under everything, keeping pace with the voice.
             // The picture sits between the readouts at the top and the step label at the bottom.
