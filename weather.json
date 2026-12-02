@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-02T11:00:20.778Z",
+  "updated_at": "2026-12-02T11:06:35.216Z",
   "source": "Open-Meteo",
   "cities": [
     {
@@ -178,7 +178,7 @@
           "code": 53,
           "max": 26.8,
           "min": 24.2,
-          "rain": 63
+          "rain": 71
         },
         {
           "date": "2026-12-05",
@@ -294,7 +294,7 @@
       "temperature_c": 13.1,
       "humidity": 87,
       "wind_speed": 16.2,
-      "rain_chance": 71,
+      "rain_chance": 45,
       "condition": "غائم",
       "weather_code": 3,
       "observed_at": "2026-12-02T11:00",
@@ -306,21 +306,21 @@
           "code": 61,
           "max": 13.1,
           "min": 8.8,
-          "rain": 99
+          "rain": 100
         },
         {
           "date": "2026-12-03",
           "code": 51,
           "max": 11.2,
           "min": 8.8,
-          "rain": 61
+          "rain": 86
         },
         {
           "date": "2026-12-04",
           "code": 51,
           "max": 11.0,
           "min": 9.0,
-          "rain": 0
+          "rain": 4
         },
         {
           "date": "2026-12-05",
@@ -341,14 +341,14 @@
           "code": 3,
           "max": 8.0,
           "min": 4.2,
-          "rain": 4
+          "rain": 2
         },
         {
           "date": "2026-12-08",
           "code": 3,
           "max": 7.2,
           "min": 3.9,
-          "rain": 21
+          "rain": 11
         }
       ],
       "today_max": 13.1,
@@ -365,7 +365,7 @@
       "temperature_c": 8.8,
       "humidity": 80,
       "wind_speed": 8.3,
-      "rain_chance": 6,
+      "rain_chance": 15,
       "condition": "غائم",
       "weather_code": 3,
       "observed_at": "2026-12-02T11:00",
@@ -384,7 +384,7 @@
           "code": 3,
           "max": 7.5,
           "min": 2.8,
-          "rain": 2
+          "rain": 3
         },
         {
           "date": "2026-12-04",
@@ -398,28 +398,28 @@
           "code": 53,
           "max": 9.7,
           "min": 7.8,
-          "rain": 18
+          "rain": 36
         },
         {
           "date": "2026-12-06",
           "code": 51,
           "max": 9.0,
           "min": 4.2,
-          "rain": 12
+          "rain": 35
         },
         {
           "date": "2026-12-07",
           "code": 3,
           "max": 6.9,
           "min": 4.2,
-          "rain": 12
+          "rain": 6
         },
         {
           "date": "2026-12-08",
           "code": 53,
           "max": 9.1,
           "min": 6.8,
-          "rain": 26
+          "rain": 33
         }
       ],
       "today_max": 13.3,
