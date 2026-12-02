@@ -66,6 +66,14 @@ class LiveActivity : BaseActivity() {
     private var toastJob: Job? = null
     private var overlayJob: Job? = null
     private var tries = 0
+    private val playErrors = ArrayList<String>()   // this channel's failed tries, for the play report
+    /** a report line without the login: password / token and user name blanked */
+    private fun hide(t: String): String {
+        var o = t.replace(Regex("token=[^&\\s]+"), "token=[T]")
+        if (Prefs.pass.length >= 3) o = o.replace(Prefs.pass, "[P]")
+        if (Prefs.user.length >= 3) o = o.replace(Prefs.user, "[U]")
+        return o
+    }
     private var usingHls = false
     private var playedId = 0
     private val time = SimpleDateFormat("h:mm", Locale.ENGLISH)
@@ -131,10 +139,20 @@ class LiveActivity : BaseActivity() {
                 // the reason goes to the log only (owner, 25 Nov 2026: shown on screen in build 126 for the diagnosis, removed in 127)
                 val why = error.errorCodeName + (generateSequence(error as Throwable?) { it.cause }.lastOrNull()?.let { " · " + it.javaClass.simpleName + ": " + (it.message ?: "").take(80) } ?: "")
                 android.util.Log.w("SAUDI", "play error: $why")
+                // what the server answered, for the admin site when the channel is given up (owner, 2 Dec 2026: "lots
+                // of 1cent channels do not work, find out why"): the HTTP code and the address it came from, with no
+                // login, password or token in it
+                val http = generateSequence(error as Throwable?) { it.cause }.filterIsInstance<androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException>().firstOrNull()
+                val where = http?.dataSpec?.uri?.let { u -> (u.host ?: "") + (if (u.port > 0) ":" + u.port else "") + hide(u.path ?: "") } ?: ""
+                playErrors.add(hide("$why${if (http != null) " · HTTP ${http.responseCode} at $where" else ""}"))
                 when (tries++) {
                     0 -> { Api.forgetDirect(); lifecycleScope.launch { delay(300); if (playing === c) start(c) } }
                     1 -> lifecycleScope.launch { delay(500); if (playing === c) start(c, hls = !Hls.has(c.id)) }
-                    else -> toast("This channel is not available right now")
+                    else -> {
+                        toast("This channel is not available right now")
+                        Health.report("play", "PLAY ${Prefs.playlist} · ${c.name} (${c.id})\n" + playErrors.joinToString("\n"))
+                        playErrors.clear()
+                    }
                 }
             }
             override fun onVideoSizeChanged(videoSize: androidx.media3.common.VideoSize) {
@@ -158,6 +176,7 @@ class LiveActivity : BaseActivity() {
                     zapAt = 0
                 }
                 if (state == Player.STATE_READY) {
+                    playErrors.clear()
                     // remember which link worked for this channel
                     playing?.let { c -> if (usingHls) Hls.add(c.id) else if (tries > 0) Hls.remove(c.id) }
                     tries = 0
@@ -334,7 +353,7 @@ class LiveActivity : BaseActivity() {
         if (old != null && old.id != c.id) previous = old
         if (c.id > 0 && c.url.isEmpty()) { History.add(c.id); Prefs.lastChannel = c.id }
         playing = c
-        tries = 0; if (c.id != loweredFor) stalls.clear()
+        tries = 0; playErrors.clear(); if (c.id != loweredFor) stalls.clear()
         start(c)
         channelAdapter.items.indexOfFirst { it.id == old?.id }.takeIf { it >= 0 }?.let { channelAdapter.notifyItemChanged(it) }
         channelAdapter.items.indexOfFirst { it.id == c.id }.takeIf { it >= 0 }?.let { channelAdapter.notifyItemChanged(it) }
