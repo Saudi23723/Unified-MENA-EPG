@@ -14,7 +14,7 @@ import coil.load
  *  all logos"): a neat rounded tile in a colour of its own with the channel's short name, drawn on the TV itself. */
 class LogoBadge(name: String) : Drawable() {
     private val text = short(name)
-    private val bg = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = COLORS[Math.floorMod(text.hashCode(), COLORS.size)] }
+    private val bg = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = brand(text) ?: COLORS[Math.floorMod(text.hashCode(), COLORS.size)] }
     private val fg = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFFFFFFF.toInt(); typeface = Typeface.create("sans-serif-condensed", Typeface.BOLD); textAlign = Paint.Align.CENTER }
     private val r = RectF()
 
@@ -42,6 +42,14 @@ class LogoBadge(name: String) : Drawable() {
     companion object {
         private val COLORS = intArrayOf(0xFF2563EB.toInt(), 0xFF7C3AED.toInt(), 0xFFDB2777.toInt(), 0xFFDC2626.toInt(), 0xFFEA580C.toInt(),
             0xFF0D9488.toInt(), 0xFF059669.toInt(), 0xFF4F46E5.toInt(), 0xFF9333EA.toInt(), 0xFF0284C7.toInt())
+        /** the channel's own colour where it has one (owner, 2 Dec 2026, Up1's Mozaik group: "nice colours"):
+         *  beIN purple, tabii green, S Sport red, Fikstur orange, Haber green-blue, Spor blue, Ulusal navy */
+        private val BRANDS = listOf(
+            Regex("(?i)\\bbein\\b") to 0xFF5B2A86.toInt(), Regex("(?i)\\btabii\\b") to 0xFF16A34A.toInt(),
+            Regex("(?i)^s\\s*sport\\b") to 0xFFDC2626.toInt(), Regex("(?i)fikst") to 0xFFEA580C.toInt(),
+            Regex("(?i)^haber\\b") to 0xFF0D9488.toInt(), Regex("(?i)^spor\\b") to 0xFF0284C7.toInt(),
+            Regex("(?i)^ulusal\\b") to 0xFF1E3A8A.toInt())
+        fun brand(t: String): Int? = BRANDS.firstOrNull { it.first.containsMatchIn(t) }?.second
         private val prefix = Regex("^\\s*([A-Z]{2,4}|[^:|]{1,6})\\s*[:|]\\s*")
         private val decor = Regex("[\\u02B0-\\u02FF\\u1D00-\\u1DBF\\u2070-\\u209F\\u00B2\\u00B3\\u00B9]+|\\b(HD|FHD|UHD|SD|4K|8K|RAW|HEVC|H265|60FPS|50FPS)\\b|[()\\[\\]#*]")
         /** "US: NBC BOSTON NEWS (PC) ᴿᴬᵂ" -> "NBC BOSTON NEWS" */
@@ -65,7 +73,8 @@ class LogoBadge(name: String) : Drawable() {
         /** channels of the loop groups have no logo of their own (owner, 2 Dec 2026: Shoof Comedy / Shoof Max, Noor
          *  Play, Solo Sports, On Demand): the name tile, whatever picture the list gives them */
         private val SC = "ᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴘǫʀꜱᴛᴜᴠᴡʏᴢ"; private val PL = "abcdefghijklmnopqrstuvwyz"
-        private val loopGroup = Regex("shoof|noor\\s*play|solo\\s*sport|on\\s*demand")
+        // + Up1's Mozaik group (owner, 2 Dec 2026: "beIN Mozaik and tabii Spor Mozaik like the others"): all name tiles
+        private val loopGroup = Regex("shoof|noor\\s*play|solo\\s*sport|on\\s*demand|mozaik")
         fun loop(c: Channel): Boolean {
             val g = (Api.group(c.group)?.name ?: return false).map { ch -> SC.indexOf(ch).let { i -> if (i >= 0) PL[i] else ch } }.joinToString("").lowercase()
             return loopGroup.containsMatchIn(g)

@@ -57,6 +57,8 @@ FIRST = [
     (None, r"\bNHL\s+REPLAY", TVLOGOS + "countries/united-states/nhl-network-us.png"),
     # owner, 10 Nov 2026: the MLS group showed the provider's NBA picture, Al Arabiya a Shahid one
     (r"\bMLS\b", r".", TVLOGOS + "countries/united-states/mls-logo-us.png"),
+    # S Sport 1 and 2 (owner, 2 Dec 2026: "unify the logo to the one without the white background"): one logo for both
+    (None, r"^((TR|[A-Z]{2})\s*[:|]\s*)?S\s*SPORT\s*[12]\b(?!.*INFO)", "https://i.imgur.com/2jIItAy.png"),
     (r"🏀.*NCAA", r".", "REPO:ncaa_basketball.png"),
     (r"🏈.*NCAA", r".", "REPO:ncaa_football.png"),
     (None, r"^((AR|[A-Z0-9]{1,4})\s*[:|]\s*)?(AL[\s-]*)?ARABIYA(\s+(TV|4K|UHD|FHD|HD|SD|HEVC|RAW|ᴴᴰ|ᴿᴬᵂ))*\s*$", TVLOGOS + "countries/united-arab-emirates/al-arabiya-ae.png"),
