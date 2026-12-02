@@ -1,0 +1,16 @@
+name: "Al Fajer probe (one-off)"
+# owner, 1 Dec 2026 (2 Dec in Palestine): is today's Al Fajer schedule posted, and is it read?
+on:
+  push:
+    branches: [preview]
+    paths: [".github/workflows/fajer_probe.yml"]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - run: |
+          tools/apt_install.sh tesseract-ocr tesseract-ocr-ara tesseract-ocr-eng
+          pip install requests beautifulsoup4 pillow pytesseract numpy
+      - run: python update_fajer_sports_epg.py --diagnose 2>&1 | tail -80
