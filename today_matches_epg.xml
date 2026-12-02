@@ -5,3586 +5,990 @@
     <display-name lang="ar">مباريات اليوم</display-name>
     <display-name lang="en">Today's Matches</display-name>
   </channel>
-  <programme start="20261202080000 +0000" stop="20261202090000 +0000" channel="TodayMatches">
-    <title lang="ar">⁦⏳ بعد ساعتين ⁨·⁩ ⁨Jeonbuk - Gamba Osaka · beIN 5 · beIN EN 2⁩⁩</title>
-    <desc lang="ar">مباريات الأربعاء 02/12 — بتوقيتك
-⁦⏳ 02:00  Jeonbuk - Gamba Osaka⁩
-        beIN 5 · beIN EN 2
-⁦⚪ 02:00  Seoul - Melbourne Victory⁩
-        beIN 3
-⁦⚪ 02:00  Viettel FC - Persib Bandung⁩
-        beIN 2
-⁦⚪ 02:00  Kahramanmaraş İstiklal - Erzurumspor FK⁩
-        beIN HABER TR · A Spor
-⁦⚪ 04:15  Port FC - Kashima Antlers⁩
-        beIN 6 · beIN EN 2
-⁦⚪ 07:00  Ceramica Cleopatra FC - Ghazl El-Mehalla⁩
-        On Sport Max
-⁦⚪ 07:00  El Gouna FC - ENPPI Club⁩
-        On Sport Plus
-⁦⚪ 07:00  Doqarah Club - Al Buqa'a Club⁩
-        الأردن الرياضية
-⁦⚪ 09:00  Bayer Leverkusen - RB Leipzig⁩
-        AD Sports 1 · Abu Dhabi Sports · Fajer 3 +1
-⁦⚪ 09:00  Kaiserslautern - Freiburg⁩
-        AD Sports 2 · Abu Dhabi Sports · DFB Play +2
-⁦⚪ 10:00  Real Sociedad - Real Madrid⁩
-        beIN 1 · Premier Sports 2 · beIN EN 1 +3
-⁦⚪ 10:00  Sant Andreu - Eibar⁩
-        MBC Shahid · Esport3 · Movistar+ +1
-⁦⚪ 10:00  Portugalete - Dep. La Coruna⁩
-        MBC Shahid · ESPN+ · fuboTV +2
-⁦⚪ 10:00  ZED FC - Wadi Degla SC⁩
-        ON Sport
-⁦⚪ 10:00  Petrojet FC - Abu Qair Semad⁩
-        On Sport Max
-⁦⚪ 11:00  Almeria - Granada CF⁩
-        MBC Shahid · Canal Sur
-⁦⚪ 11:30  Manchester City - Leeds⁩
-        beIN 6 · Sky+ · Alwan 4
-⁦⚪ 11:30  Liverpool - Sunderland⁩
-        beIN 4 · Sky Main Event · Available on-demand +4
-⁦⚪ 11:30  Chelsea - Crystal Palace⁩
-        beIN 5 · Sky Cricket · Available on-demand +1
-⁦⚪ 11:30  Hull City - Nottingham⁩
-        beIN 9 · Available on-demand · Alwan 9
-⁦⚪ 11:30  Hull City - Nottingham Forest⁩
-        beIN 9 · Sky NFL · Available on-demand +1
-⁦⚪ 11:45  Eintracht Frankfurt - Dortmund⁩
-        AD Sports 1 · Abu Dhabi Sports · Germany Soccer Network +2
-⁦⚪ 11:45  Bochum - Augsburg⁩
-        AD Sports 2 · Abu Dhabi Sports · DFB Play +2
-⁦⚪ 12:00  Sestao - Villarreal⁩
-        MBC Shahid · Sky Mexico · ESPN+ +2
-⁦⚪ 12:00  Arosa SC - Celta Vigo⁩
-        MBC Shahid · ESPN+ · fuboTV +2
-⁦⚪ 12:00  Como - Cremonese⁩
-        MBC Shahid · MBC Action
-⁦⚪ 12:15  Newcastle - Manchester Utd⁩
-        beIN 2 · Sky Premier League
-⁦⚪ 12:15  Aston Villa - Everton⁩
-        beIN 8 · Sky F1 · Peacock +4
-⁦⚪ 12:15  Brentford - Arsenal⁩
-        beIN 3 · Sky Football · Peacock +6
-⁦⚪ 12:15  Bournemouth - Brighton⁩
-        beIN 7 · Peacock · DAZN Canada +4
-⁦⚪ 12:15  AFC Bournemouth - Brighton &amp; Hove Albion⁩
-        beIN 7 · Sky Tennis · Peacock +5
-⁦⚪ 12:30  Barcelona - Atl. Madrid⁩
-        beIN 1 · Premier Sports 2 · ESPN2 +5</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_0.png" />
-  </programme>
-  <programme start="20261202090000 +0000" stop="20261202091500 +0000" channel="TodayMatches">
-    <title lang="ar">⁦⏳ بعد ساعة ⁨·⁩ ⁨Jeonbuk - Gamba Osaka · beIN 5 · beIN EN 2⁩⁩</title>
-    <desc lang="ar">مباريات الأربعاء 02/12 — بتوقيتك
-⁦⏳ 02:00  Jeonbuk - Gamba Osaka⁩
-        beIN 5 · beIN EN 2
-⁦⚪ 02:00  Seoul - Melbourne Victory⁩
-        beIN 3
-⁦⚪ 02:00  Viettel FC - Persib Bandung⁩
-        beIN 2
-⁦⚪ 02:00  Kahramanmaraş İstiklal - Erzurumspor FK⁩
-        beIN HABER TR · A Spor
-⁦⚪ 04:15  Port FC - Kashima Antlers⁩
-        beIN 6 · beIN EN 2
-⁦⚪ 07:00  Ceramica Cleopatra FC - Ghazl El-Mehalla⁩
-        On Sport Max
-⁦⚪ 07:00  El Gouna FC - ENPPI Club⁩
-        On Sport Plus
-⁦⚪ 07:00  Doqarah Club - Al Buqa'a Club⁩
-        الأردن الرياضية
-⁦⚪ 09:00  Bayer Leverkusen - RB Leipzig⁩
-        AD Sports 1 · Abu Dhabi Sports · Fajer 3 +1
-⁦⚪ 09:00  Kaiserslautern - Freiburg⁩
-        AD Sports 2 · Abu Dhabi Sports · DFB Play +2
-⁦⚪ 10:00  Real Sociedad - Real Madrid⁩
-        beIN 1 · Premier Sports 2 · beIN EN 1 +3
-⁦⚪ 10:00  Sant Andreu - Eibar⁩
-        MBC Shahid · Esport3 · Movistar+ +1
-⁦⚪ 10:00  Portugalete - Dep. La Coruna⁩
-        MBC Shahid · ESPN+ · fuboTV +2
-⁦⚪ 10:00  ZED FC - Wadi Degla SC⁩
-        ON Sport
-⁦⚪ 10:00  Petrojet FC - Abu Qair Semad⁩
-        On Sport Max
-⁦⚪ 11:00  Almeria - Granada CF⁩
-        MBC Shahid · Canal Sur
-⁦⚪ 11:30  Manchester City - Leeds⁩
-        beIN 6 · Sky+ · Alwan 4
-⁦⚪ 11:30  Liverpool - Sunderland⁩
-        beIN 4 · Sky Main Event · Available on-demand +4
-⁦⚪ 11:30  Chelsea - Crystal Palace⁩
-        beIN 5 · Sky Cricket · Available on-demand +1
-⁦⚪ 11:30  Hull City - Nottingham⁩
-        beIN 9 · Available on-demand · Alwan 9
-⁦⚪ 11:30  Hull City - Nottingham Forest⁩
-        beIN 9 · Sky NFL · Available on-demand +1
-⁦⚪ 11:45  Eintracht Frankfurt - Dortmund⁩
-        AD Sports 1 · Abu Dhabi Sports · Germany Soccer Network +2
-⁦⚪ 11:45  Bochum - Augsburg⁩
-        AD Sports 2 · Abu Dhabi Sports · DFB Play +2
-⁦⚪ 12:00  Sestao - Villarreal⁩
-        MBC Shahid · Sky Mexico · ESPN+ +2
-⁦⚪ 12:00  Arosa SC - Celta Vigo⁩
-        MBC Shahid · ESPN+ · fuboTV +2
-⁦⚪ 12:00  Como - Cremonese⁩
-        MBC Shahid · MBC Action
-⁦⚪ 12:15  Newcastle - Manchester Utd⁩
-        beIN 2 · Sky Premier League
-⁦⚪ 12:15  Aston Villa - Everton⁩
-        beIN 8 · Sky F1 · Peacock +4
-⁦⚪ 12:15  Brentford - Arsenal⁩
-        beIN 3 · Sky Football · Peacock +6
-⁦⚪ 12:15  Bournemouth - Brighton⁩
-        beIN 7 · Peacock · DAZN Canada +4
-⁦⚪ 12:15  AFC Bournemouth - Brighton &amp; Hove Albion⁩
-        beIN 7 · Sky Tennis · Peacock +5
-⁦⚪ 12:30  Barcelona - Atl. Madrid⁩
-        beIN 1 · Premier Sports 2 · ESPN2 +5</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_0.png" />
-  </programme>
-  <programme start="20261202091500 +0000" stop="20261202093000 +0000" channel="TodayMatches">
-    <title lang="ar">⁦⏳ بعد 45 دقيقة ⁨·⁩ ⁨Jeonbuk - Gamba Osaka · beIN 5 · beIN EN 2⁩⁩</title>
-    <desc lang="ar">مباريات الأربعاء 02/12 — بتوقيتك
-⁦⏳ 02:00  Jeonbuk - Gamba Osaka⁩
-        beIN 5 · beIN EN 2
-⁦⚪ 02:00  Seoul - Melbourne Victory⁩
-        beIN 3
-⁦⚪ 02:00  Viettel FC - Persib Bandung⁩
-        beIN 2
-⁦⚪ 02:00  Kahramanmaraş İstiklal - Erzurumspor FK⁩
-        beIN HABER TR · A Spor
-⁦⚪ 04:15  Port FC - Kashima Antlers⁩
-        beIN 6 · beIN EN 2
-⁦⚪ 07:00  Ceramica Cleopatra FC - Ghazl El-Mehalla⁩
-        On Sport Max
-⁦⚪ 07:00  El Gouna FC - ENPPI Club⁩
-        On Sport Plus
-⁦⚪ 07:00  Doqarah Club - Al Buqa'a Club⁩
-        الأردن الرياضية
-⁦⚪ 09:00  Bayer Leverkusen - RB Leipzig⁩
-        AD Sports 1 · Abu Dhabi Sports · Fajer 3 +1
-⁦⚪ 09:00  Kaiserslautern - Freiburg⁩
-        AD Sports 2 · Abu Dhabi Sports · DFB Play +2
-⁦⚪ 10:00  Real Sociedad - Real Madrid⁩
-        beIN 1 · Premier Sports 2 · beIN EN 1 +3
-⁦⚪ 10:00  Sant Andreu - Eibar⁩
-        MBC Shahid · Esport3 · Movistar+ +1
-⁦⚪ 10:00  Portugalete - Dep. La Coruna⁩
-        MBC Shahid · ESPN+ · fuboTV +2
-⁦⚪ 10:00  ZED FC - Wadi Degla SC⁩
-        ON Sport
-⁦⚪ 10:00  Petrojet FC - Abu Qair Semad⁩
-        On Sport Max
-⁦⚪ 11:00  Almeria - Granada CF⁩
-        MBC Shahid · Canal Sur
-⁦⚪ 11:30  Manchester City - Leeds⁩
-        beIN 6 · Sky+ · Alwan 4
-⁦⚪ 11:30  Liverpool - Sunderland⁩
-        beIN 4 · Sky Main Event · Available on-demand +4
-⁦⚪ 11:30  Chelsea - Crystal Palace⁩
-        beIN 5 · Sky Cricket · Available on-demand +1
-⁦⚪ 11:30  Hull City - Nottingham⁩
-        beIN 9 · Available on-demand · Alwan 9
-⁦⚪ 11:30  Hull City - Nottingham Forest⁩
-        beIN 9 · Sky NFL · Available on-demand +1
-⁦⚪ 11:45  Eintracht Frankfurt - Dortmund⁩
-        AD Sports 1 · Abu Dhabi Sports · Germany Soccer Network +2
-⁦⚪ 11:45  Bochum - Augsburg⁩
-        AD Sports 2 · Abu Dhabi Sports · DFB Play +2
-⁦⚪ 12:00  Sestao - Villarreal⁩
-        MBC Shahid · Sky Mexico · ESPN+ +2
-⁦⚪ 12:00  Arosa SC - Celta Vigo⁩
-        MBC Shahid · ESPN+ · fuboTV +2
-⁦⚪ 12:00  Como - Cremonese⁩
-        MBC Shahid · MBC Action
-⁦⚪ 12:15  Newcastle - Manchester Utd⁩
-        beIN 2 · Sky Premier League
-⁦⚪ 12:15  Aston Villa - Everton⁩
-        beIN 8 · Sky F1 · Peacock +4
-⁦⚪ 12:15  Brentford - Arsenal⁩
-        beIN 3 · Sky Football · Peacock +6
-⁦⚪ 12:15  Bournemouth - Brighton⁩
-        beIN 7 · Peacock · DAZN Canada +4
-⁦⚪ 12:15  AFC Bournemouth - Brighton &amp; Hove Albion⁩
-        beIN 7 · Sky Tennis · Peacock +5
-⁦⚪ 12:30  Barcelona - Atl. Madrid⁩
-        beIN 1 · Premier Sports 2 · ESPN2 +5</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_0.png" />
-  </programme>
-  <programme start="20261202093000 +0000" stop="20261202100000 +0000" channel="TodayMatches">
-    <title lang="ar">⁦⏳ بعد 30 دقيقة ⁨·⁩ ⁨Jeonbuk - Gamba Osaka · beIN 5 · beIN EN 2⁩⁩</title>
-    <desc lang="ar">مباريات الأربعاء 02/12 — بتوقيتك
-⁦⏳ 02:00  Jeonbuk - Gamba Osaka⁩
-        beIN 5 · beIN EN 2
-⁦⚪ 02:00  Seoul - Melbourne Victory⁩
-        beIN 3
-⁦⚪ 02:00  Viettel FC - Persib Bandung⁩
-        beIN 2
-⁦⚪ 02:00  Kahramanmaraş İstiklal - Erzurumspor FK⁩
-        beIN HABER TR · A Spor
-⁦⚪ 04:15  Port FC - Kashima Antlers⁩
-        beIN 6 · beIN EN 2
-⁦⚪ 07:00  Ceramica Cleopatra FC - Ghazl El-Mehalla⁩
-        On Sport Max
-⁦⚪ 07:00  El Gouna FC - ENPPI Club⁩
-        On Sport Plus
-⁦⚪ 07:00  Doqarah Club - Al Buqa'a Club⁩
-        الأردن الرياضية
-⁦⚪ 09:00  Bayer Leverkusen - RB Leipzig⁩
-        AD Sports 1 · Abu Dhabi Sports · Fajer 3 +1
-⁦⚪ 09:00  Kaiserslautern - Freiburg⁩
-        AD Sports 2 · Abu Dhabi Sports · DFB Play +2
-⁦⚪ 10:00  Real Sociedad - Real Madrid⁩
-        beIN 1 · Premier Sports 2 · beIN EN 1 +3
-⁦⚪ 10:00  Sant Andreu - Eibar⁩
-        MBC Shahid · Esport3 · Movistar+ +1
-⁦⚪ 10:00  Portugalete - Dep. La Coruna⁩
-        MBC Shahid · ESPN+ · fuboTV +2
-⁦⚪ 10:00  ZED FC - Wadi Degla SC⁩
-        ON Sport
-⁦⚪ 10:00  Petrojet FC - Abu Qair Semad⁩
-        On Sport Max
-⁦⚪ 11:00  Almeria - Granada CF⁩
-        MBC Shahid · Canal Sur
-⁦⚪ 11:30  Manchester City - Leeds⁩
-        beIN 6 · Sky+ · Alwan 4
-⁦⚪ 11:30  Liverpool - Sunderland⁩
-        beIN 4 · Sky Main Event · Available on-demand +4
-⁦⚪ 11:30  Chelsea - Crystal Palace⁩
-        beIN 5 · Sky Cricket · Available on-demand +1
-⁦⚪ 11:30  Hull City - Nottingham⁩
-        beIN 9 · Available on-demand · Alwan 9
-⁦⚪ 11:30  Hull City - Nottingham Forest⁩
-        beIN 9 · Sky NFL · Available on-demand +1
-⁦⚪ 11:45  Eintracht Frankfurt - Dortmund⁩
-        AD Sports 1 · Abu Dhabi Sports · Germany Soccer Network +2
-⁦⚪ 11:45  Bochum - Augsburg⁩
-        AD Sports 2 · Abu Dhabi Sports · DFB Play +2
-⁦⚪ 12:00  Sestao - Villarreal⁩
-        MBC Shahid · Sky Mexico · ESPN+ +2
-⁦⚪ 12:00  Arosa SC - Celta Vigo⁩
-        MBC Shahid · ESPN+ · fuboTV +2
-⁦⚪ 12:00  Como - Cremonese⁩
-        MBC Shahid · MBC Action
-⁦⚪ 12:15  Newcastle - Manchester Utd⁩
-        beIN 2 · Sky Premier League
-⁦⚪ 12:15  Aston Villa - Everton⁩
-        beIN 8 · Sky F1 · Peacock +4
-⁦⚪ 12:15  Brentford - Arsenal⁩
-        beIN 3 · Sky Football · Peacock +6
-⁦⚪ 12:15  Bournemouth - Brighton⁩
-        beIN 7 · Peacock · DAZN Canada +4
-⁦⚪ 12:15  AFC Bournemouth - Brighton &amp; Hove Albion⁩
-        beIN 7 · Sky Tennis · Peacock +5
-⁦⚪ 12:30  Barcelona - Atl. Madrid⁩
-        beIN 1 · Premier Sports 2 · ESPN2 +5</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_0.png" />
-  </programme>
-  <programme start="20261202100000 +0000" stop="20261202115500 +0000" channel="TodayMatches">
-    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨Kahramanmaraş İstiklal - Erzurumspor FK · beIN HABER TR · A Spor⁩⁩</title>
-    <desc lang="ar">مباريات الأربعاء 02/12 — بتوقيتك
-⁦🔴 02:00  Jeonbuk - Gamba Osaka⁩
-        beIN 5 · beIN EN 2
-⁦🔴 02:00  Seoul - Melbourne Victory⁩
-        beIN 3
-⁦🔴 02:00  Viettel FC - Persib Bandung⁩
-        beIN 2
-⁦🔴 02:00  Kahramanmaraş İstiklal - Erzurumspor FK⁩
-        beIN HABER TR · A Spor
-⁦⏳ 04:15  Port FC - Kashima Antlers⁩
-        beIN 6 · beIN EN 2
-⁦⚪ 07:00  Ceramica Cleopatra FC - Ghazl El-Mehalla⁩
-        On Sport Max
-⁦⚪ 07:00  El Gouna FC - ENPPI Club⁩
-        On Sport Plus
-⁦⚪ 07:00  Doqarah Club - Al Buqa'a Club⁩
-        الأردن الرياضية
-⁦⚪ 09:00  Bayer Leverkusen - RB Leipzig⁩
-        AD Sports 1 · Abu Dhabi Sports · Fajer 3 +1
-⁦⚪ 09:00  Kaiserslautern - Freiburg⁩
-        AD Sports 2 · Abu Dhabi Sports · DFB Play +2
-⁦⚪ 10:00  Real Sociedad - Real Madrid⁩
-        beIN 1 · Premier Sports 2 · beIN EN 1 +3
-⁦⚪ 10:00  Sant Andreu - Eibar⁩
-        MBC Shahid · Esport3 · Movistar+ +1
-⁦⚪ 10:00  Portugalete - Dep. La Coruna⁩
-        MBC Shahid · ESPN+ · fuboTV +2
-⁦⚪ 10:00  ZED FC - Wadi Degla SC⁩
-        ON Sport
-⁦⚪ 10:00  Petrojet FC - Abu Qair Semad⁩
-        On Sport Max
-⁦⚪ 11:00  Almeria - Granada CF⁩
-        MBC Shahid · Canal Sur
-⁦⚪ 11:30  Manchester City - Leeds⁩
-        beIN 6 · Sky+ · Alwan 4
-⁦⚪ 11:30  Liverpool - Sunderland⁩
-        beIN 4 · Sky Main Event · Available on-demand +4
-⁦⚪ 11:30  Chelsea - Crystal Palace⁩
-        beIN 5 · Sky Cricket · Available on-demand +1
-⁦⚪ 11:30  Hull City - Nottingham⁩
-        beIN 9 · Available on-demand · Alwan 9
-⁦⚪ 11:30  Hull City - Nottingham Forest⁩
-        beIN 9 · Sky NFL · Available on-demand +1
-⁦⚪ 11:45  Eintracht Frankfurt - Dortmund⁩
-        AD Sports 1 · Abu Dhabi Sports · Germany Soccer Network +2
-⁦⚪ 11:45  Bochum - Augsburg⁩
-        AD Sports 2 · Abu Dhabi Sports · DFB Play +2
-⁦⚪ 12:00  Sestao - Villarreal⁩
-        MBC Shahid · Sky Mexico · ESPN+ +2
-⁦⚪ 12:00  Arosa SC - Celta Vigo⁩
-        MBC Shahid · ESPN+ · fuboTV +2
-⁦⚪ 12:00  Como - Cremonese⁩
-        MBC Shahid · MBC Action
-⁦⚪ 12:15  Newcastle - Manchester Utd⁩
-        beIN 2 · Sky Premier League
-⁦⚪ 12:15  Aston Villa - Everton⁩
-        beIN 8 · Sky F1 · Peacock +4
-⁦⚪ 12:15  Brentford - Arsenal⁩
-        beIN 3 · Sky Football · Peacock +6
-⁦⚪ 12:15  Bournemouth - Brighton⁩
-        beIN 7 · Peacock · DAZN Canada +4
-⁦⚪ 12:15  AFC Bournemouth - Brighton &amp; Hove Albion⁩
-        beIN 7 · Sky Tennis · Peacock +5
-⁦⚪ 12:30  Barcelona - Atl. Madrid⁩
-        beIN 1 · Premier Sports 2 · ESPN2 +5</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_0.png" />
-  </programme>
-  <programme start="20261202115500 +0000" stop="20261202120000 +0000" channel="TodayMatches">
-    <title lang="ar">⁦⏳ بعد 20 دقيقة ⁨·⁩ ⁨Port FC - Kashima Antlers · beIN 6 · beIN EN 2⁩⁩</title>
-    <desc lang="ar">مباريات الأربعاء 02/12 — بتوقيتك
-⁦⏳ 04:15  Port FC - Kashima Antlers⁩
-        beIN 6 · beIN EN 2
-⁦⚪ 07:00  Ceramica Cleopatra FC - Ghazl El-Mehalla⁩
-        On Sport Max
-⁦⚪ 07:00  El Gouna FC - ENPPI Club⁩
-        On Sport Plus
-⁦⚪ 07:00  Doqarah Club - Al Buqa'a Club⁩
-        الأردن الرياضية
-⁦⚪ 09:00  Bayer Leverkusen - RB Leipzig⁩
-        AD Sports 1 · Abu Dhabi Sports · Fajer 3 +1
-⁦⚪ 09:00  Kaiserslautern - Freiburg⁩
-        AD Sports 2 · Abu Dhabi Sports · DFB Play +2
-⁦⚪ 10:00  Real Sociedad - Real Madrid⁩
-        beIN 1 · Premier Sports 2 · beIN EN 1 +3
-⁦⚪ 10:00  Sant Andreu - Eibar⁩
-        MBC Shahid · Esport3 · Movistar+ +1
-⁦⚪ 10:00  Portugalete - Dep. La Coruna⁩
-        MBC Shahid · ESPN+ · fuboTV +2
-⁦⚪ 10:00  ZED FC - Wadi Degla SC⁩
-        ON Sport
-⁦⚪ 10:00  Petrojet FC - Abu Qair Semad⁩
-        On Sport Max
-⁦⚪ 11:00  Almeria - Granada CF⁩
-        MBC Shahid · Canal Sur
-⁦⚪ 11:30  Manchester City - Leeds⁩
-        beIN 6 · Sky+ · Alwan 4
-⁦⚪ 11:30  Liverpool - Sunderland⁩
-        beIN 4 · Sky Main Event · Available on-demand +4
-⁦⚪ 11:30  Chelsea - Crystal Palace⁩
-        beIN 5 · Sky Cricket · Available on-demand +1
-⁦⚪ 11:30  Hull City - Nottingham⁩
-        beIN 9 · Available on-demand · Alwan 9
-⁦⚪ 11:30  Hull City - Nottingham Forest⁩
-        beIN 9 · Sky NFL · Available on-demand +1
-⁦⚪ 11:45  Eintracht Frankfurt - Dortmund⁩
-        AD Sports 1 · Abu Dhabi Sports · Germany Soccer Network +2
-⁦⚪ 11:45  Bochum - Augsburg⁩
-        AD Sports 2 · Abu Dhabi Sports · DFB Play +2
-⁦⚪ 12:00  Sestao - Villarreal⁩
-        MBC Shahid · Sky Mexico · ESPN+ +2
-⁦⚪ 12:00  Arosa SC - Celta Vigo⁩
-        MBC Shahid · ESPN+ · fuboTV +2
-⁦⚪ 12:00  Como - Cremonese⁩
-        MBC Shahid · MBC Action
-⁦⚪ 12:15  Newcastle - Manchester Utd⁩
-        beIN 2 · Sky Premier League
-⁦⚪ 12:15  Aston Villa - Everton⁩
-        beIN 8 · Sky F1 · Peacock +4
-⁦⚪ 12:15  Brentford - Arsenal⁩
-        beIN 3 · Sky Football · Peacock +6
-⁦⚪ 12:15  Bournemouth - Brighton⁩
-        beIN 7 · Peacock · DAZN Canada +4
-⁦⚪ 12:15  AFC Bournemouth - Brighton &amp; Hove Albion⁩
-        beIN 7 · Sky Tennis · Peacock +5
-⁦⚪ 12:30  Barcelona - Atl. Madrid⁩
-        beIN 1 · Premier Sports 2 · ESPN2 +5</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_0.png" />
-  </programme>
-  <programme start="20261202120000 +0000" stop="20261202121500 +0000" channel="TodayMatches">
-    <title lang="ar">⁦⏳ بعد 15 دقيقة ⁨·⁩ ⁨Port FC - Kashima Antlers · beIN 6 · beIN EN 2⁩⁩</title>
-    <desc lang="ar">مباريات الأربعاء 02/12 — بتوقيتك
-⁦⏳ 04:15  Port FC - Kashima Antlers⁩
-        beIN 6 · beIN EN 2
-⁦⚪ 07:00  Ceramica Cleopatra FC - Ghazl El-Mehalla⁩
-        On Sport Max
-⁦⚪ 07:00  El Gouna FC - ENPPI Club⁩
-        On Sport Plus
-⁦⚪ 07:00  Doqarah Club - Al Buqa'a Club⁩
-        الأردن الرياضية
-⁦⚪ 09:00  Bayer Leverkusen - RB Leipzig⁩
-        AD Sports 1 · Abu Dhabi Sports · Fajer 3 +1
-⁦⚪ 09:00  Kaiserslautern - Freiburg⁩
-        AD Sports 2 · Abu Dhabi Sports · DFB Play +2
-⁦⚪ 10:00  Real Sociedad - Real Madrid⁩
-        beIN 1 · Premier Sports 2 · beIN EN 1 +3
-⁦⚪ 10:00  Sant Andreu - Eibar⁩
-        MBC Shahid · Esport3 · Movistar+ +1
-⁦⚪ 10:00  Portugalete - Dep. La Coruna⁩
-        MBC Shahid · ESPN+ · fuboTV +2
-⁦⚪ 10:00  ZED FC - Wadi Degla SC⁩
-        ON Sport
-⁦⚪ 10:00  Petrojet FC - Abu Qair Semad⁩
-        On Sport Max
-⁦⚪ 11:00  Almeria - Granada CF⁩
-        MBC Shahid · Canal Sur
-⁦⚪ 11:30  Manchester City - Leeds⁩
-        beIN 6 · Sky+ · Alwan 4
-⁦⚪ 11:30  Liverpool - Sunderland⁩
-        beIN 4 · Sky Main Event · Available on-demand +4
-⁦⚪ 11:30  Chelsea - Crystal Palace⁩
-        beIN 5 · Sky Cricket · Available on-demand +1
-⁦⚪ 11:30  Hull City - Nottingham⁩
-        beIN 9 · Available on-demand · Alwan 9
-⁦⚪ 11:30  Hull City - Nottingham Forest⁩
-        beIN 9 · Sky NFL · Available on-demand +1
-⁦⚪ 11:45  Eintracht Frankfurt - Dortmund⁩
-        AD Sports 1 · Abu Dhabi Sports · Germany Soccer Network +2
-⁦⚪ 11:45  Bochum - Augsburg⁩
-        AD Sports 2 · Abu Dhabi Sports · DFB Play +2
-⁦⚪ 12:00  Sestao - Villarreal⁩
-        MBC Shahid · Sky Mexico · ESPN+ +2
-⁦⚪ 12:00  Arosa SC - Celta Vigo⁩
-        MBC Shahid · ESPN+ · fuboTV +2
-⁦⚪ 12:00  Como - Cremonese⁩
-        MBC Shahid · MBC Action
-⁦⚪ 12:15  Newcastle - Manchester Utd⁩
-        beIN 2 · Sky Premier League
-⁦⚪ 12:15  Aston Villa - Everton⁩
-        beIN 8 · Sky F1 · Peacock +4
-⁦⚪ 12:15  Brentford - Arsenal⁩
-        beIN 3 · Sky Football · Peacock +6
-⁦⚪ 12:15  Bournemouth - Brighton⁩
-        beIN 7 · Peacock · DAZN Canada +4
-⁦⚪ 12:15  AFC Bournemouth - Brighton &amp; Hove Albion⁩
-        beIN 7 · Sky Tennis · Peacock +5
-⁦⚪ 12:30  Barcelona - Atl. Madrid⁩
-        beIN 1 · Premier Sports 2 · ESPN2 +5</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_0.png" />
-  </programme>
-  <programme start="20261202121500 +0000" stop="20261202141000 +0000" channel="TodayMatches">
-    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨Port FC - Kashima Antlers · beIN 6 · beIN EN 2⁩⁩</title>
-    <desc lang="ar">مباريات الأربعاء 02/12 — بتوقيتك
-⁦🔴 04:15  Port FC - Kashima Antlers⁩
-        beIN 6 · beIN EN 2
-⁦⏳ 07:00  Ceramica Cleopatra FC - Ghazl El-Mehalla⁩
-        On Sport Max
-⁦⚪ 07:00  El Gouna FC - ENPPI Club⁩
-        On Sport Plus
-⁦⚪ 07:00  Doqarah Club - Al Buqa'a Club⁩
-        الأردن الرياضية
-⁦⚪ 09:00  Bayer Leverkusen - RB Leipzig⁩
-        AD Sports 1 · Abu Dhabi Sports · Fajer 3 +1
-⁦⚪ 09:00  Kaiserslautern - Freiburg⁩
-        AD Sports 2 · Abu Dhabi Sports · DFB Play +2
-⁦⚪ 10:00  Real Sociedad - Real Madrid⁩
-        beIN 1 · Premier Sports 2 · beIN EN 1 +3
-⁦⚪ 10:00  Sant Andreu - Eibar⁩
-        MBC Shahid · Esport3 · Movistar+ +1
-⁦⚪ 10:00  Portugalete - Dep. La Coruna⁩
-        MBC Shahid · ESPN+ · fuboTV +2
-⁦⚪ 10:00  ZED FC - Wadi Degla SC⁩
-        ON Sport
-⁦⚪ 10:00  Petrojet FC - Abu Qair Semad⁩
-        On Sport Max
-⁦⚪ 11:00  Almeria - Granada CF⁩
-        MBC Shahid · Canal Sur
-⁦⚪ 11:30  Manchester City - Leeds⁩
-        beIN 6 · Sky+ · Alwan 4
-⁦⚪ 11:30  Liverpool - Sunderland⁩
-        beIN 4 · Sky Main Event · Available on-demand +4
-⁦⚪ 11:30  Chelsea - Crystal Palace⁩
-        beIN 5 · Sky Cricket · Available on-demand +1
-⁦⚪ 11:30  Hull City - Nottingham⁩
-        beIN 9 · Available on-demand · Alwan 9
-⁦⚪ 11:30  Hull City - Nottingham Forest⁩
-        beIN 9 · Sky NFL · Available on-demand +1
-⁦⚪ 11:45  Eintracht Frankfurt - Dortmund⁩
-        AD Sports 1 · Abu Dhabi Sports · Germany Soccer Network +2
-⁦⚪ 11:45  Bochum - Augsburg⁩
-        AD Sports 2 · Abu Dhabi Sports · DFB Play +2
-⁦⚪ 12:00  Sestao - Villarreal⁩
-        MBC Shahid · Sky Mexico · ESPN+ +2
-⁦⚪ 12:00  Arosa SC - Celta Vigo⁩
-        MBC Shahid · ESPN+ · fuboTV +2
-⁦⚪ 12:00  Como - Cremonese⁩
-        MBC Shahid · MBC Action
-⁦⚪ 12:15  Newcastle - Manchester Utd⁩
-        beIN 2 · Sky Premier League
-⁦⚪ 12:15  Aston Villa - Everton⁩
-        beIN 8 · Sky F1 · Peacock +4
-⁦⚪ 12:15  Brentford - Arsenal⁩
-        beIN 3 · Sky Football · Peacock +6
-⁦⚪ 12:15  Bournemouth - Brighton⁩
-        beIN 7 · Peacock · DAZN Canada +4
-⁦⚪ 12:15  AFC Bournemouth - Brighton &amp; Hove Albion⁩
-        beIN 7 · Sky Tennis · Peacock +5
-⁦⚪ 12:30  Barcelona - Atl. Madrid⁩
-        beIN 1 · Premier Sports 2 · ESPN2 +5</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_0.png" />
-  </programme>
-  <programme start="20261202141000 +0000" stop="20261202143000 +0000" channel="TodayMatches">
-    <title lang="ar">⁦⏳ بعد 50 دقيقة ⁨·⁩ ⁨Ceramica Cleopatra FC - Ghazl El-Mehalla · On Sport Max⁩⁩</title>
-    <desc lang="ar">مباريات الأربعاء 02/12 — بتوقيتك
-⁦⏳ 07:00  Ceramica Cleopatra FC - Ghazl El-Mehalla⁩
-        On Sport Max
-⁦⚪ 07:00  El Gouna FC - ENPPI Club⁩
-        On Sport Plus
-⁦⚪ 07:00  Doqarah Club - Al Buqa'a Club⁩
-        الأردن الرياضية
-⁦⚪ 09:00  Bayer Leverkusen - RB Leipzig⁩
-        AD Sports 1 · Abu Dhabi Sports · Fajer 3 +1
-⁦⚪ 09:00  Kaiserslautern - Freiburg⁩
-        AD Sports 2 · Abu Dhabi Sports · DFB Play +2
-⁦⚪ 10:00  Real Sociedad - Real Madrid⁩
-        beIN 1 · Premier Sports 2 · beIN EN 1 +3
-⁦⚪ 10:00  Sant Andreu - Eibar⁩
-        MBC Shahid · Esport3 · Movistar+ +1
-⁦⚪ 10:00  Portugalete - Dep. La Coruna⁩
-        MBC Shahid · ESPN+ · fuboTV +2
-⁦⚪ 10:00  ZED FC - Wadi Degla SC⁩
-        ON Sport
-⁦⚪ 10:00  Petrojet FC - Abu Qair Semad⁩
-        On Sport Max
-⁦⚪ 11:00  Almeria - Granada CF⁩
-        MBC Shahid · Canal Sur
-⁦⚪ 11:30  Manchester City - Leeds⁩
-        beIN 6 · Sky+ · Alwan 4
-⁦⚪ 11:30  Liverpool - Sunderland⁩
-        beIN 4 · Sky Main Event · Available on-demand +4
-⁦⚪ 11:30  Chelsea - Crystal Palace⁩
-        beIN 5 · Sky Cricket · Available on-demand +1
-⁦⚪ 11:30  Hull City - Nottingham⁩
-        beIN 9 · Available on-demand · Alwan 9
-⁦⚪ 11:30  Hull City - Nottingham Forest⁩
-        beIN 9 · Sky NFL · Available on-demand +1
-⁦⚪ 11:45  Eintracht Frankfurt - Dortmund⁩
-        AD Sports 1 · Abu Dhabi Sports · Germany Soccer Network +2
-⁦⚪ 11:45  Bochum - Augsburg⁩
-        AD Sports 2 · Abu Dhabi Sports · DFB Play +2
-⁦⚪ 12:00  Sestao - Villarreal⁩
-        MBC Shahid · Sky Mexico · ESPN+ +2
-⁦⚪ 12:00  Arosa SC - Celta Vigo⁩
-        MBC Shahid · ESPN+ · fuboTV +2
-⁦⚪ 12:00  Como - Cremonese⁩
-        MBC Shahid · MBC Action
-⁦⚪ 12:15  Newcastle - Manchester Utd⁩
-        beIN 2 · Sky Premier League
-⁦⚪ 12:15  Aston Villa - Everton⁩
-        beIN 8 · Sky F1 · Peacock +4
-⁦⚪ 12:15  Brentford - Arsenal⁩
-        beIN 3 · Sky Football · Peacock +6
-⁦⚪ 12:15  Bournemouth - Brighton⁩
-        beIN 7 · Peacock · DAZN Canada +4
-⁦⚪ 12:15  AFC Bournemouth - Brighton &amp; Hove Albion⁩
-        beIN 7 · Sky Tennis · Peacock +5
-⁦⚪ 12:30  Barcelona - Atl. Madrid⁩
-        beIN 1 · Premier Sports 2 · ESPN2 +5</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_0.png" />
-  </programme>
-  <programme start="20261202143000 +0000" stop="20261202150000 +0000" channel="TodayMatches">
-    <title lang="ar">⁦⏳ بعد 30 دقيقة ⁨·⁩ ⁨Ceramica Cleopatra FC - Ghazl El-Mehalla · On Sport Max⁩⁩</title>
-    <desc lang="ar">مباريات الأربعاء 02/12 — بتوقيتك
-⁦⏳ 07:00  Ceramica Cleopatra FC - Ghazl El-Mehalla⁩
-        On Sport Max
-⁦⚪ 07:00  El Gouna FC - ENPPI Club⁩
-        On Sport Plus
-⁦⚪ 07:00  Doqarah Club - Al Buqa'a Club⁩
-        الأردن الرياضية
-⁦⚪ 09:00  Bayer Leverkusen - RB Leipzig⁩
-        AD Sports 1 · Abu Dhabi Sports · Fajer 3 +1
-⁦⚪ 09:00  Kaiserslautern - Freiburg⁩
-        AD Sports 2 · Abu Dhabi Sports · DFB Play +2
-⁦⚪ 10:00  Real Sociedad - Real Madrid⁩
-        beIN 1 · Premier Sports 2 · beIN EN 1 +3
-⁦⚪ 10:00  Sant Andreu - Eibar⁩
-        MBC Shahid · Esport3 · Movistar+ +1
-⁦⚪ 10:00  Portugalete - Dep. La Coruna⁩
-        MBC Shahid · ESPN+ · fuboTV +2
-⁦⚪ 10:00  ZED FC - Wadi Degla SC⁩
-        ON Sport
-⁦⚪ 10:00  Petrojet FC - Abu Qair Semad⁩
-        On Sport Max
-⁦⚪ 11:00  Almeria - Granada CF⁩
-        MBC Shahid · Canal Sur
-⁦⚪ 11:30  Manchester City - Leeds⁩
-        beIN 6 · Sky+ · Alwan 4
-⁦⚪ 11:30  Liverpool - Sunderland⁩
-        beIN 4 · Sky Main Event · Available on-demand +4
-⁦⚪ 11:30  Chelsea - Crystal Palace⁩
-        beIN 5 · Sky Cricket · Available on-demand +1
-⁦⚪ 11:30  Hull City - Nottingham⁩
-        beIN 9 · Available on-demand · Alwan 9
-⁦⚪ 11:30  Hull City - Nottingham Forest⁩
-        beIN 9 · Sky NFL · Available on-demand +1
-⁦⚪ 11:45  Eintracht Frankfurt - Dortmund⁩
-        AD Sports 1 · Abu Dhabi Sports · Germany Soccer Network +2
-⁦⚪ 11:45  Bochum - Augsburg⁩
-        AD Sports 2 · Abu Dhabi Sports · DFB Play +2
-⁦⚪ 12:00  Sestao - Villarreal⁩
-        MBC Shahid · Sky Mexico · ESPN+ +2
-⁦⚪ 12:00  Arosa SC - Celta Vigo⁩
-        MBC Shahid · ESPN+ · fuboTV +2
-⁦⚪ 12:00  Como - Cremonese⁩
-        MBC Shahid · MBC Action
-⁦⚪ 12:15  Newcastle - Manchester Utd⁩
-        beIN 2 · Sky Premier League
-⁦⚪ 12:15  Aston Villa - Everton⁩
-        beIN 8 · Sky F1 · Peacock +4
-⁦⚪ 12:15  Brentford - Arsenal⁩
-        beIN 3 · Sky Football · Peacock +6
-⁦⚪ 12:15  Bournemouth - Brighton⁩
-        beIN 7 · Peacock · DAZN Canada +4
-⁦⚪ 12:15  AFC Bournemouth - Brighton &amp; Hove Albion⁩
-        beIN 7 · Sky Tennis · Peacock +5
-⁦⚪ 12:30  Barcelona - Atl. Madrid⁩
-        beIN 1 · Premier Sports 2 · ESPN2 +5</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_0.png" />
-  </programme>
-  <programme start="20261202150000 +0000" stop="20261202165500 +0000" channel="TodayMatches">
-    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨Doqarah Club - Al Buqa'a Club · الأردن الرياضية⁩⁩</title>
-    <desc lang="ar">مباريات الأربعاء 02/12 — بتوقيتك
-⁦🔴 07:00  Ceramica Cleopatra FC - Ghazl El-Mehalla⁩
-        On Sport Max
-⁦🔴 07:00  El Gouna FC - ENPPI Club⁩
-        On Sport Plus
-⁦🔴 07:00  Doqarah Club - Al Buqa'a Club⁩
-        الأردن الرياضية
-⁦⏳ 09:00  Bayer Leverkusen - RB Leipzig⁩
-        AD Sports 1 · Abu Dhabi Sports · Fajer 3 +1
-⁦⚪ 09:00  Kaiserslautern - Freiburg⁩
-        AD Sports 2 · Abu Dhabi Sports · DFB Play +2
-⁦⚪ 10:00  Real Sociedad - Real Madrid⁩
-        beIN 1 · Premier Sports 2 · beIN EN 1 +3
-⁦⚪ 10:00  Sant Andreu - Eibar⁩
-        MBC Shahid · Esport3 · Movistar+ +1
-⁦⚪ 10:00  Portugalete - Dep. La Coruna⁩
-        MBC Shahid · ESPN+ · fuboTV +2
-⁦⚪ 10:00  ZED FC - Wadi Degla SC⁩
-        ON Sport
-⁦⚪ 10:00  Petrojet FC - Abu Qair Semad⁩
-        On Sport Max
-⁦⚪ 11:00  Almeria - Granada CF⁩
-        MBC Shahid · Canal Sur
-⁦⚪ 11:30  Manchester City - Leeds⁩
-        beIN 6 · Sky+ · Alwan 4
-⁦⚪ 11:30  Liverpool - Sunderland⁩
-        beIN 4 · Sky Main Event · Available on-demand +4
-⁦⚪ 11:30  Chelsea - Crystal Palace⁩
-        beIN 5 · Sky Cricket · Available on-demand +1
-⁦⚪ 11:30  Hull City - Nottingham⁩
-        beIN 9 · Available on-demand · Alwan 9
-⁦⚪ 11:30  Hull City - Nottingham Forest⁩
-        beIN 9 · Sky NFL · Available on-demand +1
-⁦⚪ 11:45  Eintracht Frankfurt - Dortmund⁩
-        AD Sports 1 · Abu Dhabi Sports · Germany Soccer Network +2
-⁦⚪ 11:45  Bochum - Augsburg⁩
-        AD Sports 2 · Abu Dhabi Sports · DFB Play +2
-⁦⚪ 12:00  Sestao - Villarreal⁩
-        MBC Shahid · Sky Mexico · ESPN+ +2
-⁦⚪ 12:00  Arosa SC - Celta Vigo⁩
-        MBC Shahid · ESPN+ · fuboTV +2
-⁦⚪ 12:00  Como - Cremonese⁩
-        MBC Shahid · MBC Action
-⁦⚪ 12:15  Newcastle - Manchester Utd⁩
-        beIN 2 · Sky Premier League
-⁦⚪ 12:15  Aston Villa - Everton⁩
-        beIN 8 · Sky F1 · Peacock +4
-⁦⚪ 12:15  Brentford - Arsenal⁩
-        beIN 3 · Sky Football · Peacock +6
-⁦⚪ 12:15  Bournemouth - Brighton⁩
-        beIN 7 · Peacock · DAZN Canada +4
-⁦⚪ 12:15  AFC Bournemouth - Brighton &amp; Hove Albion⁩
-        beIN 7 · Sky Tennis · Peacock +5
-⁦⚪ 12:30  Barcelona - Atl. Madrid⁩
-        beIN 1 · Premier Sports 2 · ESPN2 +5</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_0.png" />
-  </programme>
-  <programme start="20261202165500 +0000" stop="20261202170000 +0000" channel="TodayMatches">
-    <title lang="ar">⁦⏳ بعد 5 دقائق ⁨·⁩ ⁨Bayer Leverkusen - RB Leipzig · AD Sports 1 · Abu Dhabi Sports · Fajer 3 +1⁩⁩</title>
+  <programme start="20261202080000 +0000" stop="20261202140000 +0000" channel="TodayMatches">
+    <title lang="ar">⁦⏳ بعد 9 ساعات ⁨·⁩ ⁨Bayer Leverkusen - RB Leipzig · Fajer 3 · DFB Play⁩⁩</title>
     <desc lang="ar">مباريات الأربعاء 02/12 — بتوقيتك
 ⁦⏳ 09:00  Bayer Leverkusen - RB Leipzig⁩
-        AD Sports 1 · Abu Dhabi Sports · Fajer 3 +1
-⁦⚪ 09:00  Kaiserslautern - Freiburg⁩
-        AD Sports 2 · Abu Dhabi Sports · DFB Play +2
+        Fajer 3 · DFB Play
+⁦⚪ 09:00  Kaiserslautern - SC Freiburg⁩
+        DFB Play · DAZN Canada · fuboTV Canada
 ⁦⚪ 10:00  Real Sociedad - Real Madrid⁩
         beIN 1 · Premier Sports 2 · beIN EN 1 +3
-⁦⚪ 10:00  Sant Andreu - Eibar⁩
-        MBC Shahid · Esport3 · Movistar+ +1
-⁦⚪ 10:00  Portugalete - Dep. La Coruna⁩
-        MBC Shahid · ESPN+ · fuboTV +2
-⁦⚪ 10:00  ZED FC - Wadi Degla SC⁩
-        ON Sport
-⁦⚪ 10:00  Petrojet FC - Abu Qair Semad⁩
-        On Sport Max
-⁦⚪ 11:00  Almeria - Granada CF⁩
-        MBC Shahid · Canal Sur
-⁦⚪ 11:30  Manchester City - Leeds⁩
-        beIN 6 · Sky+ · Alwan 4
-⁦⚪ 11:30  Liverpool - Sunderland⁩
-        beIN 4 · Sky Main Event · Available on-demand +4
 ⁦⚪ 11:30  Chelsea - Crystal Palace⁩
         beIN 5 · Sky Cricket · Available on-demand +1
-⁦⚪ 11:30  Hull City - Nottingham⁩
-        beIN 9 · Available on-demand · Alwan 9
 ⁦⚪ 11:30  Hull City - Nottingham Forest⁩
         beIN 9 · Sky NFL · Available on-demand +1
-⁦⚪ 11:45  Eintracht Frankfurt - Dortmund⁩
-        AD Sports 1 · Abu Dhabi Sports · Germany Soccer Network +2
-⁦⚪ 11:45  Bochum - Augsburg⁩
-        AD Sports 2 · Abu Dhabi Sports · DFB Play +2
-⁦⚪ 12:00  Sestao - Villarreal⁩
-        MBC Shahid · Sky Mexico · ESPN+ +2
-⁦⚪ 12:00  Arosa SC - Celta Vigo⁩
-        MBC Shahid · ESPN+ · fuboTV +2
-⁦⚪ 12:00  Como - Cremonese⁩
-        MBC Shahid · MBC Action
-⁦⚪ 12:15  Newcastle - Manchester Utd⁩
-        beIN 2 · Sky Premier League
-⁦⚪ 12:15  Aston Villa - Everton⁩
-        beIN 8 · Sky F1 · Peacock +4
-⁦⚪ 12:15  Brentford - Arsenal⁩
-        beIN 3 · Sky Football · Peacock +6
-⁦⚪ 12:15  Bournemouth - Brighton⁩
-        beIN 7 · Peacock · DAZN Canada +4
+⁦⚪ 11:30  Liverpool - Sunderland⁩
+        beIN 4 · Sky Main Event · Available on-demand +4
+⁦⚪ 11:30  Manchester City - Leeds United⁩
+        beIN 6 · Sky+ · Fajer 5
+⁦⚪ 11:45  VfL Bochum - FC Augsburg⁩
+        DFB Play · DAZN Canada · fuboTV Canada
 ⁦⚪ 12:15  AFC Bournemouth - Brighton &amp; Hove Albion⁩
-        beIN 7 · Sky Tennis · Peacock +5
-⁦⚪ 12:30  Barcelona - Atl. Madrid⁩
-        beIN 1 · Premier Sports 2 · ESPN2 +5</desc>
+        beIN 7 · Sky Tennis · Available on-demand +1
+⁦⚪ 12:15  Aston Villa - Everton⁩
+        beIN 8 · Sky F1 · Available on-demand
+⁦⚪ 12:15  Brentford - Arsenal⁩
+        beIN 3 · Sky Football · Available on-demand +2
+⁦⚪ 12:15  Newcastle United - Manchester United⁩
+        beIN 2 · Sky Premier League · Available on-demand +1
+⁦⚪ 12:30  Barcelona - Atlético Madrid⁩
+        beIN 1 · Premier Sports 2 · ESPN2 +7</desc>
+    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_0.png" />
+  </programme>
+  <programme start="20261202140000 +0000" stop="20261202150000 +0000" channel="TodayMatches">
+    <title lang="ar">⁦⏳ بعد 3 ساعات ⁨·⁩ ⁨Bayer Leverkusen - RB Leipzig · Fajer 3 · DFB Play⁩⁩</title>
+    <desc lang="ar">مباريات الأربعاء 02/12 — بتوقيتك
+⁦⏳ 09:00  Bayer Leverkusen - RB Leipzig⁩
+        Fajer 3 · DFB Play
+⁦⚪ 09:00  Kaiserslautern - SC Freiburg⁩
+        DFB Play · DAZN Canada · fuboTV Canada
+⁦⚪ 10:00  Real Sociedad - Real Madrid⁩
+        beIN 1 · Premier Sports 2 · beIN EN 1 +3
+⁦⚪ 11:30  Chelsea - Crystal Palace⁩
+        beIN 5 · Sky Cricket · Available on-demand +1
+⁦⚪ 11:30  Hull City - Nottingham Forest⁩
+        beIN 9 · Sky NFL · Available on-demand +1
+⁦⚪ 11:30  Liverpool - Sunderland⁩
+        beIN 4 · Sky Main Event · Available on-demand +4
+⁦⚪ 11:30  Manchester City - Leeds United⁩
+        beIN 6 · Sky+ · Fajer 5
+⁦⚪ 11:45  VfL Bochum - FC Augsburg⁩
+        DFB Play · DAZN Canada · fuboTV Canada
+⁦⚪ 12:15  AFC Bournemouth - Brighton &amp; Hove Albion⁩
+        beIN 7 · Sky Tennis · Available on-demand +1
+⁦⚪ 12:15  Aston Villa - Everton⁩
+        beIN 8 · Sky F1 · Available on-demand
+⁦⚪ 12:15  Brentford - Arsenal⁩
+        beIN 3 · Sky Football · Available on-demand +2
+⁦⚪ 12:15  Newcastle United - Manchester United⁩
+        beIN 2 · Sky Premier League · Available on-demand +1
+⁦⚪ 12:30  Barcelona - Atlético Madrid⁩
+        beIN 1 · Premier Sports 2 · ESPN2 +7</desc>
+    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_0.png" />
+  </programme>
+  <programme start="20261202150000 +0000" stop="20261202160000 +0000" channel="TodayMatches">
+    <title lang="ar">⁦⏳ بعد ساعتين ⁨·⁩ ⁨Bayer Leverkusen - RB Leipzig · Fajer 3 · DFB Play⁩⁩</title>
+    <desc lang="ar">مباريات الأربعاء 02/12 — بتوقيتك
+⁦⏳ 09:00  Bayer Leverkusen - RB Leipzig⁩
+        Fajer 3 · DFB Play
+⁦⚪ 09:00  Kaiserslautern - SC Freiburg⁩
+        DFB Play · DAZN Canada · fuboTV Canada
+⁦⚪ 10:00  Real Sociedad - Real Madrid⁩
+        beIN 1 · Premier Sports 2 · beIN EN 1 +3
+⁦⚪ 11:30  Chelsea - Crystal Palace⁩
+        beIN 5 · Sky Cricket · Available on-demand +1
+⁦⚪ 11:30  Hull City - Nottingham Forest⁩
+        beIN 9 · Sky NFL · Available on-demand +1
+⁦⚪ 11:30  Liverpool - Sunderland⁩
+        beIN 4 · Sky Main Event · Available on-demand +4
+⁦⚪ 11:30  Manchester City - Leeds United⁩
+        beIN 6 · Sky+ · Fajer 5
+⁦⚪ 11:45  VfL Bochum - FC Augsburg⁩
+        DFB Play · DAZN Canada · fuboTV Canada
+⁦⚪ 12:15  AFC Bournemouth - Brighton &amp; Hove Albion⁩
+        beIN 7 · Sky Tennis · Available on-demand +1
+⁦⚪ 12:15  Aston Villa - Everton⁩
+        beIN 8 · Sky F1 · Available on-demand
+⁦⚪ 12:15  Brentford - Arsenal⁩
+        beIN 3 · Sky Football · Available on-demand +2
+⁦⚪ 12:15  Newcastle United - Manchester United⁩
+        beIN 2 · Sky Premier League · Available on-demand +1
+⁦⚪ 12:30  Barcelona - Atlético Madrid⁩
+        beIN 1 · Premier Sports 2 · ESPN2 +7</desc>
+    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_0.png" />
+  </programme>
+  <programme start="20261202160000 +0000" stop="20261202163000 +0000" channel="TodayMatches">
+    <title lang="ar">⁦⏳ بعد ساعة ⁨·⁩ ⁨Bayer Leverkusen - RB Leipzig · Fajer 3 · DFB Play⁩⁩</title>
+    <desc lang="ar">مباريات الأربعاء 02/12 — بتوقيتك
+⁦⏳ 09:00  Bayer Leverkusen - RB Leipzig⁩
+        Fajer 3 · DFB Play
+⁦⚪ 09:00  Kaiserslautern - SC Freiburg⁩
+        DFB Play · DAZN Canada · fuboTV Canada
+⁦⚪ 10:00  Real Sociedad - Real Madrid⁩
+        beIN 1 · Premier Sports 2 · beIN EN 1 +3
+⁦⚪ 11:30  Chelsea - Crystal Palace⁩
+        beIN 5 · Sky Cricket · Available on-demand +1
+⁦⚪ 11:30  Hull City - Nottingham Forest⁩
+        beIN 9 · Sky NFL · Available on-demand +1
+⁦⚪ 11:30  Liverpool - Sunderland⁩
+        beIN 4 · Sky Main Event · Available on-demand +4
+⁦⚪ 11:30  Manchester City - Leeds United⁩
+        beIN 6 · Sky+ · Fajer 5
+⁦⚪ 11:45  VfL Bochum - FC Augsburg⁩
+        DFB Play · DAZN Canada · fuboTV Canada
+⁦⚪ 12:15  AFC Bournemouth - Brighton &amp; Hove Albion⁩
+        beIN 7 · Sky Tennis · Available on-demand +1
+⁦⚪ 12:15  Aston Villa - Everton⁩
+        beIN 8 · Sky F1 · Available on-demand
+⁦⚪ 12:15  Brentford - Arsenal⁩
+        beIN 3 · Sky Football · Available on-demand +2
+⁦⚪ 12:15  Newcastle United - Manchester United⁩
+        beIN 2 · Sky Premier League · Available on-demand +1
+⁦⚪ 12:30  Barcelona - Atlético Madrid⁩
+        beIN 1 · Premier Sports 2 · ESPN2 +7</desc>
+    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_0.png" />
+  </programme>
+  <programme start="20261202163000 +0000" stop="20261202164500 +0000" channel="TodayMatches">
+    <title lang="ar">⁦⏳ بعد 30 دقيقة ⁨·⁩ ⁨Bayer Leverkusen - RB Leipzig · Fajer 3 · DFB Play⁩⁩</title>
+    <desc lang="ar">مباريات الأربعاء 02/12 — بتوقيتك
+⁦⏳ 09:00  Bayer Leverkusen - RB Leipzig⁩
+        Fajer 3 · DFB Play
+⁦⚪ 09:00  Kaiserslautern - SC Freiburg⁩
+        DFB Play · DAZN Canada · fuboTV Canada
+⁦⚪ 10:00  Real Sociedad - Real Madrid⁩
+        beIN 1 · Premier Sports 2 · beIN EN 1 +3
+⁦⚪ 11:30  Chelsea - Crystal Palace⁩
+        beIN 5 · Sky Cricket · Available on-demand +1
+⁦⚪ 11:30  Hull City - Nottingham Forest⁩
+        beIN 9 · Sky NFL · Available on-demand +1
+⁦⚪ 11:30  Liverpool - Sunderland⁩
+        beIN 4 · Sky Main Event · Available on-demand +4
+⁦⚪ 11:30  Manchester City - Leeds United⁩
+        beIN 6 · Sky+ · Fajer 5
+⁦⚪ 11:45  VfL Bochum - FC Augsburg⁩
+        DFB Play · DAZN Canada · fuboTV Canada
+⁦⚪ 12:15  AFC Bournemouth - Brighton &amp; Hove Albion⁩
+        beIN 7 · Sky Tennis · Available on-demand +1
+⁦⚪ 12:15  Aston Villa - Everton⁩
+        beIN 8 · Sky F1 · Available on-demand
+⁦⚪ 12:15  Brentford - Arsenal⁩
+        beIN 3 · Sky Football · Available on-demand +2
+⁦⚪ 12:15  Newcastle United - Manchester United⁩
+        beIN 2 · Sky Premier League · Available on-demand +1
+⁦⚪ 12:30  Barcelona - Atlético Madrid⁩
+        beIN 1 · Premier Sports 2 · ESPN2 +7</desc>
+    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_0.png" />
+  </programme>
+  <programme start="20261202164500 +0000" stop="20261202170000 +0000" channel="TodayMatches">
+    <title lang="ar">⁦⏳ بعد 15 دقيقة ⁨·⁩ ⁨Bayer Leverkusen - RB Leipzig · Fajer 3 · DFB Play⁩⁩</title>
+    <desc lang="ar">مباريات الأربعاء 02/12 — بتوقيتك
+⁦⏳ 09:00  Bayer Leverkusen - RB Leipzig⁩
+        Fajer 3 · DFB Play
+⁦⚪ 09:00  Kaiserslautern - SC Freiburg⁩
+        DFB Play · DAZN Canada · fuboTV Canada
+⁦⚪ 10:00  Real Sociedad - Real Madrid⁩
+        beIN 1 · Premier Sports 2 · beIN EN 1 +3
+⁦⚪ 11:30  Chelsea - Crystal Palace⁩
+        beIN 5 · Sky Cricket · Available on-demand +1
+⁦⚪ 11:30  Hull City - Nottingham Forest⁩
+        beIN 9 · Sky NFL · Available on-demand +1
+⁦⚪ 11:30  Liverpool - Sunderland⁩
+        beIN 4 · Sky Main Event · Available on-demand +4
+⁦⚪ 11:30  Manchester City - Leeds United⁩
+        beIN 6 · Sky+ · Fajer 5
+⁦⚪ 11:45  VfL Bochum - FC Augsburg⁩
+        DFB Play · DAZN Canada · fuboTV Canada
+⁦⚪ 12:15  AFC Bournemouth - Brighton &amp; Hove Albion⁩
+        beIN 7 · Sky Tennis · Available on-demand +1
+⁦⚪ 12:15  Aston Villa - Everton⁩
+        beIN 8 · Sky F1 · Available on-demand
+⁦⚪ 12:15  Brentford - Arsenal⁩
+        beIN 3 · Sky Football · Available on-demand +2
+⁦⚪ 12:15  Newcastle United - Manchester United⁩
+        beIN 2 · Sky Premier League · Available on-demand +1
+⁦⚪ 12:30  Barcelona - Atlético Madrid⁩
+        beIN 1 · Premier Sports 2 · ESPN2 +7</desc>
     <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_0.png" />
   </programme>
   <programme start="20261202170000 +0000" stop="20261202180000 +0000" channel="TodayMatches">
-    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨Kaiserslautern - Freiburg · AD Sports 2 · Abu Dhabi Sports · DFB Play +2⁩⁩</title>
+    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨Kaiserslautern - SC Freiburg · DFB Play · DAZN Canada · fuboTV Canada⁩⁩</title>
     <desc lang="ar">مباريات الأربعاء 02/12 — بتوقيتك
 ⁦🔴 09:00  Bayer Leverkusen - RB Leipzig⁩
-        AD Sports 1 · Abu Dhabi Sports · Fajer 3 +1
-⁦🔴 09:00  Kaiserslautern - Freiburg⁩
-        AD Sports 2 · Abu Dhabi Sports · DFB Play +2
+        Fajer 3 · DFB Play
+⁦🔴 09:00  Kaiserslautern - SC Freiburg⁩
+        DFB Play · DAZN Canada · fuboTV Canada
 ⁦⏳ 10:00  Real Sociedad - Real Madrid⁩
         beIN 1 · Premier Sports 2 · beIN EN 1 +3
-⁦⚪ 10:00  Sant Andreu - Eibar⁩
-        MBC Shahid · Esport3 · Movistar+ +1
-⁦⚪ 10:00  Portugalete - Dep. La Coruna⁩
-        MBC Shahid · ESPN+ · fuboTV +2
-⁦⚪ 10:00  ZED FC - Wadi Degla SC⁩
-        ON Sport
-⁦⚪ 10:00  Petrojet FC - Abu Qair Semad⁩
-        On Sport Max
-⁦⚪ 11:00  Almeria - Granada CF⁩
-        MBC Shahid · Canal Sur
-⁦⚪ 11:30  Manchester City - Leeds⁩
-        beIN 6 · Sky+ · Alwan 4
-⁦⚪ 11:30  Liverpool - Sunderland⁩
-        beIN 4 · Sky Main Event · Available on-demand +4
 ⁦⚪ 11:30  Chelsea - Crystal Palace⁩
         beIN 5 · Sky Cricket · Available on-demand +1
-⁦⚪ 11:30  Hull City - Nottingham⁩
-        beIN 9 · Available on-demand · Alwan 9
 ⁦⚪ 11:30  Hull City - Nottingham Forest⁩
         beIN 9 · Sky NFL · Available on-demand +1
-⁦⚪ 11:45  Eintracht Frankfurt - Dortmund⁩
-        AD Sports 1 · Abu Dhabi Sports · Germany Soccer Network +2
-⁦⚪ 11:45  Bochum - Augsburg⁩
-        AD Sports 2 · Abu Dhabi Sports · DFB Play +2
-⁦⚪ 12:00  Sestao - Villarreal⁩
-        MBC Shahid · Sky Mexico · ESPN+ +2
-⁦⚪ 12:00  Arosa SC - Celta Vigo⁩
-        MBC Shahid · ESPN+ · fuboTV +2
-⁦⚪ 12:00  Como - Cremonese⁩
-        MBC Shahid · MBC Action
-⁦⚪ 12:15  Newcastle - Manchester Utd⁩
-        beIN 2 · Sky Premier League
-⁦⚪ 12:15  Aston Villa - Everton⁩
-        beIN 8 · Sky F1 · Peacock +4
-⁦⚪ 12:15  Brentford - Arsenal⁩
-        beIN 3 · Sky Football · Peacock +6
-⁦⚪ 12:15  Bournemouth - Brighton⁩
-        beIN 7 · Peacock · DAZN Canada +4
+⁦⚪ 11:30  Liverpool - Sunderland⁩
+        beIN 4 · Sky Main Event · Available on-demand +4
+⁦⚪ 11:30  Manchester City - Leeds United⁩
+        beIN 6 · Sky+ · Fajer 5
+⁦⚪ 11:45  VfL Bochum - FC Augsburg⁩
+        DFB Play · DAZN Canada · fuboTV Canada
 ⁦⚪ 12:15  AFC Bournemouth - Brighton &amp; Hove Albion⁩
-        beIN 7 · Sky Tennis · Peacock +5
-⁦⚪ 12:30  Barcelona - Atl. Madrid⁩
-        beIN 1 · Premier Sports 2 · ESPN2 +5</desc>
+        beIN 7 · Sky Tennis · Available on-demand +1
+⁦⚪ 12:15  Aston Villa - Everton⁩
+        beIN 8 · Sky F1 · Available on-demand
+⁦⚪ 12:15  Brentford - Arsenal⁩
+        beIN 3 · Sky Football · Available on-demand +2
+⁦⚪ 12:15  Newcastle United - Manchester United⁩
+        beIN 2 · Sky Premier League · Available on-demand +1
+⁦⚪ 12:30  Barcelona - Atlético Madrid⁩
+        beIN 1 · Premier Sports 2 · ESPN2 +7</desc>
     <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_0.png" />
   </programme>
   <programme start="20261202180000 +0000" stop="20261202185500 +0000" channel="TodayMatches">
-    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨Petrojet FC - Abu Qair Semad · On Sport Max⁩⁩</title>
+    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨Real Sociedad - Real Madrid · beIN 1 · Premier Sports 2 · beIN EN 1 +3⁩⁩</title>
     <desc lang="ar">مباريات الأربعاء 02/12 — بتوقيتك
 ⁦🔴 09:00  Bayer Leverkusen - RB Leipzig⁩
-        AD Sports 1 · Abu Dhabi Sports · Fajer 3 +1
-⁦🔴 09:00  Kaiserslautern - Freiburg⁩
-        AD Sports 2 · Abu Dhabi Sports · DFB Play +2
+        Fajer 3 · DFB Play
+⁦🔴 09:00  Kaiserslautern - SC Freiburg⁩
+        DFB Play · DAZN Canada · fuboTV Canada
 ⁦🔴 10:00  Real Sociedad - Real Madrid⁩
         beIN 1 · Premier Sports 2 · beIN EN 1 +3
-⁦🔴 10:00  Sant Andreu - Eibar⁩
-        MBC Shahid · Esport3 · Movistar+ +1
-⁦🔴 10:00  Portugalete - Dep. La Coruna⁩
-        MBC Shahid · ESPN+ · fuboTV +2
-⁦🔴 10:00  ZED FC - Wadi Degla SC⁩
-        ON Sport
-⁦🔴 10:00  Petrojet FC - Abu Qair Semad⁩
-        On Sport Max
-⁦⏳ 11:00  Almeria - Granada CF⁩
-        MBC Shahid · Canal Sur
-⁦⚪ 11:30  Manchester City - Leeds⁩
-        beIN 6 · Sky+ · Alwan 4
-⁦⚪ 11:30  Liverpool - Sunderland⁩
-        beIN 4 · Sky Main Event · Available on-demand +4
-⁦⚪ 11:30  Chelsea - Crystal Palace⁩
+⁦⏳ 11:30  Chelsea - Crystal Palace⁩
         beIN 5 · Sky Cricket · Available on-demand +1
-⁦⚪ 11:30  Hull City - Nottingham⁩
-        beIN 9 · Available on-demand · Alwan 9
 ⁦⚪ 11:30  Hull City - Nottingham Forest⁩
         beIN 9 · Sky NFL · Available on-demand +1
-⁦⚪ 11:45  Eintracht Frankfurt - Dortmund⁩
-        AD Sports 1 · Abu Dhabi Sports · Germany Soccer Network +2
-⁦⚪ 11:45  Bochum - Augsburg⁩
-        AD Sports 2 · Abu Dhabi Sports · DFB Play +2
-⁦⚪ 12:00  Sestao - Villarreal⁩
-        MBC Shahid · Sky Mexico · ESPN+ +2
-⁦⚪ 12:00  Arosa SC - Celta Vigo⁩
-        MBC Shahid · ESPN+ · fuboTV +2
-⁦⚪ 12:00  Como - Cremonese⁩
-        MBC Shahid · MBC Action
-⁦⚪ 12:15  Newcastle - Manchester Utd⁩
-        beIN 2 · Sky Premier League
-⁦⚪ 12:15  Aston Villa - Everton⁩
-        beIN 8 · Sky F1 · Peacock +4
-⁦⚪ 12:15  Brentford - Arsenal⁩
-        beIN 3 · Sky Football · Peacock +6
-⁦⚪ 12:15  Bournemouth - Brighton⁩
-        beIN 7 · Peacock · DAZN Canada +4
+⁦⚪ 11:30  Liverpool - Sunderland⁩
+        beIN 4 · Sky Main Event · Available on-demand +4
+⁦⚪ 11:30  Manchester City - Leeds United⁩
+        beIN 6 · Sky+ · Fajer 5
+⁦⚪ 11:45  VfL Bochum - FC Augsburg⁩
+        DFB Play · DAZN Canada · fuboTV Canada
 ⁦⚪ 12:15  AFC Bournemouth - Brighton &amp; Hove Albion⁩
-        beIN 7 · Sky Tennis · Peacock +5
-⁦⚪ 12:30  Barcelona - Atl. Madrid⁩
-        beIN 1 · Premier Sports 2 · ESPN2 +5</desc>
+        beIN 7 · Sky Tennis · Available on-demand +1
+⁦⚪ 12:15  Aston Villa - Everton⁩
+        beIN 8 · Sky F1 · Available on-demand
+⁦⚪ 12:15  Brentford - Arsenal⁩
+        beIN 3 · Sky Football · Available on-demand +2
+⁦⚪ 12:15  Newcastle United - Manchester United⁩
+        beIN 2 · Sky Premier League · Available on-demand +1
+⁦⚪ 12:30  Barcelona - Atlético Madrid⁩
+        beIN 1 · Premier Sports 2 · ESPN2 +7</desc>
     <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_0.png" />
   </programme>
-  <programme start="20261202185500 +0000" stop="20261202190000 +0000" channel="TodayMatches">
-    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨Petrojet FC - Abu Qair Semad · On Sport Max⁩⁩</title>
+  <programme start="20261202185500 +0000" stop="20261202193000 +0000" channel="TodayMatches">
+    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨Real Sociedad - Real Madrid · beIN 1 · Premier Sports 2 · beIN EN 1 +3⁩⁩</title>
     <desc lang="ar">مباريات الأربعاء 02/12 — بتوقيتك
 ⁦🔴 10:00  Real Sociedad - Real Madrid⁩
         beIN 1 · Premier Sports 2 · beIN EN 1 +3
-⁦🔴 10:00  Sant Andreu - Eibar⁩
-        MBC Shahid · Esport3 · Movistar+ +1
-⁦🔴 10:00  Portugalete - Dep. La Coruna⁩
-        MBC Shahid · ESPN+ · fuboTV +2
-⁦🔴 10:00  ZED FC - Wadi Degla SC⁩
-        ON Sport
-⁦🔴 10:00  Petrojet FC - Abu Qair Semad⁩
-        On Sport Max
-⁦⏳ 11:00  Almeria - Granada CF⁩
-        MBC Shahid · Canal Sur
-⁦⚪ 11:30  Manchester City - Leeds⁩
-        beIN 6 · Sky+ · Alwan 4
-⁦⚪ 11:30  Liverpool - Sunderland⁩
-        beIN 4 · Sky Main Event · Available on-demand +4
-⁦⚪ 11:30  Chelsea - Crystal Palace⁩
+⁦⏳ 11:30  Chelsea - Crystal Palace⁩
         beIN 5 · Sky Cricket · Available on-demand +1
-⁦⚪ 11:30  Hull City - Nottingham⁩
-        beIN 9 · Available on-demand · Alwan 9
 ⁦⚪ 11:30  Hull City - Nottingham Forest⁩
         beIN 9 · Sky NFL · Available on-demand +1
-⁦⚪ 11:45  Eintracht Frankfurt - Dortmund⁩
-        AD Sports 1 · Abu Dhabi Sports · Germany Soccer Network +2
-⁦⚪ 11:45  Bochum - Augsburg⁩
-        AD Sports 2 · Abu Dhabi Sports · DFB Play +2
-⁦⚪ 12:00  Sestao - Villarreal⁩
-        MBC Shahid · Sky Mexico · ESPN+ +2
-⁦⚪ 12:00  Arosa SC - Celta Vigo⁩
-        MBC Shahid · ESPN+ · fuboTV +2
-⁦⚪ 12:00  Como - Cremonese⁩
-        MBC Shahid · MBC Action
-⁦⚪ 12:15  Newcastle - Manchester Utd⁩
-        beIN 2 · Sky Premier League
-⁦⚪ 12:15  Aston Villa - Everton⁩
-        beIN 8 · Sky F1 · Peacock +4
-⁦⚪ 12:15  Brentford - Arsenal⁩
-        beIN 3 · Sky Football · Peacock +6
-⁦⚪ 12:15  Bournemouth - Brighton⁩
-        beIN 7 · Peacock · DAZN Canada +4
-⁦⚪ 12:15  AFC Bournemouth - Brighton &amp; Hove Albion⁩
-        beIN 7 · Sky Tennis · Peacock +5
-⁦⚪ 12:30  Barcelona - Atl. Madrid⁩
-        beIN 1 · Premier Sports 2 · ESPN2 +5</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_0.png" />
-  </programme>
-  <programme start="20261202190000 +0000" stop="20261202193000 +0000" channel="TodayMatches">
-    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨Almeria - Granada CF · MBC Shahid · Canal Sur⁩⁩</title>
-    <desc lang="ar">مباريات الأربعاء 02/12 — بتوقيتك
-⁦🔴 10:00  Real Sociedad - Real Madrid⁩
-        beIN 1 · Premier Sports 2 · beIN EN 1 +3
-⁦🔴 10:00  Sant Andreu - Eibar⁩
-        MBC Shahid · Esport3 · Movistar+ +1
-⁦🔴 10:00  Portugalete - Dep. La Coruna⁩
-        MBC Shahid · ESPN+ · fuboTV +2
-⁦🔴 10:00  ZED FC - Wadi Degla SC⁩
-        ON Sport
-⁦🔴 10:00  Petrojet FC - Abu Qair Semad⁩
-        On Sport Max
-⁦🔴 11:00  Almeria - Granada CF⁩
-        MBC Shahid · Canal Sur
-⁦⏳ 11:30  Manchester City - Leeds⁩
-        beIN 6 · Sky+ · Alwan 4
 ⁦⚪ 11:30  Liverpool - Sunderland⁩
         beIN 4 · Sky Main Event · Available on-demand +4
-⁦⚪ 11:30  Chelsea - Crystal Palace⁩
-        beIN 5 · Sky Cricket · Available on-demand +1
-⁦⚪ 11:30  Hull City - Nottingham⁩
-        beIN 9 · Available on-demand · Alwan 9
-⁦⚪ 11:30  Hull City - Nottingham Forest⁩
-        beIN 9 · Sky NFL · Available on-demand +1
-⁦⚪ 11:45  Eintracht Frankfurt - Dortmund⁩
-        AD Sports 1 · Abu Dhabi Sports · Germany Soccer Network +2
-⁦⚪ 11:45  Bochum - Augsburg⁩
-        AD Sports 2 · Abu Dhabi Sports · DFB Play +2
-⁦⚪ 12:00  Sestao - Villarreal⁩
-        MBC Shahid · Sky Mexico · ESPN+ +2
-⁦⚪ 12:00  Arosa SC - Celta Vigo⁩
-        MBC Shahid · ESPN+ · fuboTV +2
-⁦⚪ 12:00  Como - Cremonese⁩
-        MBC Shahid · MBC Action
-⁦⚪ 12:15  Newcastle - Manchester Utd⁩
-        beIN 2 · Sky Premier League
-⁦⚪ 12:15  Aston Villa - Everton⁩
-        beIN 8 · Sky F1 · Peacock +4
-⁦⚪ 12:15  Brentford - Arsenal⁩
-        beIN 3 · Sky Football · Peacock +6
-⁦⚪ 12:15  Bournemouth - Brighton⁩
-        beIN 7 · Peacock · DAZN Canada +4
+⁦⚪ 11:30  Manchester City - Leeds United⁩
+        beIN 6 · Sky+ · Fajer 5
+⁦⚪ 11:45  VfL Bochum - FC Augsburg⁩
+        DFB Play · DAZN Canada · fuboTV Canada
 ⁦⚪ 12:15  AFC Bournemouth - Brighton &amp; Hove Albion⁩
-        beIN 7 · Sky Tennis · Peacock +5
-⁦⚪ 12:30  Barcelona - Atl. Madrid⁩
-        beIN 1 · Premier Sports 2 · ESPN2 +5</desc>
+        beIN 7 · Sky Tennis · Available on-demand +1
+⁦⚪ 12:15  Aston Villa - Everton⁩
+        beIN 8 · Sky F1 · Available on-demand
+⁦⚪ 12:15  Brentford - Arsenal⁩
+        beIN 3 · Sky Football · Available on-demand +2
+⁦⚪ 12:15  Newcastle United - Manchester United⁩
+        beIN 2 · Sky Premier League · Available on-demand +1
+⁦⚪ 12:30  Barcelona - Atlético Madrid⁩
+        beIN 1 · Premier Sports 2 · ESPN2 +7</desc>
     <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_0.png" />
   </programme>
   <programme start="20261202193000 +0000" stop="20261202194500 +0000" channel="TodayMatches">
-    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨Hull City - Nottingham Forest · beIN 9 · Sky NFL · Available on-demand +1⁩⁩</title>
+    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨Manchester City - Leeds United · beIN 6 · Sky+ · Fajer 5⁩⁩</title>
     <desc lang="ar">مباريات الأربعاء 02/12 — بتوقيتك
 ⁦🔴 10:00  Real Sociedad - Real Madrid⁩
         beIN 1 · Premier Sports 2 · beIN EN 1 +3
-⁦🔴 10:00  Sant Andreu - Eibar⁩
-        MBC Shahid · Esport3 · Movistar+ +1
-⁦🔴 10:00  Portugalete - Dep. La Coruna⁩
-        MBC Shahid · ESPN+ · fuboTV +2
-⁦🔴 10:00  ZED FC - Wadi Degla SC⁩
-        ON Sport
-⁦🔴 10:00  Petrojet FC - Abu Qair Semad⁩
-        On Sport Max
-⁦🔴 11:00  Almeria - Granada CF⁩
-        MBC Shahid · Canal Sur
-⁦🔴 11:30  Manchester City - Leeds⁩
-        beIN 6 · Sky+ · Alwan 4
-⁦🔴 11:30  Liverpool - Sunderland⁩
-        beIN 4 · Sky Main Event · Available on-demand +4
 ⁦🔴 11:30  Chelsea - Crystal Palace⁩
         beIN 5 · Sky Cricket · Available on-demand +1
-⁦🔴 11:30  Hull City - Nottingham⁩
-        beIN 9 · Available on-demand · Alwan 9
 ⁦🔴 11:30  Hull City - Nottingham Forest⁩
         beIN 9 · Sky NFL · Available on-demand +1
-⁦⏳ 11:45  Eintracht Frankfurt - Dortmund⁩
-        AD Sports 1 · Abu Dhabi Sports · Germany Soccer Network +2
-⁦⚪ 11:45  Bochum - Augsburg⁩
-        AD Sports 2 · Abu Dhabi Sports · DFB Play +2
-⁦⚪ 12:00  Sestao - Villarreal⁩
-        MBC Shahid · Sky Mexico · ESPN+ +2
-⁦⚪ 12:00  Arosa SC - Celta Vigo⁩
-        MBC Shahid · ESPN+ · fuboTV +2
-⁦⚪ 12:00  Como - Cremonese⁩
-        MBC Shahid · MBC Action
-⁦⚪ 12:15  Newcastle - Manchester Utd⁩
-        beIN 2 · Sky Premier League
-⁦⚪ 12:15  Aston Villa - Everton⁩
-        beIN 8 · Sky F1 · Peacock +4
-⁦⚪ 12:15  Brentford - Arsenal⁩
-        beIN 3 · Sky Football · Peacock +6
-⁦⚪ 12:15  Bournemouth - Brighton⁩
-        beIN 7 · Peacock · DAZN Canada +4
+⁦🔴 11:30  Liverpool - Sunderland⁩
+        beIN 4 · Sky Main Event · Available on-demand +4
+⁦🔴 11:30  Manchester City - Leeds United⁩
+        beIN 6 · Sky+ · Fajer 5
+⁦⏳ 11:45  VfL Bochum - FC Augsburg⁩
+        DFB Play · DAZN Canada · fuboTV Canada
 ⁦⚪ 12:15  AFC Bournemouth - Brighton &amp; Hove Albion⁩
-        beIN 7 · Sky Tennis · Peacock +5
-⁦⚪ 12:30  Barcelona - Atl. Madrid⁩
-        beIN 1 · Premier Sports 2 · ESPN2 +5</desc>
+        beIN 7 · Sky Tennis · Available on-demand +1
+⁦⚪ 12:15  Aston Villa - Everton⁩
+        beIN 8 · Sky F1 · Available on-demand
+⁦⚪ 12:15  Brentford - Arsenal⁩
+        beIN 3 · Sky Football · Available on-demand +2
+⁦⚪ 12:15  Newcastle United - Manchester United⁩
+        beIN 2 · Sky Premier League · Available on-demand +1
+⁦⚪ 12:30  Barcelona - Atlético Madrid⁩
+        beIN 1 · Premier Sports 2 · ESPN2 +7</desc>
     <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_0.png" />
   </programme>
   <programme start="20261202194500 +0000" stop="20261202195500 +0000" channel="TodayMatches">
-    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨Bochum - Augsburg · AD Sports 2 · Abu Dhabi Sports · DFB Play +2⁩⁩</title>
+    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨VfL Bochum - FC Augsburg · DFB Play · DAZN Canada · fuboTV Canada⁩⁩</title>
     <desc lang="ar">مباريات الأربعاء 02/12 — بتوقيتك
 ⁦🔴 10:00  Real Sociedad - Real Madrid⁩
         beIN 1 · Premier Sports 2 · beIN EN 1 +3
-⁦🔴 10:00  Sant Andreu - Eibar⁩
-        MBC Shahid · Esport3 · Movistar+ +1
-⁦🔴 10:00  Portugalete - Dep. La Coruna⁩
-        MBC Shahid · ESPN+ · fuboTV +2
-⁦🔴 10:00  ZED FC - Wadi Degla SC⁩
-        ON Sport
-⁦🔴 10:00  Petrojet FC - Abu Qair Semad⁩
-        On Sport Max
-⁦🔴 11:00  Almeria - Granada CF⁩
-        MBC Shahid · Canal Sur
-⁦🔴 11:30  Manchester City - Leeds⁩
-        beIN 6 · Sky+ · Alwan 4
-⁦🔴 11:30  Liverpool - Sunderland⁩
-        beIN 4 · Sky Main Event · Available on-demand +4
 ⁦🔴 11:30  Chelsea - Crystal Palace⁩
         beIN 5 · Sky Cricket · Available on-demand +1
-⁦🔴 11:30  Hull City - Nottingham⁩
-        beIN 9 · Available on-demand · Alwan 9
 ⁦🔴 11:30  Hull City - Nottingham Forest⁩
         beIN 9 · Sky NFL · Available on-demand +1
-⁦🔴 11:45  Eintracht Frankfurt - Dortmund⁩
-        AD Sports 1 · Abu Dhabi Sports · Germany Soccer Network +2
-⁦🔴 11:45  Bochum - Augsburg⁩
-        AD Sports 2 · Abu Dhabi Sports · DFB Play +2
-⁦⏳ 12:00  Sestao - Villarreal⁩
-        MBC Shahid · Sky Mexico · ESPN+ +2
-⁦⚪ 12:00  Arosa SC - Celta Vigo⁩
-        MBC Shahid · ESPN+ · fuboTV +2
-⁦⚪ 12:00  Como - Cremonese⁩
-        MBC Shahid · MBC Action
-⁦⚪ 12:15  Newcastle - Manchester Utd⁩
-        beIN 2 · Sky Premier League
+⁦🔴 11:30  Liverpool - Sunderland⁩
+        beIN 4 · Sky Main Event · Available on-demand +4
+⁦🔴 11:30  Manchester City - Leeds United⁩
+        beIN 6 · Sky+ · Fajer 5
+⁦🔴 11:45  VfL Bochum - FC Augsburg⁩
+        DFB Play · DAZN Canada · fuboTV Canada
+⁦⏳ 12:15  AFC Bournemouth - Brighton &amp; Hove Albion⁩
+        beIN 7 · Sky Tennis · Available on-demand +1
 ⁦⚪ 12:15  Aston Villa - Everton⁩
-        beIN 8 · Sky F1 · Peacock +4
+        beIN 8 · Sky F1 · Available on-demand
 ⁦⚪ 12:15  Brentford - Arsenal⁩
-        beIN 3 · Sky Football · Peacock +6
-⁦⚪ 12:15  Bournemouth - Brighton⁩
-        beIN 7 · Peacock · DAZN Canada +4
-⁦⚪ 12:15  AFC Bournemouth - Brighton &amp; Hove Albion⁩
-        beIN 7 · Sky Tennis · Peacock +5
-⁦⚪ 12:30  Barcelona - Atl. Madrid⁩
-        beIN 1 · Premier Sports 2 · ESPN2 +5</desc>
+        beIN 3 · Sky Football · Available on-demand +2
+⁦⚪ 12:15  Newcastle United - Manchester United⁩
+        beIN 2 · Sky Premier League · Available on-demand +1
+⁦⚪ 12:30  Barcelona - Atlético Madrid⁩
+        beIN 1 · Premier Sports 2 · ESPN2 +7</desc>
     <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_0.png" />
   </programme>
-  <programme start="20261202195500 +0000" stop="20261202200000 +0000" channel="TodayMatches">
-    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨Bochum - Augsburg · AD Sports 2 · Abu Dhabi Sports · DFB Play +2⁩⁩</title>
+  <programme start="20261202195500 +0000" stop="20261202201500 +0000" channel="TodayMatches">
+    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨VfL Bochum - FC Augsburg · DFB Play · DAZN Canada · fuboTV Canada⁩⁩</title>
     <desc lang="ar">مباريات الأربعاء 02/12 — بتوقيتك
-⁦🔴 11:00  Almeria - Granada CF⁩
-        MBC Shahid · Canal Sur
-⁦🔴 11:30  Manchester City - Leeds⁩
-        beIN 6 · Sky+ · Alwan 4
-⁦🔴 11:30  Liverpool - Sunderland⁩
-        beIN 4 · Sky Main Event · Available on-demand +4
 ⁦🔴 11:30  Chelsea - Crystal Palace⁩
         beIN 5 · Sky Cricket · Available on-demand +1
-⁦🔴 11:30  Hull City - Nottingham⁩
-        beIN 9 · Available on-demand · Alwan 9
 ⁦🔴 11:30  Hull City - Nottingham Forest⁩
         beIN 9 · Sky NFL · Available on-demand +1
-⁦🔴 11:45  Eintracht Frankfurt - Dortmund⁩
-        AD Sports 1 · Abu Dhabi Sports · Germany Soccer Network +2
-⁦🔴 11:45  Bochum - Augsburg⁩
-        AD Sports 2 · Abu Dhabi Sports · DFB Play +2
-⁦⏳ 12:00  Sestao - Villarreal⁩
-        MBC Shahid · Sky Mexico · ESPN+ +2
-⁦⚪ 12:00  Arosa SC - Celta Vigo⁩
-        MBC Shahid · ESPN+ · fuboTV +2
-⁦⚪ 12:00  Como - Cremonese⁩
-        MBC Shahid · MBC Action
-⁦⚪ 12:15  Newcastle - Manchester Utd⁩
-        beIN 2 · Sky Premier League
-⁦⚪ 12:15  Aston Villa - Everton⁩
-        beIN 8 · Sky F1 · Peacock +4
-⁦⚪ 12:15  Brentford - Arsenal⁩
-        beIN 3 · Sky Football · Peacock +6
-⁦⚪ 12:15  Bournemouth - Brighton⁩
-        beIN 7 · Peacock · DAZN Canada +4
-⁦⚪ 12:15  AFC Bournemouth - Brighton &amp; Hove Albion⁩
-        beIN 7 · Sky Tennis · Peacock +5
-⁦⚪ 12:30  Barcelona - Atl. Madrid⁩
-        beIN 1 · Premier Sports 2 · ESPN2 +5</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_0.png" />
-  </programme>
-  <programme start="20261202200000 +0000" stop="20261202201500 +0000" channel="TodayMatches">
-    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨Como - Cremonese · MBC Shahid · MBC Action⁩⁩</title>
-    <desc lang="ar">مباريات الأربعاء 02/12 — بتوقيتك
-⁦🔴 11:00  Almeria - Granada CF⁩
-        MBC Shahid · Canal Sur
-⁦🔴 11:30  Manchester City - Leeds⁩
-        beIN 6 · Sky+ · Alwan 4
 ⁦🔴 11:30  Liverpool - Sunderland⁩
         beIN 4 · Sky Main Event · Available on-demand +4
-⁦🔴 11:30  Chelsea - Crystal Palace⁩
-        beIN 5 · Sky Cricket · Available on-demand +1
-⁦🔴 11:30  Hull City - Nottingham⁩
-        beIN 9 · Available on-demand · Alwan 9
-⁦🔴 11:30  Hull City - Nottingham Forest⁩
-        beIN 9 · Sky NFL · Available on-demand +1
-⁦🔴 11:45  Eintracht Frankfurt - Dortmund⁩
-        AD Sports 1 · Abu Dhabi Sports · Germany Soccer Network +2
-⁦🔴 11:45  Bochum - Augsburg⁩
-        AD Sports 2 · Abu Dhabi Sports · DFB Play +2
-⁦🔴 12:00  Sestao - Villarreal⁩
-        MBC Shahid · Sky Mexico · ESPN+ +2
-⁦🔴 12:00  Arosa SC - Celta Vigo⁩
-        MBC Shahid · ESPN+ · fuboTV +2
-⁦🔴 12:00  Como - Cremonese⁩
-        MBC Shahid · MBC Action
-⁦⏳ 12:15  Newcastle - Manchester Utd⁩
-        beIN 2 · Sky Premier League
+⁦🔴 11:30  Manchester City - Leeds United⁩
+        beIN 6 · Sky+ · Fajer 5
+⁦🔴 11:45  VfL Bochum - FC Augsburg⁩
+        DFB Play · DAZN Canada · fuboTV Canada
+⁦⏳ 12:15  AFC Bournemouth - Brighton &amp; Hove Albion⁩
+        beIN 7 · Sky Tennis · Available on-demand +1
 ⁦⚪ 12:15  Aston Villa - Everton⁩
-        beIN 8 · Sky F1 · Peacock +4
+        beIN 8 · Sky F1 · Available on-demand
 ⁦⚪ 12:15  Brentford - Arsenal⁩
-        beIN 3 · Sky Football · Peacock +6
-⁦⚪ 12:15  Bournemouth - Brighton⁩
-        beIN 7 · Peacock · DAZN Canada +4
-⁦⚪ 12:15  AFC Bournemouth - Brighton &amp; Hove Albion⁩
-        beIN 7 · Sky Tennis · Peacock +5
-⁦⚪ 12:30  Barcelona - Atl. Madrid⁩
-        beIN 1 · Premier Sports 2 · ESPN2 +5</desc>
+        beIN 3 · Sky Football · Available on-demand +2
+⁦⚪ 12:15  Newcastle United - Manchester United⁩
+        beIN 2 · Sky Premier League · Available on-demand +1
+⁦⚪ 12:30  Barcelona - Atlético Madrid⁩
+        beIN 1 · Premier Sports 2 · ESPN2 +7</desc>
     <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_0.png" />
   </programme>
   <programme start="20261202201500 +0000" stop="20261202203000 +0000" channel="TodayMatches">
-    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨AFC Bournemouth - Brighton &amp; Hove Albion · beIN 7 · Sky Tennis · Peacock +5⁩⁩</title>
+    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨Newcastle United - Manchester United · beIN 2 · Sky Premier League · Available on-demand +1⁩⁩</title>
     <desc lang="ar">مباريات الأربعاء 02/12 — بتوقيتك
-⁦🔴 11:00  Almeria - Granada CF⁩
-        MBC Shahid · Canal Sur
-⁦🔴 11:30  Manchester City - Leeds⁩
-        beIN 6 · Sky+ · Alwan 4
-⁦🔴 11:30  Liverpool - Sunderland⁩
-        beIN 4 · Sky Main Event · Available on-demand +4
 ⁦🔴 11:30  Chelsea - Crystal Palace⁩
         beIN 5 · Sky Cricket · Available on-demand +1
-⁦🔴 11:30  Hull City - Nottingham⁩
-        beIN 9 · Available on-demand · Alwan 9
 ⁦🔴 11:30  Hull City - Nottingham Forest⁩
         beIN 9 · Sky NFL · Available on-demand +1
-⁦🔴 11:45  Eintracht Frankfurt - Dortmund⁩
-        AD Sports 1 · Abu Dhabi Sports · Germany Soccer Network +2
-⁦🔴 11:45  Bochum - Augsburg⁩
-        AD Sports 2 · Abu Dhabi Sports · DFB Play +2
-⁦🔴 12:00  Sestao - Villarreal⁩
-        MBC Shahid · Sky Mexico · ESPN+ +2
-⁦🔴 12:00  Arosa SC - Celta Vigo⁩
-        MBC Shahid · ESPN+ · fuboTV +2
-⁦🔴 12:00  Como - Cremonese⁩
-        MBC Shahid · MBC Action
-⁦🔴 12:15  Newcastle - Manchester Utd⁩
-        beIN 2 · Sky Premier League
-⁦🔴 12:15  Aston Villa - Everton⁩
-        beIN 8 · Sky F1 · Peacock +4
-⁦🔴 12:15  Brentford - Arsenal⁩
-        beIN 3 · Sky Football · Peacock +6
-⁦🔴 12:15  Bournemouth - Brighton⁩
-        beIN 7 · Peacock · DAZN Canada +4
+⁦🔴 11:30  Liverpool - Sunderland⁩
+        beIN 4 · Sky Main Event · Available on-demand +4
+⁦🔴 11:30  Manchester City - Leeds United⁩
+        beIN 6 · Sky+ · Fajer 5
+⁦🔴 11:45  VfL Bochum - FC Augsburg⁩
+        DFB Play · DAZN Canada · fuboTV Canada
 ⁦🔴 12:15  AFC Bournemouth - Brighton &amp; Hove Albion⁩
-        beIN 7 · Sky Tennis · Peacock +5
-⁦⏳ 12:30  Barcelona - Atl. Madrid⁩
-        beIN 1 · Premier Sports 2 · ESPN2 +5</desc>
+        beIN 7 · Sky Tennis · Available on-demand +1
+⁦🔴 12:15  Aston Villa - Everton⁩
+        beIN 8 · Sky F1 · Available on-demand
+⁦🔴 12:15  Brentford - Arsenal⁩
+        beIN 3 · Sky Football · Available on-demand +2
+⁦🔴 12:15  Newcastle United - Manchester United⁩
+        beIN 2 · Sky Premier League · Available on-demand +1
+⁦⏳ 12:30  Barcelona - Atlético Madrid⁩
+        beIN 1 · Premier Sports 2 · ESPN2 +7</desc>
     <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_0.png" />
   </programme>
-  <programme start="20261202203000 +0000" stop="20261202205500 +0000" channel="TodayMatches">
-    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨Barcelona - Atl. Madrid · beIN 1 · Premier Sports 2 · ESPN2 +5⁩⁩</title>
+  <programme start="20261202203000 +0000" stop="20261202212500 +0000" channel="TodayMatches">
+    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨Barcelona - Atlético Madrid · beIN 1 · Premier Sports 2 · ESPN2 +7⁩⁩</title>
     <desc lang="ar">مباريات الأربعاء 02/12 — بتوقيتك
-⁦🔴 11:00  Almeria - Granada CF⁩
-        MBC Shahid · Canal Sur
-⁦🔴 11:30  Manchester City - Leeds⁩
-        beIN 6 · Sky+ · Alwan 4
-⁦🔴 11:30  Liverpool - Sunderland⁩
-        beIN 4 · Sky Main Event · Available on-demand +4
 ⁦🔴 11:30  Chelsea - Crystal Palace⁩
         beIN 5 · Sky Cricket · Available on-demand +1
-⁦🔴 11:30  Hull City - Nottingham⁩
-        beIN 9 · Available on-demand · Alwan 9
 ⁦🔴 11:30  Hull City - Nottingham Forest⁩
         beIN 9 · Sky NFL · Available on-demand +1
-⁦🔴 11:45  Eintracht Frankfurt - Dortmund⁩
-        AD Sports 1 · Abu Dhabi Sports · Germany Soccer Network +2
-⁦🔴 11:45  Bochum - Augsburg⁩
-        AD Sports 2 · Abu Dhabi Sports · DFB Play +2
-⁦🔴 12:00  Sestao - Villarreal⁩
-        MBC Shahid · Sky Mexico · ESPN+ +2
-⁦🔴 12:00  Arosa SC - Celta Vigo⁩
-        MBC Shahid · ESPN+ · fuboTV +2
-⁦🔴 12:00  Como - Cremonese⁩
-        MBC Shahid · MBC Action
-⁦🔴 12:15  Newcastle - Manchester Utd⁩
-        beIN 2 · Sky Premier League
-⁦🔴 12:15  Aston Villa - Everton⁩
-        beIN 8 · Sky F1 · Peacock +4
-⁦🔴 12:15  Brentford - Arsenal⁩
-        beIN 3 · Sky Football · Peacock +6
-⁦🔴 12:15  Bournemouth - Brighton⁩
-        beIN 7 · Peacock · DAZN Canada +4
-⁦🔴 12:15  AFC Bournemouth - Brighton &amp; Hove Albion⁩
-        beIN 7 · Sky Tennis · Peacock +5
-⁦🔴 12:30  Barcelona - Atl. Madrid⁩
-        beIN 1 · Premier Sports 2 · ESPN2 +5</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_0.png" />
-  </programme>
-  <programme start="20261202205500 +0000" stop="20261202212500 +0000" channel="TodayMatches">
-    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨Barcelona - Atl. Madrid · beIN 1 · Premier Sports 2 · ESPN2 +5⁩⁩</title>
-    <desc lang="ar">مباريات الأربعاء 02/12 — بتوقيتك
-⁦🔴 11:30  Manchester City - Leeds⁩
-        beIN 6 · Sky+ · Alwan 4
 ⁦🔴 11:30  Liverpool - Sunderland⁩
         beIN 4 · Sky Main Event · Available on-demand +4
-⁦🔴 11:30  Chelsea - Crystal Palace⁩
-        beIN 5 · Sky Cricket · Available on-demand +1
-⁦🔴 11:30  Hull City - Nottingham⁩
-        beIN 9 · Available on-demand · Alwan 9
-⁦🔴 11:30  Hull City - Nottingham Forest⁩
-        beIN 9 · Sky NFL · Available on-demand +1
-⁦🔴 11:45  Eintracht Frankfurt - Dortmund⁩
-        AD Sports 1 · Abu Dhabi Sports · Germany Soccer Network +2
-⁦🔴 11:45  Bochum - Augsburg⁩
-        AD Sports 2 · Abu Dhabi Sports · DFB Play +2
-⁦🔴 12:00  Sestao - Villarreal⁩
-        MBC Shahid · Sky Mexico · ESPN+ +2
-⁦🔴 12:00  Arosa SC - Celta Vigo⁩
-        MBC Shahid · ESPN+ · fuboTV +2
-⁦🔴 12:00  Como - Cremonese⁩
-        MBC Shahid · MBC Action
-⁦🔴 12:15  Newcastle - Manchester Utd⁩
-        beIN 2 · Sky Premier League
-⁦🔴 12:15  Aston Villa - Everton⁩
-        beIN 8 · Sky F1 · Peacock +4
-⁦🔴 12:15  Brentford - Arsenal⁩
-        beIN 3 · Sky Football · Peacock +6
-⁦🔴 12:15  Bournemouth - Brighton⁩
-        beIN 7 · Peacock · DAZN Canada +4
+⁦🔴 11:30  Manchester City - Leeds United⁩
+        beIN 6 · Sky+ · Fajer 5
+⁦🔴 11:45  VfL Bochum - FC Augsburg⁩
+        DFB Play · DAZN Canada · fuboTV Canada
 ⁦🔴 12:15  AFC Bournemouth - Brighton &amp; Hove Albion⁩
-        beIN 7 · Sky Tennis · Peacock +5
-⁦🔴 12:30  Barcelona - Atl. Madrid⁩
-        beIN 1 · Premier Sports 2 · ESPN2 +5</desc>
+        beIN 7 · Sky Tennis · Available on-demand +1
+⁦🔴 12:15  Aston Villa - Everton⁩
+        beIN 8 · Sky F1 · Available on-demand
+⁦🔴 12:15  Brentford - Arsenal⁩
+        beIN 3 · Sky Football · Available on-demand +2
+⁦🔴 12:15  Newcastle United - Manchester United⁩
+        beIN 2 · Sky Premier League · Available on-demand +1
+⁦🔴 12:30  Barcelona - Atlético Madrid⁩
+        beIN 1 · Premier Sports 2 · ESPN2 +7</desc>
     <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_0.png" />
   </programme>
   <programme start="20261202212500 +0000" stop="20261202214000 +0000" channel="TodayMatches">
-    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨Barcelona - Atl. Madrid · beIN 1 · Premier Sports 2 · ESPN2 +5⁩⁩</title>
+    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨Barcelona - Atlético Madrid · beIN 1 · Premier Sports 2 · ESPN2 +7⁩⁩</title>
     <desc lang="ar">مباريات الأربعاء 02/12 — بتوقيتك
-⁦🔴 11:45  Eintracht Frankfurt - Dortmund⁩
-        AD Sports 1 · Abu Dhabi Sports · Germany Soccer Network +2
-⁦🔴 11:45  Bochum - Augsburg⁩
-        AD Sports 2 · Abu Dhabi Sports · DFB Play +2
-⁦🔴 12:00  Sestao - Villarreal⁩
-        MBC Shahid · Sky Mexico · ESPN+ +2
-⁦🔴 12:00  Arosa SC - Celta Vigo⁩
-        MBC Shahid · ESPN+ · fuboTV +2
-⁦🔴 12:00  Como - Cremonese⁩
-        MBC Shahid · MBC Action
-⁦🔴 12:15  Newcastle - Manchester Utd⁩
-        beIN 2 · Sky Premier League
-⁦🔴 12:15  Aston Villa - Everton⁩
-        beIN 8 · Sky F1 · Peacock +4
-⁦🔴 12:15  Brentford - Arsenal⁩
-        beIN 3 · Sky Football · Peacock +6
-⁦🔴 12:15  Bournemouth - Brighton⁩
-        beIN 7 · Peacock · DAZN Canada +4
+⁦🔴 11:45  VfL Bochum - FC Augsburg⁩
+        DFB Play · DAZN Canada · fuboTV Canada
 ⁦🔴 12:15  AFC Bournemouth - Brighton &amp; Hove Albion⁩
-        beIN 7 · Sky Tennis · Peacock +5
-⁦🔴 12:30  Barcelona - Atl. Madrid⁩
-        beIN 1 · Premier Sports 2 · ESPN2 +5</desc>
+        beIN 7 · Sky Tennis · Available on-demand +1
+⁦🔴 12:15  Aston Villa - Everton⁩
+        beIN 8 · Sky F1 · Available on-demand
+⁦🔴 12:15  Brentford - Arsenal⁩
+        beIN 3 · Sky Football · Available on-demand +2
+⁦🔴 12:15  Newcastle United - Manchester United⁩
+        beIN 2 · Sky Premier League · Available on-demand +1
+⁦🔴 12:30  Barcelona - Atlético Madrid⁩
+        beIN 1 · Premier Sports 2 · ESPN2 +7</desc>
     <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_0.png" />
   </programme>
-  <programme start="20261202214000 +0000" stop="20261202215500 +0000" channel="TodayMatches">
-    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨Barcelona - Atl. Madrid · beIN 1 · Premier Sports 2 · ESPN2 +5⁩⁩</title>
+  <programme start="20261202214000 +0000" stop="20261202221000 +0000" channel="TodayMatches">
+    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨Barcelona - Atlético Madrid · beIN 1 · Premier Sports 2 · ESPN2 +7⁩⁩</title>
     <desc lang="ar">مباريات الأربعاء 02/12 — بتوقيتك
-⁦🔴 12:00  Sestao - Villarreal⁩
-        MBC Shahid · Sky Mexico · ESPN+ +2
-⁦🔴 12:00  Arosa SC - Celta Vigo⁩
-        MBC Shahid · ESPN+ · fuboTV +2
-⁦🔴 12:00  Como - Cremonese⁩
-        MBC Shahid · MBC Action
-⁦🔴 12:15  Newcastle - Manchester Utd⁩
-        beIN 2 · Sky Premier League
-⁦🔴 12:15  Aston Villa - Everton⁩
-        beIN 8 · Sky F1 · Peacock +4
-⁦🔴 12:15  Brentford - Arsenal⁩
-        beIN 3 · Sky Football · Peacock +6
-⁦🔴 12:15  Bournemouth - Brighton⁩
-        beIN 7 · Peacock · DAZN Canada +4
 ⁦🔴 12:15  AFC Bournemouth - Brighton &amp; Hove Albion⁩
-        beIN 7 · Sky Tennis · Peacock +5
-⁦🔴 12:30  Barcelona - Atl. Madrid⁩
-        beIN 1 · Premier Sports 2 · ESPN2 +5</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_0.png" />
-  </programme>
-  <programme start="20261202215500 +0000" stop="20261202221000 +0000" channel="TodayMatches">
-    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨Barcelona - Atl. Madrid · beIN 1 · Premier Sports 2 · ESPN2 +5⁩⁩</title>
-    <desc lang="ar">مباريات الأربعاء 02/12 — بتوقيتك
-⁦🔴 12:15  Newcastle - Manchester Utd⁩
-        beIN 2 · Sky Premier League
+        beIN 7 · Sky Tennis · Available on-demand +1
 ⁦🔴 12:15  Aston Villa - Everton⁩
-        beIN 8 · Sky F1 · Peacock +4
+        beIN 8 · Sky F1 · Available on-demand
 ⁦🔴 12:15  Brentford - Arsenal⁩
-        beIN 3 · Sky Football · Peacock +6
-⁦🔴 12:15  Bournemouth - Brighton⁩
-        beIN 7 · Peacock · DAZN Canada +4
-⁦🔴 12:15  AFC Bournemouth - Brighton &amp; Hove Albion⁩
-        beIN 7 · Sky Tennis · Peacock +5
-⁦🔴 12:30  Barcelona - Atl. Madrid⁩
-        beIN 1 · Premier Sports 2 · ESPN2 +5</desc>
+        beIN 3 · Sky Football · Available on-demand +2
+⁦🔴 12:15  Newcastle United - Manchester United⁩
+        beIN 2 · Sky Premier League · Available on-demand +1
+⁦🔴 12:30  Barcelona - Atlético Madrid⁩
+        beIN 1 · Premier Sports 2 · ESPN2 +7</desc>
     <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_0.png" />
   </programme>
   <programme start="20261202221000 +0000" stop="20261202222500 +0000" channel="TodayMatches">
-    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨Barcelona - Atl. Madrid · beIN 1 · Premier Sports 2 · ESPN2 +5⁩⁩</title>
+    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨Barcelona - Atlético Madrid · beIN 1 · Premier Sports 2 · ESPN2 +7⁩⁩</title>
     <desc lang="ar">مباريات الأربعاء 02/12 — بتوقيتك
-⁦🔴 12:30  Barcelona - Atl. Madrid⁩
-        beIN 1 · Premier Sports 2 · ESPN2 +5</desc>
+⁦🔴 12:30  Barcelona - Atlético Madrid⁩
+        beIN 1 · Premier Sports 2 · ESPN2 +7</desc>
     <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_0.png" />
   </programme>
   <programme start="20261202222500 +0000" stop="20261203080000 +0000" channel="TodayMatches">
-    <title lang="ar">⁧انتهت مباريات اليوم — 32 مباراة⁩</title>
+    <title lang="ar">⁧انتهت مباريات اليوم — 13 مباراة⁩</title>
     <desc lang="ar">مباريات الأربعاء 02/12 — بتوقيتك
 انتهت مباريات اليوم</desc>
     <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_0.png" />
   </programme>
-  <programme start="20261203080000 +0000" stop="20261203090000 +0000" channel="TodayMatches">
-    <title lang="ar">⁦⏳ بعد ساعتين ⁨·⁩ ⁨Adelaide United - BG Pathum United · beIN 5⁩⁩</title>
+  <programme start="20261203080000 +0000" stop="20261203100000 +0000" channel="TodayMatches">
+    <title lang="ar">⁧⏳ بعد 5 ساعات ⁨·⁩ ⁨السلط - العربي · الأردن الرياضية⁩⁩</title>
     <desc lang="ar">مباريات الخميس 03/12 — بتوقيتك
-⁦⏳ 02:00  Adelaide United - BG Pathum United⁩
-        beIN 5
-⁦⚪ 02:00  Shanghai Shenhua - Svay Rieng FC⁩
-        beIN 3
-⁦⚪ 02:00  Lion City Sailors FC - Tai Po FC⁩
-        beIN 4
-⁦⚪ 02:00  Machida Zelvia - Tampine Rovers⁩
-        beIN 2
-⁦⚪ 04:15  Kitchee - Kuching City⁩
-        beIN 1
-⁦⚪ 04:15  Phnom Penh Crown FC - Gangwon⁩
-        beIN 2
-⁦⚪ 04:30  Pharco FC - Ismaily SC⁩
-        ON Sport
-⁦⚪ 04:30  El-Mansoura SC - Al-Sekka Al-Hadid⁩
-        On Sport Plus
-⁦⚪ 05:00  Al Shorta - Qamishli SC⁩
-        Amazon Prime Video (Watch it live)
-⁧⚪ 05:00  السلط - العربي⁩
+⁧⏳ 05:00  السلط - العربي⁩
         الأردن الرياضية
-⁦⚪ 06:40  Al Shabab FC - Al Ettifaq⁩
-        Thmanyah
-⁦⚪ 06:45  Al Taawoun FC - Abha Club⁩
-        Thmanyah
-⁦⚪ 07:00  Asyut Petroleum - El-Mokawloon⁩
-        On Sport Max
 ⁧⚪ 08:00  الجزيرة - الحسين⁩
         الأردن الرياضية
-⁦⚪ 09:30  Al Hilal - Al Draih⁩
-        Thmanyah
-⁦⚪ 10:00  Real Avila - Getafe⁩
-        MBC Shahid
-⁦⚪ 10:00  Atl. Paso - Sevilla⁩
-        MBC Shahid
-⁦⚪ 10:00  El Geish - Al Ittihad Alexandria⁩
-        ON Sport
 ⁦⚪ 11:00  Burnley U18 - Manchester United U18⁩
         MUTV
-⁦⚪ 12:00  Tottenham - Fulham⁩
-        beIN 1 · Sky Main Event · beIN EN 1 +3
-⁦⚪ 12:00  Zaragoza - Burgos CF⁩
-        MBC Shahid
-⁦⚪ 12:00  Amorebieta - Osasuna⁩
-        MBC Shahid
-⁦⚪ 12:00  Jaen - Valencia⁩
-        MBC Shahid
-⁦⚪ 12:00  CD Coria - Malaga⁩
-        MBC Shahid
 ⁦⚪ 12:00  Juventus - Sassuolo⁩
-        MBC Shahid · Premier Sports 1 · MBC Action +1</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_4.png" />
+        Alwan 3 · Premier Sports 1
+⁦⚪ 12:00  Tottenham Hotspur - Fulham⁩
+        beIN 1 · Sky Main Event · beIN EN 1 +3</desc>
+    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_2.png" />
   </programme>
-  <programme start="20261203090000 +0000" stop="20261203091500 +0000" channel="TodayMatches">
-    <title lang="ar">⁦⏳ بعد ساعة ⁨·⁩ ⁨Adelaide United - BG Pathum United · beIN 5⁩⁩</title>
+  <programme start="20261203100000 +0000" stop="20261203110000 +0000" channel="TodayMatches">
+    <title lang="ar">⁧⏳ بعد 3 ساعات ⁨·⁩ ⁨السلط - العربي · الأردن الرياضية⁩⁩</title>
     <desc lang="ar">مباريات الخميس 03/12 — بتوقيتك
-⁦⏳ 02:00  Adelaide United - BG Pathum United⁩
-        beIN 5
-⁦⚪ 02:00  Shanghai Shenhua - Svay Rieng FC⁩
-        beIN 3
-⁦⚪ 02:00  Lion City Sailors FC - Tai Po FC⁩
-        beIN 4
-⁦⚪ 02:00  Machida Zelvia - Tampine Rovers⁩
-        beIN 2
-⁦⚪ 04:15  Kitchee - Kuching City⁩
-        beIN 1
-⁦⚪ 04:15  Phnom Penh Crown FC - Gangwon⁩
-        beIN 2
-⁦⚪ 04:30  Pharco FC - Ismaily SC⁩
-        ON Sport
-⁦⚪ 04:30  El-Mansoura SC - Al-Sekka Al-Hadid⁩
-        On Sport Plus
-⁦⚪ 05:00  Al Shorta - Qamishli SC⁩
-        Amazon Prime Video (Watch it live)
-⁧⚪ 05:00  السلط - العربي⁩
+⁧⏳ 05:00  السلط - العربي⁩
         الأردن الرياضية
-⁦⚪ 06:40  Al Shabab FC - Al Ettifaq⁩
-        Thmanyah
-⁦⚪ 06:45  Al Taawoun FC - Abha Club⁩
-        Thmanyah
-⁦⚪ 07:00  Asyut Petroleum - El-Mokawloon⁩
-        On Sport Max
 ⁧⚪ 08:00  الجزيرة - الحسين⁩
         الأردن الرياضية
-⁦⚪ 09:30  Al Hilal - Al Draih⁩
-        Thmanyah
-⁦⚪ 10:00  Real Avila - Getafe⁩
-        MBC Shahid
-⁦⚪ 10:00  Atl. Paso - Sevilla⁩
-        MBC Shahid
-⁦⚪ 10:00  El Geish - Al Ittihad Alexandria⁩
-        ON Sport
 ⁦⚪ 11:00  Burnley U18 - Manchester United U18⁩
         MUTV
-⁦⚪ 12:00  Tottenham - Fulham⁩
-        beIN 1 · Sky Main Event · beIN EN 1 +3
-⁦⚪ 12:00  Zaragoza - Burgos CF⁩
-        MBC Shahid
-⁦⚪ 12:00  Amorebieta - Osasuna⁩
-        MBC Shahid
-⁦⚪ 12:00  Jaen - Valencia⁩
-        MBC Shahid
-⁦⚪ 12:00  CD Coria - Malaga⁩
-        MBC Shahid
 ⁦⚪ 12:00  Juventus - Sassuolo⁩
-        MBC Shahid · Premier Sports 1 · MBC Action +1</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_4.png" />
+        Alwan 3 · Premier Sports 1
+⁦⚪ 12:00  Tottenham Hotspur - Fulham⁩
+        beIN 1 · Sky Main Event · beIN EN 1 +3</desc>
+    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_2.png" />
   </programme>
-  <programme start="20261203091500 +0000" stop="20261203093000 +0000" channel="TodayMatches">
-    <title lang="ar">⁦⏳ بعد 45 دقيقة ⁨·⁩ ⁨Adelaide United - BG Pathum United · beIN 5⁩⁩</title>
+  <programme start="20261203110000 +0000" stop="20261203120000 +0000" channel="TodayMatches">
+    <title lang="ar">⁧⏳ بعد ساعتين ⁨·⁩ ⁨السلط - العربي · الأردن الرياضية⁩⁩</title>
     <desc lang="ar">مباريات الخميس 03/12 — بتوقيتك
-⁦⏳ 02:00  Adelaide United - BG Pathum United⁩
-        beIN 5
-⁦⚪ 02:00  Shanghai Shenhua - Svay Rieng FC⁩
-        beIN 3
-⁦⚪ 02:00  Lion City Sailors FC - Tai Po FC⁩
-        beIN 4
-⁦⚪ 02:00  Machida Zelvia - Tampine Rovers⁩
-        beIN 2
-⁦⚪ 04:15  Kitchee - Kuching City⁩
-        beIN 1
-⁦⚪ 04:15  Phnom Penh Crown FC - Gangwon⁩
-        beIN 2
-⁦⚪ 04:30  Pharco FC - Ismaily SC⁩
-        ON Sport
-⁦⚪ 04:30  El-Mansoura SC - Al-Sekka Al-Hadid⁩
-        On Sport Plus
-⁦⚪ 05:00  Al Shorta - Qamishli SC⁩
-        Amazon Prime Video (Watch it live)
-⁧⚪ 05:00  السلط - العربي⁩
+⁧⏳ 05:00  السلط - العربي⁩
         الأردن الرياضية
-⁦⚪ 06:40  Al Shabab FC - Al Ettifaq⁩
-        Thmanyah
-⁦⚪ 06:45  Al Taawoun FC - Abha Club⁩
-        Thmanyah
-⁦⚪ 07:00  Asyut Petroleum - El-Mokawloon⁩
-        On Sport Max
 ⁧⚪ 08:00  الجزيرة - الحسين⁩
         الأردن الرياضية
-⁦⚪ 09:30  Al Hilal - Al Draih⁩
-        Thmanyah
-⁦⚪ 10:00  Real Avila - Getafe⁩
-        MBC Shahid
-⁦⚪ 10:00  Atl. Paso - Sevilla⁩
-        MBC Shahid
-⁦⚪ 10:00  El Geish - Al Ittihad Alexandria⁩
-        ON Sport
 ⁦⚪ 11:00  Burnley U18 - Manchester United U18⁩
         MUTV
-⁦⚪ 12:00  Tottenham - Fulham⁩
-        beIN 1 · Sky Main Event · beIN EN 1 +3
-⁦⚪ 12:00  Zaragoza - Burgos CF⁩
-        MBC Shahid
-⁦⚪ 12:00  Amorebieta - Osasuna⁩
-        MBC Shahid
-⁦⚪ 12:00  Jaen - Valencia⁩
-        MBC Shahid
-⁦⚪ 12:00  CD Coria - Malaga⁩
-        MBC Shahid
 ⁦⚪ 12:00  Juventus - Sassuolo⁩
-        MBC Shahid · Premier Sports 1 · MBC Action +1</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_4.png" />
+        Alwan 3 · Premier Sports 1
+⁦⚪ 12:00  Tottenham Hotspur - Fulham⁩
+        beIN 1 · Sky Main Event · beIN EN 1 +3</desc>
+    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_2.png" />
   </programme>
-  <programme start="20261203093000 +0000" stop="20261203100000 +0000" channel="TodayMatches">
-    <title lang="ar">⁦⏳ بعد 30 دقيقة ⁨·⁩ ⁨Adelaide United - BG Pathum United · beIN 5⁩⁩</title>
+  <programme start="20261203120000 +0000" stop="20261203123000 +0000" channel="TodayMatches">
+    <title lang="ar">⁧⏳ بعد ساعة ⁨·⁩ ⁨السلط - العربي · الأردن الرياضية⁩⁩</title>
     <desc lang="ar">مباريات الخميس 03/12 — بتوقيتك
-⁦⏳ 02:00  Adelaide United - BG Pathum United⁩
-        beIN 5
-⁦⚪ 02:00  Shanghai Shenhua - Svay Rieng FC⁩
-        beIN 3
-⁦⚪ 02:00  Lion City Sailors FC - Tai Po FC⁩
-        beIN 4
-⁦⚪ 02:00  Machida Zelvia - Tampine Rovers⁩
-        beIN 2
-⁦⚪ 04:15  Kitchee - Kuching City⁩
-        beIN 1
-⁦⚪ 04:15  Phnom Penh Crown FC - Gangwon⁩
-        beIN 2
-⁦⚪ 04:30  Pharco FC - Ismaily SC⁩
-        ON Sport
-⁦⚪ 04:30  El-Mansoura SC - Al-Sekka Al-Hadid⁩
-        On Sport Plus
-⁦⚪ 05:00  Al Shorta - Qamishli SC⁩
-        Amazon Prime Video (Watch it live)
-⁧⚪ 05:00  السلط - العربي⁩
+⁧⏳ 05:00  السلط - العربي⁩
         الأردن الرياضية
-⁦⚪ 06:40  Al Shabab FC - Al Ettifaq⁩
-        Thmanyah
-⁦⚪ 06:45  Al Taawoun FC - Abha Club⁩
-        Thmanyah
-⁦⚪ 07:00  Asyut Petroleum - El-Mokawloon⁩
-        On Sport Max
 ⁧⚪ 08:00  الجزيرة - الحسين⁩
         الأردن الرياضية
-⁦⚪ 09:30  Al Hilal - Al Draih⁩
-        Thmanyah
-⁦⚪ 10:00  Real Avila - Getafe⁩
-        MBC Shahid
-⁦⚪ 10:00  Atl. Paso - Sevilla⁩
-        MBC Shahid
-⁦⚪ 10:00  El Geish - Al Ittihad Alexandria⁩
-        ON Sport
 ⁦⚪ 11:00  Burnley U18 - Manchester United U18⁩
         MUTV
-⁦⚪ 12:00  Tottenham - Fulham⁩
-        beIN 1 · Sky Main Event · beIN EN 1 +3
-⁦⚪ 12:00  Zaragoza - Burgos CF⁩
-        MBC Shahid
-⁦⚪ 12:00  Amorebieta - Osasuna⁩
-        MBC Shahid
-⁦⚪ 12:00  Jaen - Valencia⁩
-        MBC Shahid
-⁦⚪ 12:00  CD Coria - Malaga⁩
-        MBC Shahid
 ⁦⚪ 12:00  Juventus - Sassuolo⁩
-        MBC Shahid · Premier Sports 1 · MBC Action +1</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_4.png" />
-  </programme>
-  <programme start="20261203100000 +0000" stop="20261203115500 +0000" channel="TodayMatches">
-    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨Machida Zelvia - Tampine Rovers · beIN 2⁩⁩</title>
-    <desc lang="ar">مباريات الخميس 03/12 — بتوقيتك
-⁦🔴 02:00  Adelaide United - BG Pathum United⁩
-        beIN 5
-⁦🔴 02:00  Shanghai Shenhua - Svay Rieng FC⁩
-        beIN 3
-⁦🔴 02:00  Lion City Sailors FC - Tai Po FC⁩
-        beIN 4
-⁦🔴 02:00  Machida Zelvia - Tampine Rovers⁩
-        beIN 2
-⁦⏳ 04:15  Kitchee - Kuching City⁩
-        beIN 1
-⁦⚪ 04:15  Phnom Penh Crown FC - Gangwon⁩
-        beIN 2
-⁦⚪ 04:30  Pharco FC - Ismaily SC⁩
-        ON Sport
-⁦⚪ 04:30  El-Mansoura SC - Al-Sekka Al-Hadid⁩
-        On Sport Plus
-⁦⚪ 05:00  Al Shorta - Qamishli SC⁩
-        Amazon Prime Video (Watch it live)
-⁧⚪ 05:00  السلط - العربي⁩
-        الأردن الرياضية
-⁦⚪ 06:40  Al Shabab FC - Al Ettifaq⁩
-        Thmanyah
-⁦⚪ 06:45  Al Taawoun FC - Abha Club⁩
-        Thmanyah
-⁦⚪ 07:00  Asyut Petroleum - El-Mokawloon⁩
-        On Sport Max
-⁧⚪ 08:00  الجزيرة - الحسين⁩
-        الأردن الرياضية
-⁦⚪ 09:30  Al Hilal - Al Draih⁩
-        Thmanyah
-⁦⚪ 10:00  Real Avila - Getafe⁩
-        MBC Shahid
-⁦⚪ 10:00  Atl. Paso - Sevilla⁩
-        MBC Shahid
-⁦⚪ 10:00  El Geish - Al Ittihad Alexandria⁩
-        ON Sport
-⁦⚪ 11:00  Burnley U18 - Manchester United U18⁩
-        MUTV
-⁦⚪ 12:00  Tottenham - Fulham⁩
-        beIN 1 · Sky Main Event · beIN EN 1 +3
-⁦⚪ 12:00  Zaragoza - Burgos CF⁩
-        MBC Shahid
-⁦⚪ 12:00  Amorebieta - Osasuna⁩
-        MBC Shahid
-⁦⚪ 12:00  Jaen - Valencia⁩
-        MBC Shahid
-⁦⚪ 12:00  CD Coria - Malaga⁩
-        MBC Shahid
-⁦⚪ 12:00  Juventus - Sassuolo⁩
-        MBC Shahid · Premier Sports 1 · MBC Action +1</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_4.png" />
-  </programme>
-  <programme start="20261203115500 +0000" stop="20261203120000 +0000" channel="TodayMatches">
-    <title lang="ar">⁦⏳ بعد 20 دقيقة ⁨·⁩ ⁨Kitchee - Kuching City · beIN 1⁩⁩</title>
-    <desc lang="ar">مباريات الخميس 03/12 — بتوقيتك
-⁦⏳ 04:15  Kitchee - Kuching City⁩
-        beIN 1
-⁦⚪ 04:15  Phnom Penh Crown FC - Gangwon⁩
-        beIN 2
-⁦⚪ 04:30  Pharco FC - Ismaily SC⁩
-        ON Sport
-⁦⚪ 04:30  El-Mansoura SC - Al-Sekka Al-Hadid⁩
-        On Sport Plus
-⁦⚪ 05:00  Al Shorta - Qamishli SC⁩
-        Amazon Prime Video (Watch it live)
-⁧⚪ 05:00  السلط - العربي⁩
-        الأردن الرياضية
-⁦⚪ 06:40  Al Shabab FC - Al Ettifaq⁩
-        Thmanyah
-⁦⚪ 06:45  Al Taawoun FC - Abha Club⁩
-        Thmanyah
-⁦⚪ 07:00  Asyut Petroleum - El-Mokawloon⁩
-        On Sport Max
-⁧⚪ 08:00  الجزيرة - الحسين⁩
-        الأردن الرياضية
-⁦⚪ 09:30  Al Hilal - Al Draih⁩
-        Thmanyah
-⁦⚪ 10:00  Real Avila - Getafe⁩
-        MBC Shahid
-⁦⚪ 10:00  Atl. Paso - Sevilla⁩
-        MBC Shahid
-⁦⚪ 10:00  El Geish - Al Ittihad Alexandria⁩
-        ON Sport
-⁦⚪ 11:00  Burnley U18 - Manchester United U18⁩
-        MUTV
-⁦⚪ 12:00  Tottenham - Fulham⁩
-        beIN 1 · Sky Main Event · beIN EN 1 +3
-⁦⚪ 12:00  Zaragoza - Burgos CF⁩
-        MBC Shahid
-⁦⚪ 12:00  Amorebieta - Osasuna⁩
-        MBC Shahid
-⁦⚪ 12:00  Jaen - Valencia⁩
-        MBC Shahid
-⁦⚪ 12:00  CD Coria - Malaga⁩
-        MBC Shahid
-⁦⚪ 12:00  Juventus - Sassuolo⁩
-        MBC Shahid · Premier Sports 1 · MBC Action +1</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_4.png" />
-  </programme>
-  <programme start="20261203120000 +0000" stop="20261203121500 +0000" channel="TodayMatches">
-    <title lang="ar">⁦⏳ بعد 15 دقيقة ⁨·⁩ ⁨Kitchee - Kuching City · beIN 1⁩⁩</title>
-    <desc lang="ar">مباريات الخميس 03/12 — بتوقيتك
-⁦⏳ 04:15  Kitchee - Kuching City⁩
-        beIN 1
-⁦⚪ 04:15  Phnom Penh Crown FC - Gangwon⁩
-        beIN 2
-⁦⚪ 04:30  Pharco FC - Ismaily SC⁩
-        ON Sport
-⁦⚪ 04:30  El-Mansoura SC - Al-Sekka Al-Hadid⁩
-        On Sport Plus
-⁦⚪ 05:00  Al Shorta - Qamishli SC⁩
-        Amazon Prime Video (Watch it live)
-⁧⚪ 05:00  السلط - العربي⁩
-        الأردن الرياضية
-⁦⚪ 06:40  Al Shabab FC - Al Ettifaq⁩
-        Thmanyah
-⁦⚪ 06:45  Al Taawoun FC - Abha Club⁩
-        Thmanyah
-⁦⚪ 07:00  Asyut Petroleum - El-Mokawloon⁩
-        On Sport Max
-⁧⚪ 08:00  الجزيرة - الحسين⁩
-        الأردن الرياضية
-⁦⚪ 09:30  Al Hilal - Al Draih⁩
-        Thmanyah
-⁦⚪ 10:00  Real Avila - Getafe⁩
-        MBC Shahid
-⁦⚪ 10:00  Atl. Paso - Sevilla⁩
-        MBC Shahid
-⁦⚪ 10:00  El Geish - Al Ittihad Alexandria⁩
-        ON Sport
-⁦⚪ 11:00  Burnley U18 - Manchester United U18⁩
-        MUTV
-⁦⚪ 12:00  Tottenham - Fulham⁩
-        beIN 1 · Sky Main Event · beIN EN 1 +3
-⁦⚪ 12:00  Zaragoza - Burgos CF⁩
-        MBC Shahid
-⁦⚪ 12:00  Amorebieta - Osasuna⁩
-        MBC Shahid
-⁦⚪ 12:00  Jaen - Valencia⁩
-        MBC Shahid
-⁦⚪ 12:00  CD Coria - Malaga⁩
-        MBC Shahid
-⁦⚪ 12:00  Juventus - Sassuolo⁩
-        MBC Shahid · Premier Sports 1 · MBC Action +1</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_4.png" />
-  </programme>
-  <programme start="20261203121500 +0000" stop="20261203123000 +0000" channel="TodayMatches">
-    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨Phnom Penh Crown FC - Gangwon · beIN 2⁩⁩</title>
-    <desc lang="ar">مباريات الخميس 03/12 — بتوقيتك
-⁦🔴 04:15  Kitchee - Kuching City⁩
-        beIN 1
-⁦🔴 04:15  Phnom Penh Crown FC - Gangwon⁩
-        beIN 2
-⁦⏳ 04:30  Pharco FC - Ismaily SC⁩
-        ON Sport
-⁦⚪ 04:30  El-Mansoura SC - Al-Sekka Al-Hadid⁩
-        On Sport Plus
-⁦⚪ 05:00  Al Shorta - Qamishli SC⁩
-        Amazon Prime Video (Watch it live)
-⁧⚪ 05:00  السلط - العربي⁩
-        الأردن الرياضية
-⁦⚪ 06:40  Al Shabab FC - Al Ettifaq⁩
-        Thmanyah
-⁦⚪ 06:45  Al Taawoun FC - Abha Club⁩
-        Thmanyah
-⁦⚪ 07:00  Asyut Petroleum - El-Mokawloon⁩
-        On Sport Max
-⁧⚪ 08:00  الجزيرة - الحسين⁩
-        الأردن الرياضية
-⁦⚪ 09:30  Al Hilal - Al Draih⁩
-        Thmanyah
-⁦⚪ 10:00  Real Avila - Getafe⁩
-        MBC Shahid
-⁦⚪ 10:00  Atl. Paso - Sevilla⁩
-        MBC Shahid
-⁦⚪ 10:00  El Geish - Al Ittihad Alexandria⁩
-        ON Sport
-⁦⚪ 11:00  Burnley U18 - Manchester United U18⁩
-        MUTV
-⁦⚪ 12:00  Tottenham - Fulham⁩
-        beIN 1 · Sky Main Event · beIN EN 1 +3
-⁦⚪ 12:00  Zaragoza - Burgos CF⁩
-        MBC Shahid
-⁦⚪ 12:00  Amorebieta - Osasuna⁩
-        MBC Shahid
-⁦⚪ 12:00  Jaen - Valencia⁩
-        MBC Shahid
-⁦⚪ 12:00  CD Coria - Malaga⁩
-        MBC Shahid
-⁦⚪ 12:00  Juventus - Sassuolo⁩
-        MBC Shahid · Premier Sports 1 · MBC Action +1</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_4.png" />
+        Alwan 3 · Premier Sports 1
+⁦⚪ 12:00  Tottenham Hotspur - Fulham⁩
+        beIN 1 · Sky Main Event · beIN EN 1 +3</desc>
+    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_2.png" />
   </programme>
   <programme start="20261203123000 +0000" stop="20261203130000 +0000" channel="TodayMatches">
-    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨El-Mansoura SC - Al-Sekka Al-Hadid · On Sport Plus⁩⁩</title>
+    <title lang="ar">⁧⏳ بعد 30 دقيقة ⁨·⁩ ⁨السلط - العربي · الأردن الرياضية⁩⁩</title>
     <desc lang="ar">مباريات الخميس 03/12 — بتوقيتك
-⁦🔴 04:15  Kitchee - Kuching City⁩
-        beIN 1
-⁦🔴 04:15  Phnom Penh Crown FC - Gangwon⁩
-        beIN 2
-⁦🔴 04:30  Pharco FC - Ismaily SC⁩
-        ON Sport
-⁦🔴 04:30  El-Mansoura SC - Al-Sekka Al-Hadid⁩
-        On Sport Plus
-⁦⏳ 05:00  Al Shorta - Qamishli SC⁩
-        Amazon Prime Video (Watch it live)
-⁧⚪ 05:00  السلط - العربي⁩
+⁧⏳ 05:00  السلط - العربي⁩
         الأردن الرياضية
-⁦⚪ 06:40  Al Shabab FC - Al Ettifaq⁩
-        Thmanyah
-⁦⚪ 06:45  Al Taawoun FC - Abha Club⁩
-        Thmanyah
-⁦⚪ 07:00  Asyut Petroleum - El-Mokawloon⁩
-        On Sport Max
 ⁧⚪ 08:00  الجزيرة - الحسين⁩
         الأردن الرياضية
-⁦⚪ 09:30  Al Hilal - Al Draih⁩
-        Thmanyah
-⁦⚪ 10:00  Real Avila - Getafe⁩
-        MBC Shahid
-⁦⚪ 10:00  Atl. Paso - Sevilla⁩
-        MBC Shahid
-⁦⚪ 10:00  El Geish - Al Ittihad Alexandria⁩
-        ON Sport
 ⁦⚪ 11:00  Burnley U18 - Manchester United U18⁩
         MUTV
-⁦⚪ 12:00  Tottenham - Fulham⁩
-        beIN 1 · Sky Main Event · beIN EN 1 +3
-⁦⚪ 12:00  Zaragoza - Burgos CF⁩
-        MBC Shahid
-⁦⚪ 12:00  Amorebieta - Osasuna⁩
-        MBC Shahid
-⁦⚪ 12:00  Jaen - Valencia⁩
-        MBC Shahid
-⁦⚪ 12:00  CD Coria - Malaga⁩
-        MBC Shahid
 ⁦⚪ 12:00  Juventus - Sassuolo⁩
-        MBC Shahid · Premier Sports 1 · MBC Action +1</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_4.png" />
+        Alwan 3 · Premier Sports 1
+⁦⚪ 12:00  Tottenham Hotspur - Fulham⁩
+        beIN 1 · Sky Main Event · beIN EN 1 +3</desc>
+    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_2.png" />
   </programme>
-  <programme start="20261203130000 +0000" stop="20261203141000 +0000" channel="TodayMatches">
+  <programme start="20261203130000 +0000" stop="20261203145500 +0000" channel="TodayMatches">
     <title lang="ar">⁧🔴 مباشر ⁨·⁩ ⁨السلط - العربي · الأردن الرياضية⁩⁩</title>
     <desc lang="ar">مباريات الخميس 03/12 — بتوقيتك
-⁦🔴 04:15  Kitchee - Kuching City⁩
-        beIN 1
-⁦🔴 04:15  Phnom Penh Crown FC - Gangwon⁩
-        beIN 2
-⁦🔴 04:30  Pharco FC - Ismaily SC⁩
-        ON Sport
-⁦🔴 04:30  El-Mansoura SC - Al-Sekka Al-Hadid⁩
-        On Sport Plus
-⁦🔴 05:00  Al Shorta - Qamishli SC⁩
-        Amazon Prime Video (Watch it live)
 ⁧🔴 05:00  السلط - العربي⁩
         الأردن الرياضية
-⁦⏳ 06:40  Al Shabab FC - Al Ettifaq⁩
-        Thmanyah
-⁦⚪ 06:45  Al Taawoun FC - Abha Club⁩
-        Thmanyah
-⁦⚪ 07:00  Asyut Petroleum - El-Mokawloon⁩
-        On Sport Max
-⁧⚪ 08:00  الجزيرة - الحسين⁩
-        الأردن الرياضية
-⁦⚪ 09:30  Al Hilal - Al Draih⁩
-        Thmanyah
-⁦⚪ 10:00  Real Avila - Getafe⁩
-        MBC Shahid
-⁦⚪ 10:00  Atl. Paso - Sevilla⁩
-        MBC Shahid
-⁦⚪ 10:00  El Geish - Al Ittihad Alexandria⁩
-        ON Sport
-⁦⚪ 11:00  Burnley U18 - Manchester United U18⁩
-        MUTV
-⁦⚪ 12:00  Tottenham - Fulham⁩
-        beIN 1 · Sky Main Event · beIN EN 1 +3
-⁦⚪ 12:00  Zaragoza - Burgos CF⁩
-        MBC Shahid
-⁦⚪ 12:00  Amorebieta - Osasuna⁩
-        MBC Shahid
-⁦⚪ 12:00  Jaen - Valencia⁩
-        MBC Shahid
-⁦⚪ 12:00  CD Coria - Malaga⁩
-        MBC Shahid
-⁦⚪ 12:00  Juventus - Sassuolo⁩
-        MBC Shahid · Premier Sports 1 · MBC Action +1</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_4.png" />
-  </programme>
-  <programme start="20261203141000 +0000" stop="20261203142500 +0000" channel="TodayMatches">
-    <title lang="ar">⁧🔴 مباشر ⁨·⁩ ⁨السلط - العربي · الأردن الرياضية⁩⁩</title>
-    <desc lang="ar">مباريات الخميس 03/12 — بتوقيتك
-⁦🔴 04:30  Pharco FC - Ismaily SC⁩
-        ON Sport
-⁦🔴 04:30  El-Mansoura SC - Al-Sekka Al-Hadid⁩
-        On Sport Plus
-⁦🔴 05:00  Al Shorta - Qamishli SC⁩
-        Amazon Prime Video (Watch it live)
-⁧🔴 05:00  السلط - العربي⁩
-        الأردن الرياضية
-⁦⏳ 06:40  Al Shabab FC - Al Ettifaq⁩
-        Thmanyah
-⁦⚪ 06:45  Al Taawoun FC - Abha Club⁩
-        Thmanyah
-⁦⚪ 07:00  Asyut Petroleum - El-Mokawloon⁩
-        On Sport Max
-⁧⚪ 08:00  الجزيرة - الحسين⁩
-        الأردن الرياضية
-⁦⚪ 09:30  Al Hilal - Al Draih⁩
-        Thmanyah
-⁦⚪ 10:00  Real Avila - Getafe⁩
-        MBC Shahid
-⁦⚪ 10:00  Atl. Paso - Sevilla⁩
-        MBC Shahid
-⁦⚪ 10:00  El Geish - Al Ittihad Alexandria⁩
-        ON Sport
-⁦⚪ 11:00  Burnley U18 - Manchester United U18⁩
-        MUTV
-⁦⚪ 12:00  Tottenham - Fulham⁩
-        beIN 1 · Sky Main Event · beIN EN 1 +3
-⁦⚪ 12:00  Zaragoza - Burgos CF⁩
-        MBC Shahid
-⁦⚪ 12:00  Amorebieta - Osasuna⁩
-        MBC Shahid
-⁦⚪ 12:00  Jaen - Valencia⁩
-        MBC Shahid
-⁦⚪ 12:00  CD Coria - Malaga⁩
-        MBC Shahid
-⁦⚪ 12:00  Juventus - Sassuolo⁩
-        MBC Shahid · Premier Sports 1 · MBC Action +1</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_4.png" />
-  </programme>
-  <programme start="20261203142500 +0000" stop="20261203144000 +0000" channel="TodayMatches">
-    <title lang="ar">⁧🔴 مباشر ⁨·⁩ ⁨السلط - العربي · الأردن الرياضية⁩⁩</title>
-    <desc lang="ar">مباريات الخميس 03/12 — بتوقيتك
-⁦🔴 05:00  Al Shorta - Qamishli SC⁩
-        Amazon Prime Video (Watch it live)
-⁧🔴 05:00  السلط - العربي⁩
-        الأردن الرياضية
-⁦⏳ 06:40  Al Shabab FC - Al Ettifaq⁩
-        Thmanyah
-⁦⚪ 06:45  Al Taawoun FC - Abha Club⁩
-        Thmanyah
-⁦⚪ 07:00  Asyut Petroleum - El-Mokawloon⁩
-        On Sport Max
-⁧⚪ 08:00  الجزيرة - الحسين⁩
-        الأردن الرياضية
-⁦⚪ 09:30  Al Hilal - Al Draih⁩
-        Thmanyah
-⁦⚪ 10:00  Real Avila - Getafe⁩
-        MBC Shahid
-⁦⚪ 10:00  Atl. Paso - Sevilla⁩
-        MBC Shahid
-⁦⚪ 10:00  El Geish - Al Ittihad Alexandria⁩
-        ON Sport
-⁦⚪ 11:00  Burnley U18 - Manchester United U18⁩
-        MUTV
-⁦⚪ 12:00  Tottenham - Fulham⁩
-        beIN 1 · Sky Main Event · beIN EN 1 +3
-⁦⚪ 12:00  Zaragoza - Burgos CF⁩
-        MBC Shahid
-⁦⚪ 12:00  Amorebieta - Osasuna⁩
-        MBC Shahid
-⁦⚪ 12:00  Jaen - Valencia⁩
-        MBC Shahid
-⁦⚪ 12:00  CD Coria - Malaga⁩
-        MBC Shahid
-⁦⚪ 12:00  Juventus - Sassuolo⁩
-        MBC Shahid · Premier Sports 1 · MBC Action +1</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_4.png" />
-  </programme>
-  <programme start="20261203144000 +0000" stop="20261203144500 +0000" channel="TodayMatches">
-    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨Al Shabab FC - Al Ettifaq · Thmanyah⁩⁩</title>
-    <desc lang="ar">مباريات الخميس 03/12 — بتوقيتك
-⁦🔴 05:00  Al Shorta - Qamishli SC⁩
-        Amazon Prime Video (Watch it live)
-⁧🔴 05:00  السلط - العربي⁩
-        الأردن الرياضية
-⁦🔴 06:40  Al Shabab FC - Al Ettifaq⁩
-        Thmanyah
-⁦⏳ 06:45  Al Taawoun FC - Abha Club⁩
-        Thmanyah
-⁦⚪ 07:00  Asyut Petroleum - El-Mokawloon⁩
-        On Sport Max
-⁧⚪ 08:00  الجزيرة - الحسين⁩
-        الأردن الرياضية
-⁦⚪ 09:30  Al Hilal - Al Draih⁩
-        Thmanyah
-⁦⚪ 10:00  Real Avila - Getafe⁩
-        MBC Shahid
-⁦⚪ 10:00  Atl. Paso - Sevilla⁩
-        MBC Shahid
-⁦⚪ 10:00  El Geish - Al Ittihad Alexandria⁩
-        ON Sport
-⁦⚪ 11:00  Burnley U18 - Manchester United U18⁩
-        MUTV
-⁦⚪ 12:00  Tottenham - Fulham⁩
-        beIN 1 · Sky Main Event · beIN EN 1 +3
-⁦⚪ 12:00  Zaragoza - Burgos CF⁩
-        MBC Shahid
-⁦⚪ 12:00  Amorebieta - Osasuna⁩
-        MBC Shahid
-⁦⚪ 12:00  Jaen - Valencia⁩
-        MBC Shahid
-⁦⚪ 12:00  CD Coria - Malaga⁩
-        MBC Shahid
-⁦⚪ 12:00  Juventus - Sassuolo⁩
-        MBC Shahid · Premier Sports 1 · MBC Action +1</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_4.png" />
-  </programme>
-  <programme start="20261203144500 +0000" stop="20261203145500 +0000" channel="TodayMatches">
-    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨Al Taawoun FC - Abha Club · Thmanyah⁩⁩</title>
-    <desc lang="ar">مباريات الخميس 03/12 — بتوقيتك
-⁦🔴 05:00  Al Shorta - Qamishli SC⁩
-        Amazon Prime Video (Watch it live)
-⁧🔴 05:00  السلط - العربي⁩
-        الأردن الرياضية
-⁦🔴 06:40  Al Shabab FC - Al Ettifaq⁩
-        Thmanyah
-⁦🔴 06:45  Al Taawoun FC - Abha Club⁩
-        Thmanyah
-⁦⏳ 07:00  Asyut Petroleum - El-Mokawloon⁩
-        On Sport Max
-⁧⚪ 08:00  الجزيرة - الحسين⁩
-        الأردن الرياضية
-⁦⚪ 09:30  Al Hilal - Al Draih⁩
-        Thmanyah
-⁦⚪ 10:00  Real Avila - Getafe⁩
-        MBC Shahid
-⁦⚪ 10:00  Atl. Paso - Sevilla⁩
-        MBC Shahid
-⁦⚪ 10:00  El Geish - Al Ittihad Alexandria⁩
-        ON Sport
-⁦⚪ 11:00  Burnley U18 - Manchester United U18⁩
-        MUTV
-⁦⚪ 12:00  Tottenham - Fulham⁩
-        beIN 1 · Sky Main Event · beIN EN 1 +3
-⁦⚪ 12:00  Zaragoza - Burgos CF⁩
-        MBC Shahid
-⁦⚪ 12:00  Amorebieta - Osasuna⁩
-        MBC Shahid
-⁦⚪ 12:00  Jaen - Valencia⁩
-        MBC Shahid
-⁦⚪ 12:00  CD Coria - Malaga⁩
-        MBC Shahid
-⁦⚪ 12:00  Juventus - Sassuolo⁩
-        MBC Shahid · Premier Sports 1 · MBC Action +1</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_4.png" />
-  </programme>
-  <programme start="20261203145500 +0000" stop="20261203150000 +0000" channel="TodayMatches">
-    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨Al Taawoun FC - Abha Club · Thmanyah⁩⁩</title>
-    <desc lang="ar">مباريات الخميس 03/12 — بتوقيتك
-⁦🔴 06:40  Al Shabab FC - Al Ettifaq⁩
-        Thmanyah
-⁦🔴 06:45  Al Taawoun FC - Abha Club⁩
-        Thmanyah
-⁦⏳ 07:00  Asyut Petroleum - El-Mokawloon⁩
-        On Sport Max
-⁧⚪ 08:00  الجزيرة - الحسين⁩
-        الأردن الرياضية
-⁦⚪ 09:30  Al Hilal - Al Draih⁩
-        Thmanyah
-⁦⚪ 10:00  Real Avila - Getafe⁩
-        MBC Shahid
-⁦⚪ 10:00  Atl. Paso - Sevilla⁩
-        MBC Shahid
-⁦⚪ 10:00  El Geish - Al Ittihad Alexandria⁩
-        ON Sport
-⁦⚪ 11:00  Burnley U18 - Manchester United U18⁩
-        MUTV
-⁦⚪ 12:00  Tottenham - Fulham⁩
-        beIN 1 · Sky Main Event · beIN EN 1 +3
-⁦⚪ 12:00  Zaragoza - Burgos CF⁩
-        MBC Shahid
-⁦⚪ 12:00  Amorebieta - Osasuna⁩
-        MBC Shahid
-⁦⚪ 12:00  Jaen - Valencia⁩
-        MBC Shahid
-⁦⚪ 12:00  CD Coria - Malaga⁩
-        MBC Shahid
-⁦⚪ 12:00  Juventus - Sassuolo⁩
-        MBC Shahid · Premier Sports 1 · MBC Action +1</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_4.png" />
-  </programme>
-  <programme start="20261203150000 +0000" stop="20261203160000 +0000" channel="TodayMatches">
-    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨Asyut Petroleum - El-Mokawloon · On Sport Max⁩⁩</title>
-    <desc lang="ar">مباريات الخميس 03/12 — بتوقيتك
-⁦🔴 06:40  Al Shabab FC - Al Ettifaq⁩
-        Thmanyah
-⁦🔴 06:45  Al Taawoun FC - Abha Club⁩
-        Thmanyah
-⁦🔴 07:00  Asyut Petroleum - El-Mokawloon⁩
-        On Sport Max
 ⁧⏳ 08:00  الجزيرة - الحسين⁩
         الأردن الرياضية
-⁦⚪ 09:30  Al Hilal - Al Draih⁩
-        Thmanyah
-⁦⚪ 10:00  Real Avila - Getafe⁩
-        MBC Shahid
-⁦⚪ 10:00  Atl. Paso - Sevilla⁩
-        MBC Shahid
-⁦⚪ 10:00  El Geish - Al Ittihad Alexandria⁩
-        ON Sport
 ⁦⚪ 11:00  Burnley U18 - Manchester United U18⁩
         MUTV
-⁦⚪ 12:00  Tottenham - Fulham⁩
-        beIN 1 · Sky Main Event · beIN EN 1 +3
-⁦⚪ 12:00  Zaragoza - Burgos CF⁩
-        MBC Shahid
-⁦⚪ 12:00  Amorebieta - Osasuna⁩
-        MBC Shahid
-⁦⚪ 12:00  Jaen - Valencia⁩
-        MBC Shahid
-⁦⚪ 12:00  CD Coria - Malaga⁩
-        MBC Shahid
 ⁦⚪ 12:00  Juventus - Sassuolo⁩
-        MBC Shahid · Premier Sports 1 · MBC Action +1</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_4.png" />
+        Alwan 3 · Premier Sports 1
+⁦⚪ 12:00  Tottenham Hotspur - Fulham⁩
+        beIN 1 · Sky Main Event · beIN EN 1 +3</desc>
+    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_2.png" />
   </programme>
-  <programme start="20261203160000 +0000" stop="20261203163500 +0000" channel="TodayMatches">
-    <title lang="ar">⁧🔴 مباشر ⁨·⁩ ⁨الجزيرة - الحسين · الأردن الرياضية⁩⁩</title>
+  <programme start="20261203145500 +0000" stop="20261203150000 +0000" channel="TodayMatches">
+    <title lang="ar">⁧⏳ بعد ساعة و5 دقائق ⁨·⁩ ⁨الجزيرة - الحسين · الأردن الرياضية⁩⁩</title>
     <desc lang="ar">مباريات الخميس 03/12 — بتوقيتك
-⁦🔴 06:40  Al Shabab FC - Al Ettifaq⁩
-        Thmanyah
-⁦🔴 06:45  Al Taawoun FC - Abha Club⁩
-        Thmanyah
-⁦🔴 07:00  Asyut Petroleum - El-Mokawloon⁩
-        On Sport Max
-⁧🔴 08:00  الجزيرة - الحسين⁩
+⁧⏳ 08:00  الجزيرة - الحسين⁩
         الأردن الرياضية
-⁦⏳ 09:30  Al Hilal - Al Draih⁩
-        Thmanyah
-⁦⚪ 10:00  Real Avila - Getafe⁩
-        MBC Shahid
-⁦⚪ 10:00  Atl. Paso - Sevilla⁩
-        MBC Shahid
-⁦⚪ 10:00  El Geish - Al Ittihad Alexandria⁩
-        ON Sport
 ⁦⚪ 11:00  Burnley U18 - Manchester United U18⁩
         MUTV
-⁦⚪ 12:00  Tottenham - Fulham⁩
-        beIN 1 · Sky Main Event · beIN EN 1 +3
-⁦⚪ 12:00  Zaragoza - Burgos CF⁩
-        MBC Shahid
-⁦⚪ 12:00  Amorebieta - Osasuna⁩
-        MBC Shahid
-⁦⚪ 12:00  Jaen - Valencia⁩
-        MBC Shahid
-⁦⚪ 12:00  CD Coria - Malaga⁩
-        MBC Shahid
 ⁦⚪ 12:00  Juventus - Sassuolo⁩
-        MBC Shahid · Premier Sports 1 · MBC Action +1</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_4.png" />
+        Alwan 3 · Premier Sports 1
+⁦⚪ 12:00  Tottenham Hotspur - Fulham⁩
+        beIN 1 · Sky Main Event · beIN EN 1 +3</desc>
+    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_2.png" />
   </programme>
-  <programme start="20261203163500 +0000" stop="20261203164000 +0000" channel="TodayMatches">
-    <title lang="ar">⁧🔴 مباشر ⁨·⁩ ⁨الجزيرة - الحسين · الأردن الرياضية⁩⁩</title>
+  <programme start="20261203150000 +0000" stop="20261203153000 +0000" channel="TodayMatches">
+    <title lang="ar">⁧⏳ بعد ساعة ⁨·⁩ ⁨الجزيرة - الحسين · الأردن الرياضية⁩⁩</title>
     <desc lang="ar">مباريات الخميس 03/12 — بتوقيتك
-⁦🔴 06:45  Al Taawoun FC - Abha Club⁩
-        Thmanyah
-⁦🔴 07:00  Asyut Petroleum - El-Mokawloon⁩
-        On Sport Max
-⁧🔴 08:00  الجزيرة - الحسين⁩
+⁧⏳ 08:00  الجزيرة - الحسين⁩
         الأردن الرياضية
-⁦⏳ 09:30  Al Hilal - Al Draih⁩
-        Thmanyah
-⁦⚪ 10:00  Real Avila - Getafe⁩
-        MBC Shahid
-⁦⚪ 10:00  Atl. Paso - Sevilla⁩
-        MBC Shahid
-⁦⚪ 10:00  El Geish - Al Ittihad Alexandria⁩
-        ON Sport
 ⁦⚪ 11:00  Burnley U18 - Manchester United U18⁩
         MUTV
-⁦⚪ 12:00  Tottenham - Fulham⁩
-        beIN 1 · Sky Main Event · beIN EN 1 +3
-⁦⚪ 12:00  Zaragoza - Burgos CF⁩
-        MBC Shahid
-⁦⚪ 12:00  Amorebieta - Osasuna⁩
-        MBC Shahid
-⁦⚪ 12:00  Jaen - Valencia⁩
-        MBC Shahid
-⁦⚪ 12:00  CD Coria - Malaga⁩
-        MBC Shahid
 ⁦⚪ 12:00  Juventus - Sassuolo⁩
-        MBC Shahid · Premier Sports 1 · MBC Action +1</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_4.png" />
+        Alwan 3 · Premier Sports 1
+⁦⚪ 12:00  Tottenham Hotspur - Fulham⁩
+        beIN 1 · Sky Main Event · beIN EN 1 +3</desc>
+    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_2.png" />
   </programme>
-  <programme start="20261203164000 +0000" stop="20261203165500 +0000" channel="TodayMatches">
-    <title lang="ar">⁧🔴 مباشر ⁨·⁩ ⁨الجزيرة - الحسين · الأردن الرياضية⁩⁩</title>
+  <programme start="20261203153000 +0000" stop="20261203160000 +0000" channel="TodayMatches">
+    <title lang="ar">⁧⏳ بعد 30 دقيقة ⁨·⁩ ⁨الجزيرة - الحسين · الأردن الرياضية⁩⁩</title>
     <desc lang="ar">مباريات الخميس 03/12 — بتوقيتك
-⁦🔴 07:00  Asyut Petroleum - El-Mokawloon⁩
-        On Sport Max
-⁧🔴 08:00  الجزيرة - الحسين⁩
+⁧⏳ 08:00  الجزيرة - الحسين⁩
         الأردن الرياضية
-⁦⏳ 09:30  Al Hilal - Al Draih⁩
-        Thmanyah
-⁦⚪ 10:00  Real Avila - Getafe⁩
-        MBC Shahid
-⁦⚪ 10:00  Atl. Paso - Sevilla⁩
-        MBC Shahid
-⁦⚪ 10:00  El Geish - Al Ittihad Alexandria⁩
-        ON Sport
 ⁦⚪ 11:00  Burnley U18 - Manchester United U18⁩
         MUTV
-⁦⚪ 12:00  Tottenham - Fulham⁩
-        beIN 1 · Sky Main Event · beIN EN 1 +3
-⁦⚪ 12:00  Zaragoza - Burgos CF⁩
-        MBC Shahid
-⁦⚪ 12:00  Amorebieta - Osasuna⁩
-        MBC Shahid
-⁦⚪ 12:00  Jaen - Valencia⁩
-        MBC Shahid
-⁦⚪ 12:00  CD Coria - Malaga⁩
-        MBC Shahid
 ⁦⚪ 12:00  Juventus - Sassuolo⁩
-        MBC Shahid · Premier Sports 1 · MBC Action +1</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_4.png" />
+        Alwan 3 · Premier Sports 1
+⁦⚪ 12:00  Tottenham Hotspur - Fulham⁩
+        beIN 1 · Sky Main Event · beIN EN 1 +3</desc>
+    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_2.png" />
   </programme>
-  <programme start="20261203165500 +0000" stop="20261203173000 +0000" channel="TodayMatches">
+  <programme start="20261203160000 +0000" stop="20261203175500 +0000" channel="TodayMatches">
     <title lang="ar">⁧🔴 مباشر ⁨·⁩ ⁨الجزيرة - الحسين · الأردن الرياضية⁩⁩</title>
     <desc lang="ar">مباريات الخميس 03/12 — بتوقيتك
 ⁧🔴 08:00  الجزيرة - الحسين⁩
         الأردن الرياضية
-⁦⏳ 09:30  Al Hilal - Al Draih⁩
-        Thmanyah
-⁦⚪ 10:00  Real Avila - Getafe⁩
-        MBC Shahid
-⁦⚪ 10:00  Atl. Paso - Sevilla⁩
-        MBC Shahid
-⁦⚪ 10:00  El Geish - Al Ittihad Alexandria⁩
-        ON Sport
-⁦⚪ 11:00  Burnley U18 - Manchester United U18⁩
-        MUTV
-⁦⚪ 12:00  Tottenham - Fulham⁩
-        beIN 1 · Sky Main Event · beIN EN 1 +3
-⁦⚪ 12:00  Zaragoza - Burgos CF⁩
-        MBC Shahid
-⁦⚪ 12:00  Amorebieta - Osasuna⁩
-        MBC Shahid
-⁦⚪ 12:00  Jaen - Valencia⁩
-        MBC Shahid
-⁦⚪ 12:00  CD Coria - Malaga⁩
-        MBC Shahid
-⁦⚪ 12:00  Juventus - Sassuolo⁩
-        MBC Shahid · Premier Sports 1 · MBC Action +1</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_4.png" />
-  </programme>
-  <programme start="20261203173000 +0000" stop="20261203175500 +0000" channel="TodayMatches">
-    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨Al Hilal - Al Draih · Thmanyah⁩⁩</title>
-    <desc lang="ar">مباريات الخميس 03/12 — بتوقيتك
-⁧🔴 08:00  الجزيرة - الحسين⁩
-        الأردن الرياضية
-⁦🔴 09:30  Al Hilal - Al Draih⁩
-        Thmanyah
-⁦⏳ 10:00  Real Avila - Getafe⁩
-        MBC Shahid
-⁦⚪ 10:00  Atl. Paso - Sevilla⁩
-        MBC Shahid
-⁦⚪ 10:00  El Geish - Al Ittihad Alexandria⁩
-        ON Sport
-⁦⚪ 11:00  Burnley U18 - Manchester United U18⁩
-        MUTV
-⁦⚪ 12:00  Tottenham - Fulham⁩
-        beIN 1 · Sky Main Event · beIN EN 1 +3
-⁦⚪ 12:00  Zaragoza - Burgos CF⁩
-        MBC Shahid
-⁦⚪ 12:00  Amorebieta - Osasuna⁩
-        MBC Shahid
-⁦⚪ 12:00  Jaen - Valencia⁩
-        MBC Shahid
-⁦⚪ 12:00  CD Coria - Malaga⁩
-        MBC Shahid
-⁦⚪ 12:00  Juventus - Sassuolo⁩
-        MBC Shahid · Premier Sports 1 · MBC Action +1</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_4.png" />
-  </programme>
-  <programme start="20261203175500 +0000" stop="20261203180000 +0000" channel="TodayMatches">
-    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨Al Hilal - Al Draih · Thmanyah⁩⁩</title>
-    <desc lang="ar">مباريات الخميس 03/12 — بتوقيتك
-⁦🔴 09:30  Al Hilal - Al Draih⁩
-        Thmanyah
-⁦⏳ 10:00  Real Avila - Getafe⁩
-        MBC Shahid
-⁦⚪ 10:00  Atl. Paso - Sevilla⁩
-        MBC Shahid
-⁦⚪ 10:00  El Geish - Al Ittihad Alexandria⁩
-        ON Sport
-⁦⚪ 11:00  Burnley U18 - Manchester United U18⁩
-        MUTV
-⁦⚪ 12:00  Tottenham - Fulham⁩
-        beIN 1 · Sky Main Event · beIN EN 1 +3
-⁦⚪ 12:00  Zaragoza - Burgos CF⁩
-        MBC Shahid
-⁦⚪ 12:00  Amorebieta - Osasuna⁩
-        MBC Shahid
-⁦⚪ 12:00  Jaen - Valencia⁩
-        MBC Shahid
-⁦⚪ 12:00  CD Coria - Malaga⁩
-        MBC Shahid
-⁦⚪ 12:00  Juventus - Sassuolo⁩
-        MBC Shahid · Premier Sports 1 · MBC Action +1</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_4.png" />
-  </programme>
-  <programme start="20261203180000 +0000" stop="20261203190000 +0000" channel="TodayMatches">
-    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨El Geish - Al Ittihad Alexandria · ON Sport⁩⁩</title>
-    <desc lang="ar">مباريات الخميس 03/12 — بتوقيتك
-⁦🔴 09:30  Al Hilal - Al Draih⁩
-        Thmanyah
-⁦🔴 10:00  Real Avila - Getafe⁩
-        MBC Shahid
-⁦🔴 10:00  Atl. Paso - Sevilla⁩
-        MBC Shahid
-⁦🔴 10:00  El Geish - Al Ittihad Alexandria⁩
-        ON Sport
 ⁦⏳ 11:00  Burnley U18 - Manchester United U18⁩
         MUTV
-⁦⚪ 12:00  Tottenham - Fulham⁩
-        beIN 1 · Sky Main Event · beIN EN 1 +3
-⁦⚪ 12:00  Zaragoza - Burgos CF⁩
-        MBC Shahid
-⁦⚪ 12:00  Amorebieta - Osasuna⁩
-        MBC Shahid
-⁦⚪ 12:00  Jaen - Valencia⁩
-        MBC Shahid
-⁦⚪ 12:00  CD Coria - Malaga⁩
-        MBC Shahid
 ⁦⚪ 12:00  Juventus - Sassuolo⁩
-        MBC Shahid · Premier Sports 1 · MBC Action +1</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_4.png" />
+        Alwan 3 · Premier Sports 1
+⁦⚪ 12:00  Tottenham Hotspur - Fulham⁩
+        beIN 1 · Sky Main Event · beIN EN 1 +3</desc>
+    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_2.png" />
   </programme>
-  <programme start="20261203190000 +0000" stop="20261203192500 +0000" channel="TodayMatches">
-    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨Burnley U18 - Manchester United U18 · MUTV⁩⁩</title>
+  <programme start="20261203175500 +0000" stop="20261203180000 +0000" channel="TodayMatches">
+    <title lang="ar">⁦⏳ بعد ساعة و5 دقائق ⁨·⁩ ⁨Burnley U18 - Manchester United U18 · MUTV⁩⁩</title>
     <desc lang="ar">مباريات الخميس 03/12 — بتوقيتك
-⁦🔴 09:30  Al Hilal - Al Draih⁩
-        Thmanyah
-⁦🔴 10:00  Real Avila - Getafe⁩
-        MBC Shahid
-⁦🔴 10:00  Atl. Paso - Sevilla⁩
-        MBC Shahid
-⁦🔴 10:00  El Geish - Al Ittihad Alexandria⁩
-        ON Sport
-⁦🔴 11:00  Burnley U18 - Manchester United U18⁩
+⁦⏳ 11:00  Burnley U18 - Manchester United U18⁩
         MUTV
-⁦⏳ 12:00  Tottenham - Fulham⁩
-        beIN 1 · Sky Main Event · beIN EN 1 +3
-⁦⚪ 12:00  Zaragoza - Burgos CF⁩
-        MBC Shahid
-⁦⚪ 12:00  Amorebieta - Osasuna⁩
-        MBC Shahid
-⁦⚪ 12:00  Jaen - Valencia⁩
-        MBC Shahid
-⁦⚪ 12:00  CD Coria - Malaga⁩
-        MBC Shahid
 ⁦⚪ 12:00  Juventus - Sassuolo⁩
-        MBC Shahid · Premier Sports 1 · MBC Action +1</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_4.png" />
+        Alwan 3 · Premier Sports 1
+⁦⚪ 12:00  Tottenham Hotspur - Fulham⁩
+        beIN 1 · Sky Main Event · beIN EN 1 +3</desc>
+    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_2.png" />
   </programme>
-  <programme start="20261203192500 +0000" stop="20261203195500 +0000" channel="TodayMatches">
-    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨Burnley U18 - Manchester United U18 · MUTV⁩⁩</title>
+  <programme start="20261203180000 +0000" stop="20261203183000 +0000" channel="TodayMatches">
+    <title lang="ar">⁦⏳ بعد ساعة ⁨·⁩ ⁨Burnley U18 - Manchester United U18 · MUTV⁩⁩</title>
     <desc lang="ar">مباريات الخميس 03/12 — بتوقيتك
-⁦🔴 10:00  Real Avila - Getafe⁩
-        MBC Shahid
-⁦🔴 10:00  Atl. Paso - Sevilla⁩
-        MBC Shahid
-⁦🔴 10:00  El Geish - Al Ittihad Alexandria⁩
-        ON Sport
-⁦🔴 11:00  Burnley U18 - Manchester United U18⁩
+⁦⏳ 11:00  Burnley U18 - Manchester United U18⁩
         MUTV
-⁦⏳ 12:00  Tottenham - Fulham⁩
-        beIN 1 · Sky Main Event · beIN EN 1 +3
-⁦⚪ 12:00  Zaragoza - Burgos CF⁩
-        MBC Shahid
-⁦⚪ 12:00  Amorebieta - Osasuna⁩
-        MBC Shahid
-⁦⚪ 12:00  Jaen - Valencia⁩
-        MBC Shahid
-⁦⚪ 12:00  CD Coria - Malaga⁩
-        MBC Shahid
 ⁦⚪ 12:00  Juventus - Sassuolo⁩
-        MBC Shahid · Premier Sports 1 · MBC Action +1</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_4.png" />
+        Alwan 3 · Premier Sports 1
+⁦⚪ 12:00  Tottenham Hotspur - Fulham⁩
+        beIN 1 · Sky Main Event · beIN EN 1 +3</desc>
+    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_2.png" />
   </programme>
-  <programme start="20261203195500 +0000" stop="20261203200000 +0000" channel="TodayMatches">
+  <programme start="20261203183000 +0000" stop="20261203190000 +0000" channel="TodayMatches">
+    <title lang="ar">⁦⏳ بعد 30 دقيقة ⁨·⁩ ⁨Burnley U18 - Manchester United U18 · MUTV⁩⁩</title>
+    <desc lang="ar">مباريات الخميس 03/12 — بتوقيتك
+⁦⏳ 11:00  Burnley U18 - Manchester United U18⁩
+        MUTV
+⁦⚪ 12:00  Juventus - Sassuolo⁩
+        Alwan 3 · Premier Sports 1
+⁦⚪ 12:00  Tottenham Hotspur - Fulham⁩
+        beIN 1 · Sky Main Event · beIN EN 1 +3</desc>
+    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_2.png" />
+  </programme>
+  <programme start="20261203190000 +0000" stop="20261203200000 +0000" channel="TodayMatches">
     <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨Burnley U18 - Manchester United U18 · MUTV⁩⁩</title>
     <desc lang="ar">مباريات الخميس 03/12 — بتوقيتك
 ⁦🔴 11:00  Burnley U18 - Manchester United U18⁩
         MUTV
-⁦⏳ 12:00  Tottenham - Fulham⁩
-        beIN 1 · Sky Main Event · beIN EN 1 +3
-⁦⚪ 12:00  Zaragoza - Burgos CF⁩
-        MBC Shahid
-⁦⚪ 12:00  Amorebieta - Osasuna⁩
-        MBC Shahid
-⁦⚪ 12:00  Jaen - Valencia⁩
-        MBC Shahid
-⁦⚪ 12:00  CD Coria - Malaga⁩
-        MBC Shahid
-⁦⚪ 12:00  Juventus - Sassuolo⁩
-        MBC Shahid · Premier Sports 1 · MBC Action +1</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_4.png" />
+⁦⏳ 12:00  Juventus - Sassuolo⁩
+        Alwan 3 · Premier Sports 1
+⁦⚪ 12:00  Tottenham Hotspur - Fulham⁩
+        beIN 1 · Sky Main Event · beIN EN 1 +3</desc>
+    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_2.png" />
   </programme>
   <programme start="20261203200000 +0000" stop="20261203205500 +0000" channel="TodayMatches">
-    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨Juventus - Sassuolo · MBC Shahid · Premier Sports 1 · MBC Action +1⁩⁩</title>
+    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨Tottenham Hotspur - Fulham · beIN 1 · Sky Main Event · beIN EN 1 +3⁩⁩</title>
     <desc lang="ar">مباريات الخميس 03/12 — بتوقيتك
 ⁦🔴 11:00  Burnley U18 - Manchester United U18⁩
         MUTV
-⁦🔴 12:00  Tottenham - Fulham⁩
-        beIN 1 · Sky Main Event · beIN EN 1 +3
-⁦🔴 12:00  Zaragoza - Burgos CF⁩
-        MBC Shahid
-⁦🔴 12:00  Amorebieta - Osasuna⁩
-        MBC Shahid
-⁦🔴 12:00  Jaen - Valencia⁩
-        MBC Shahid
-⁦🔴 12:00  CD Coria - Malaga⁩
-        MBC Shahid
 ⁦🔴 12:00  Juventus - Sassuolo⁩
-        MBC Shahid · Premier Sports 1 · MBC Action +1</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_4.png" />
+        Alwan 3 · Premier Sports 1
+⁦🔴 12:00  Tottenham Hotspur - Fulham⁩
+        beIN 1 · Sky Main Event · beIN EN 1 +3</desc>
+    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_2.png" />
   </programme>
   <programme start="20261203205500 +0000" stop="20261203215500 +0000" channel="TodayMatches">
-    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨Juventus - Sassuolo · MBC Shahid · Premier Sports 1 · MBC Action +1⁩⁩</title>
+    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨Tottenham Hotspur - Fulham · beIN 1 · Sky Main Event · beIN EN 1 +3⁩⁩</title>
     <desc lang="ar">مباريات الخميس 03/12 — بتوقيتك
-⁦🔴 12:00  Tottenham - Fulham⁩
-        beIN 1 · Sky Main Event · beIN EN 1 +3
-⁦🔴 12:00  Zaragoza - Burgos CF⁩
-        MBC Shahid
-⁦🔴 12:00  Amorebieta - Osasuna⁩
-        MBC Shahid
-⁦🔴 12:00  Jaen - Valencia⁩
-        MBC Shahid
-⁦🔴 12:00  CD Coria - Malaga⁩
-        MBC Shahid
 ⁦🔴 12:00  Juventus - Sassuolo⁩
-        MBC Shahid · Premier Sports 1 · MBC Action +1</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_4.png" />
+        Alwan 3 · Premier Sports 1
+⁦🔴 12:00  Tottenham Hotspur - Fulham⁩
+        beIN 1 · Sky Main Event · beIN EN 1 +3</desc>
+    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_2.png" />
   </programme>
   <programme start="20261203215500 +0000" stop="20261204080000 +0000" channel="TodayMatches">
-    <title lang="ar">⁧انتهت مباريات اليوم — 25 مباراة⁩</title>
+    <title lang="ar">⁧انتهت مباريات اليوم — 5 مباريات⁩</title>
     <desc lang="ar">مباريات الخميس 03/12 — بتوقيتك
 انتهت مباريات اليوم</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_4.png" />
+    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_2.png" />
   </programme>
-  <programme start="20261204080000 +0000" stop="20261204093000 +0000" channel="TodayMatches">
-    <title lang="ar">⁦⏳ بعد 4 ساعات و30 دقيقة ⁨·⁩ ⁨Tersana SC - El Entag El Harby · ON Sport⁩⁩</title>
+  <programme start="20261204080000 +0000" stop="20261204130000 +0000" channel="TodayMatches">
+    <title lang="ar">⁧⏳ بعد 8 ساعات ⁨·⁩ ⁨الفيصلي - الوحدات · الأردن الرياضية⁩⁩</title>
     <desc lang="ar">مباريات الجمعة 04/12 — بتوقيتك
-⁦⏳ 04:30  Tersana SC - El Entag El Harby⁩
-        ON Sport
-⁦⚪ 04:30  Malyet Kafr El Zayat - Telecom Egypt SC⁩
-        On Sport Max
-⁦⚪ 04:40  NEOM SC - Al Kholood⁩
-        Thmanyah
-⁦⚪ 04:55  Khaleej FC - Al-Ittihad Jeddah Club⁩
-        Thmanyah
-⁦⚪ 07:15  Al Ahli - Al Faisaly FC⁩
-        Thmanyah
-⁦⚪ 08:00  Durban City - Azam FC⁩
-        beIN 2
-⁧⚪ 08:00  الفيصلي - الوحدات⁩
+⁧⏳ 08:00  الفيصلي - الوحدات⁩
         الأردن الرياضية
 ⁦⚪ 08:50  Galatasaray - Çaykur Rizespor⁩
         beIN 1 · beIN 1 TR · beIN EN 1
-⁦⚪ 09:30  Al Nassr - Al Qadisiya⁩
-        Thmanyah
-⁦⚪ 11:00  MC Alger - Zamalek SC⁩
-        beIN 2 · TV1 Algerian
-⁦⚪ 11:30  Bayern Munich - Paderborn⁩
-        MBC Shahid
 ⁦⚪ 11:30  Wimborne Town - Bradford City⁩
         TNT 1 · HBO Max
 ⁦⚪ 11:45  Toulouse - PSG⁩
         beIN 1 · Ligue1+ · beIN FR 2
-⁦⚪ 11:45  Bologna - AS Roma⁩
-        Starzplay · DAZN
-⁦⚪ 12:00  Alaves - Espanyol⁩
-        beIN 3 · LALIGATV
-⁦⚪ 12:00  Sheffield Utd - West Ham⁩
-        beIN 4 · Sky Main Event · beIN 1 EN +1
-⁦⚪ 16:00  Hottin - Al Karamah⁩
-        Ana Syria</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_8.png" />
+⁦⚪ 11:45  Bologna - Roma⁩
+        DAZN
+⁦⚪ 12:00  Sheffield United - West Ham United⁩
+        beIN 4 · Sky Main Event · beIN EN 1 +1
+⁦⚪ 12:00  Alavés - Espanyol⁩
+        beIN 3 · LALIGATV</desc>
+    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_3.png" />
   </programme>
-  <programme start="20261204093000 +0000" stop="20261204094000 +0000" channel="TodayMatches">
-    <title lang="ar">⁦⏳ بعد 3 ساعات ⁨·⁩ ⁨Tersana SC - El Entag El Harby · ON Sport⁩⁩</title>
+  <programme start="20261204130000 +0000" stop="20261204135000 +0000" channel="TodayMatches">
+    <title lang="ar">⁧⏳ بعد 3 ساعات ⁨·⁩ ⁨الفيصلي - الوحدات · الأردن الرياضية⁩⁩</title>
     <desc lang="ar">مباريات الجمعة 04/12 — بتوقيتك
-⁦⏳ 04:30  Tersana SC - El Entag El Harby⁩
-        ON Sport
-⁦⚪ 04:30  Malyet Kafr El Zayat - Telecom Egypt SC⁩
-        On Sport Max
-⁦⚪ 04:40  NEOM SC - Al Kholood⁩
-        Thmanyah
-⁦⚪ 04:55  Khaleej FC - Al-Ittihad Jeddah Club⁩
-        Thmanyah
-⁦⚪ 07:15  Al Ahli - Al Faisaly FC⁩
-        Thmanyah
-⁦⚪ 08:00  Durban City - Azam FC⁩
-        beIN 2
-⁧⚪ 08:00  الفيصلي - الوحدات⁩
+⁧⏳ 08:00  الفيصلي - الوحدات⁩
         الأردن الرياضية
 ⁦⚪ 08:50  Galatasaray - Çaykur Rizespor⁩
         beIN 1 · beIN 1 TR · beIN EN 1
-⁦⚪ 09:30  Al Nassr - Al Qadisiya⁩
-        Thmanyah
-⁦⚪ 11:00  MC Alger - Zamalek SC⁩
-        beIN 2 · TV1 Algerian
-⁦⚪ 11:30  Bayern Munich - Paderborn⁩
-        MBC Shahid
 ⁦⚪ 11:30  Wimborne Town - Bradford City⁩
         TNT 1 · HBO Max
 ⁦⚪ 11:45  Toulouse - PSG⁩
         beIN 1 · Ligue1+ · beIN FR 2
-⁦⚪ 11:45  Bologna - AS Roma⁩
-        Starzplay · DAZN
-⁦⚪ 12:00  Alaves - Espanyol⁩
-        beIN 3 · LALIGATV
-⁦⚪ 12:00  Sheffield Utd - West Ham⁩
-        beIN 4 · Sky Main Event · beIN 1 EN +1
-⁦⚪ 16:00  Hottin - Al Karamah⁩
-        Ana Syria</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_8.png" />
+⁦⚪ 11:45  Bologna - Roma⁩
+        DAZN
+⁦⚪ 12:00  Sheffield United - West Ham United⁩
+        beIN 4 · Sky Main Event · beIN EN 1 +1
+⁦⚪ 12:00  Alavés - Espanyol⁩
+        beIN 3 · LALIGATV</desc>
+    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_3.png" />
   </programme>
-  <programme start="20261204094000 +0000" stop="20261204095500 +0000" channel="TodayMatches">
-    <title lang="ar">⁦⏳ بعد ساعتين و50 دقيقة ⁨·⁩ ⁨Tersana SC - El Entag El Harby · ON Sport⁩⁩</title>
+  <programme start="20261204135000 +0000" stop="20261204140000 +0000" channel="TodayMatches">
+    <title lang="ar">⁧⏳ بعد ساعتين و10 دقائق ⁨·⁩ ⁨الفيصلي - الوحدات · الأردن الرياضية⁩⁩</title>
     <desc lang="ar">مباريات الجمعة 04/12 — بتوقيتك
-⁦⏳ 04:30  Tersana SC - El Entag El Harby⁩
-        ON Sport
-⁦⚪ 04:30  Malyet Kafr El Zayat - Telecom Egypt SC⁩
-        On Sport Max
-⁦⚪ 04:40  NEOM SC - Al Kholood⁩
-        Thmanyah
-⁦⚪ 04:55  Khaleej FC - Al-Ittihad Jeddah Club⁩
-        Thmanyah
-⁦⚪ 07:15  Al Ahli - Al Faisaly FC⁩
-        Thmanyah
-⁦⚪ 08:00  Durban City - Azam FC⁩
-        beIN 2
-⁧⚪ 08:00  الفيصلي - الوحدات⁩
+⁧⏳ 08:00  الفيصلي - الوحدات⁩
         الأردن الرياضية
 ⁦⚪ 08:50  Galatasaray - Çaykur Rizespor⁩
         beIN 1 · beIN 1 TR · beIN EN 1
-⁦⚪ 09:30  Al Nassr - Al Qadisiya⁩
-        Thmanyah
-⁦⚪ 11:00  MC Alger - Zamalek SC⁩
-        beIN 2 · TV1 Algerian
-⁦⚪ 11:30  Bayern Munich - Paderborn⁩
-        MBC Shahid
 ⁦⚪ 11:30  Wimborne Town - Bradford City⁩
         TNT 1 · HBO Max
 ⁦⚪ 11:45  Toulouse - PSG⁩
         beIN 1 · Ligue1+ · beIN FR 2
-⁦⚪ 11:45  Bologna - AS Roma⁩
-        Starzplay · DAZN
-⁦⚪ 12:00  Alaves - Espanyol⁩
-        beIN 3 · LALIGATV
-⁦⚪ 12:00  Sheffield Utd - West Ham⁩
-        beIN 4 · Sky Main Event · beIN 1 EN +1
-⁦⚪ 16:00  Hottin - Al Karamah⁩
-        Ana Syria</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_8.png" />
+⁦⚪ 11:45  Bologna - Roma⁩
+        DAZN
+⁦⚪ 12:00  Sheffield United - West Ham United⁩
+        beIN 4 · Sky Main Event · beIN EN 1 +1
+⁦⚪ 12:00  Alavés - Espanyol⁩
+        beIN 3 · LALIGATV</desc>
+    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_3.png" />
   </programme>
-  <programme start="20261204095500 +0000" stop="20261204103000 +0000" channel="TodayMatches">
-    <title lang="ar">⁦⏳ بعد ساعتين و35 دقيقة ⁨·⁩ ⁨Tersana SC - El Entag El Harby · ON Sport⁩⁩</title>
+  <programme start="20261204140000 +0000" stop="20261204145000 +0000" channel="TodayMatches">
+    <title lang="ar">⁧⏳ بعد ساعتين ⁨·⁩ ⁨الفيصلي - الوحدات · الأردن الرياضية⁩⁩</title>
     <desc lang="ar">مباريات الجمعة 04/12 — بتوقيتك
-⁦⏳ 04:30  Tersana SC - El Entag El Harby⁩
-        ON Sport
-⁦⚪ 04:30  Malyet Kafr El Zayat - Telecom Egypt SC⁩
-        On Sport Max
-⁦⚪ 04:40  NEOM SC - Al Kholood⁩
-        Thmanyah
-⁦⚪ 04:55  Khaleej FC - Al-Ittihad Jeddah Club⁩
-        Thmanyah
-⁦⚪ 07:15  Al Ahli - Al Faisaly FC⁩
-        Thmanyah
-⁦⚪ 08:00  Durban City - Azam FC⁩
-        beIN 2
-⁧⚪ 08:00  الفيصلي - الوحدات⁩
+⁧⏳ 08:00  الفيصلي - الوحدات⁩
         الأردن الرياضية
 ⁦⚪ 08:50  Galatasaray - Çaykur Rizespor⁩
         beIN 1 · beIN 1 TR · beIN EN 1
-⁦⚪ 09:30  Al Nassr - Al Qadisiya⁩
-        Thmanyah
-⁦⚪ 11:00  MC Alger - Zamalek SC⁩
-        beIN 2 · TV1 Algerian
-⁦⚪ 11:30  Bayern Munich - Paderborn⁩
-        MBC Shahid
 ⁦⚪ 11:30  Wimborne Town - Bradford City⁩
         TNT 1 · HBO Max
 ⁦⚪ 11:45  Toulouse - PSG⁩
         beIN 1 · Ligue1+ · beIN FR 2
-⁦⚪ 11:45  Bologna - AS Roma⁩
-        Starzplay · DAZN
-⁦⚪ 12:00  Alaves - Espanyol⁩
-        beIN 3 · LALIGATV
-⁦⚪ 12:00  Sheffield Utd - West Ham⁩
-        beIN 4 · Sky Main Event · beIN 1 EN +1
-⁦⚪ 16:00  Hottin - Al Karamah⁩
-        Ana Syria</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_8.png" />
-  </programme>
-  <programme start="20261204103000 +0000" stop="20261204104000 +0000" channel="TodayMatches">
-    <title lang="ar">⁦⏳ بعد ساعتين ⁨·⁩ ⁨Tersana SC - El Entag El Harby · ON Sport⁩⁩</title>
-    <desc lang="ar">مباريات الجمعة 04/12 — بتوقيتك
-⁦⏳ 04:30  Tersana SC - El Entag El Harby⁩
-        ON Sport
-⁦⚪ 04:30  Malyet Kafr El Zayat - Telecom Egypt SC⁩
-        On Sport Max
-⁦⚪ 04:40  NEOM SC - Al Kholood⁩
-        Thmanyah
-⁦⚪ 04:55  Khaleej FC - Al-Ittihad Jeddah Club⁩
-        Thmanyah
-⁦⚪ 07:15  Al Ahli - Al Faisaly FC⁩
-        Thmanyah
-⁦⚪ 08:00  Durban City - Azam FC⁩
-        beIN 2
-⁧⚪ 08:00  الفيصلي - الوحدات⁩
-        الأردن الرياضية
-⁦⚪ 08:50  Galatasaray - Çaykur Rizespor⁩
-        beIN 1 · beIN 1 TR · beIN EN 1
-⁦⚪ 09:30  Al Nassr - Al Qadisiya⁩
-        Thmanyah
-⁦⚪ 11:00  MC Alger - Zamalek SC⁩
-        beIN 2 · TV1 Algerian
-⁦⚪ 11:30  Bayern Munich - Paderborn⁩
-        MBC Shahid
-⁦⚪ 11:30  Wimborne Town - Bradford City⁩
-        TNT 1 · HBO Max
-⁦⚪ 11:45  Toulouse - PSG⁩
-        beIN 1 · Ligue1+ · beIN FR 2
-⁦⚪ 11:45  Bologna - AS Roma⁩
-        Starzplay · DAZN
-⁦⚪ 12:00  Alaves - Espanyol⁩
-        beIN 3 · LALIGATV
-⁦⚪ 12:00  Sheffield Utd - West Ham⁩
-        beIN 4 · Sky Main Event · beIN 1 EN +1
-⁦⚪ 16:00  Hottin - Al Karamah⁩
-        Ana Syria</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_8.png" />
-  </programme>
-  <programme start="20261204104000 +0000" stop="20261204105500 +0000" channel="TodayMatches">
-    <title lang="ar">⁦⏳ بعد ساعة و50 دقيقة ⁨·⁩ ⁨Tersana SC - El Entag El Harby · ON Sport⁩⁩</title>
-    <desc lang="ar">مباريات الجمعة 04/12 — بتوقيتك
-⁦⏳ 04:30  Tersana SC - El Entag El Harby⁩
-        ON Sport
-⁦⚪ 04:30  Malyet Kafr El Zayat - Telecom Egypt SC⁩
-        On Sport Max
-⁦⚪ 04:40  NEOM SC - Al Kholood⁩
-        Thmanyah
-⁦⚪ 04:55  Khaleej FC - Al-Ittihad Jeddah Club⁩
-        Thmanyah
-⁦⚪ 07:15  Al Ahli - Al Faisaly FC⁩
-        Thmanyah
-⁦⚪ 08:00  Durban City - Azam FC⁩
-        beIN 2
-⁧⚪ 08:00  الفيصلي - الوحدات⁩
-        الأردن الرياضية
-⁦⚪ 08:50  Galatasaray - Çaykur Rizespor⁩
-        beIN 1 · beIN 1 TR · beIN EN 1
-⁦⚪ 09:30  Al Nassr - Al Qadisiya⁩
-        Thmanyah
-⁦⚪ 11:00  MC Alger - Zamalek SC⁩
-        beIN 2 · TV1 Algerian
-⁦⚪ 11:30  Bayern Munich - Paderborn⁩
-        MBC Shahid
-⁦⚪ 11:30  Wimborne Town - Bradford City⁩
-        TNT 1 · HBO Max
-⁦⚪ 11:45  Toulouse - PSG⁩
-        beIN 1 · Ligue1+ · beIN FR 2
-⁦⚪ 11:45  Bologna - AS Roma⁩
-        Starzplay · DAZN
-⁦⚪ 12:00  Alaves - Espanyol⁩
-        beIN 3 · LALIGATV
-⁦⚪ 12:00  Sheffield Utd - West Ham⁩
-        beIN 4 · Sky Main Event · beIN 1 EN +1
-⁦⚪ 16:00  Hottin - Al Karamah⁩
-        Ana Syria</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_8.png" />
-  </programme>
-  <programme start="20261204105500 +0000" stop="20261204113000 +0000" channel="TodayMatches">
-    <title lang="ar">⁦⏳ بعد ساعة و35 دقيقة ⁨·⁩ ⁨Tersana SC - El Entag El Harby · ON Sport⁩⁩</title>
-    <desc lang="ar">مباريات الجمعة 04/12 — بتوقيتك
-⁦⏳ 04:30  Tersana SC - El Entag El Harby⁩
-        ON Sport
-⁦⚪ 04:30  Malyet Kafr El Zayat - Telecom Egypt SC⁩
-        On Sport Max
-⁦⚪ 04:40  NEOM SC - Al Kholood⁩
-        Thmanyah
-⁦⚪ 04:55  Khaleej FC - Al-Ittihad Jeddah Club⁩
-        Thmanyah
-⁦⚪ 07:15  Al Ahli - Al Faisaly FC⁩
-        Thmanyah
-⁦⚪ 08:00  Durban City - Azam FC⁩
-        beIN 2
-⁧⚪ 08:00  الفيصلي - الوحدات⁩
-        الأردن الرياضية
-⁦⚪ 08:50  Galatasaray - Çaykur Rizespor⁩
-        beIN 1 · beIN 1 TR · beIN EN 1
-⁦⚪ 09:30  Al Nassr - Al Qadisiya⁩
-        Thmanyah
-⁦⚪ 11:00  MC Alger - Zamalek SC⁩
-        beIN 2 · TV1 Algerian
-⁦⚪ 11:30  Bayern Munich - Paderborn⁩
-        MBC Shahid
-⁦⚪ 11:30  Wimborne Town - Bradford City⁩
-        TNT 1 · HBO Max
-⁦⚪ 11:45  Toulouse - PSG⁩
-        beIN 1 · Ligue1+ · beIN FR 2
-⁦⚪ 11:45  Bologna - AS Roma⁩
-        Starzplay · DAZN
-⁦⚪ 12:00  Alaves - Espanyol⁩
-        beIN 3 · LALIGATV
-⁦⚪ 12:00  Sheffield Utd - West Ham⁩
-        beIN 4 · Sky Main Event · beIN 1 EN +1
-⁦⚪ 16:00  Hottin - Al Karamah⁩
-        Ana Syria</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_8.png" />
-  </programme>
-  <programme start="20261204113000 +0000" stop="20261204114000 +0000" channel="TodayMatches">
-    <title lang="ar">⁦⏳ بعد ساعة ⁨·⁩ ⁨Tersana SC - El Entag El Harby · ON Sport⁩⁩</title>
-    <desc lang="ar">مباريات الجمعة 04/12 — بتوقيتك
-⁦⏳ 04:30  Tersana SC - El Entag El Harby⁩
-        ON Sport
-⁦⚪ 04:30  Malyet Kafr El Zayat - Telecom Egypt SC⁩
-        On Sport Max
-⁦⚪ 04:40  NEOM SC - Al Kholood⁩
-        Thmanyah
-⁦⚪ 04:55  Khaleej FC - Al-Ittihad Jeddah Club⁩
-        Thmanyah
-⁦⚪ 07:15  Al Ahli - Al Faisaly FC⁩
-        Thmanyah
-⁦⚪ 08:00  Durban City - Azam FC⁩
-        beIN 2
-⁧⚪ 08:00  الفيصلي - الوحدات⁩
-        الأردن الرياضية
-⁦⚪ 08:50  Galatasaray - Çaykur Rizespor⁩
-        beIN 1 · beIN 1 TR · beIN EN 1
-⁦⚪ 09:30  Al Nassr - Al Qadisiya⁩
-        Thmanyah
-⁦⚪ 11:00  MC Alger - Zamalek SC⁩
-        beIN 2 · TV1 Algerian
-⁦⚪ 11:30  Bayern Munich - Paderborn⁩
-        MBC Shahid
-⁦⚪ 11:30  Wimborne Town - Bradford City⁩
-        TNT 1 · HBO Max
-⁦⚪ 11:45  Toulouse - PSG⁩
-        beIN 1 · Ligue1+ · beIN FR 2
-⁦⚪ 11:45  Bologna - AS Roma⁩
-        Starzplay · DAZN
-⁦⚪ 12:00  Alaves - Espanyol⁩
-        beIN 3 · LALIGATV
-⁦⚪ 12:00  Sheffield Utd - West Ham⁩
-        beIN 4 · Sky Main Event · beIN 1 EN +1
-⁦⚪ 16:00  Hottin - Al Karamah⁩
-        Ana Syria</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_8.png" />
-  </programme>
-  <programme start="20261204114000 +0000" stop="20261204115500 +0000" channel="TodayMatches">
-    <title lang="ar">⁦⏳ بعد 50 دقيقة ⁨·⁩ ⁨Tersana SC - El Entag El Harby · ON Sport⁩⁩</title>
-    <desc lang="ar">مباريات الجمعة 04/12 — بتوقيتك
-⁦⏳ 04:30  Tersana SC - El Entag El Harby⁩
-        ON Sport
-⁦⚪ 04:30  Malyet Kafr El Zayat - Telecom Egypt SC⁩
-        On Sport Max
-⁦⚪ 04:40  NEOM SC - Al Kholood⁩
-        Thmanyah
-⁦⚪ 04:55  Khaleej FC - Al-Ittihad Jeddah Club⁩
-        Thmanyah
-⁦⚪ 07:15  Al Ahli - Al Faisaly FC⁩
-        Thmanyah
-⁦⚪ 08:00  Durban City - Azam FC⁩
-        beIN 2
-⁧⚪ 08:00  الفيصلي - الوحدات⁩
-        الأردن الرياضية
-⁦⚪ 08:50  Galatasaray - Çaykur Rizespor⁩
-        beIN 1 · beIN 1 TR · beIN EN 1
-⁦⚪ 09:30  Al Nassr - Al Qadisiya⁩
-        Thmanyah
-⁦⚪ 11:00  MC Alger - Zamalek SC⁩
-        beIN 2 · TV1 Algerian
-⁦⚪ 11:30  Bayern Munich - Paderborn⁩
-        MBC Shahid
-⁦⚪ 11:30  Wimborne Town - Bradford City⁩
-        TNT 1 · HBO Max
-⁦⚪ 11:45  Toulouse - PSG⁩
-        beIN 1 · Ligue1+ · beIN FR 2
-⁦⚪ 11:45  Bologna - AS Roma⁩
-        Starzplay · DAZN
-⁦⚪ 12:00  Alaves - Espanyol⁩
-        beIN 3 · LALIGATV
-⁦⚪ 12:00  Sheffield Utd - West Ham⁩
-        beIN 4 · Sky Main Event · beIN 1 EN +1
-⁦⚪ 16:00  Hottin - Al Karamah⁩
-        Ana Syria</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_8.png" />
-  </programme>
-  <programme start="20261204115500 +0000" stop="20261204120000 +0000" channel="TodayMatches">
-    <title lang="ar">⁦⏳ بعد 35 دقيقة ⁨·⁩ ⁨Tersana SC - El Entag El Harby · ON Sport⁩⁩</title>
-    <desc lang="ar">مباريات الجمعة 04/12 — بتوقيتك
-⁦⏳ 04:30  Tersana SC - El Entag El Harby⁩
-        ON Sport
-⁦⚪ 04:30  Malyet Kafr El Zayat - Telecom Egypt SC⁩
-        On Sport Max
-⁦⚪ 04:40  NEOM SC - Al Kholood⁩
-        Thmanyah
-⁦⚪ 04:55  Khaleej FC - Al-Ittihad Jeddah Club⁩
-        Thmanyah
-⁦⚪ 07:15  Al Ahli - Al Faisaly FC⁩
-        Thmanyah
-⁦⚪ 08:00  Durban City - Azam FC⁩
-        beIN 2
-⁧⚪ 08:00  الفيصلي - الوحدات⁩
-        الأردن الرياضية
-⁦⚪ 08:50  Galatasaray - Çaykur Rizespor⁩
-        beIN 1 · beIN 1 TR · beIN EN 1
-⁦⚪ 09:30  Al Nassr - Al Qadisiya⁩
-        Thmanyah
-⁦⚪ 11:00  MC Alger - Zamalek SC⁩
-        beIN 2 · TV1 Algerian
-⁦⚪ 11:30  Bayern Munich - Paderborn⁩
-        MBC Shahid
-⁦⚪ 11:30  Wimborne Town - Bradford City⁩
-        TNT 1 · HBO Max
-⁦⚪ 11:45  Toulouse - PSG⁩
-        beIN 1 · Ligue1+ · beIN FR 2
-⁦⚪ 11:45  Bologna - AS Roma⁩
-        Starzplay · DAZN
-⁦⚪ 12:00  Alaves - Espanyol⁩
-        beIN 3 · LALIGATV
-⁦⚪ 12:00  Sheffield Utd - West Ham⁩
-        beIN 4 · Sky Main Event · beIN 1 EN +1
-⁦⚪ 16:00  Hottin - Al Karamah⁩
-        Ana Syria</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_8.png" />
-  </programme>
-  <programme start="20261204120000 +0000" stop="20261204121000 +0000" channel="TodayMatches">
-    <title lang="ar">⁦⏳ بعد 30 دقيقة ⁨·⁩ ⁨Tersana SC - El Entag El Harby · ON Sport⁩⁩</title>
-    <desc lang="ar">مباريات الجمعة 04/12 — بتوقيتك
-⁦⏳ 04:30  Tersana SC - El Entag El Harby⁩
-        ON Sport
-⁦⚪ 04:30  Malyet Kafr El Zayat - Telecom Egypt SC⁩
-        On Sport Max
-⁦⚪ 04:40  NEOM SC - Al Kholood⁩
-        Thmanyah
-⁦⚪ 04:55  Khaleej FC - Al-Ittihad Jeddah Club⁩
-        Thmanyah
-⁦⚪ 07:15  Al Ahli - Al Faisaly FC⁩
-        Thmanyah
-⁦⚪ 08:00  Durban City - Azam FC⁩
-        beIN 2
-⁧⚪ 08:00  الفيصلي - الوحدات⁩
-        الأردن الرياضية
-⁦⚪ 08:50  Galatasaray - Çaykur Rizespor⁩
-        beIN 1 · beIN 1 TR · beIN EN 1
-⁦⚪ 09:30  Al Nassr - Al Qadisiya⁩
-        Thmanyah
-⁦⚪ 11:00  MC Alger - Zamalek SC⁩
-        beIN 2 · TV1 Algerian
-⁦⚪ 11:30  Bayern Munich - Paderborn⁩
-        MBC Shahid
-⁦⚪ 11:30  Wimborne Town - Bradford City⁩
-        TNT 1 · HBO Max
-⁦⚪ 11:45  Toulouse - PSG⁩
-        beIN 1 · Ligue1+ · beIN FR 2
-⁦⚪ 11:45  Bologna - AS Roma⁩
-        Starzplay · DAZN
-⁦⚪ 12:00  Alaves - Espanyol⁩
-        beIN 3 · LALIGATV
-⁦⚪ 12:00  Sheffield Utd - West Ham⁩
-        beIN 4 · Sky Main Event · beIN 1 EN +1
-⁦⚪ 16:00  Hottin - Al Karamah⁩
-        Ana Syria</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_8.png" />
-  </programme>
-  <programme start="20261204121000 +0000" stop="20261204121500 +0000" channel="TodayMatches">
-    <title lang="ar">⁦⏳ بعد 20 دقيقة ⁨·⁩ ⁨Tersana SC - El Entag El Harby · ON Sport⁩⁩</title>
-    <desc lang="ar">مباريات الجمعة 04/12 — بتوقيتك
-⁦⏳ 04:30  Tersana SC - El Entag El Harby⁩
-        ON Sport
-⁦⚪ 04:30  Malyet Kafr El Zayat - Telecom Egypt SC⁩
-        On Sport Max
-⁦⚪ 04:40  NEOM SC - Al Kholood⁩
-        Thmanyah
-⁦⚪ 04:55  Khaleej FC - Al-Ittihad Jeddah Club⁩
-        Thmanyah
-⁦⚪ 07:15  Al Ahli - Al Faisaly FC⁩
-        Thmanyah
-⁦⚪ 08:00  Durban City - Azam FC⁩
-        beIN 2
-⁧⚪ 08:00  الفيصلي - الوحدات⁩
-        الأردن الرياضية
-⁦⚪ 08:50  Galatasaray - Çaykur Rizespor⁩
-        beIN 1 · beIN 1 TR · beIN EN 1
-⁦⚪ 09:30  Al Nassr - Al Qadisiya⁩
-        Thmanyah
-⁦⚪ 11:00  MC Alger - Zamalek SC⁩
-        beIN 2 · TV1 Algerian
-⁦⚪ 11:30  Bayern Munich - Paderborn⁩
-        MBC Shahid
-⁦⚪ 11:30  Wimborne Town - Bradford City⁩
-        TNT 1 · HBO Max
-⁦⚪ 11:45  Toulouse - PSG⁩
-        beIN 1 · Ligue1+ · beIN FR 2
-⁦⚪ 11:45  Bologna - AS Roma⁩
-        Starzplay · DAZN
-⁦⚪ 12:00  Alaves - Espanyol⁩
-        beIN 3 · LALIGATV
-⁦⚪ 12:00  Sheffield Utd - West Ham⁩
-        beIN 4 · Sky Main Event · beIN 1 EN +1
-⁦⚪ 16:00  Hottin - Al Karamah⁩
-        Ana Syria</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_8.png" />
-  </programme>
-  <programme start="20261204121500 +0000" stop="20261204122500 +0000" channel="TodayMatches">
-    <title lang="ar">⁦⏳ بعد 15 دقيقة ⁨·⁩ ⁨Tersana SC - El Entag El Harby · ON Sport⁩⁩</title>
-    <desc lang="ar">مباريات الجمعة 04/12 — بتوقيتك
-⁦⏳ 04:30  Tersana SC - El Entag El Harby⁩
-        ON Sport
-⁦⚪ 04:30  Malyet Kafr El Zayat - Telecom Egypt SC⁩
-        On Sport Max
-⁦⚪ 04:40  NEOM SC - Al Kholood⁩
-        Thmanyah
-⁦⚪ 04:55  Khaleej FC - Al-Ittihad Jeddah Club⁩
-        Thmanyah
-⁦⚪ 07:15  Al Ahli - Al Faisaly FC⁩
-        Thmanyah
-⁦⚪ 08:00  Durban City - Azam FC⁩
-        beIN 2
-⁧⚪ 08:00  الفيصلي - الوحدات⁩
-        الأردن الرياضية
-⁦⚪ 08:50  Galatasaray - Çaykur Rizespor⁩
-        beIN 1 · beIN 1 TR · beIN EN 1
-⁦⚪ 09:30  Al Nassr - Al Qadisiya⁩
-        Thmanyah
-⁦⚪ 11:00  MC Alger - Zamalek SC⁩
-        beIN 2 · TV1 Algerian
-⁦⚪ 11:30  Bayern Munich - Paderborn⁩
-        MBC Shahid
-⁦⚪ 11:30  Wimborne Town - Bradford City⁩
-        TNT 1 · HBO Max
-⁦⚪ 11:45  Toulouse - PSG⁩
-        beIN 1 · Ligue1+ · beIN FR 2
-⁦⚪ 11:45  Bologna - AS Roma⁩
-        Starzplay · DAZN
-⁦⚪ 12:00  Alaves - Espanyol⁩
-        beIN 3 · LALIGATV
-⁦⚪ 12:00  Sheffield Utd - West Ham⁩
-        beIN 4 · Sky Main Event · beIN 1 EN +1
-⁦⚪ 16:00  Hottin - Al Karamah⁩
-        Ana Syria</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_8.png" />
-  </programme>
-  <programme start="20261204122500 +0000" stop="20261204123000 +0000" channel="TodayMatches">
-    <title lang="ar">⁦⏳ بعد 5 دقائق ⁨·⁩ ⁨Tersana SC - El Entag El Harby · ON Sport⁩⁩</title>
-    <desc lang="ar">مباريات الجمعة 04/12 — بتوقيتك
-⁦⏳ 04:30  Tersana SC - El Entag El Harby⁩
-        ON Sport
-⁦⚪ 04:30  Malyet Kafr El Zayat - Telecom Egypt SC⁩
-        On Sport Max
-⁦⚪ 04:40  NEOM SC - Al Kholood⁩
-        Thmanyah
-⁦⚪ 04:55  Khaleej FC - Al-Ittihad Jeddah Club⁩
-        Thmanyah
-⁦⚪ 07:15  Al Ahli - Al Faisaly FC⁩
-        Thmanyah
-⁦⚪ 08:00  Durban City - Azam FC⁩
-        beIN 2
-⁧⚪ 08:00  الفيصلي - الوحدات⁩
-        الأردن الرياضية
-⁦⚪ 08:50  Galatasaray - Çaykur Rizespor⁩
-        beIN 1 · beIN 1 TR · beIN EN 1
-⁦⚪ 09:30  Al Nassr - Al Qadisiya⁩
-        Thmanyah
-⁦⚪ 11:00  MC Alger - Zamalek SC⁩
-        beIN 2 · TV1 Algerian
-⁦⚪ 11:30  Bayern Munich - Paderborn⁩
-        MBC Shahid
-⁦⚪ 11:30  Wimborne Town - Bradford City⁩
-        TNT 1 · HBO Max
-⁦⚪ 11:45  Toulouse - PSG⁩
-        beIN 1 · Ligue1+ · beIN FR 2
-⁦⚪ 11:45  Bologna - AS Roma⁩
-        Starzplay · DAZN
-⁦⚪ 12:00  Alaves - Espanyol⁩
-        beIN 3 · LALIGATV
-⁦⚪ 12:00  Sheffield Utd - West Ham⁩
-        beIN 4 · Sky Main Event · beIN 1 EN +1
-⁦⚪ 16:00  Hottin - Al Karamah⁩
-        Ana Syria</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_8.png" />
-  </programme>
-  <programme start="20261204123000 +0000" stop="20261204124000 +0000" channel="TodayMatches">
-    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨Malyet Kafr El Zayat - Telecom Egypt SC · On Sport Max⁩⁩</title>
-    <desc lang="ar">مباريات الجمعة 04/12 — بتوقيتك
-⁦🔴 04:30  Tersana SC - El Entag El Harby⁩
-        ON Sport
-⁦🔴 04:30  Malyet Kafr El Zayat - Telecom Egypt SC⁩
-        On Sport Max
-⁦⏳ 04:40  NEOM SC - Al Kholood⁩
-        Thmanyah
-⁦⚪ 04:55  Khaleej FC - Al-Ittihad Jeddah Club⁩
-        Thmanyah
-⁦⚪ 07:15  Al Ahli - Al Faisaly FC⁩
-        Thmanyah
-⁦⚪ 08:00  Durban City - Azam FC⁩
-        beIN 2
-⁧⚪ 08:00  الفيصلي - الوحدات⁩
-        الأردن الرياضية
-⁦⚪ 08:50  Galatasaray - Çaykur Rizespor⁩
-        beIN 1 · beIN 1 TR · beIN EN 1
-⁦⚪ 09:30  Al Nassr - Al Qadisiya⁩
-        Thmanyah
-⁦⚪ 11:00  MC Alger - Zamalek SC⁩
-        beIN 2 · TV1 Algerian
-⁦⚪ 11:30  Bayern Munich - Paderborn⁩
-        MBC Shahid
-⁦⚪ 11:30  Wimborne Town - Bradford City⁩
-        TNT 1 · HBO Max
-⁦⚪ 11:45  Toulouse - PSG⁩
-        beIN 1 · Ligue1+ · beIN FR 2
-⁦⚪ 11:45  Bologna - AS Roma⁩
-        Starzplay · DAZN
-⁦⚪ 12:00  Alaves - Espanyol⁩
-        beIN 3 · LALIGATV
-⁦⚪ 12:00  Sheffield Utd - West Ham⁩
-        beIN 4 · Sky Main Event · beIN 1 EN +1
-⁦⚪ 16:00  Hottin - Al Karamah⁩
-        Ana Syria</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_8.png" />
-  </programme>
-  <programme start="20261204124000 +0000" stop="20261204125500 +0000" channel="TodayMatches">
-    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨NEOM SC - Al Kholood · Thmanyah⁩⁩</title>
-    <desc lang="ar">مباريات الجمعة 04/12 — بتوقيتك
-⁦🔴 04:30  Tersana SC - El Entag El Harby⁩
-        ON Sport
-⁦🔴 04:30  Malyet Kafr El Zayat - Telecom Egypt SC⁩
-        On Sport Max
-⁦🔴 04:40  NEOM SC - Al Kholood⁩
-        Thmanyah
-⁦⏳ 04:55  Khaleej FC - Al-Ittihad Jeddah Club⁩
-        Thmanyah
-⁦⚪ 07:15  Al Ahli - Al Faisaly FC⁩
-        Thmanyah
-⁦⚪ 08:00  Durban City - Azam FC⁩
-        beIN 2
-⁧⚪ 08:00  الفيصلي - الوحدات⁩
-        الأردن الرياضية
-⁦⚪ 08:50  Galatasaray - Çaykur Rizespor⁩
-        beIN 1 · beIN 1 TR · beIN EN 1
-⁦⚪ 09:30  Al Nassr - Al Qadisiya⁩
-        Thmanyah
-⁦⚪ 11:00  MC Alger - Zamalek SC⁩
-        beIN 2 · TV1 Algerian
-⁦⚪ 11:30  Bayern Munich - Paderborn⁩
-        MBC Shahid
-⁦⚪ 11:30  Wimborne Town - Bradford City⁩
-        TNT 1 · HBO Max
-⁦⚪ 11:45  Toulouse - PSG⁩
-        beIN 1 · Ligue1+ · beIN FR 2
-⁦⚪ 11:45  Bologna - AS Roma⁩
-        Starzplay · DAZN
-⁦⚪ 12:00  Alaves - Espanyol⁩
-        beIN 3 · LALIGATV
-⁦⚪ 12:00  Sheffield Utd - West Ham⁩
-        beIN 4 · Sky Main Event · beIN 1 EN +1
-⁦⚪ 16:00  Hottin - Al Karamah⁩
-        Ana Syria</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_8.png" />
-  </programme>
-  <programme start="20261204125500 +0000" stop="20261204142500 +0000" channel="TodayMatches">
-    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨Khaleej FC - Al-Ittihad Jeddah Club · Thmanyah⁩⁩</title>
-    <desc lang="ar">مباريات الجمعة 04/12 — بتوقيتك
-⁦🔴 04:30  Tersana SC - El Entag El Harby⁩
-        ON Sport
-⁦🔴 04:30  Malyet Kafr El Zayat - Telecom Egypt SC⁩
-        On Sport Max
-⁦🔴 04:40  NEOM SC - Al Kholood⁩
-        Thmanyah
-⁦🔴 04:55  Khaleej FC - Al-Ittihad Jeddah Club⁩
-        Thmanyah
-⁦⏳ 07:15  Al Ahli - Al Faisaly FC⁩
-        Thmanyah
-⁦⚪ 08:00  Durban City - Azam FC⁩
-        beIN 2
-⁧⚪ 08:00  الفيصلي - الوحدات⁩
-        الأردن الرياضية
-⁦⚪ 08:50  Galatasaray - Çaykur Rizespor⁩
-        beIN 1 · beIN 1 TR · beIN EN 1
-⁦⚪ 09:30  Al Nassr - Al Qadisiya⁩
-        Thmanyah
-⁦⚪ 11:00  MC Alger - Zamalek SC⁩
-        beIN 2 · TV1 Algerian
-⁦⚪ 11:30  Bayern Munich - Paderborn⁩
-        MBC Shahid
-⁦⚪ 11:30  Wimborne Town - Bradford City⁩
-        TNT 1 · HBO Max
-⁦⚪ 11:45  Toulouse - PSG⁩
-        beIN 1 · Ligue1+ · beIN FR 2
-⁦⚪ 11:45  Bologna - AS Roma⁩
-        Starzplay · DAZN
-⁦⚪ 12:00  Alaves - Espanyol⁩
-        beIN 3 · LALIGATV
-⁦⚪ 12:00  Sheffield Utd - West Ham⁩
-        beIN 4 · Sky Main Event · beIN 1 EN +1
-⁦⚪ 16:00  Hottin - Al Karamah⁩
-        Ana Syria</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_8.png" />
-  </programme>
-  <programme start="20261204142500 +0000" stop="20261204143500 +0000" channel="TodayMatches">
-    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨Khaleej FC - Al-Ittihad Jeddah Club · Thmanyah⁩⁩</title>
-    <desc lang="ar">مباريات الجمعة 04/12 — بتوقيتك
-⁦🔴 04:40  NEOM SC - Al Kholood⁩
-        Thmanyah
-⁦🔴 04:55  Khaleej FC - Al-Ittihad Jeddah Club⁩
-        Thmanyah
-⁦⏳ 07:15  Al Ahli - Al Faisaly FC⁩
-        Thmanyah
-⁦⚪ 08:00  Durban City - Azam FC⁩
-        beIN 2
-⁧⚪ 08:00  الفيصلي - الوحدات⁩
-        الأردن الرياضية
-⁦⚪ 08:50  Galatasaray - Çaykur Rizespor⁩
-        beIN 1 · beIN 1 TR · beIN EN 1
-⁦⚪ 09:30  Al Nassr - Al Qadisiya⁩
-        Thmanyah
-⁦⚪ 11:00  MC Alger - Zamalek SC⁩
-        beIN 2 · TV1 Algerian
-⁦⚪ 11:30  Bayern Munich - Paderborn⁩
-        MBC Shahid
-⁦⚪ 11:30  Wimborne Town - Bradford City⁩
-        TNT 1 · HBO Max
-⁦⚪ 11:45  Toulouse - PSG⁩
-        beIN 1 · Ligue1+ · beIN FR 2
-⁦⚪ 11:45  Bologna - AS Roma⁩
-        Starzplay · DAZN
-⁦⚪ 12:00  Alaves - Espanyol⁩
-        beIN 3 · LALIGATV
-⁦⚪ 12:00  Sheffield Utd - West Ham⁩
-        beIN 4 · Sky Main Event · beIN 1 EN +1
-⁦⚪ 16:00  Hottin - Al Karamah⁩
-        Ana Syria</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_8.png" />
-  </programme>
-  <programme start="20261204143500 +0000" stop="20261204145000 +0000" channel="TodayMatches">
-    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨Khaleej FC - Al-Ittihad Jeddah Club · Thmanyah⁩⁩</title>
-    <desc lang="ar">مباريات الجمعة 04/12 — بتوقيتك
-⁦🔴 04:55  Khaleej FC - Al-Ittihad Jeddah Club⁩
-        Thmanyah
-⁦⏳ 07:15  Al Ahli - Al Faisaly FC⁩
-        Thmanyah
-⁦⚪ 08:00  Durban City - Azam FC⁩
-        beIN 2
-⁧⚪ 08:00  الفيصلي - الوحدات⁩
-        الأردن الرياضية
-⁦⚪ 08:50  Galatasaray - Çaykur Rizespor⁩
-        beIN 1 · beIN 1 TR · beIN EN 1
-⁦⚪ 09:30  Al Nassr - Al Qadisiya⁩
-        Thmanyah
-⁦⚪ 11:00  MC Alger - Zamalek SC⁩
-        beIN 2 · TV1 Algerian
-⁦⚪ 11:30  Bayern Munich - Paderborn⁩
-        MBC Shahid
-⁦⚪ 11:30  Wimborne Town - Bradford City⁩
-        TNT 1 · HBO Max
-⁦⚪ 11:45  Toulouse - PSG⁩
-        beIN 1 · Ligue1+ · beIN FR 2
-⁦⚪ 11:45  Bologna - AS Roma⁩
-        Starzplay · DAZN
-⁦⚪ 12:00  Alaves - Espanyol⁩
-        beIN 3 · LALIGATV
-⁦⚪ 12:00  Sheffield Utd - West Ham⁩
-        beIN 4 · Sky Main Event · beIN 1 EN +1
-⁦⚪ 16:00  Hottin - Al Karamah⁩
-        Ana Syria</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_8.png" />
+⁦⚪ 11:45  Bologna - Roma⁩
+        DAZN
+⁦⚪ 12:00  Sheffield United - West Ham United⁩
+        beIN 4 · Sky Main Event · beIN EN 1 +1
+⁦⚪ 12:00  Alavés - Espanyol⁩
+        beIN 3 · LALIGATV</desc>
+    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_3.png" />
   </programme>
   <programme start="20261204145000 +0000" stop="20261204150000 +0000" channel="TodayMatches">
-    <title lang="ar">⁦⏳ بعد 25 دقيقة ⁨·⁩ ⁨Al Ahli - Al Faisaly FC · Thmanyah⁩⁩</title>
+    <title lang="ar">⁧⏳ بعد ساعة و10 دقائق ⁨·⁩ ⁨الفيصلي - الوحدات · الأردن الرياضية⁩⁩</title>
     <desc lang="ar">مباريات الجمعة 04/12 — بتوقيتك
-⁦⏳ 07:15  Al Ahli - Al Faisaly FC⁩
-        Thmanyah
-⁦⚪ 08:00  Durban City - Azam FC⁩
-        beIN 2
-⁧⚪ 08:00  الفيصلي - الوحدات⁩
+⁧⏳ 08:00  الفيصلي - الوحدات⁩
         الأردن الرياضية
 ⁦⚪ 08:50  Galatasaray - Çaykur Rizespor⁩
         beIN 1 · beIN 1 TR · beIN EN 1
-⁦⚪ 09:30  Al Nassr - Al Qadisiya⁩
-        Thmanyah
-⁦⚪ 11:00  MC Alger - Zamalek SC⁩
-        beIN 2 · TV1 Algerian
-⁦⚪ 11:30  Bayern Munich - Paderborn⁩
-        MBC Shahid
 ⁦⚪ 11:30  Wimborne Town - Bradford City⁩
         TNT 1 · HBO Max
 ⁦⚪ 11:45  Toulouse - PSG⁩
         beIN 1 · Ligue1+ · beIN FR 2
-⁦⚪ 11:45  Bologna - AS Roma⁩
-        Starzplay · DAZN
-⁦⚪ 12:00  Alaves - Espanyol⁩
-        beIN 3 · LALIGATV
-⁦⚪ 12:00  Sheffield Utd - West Ham⁩
-        beIN 4 · Sky Main Event · beIN 1 EN +1
-⁦⚪ 16:00  Hottin - Al Karamah⁩
-        Ana Syria</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_8.png" />
+⁦⚪ 11:45  Bologna - Roma⁩
+        DAZN
+⁦⚪ 12:00  Sheffield United - West Ham United⁩
+        beIN 4 · Sky Main Event · beIN EN 1 +1
+⁦⚪ 12:00  Alavés - Espanyol⁩
+        beIN 3 · LALIGATV</desc>
+    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_3.png" />
   </programme>
-  <programme start="20261204150000 +0000" stop="20261204151500 +0000" channel="TodayMatches">
-    <title lang="ar">⁦⏳ بعد 15 دقيقة ⁨·⁩ ⁨Al Ahli - Al Faisaly FC · Thmanyah⁩⁩</title>
+  <programme start="20261204150000 +0000" stop="20261204153000 +0000" channel="TodayMatches">
+    <title lang="ar">⁧⏳ بعد ساعة ⁨·⁩ ⁨الفيصلي - الوحدات · الأردن الرياضية⁩⁩</title>
     <desc lang="ar">مباريات الجمعة 04/12 — بتوقيتك
-⁦⏳ 07:15  Al Ahli - Al Faisaly FC⁩
-        Thmanyah
-⁦⚪ 08:00  Durban City - Azam FC⁩
-        beIN 2
-⁧⚪ 08:00  الفيصلي - الوحدات⁩
+⁧⏳ 08:00  الفيصلي - الوحدات⁩
         الأردن الرياضية
 ⁦⚪ 08:50  Galatasaray - Çaykur Rizespor⁩
         beIN 1 · beIN 1 TR · beIN EN 1
-⁦⚪ 09:30  Al Nassr - Al Qadisiya⁩
-        Thmanyah
-⁦⚪ 11:00  MC Alger - Zamalek SC⁩
-        beIN 2 · TV1 Algerian
-⁦⚪ 11:30  Bayern Munich - Paderborn⁩
-        MBC Shahid
 ⁦⚪ 11:30  Wimborne Town - Bradford City⁩
         TNT 1 · HBO Max
 ⁦⚪ 11:45  Toulouse - PSG⁩
         beIN 1 · Ligue1+ · beIN FR 2
-⁦⚪ 11:45  Bologna - AS Roma⁩
-        Starzplay · DAZN
-⁦⚪ 12:00  Alaves - Espanyol⁩
-        beIN 3 · LALIGATV
-⁦⚪ 12:00  Sheffield Utd - West Ham⁩
-        beIN 4 · Sky Main Event · beIN 1 EN +1
-⁦⚪ 16:00  Hottin - Al Karamah⁩
-        Ana Syria</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_8.png" />
+⁦⚪ 11:45  Bologna - Roma⁩
+        DAZN
+⁦⚪ 12:00  Sheffield United - West Ham United⁩
+        beIN 4 · Sky Main Event · beIN EN 1 +1
+⁦⚪ 12:00  Alavés - Espanyol⁩
+        beIN 3 · LALIGATV</desc>
+    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_3.png" />
   </programme>
-  <programme start="20261204151500 +0000" stop="20261204160000 +0000" channel="TodayMatches">
-    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨Al Ahli - Al Faisaly FC · Thmanyah⁩⁩</title>
+  <programme start="20261204153000 +0000" stop="20261204155000 +0000" channel="TodayMatches">
+    <title lang="ar">⁧⏳ بعد 30 دقيقة ⁨·⁩ ⁨الفيصلي - الوحدات · الأردن الرياضية⁩⁩</title>
     <desc lang="ar">مباريات الجمعة 04/12 — بتوقيتك
-⁦🔴 07:15  Al Ahli - Al Faisaly FC⁩
-        Thmanyah
-⁦⏳ 08:00  Durban City - Azam FC⁩
-        beIN 2
-⁧⚪ 08:00  الفيصلي - الوحدات⁩
+⁧⏳ 08:00  الفيصلي - الوحدات⁩
         الأردن الرياضية
 ⁦⚪ 08:50  Galatasaray - Çaykur Rizespor⁩
         beIN 1 · beIN 1 TR · beIN EN 1
-⁦⚪ 09:30  Al Nassr - Al Qadisiya⁩
-        Thmanyah
-⁦⚪ 11:00  MC Alger - Zamalek SC⁩
-        beIN 2 · TV1 Algerian
-⁦⚪ 11:30  Bayern Munich - Paderborn⁩
-        MBC Shahid
 ⁦⚪ 11:30  Wimborne Town - Bradford City⁩
         TNT 1 · HBO Max
 ⁦⚪ 11:45  Toulouse - PSG⁩
         beIN 1 · Ligue1+ · beIN FR 2
-⁦⚪ 11:45  Bologna - AS Roma⁩
-        Starzplay · DAZN
-⁦⚪ 12:00  Alaves - Espanyol⁩
-        beIN 3 · LALIGATV
-⁦⚪ 12:00  Sheffield Utd - West Ham⁩
-        beIN 4 · Sky Main Event · beIN 1 EN +1
-⁦⚪ 16:00  Hottin - Al Karamah⁩
-        Ana Syria</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_8.png" />
+⁦⚪ 11:45  Bologna - Roma⁩
+        DAZN
+⁦⚪ 12:00  Sheffield United - West Ham United⁩
+        beIN 4 · Sky Main Event · beIN EN 1 +1
+⁦⚪ 12:00  Alavés - Espanyol⁩
+        beIN 3 · LALIGATV</desc>
+    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_3.png" />
+  </programme>
+  <programme start="20261204155000 +0000" stop="20261204160000 +0000" channel="TodayMatches">
+    <title lang="ar">⁧⏳ بعد 10 دقائق ⁨·⁩ ⁨الفيصلي - الوحدات · الأردن الرياضية⁩⁩</title>
+    <desc lang="ar">مباريات الجمعة 04/12 — بتوقيتك
+⁧⏳ 08:00  الفيصلي - الوحدات⁩
+        الأردن الرياضية
+⁦⚪ 08:50  Galatasaray - Çaykur Rizespor⁩
+        beIN 1 · beIN 1 TR · beIN EN 1
+⁦⚪ 11:30  Wimborne Town - Bradford City⁩
+        TNT 1 · HBO Max
+⁦⚪ 11:45  Toulouse - PSG⁩
+        beIN 1 · Ligue1+ · beIN FR 2
+⁦⚪ 11:45  Bologna - Roma⁩
+        DAZN
+⁦⚪ 12:00  Sheffield United - West Ham United⁩
+        beIN 4 · Sky Main Event · beIN EN 1 +1
+⁦⚪ 12:00  Alavés - Espanyol⁩
+        beIN 3 · LALIGATV</desc>
+    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_3.png" />
   </programme>
   <programme start="20261204160000 +0000" stop="20261204165000 +0000" channel="TodayMatches">
     <title lang="ar">⁧🔴 مباشر ⁨·⁩ ⁨الفيصلي - الوحدات · الأردن الرياضية⁩⁩</title>
     <desc lang="ar">مباريات الجمعة 04/12 — بتوقيتك
-⁦🔴 07:15  Al Ahli - Al Faisaly FC⁩
-        Thmanyah
-⁦🔴 08:00  Durban City - Azam FC⁩
-        beIN 2
 ⁧🔴 08:00  الفيصلي - الوحدات⁩
         الأردن الرياضية
 ⁦⏳ 08:50  Galatasaray - Çaykur Rizespor⁩
         beIN 1 · beIN 1 TR · beIN EN 1
-⁦⚪ 09:30  Al Nassr - Al Qadisiya⁩
-        Thmanyah
-⁦⚪ 11:00  MC Alger - Zamalek SC⁩
-        beIN 2 · TV1 Algerian
-⁦⚪ 11:30  Bayern Munich - Paderborn⁩
-        MBC Shahid
 ⁦⚪ 11:30  Wimborne Town - Bradford City⁩
         TNT 1 · HBO Max
 ⁦⚪ 11:45  Toulouse - PSG⁩
         beIN 1 · Ligue1+ · beIN FR 2
-⁦⚪ 11:45  Bologna - AS Roma⁩
-        Starzplay · DAZN
-⁦⚪ 12:00  Alaves - Espanyol⁩
-        beIN 3 · LALIGATV
-⁦⚪ 12:00  Sheffield Utd - West Ham⁩
-        beIN 4 · Sky Main Event · beIN 1 EN +1
-⁦⚪ 16:00  Hottin - Al Karamah⁩
-        Ana Syria</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_8.png" />
+⁦⚪ 11:45  Bologna - Roma⁩
+        DAZN
+⁦⚪ 12:00  Sheffield United - West Ham United⁩
+        beIN 4 · Sky Main Event · beIN EN 1 +1
+⁦⚪ 12:00  Alavés - Espanyol⁩
+        beIN 3 · LALIGATV</desc>
+    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_3.png" />
   </programme>
-  <programme start="20261204165000 +0000" stop="20261204171000 +0000" channel="TodayMatches">
+  <programme start="20261204165000 +0000" stop="20261204175500 +0000" channel="TodayMatches">
     <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨Galatasaray - Çaykur Rizespor · beIN 1 · beIN 1 TR · beIN EN 1⁩⁩</title>
     <desc lang="ar">مباريات الجمعة 04/12 — بتوقيتك
-⁦🔴 07:15  Al Ahli - Al Faisaly FC⁩
-        Thmanyah
-⁦🔴 08:00  Durban City - Azam FC⁩
-        beIN 2
 ⁧🔴 08:00  الفيصلي - الوحدات⁩
         الأردن الرياضية
 ⁦🔴 08:50  Galatasaray - Çaykur Rizespor⁩
         beIN 1 · beIN 1 TR · beIN EN 1
-⁦⏳ 09:30  Al Nassr - Al Qadisiya⁩
-        Thmanyah
-⁦⚪ 11:00  MC Alger - Zamalek SC⁩
-        beIN 2 · TV1 Algerian
-⁦⚪ 11:30  Bayern Munich - Paderborn⁩
-        MBC Shahid
-⁦⚪ 11:30  Wimborne Town - Bradford City⁩
+⁦⏳ 11:30  Wimborne Town - Bradford City⁩
         TNT 1 · HBO Max
 ⁦⚪ 11:45  Toulouse - PSG⁩
         beIN 1 · Ligue1+ · beIN FR 2
-⁦⚪ 11:45  Bologna - AS Roma⁩
-        Starzplay · DAZN
-⁦⚪ 12:00  Alaves - Espanyol⁩
-        beIN 3 · LALIGATV
-⁦⚪ 12:00  Sheffield Utd - West Ham⁩
-        beIN 4 · Sky Main Event · beIN 1 EN +1
-⁦⚪ 16:00  Hottin - Al Karamah⁩
-        Ana Syria</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_8.png" />
-  </programme>
-  <programme start="20261204171000 +0000" stop="20261204173000 +0000" channel="TodayMatches">
-    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨Galatasaray - Çaykur Rizespor · beIN 1 · beIN 1 TR · beIN EN 1⁩⁩</title>
-    <desc lang="ar">مباريات الجمعة 04/12 — بتوقيتك
-⁦🔴 08:00  Durban City - Azam FC⁩
-        beIN 2
-⁧🔴 08:00  الفيصلي - الوحدات⁩
-        الأردن الرياضية
-⁦🔴 08:50  Galatasaray - Çaykur Rizespor⁩
-        beIN 1 · beIN 1 TR · beIN EN 1
-⁦⏳ 09:30  Al Nassr - Al Qadisiya⁩
-        Thmanyah
-⁦⚪ 11:00  MC Alger - Zamalek SC⁩
-        beIN 2 · TV1 Algerian
-⁦⚪ 11:30  Bayern Munich - Paderborn⁩
-        MBC Shahid
-⁦⚪ 11:30  Wimborne Town - Bradford City⁩
-        TNT 1 · HBO Max
-⁦⚪ 11:45  Toulouse - PSG⁩
-        beIN 1 · Ligue1+ · beIN FR 2
-⁦⚪ 11:45  Bologna - AS Roma⁩
-        Starzplay · DAZN
-⁦⚪ 12:00  Alaves - Espanyol⁩
-        beIN 3 · LALIGATV
-⁦⚪ 12:00  Sheffield Utd - West Ham⁩
-        beIN 4 · Sky Main Event · beIN 1 EN +1
-⁦⚪ 16:00  Hottin - Al Karamah⁩
-        Ana Syria</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_8.png" />
-  </programme>
-  <programme start="20261204173000 +0000" stop="20261204175500 +0000" channel="TodayMatches">
-    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨Al Nassr - Al Qadisiya · Thmanyah⁩⁩</title>
-    <desc lang="ar">مباريات الجمعة 04/12 — بتوقيتك
-⁦🔴 08:00  Durban City - Azam FC⁩
-        beIN 2
-⁧🔴 08:00  الفيصلي - الوحدات⁩
-        الأردن الرياضية
-⁦🔴 08:50  Galatasaray - Çaykur Rizespor⁩
-        beIN 1 · beIN 1 TR · beIN EN 1
-⁦🔴 09:30  Al Nassr - Al Qadisiya⁩
-        Thmanyah
-⁦⏳ 11:00  MC Alger - Zamalek SC⁩
-        beIN 2 · TV1 Algerian
-⁦⚪ 11:30  Bayern Munich - Paderborn⁩
-        MBC Shahid
-⁦⚪ 11:30  Wimborne Town - Bradford City⁩
-        TNT 1 · HBO Max
-⁦⚪ 11:45  Toulouse - PSG⁩
-        beIN 1 · Ligue1+ · beIN FR 2
-⁦⚪ 11:45  Bologna - AS Roma⁩
-        Starzplay · DAZN
-⁦⚪ 12:00  Alaves - Espanyol⁩
-        beIN 3 · LALIGATV
-⁦⚪ 12:00  Sheffield Utd - West Ham⁩
-        beIN 4 · Sky Main Event · beIN 1 EN +1
-⁦⚪ 16:00  Hottin - Al Karamah⁩
-        Ana Syria</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_8.png" />
+⁦⚪ 11:45  Bologna - Roma⁩
+        DAZN
+⁦⚪ 12:00  Sheffield United - West Ham United⁩
+        beIN 4 · Sky Main Event · beIN EN 1 +1
+⁦⚪ 12:00  Alavés - Espanyol⁩
+        beIN 3 · LALIGATV</desc>
+    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_3.png" />
   </programme>
   <programme start="20261204175500 +0000" stop="20261204184500 +0000" channel="TodayMatches">
-    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨Al Nassr - Al Qadisiya · Thmanyah⁩⁩</title>
+    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨Galatasaray - Çaykur Rizespor · beIN 1 · beIN 1 TR · beIN EN 1⁩⁩</title>
     <desc lang="ar">مباريات الجمعة 04/12 — بتوقيتك
 ⁦🔴 08:50  Galatasaray - Çaykur Rizespor⁩
         beIN 1 · beIN 1 TR · beIN EN 1
-⁦🔴 09:30  Al Nassr - Al Qadisiya⁩
-        Thmanyah
-⁦⏳ 11:00  MC Alger - Zamalek SC⁩
-        beIN 2 · TV1 Algerian
-⁦⚪ 11:30  Bayern Munich - Paderborn⁩
-        MBC Shahid
-⁦⚪ 11:30  Wimborne Town - Bradford City⁩
+⁦⏳ 11:30  Wimborne Town - Bradford City⁩
         TNT 1 · HBO Max
 ⁦⚪ 11:45  Toulouse - PSG⁩
         beIN 1 · Ligue1+ · beIN FR 2
-⁦⚪ 11:45  Bologna - AS Roma⁩
-        Starzplay · DAZN
-⁦⚪ 12:00  Alaves - Espanyol⁩
-        beIN 3 · LALIGATV
-⁦⚪ 12:00  Sheffield Utd - West Ham⁩
-        beIN 4 · Sky Main Event · beIN 1 EN +1
-⁦⚪ 16:00  Hottin - Al Karamah⁩
-        Ana Syria</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_8.png" />
+⁦⚪ 11:45  Bologna - Roma⁩
+        DAZN
+⁦⚪ 12:00  Sheffield United - West Ham United⁩
+        beIN 4 · Sky Main Event · beIN EN 1 +1
+⁦⚪ 12:00  Alavés - Espanyol⁩
+        beIN 3 · LALIGATV</desc>
+    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_3.png" />
   </programme>
   <programme start="20261204184500 +0000" stop="20261204190000 +0000" channel="TodayMatches">
-    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨Al Nassr - Al Qadisiya · Thmanyah⁩⁩</title>
+    <title lang="ar">⁦⏳ بعد 45 دقيقة ⁨·⁩ ⁨Wimborne Town - Bradford City · TNT 1 · HBO Max⁩⁩</title>
     <desc lang="ar">مباريات الجمعة 04/12 — بتوقيتك
-⁦🔴 09:30  Al Nassr - Al Qadisiya⁩
-        Thmanyah
-⁦⏳ 11:00  MC Alger - Zamalek SC⁩
-        beIN 2 · TV1 Algerian
-⁦⚪ 11:30  Bayern Munich - Paderborn⁩
-        MBC Shahid
-⁦⚪ 11:30  Wimborne Town - Bradford City⁩
+⁦⏳ 11:30  Wimborne Town - Bradford City⁩
         TNT 1 · HBO Max
 ⁦⚪ 11:45  Toulouse - PSG⁩
         beIN 1 · Ligue1+ · beIN FR 2
-⁦⚪ 11:45  Bologna - AS Roma⁩
-        Starzplay · DAZN
-⁦⚪ 12:00  Alaves - Espanyol⁩
-        beIN 3 · LALIGATV
-⁦⚪ 12:00  Sheffield Utd - West Ham⁩
-        beIN 4 · Sky Main Event · beIN 1 EN +1
-⁦⚪ 16:00  Hottin - Al Karamah⁩
-        Ana Syria</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_8.png" />
+⁦⚪ 11:45  Bologna - Roma⁩
+        DAZN
+⁦⚪ 12:00  Sheffield United - West Ham United⁩
+        beIN 4 · Sky Main Event · beIN EN 1 +1
+⁦⚪ 12:00  Alavés - Espanyol⁩
+        beIN 3 · LALIGATV</desc>
+    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_3.png" />
   </programme>
-  <programme start="20261204190000 +0000" stop="20261204192500 +0000" channel="TodayMatches">
-    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨MC Alger - Zamalek SC · beIN 2 · TV1 Algerian⁩⁩</title>
+  <programme start="20261204190000 +0000" stop="20261204191500 +0000" channel="TodayMatches">
+    <title lang="ar">⁦⏳ بعد 30 دقيقة ⁨·⁩ ⁨Wimborne Town - Bradford City · TNT 1 · HBO Max⁩⁩</title>
     <desc lang="ar">مباريات الجمعة 04/12 — بتوقيتك
-⁦🔴 09:30  Al Nassr - Al Qadisiya⁩
-        Thmanyah
-⁦🔴 11:00  MC Alger - Zamalek SC⁩
-        beIN 2 · TV1 Algerian
-⁦⏳ 11:30  Bayern Munich - Paderborn⁩
-        MBC Shahid
-⁦⚪ 11:30  Wimborne Town - Bradford City⁩
+⁦⏳ 11:30  Wimborne Town - Bradford City⁩
         TNT 1 · HBO Max
 ⁦⚪ 11:45  Toulouse - PSG⁩
         beIN 1 · Ligue1+ · beIN FR 2
-⁦⚪ 11:45  Bologna - AS Roma⁩
-        Starzplay · DAZN
-⁦⚪ 12:00  Alaves - Espanyol⁩
-        beIN 3 · LALIGATV
-⁦⚪ 12:00  Sheffield Utd - West Ham⁩
-        beIN 4 · Sky Main Event · beIN 1 EN +1
-⁦⚪ 16:00  Hottin - Al Karamah⁩
-        Ana Syria</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_8.png" />
+⁦⚪ 11:45  Bologna - Roma⁩
+        DAZN
+⁦⚪ 12:00  Sheffield United - West Ham United⁩
+        beIN 4 · Sky Main Event · beIN EN 1 +1
+⁦⚪ 12:00  Alavés - Espanyol⁩
+        beIN 3 · LALIGATV</desc>
+    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_3.png" />
   </programme>
-  <programme start="20261204192500 +0000" stop="20261204193000 +0000" channel="TodayMatches">
-    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨MC Alger - Zamalek SC · beIN 2 · TV1 Algerian⁩⁩</title>
+  <programme start="20261204191500 +0000" stop="20261204193000 +0000" channel="TodayMatches">
+    <title lang="ar">⁦⏳ بعد 15 دقيقة ⁨·⁩ ⁨Wimborne Town - Bradford City · TNT 1 · HBO Max⁩⁩</title>
     <desc lang="ar">مباريات الجمعة 04/12 — بتوقيتك
-⁦🔴 11:00  MC Alger - Zamalek SC⁩
-        beIN 2 · TV1 Algerian
-⁦⏳ 11:30  Bayern Munich - Paderborn⁩
-        MBC Shahid
-⁦⚪ 11:30  Wimborne Town - Bradford City⁩
+⁦⏳ 11:30  Wimborne Town - Bradford City⁩
         TNT 1 · HBO Max
 ⁦⚪ 11:45  Toulouse - PSG⁩
         beIN 1 · Ligue1+ · beIN FR 2
-⁦⚪ 11:45  Bologna - AS Roma⁩
-        Starzplay · DAZN
-⁦⚪ 12:00  Alaves - Espanyol⁩
-        beIN 3 · LALIGATV
-⁦⚪ 12:00  Sheffield Utd - West Ham⁩
-        beIN 4 · Sky Main Event · beIN 1 EN +1
-⁦⚪ 16:00  Hottin - Al Karamah⁩
-        Ana Syria</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_8.png" />
+⁦⚪ 11:45  Bologna - Roma⁩
+        DAZN
+⁦⚪ 12:00  Sheffield United - West Ham United⁩
+        beIN 4 · Sky Main Event · beIN EN 1 +1
+⁦⚪ 12:00  Alavés - Espanyol⁩
+        beIN 3 · LALIGATV</desc>
+    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_3.png" />
   </programme>
   <programme start="20261204193000 +0000" stop="20261204194500 +0000" channel="TodayMatches">
     <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨Wimborne Town - Bradford City · TNT 1 · HBO Max⁩⁩</title>
     <desc lang="ar">مباريات الجمعة 04/12 — بتوقيتك
-⁦🔴 11:00  MC Alger - Zamalek SC⁩
-        beIN 2 · TV1 Algerian
-⁦🔴 11:30  Bayern Munich - Paderborn⁩
-        MBC Shahid
 ⁦🔴 11:30  Wimborne Town - Bradford City⁩
         TNT 1 · HBO Max
 ⁦⏳ 11:45  Toulouse - PSG⁩
         beIN 1 · Ligue1+ · beIN FR 2
-⁦⚪ 11:45  Bologna - AS Roma⁩
-        Starzplay · DAZN
-⁦⚪ 12:00  Alaves - Espanyol⁩
-        beIN 3 · LALIGATV
-⁦⚪ 12:00  Sheffield Utd - West Ham⁩
-        beIN 4 · Sky Main Event · beIN 1 EN +1
-⁦⚪ 16:00  Hottin - Al Karamah⁩
-        Ana Syria</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_8.png" />
+⁦⚪ 11:45  Bologna - Roma⁩
+        DAZN
+⁦⚪ 12:00  Sheffield United - West Ham United⁩
+        beIN 4 · Sky Main Event · beIN EN 1 +1
+⁦⚪ 12:00  Alavés - Espanyol⁩
+        beIN 3 · LALIGATV</desc>
+    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_3.png" />
   </programme>
   <programme start="20261204194500 +0000" stop="20261204200000 +0000" channel="TodayMatches">
-    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨Bologna - AS Roma · Starzplay · DAZN⁩⁩</title>
+    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨Bologna - Roma · DAZN⁩⁩</title>
     <desc lang="ar">مباريات الجمعة 04/12 — بتوقيتك
-⁦🔴 11:00  MC Alger - Zamalek SC⁩
-        beIN 2 · TV1 Algerian
-⁦🔴 11:30  Bayern Munich - Paderborn⁩
-        MBC Shahid
 ⁦🔴 11:30  Wimborne Town - Bradford City⁩
         TNT 1 · HBO Max
 ⁦🔴 11:45  Toulouse - PSG⁩
         beIN 1 · Ligue1+ · beIN FR 2
-⁦🔴 11:45  Bologna - AS Roma⁩
-        Starzplay · DAZN
-⁦⏳ 12:00  Alaves - Espanyol⁩
-        beIN 3 · LALIGATV
-⁦⚪ 12:00  Sheffield Utd - West Ham⁩
-        beIN 4 · Sky Main Event · beIN 1 EN +1
-⁦⚪ 16:00  Hottin - Al Karamah⁩
-        Ana Syria</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_8.png" />
+⁦🔴 11:45  Bologna - Roma⁩
+        DAZN
+⁦⏳ 12:00  Sheffield United - West Ham United⁩
+        beIN 4 · Sky Main Event · beIN EN 1 +1
+⁦⚪ 12:00  Alavés - Espanyol⁩
+        beIN 3 · LALIGATV</desc>
+    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_3.png" />
   </programme>
-  <programme start="20261204200000 +0000" stop="20261204205500 +0000" channel="TodayMatches">
-    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨Sheffield Utd - West Ham · beIN 4 · Sky Main Event · beIN 1 EN +1⁩⁩</title>
+  <programme start="20261204200000 +0000" stop="20261204212500 +0000" channel="TodayMatches">
+    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨Alavés - Espanyol · beIN 3 · LALIGATV⁩⁩</title>
     <desc lang="ar">مباريات الجمعة 04/12 — بتوقيتك
-⁦🔴 11:00  MC Alger - Zamalek SC⁩
-        beIN 2 · TV1 Algerian
-⁦🔴 11:30  Bayern Munich - Paderborn⁩
-        MBC Shahid
 ⁦🔴 11:30  Wimborne Town - Bradford City⁩
         TNT 1 · HBO Max
 ⁦🔴 11:45  Toulouse - PSG⁩
         beIN 1 · Ligue1+ · beIN FR 2
-⁦🔴 11:45  Bologna - AS Roma⁩
-        Starzplay · DAZN
-⁦🔴 12:00  Alaves - Espanyol⁩
-        beIN 3 · LALIGATV
-⁦🔴 12:00  Sheffield Utd - West Ham⁩
-        beIN 4 · Sky Main Event · beIN 1 EN +1
-⁦⏳ 16:00  Hottin - Al Karamah⁩
-        Ana Syria</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_8.png" />
-  </programme>
-  <programme start="20261204205500 +0000" stop="20261204212500 +0000" channel="TodayMatches">
-    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨Sheffield Utd - West Ham · beIN 4 · Sky Main Event · beIN 1 EN +1⁩⁩</title>
-    <desc lang="ar">مباريات الجمعة 04/12 — بتوقيتك
-⁦🔴 11:30  Bayern Munich - Paderborn⁩
-        MBC Shahid
-⁦🔴 11:30  Wimborne Town - Bradford City⁩
-        TNT 1 · HBO Max
-⁦🔴 11:45  Toulouse - PSG⁩
-        beIN 1 · Ligue1+ · beIN FR 2
-⁦🔴 11:45  Bologna - AS Roma⁩
-        Starzplay · DAZN
-⁦🔴 12:00  Alaves - Espanyol⁩
-        beIN 3 · LALIGATV
-⁦🔴 12:00  Sheffield Utd - West Ham⁩
-        beIN 4 · Sky Main Event · beIN 1 EN +1
-⁦⏳ 16:00  Hottin - Al Karamah⁩
-        Ana Syria</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_8.png" />
+⁦🔴 11:45  Bologna - Roma⁩
+        DAZN
+⁦🔴 12:00  Sheffield United - West Ham United⁩
+        beIN 4 · Sky Main Event · beIN EN 1 +1
+⁦🔴 12:00  Alavés - Espanyol⁩
+        beIN 3 · LALIGATV</desc>
+    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_3.png" />
   </programme>
   <programme start="20261204212500 +0000" stop="20261204214000 +0000" channel="TodayMatches">
-    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨Sheffield Utd - West Ham · beIN 4 · Sky Main Event · beIN 1 EN +1⁩⁩</title>
+    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨Alavés - Espanyol · beIN 3 · LALIGATV⁩⁩</title>
     <desc lang="ar">مباريات الجمعة 04/12 — بتوقيتك
 ⁦🔴 11:45  Toulouse - PSG⁩
         beIN 1 · Ligue1+ · beIN FR 2
-⁦🔴 11:45  Bologna - AS Roma⁩
-        Starzplay · DAZN
-⁦🔴 12:00  Alaves - Espanyol⁩
-        beIN 3 · LALIGATV
-⁦🔴 12:00  Sheffield Utd - West Ham⁩
-        beIN 4 · Sky Main Event · beIN 1 EN +1
-⁦⏳ 16:00  Hottin - Al Karamah⁩
-        Ana Syria</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_8.png" />
+⁦🔴 11:45  Bologna - Roma⁩
+        DAZN
+⁦🔴 12:00  Sheffield United - West Ham United⁩
+        beIN 4 · Sky Main Event · beIN EN 1 +1
+⁦🔴 12:00  Alavés - Espanyol⁩
+        beIN 3 · LALIGATV</desc>
+    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_3.png" />
   </programme>
   <programme start="20261204214000 +0000" stop="20261204215500 +0000" channel="TodayMatches">
-    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨Sheffield Utd - West Ham · beIN 4 · Sky Main Event · beIN 1 EN +1⁩⁩</title>
+    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨Alavés - Espanyol · beIN 3 · LALIGATV⁩⁩</title>
     <desc lang="ar">مباريات الجمعة 04/12 — بتوقيتك
-⁦🔴 12:00  Alaves - Espanyol⁩
-        beIN 3 · LALIGATV
-⁦🔴 12:00  Sheffield Utd - West Ham⁩
-        beIN 4 · Sky Main Event · beIN 1 EN +1
-⁦⏳ 16:00  Hottin - Al Karamah⁩
-        Ana Syria</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_8.png" />
+⁦🔴 12:00  Sheffield United - West Ham United⁩
+        beIN 4 · Sky Main Event · beIN EN 1 +1
+⁦🔴 12:00  Alavés - Espanyol⁩
+        beIN 3 · LALIGATV</desc>
+    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_3.png" />
   </programme>
-  <programme start="20261204215500 +0000" stop="20261204220000 +0000" channel="TodayMatches">
-    <title lang="ar">⁦⏳ بعد ساعتين و5 دقائق ⁨·⁩ ⁨Hottin - Al Karamah · Ana Syria⁩⁩</title>
-    <desc lang="ar">مباريات الجمعة 04/12 — بتوقيتك
-⁦⏳ 16:00  Hottin - Al Karamah⁩
-        Ana Syria</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_8.png" />
-  </programme>
-  <programme start="20261204220000 +0000" stop="20261204230000 +0000" channel="TodayMatches">
-    <title lang="ar">⁦⏳ بعد ساعتين ⁨·⁩ ⁨Hottin - Al Karamah · Ana Syria⁩⁩</title>
-    <desc lang="ar">مباريات الجمعة 04/12 — بتوقيتك
-⁦⏳ 16:00  Hottin - Al Karamah⁩
-        Ana Syria</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_8.png" />
-  </programme>
-  <programme start="20261204230000 +0000" stop="20261204233000 +0000" channel="TodayMatches">
-    <title lang="ar">⁦⏳ بعد ساعة ⁨·⁩ ⁨Hottin - Al Karamah · Ana Syria⁩⁩</title>
-    <desc lang="ar">مباريات الجمعة 04/12 — بتوقيتك
-⁦⏳ 16:00  Hottin - Al Karamah⁩
-        Ana Syria</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_8.png" />
-  </programme>
-  <programme start="20261204233000 +0000" stop="20261205000000 +0000" channel="TodayMatches">
-    <title lang="ar">⁦⏳ بعد 30 دقيقة ⁨·⁩ ⁨Hottin - Al Karamah · Ana Syria⁩⁩</title>
-    <desc lang="ar">مباريات الجمعة 04/12 — بتوقيتك
-⁦⏳ 16:00  Hottin - Al Karamah⁩
-        Ana Syria</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_8.png" />
-  </programme>
-  <programme start="20261205000000 +0000" stop="20261205015500 +0000" channel="TodayMatches">
-    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨Hottin - Al Karamah · Ana Syria⁩⁩</title>
-    <desc lang="ar">مباريات الجمعة 04/12 — بتوقيتك
-⁦🔴 16:00  Hottin - Al Karamah⁩
-        Ana Syria</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_8.png" />
-  </programme>
-  <programme start="20261205015500 +0000" stop="20261205080000 +0000" channel="TodayMatches">
-    <title lang="ar">⁧انتهت مباريات اليوم — 17 مباراة⁩</title>
+  <programme start="20261204215500 +0000" stop="20261205080000 +0000" channel="TodayMatches">
+    <title lang="ar">⁧انتهت مباريات اليوم — 7 مباريات⁩</title>
     <desc lang="ar">مباريات الجمعة 04/12 — بتوقيتك
 انتهت مباريات اليوم</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_8.png" />
+    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_matches_3.png" />
   </programme>
 </tv>
