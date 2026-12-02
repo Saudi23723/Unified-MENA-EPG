@@ -1,0 +1,17 @@
+name: "APK probe (one-off)"
+# owner, 2 Dec 2026: Chromecast says "problem parsing the package" from Downloader: what do the two links really hand out?
+on:
+  push:
+    branches: [preview]
+    paths: [".github/workflows/apk_probe.yml"]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for u in "https://github.com/Saudi23723/Unified-MENA-EPG/releases/download/saudi1/SAUDI1.apk" "https://saudi1.1saifsaudi.workers.dev/apk" "http://saudi1.1saifsaudi.workers.dev/apk"; do
+            for ua in "Mozilla/5.0 (Linux; Android 12; Chromecast) Downloader" "okhttp/4.12.0"; do
+              curl -sL -A "$ua" -o f.apk -w "CODE %{http_code} TYPE %{content_type} SIZE %{size_download} FINAL %{url_effective}\n" "$u" | cut -c1-200
+              echo "  sha $(sha256sum f.apk | cut -c1-16) zip: $(python3 -c "import zipfile;print(zipfile.is_zipfile('f.apk'))") head: $(head -c 20 f.apk | od -An -c | tr -d ' \n' | cut -c1-30)"
+            done
+          done
