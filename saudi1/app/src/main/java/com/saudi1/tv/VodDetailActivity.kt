@@ -132,7 +132,13 @@ class VodDetailActivity : BaseActivity() {
         castV.text = VodInfo.cast(j); plotV.text = VodInfo.plot(j)
         val a = VodInfo.backdrop(j, poster)
         if (a.isNotEmpty() && a != art) { art = a; artView.load(a) { crossfade(250); size(1280, 720); transformations(EdgeFade(getColor(R.color.bg), 0.5f, 0.5f)) } }
-        if (series) seriesUi(j) else movieButtons(j.optJSONObject("movie_data"))
+        // the series' episodes are read off the screen's thread (owner, 1 Dec 2026: a short hang on opening a series):
+        // the page shows at once, the rows come right after
+        if (series) lifecycleScope.launch {
+            val parsed = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                val se = Vod.episodes(j); val d = Resume.list().associate { it.optString("k") to it.optLong("dur") }; se to d }
+            if (!isFinishing) seriesUi(parsed.first, parsed.second)
+        } else movieButtons(j.optJSONObject("movie_data"))
     }
 
     // ---- buttons ----
@@ -188,8 +194,8 @@ class VodDetailActivity : BaseActivity() {
         playBtn?.requestFocus()
     }
 
-    private fun seriesUi(j: JSONObject) {
-        seasons = Vod.episodes(j)
+    private fun seriesUi(se: Map<String, List<Episode>>, dd: Map<String, Long>) {
+        seasons = se; durs = dd
         eps = seasons.flatMap { (s, l) -> l.map { s to it } }
         seasonKeys = seasons.keys.toList()
         var acc = 0; seasonStart = seasonKeys.map { k -> acc.also { acc += seasons[k]?.size ?: 0 } }
@@ -211,7 +217,6 @@ class VodDetailActivity : BaseActivity() {
             seasons[s]?.forEach { e -> Downloads.add(this, "e${e.id}", "$name · S$s E${e.num}", poster, Vod.episodeUrl(e.id, e.ext)) }
             toastS("Season $s: downloading ${seasons[s]?.size ?: 0} episodes"); rowAdapter.notifyDataSetChanged()
         })
-        readDurs()
         rowAdapter.notifyDataSetChanged()
         refresh()
         val t = targetIdx()

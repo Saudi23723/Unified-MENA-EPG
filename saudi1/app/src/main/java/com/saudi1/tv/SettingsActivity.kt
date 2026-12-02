@@ -51,14 +51,10 @@ class SettingsActivity : BaseActivity() {
         row("Change playlist / login", "Device code or Xtream login") { startActivity(Intent(this, SetupActivity::class.java)) }
         row("Reload channels", "Get the newest lists now") { reload() }
         row("Arrange groups and channels", if (Arrange.any) "Your own order · ${Arrange.hiddenGroups.size} groups and ${Arrange.hiddenChannels.size} channels hidden" else "Live TV, Movies and Series: move or hide groups, hide channels") { startActivity(android.content.Intent(this, ArrangeActivity::class.java)) }
-        // themes numbered (owner, 1 Dec 2026): Default, Theme 1, Theme 2, …
-        val tName = { i: Int -> if (i <= 0) "Default" else "Theme $i" }
-        row("Theme", tName(Theme.all.indexOf(Theme.now))) {
-            val names = Theme.all.indices.map(tName).toTypedArray()
-            androidx.appcompat.app.AlertDialog.Builder(this).setTitle("Theme").setSingleChoiceItems(names, Theme.all.indexOf(Theme.now)) { d, w ->
-                Theme.key = Theme.all[w].key; d.dismiss(); build()
-            }.show()
-        }
+        // themes shown by their colours (owner, 1 Dec 2026): a small picture of Home in each theme, no names
+        row("Theme", "") { themePicker() }
+        (list.getChildAt(list.childCount - 1) as LinearLayout).addView(themeMini(Theme.now, 96f, 46f),
+            LinearLayout.LayoutParams((96 * d).toInt(), (46 * d).toInt()).apply { marginStart = (12 * d).toInt() })
 
         section("Picture")
         val sizes = arrayOf("Fit", "Stretch", "Zoom"); val modes = intArrayOf(0, 3, 4)  // AspectRatioFrameLayout modes
@@ -293,6 +289,61 @@ class SettingsActivity : BaseActivity() {
         }
         list.addView(r, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (58 * d).toInt()).apply { bottomMargin = (6 * d).toInt() })
         if (list.findFocus() == null && go != null) r.post { if (list.findFocus() == null) r.requestFocus() }
+    }
+
+    /** a small picture of Home in a theme: its background and glows, the colour band, three tiles (the first one
+     *  focused) and the accent line */
+    private fun themeMini(t: Theme.T, w: Float, h: Float): View {
+        val px = { v: Float -> (v * d).toInt() }
+        val f = android.widget.FrameLayout(this).apply {
+            background = Theme.background(t, w * d * 0.9f)
+            clipToOutline = true
+            outlineProvider = object : android.view.ViewOutlineProvider() {
+                override fun getOutline(v: View, o: android.graphics.Outline) { o.setRoundRect(0, 0, v.width, v.height, 8 * d) }
+            }
+        }
+        Theme.band(this, t)?.let { f.addView(it, android.widget.FrameLayout.LayoutParams(-1, px(h * 0.07f).coerceAtLeast(2), Gravity.TOP)) }
+        val tiles = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
+        for (i in 0 until 3) tiles.addView(View(this).apply {
+            background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = h * d * 0.07f; setColor(if (i == 0) t.focus else t.tile) }
+        }, LinearLayout.LayoutParams(px(w * 0.2f), px(w * 0.2f)).apply { if (i < 2) marginEnd = px(w * 0.05f) })
+        f.addView(tiles, android.widget.FrameLayout.LayoutParams(-1, -2, Gravity.CENTER).apply { bottomMargin = px(h * 0.08f) })
+        f.addView(View(this).apply {
+            background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = 4 * d; setColor(t.accent) }
+        }, android.widget.FrameLayout.LayoutParams(px(w * 0.3f), px(h * 0.06f).coerceAtLeast(2), Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = px(h * 0.12f) })
+        return f
+    }
+
+    /** every theme as a picture, three in a row; the one in use has a tick, the focused one a white frame */
+    private fun themePicker() {
+        val all = Theme.all; val cols = 3
+        val cw = 200f; val ch = 112f
+        val grid = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding((20 * d).toInt(), (10 * d).toInt(), (20 * d).toInt(), (10 * d).toInt()) }
+        lateinit var dlg: AlertDialog
+        var first: View? = null
+        for (r in 0 until (all.size + cols - 1) / cols) {
+            val line = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+            for (c in 0 until cols) {
+                val i = r * cols + c; if (i >= all.size) break
+                val t = all[i]
+                val cell = android.widget.FrameLayout(this).apply { isFocusable = true; isClickable = true; setPadding((4 * d).toInt(), (4 * d).toInt(), (4 * d).toInt(), (4 * d).toInt()) }
+                cell.addView(themeMini(t, cw - 8, ch - 8), android.widget.FrameLayout.LayoutParams(-1, -1))
+                if (t.key == Theme.now.key) cell.addView(TextView(this).apply {
+                    text = "✓"; textSize = 15f; setTypeface(typeface, Typeface.BOLD); gravity = Gravity.CENTER; setTextColor(0xFF0B0E14.toInt())
+                    background = android.graphics.drawable.GradientDrawable().apply { shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(0xFFFFFFFF.toInt()) }
+                }, android.widget.FrameLayout.LayoutParams((26 * d).toInt(), (26 * d).toInt(), Gravity.TOP or Gravity.END).apply { setMargins(0, (10 * d).toInt(), (10 * d).toInt(), 0) })
+                val ring = android.graphics.drawable.GradientDrawable().apply { cornerRadius = 11 * d; setStroke((3 * d).toInt(), 0xFFFFFFFF.toInt()) }
+                cell.setOnFocusChangeListener { v, f -> v.foreground = if (f) ring else null }
+                cell.setOnClickListener { Theme.key = t.key; dlg.dismiss(); build() }
+                line.addView(cell, LinearLayout.LayoutParams((cw * d).toInt(), (ch * d).toInt()).apply { if (c < cols - 1) marginEnd = (10 * d).toInt() })
+                if (t.key == Theme.now.key) first = cell
+            }
+            grid.addView(line, LinearLayout.LayoutParams(-2, -2).apply { bottomMargin = (10 * d).toInt() })
+        }
+        dlg = AlertDialog.Builder(this).setTitle("Theme").setView(android.widget.ScrollView(this).apply { addView(grid) }).create()
+        dlg.setOnShowListener { (first ?: grid).requestFocus() }
+        dlg.show()
+        dlg.window?.setLayout(((cw * cols + 20 * (cols - 1) + 60) * d).toInt(), ViewGroup.LayoutParams.WRAP_CONTENT)
     }
 
     private fun reload() {

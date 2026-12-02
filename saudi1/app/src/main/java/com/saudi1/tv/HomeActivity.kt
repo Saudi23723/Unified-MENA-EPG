@@ -268,7 +268,21 @@ class HomeActivity : BaseActivity() {
                 if (pick.isNotEmpty()) runEpg(pick.flatMap { it.channels })
             }
             .setNeutralButton("All") { _, _ -> App.prefs.edit().putStringSet("epg_groups", gs.map { it.id }.toSet()).apply(); runEpg(gs.flatMap { it.channels }) }
-            .setNegativeButton("Cancel", null).show()
+            .setNegativeButton("Cancel", null).show().also { dlg ->
+                // ◀◀ (twice quickly): to the last group, or back to the first one (owner, 1 Dec 2026)
+                val lv = dlg.listView; var lastLeft = 0L
+                lv.setOnKeyListener { _, k, e ->
+                    if (k != android.view.KeyEvent.KEYCODE_DPAD_LEFT) return@setOnKeyListener false
+                    if (e.action == android.view.KeyEvent.ACTION_DOWN && e.repeatCount == 0) {
+                        val now = android.os.SystemClock.uptimeMillis()
+                        if (now - lastLeft < 450) {
+                            val to = if (lv.selectedItemPosition <= 0) lv.count - 1 else 0
+                            lv.setSelection(to); lv.requestFocus(); lastLeft = 0
+                        } else lastLeft = now
+                    }
+                    true
+                }
+            }
     }
     /** reads the guides again from the repo only (never the provider), eight at a time, the count on Home; a channel
      *  whose new guide does not come keeps the one it had */
