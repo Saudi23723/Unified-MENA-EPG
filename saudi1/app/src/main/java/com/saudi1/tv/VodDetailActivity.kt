@@ -100,12 +100,12 @@ class VodDetailActivity : BaseActivity() {
             col.addView(head)
             val cardW = dp(236); val cardH = cardW * 9 / 16 + dp(34)
             epGrid = androidx.leanback.widget.HorizontalGridView(this).apply {
-                setNumRows(1); setItemSpacing(dp(12)); clipToPadding = false; setPadding(0, dp(4), dp(44), dp(4))
+                setNumRows(1); setItemSpacing(dp(14)); clipToPadding = false; clipChildren = false; setPadding(dp(8), dp(10), dp(44), dp(10))
                 windowAlignment = androidx.leanback.widget.BaseGridView.WINDOW_ALIGN_NO_EDGE
                 windowAlignmentOffsetPercent = 0f; windowAlignmentOffset = 0; itemAlignmentOffsetPercent = 0f
                 adapter = epAdapter; itemAnimator = null
             }
-            col.addView(epGrid, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, cardH + dp(8)))
+            col.addView(epGrid, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, cardH + dp(26)))
         } else col.addView(View(this), LinearLayout.LayoutParams(1, (dm.heightPixels * 0.18f).toInt()))
         root.addView(col, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         setContentView(root)
@@ -265,8 +265,10 @@ class VodDetailActivity : BaseActivity() {
         override fun onCreateViewHolder(p: ViewGroup, t: Int): H {
             val w = dp(236); val ih = w * 9 / 16
             val card = LinearLayout(this@VodDetailActivity).apply {
-                orientation = LinearLayout.VERTICAL; isFocusable = true; isClickable = true; setBackgroundResource(R.drawable.tm_card); clipToOutline = true
-                layoutParams = RecyclerView.LayoutParams(w, ViewGroup.LayoutParams.WRAP_CONTENT)
+                // no RecyclerView.LayoutParams here: the TV row needs its own kind (the app closed, 1 Dec 2026); the
+                // card's width comes from the picture inside
+                orientation = LinearLayout.VERTICAL; isFocusable = true; isClickable = true; setBackgroundResource(R.drawable.tm_card)
+                val pad = dp(3); setPadding(pad, pad, pad, 0)
             }
             val box = FrameLayout(this@VodDetailActivity)
             val img = ImageView(this@VodDetailActivity).apply { scaleType = ImageView.ScaleType.CENTER_CROP; setBackgroundColor(0xFF1B2130.toInt()) }
@@ -278,15 +280,19 @@ class VodDetailActivity : BaseActivity() {
                 progressBackgroundTintList = android.content.res.ColorStateList.valueOf(0x55FFFFFF)
             }
             box.addView(bar, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(4), Gravity.BOTTOM).apply { setMargins(dp(8), 0, dp(8), dp(6)) })
-            card.addView(box, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ih))
+            card.addView(box, LinearLayout.LayoutParams(w, ih))
             val title = TextView(this@VodDetailActivity).apply {
                 textSize = 13f; setTypeface(typeface, Typeface.BOLD); setTextColor(getColorStateList(R.color.tm_text)); isDuplicateParentStateEnabled = true
                 isSingleLine = true; ellipsize = TextUtils.TruncateAt.MARQUEE; marqueeRepeatLimit = -1; gravity = Gravity.CENTER_VERTICAL
                 setPadding(dp(10), 0, dp(10), 0)
             }
-            card.addView(title, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(34)))
+            card.addView(title, LinearLayout.LayoutParams(w, dp(34)))
             val h = H(card, img, bar, title, mark)
-            card.setOnFocusChangeListener { _, f -> title.isSelected = f; if (f) label(h.bindingAdapterPosition) }
+            card.setOnFocusChangeListener { v, f ->
+                title.isSelected = f
+                v.animate().scaleX(if (f) 1.06f else 1f).scaleY(if (f) 1.06f else 1f).translationZ(if (f) 12f else 0f).setDuration(130).start()
+                if (f) label(h.bindingAdapterPosition)
+            }
             card.setOnClickListener {
                 val i = h.bindingAdapterPosition; val (s, e) = eps.getOrNull(i) ?: return@setOnClickListener
                 val key = "e${e.id}"; val p = Resume.get(key)

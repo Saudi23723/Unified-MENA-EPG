@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- a channel in HotPlayer's style (preview): logo, name, the number in a blue pill; yellow when focused -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="50dp" android:layout_marginBottom="5dp"
+    android:background="@drawable/hp_row" android:focusable="true" android:clickable="true"
+    android:orientation="horizontal" android:gravity="center_vertical" android:paddingStart="6dp" android:paddingEnd="10dp">
+    <FrameLayout android:layout_width="58dp" android:layout_height="38dp" android:layout_marginEnd="10dp" android:background="@drawable/hp_logo_box">
+        <ImageView android:id="@+id/logo" android:layout_width="match_parent" android:layout_height="match_parent" android:padding="3dp" android:scaleType="fitCenter"/>
+    </FrameLayout>
+    <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical" android:duplicateParentState="true">
+        <TextView android:id="@+id/name" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:singleLine="true" android:ellipsize="marquee" android:marqueeRepeatLimit="marquee_forever"
+            android:textSize="16sp" android:textStyle="bold" android:textColor="@color/hp_text" android:duplicateParentState="true"/>
+        <TextView android:id="@+id/now" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:singleLine="true" android:ellipsize="end" android:textSize="12sp" android:textColor="@color/hp_text2" android:duplicateParentState="true"/>
+    </LinearLayout>
+    <TextView android:id="@+id/fav" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp"
+        android:text="♥" android:textColor="#FF5A6E" android:textSize="15sp" android:visibility="gone"/>
+    <TextView android:id="@+id/num" android:layout_width="wrap_content" android:layout_height="20dp" android:minWidth="40dp" android:layout_marginStart="8dp"
+        android:gravity="center" android:background="@drawable/hp_pill" android:paddingStart="7dp" android:paddingEnd="7dp"
+        android:textSize="12sp" android:textStyle="bold" android:textColor="#FFFFFF"/>
+</LinearLayout>

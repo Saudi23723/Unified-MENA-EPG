@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/bg">
+    android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/hp_bg">
 
     <!-- browse screen -->
     <LinearLayout android:id="@+id/browse" android:layout_width="match_parent" android:layout_height="match_parent"
@@ -22,7 +22,7 @@
         </LinearLayout>
 
         <LinearLayout android:id="@+id/groupsPanel" android:layout_width="match_parent" android:layout_height="match_parent"
-            android:orientation="vertical" android:background="@color/bg" android:elevation="6dp" android:visibility="gone">
+            android:orientation="vertical" android:background="@color/hp_bg" android:elevation="6dp" android:visibility="gone">
             <TextView android:layout_width="match_parent" android:layout_height="44dp" android:gravity="center_vertical"
                 android:paddingStart="12dp" android:text="Groups" android:textColor="@color/text2" android:textSize="16sp"/>
             <androidx.recyclerview.widget.RecyclerView android:id="@+id/groups" android:layout_width="match_parent"
@@ -49,7 +49,7 @@
             <TextView android:id="@+id/nowTitle" android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:layout_marginTop="4dp" android:singleLine="true" android:ellipsize="end" android:textSize="17sp"/>
             <ProgressBar android:id="@+id/nowProgress" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent"
-                android:layout_height="4dp" android:layout_marginTop="6dp" android:max="1000" android:progressDrawable="@drawable/progress"/>
+                android:layout_height="4dp" android:layout_marginTop="6dp" android:max="1000" android:progressDrawable="@drawable/hp_progress"/>
             <TextView android:id="@+id/nowDesc" android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:layout_marginTop="6dp" android:maxLines="2" android:ellipsize="end" android:textColor="@color/text2" android:textSize="14sp"/>
             <androidx.recyclerview.widget.RecyclerView android:id="@+id/programs" android:layout_width="match_parent"

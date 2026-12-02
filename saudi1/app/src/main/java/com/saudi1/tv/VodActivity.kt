@@ -39,7 +39,7 @@ class VodActivity : BaseActivity() {
     private val catAdapter = CatAdapter()
     private val gridAdapter = GridAdapter()
 
-    companion object { const val RESUME = "__resume"; const val SEARCH = "__search"; const val FAV = "__fav"; const val DL = "__dl"; const val COLS = 6 }
+    companion object { const val RESUME = "__resume"; const val SEARCH = "__search"; const val FAV = "__fav"; const val DL = "__dl"; const val COLS = 4 }
 
     /** newest added by the provider first (like the provider's "last modified"), or A–Z, or by rating */
     private val sortNames = arrayOf("Latest added", "A – Z", "Top rated")
@@ -119,6 +119,8 @@ class VodActivity : BaseActivity() {
             focusScrollStrategy = androidx.leanback.widget.BaseGridView.FOCUS_SCROLL_ALIGNED
         }
         grid.adapter = gridAdapter; grid.itemAnimator = null
+        // the focused poster grows a little: nothing around it cuts it off
+        grid.clipChildren = false; (grid.parent as? ViewGroup)?.clipChildren = false
         findViewById<TextView>(R.id.vodSort).apply {
             setTextColor(getColorStateList(R.color.tm_text)); setOnClickListener { sortDialog() }; text = "⇅  " + sortNames[sort]
             // ▼ from the sort button goes straight back to the posters (it stayed up there before)
@@ -204,7 +206,7 @@ class VodActivity : BaseActivity() {
             intArrayOf(bg, (bg and 0x00FFFFFF) or 0xB0000000.toInt(), clear, clear))
         findViewById<View>(R.id.heroFadeB).background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
             intArrayOf(clear, clear, (bg and 0x00FFFFFF) or 0x99000000.toInt(), bg))
-        findViewById<View>(R.id.heroBox).layoutParams.height = (dm.heightPixels * 0.40f).toInt()
+        findViewById<View>(R.id.heroBox).layoutParams.height = (dm.heightPixels * 0.36f).toInt()
     }
 
     private fun hero(it: VodItem?) {
@@ -385,7 +387,7 @@ class VodActivity : BaseActivity() {
     private fun posterH(): Int {
         val d = resources.displayMetrics.density
         val gw = if (grid.width > 0) grid.width else resources.displayMetrics.widthPixels - (266 * d).toInt()
-        return (((gw - grid.paddingLeft - grid.paddingRight) / COLS - (10 * d).toInt()) * 3 / 2).coerceAtLeast((90 * d).toInt())
+        return (((gw - grid.paddingLeft - grid.paddingRight) / COLS - (20 * d).toInt()) * 3 / 2).coerceAtLeast((90 * d).toInt())
     }
 
     private var lastStep = 0L
@@ -469,7 +471,12 @@ class VodActivity : BaseActivity() {
                 }; true
             }
             // the whole name scrolls on the focused poster
-            h.itemView.setOnFocusChangeListener { _, f -> h.name.isSelected = f; if (f) items.getOrNull(h.bindingAdapterPosition)?.let { hero(it) } }
+            // the focused poster stands out (owner, 1 Dec 2026: "I can't see which one I'm on"): a white frame, a bit bigger, on top
+            h.itemView.setOnFocusChangeListener { v, f ->
+                h.name.isSelected = f
+                v.animate().scaleX(if (f) 1.08f else 1f).scaleY(if (f) 1.08f else 1f).translationZ(if (f) 12f else 0f).setDuration(130).start()
+                if (f) items.getOrNull(h.bindingAdapterPosition)?.let { hero(it) }
+            }
             // the focus stays in the posters: ▼ goes to the poster below (loading it first if needed), never back to the groups
             h.itemView.setOnKeyListener { _, k, e ->
                 if (e.action != KeyEvent.ACTION_DOWN) return@setOnKeyListener false

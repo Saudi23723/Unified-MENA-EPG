@@ -861,10 +861,10 @@ class LiveActivity : BaseActivity() {
             val name: TextView = v.findViewById(R.id.name); val count: TextView = v.findViewById(R.id.count)
         }
         override fun getItemCount() = Api.groups.size
-        override fun onCreateViewHolder(p: ViewGroup, t: Int) = H(LayoutInflater.from(p.context).inflate(R.layout.item_group, p, false))
+        override fun onCreateViewHolder(p: ViewGroup, t: Int) = H(LayoutInflater.from(p.context).inflate(R.layout.item_group_hp, p, false))
         override fun onBindViewHolder(h: H, i: Int) {
             val g = Api.groups[i]
-            h.name.text = g.name; h.count.text = if (g.id == Api.SEARCH) "" else g.channels.size.toString()
+            h.name.text = g.name; h.count.text = if (g.id == Api.SEARCH) "" else "Total : " + g.channels.size
             h.itemView.isActivated = g.id == group?.id
             h.name.text = (if (Parental.isLocked(g.id, g.name)) "🔒 " else "") + g.name
             h.itemView.setOnClickListener {
@@ -895,7 +895,7 @@ class LiveActivity : BaseActivity() {
         }
         override fun getItemCount() = items.size
         override fun onCreateViewHolder(p: ViewGroup, t: Int): H {
-            val h = H(LayoutInflater.from(p.context).inflate(R.layout.item_channel, p, false))
+            val h = H(LayoutInflater.from(p.context).inflate(R.layout.item_channel_hp, p, false))
             // the focused channel's whole name scrolls (a long name was cut with "…")
             h.itemView.setOnFocusChangeListener { v, f ->
                 v.findViewById<TextView>(R.id.name)?.isSelected = f
@@ -939,12 +939,19 @@ class LiveActivity : BaseActivity() {
             val time: TextView = v.findViewById(R.id.time); val title: TextView = v.findViewById(R.id.title)
         }
         override fun getItemCount() = items.size
-        override fun onCreateViewHolder(p: ViewGroup, t: Int) = H(LayoutInflater.from(p.context).inflate(R.layout.item_program, p, false))
+        override fun onCreateViewHolder(p: ViewGroup, t: Int) = H(LayoutInflater.from(p.context).inflate(R.layout.item_program_hp, p, false))
         override fun onBindViewHolder(h: H, i: Int) {
             val p = items[i]
             h.time.text = time.format(Date(p.start * 1000)) + " – " + time.format(Date(p.stop * 1000))
             h.title.text = Reminders.mark(currentChannelForPrograms(), p.start) + p.title
-            h.title.setTextColor(getColor(if (p.now()) R.color.accent else R.color.text))
+            // HotPlayer (preview): the program on now in a yellow card with how far it is, the others plain
+            val now = p.now()
+            if (now) h.itemView.setBackgroundResource(R.drawable.hp_now) else h.itemView.background = null
+            val dark = 0xFF0D1A30.toInt()
+            h.title.setTextColor(if (now) dark else 0xFFFFFFFF.toInt()); h.time.setTextColor(if (now) dark else 0xFF9FB0CC.toInt())
+            val bar = h.itemView.findViewById<ProgressBar>(R.id.bar)
+            val nowS = System.currentTimeMillis() / 1000
+            bar?.progress = if (p.stop > p.start) ((nowS - p.start) * 1000 / (p.stop - p.start)).toInt().coerceIn(0, 1000) else 0
         }
     }
 
