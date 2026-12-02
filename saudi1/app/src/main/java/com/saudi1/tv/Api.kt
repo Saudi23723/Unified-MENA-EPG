@@ -278,6 +278,7 @@ object Api {
         out.add(Group(ALL, "All channels", all))
         // the provider's groups as they came (for the arranging screen), then the viewer's own order / hidden ones
         rawGroups = order.filter { it.channels.isNotEmpty() }.map { Group(it.id, it.name, ArrayList(it.channels)) }
+        try { genericLogos = findGeneric(rawGroups) } catch (e: Exception) { }
         out.addAll(Arrange.apply(order.filter { it.channels.isNotEmpty() }))
         // the dashboard screens open from "Sports today" on the home screen (not a group in the list);
         // Ain FM is the first channel of All channels
@@ -337,6 +338,22 @@ object Api {
 
     /** Update EPG (owner, 1 Dec 2026: "don't clear everything"): the channel lists of the guide are read again for
      *  the given channels, and each guide is read again; what was kept stays until a new one has come in */
+    /** logos that are not the channel's own (owner, 1 Dec 2026: Argon's "SHOOF COMEDY" logo on every channel of the
+     *  group, round placeholders): one picture used for three or more different channels (their names without numbers
+     *  differ), and every logo of a group where most channels carry such a picture. These get the name tile instead. */
+    @Volatile var genericLogos: Set<String> = emptySet()
+    fun findGeneric(gs: List<Group>): Set<String> {
+        val base = { n: String -> LogoBadge.short(n).lowercase().replace(Regex("[0-9]+"), "").replace(Regex("\\s+"), " ").trim() }
+        val names = HashMap<String, HashSet<String>>()
+        for (g in gs) for (c in g.channels) if (c.logo.isNotBlank()) names.getOrPut(c.logo) { HashSet() }.add(base(c.name))
+        val out = names.filter { it.value.size >= 3 }.keys.toHashSet()
+        for (g in gs) {
+            val withLogo = g.channels.filter { it.logo.isNotBlank() }
+            if (withLogo.size >= 4 && withLogo.count { it.logo in out } * 2 >= withLogo.size) withLogo.forEach { out.add(it.logo) }
+        }
+        return out
+    }
+
     fun refreshMaps(cs: List<Channel>) {
         val pl = Prefs.playlist; if (pl.isEmpty()) return
         for (b in cs.map { it.id % 256 }.distinct()) try {

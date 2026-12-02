@@ -64,6 +64,8 @@ class OtherList(p: JSONObject) {
             }
         }
         groups = order.filter { it.channels.isNotEmpty() }
+        // the other playlist's logos that are not the channels' own get the name tile too (every playlist)
+        try { Api.genericLogos = Api.genericLogos + Api.findGeneric(groups) } catch (e: Exception) { }
         return groups.isNotEmpty()
     }
 
