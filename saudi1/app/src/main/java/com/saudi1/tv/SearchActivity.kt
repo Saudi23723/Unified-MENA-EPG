@@ -174,7 +174,7 @@ class SearchActivity : BaseActivity() {
                     v.findViewById<TextView>(R.id.num).text = if (kind == 3) "" else it.channel?.num?.toString() ?: ""
                     v.findViewById<TextView>(R.id.now).text = if (kind == 3) it.sub else Api.group(it.channel?.group)?.name ?: ""
                     // the channel's logo, or its name tile (no logo, or one that is not its own), as everywhere else
-                    LogoBadge.into(v.findViewById(R.id.logo), it.image, it.channel?.name ?: it.name)
+                    it.channel?.let { ch -> LogoBadge.into(v.findViewById(R.id.logo), ch) } ?: LogoBadge.into(v.findViewById(R.id.logo), it.image, it.name)
                 } else {
                     val img = v.findViewById<ImageView>(R.id.poster)
                     if (it.image.isEmpty()) img.setImageResource(R.drawable.banner) else img.load(it.image) { size(240, 360); error(R.drawable.banner) }
