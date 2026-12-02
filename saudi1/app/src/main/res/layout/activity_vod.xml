@@ -20,19 +20,19 @@
             <LinearLayout android:id="@+id/heroBox" android:layout_width="match_parent" android:layout_height="210dp" android:orientation="vertical"
                 android:paddingTop="4dp" android:paddingEnd="180dp">
                 <TextView android:id="@+id/heroTitle" android:layout_width="match_parent" android:layout_height="72dp" android:gravity="bottom|start"
-                    android:maxLines="2" android:ellipsize="end" android:textSize="28sp" android:textStyle="bold" android:textColor="#FFFFFF"
+                    android:maxLines="2" android:ellipsize="end" android:textSize="26sp" android:textStyle="bold" android:textColor="#FFFFFF"
                     android:shadowColor="#AA000000" android:shadowRadius="6" android:textDirection="firstStrong" android:textAlignment="viewStart"/>
                 <LinearLayout android:layout_width="match_parent" android:layout_height="26dp" android:orientation="horizontal"
                     android:gravity="center_vertical" android:layout_marginTop="6dp">
                     <TextView android:id="@+id/heroRating" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="10dp"
                         android:background="@drawable/tm_badge" android:paddingStart="5dp" android:paddingEnd="5dp" android:textColor="#FFFFFF" android:textSize="13sp"/>
                     <TextView android:id="@+id/heroLine" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:singleLine="true" android:ellipsize="end"
-                        android:textColor="#E6FFFFFF" android:textSize="16sp"/>
+                        android:textColor="#E6FFFFFF" android:textSize="14sp"/>
                 </LinearLayout>
                 <TextView android:id="@+id/heroCast" android:layout_width="match_parent" android:layout_height="22dp"
-                    android:layout_marginTop="6dp" android:singleLine="true" android:ellipsize="end" android:textColor="#E6FFFFFF" android:textSize="15sp"/>
+                    android:layout_marginTop="6dp" android:singleLine="true" android:ellipsize="end" android:textColor="#E6FFFFFF" android:textSize="14sp"/>
                 <TextView android:id="@+id/heroPlot" android:layout_width="match_parent" android:layout_height="64dp"
-                    android:layout_marginTop="6dp" android:maxLines="3" android:ellipsize="end" android:textColor="#D9FFFFFF" android:textSize="15sp"
+                    android:layout_marginTop="6dp" android:maxLines="3" android:ellipsize="end" android:textColor="#D9FFFFFF" android:textSize="14sp"
                     android:lineSpacingMultiplier="1.1" android:textDirection="firstStrong" android:textAlignment="textStart"/>
             </LinearLayout>
             <LinearLayout android:layout_width="match_parent" android:layout_height="36dp" android:orientation="horizontal" android:gravity="center_vertical">

@@ -335,6 +335,9 @@ object Api {
     private val maps = ConcurrentHashMap<String, Map<String, String>>()
     private val epg = ConcurrentHashMap<String, Pair<Long, List<Program>>>()
 
+    /** Update EPG: every guide kept in memory is dropped and read again when next asked for */
+    fun clearGuides() { epg.clear(); maps.clear() }
+
     fun guide(c: Channel): List<Program> {
         val now = System.currentTimeMillis()
         val k = Prefs.playlist + "/" + Prefs.server.hashCode() + "/" + c.id

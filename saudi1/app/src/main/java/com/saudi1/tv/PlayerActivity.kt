@@ -80,6 +80,9 @@ class PlayerActivity : BaseActivity() {
         player = Players.make(this, live = false)
         view.player = player
         view.setShowNextButton(nextUrls.isNotEmpty()); view.setShowPreviousButton(false)
+        // the Pause bar shows Pause and the options arrow only; it appears and goes without sliding (the sliding moved
+        // the time line down over the buttons, owner 1 Dec 2026)
+        view.setShowRewindButton(false); view.setShowFastForwardButton(false); view.setControllerAnimationEnabled(false)
         // the remote: ◀ ▶ always move 10 s (faster when held), OK = pause / play — the bar shows by itself only then
         view.controllerAutoShow = false; view.useController = true; view.controllerShowTimeoutMs = 3500
         // the ⚙ on the player's bar opens this app's options (picture, audio, subtitles, speed...), not the small built-in menu

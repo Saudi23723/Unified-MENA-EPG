@@ -18,5 +18,5 @@
     </FrameLayout>
     <TextView android:id="@+id/name" android:layout_width="match_parent" android:layout_height="34dp" android:gravity="center_vertical"
         android:paddingStart="8dp" android:paddingEnd="8dp" android:singleLine="true" android:ellipsize="end"
-        android:textSize="15sp" android:textStyle="bold" android:textColor="@color/tm_text" android:duplicateParentState="true"/>
+        android:textSize="14sp" android:textStyle="bold" android:textColor="@color/tm_text" android:duplicateParentState="true"/>
 </LinearLayout>

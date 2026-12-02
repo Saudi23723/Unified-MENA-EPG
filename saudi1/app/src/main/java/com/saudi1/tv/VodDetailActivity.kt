@@ -74,7 +74,7 @@ class VodDetailActivity : BaseActivity() {
         val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(44), dp(30), 0, dp(18)) }
         val textW = (dm.widthPixels * 0.56f).toInt()
         titleV = TextView(this).apply {
-            text = Vod.shown(name); textSize = 31f; setTypeface(typeface, Typeface.BOLD); setTextColor(0xFFFFFFFF.toInt()); maxLines = 2
+            text = Vod.shown(name); textSize = 27f; setTypeface(typeface, Typeface.BOLD); setTextColor(0xFFFFFFFF.toInt()); maxLines = 2
             ellipsize = TextUtils.TruncateAt.END; setShadowLayer(8f, 0f, 0f, 0xAA000000.toInt())
             textDirection = View.TEXT_DIRECTION_FIRST_STRONG; textAlignment = View.TEXT_ALIGNMENT_VIEW_START
         }
@@ -82,13 +82,13 @@ class VodDetailActivity : BaseActivity() {
         val meta = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(0, dp(10), 0, 0) }
         ratingV = TextView(this).apply { textSize = 13f; setTextColor(0xFFFFFFFF.toInt()); setBackgroundResource(R.drawable.tm_badge); setPadding(dp(5), 0, dp(5), 0); visibility = View.GONE }
         meta.addView(ratingV, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginEnd = dp(10) })
-        lineV = TextView(this).apply { textSize = 16f; setTextColor(0xE6FFFFFF.toInt()); isSingleLine = true }
+        lineV = TextView(this).apply { textSize = 15f; setTextColor(0xE6FFFFFF.toInt()); isSingleLine = true }
         meta.addView(lineV)
         col.addView(meta)
-        castV = TextView(this).apply { textSize = 15f; setTextColor(0xE6FFFFFF.toInt()); isSingleLine = true; ellipsize = TextUtils.TruncateAt.END; setPadding(0, dp(8), 0, 0) }
+        castV = TextView(this).apply { textSize = 14f; setTextColor(0xE6FFFFFF.toInt()); isSingleLine = true; ellipsize = TextUtils.TruncateAt.END; setPadding(0, dp(8), 0, 0) }
         col.addView(castV, LinearLayout.LayoutParams(textW, ViewGroup.LayoutParams.WRAP_CONTENT))
         plotV = TextView(this).apply {
-            textSize = 16f; setTextColor(0xD9FFFFFF.toInt()); maxLines = 3; ellipsize = TextUtils.TruncateAt.END; setPadding(0, dp(8), 0, 0)
+            textSize = 15f; setTextColor(0xD9FFFFFF.toInt()); maxLines = 3; ellipsize = TextUtils.TruncateAt.END; setPadding(0, dp(8), 0, 0)
             setLineSpacing(0f, 1.12f); textDirection = View.TEXT_DIRECTION_FIRST_STRONG; textAlignment = View.TEXT_ALIGNMENT_TEXT_START
         }
         col.addView(plotV, LinearLayout.LayoutParams(textW, ViewGroup.LayoutParams.WRAP_CONTENT))
@@ -99,7 +99,7 @@ class VodDetailActivity : BaseActivity() {
             // every season its own row, one under the other (owner, 1 Dec 2026)
             seasonV = TextView(this); countV = TextView(this)
             rowsV = androidx.leanback.widget.VerticalGridView(this).apply {
-                clipToPadding = false; clipChildren = false; setPadding(0, 0, 0, dp(40))
+                clipToPadding = false; clipChildren = false; setPadding(0, 0, 0, dp(12))
                 windowAlignment = androidx.leanback.widget.BaseGridView.WINDOW_ALIGN_NO_EDGE
                 windowAlignmentOffsetPercent = 0f; windowAlignmentOffset = 0; itemAlignmentOffsetPercent = 0f
                 adapter = rowAdapter; itemAnimator = null
@@ -136,9 +136,9 @@ class VodDetailActivity : BaseActivity() {
 
     // ---- buttons ----
     private fun button(t: String, go: () -> Unit) = TextView(this).apply {
-        text = t; textSize = 17f; gravity = Gravity.CENTER; isFocusable = true; isClickable = true; isSingleLine = true
+        text = t; textSize = 15.5f; gravity = Gravity.CENTER; isFocusable = true; isClickable = true; isSingleLine = true
         setTypeface(typeface, Typeface.BOLD); setBackgroundResource(R.drawable.tm_btn); setTextColor(getColorStateList(R.color.tm_text))
-        setPadding(dp(22), dp(11), dp(22), dp(11))
+        setPadding(dp(20), dp(9), dp(20), dp(9))
         setOnClickListener { go() }
         // ▼ from any button goes to the episode to go on with
         setOnKeyListener { _, k, e ->
@@ -247,17 +247,17 @@ class VodDetailActivity : BaseActivity() {
         override fun onCreateViewHolder(p: ViewGroup, t: Int): H {
             val box = LinearLayout(this@VodDetailActivity).apply { orientation = LinearLayout.VERTICAL }
             val head = LinearLayout(this@VodDetailActivity).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(0, dp(8), dp(44), dp(2)) }
-            val title = TextView(this@VodDetailActivity).apply { textSize = 18f; setTypeface(typeface, Typeface.BOLD); setTextColor(0xFFFFFFFF.toInt()) }
+            val title = TextView(this@VodDetailActivity).apply { textSize = 16.5f; setTypeface(typeface, Typeface.BOLD); setTextColor(0xFFFFFFFF.toInt()) }
             val count = TextView(this@VodDetailActivity).apply { textSize = 15f; setTextColor(0xFFB4BCCB.toInt()) }
             head.addView(title, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)); head.addView(count)
-            box.addView(head, LinearLayout.LayoutParams(dm().widthPixels - dp(44), ViewGroup.LayoutParams.WRAP_CONTENT))
-            val cardW = dp(236); val cardH = cardW * 9 / 16 + dp(38)
+            box.addView(head, LinearLayout.LayoutParams(dm().widthPixels - dp(88), ViewGroup.LayoutParams.WRAP_CONTENT))
+            val cardW = dp(214); val cardH = cardW * 9 / 16 + dp(3) + dp(36)
             val hg = androidx.leanback.widget.HorizontalGridView(this@VodDetailActivity).apply {
                 setNumRows(1); setItemSpacing(dp(14)); clipToPadding = false; clipChildren = false; setPadding(dp(8), dp(10), dp(44), dp(10))
                 windowAlignment = androidx.leanback.widget.BaseGridView.WINDOW_ALIGN_NO_EDGE
                 windowAlignmentOffsetPercent = 0f; windowAlignmentOffset = 0; itemAlignmentOffsetPercent = 0f; itemAnimator = null
             }
-            box.addView(hg, LinearLayout.LayoutParams(dm().widthPixels - dp(44), cardH + dp(26)))
+            box.addView(hg, LinearLayout.LayoutParams(dm().widthPixels - dp(44), cardH + dp(28)))
             return H(box, title, count, hg)
         }
         override fun onBindViewHolder(h: H, r: Int) {
@@ -297,7 +297,7 @@ class VodDetailActivity : BaseActivity() {
         inner class H(v: View, val img: ImageView, val bar: ProgressBar, val title: TextView, val mark: TextView, val state: TextView, val shade: View) : RecyclerView.ViewHolder(v)
         override fun getItemCount() = n
         override fun onCreateViewHolder(p: ViewGroup, t: Int): H {
-            val w = dp(236); val ih = w * 9 / 16
+            val w = dp(214); val ih = w * 9 / 16
             val card = LinearLayout(this@VodDetailActivity).apply {
                 // no RecyclerView.LayoutParams here: the TV row needs its own kind (the app closed, 1 Dec 2026); the
                 // card's width comes from the picture inside
@@ -314,10 +314,11 @@ class VodDetailActivity : BaseActivity() {
             }
             box.addView(shade, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ih / 2, Gravity.BOTTOM))
             val state = TextView(this@VodDetailActivity).apply {
-                textSize = 15f; setTypeface(typeface, Typeface.BOLD); setTextColor(0xFFFFFFFF.toInt()); setShadowLayer(5f, 0f, 1f, 0xE6000000.toInt())
+                textSize = 13f; setTypeface(typeface, Typeface.BOLD); setTextColor(0xFFFFFFFF.toInt())
+                background = GradientDrawable().apply { cornerRadius = dp(6).toFloat(); setColor(0xD9000000.toInt()) }; setPadding(dp(8), dp(3), dp(8), dp(3))
                 compoundDrawablePadding = dp(4)
             }
-            box.addView(state, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.START).apply { setMargins(dp(10), 0, dp(10), dp(12)) })
+            box.addView(state, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.START).apply { setMargins(dp(8), 0, dp(8), dp(12)) })
             val mark = TextView(this@VodDetailActivity).apply {
                 textSize = 11f; setTypeface(typeface, Typeface.BOLD); setTextColor(0xFFFFFFFF.toInt()); setPadding(dp(7), dp(2), dp(7), dp(2))
             }
@@ -328,11 +329,11 @@ class VodDetailActivity : BaseActivity() {
             box.addView(bar, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(6), Gravity.BOTTOM))
             card.addView(box, LinearLayout.LayoutParams(w, ih))
             val title = TextView(this@VodDetailActivity).apply {
-                textSize = 14.5f; setTypeface(typeface, Typeface.BOLD); setTextColor(getColorStateList(R.color.tm_text)); isDuplicateParentStateEnabled = true
+                textSize = 13.5f; setTypeface(typeface, Typeface.BOLD); setTextColor(getColorStateList(R.color.tm_text)); isDuplicateParentStateEnabled = true
                 isSingleLine = true; ellipsize = TextUtils.TruncateAt.END; gravity = Gravity.CENTER_VERTICAL
                 setPadding(dp(10), 0, dp(10), 0)
             }
-            card.addView(title, LinearLayout.LayoutParams(w, dp(38)))
+            card.addView(title, LinearLayout.LayoutParams(w, dp(36)))
             val h = H(card, img, bar, title, mark, state, shade)
             card.setOnFocusChangeListener { v, f ->
                 v.animate().scaleX(if (f) 1.06f else 1f).scaleY(if (f) 1.06f else 1f).setDuration(110).start()
@@ -371,7 +372,7 @@ class VodDetailActivity : BaseActivity() {
             h.bar.progressTintList = android.content.res.ColorStateList.valueOf(if (done) 0xFF22C55E.toInt() else 0xFFFFC83D.toInt())
             h.state.text = when {
                 done -> "✓  Watched"
-                started && dur > 0 -> { val left = ((dur - pos) / 60_000).coerceAtLeast(1); "▶  " + (if (left >= 60) "${left / 60}h ${left % 60}m" else "$left min") + " left" }
+                started && dur > 0 -> { val left = ((dur - pos) / 60_000).coerceAtLeast(1); hms(pos) + " / " + hms(dur) + "  ·  " + (if (left >= 60) "${left / 60}h ${left % 60}m" else "$left min") + " left" }
                 started -> "▶  " + hms(pos)
                 else -> e.duration.takeIf { it.isNotBlank() }?.let { d -> parseDur(d).takeIf { it > 0 }?.let { "${it / 60_000} min" } } ?: ""
             }
