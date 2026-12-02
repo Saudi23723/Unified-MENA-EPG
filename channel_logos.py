@@ -51,7 +51,7 @@ FIRST = [
     # "REPLAY" and gave all of them the football picture)
     (None, r"^\s*PL\s+(REPLAY|HIGHLIGHTS)", TVLOGOS + "countries/international/beinsports/old/stacked/bein-sports-premier-league-int.png"),
     (None, r"^\s*LALIGA\s+(REPLAY|HIGHLIGHTS)", TVLOGOS + "countries/united-kingdom/laliga-tv-uk.png"),
-    (None, r"^\s*SERIE\s*A\s+(REPLAY|HIGHLIGHTS)", TVLOGOS + "countries/italy/sky-sport-serie-a-it.png"),
+    (None, r"^\s*SERIE\s*A\s+(REPLAY|HIGHLIGHTS)", "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/Serie_A_logo_2022.svg/500px-Serie_A_logo_2022.svg.png"),
     (None, r"\bNBA:?\s+REPLAY", TVLOGOS + "countries/united-states/nba-tv-us.png"),
     (None, r"\bNFL\s+REPLAY", TVLOGOS + "countries/united-states/nfl-network-us.png"),
     (None, r"\bNHL\s+REPLAY", TVLOGOS + "countries/united-states/nhl-network-us.png"),
