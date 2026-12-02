@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { ref: main }
-      - run: pip install requests lxml 2>/dev/null | tail -1
+      - run: pip install requests lxml pillow 2>/dev/null | tail -1
       - name: Probe
         run: |
           python - <<'PY'
