@@ -114,7 +114,7 @@ def guide_index():
                 if k[0]:
                     by[k].add(cid)
         idx[src] = by
-        print(f"{src}: {len(chans)} channels in its list")
+        print(f"{src}: {len(chans)} channels in its list", flush=True)
     return idx
 
 
@@ -188,7 +188,27 @@ def main():
     tl = tvlogos_index()
     print("tv-logos folders:", {k: len(v) for k, v in tl.items() if k in {g[2] for g in GROUPS.values()}})
     got_g = got_l = 0
+    # the logo lookups, 8 at a time (one by one took over an hour for 3,858 channels)
+    from concurrent.futures import ThreadPoolExecutor
+    want = {}
+    for c in chans:
+        if not c.get("logo") and norm(c["name"])[0]:
+            cc, _, folder = group_info(c["group"])
+            want.setdefault((norm(c["name"])[0], cc), (c["name"], cc, folder))
+
+    def look(v):
+        name, cc, folder = v
+        lg = wikidata_logo(re.sub(r"\s*\((orig|original)\)\s*", " ", SHIFT.sub(" ", name)).strip(), cc)
+        if not lg and folder:
+            p = tl.get(folder, {}).get(slug(name))
+            lg = ("https://raw.githubusercontent.com/tv-logo/tv-logos/main/" + p) if p else ""
+        return lg
     cache = {}
+    with ThreadPoolExecutor(8) as ex:
+        for n, (k, lg) in enumerate(zip(want, ex.map(look, want.values())), 1):
+            cache[k] = lg
+            if n % 200 == 0:
+                print(f"logos: {n}/{len(want)} names looked up", flush=True)
     for c in chans:
         cc, links, folder = group_info(c["group"])
         k = norm(c["name"])
@@ -201,14 +221,7 @@ def main():
                     break
         if not c.get("logo") and k[0]:
             key = (k[0], cc)
-            if key not in cache:
-                lg = wikidata_logo(re.sub(r"\s*\((orig|original)\)\s*", " ", SHIFT.sub(" ", c["name"])).strip(), cc)
-                if not lg and folder:
-                    s = slug(c["name"])
-                    p = tl.get(folder, {}).get(s)
-                    lg = ("https://raw.githubusercontent.com/tv-logo/tv-logos/main/" + p) if p else ""
-                cache[key] = lg
-            if cache[key]:
+            if cache.get(key):
                 c["logo"] = cache[key]
                 got_l += 1
     json.dump(chans, open(MAP, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
