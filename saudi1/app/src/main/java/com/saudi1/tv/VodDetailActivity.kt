@@ -138,7 +138,9 @@ class VodDetailActivity : BaseActivity() {
         lineV.text = VodInfo.line(j, series, "")
         castV.text = VodInfo.cast(j); plotV.text = VodInfo.plot(j)
         val a = VodInfo.backdrop(j, poster)
-        if (a.isNotEmpty() && a != art) { art = a; artView.load(a) { crossfade(250); size(1280, 720); transformations(EdgeFade(getColor(R.color.bg), 0.5f, 0.5f)) } }
+        // the very picture the Series screen already shows above its posters (same size, same fade): it comes from
+        // memory and is on the page in the first frame, with no blend of two big pictures while the screen opens
+        if (a.isNotEmpty() && a != art) { art = a; artView.load(a) { size(960, 540); transformations(EdgeFade(getColor(R.color.bg))) } }
         // the series' episodes are read off the screen's thread (owner, 1 Dec 2026: a short hang on opening a series):
         // the page shows at once, the rows come right after
         if (series) lifecycleScope.launch {
@@ -149,9 +151,7 @@ class VodDetailActivity : BaseActivity() {
             val wait = 200 - (android.os.SystemClock.uptimeMillis() - created)
             if (wait > 0) kotlinx.coroutines.delay(wait)
             if (isFinishing) return@launch
-            rowsV?.alpha = 0f
             seriesUi(parsed.first, parsed.second)
-            rowsV?.animate()?.alpha(1f)?.setDuration(160)?.start()
             rowsV?.post { perf?.note("rows " + (android.os.SystemClock.uptimeMillis() - t0) + "ms") }
         } else movieButtons(j.optJSONObject("movie_data"))
     }
@@ -392,7 +392,7 @@ class VodDetailActivity : BaseActivity() {
             val key = "e${e.id}"
             h.title.text = "E${e.num}. " + e.title.ifBlank { name }
             val pic = e.image.takeIf { it.startsWith("http") } ?: art.ifEmpty { poster }
-            if (pic.isNotEmpty()) h.img.load(pic) { size(480, 270); crossfade(150) } else h.img.setImageDrawable(null)
+            if (pic.isNotEmpty()) h.img.load(pic) { size(480, 270) } else h.img.setImageDrawable(null)
             val pos = Resume.get(key); val done = Resume.done(key)
             val dur = durs[key]?.takeIf { it > 0 } ?: parseDur(e.duration)
             val started = pos > 0 && !done
