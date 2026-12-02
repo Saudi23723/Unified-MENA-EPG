@@ -204,6 +204,9 @@ class VodActivity : BaseActivity() {
         val bg = getColor(R.color.bg)
         val clear = bg and 0x00FFFFFF
         for (id in intArrayOf(R.id.heroArt, R.id.heroFadeL, R.id.heroFadeB)) findViewById<View>(id).layoutParams.apply { width = w; height = h }
+        // the fades are painted into the picture now (EdgeFade): the two see-through layers are not drawn at all
+        findViewById<View>(R.id.heroFadeL).visibility = View.GONE; findViewById<View>(R.id.heroFadeB).visibility = View.GONE
+        heroArt.alpha = 1f
         findViewById<View>(R.id.heroFadeL).background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
             intArrayOf(bg, (bg and 0x00FFFFFF) or 0xB0000000.toInt(), clear, clear))
         findViewById<View>(R.id.heroFadeB).background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
@@ -234,7 +237,7 @@ class VodActivity : BaseActivity() {
         heroPlot.text = h?.plot ?: ""
         // the picture: the wide one when known, the poster at once otherwise (never an empty corner)
         val art = h?.art?.ifEmpty { null } ?: it.poster
-        if (art.isNotEmpty() && art != heroArtUrl) { heroArtUrl = art; heroArt.load(art) { crossfade(180); size(960, 540) } }
+        if (art.isNotEmpty() && art != heroArtUrl) { heroArtUrl = art; heroArt.load(art) { crossfade(180); size(960, 540); transformations(EdgeFade(getColor(R.color.bg))) } }
     }
 
     private var heroJob: kotlinx.coroutines.Job? = null
@@ -505,7 +508,6 @@ class VodActivity : BaseActivity() {
             // the whole name scrolls on the focused poster
             // the focused poster stands out (owner, 1 Dec 2026: "I can't see which one I'm on"): a white frame, a bit bigger, on top
             h.itemView.setOnFocusChangeListener { v, f ->
-                h.name.isSelected = f
                 v.animate().scaleX(if (f) 1.07f else 1f).scaleY(if (f) 1.07f else 1f).setDuration(110).start()
                 if (f) items.getOrNull(h.bindingAdapterPosition)?.let { hero(it) }
             }

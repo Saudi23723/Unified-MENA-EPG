@@ -69,10 +69,7 @@ class VodDetailActivity : BaseActivity() {
         val aw = (dm.widthPixels * 0.74f).toInt(); val ah = (dm.heightPixels * 0.80f).toInt()
         artView = ImageView(this).apply { scaleType = ImageView.ScaleType.CENTER_CROP }
         root.addView(artView, FrameLayout.LayoutParams(aw, ah, Gravity.TOP or Gravity.END))
-        root.addView(View(this).apply { background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(bg, clear or 0xB0000000.toInt(), clear, clear)) },
-            FrameLayout.LayoutParams(aw, ah, Gravity.TOP or Gravity.END))
-        root.addView(View(this).apply { background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(clear, clear, clear or 0xA0000000.toInt(), bg)) },
-            FrameLayout.LayoutParams(aw, ah, Gravity.TOP or Gravity.END))
+        // the soft edges are painted into the picture (EdgeFade): no see-through layers drawn over it every frame
 
         val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(44), dp(30), 0, dp(18)) }
         val textW = (dm.widthPixels * 0.56f).toInt()
@@ -114,7 +111,7 @@ class VodDetailActivity : BaseActivity() {
         window.setBackgroundDrawable(null)
 
         // what the list already knew shows at once
-        VodInfo.peek(series, id)?.let { fill(it) } ?: run { if (poster.isNotEmpty()) artView.load(poster) { size(1280, 720) } }
+        VodInfo.peek(series, id)?.let { fill(it) } ?: run { if (poster.isNotEmpty()) artView.load(poster) { size(1280, 720); transformations(EdgeFade(getColor(R.color.bg), 0.5f, 0.5f)) } }
         lifecycleScope.launch {
             val j = VodInfo.get(series, id)
             if (j == null) {
@@ -133,7 +130,7 @@ class VodDetailActivity : BaseActivity() {
         lineV.text = VodInfo.line(j, series, "")
         castV.text = VodInfo.cast(j); plotV.text = VodInfo.plot(j)
         val a = VodInfo.backdrop(j, poster)
-        if (a.isNotEmpty() && a != art) { art = a; artView.load(a) { crossfade(250); size(1280, 720) } }
+        if (a.isNotEmpty() && a != art) { art = a; artView.load(a) { crossfade(250); size(1280, 720); transformations(EdgeFade(getColor(R.color.bg), 0.5f, 0.5f)) } }
         if (series) seriesUi(j) else movieButtons(j.optJSONObject("movie_data"))
     }
 
@@ -332,13 +329,12 @@ class VodDetailActivity : BaseActivity() {
             card.addView(box, LinearLayout.LayoutParams(w, ih))
             val title = TextView(this@VodDetailActivity).apply {
                 textSize = 14.5f; setTypeface(typeface, Typeface.BOLD); setTextColor(getColorStateList(R.color.tm_text)); isDuplicateParentStateEnabled = true
-                isSingleLine = true; ellipsize = TextUtils.TruncateAt.MARQUEE; marqueeRepeatLimit = -1; gravity = Gravity.CENTER_VERTICAL
+                isSingleLine = true; ellipsize = TextUtils.TruncateAt.END; gravity = Gravity.CENTER_VERTICAL
                 setPadding(dp(10), 0, dp(10), 0)
             }
             card.addView(title, LinearLayout.LayoutParams(w, dp(38)))
             val h = H(card, img, bar, title, mark, state, shade)
             card.setOnFocusChangeListener { v, f ->
-                title.isSelected = f
                 v.animate().scaleX(if (f) 1.06f else 1f).scaleY(if (f) 1.06f else 1f).setDuration(110).start()
                 if (f && h.bindingAdapterPosition >= 0) onFocus(h.bindingAdapterPosition)
             }

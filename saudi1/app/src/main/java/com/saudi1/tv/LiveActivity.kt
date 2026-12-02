@@ -940,6 +940,8 @@ class LiveActivity : BaseActivity() {
                 val p = h.bindingAdapterPosition
                 when {
                     k == KeyEvent.KEYCODE_DPAD_RIGHT -> { closeGroups(); true }
+                    // ◀ to the first group, ◀ again on the first to the last (owner, 1 Dec 2026)
+                    k == KeyEvent.KEYCODE_DPAD_LEFT -> { jumpTo(groupsRv, if (p == 0) itemCount - 1 else 0); true }
                     // the end of the list goes round to the other end
                     k == KeyEvent.KEYCODE_DPAD_DOWN && p == itemCount - 1 -> { jumpTo(groupsRv, 0); true }
                     k == KeyEvent.KEYCODE_DPAD_UP && p == 0 -> { jumpTo(groupsRv, itemCount - 1); true }
