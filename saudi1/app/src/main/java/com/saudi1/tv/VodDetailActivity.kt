@@ -337,7 +337,7 @@ class VodDetailActivity : BaseActivity() {
             card.addView(title, LinearLayout.LayoutParams(w, dp(36)))
             val h = H(card, img, bar, title, mark, state, shade)
             card.setOnFocusChangeListener { v, f ->
-                v.animate().scaleX(if (f) 1.04f else 1f).scaleY(if (f) 1.04f else 1f).setDuration(110).start()
+                // no enlarging (owner, 1 Dec 2026: the selected card looked cut by its row): the white frame is inside the card
                 if (f && h.bindingAdapterPosition >= 0) onFocus(h.bindingAdapterPosition)
             }
             card.setOnClickListener {

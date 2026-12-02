@@ -103,36 +103,45 @@ class HomeActivity : BaseActivity() {
     }
 
     /** a shortcut in the bottom row */
-    private fun chip(row: LinearLayout, icon: String, label: String, last: Boolean = false, go: () -> Unit) {
-        val v = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER; isFocusable = true; isClickable = true }
-        val ic = tv(icon, 18f, 0xFFFFFFFF.toInt()); val lb = tv(label, 16f, 0xFFE6E9F0.toInt(), true)
-        v.addView(ic); v.addView(lb, LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(10f) })
+    // the small buttons (owner, 1 Dec 2026: no emoji, room between them, the whole name shown): a line icon above the name
+    private fun chip(row: LinearLayout, icon: Int, label: String, last: Boolean = false, go: () -> Unit) {
+        val v = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = android.view.Gravity.CENTER; isFocusable = true; isClickable = true }
+        val ic = android.widget.ImageView(this).apply { setImageResource(icon); imageTintList = android.content.res.ColorStateList.valueOf(0xFFFFFFFF.toInt()) }
+        val lb = tv(label, 13.5f, 0xFFE6E9F0.toInt(), true).apply { gravity = android.view.Gravity.CENTER }
+        v.addView(ic, LinearLayout.LayoutParams(dp(22f * k), dp(22f * k)))
+        v.addView(lb, LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(6f) })
         v.setOnClickListener { go() }
         val t = Theme.now
-        focusFx(v, solid(t.tile, 12f, 0x26FFFFFF), solid(t.focus, 12f), 12f) { f -> lb.setTextColor(if (f) t.ink else 0xFFE6E9F0.toInt()); ic.setTextColor(if (f) t.ink else 0xFFFFFFFF.toInt()) }
-        row.addView(v, LinearLayout.LayoutParams(0, dp(48f * k), 1f).apply { if (!last) marginEnd = dp(12f) })
+        focusFx(v, solid(t.tile, 14f, 0x26FFFFFF), solid(t.focus, 14f), 14f) { f ->
+            lb.setTextColor(if (f) t.ink else 0xFFE6E9F0.toInt()); ic.imageTintList = android.content.res.ColorStateList.valueOf(if (f) t.ink else 0xFFFFFFFF.toInt()) }
+        row.addView(v, LinearLayout.LayoutParams(0, dp(68f * k), 1f).apply { if (!last) marginEnd = dp(CHIP_GAP) })
     }
+    private val CHIP_GAP = 16f
 
     // VPN ON / OFF on Home, only on a device that has a VPN (owner, 11 Nov 2026): green ON, grey OFF
     private var vpnBtn: LinearLayout? = null
     private var vpnLb: TextView? = null
     private val vpnBg = android.graphics.drawable.GradientDrawable()
     private var vpnBusy = false
+    private var vpnIc: android.widget.ImageView? = null
     private fun vpnChip(row: LinearLayout) {
-        vpnBg.cornerRadius = 16f * d
-        val v = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER; isFocusable = true; isClickable = true }
-        val lb = tv("VPN", 16f, 0xFFFFFFFF.toInt(), true)
-        v.addView(lb)
+        vpnBg.cornerRadius = 14f * d
+        val v = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = android.view.Gravity.CENTER; isFocusable = true; isClickable = true }
+        val ic = android.widget.ImageView(this).apply { setImageResource(R.drawable.hp_ic_vpn); imageTintList = android.content.res.ColorStateList.valueOf(0xFFFFFFFF.toInt()) }
+        val lb = tv("VPN", 13.5f, 0xFFFFFFFF.toInt(), true).apply { gravity = android.view.Gravity.CENTER }
+        v.addView(ic, LinearLayout.LayoutParams(dp(22f * k), dp(22f * k)))
+        v.addView(lb, LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(6f) })
         v.setOnClickListener { vpnTap() }
-        focusFx(v, vpnBg, solid(0xFFF2F4F8.toInt(), 16f), 16f) { f -> lb.setTextColor(if (f) 0xFF0B0E14.toInt() else 0xFFFFFFFF.toInt()) }
-        row.addView(v, LinearLayout.LayoutParams(0, dp(48f * k), 1f).apply { marginEnd = dp(12f) })
-        vpnBtn = v; vpnLb = lb
+        focusFx(v, vpnBg, solid(0xFFF2F4F8.toInt(), 14f), 14f) { f ->
+            val c = if (f) 0xFF0B0E14.toInt() else 0xFFFFFFFF.toInt(); lb.setTextColor(c); ic.imageTintList = android.content.res.ColorStateList.valueOf(c) }
+        row.addView(v, LinearLayout.LayoutParams(0, dp(68f * k), 1f).apply { marginEnd = dp(CHIP_GAP) })
+        vpnBtn = v; vpnLb = lb; vpnIc = ic
         vpnShow()
     }
     private fun vpnShow() {
         val b = vpnBtn ?: return
         b.visibility = if (Vpn.conf.isBlank()) View.GONE else View.VISIBLE
-        vpnLb?.text = when { vpnBusy -> "🛡  VPN …"; Vpn.up -> "🛡  VPN  ON"; else -> "🛡  VPN  OFF" }
+        vpnLb?.text = when { vpnBusy -> "VPN …"; Vpn.up -> "VPN ON"; else -> "VPN OFF" }
         vpnBg.setColor(if (Vpn.up) 0xFF10B981.toInt() else 0xFF4B5563.toInt())
     }
     private fun vpnTap() {
@@ -171,7 +180,7 @@ class HomeActivity : BaseActivity() {
         val logo = SpannableString("SAUDI.TV"); logo.setSpan(ForegroundColorSpan(t.accent), 5, 8, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         findViewById<TextView>(R.id.logo).text = logo
         main.gravity = android.view.Gravity.CENTER_HORIZONTAL
-        val size = dp(176f * k); val gap = dp(24f); val width = size * 3 + gap * 2
+        val size = dp(188f * k); val gap = dp(36f); val width = size * 3 + gap * 2
         fun focusable(v: View, r: Float, parts: List<View>) {
             val rest = solid(t.tile, r, 0x26FFFFFF); val on = solid(t.focus, r)
             v.background = rest
@@ -216,25 +225,25 @@ class HomeActivity : BaseActivity() {
             v.addView(lb, LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(12f) })
             v.setOnClickListener { go() }
             focusable(v, 14f, listOf(ic, lb))
-            two.addView(v, LinearLayout.LayoutParams(0, dp(66f * k), 1f).apply { if (!last) marginEnd = gap })
+            two.addView(v, LinearLayout.LayoutParams(0, dp(64f * k), 1f).apply { if (!last) marginEnd = gap })
         }
         wide(R.drawable.hp_ic_guide, "TV Guide", false) { open(GuideActivity::class.java) }
         wide(R.drawable.hp_ic_sports, "Sports today", true) { open(SportsActivity::class.java) }
         val wrap2 = LinearLayout(this).apply { gravity = android.view.Gravity.CENTER_HORIZONTAL; clipChildren = false }
         wrap2.addView(two, LinearLayout.LayoutParams(width, -2))
-        col.addView(wrap2, col.indexOfChild(small), LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(20f) })
+        col.addView(wrap2, col.indexOfChild(small), LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(30f) })
 
         // the small buttons: one even row, the same width again
         small.gravity = android.view.Gravity.CENTER_HORIZONTAL
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; clipChildren = false }
         small.addView(row, LinearLayout.LayoutParams(width, -2))
-        chip(row, "🔍", "Search") { open(SearchActivity::class.java) }
-        chip(row, "☰", "Playlists") { playlists() }
-        chip(row, "⟳", "Reload") { reload() }
-        chip(row, "🗓", "Update EPG") { updateEpg() }
+        chip(row, R.drawable.hp_ic_search, "Search") { open(SearchActivity::class.java) }
+        chip(row, R.drawable.hp_ic_list, "Playlists") { playlists() }
+        chip(row, R.drawable.hp_ic_reload, "Reload") { reload() }
+        chip(row, R.drawable.hp_ic_epg, "Update EPG") { updateEpg() }
         vpnChip(row)
-        chip(row, "⚙", "Settings", last = true) { startActivity(Intent(this, SettingsActivity::class.java)) }
-        (small.layoutParams as? LinearLayout.LayoutParams)?.topMargin = dp(14f)
+        chip(row, R.drawable.hp_ic_settings, "Settings", last = true) { startActivity(Intent(this, SettingsActivity::class.java)) }
+        (small.layoutParams as? LinearLayout.LayoutParams)?.topMargin = dp(26f)
         live.requestFocus()
         if (isTouch) findViewById<View>(R.id.homeCol).setPadding(dp(22f), dp(14f), dp(22f), dp(40f))
     }

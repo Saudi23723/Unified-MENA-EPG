@@ -515,7 +515,7 @@ class VodActivity : BaseActivity() {
             // the whole name scrolls on the focused poster
             // the focused poster stands out (owner, 1 Dec 2026: "I can't see which one I'm on"): a white frame, a bit bigger, on top
             h.itemView.setOnFocusChangeListener { v, f ->
-                v.animate().scaleX(if (f) 1.07f else 1f).scaleY(if (f) 1.07f else 1f).setDuration(110).start()
+                // no enlarging (owner, 1 Dec 2026: the selected card looked cut by its row): the white frame is inside the card
                 if (f) items.getOrNull(h.bindingAdapterPosition)?.let { hero(it) }
             }
             // the focus stays in the posters: ▼ goes to the poster below (loading it first if needed), never back to the groups
