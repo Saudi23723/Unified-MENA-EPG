@@ -653,7 +653,7 @@ class InkSheet(ctx: Context) : View(ctx) {
                 Tool.SHAPE to (shapeIcon[ink.shape] ?: R.drawable.ic_tool_shapes),
                 Tool.ERASER to R.drawable.ic_tool_eraser, Tool.MOVE to R.drawable.ic_tool_select, Tool.RULER to R.drawable.ic_ruler,
                 Tool.POINT to R.drawable.ic_tool_point, Tool.MEASURE to R.drawable.ic_tool_measure, Tool.POLY to R.drawable.ic_tool_poly, Tool.PLANE to R.drawable.ic_tool_plane,
-                Tool.NEON to R.drawable.ic_tool_neon, Tool.NEON_FADE to R.drawable.ic_tool_neon_fade)) {
+                Tool.NEON_FADE to R.drawable.ic_tool_neon_fade)) {
                 val v = icon(res) {
                     if (t == Tool.SHAPE && ink.tool == Tool.SHAPE) shapes.visibility = if (shapes.visibility == View.VISIBLE) View.GONE else View.VISIBLE
                     else shapes.visibility = if (t == Tool.SHAPE) View.VISIBLE else View.GONE
@@ -705,6 +705,18 @@ class InkSheet(ctx: Context) : View(ctx) {
             }
             calcBtn.setOnLongClickListener { act.startActivity(android.content.Intent(act, E6bActivity::class.java)); true }
             bar2.addView(calcBtn, LinearLayout.LayoutParams(dp(40), dp(40)).apply { marginEnd = dp(3) })
+            // The wind side of the flight computer, see-through and movable over the picture.
+            var wind: View? = null
+            val windBtn = TextView(act).apply { text = "🧭"; textSize = 18f; gravity = Gravity.CENTER }
+            fun closeWind() { wind?.let { box.removeView(it) }; wind = null; windBtn.background = null }
+            windBtn.setOnClickListener {
+                if (wind != null) closeWind()
+                else {
+                    wind = WindSide(act) { closeWind() }.also { box.addView(it, 1, FrameLayout.LayoutParams(-1, -1)) }
+                    windBtn.background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0x552D8CFF) }
+                }
+            }
+            bar2.addView(windBtn, LinearLayout.LayoutParams(dp(40), dp(40)).apply { marginEnd = dp(3) })
             mark()
             bar2.addView(View(act).apply { setBackgroundColor(0x33FFFFFF) }, LinearLayout.LayoutParams(dp(1), dp(26)).apply { setMargins(dp(5), 0, dp(8), 0) })
             // The colour: a ringed dot; a tap opens the swatches under the bar.
