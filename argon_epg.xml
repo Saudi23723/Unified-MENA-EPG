@@ -408,11 +408,6 @@
   <channel id="STC: STAR ACTION  [1080p]"><display-name>STC: STAR ACTION  [1080p]</display-name></channel>
   <channel id="STC: STAR MOVIES  [1080p]"><display-name>STC: STAR MOVIES  [1080p]</display-name></channel>
   <channel id="STC: STAR WORLD  [1080p]"><display-name>STC: STAR WORLD  [1080p]</display-name></channel>
-<programme start="20261202052500 +0000" stop="20261202070500 +0000" channel="ARA: 2M MONDE [1080p]">
-    <title lang="ar">صباحيات 2M</title>
-    <title lang="en">Sabahiyat 2M</title>
-    <desc lang="ar">‫‫يجيب أفراد فريق من الخبراء عن أسئلة المشاهدين في العديد من المواضيع مثل الصحة والجمال والموضة والطبخ.‬‬</desc>
-  </programme>
 <programme start="20261202070500 +0000" stop="20261202082000 +0000" channel="ARA: 2M MONDE [1080p]">
     <title lang="ar">رشيد شو</title>
     <title lang="en">Rachid show</title>
@@ -3643,6 +3638,10 @@
     <title lang="ar">موجز الأخبار</title>
     <category lang="ar">أخبار</category>
   </programme>
+<programme start="20261204100500 +0000" stop="20261204110000 +0000" channel="ARA: AL JAZEERA [1080p]">
+    <title lang="ar">من واشنطن</title>
+    <category lang="ar">أخبار</category>
+  </programme>
 <programme start="20261202060000 +0000" stop="20261202073000 +0000" channel="ARA: AL JAZEERA [480p]">
     <title lang="ar">نشرة الأخبار</title>
     <category lang="ar">أخبار</category>
@@ -3941,6 +3940,10 @@
   </programme>
 <programme start="20261204100000 +0000" stop="20261204100500 +0000" channel="ARA: AL JAZEERA [480p]">
     <title lang="ar">موجز الأخبار</title>
+    <category lang="ar">أخبار</category>
+  </programme>
+<programme start="20261204100500 +0000" stop="20261204110000 +0000" channel="ARA: AL JAZEERA [480p]">
+    <title lang="ar">من واشنطن</title>
     <category lang="ar">أخبار</category>
   </programme>
 <programme start="20261202060000 +0000" stop="20261202073000 +0000" channel="AU: AL JAZEERA (NZ) [1080p]">
@@ -4243,6 +4246,10 @@
     <title lang="ar">موجز الأخبار</title>
     <category lang="ar">أخبار</category>
   </programme>
+<programme start="20261204100500 +0000" stop="20261204110000 +0000" channel="AU: AL JAZEERA (NZ) [1080p]">
+    <title lang="ar">من واشنطن</title>
+    <category lang="ar">أخبار</category>
+  </programme>
 <programme start="20261202060000 +0000" stop="20261202090000 +0000" channel="ARA: AL KABEER AWI [1080p]">
     <title lang="en">Program 24/7</title>
     <desc lang="ar">الكبير أوي — بث مستمر ٢٤/٧.
@@ -4533,6 +4540,10 @@
     <title lang="ar">نشرة الأخبار</title>
     <desc lang="ar">قناة المملكة — نشرة الأخبار</desc>
   </programme>
+<programme start="20261204100500 +0000" stop="20261204110000 +0000" channel="ARA: ALMAMLAKA TV [720p]">
+    <title lang="ar">إعادة صوت المملكة</title>
+    <desc lang="ar">قناة المملكة — إعادة صوت المملكة</desc>
+  </programme>
 <programme start="20261202070000 +0000" stop="20261202080500 +0000" channel="STC: AL MAMLAKA  [1080p]">
     <title lang="ar">نشرة الأخبار</title>
     <desc lang="ar">قناة المملكة — نشرة الأخبار</desc>
@@ -4732,6 +4743,10 @@
 <programme start="20261204090000 +0000" stop="20261204100500 +0000" channel="STC: AL MAMLAKA  [1080p]">
     <title lang="ar">نشرة الأخبار</title>
     <desc lang="ar">قناة المملكة — نشرة الأخبار</desc>
+  </programme>
+<programme start="20261204100500 +0000" stop="20261204110000 +0000" channel="STC: AL MAMLAKA  [1080p]">
+    <title lang="ar">إعادة صوت المملكة</title>
+    <desc lang="ar">قناة المملكة — إعادة صوت المملكة</desc>
   </programme>
 <programme start="20261202070000 +0000" stop="20261202080000 +0000" channel="ARA: AL MASHHAD [1080p]">
     <title lang="ar">المشهد الليلة</title>
@@ -10695,10 +10710,6 @@
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
 <programme start="20261204095525 +0000" stop="20261204100231 +0000" channel="ARA: MBC 5 [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
-<programme start="20261202060100 +0000" stop="20261202070500 +0000" channel="STC: MBC ACTION  [1080p]">
-    <title lang="ar">سورد أوف ذا ديمون هانتر: كيجين جينتوشو:الحلقة 1</title>
-    <desc lang="ar">في قرية كادونو خلال فترة إيدو، يواجه المحارب جينتا شيطانا يتنبأ بظهور إله الشياطين، فيجد نفسه في معركة تمتد لقرون حيث لا يحمل سيفه للقتال فقط، بل للتساؤل عن غاية حمله ومعنى وجوده.</desc>
-  </programme>
 <programme start="20261202070500 +0000" stop="20261202080000 +0000" channel="STC: MBC ACTION  [1080p]">
     <title lang="ar">فيفث جير ريتشارجد — الحلقة 4</title>
     <desc lang="ar">يخوض الفريق غمار عالم السيارات الكهربائية من خلال تجارب وسباقات ومحركات جديدة من مختلف أنحاء العالم. بدءا من أحدث التجهيزات ووصولا إلى مستقبل المركبات الكهربائية، يغطي الفريق كل ما يتعلق بالسيارات الكهربائية.</desc>
@@ -22467,6 +22478,11 @@
     <desc lang="ar">"برنامج العالم الكبير" هو فيلم وثائقي يساعدنا في السفر حول العالم بواسطة "رويا لينس" للبحث عن حضارات وثقافات البلدان
 لتكون أقرب إلى المشاهد ، للتعرف على الجانب الآخر من العالم الذي تم التقاطه بواسطة عدسة Roya الخاصة. يتعامل البرنامج أيضًا مع عادات وتقاليد ومعتقدات الشعوب.</desc>
   </programme>
+<programme start="20261204100701 +0000" stop="20261204103042 +0000" channel="ARA: العالم الكبير [1080p]">
+    <title lang="ar">العالم الكبير - العالم الكبير - انجليزي</title>
+    <desc lang="ar">"برنامج العالم الكبير" هو فيلم وثائقي يساعدنا في السفر حول العالم بواسطة "رويا لينس" للبحث عن حضارات وثقافات البلدان
+لتكون أقرب إلى المشاهد ، للتعرف على الجانب الآخر من العالم الذي تم التقاطه بواسطة عدسة Roya الخاصة. يتعامل البرنامج أيضًا مع عادات وتقاليد ومعتقدات الشعوب.</desc>
+  </programme>
 <programme start="20261202064508 +0000" stop="20261202072623 +0000" channel="ARA: DOCUMENTARIES [1080p]">
     <title lang="ar">فيلم الهدف صفر</title>
     <desc lang="ar">تدور أحداث الفيلم الوثائقي حول قصة فيروس كورونا، وعلاقته بالرقم صفر، وهو الرقم المفصلي في الاشارة إلى انتهاء مرحلة انتشار الفيروس، كيف انتشر الفيروس، وكيف المحاولة لايقافه وايجاد اللقاح.</desc>
@@ -22849,10 +22865,6 @@
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
 <programme start="20261204095525 +0000" stop="20261204100231 +0000" channel="ARA: ROYA KIDS [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
-<programme start="20261202064910 +0000" stop="20261202070649 +0000" channel="ARA: ROYA KITCHEN [1080p]">
-    <title lang="ar">مطبخ رؤيا - عصائر وأطباق صحية</title>
-    <desc lang="ar">تختص هذه الفقرة بعرض طريقة تحضير العصائر المختلفة.</desc>
-  </programme>
 <programme start="20261202070649 +0000" stop="20261202072543 +0000" channel="ARA: ROYA KITCHEN [1080p]">
     <title lang="ar">مطبخ رؤيا - المطبخ الأوروبي</title>
     <desc lang="ar">أكبر تشكيلة من وصفات الطبخ والأكلات الجديدة من المطبخ الأوروبى ضمن مطبخ رؤيا.</desc>
@@ -24267,6 +24279,11 @@
     <title lang="ar">موجز الاخبار</title>
     <title lang="en">Mojaz Al Akhbar</title>
     <desc lang="ar">‫‫يسلط فريق التقديم الضوء على آخر وأهم الأخبار والتطورات والأحداث الاقتصادية التي تحدث في جميع أنحاء العالم.‬‬</desc>
+  </programme>
+<programme start="20261204100500 +0000" stop="20261204110000 +0000" channel="STC: SAUDI 1  [1080p]">
+    <title lang="ar">سمات</title>
+    <title lang="en">Semaat</title>
+    <desc lang="ar">‫‫يلقي الراوي الضوء على المتخصصين والخبراء ويجري مقابلات معهم لمناقشة آخر تطوراتهم وإنجازاتهم في المملكة العربية السعودية، بالإضافة إلى تسليط الضوء على قصص نجاحهم.‬‬</desc>
   </programme>
 <programme start="20261202070000 +0000" stop="20261202090000 +0000" channel="ARA: Al SHARJAH [720p]">
     <title lang="ar">عيشي إماراتي</title>
@@ -38055,6 +38072,11 @@ For the first time 11 Teams and 22 Drivers will compete to win the World Formula
     <desc lang="ar">أطفال, كوميدي, مغامرة, رسوم متحركة. تحول الحيوانات الصغيرة الغابة الكندية إلى ملعب كبير، حيث يخوضون مع أصدقائهم الصغار من الحيوانات مغامرات مرحة، ويكتشفون أن كل تحدي يمكن تجاوزه بالخيال والمرح. صوت: ماجالي روزنزويج. إخراج: أجاث مارميون. تأليف: أجاث مارميون.</desc>
     <category lang="ar">برامج الأطفال</category>
   </programme>
+<programme start="20261204100500 +0000" stop="20261204101500 +0000" channel="IT: CARTOONITO [1080p]">
+    <title lang="ar">بيبي ليمينجس (موسم 1، حلقة22)</title>
+    <desc lang="ar">أطفال, كوميدي, مغامرة, رسوم متحركة. تحول الحيوانات الصغيرة الغابة الكندية إلى ملعب كبير، حيث يخوضون مع أصدقائهم الصغار من الحيوانات مغامرات مرحة، ويكتشفون أن كل تحدي يمكن تجاوزه بالخيال والمرح. صوت: ماجالي روزنزويج. إخراج: أجاث مارميون. تأليف: أجاث مارميون.</desc>
+    <category lang="ar">برامج الأطفال</category>
+  </programme>
 <programme start="20261202070000 +0000" stop="20261202071000 +0000" channel="STC: CARTOONITO  [1080p]">
     <title lang="ar">مستر بين أنيماتيد (موسم 2، حلقة43)</title>
     <desc lang="ar">أطفال, كرتون, رسوم متحركة. يعيش السيد بين في لندن مع دبه المحشو، حيث يتعامل مع كل مهمة وحدث بطريقته الخاصة؛ مما يؤدي إلى سلسلة لا تنتهي من المغامرات والمواقف المضحكة. صوت: روان أتكينسون. تمثيل: كارلوس ألازراكي, مارتن رينيل. إخراج: تيم سيرل. تأليف: روان أتكينسون.</desc>
@@ -39407,6 +39429,11 @@ For the first time 11 Teams and 22 Drivers will compete to win the World Formula
   </programme>
 <programme start="20261204100000 +0000" stop="20261204100500 +0000" channel="STC: CARTOONITO  [1080p]">
     <title lang="ar">بيبي ليمينجس (موسم 1، حلقة21)</title>
+    <desc lang="ar">أطفال, كوميدي, مغامرة, رسوم متحركة. تحول الحيوانات الصغيرة الغابة الكندية إلى ملعب كبير، حيث يخوضون مع أصدقائهم الصغار من الحيوانات مغامرات مرحة، ويكتشفون أن كل تحدي يمكن تجاوزه بالخيال والمرح. صوت: ماجالي روزنزويج. إخراج: أجاث مارميون. تأليف: أجاث مارميون.</desc>
+    <category lang="ar">برامج الأطفال</category>
+  </programme>
+<programme start="20261204100500 +0000" stop="20261204101500 +0000" channel="STC: CARTOONITO  [1080p]">
+    <title lang="ar">بيبي ليمينجس (موسم 1، حلقة22)</title>
     <desc lang="ar">أطفال, كوميدي, مغامرة, رسوم متحركة. تحول الحيوانات الصغيرة الغابة الكندية إلى ملعب كبير، حيث يخوضون مع أصدقائهم الصغار من الحيوانات مغامرات مرحة، ويكتشفون أن كل تحدي يمكن تجاوزه بالخيال والمرح. صوت: ماجالي روزنزويج. إخراج: أجاث مارميون. تأليف: أجاث مارميون.</desc>
     <category lang="ar">برامج الأطفال</category>
   </programme>
