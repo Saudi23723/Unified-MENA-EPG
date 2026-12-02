@@ -319,8 +319,6 @@ $pageText"""
         }
         fun remainingMs(): Long {
             val el = SystemClock.uptimeMillis() - t0
-            // The moving picture under everything, keeping pace with the voice.
-            vis?.let { AnimVis.draw(c, it, RectF(ox, oy, ox + bw, oy + bh), (el / (flyMs * 0.9f)).coerceIn(0f, 1f), el, d) }
             val v = if (vis != null) (flyMs * 9 / 10 + 800) - el else 0L
             return maxOf(0L, items.length() * per - el, v)
         }
@@ -341,6 +339,8 @@ $pageText"""
             p.color = 0x22FFFFFF; p.strokeWidth = 1f
             c.drawRect(ox, oy, ox + bw, oy + bh, p)
             val el = SystemClock.uptimeMillis() - t0
+            // The moving picture under everything, keeping pace with the voice.
+            vis?.let { AnimVis.draw(c, it, RectF(ox, oy, ox + bw, oy + bh), (el / (flyMs * 0.9f)).coerceIn(0f, 1f), el, d) }
             var live = false
             for (i in 0 until items.length()) {
                 val o = items.optJSONObject(i) ?: continue
