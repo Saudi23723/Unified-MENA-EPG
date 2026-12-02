@@ -124,7 +124,7 @@ class VodActivity : BaseActivity() {
         // the focused poster grows a little: nothing around it cuts it off
         // the posters are drawn only inside their own area: drawn outside it, rows leaving the screen showed over the big
         // title (the "ghost" posters, owner 1 Dec 2026); the top padding leaves room for the focused one to grow
-        grid.clipChildren = true; grid.clipToPadding = false
+        grid.clipChildren = true; grid.clipToPadding = false; grid.overScrollMode = View.OVER_SCROLL_NEVER
         grid.setPadding(grid.paddingLeft, (12 * resources.displayMetrics.density).toInt(), grid.paddingRight, grid.paddingBottom)
         findViewById<TextView>(R.id.vodSort).apply {
             setTextColor(getColorStateList(R.color.tm_text)); setOnClickListener { sortDialog() }; text = "⇅  " + sortNames[sort]
