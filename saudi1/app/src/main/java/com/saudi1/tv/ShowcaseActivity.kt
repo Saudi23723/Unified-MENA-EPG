@@ -51,6 +51,9 @@ class ShowcaseActivity : BaseActivity() {
         row.addView(col, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         root.addView(row)
         setContentView(root)
+        // the screen stays on while the titles go by; on a phone or tablet for ten minutes, then it may sleep as usual
+        window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        if (isTouch) lifecycleScope.launch { delay(600_000); window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
         show = {
             val (l, it, _) = items[i]
             label.text = l.uppercase()

@@ -338,11 +338,14 @@ class HomeActivity : BaseActivity() {
         idleJob?.cancel()
         // phones and tablets too (owner, 2 Dec 2026: "still the same on phones"): untouched for a minute
         if (!App.prefs.getBoolean("showcase", true) || !Prefs.ready) return
-        idleJob = lifecycleScope.launch { delay(60_000); if (!overlayOpen && hasWindowFocus()) startActivity(Intent(this@HomeActivity, ShowcaseActivity::class.java)) }
+        // a phone turns its screen off after 30 seconds by itself (Pixel's own setting), before the minute was up: on a
+        // touch screen the showcase comes after 20 seconds and the screen stays on until then
+        if (isTouch) window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        idleJob = lifecycleScope.launch { delay(if (isTouch) 20_000 else 60_000); if (!overlayOpen && hasWindowFocus()) startActivity(Intent(this@HomeActivity, ShowcaseActivity::class.java)) }
     }
     override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean { armIdle(); return super.dispatchKeyEvent(event) }
     override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean { if (ev.actionMasked == android.view.MotionEvent.ACTION_DOWN) armIdle(); return super.dispatchTouchEvent(ev) }
-    override fun onPause() { super.onPause(); idleJob?.cancel() }
+    override fun onPause() { super.onPause(); idleJob?.cancel(); window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
 
     // Home left with the welcome still up (another screen opened, HOME pressed): it goes at once
     override fun onStop() { Welcome.dismiss(); super.onStop() }
