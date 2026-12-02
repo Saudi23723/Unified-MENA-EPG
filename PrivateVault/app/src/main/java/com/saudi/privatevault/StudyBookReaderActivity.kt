@@ -790,7 +790,7 @@ class StudyBookReaderActivity : BaseActivity() {
             val main = android.os.Handler(mainLooper)
             Thread {
                 val ans = try {
-                    Gemini.chat(this, listOf(Gemini.Turn(true, prompt))) { t -> main.post { out.text = MdText.render(t) } }
+                    Gemini.chat(this, listOf(Gemini.Turn(true, prompt)), system = Gemini.system(this) + "\n" + AvKnow.PRIMER) { t -> main.post { out.text = MdText.render(t) } }
                 } catch (e: Exception) { null }
                 main.post {
                     busy = false
@@ -830,7 +830,7 @@ class StudyBookReaderActivity : BaseActivity() {
             val main = android.os.Handler(mainLooper)
             Thread {
                 val ans = try {
-                    Gemini.chat(this, listOf(Gemini.Turn(true, prompt)), deep = true) { t -> main.post { solved.text = MdText.render(t) } }
+                    Gemini.chat(this, listOf(Gemini.Turn(true, prompt)), deep = true, system = Gemini.system(this) + "\n" + AvKnow.PRIMER) { t -> main.post { solved.text = MdText.render(t) } }
                 } catch (e: Exception) { null }
                 main.post {
                     solving = false

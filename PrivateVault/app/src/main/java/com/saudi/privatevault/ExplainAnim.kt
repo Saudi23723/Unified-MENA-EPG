@@ -29,7 +29,7 @@ import java.util.Locale
  */
 object ExplainAnim {
     /** Bumped when the way animations are made gets better, so older ones are made again. */
-    const val VERSION = 2
+    const val VERSION = 3
 
     private val SYSTEM = "You are an experienced FAA flight instructor (CFI) making a short whiteboard explainer for a student pilot " +
         "preparing for the FAA knowledge test. Use correct FAA and ICAO aviation terminology exactly as in the FAR/AIM, PHAK, AFH and " +
@@ -81,7 +81,7 @@ Format: {"title":"...","scenes":[{"cap":"short caption","say":"narration","draw"
 $pageText"""
     }
 
-    fun system() = SYSTEM
+    fun system() = SYSTEM + "\n" + AvKnow.PRIMER
 
     /** The story from the assistant's reply, or null when it is not a usable one. */
     fun parse(raw: String?): JSONObject? {
