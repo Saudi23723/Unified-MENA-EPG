@@ -225,11 +225,6 @@
     <display-name lang="en">Red Bull TV Live</display-name>
     <icon src="https://starzplay-img-prod-ssl.akamaized.net/prd-peg-data/default/images/logos/live/v2/Redbull-Colored.png" />
   </channel>
-  <channel id="Starz_starzplayrugby">
-    <display-name lang="en">StarzPlay Rugby</display-name>
-    <display-name lang="ar">ستارزبلاي رغبي</display-name>
-    <icon src="https://starzplay-img-prod-ssl.akamaized.net/prd-peg-data/default/images/logos/live/v2/starzplayrugby/active/565476417d766816d04d5a372fa54032.png" />
-  </channel>
   <channel id="Starz_fifaplus">
     <display-name lang="en">FIFA+ Live</display-name>
     <display-name lang="ar">فيفا+</display-name>
@@ -239,11 +234,6 @@
     <display-name lang="en">Super League Kerala</display-name>
     <display-name lang="ar">دوري كيرالا الممتاز</display-name>
     <icon src="https://starzplay-img-prod-ssl.akamaized.net/prd-peg-data/default/images/logos/live/v2/superleaguekerala/active/751c66af924f752bf5327a258b7dfc07.png" />
-  </channel>
-  <channel id="Starz_criclifemax">
-    <display-name lang="en">STARZPLAY Cricket 2</display-name>
-    <display-name lang="ar">ستارزبلاي كريكيت 2</display-name>
-    <icon src="https://starzplay-img-prod-ssl.akamaized.net/prd-peg-data/default/images/logos/live/v2/criclifemax/active/6ba397ad67a5a78ddd169409236a8a8b.png" />
   </channel>
   <channel id="Starz_abudhabisportshdr">
     <display-name lang="en">Abu Dhabi Sports HDR</display-name>
@@ -268,13 +258,7 @@
     <display-name>VIP: AD SPORT FIGHT ᴿᴬᵂ</display-name>
     <icon src="https://starzplay-img-prod-ssl.akamaized.net/prd-peg-data/default/images/logos/live/v2/adfight/active/148e429d490678b682f11eb5046f99ca.png" />
   </channel>
-  <programme start="20261201074000 +0000" stop="20261201074500 +0000" channel="Starz_admnadsports1">
-    <title lang="en">World Multisport Championship - Abu Dhabi 2026</title>
-    <desc lang="en">World Multisport Championship - Abu Dhabi 2026</desc>
-    <category lang="en">Sport</category>
-    <icon src="http://mena-img-cdn-lb.aws.playco.com/admn-ingest-inhouse/ADMNADSPORTS1Y2025MAR/ADMNADSPORTS1Y2025MAR-landscape-poster-v1.jpg" />
-  </programme>
-  <programme start="20261201074500 +0000" stop="20261201081500 +0000" channel="Starz_admnadsports1">
+  <programme start="20261201081000 +0000" stop="20261201081500 +0000" channel="Starz_admnadsports1">
     <title lang="en">Documentary: Darb Tal Moreeb 2026</title>
     <desc lang="en">Documentary: Darb Tal Moreeb 2026</desc>
     <category lang="en">Sport</category>
@@ -670,7 +654,7 @@
     <category lang="en">Sport</category>
     <icon src="http://mena-img-cdn-lb.aws.playco.com/admn-ingest-inhouse/ADMNADSPORTS1Y2025MAR/ADMNADSPORTS1Y2025MAR-landscape-poster-v1.jpg" />
   </programme>
-  <programme start="20261201074000 +0000" stop="20261201081500 +0000" channel="Starz_admnadsports2">
+  <programme start="20261201081000 +0000" stop="20261201081500 +0000" channel="Starz_admnadsports2">
     <title lang="en">City TV - Manchester City Football Club Match 2026</title>
     <desc lang="en">City TV - Manchester City Football Club Match 2026 - 2027</desc>
     <category lang="en">Sport</category>
@@ -754,14 +738,7 @@
     <category lang="en">Sport</category>
     <icon src="http://mena-img-cdn-lb.aws.playco.com/admn-ingest-inhouse/ADMNADSPORTS2Y2025MAR/ADMNADSPORTS2Y2025MAR-landscape-poster-v1.jpg" />
   </programme>
-  <programme start="20261201074000 +0000" stop="20261201080000 +0000" channel="Starz_starzplaysports1">
-    <title lang="en">Udinese X Fiorentina - Serie A</title>
-    <title lang="ar">أودينيزي × فيورنتينا - الدوري الإيطالي</title>
-    <desc lang="en">Get ready for the excitement of Serie A, as Italy’s top clubs battle for the Scudetto, European qualification, and survival in the fight against relegation.</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://starzplay-epg-prod-ssl.akamaized.net/poster_streaming/EPG67844_landscape10-0fb7e283-14c6-4ded-8dc4-b30aedc30937.jpg" />
-  </programme>
-  <programme start="20261201080000 +0000" stop="20261201094500 +0000" channel="Starz_starzplaysports1">
+  <programme start="20261201081000 +0000" stop="20261201094500 +0000" channel="Starz_starzplaysports1">
     <title lang="en">Sassuolo x Napoli - Serie A</title>
     <title lang="ar">ساسولو × نابولي - الدوري الإيطالي</title>
     <desc lang="en">Get ready for the excitement of Serie A, as Italy’s top clubs battle for the Scudetto, European qualification, and survival in the fight against relegation.</desc>
@@ -1339,13 +1316,13 @@
     <category lang="en">Sport</category>
     <icon src="https://starzplay-epg-prod-ssl.akamaized.net/poster_streaming/EPG534880_landscape10-5cd11f7a-e3e3-4f71-b1b6-cd124a55b729.jpg" />
   </programme>
-  <programme start="20261201074000 +0000" stop="20261201080000 +0000" channel="Starz_criclife1">
-    <title lang="en">Sunrisers Hyderabad vs Lucknow Super Giants - Tata IPL Rewinds</title>
-    <desc lang="en">S2025 , Ep.Sunrisers Hyderabad vs Lucknow Super Giants :</desc>
+  <programme start="20261205080000 +0000" stop="20261205090000 +0000" channel="Starz_starzplaysports1">
+    <title lang="en">StarzPLAY Sports 1</title>
+    <desc lang="en">Sports coverage from around the globe.</desc>
     <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/qhMTsLhi.jpg" />
+    <icon src="https://starzplay-epg-prod-ssl.akamaized.net/poster_streaming/EPG534880_landscape10-5cd11f7a-e3e3-4f71-b1b6-cd124a55b729.jpg" />
   </programme>
-  <programme start="20261201080000 +0000" stop="20261201083000 +0000" channel="Starz_criclife1">
+  <programme start="20261201081000 +0000" stop="20261201083000 +0000" channel="Starz_criclife1">
     <title lang="en">Chennai Super Kings vs Royal Challengers Bengaluru - Tata IPL Rewinds</title>
     <desc lang="en">S2025 , Ep.Chennai Super Kings vs Royal Challengers Bengaluru :</desc>
     <category lang="en">Sport</category>
@@ -1904,19 +1881,12 @@
     <category lang="en">Sport</category>
     <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/qhMTsLhi.jpg" />
   </programme>
-  <programme start="20261201074000 +0000" stop="20261201074900 +0000" channel="Starz_cricbuzz1">
-    <title lang="en">International League T20: Desert Vipers vs Gulf Giant - T20 Cricket</title>
-    <title lang="ar">تي٢٠ كريكيت</title>
-    <desc lang="en">S2026 , Ep.International League T20: Desert Vipers vs Gulf Giant : Desert Vipers and Gulf Giants compete against each other for victory in the International League T20.</desc>
+  <programme start="20261205080000 +0000" stop="20261205110000 +0000" channel="Starz_criclife1">
+    <title lang="en">STARZPLAY Cricket</title>
+    <title lang="ar">ستارزبلاي كريكيت</title>
+    <desc lang="en">STARZPLAY Cricket</desc>
     <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/fWTPPMwI.jpg" />
-  </programme>
-  <programme start="20261201074900 +0000" stop="20261201081000 +0000" channel="Starz_cricbuzz1">
-    <title lang="en">Adelaide Strikers vs Hobart Hurricanes - Women's Big Bash</title>
-    <title lang="ar">وومنز بغ باش</title>
-    <desc lang="en">Elite women cricketers clash in thrilling T20 tournament, showcasing skill and passion in Australia's premier competition, captivating fans nationwide.</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p13556473_b_h8_ad.jpg" />
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/qhMTsLhi.jpg" />
   </programme>
   <programme start="20261201081000 +0000" stop="20261201121200 +0000" channel="Starz_cricbuzz1">
     <title lang="en">The Knockout: Melbourne Renegades vs. Brisbane Heat - Women's Big Bash League Cricket - LIVE</title>
@@ -2765,14 +2735,14 @@
     <category lang="en">Sport</category>
     <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p17558651_b_h8_aa.jpg" />
   </programme>
-  <programme start="20261201074000 +0000" stop="20261201080000 +0000" channel="Starz_starzplaysports2">
-    <title lang="en">Cagliari X AC Milan - Serie A</title>
-    <title lang="ar">كالياري × ميلان - الدوري الإيطالي</title>
-    <desc lang="en">Get ready for the excitement of Serie A, as Italy’s top clubs battle for the Scudetto, European qualification, and survival in the fight against relegation.</desc>
+  <programme start="20261205075400 +0000" stop="20261205081800 +0000" channel="Starz_cricbuzz1">
+    <title lang="en">Challenger: Perth Scorchers v Brisbane Heat - Women's Big Bash</title>
+    <title lang="ar">وومنز بغ باش</title>
+    <desc lang="en">Elite women cricketers clash in thrilling T20 tournament, showcasing skill and passion in Australia's premier competition, captivating fans nationwide.</desc>
     <category lang="en">Sport</category>
-    <icon src="https://starzplay-epg-prod-ssl.akamaized.net/poster_streaming/EPG67844_landscape10-0fb7e283-14c6-4ded-8dc4-b30aedc30937.jpg" />
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p13556473_b_h8_ad.jpg" />
   </programme>
-  <programme start="20261201080000 +0000" stop="20261201083000 +0000" channel="Starz_starzplaysports2">
+  <programme start="20261201081000 +0000" stop="20261201083000 +0000" channel="Starz_starzplaysports2">
     <title lang="en">Round 12 - Serie A Highlights</title>
     <title lang="ar">الجولة 12 - مقتطفات من الدوري الإيطالي</title>
     <desc lang="en">Stay tuned to all the highlights, the best goals, studio analysis, views of players and coaches.</desc>
@@ -3336,7 +3306,13 @@
     <category lang="en">Sport</category>
     <icon src="https://starzplay-epg-prod-ssl.akamaized.net/poster_streaming/EPG534883_landscape10-e05946c0-4a16-41e7-815a-fb6510e3c15b.jpg" />
   </programme>
-  <programme start="20261201074000 +0000" stop="20261201092000 +0000" channel="Starz_starzplaysport1">
+  <programme start="20261205080000 +0000" stop="20261205090000 +0000" channel="Starz_starzplaysports2">
+    <title lang="en">StarzPLAY Sports 2</title>
+    <desc lang="en">Sports coverage from around the globe.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://starzplay-epg-prod-ssl.akamaized.net/poster_streaming/EPG534883_landscape10-e05946c0-4a16-41e7-815a-fb6510e3c15b.jpg" />
+  </programme>
+  <programme start="20261201081000 +0000" stop="20261201092000 +0000" channel="Starz_starzplaysport1">
     <title lang="en">Prochazka X Stirling - Main Card - UFC Fight Night</title>
     <title lang="ar">بروخازكا × ستيرلينغ – النزالات الرئيسية - يو إف سي فايت نايت</title>
     <desc lang="en">UFC Fight Night brings you the best MMA action from around the world.</desc>
@@ -3952,14 +3928,14 @@
     <category lang="en">Sport</category>
     <icon src="https://starzplay-epg-prod-ssl.akamaized.net/poster_streaming/EPG534901_landscape10-1111f53a-9d65-4bb1-a282-273643a14ebc.jpg" />
   </programme>
-  <programme start="20261201074000 +0000" stop="20261201080000 +0000" channel="Starz_adsportsasia01">
-    <title lang="en">Motor Sport Mundial</title>
-    <title lang="ar">مونديال السيارات الرياضية</title>
-    <desc lang="en">Follow the latest races from the Motor Sports Mundial.</desc>
+  <programme start="20261205080000 +0000" stop="20261205090000 +0000" channel="Starz_starzplaysport1">
+    <title lang="en">Starzplay Sports 3</title>
+    <title lang="ar">ستارزبلاي سبورتس 3</title>
+    <desc lang="en">Sports coverage from around the globe.</desc>
     <category lang="en">Sport</category>
-    <icon src="https://starzplay-epg-prod-ssl.akamaized.net/poster_streaming/EPG265419_landscape10-47812221-6f8a-4487-92a8-5e0f2da2631d.jpg" />
+    <icon src="https://starzplay-epg-prod-ssl.akamaized.net/poster_streaming/EPG534901_landscape10-1111f53a-9d65-4bb1-a282-273643a14ebc.jpg" />
   </programme>
-  <programme start="20261201080000 +0000" stop="20261201083000 +0000" channel="Starz_adsportsasia01">
+  <programme start="20261201081000 +0000" stop="20261201083000 +0000" channel="Starz_adsportsasia01">
     <title lang="en">Goat - The Greatest Of All Time</title>
     <title lang="ar">غوت - ذا غريتست أوف أوول تايم</title>
     <desc lang="en">Vignettes celebrating the greatest sportsmen and women of all time, paying tribute to Jordan, Phelps, Pele, Federer, Ali, Senna, Ronaldo and many, many more!</desc>
@@ -4617,14 +4593,14 @@
     <category lang="en">Sport</category>
     <icon src="https://starzplay-epg-prod-ssl.akamaized.net/poster_streaming/EPG519746_landscape10-6f14e6aa-a693-4c54-8991-7b9457b51fa3.jpg" />
   </programme>
-  <programme start="20261201074000 +0000" stop="20261201080600 +0000" channel="Starz_criclife3">
-    <title lang="en">1st T20: Australia vs. England - T20 Cricket</title>
-    <title lang="ar">تي٢٠ كريكيت</title>
-    <desc lang="en">Professional players from different cricketing teams play in the Twenty20 format, competing against each other to win the match.</desc>
+  <programme start="20261205080000 +0000" stop="20261205090000 +0000" channel="Starz_adsportsasia01">
+    <title lang="en">Abu Dhabi Sports Asia 1</title>
+    <title lang="ar">أبوظبي الرياضية آسيا 1</title>
+    <desc lang="en">Sports coverage from around the globe.</desc>
     <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/WklLHqAg.jpg" />
+    <icon src="https://starzplay-epg-prod-ssl.akamaized.net/poster_streaming/EPG519746_landscape10-6f14e6aa-a693-4c54-8991-7b9457b51fa3.jpg" />
   </programme>
-  <programme start="20261201080600 +0000" stop="20261201083500 +0000" channel="Starz_criclife3">
+  <programme start="20261201081000 +0000" stop="20261201083500 +0000" channel="Starz_criclife3">
     <title lang="en">3rd ODI: England v Sri Lanka - One-Day International Cricket</title>
     <title lang="ar">ون-داي إنترناشونال كريكيت</title>
     <desc lang="en">An extensive and thorough coverage of one-day cricket matches contested by various international teams from across the globe.</desc>
@@ -5670,7 +5646,21 @@
     <category lang="en">Sport</category>
     <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/WklLHqAg.jpg" />
   </programme>
-  <programme start="20261201074000 +0000" stop="20261201112200 +0000" channel="Starz_golflife">
+  <programme start="20261205074300 +0000" stop="20261205080400 +0000" channel="Starz_criclife3">
+    <title lang="en">Royal Desert Champions v United Tigers - Abu Dhabi T10 League</title>
+    <title lang="ar">أبو ظبي تي تن ليغ</title>
+    <desc lang="en">E16 :</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p17558651_b_h8_aa.jpg" />
+  </programme>
+  <programme start="20261205080400 +0000" stop="20261205082800 +0000" channel="Starz_criclife3">
+    <title lang="en">International League T20: Abu Dhabi Knight Riders vs MI Emirates - T20 Cricket</title>
+    <title lang="ar">إنترناشونال ليغ تي٢٠: أبو ظبي نايت رايدرز فيرسز إم آي إماريتس - تي٢٠ كريكيت</title>
+    <desc lang="en">S2026 , Ep.International League T20: Abu Dhabi Knight Riders vs MI Emirates : Highlights from Match 7 between Abu Dhabi Knight Riders and MI Emirates in the ILT20 2026, where professional cricket teams compete against each other for victory.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/WklLHqAg.jpg" />
+  </programme>
+  <programme start="20261201081000 +0000" stop="20261201112200 +0000" channel="Starz_golflife">
     <title lang="en">BMW Australian PGA Championship, First Round - DP World Tour Golf</title>
     <title lang="ar">دي بي ورلد تور غولف</title>
     <desc lang="en">Professional golf players from around the world participate in the DP World Tour in order to achieve glory and win the coveted golf trophy.</desc>
@@ -5934,14 +5924,14 @@
     <category lang="en">Sport</category>
     <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/aVwv7lIK.jpg" />
   </programme>
-  <programme start="20261201074000 +0000" stop="20261201080000 +0000" channel="Starz_adsportsasia02">
-    <title lang="en">International Flat Race Highlights</title>
-    <title lang="ar">مقتطفات السباق الدولي للخيول</title>
-    <desc lang="en">Catch all the highlights from the International Flat Race Highlights.</desc>
+  <programme start="20261205080000 +0000" stop="20261205110000 +0000" channel="Starz_golflife">
+    <title lang="en">Sports Programme</title>
+    <title lang="ar">سبورتس بروغرام</title>
+    <desc lang="en">Sports Programme</desc>
     <category lang="en">Sport</category>
-    <icon src="https://starzplay-epg-prod-ssl.akamaized.net/poster_streaming/EPG622610_landscape10-988048d4-4f90-495a-9a0f-1522860a005c.jpg" />
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/aVwv7lIK.jpg" />
   </programme>
-  <programme start="20261201080000 +0000" stop="20261201093000 +0000" channel="Starz_adsportsasia02">
+  <programme start="20261201081000 +0000" stop="20261201093000 +0000" channel="Starz_adsportsasia02">
     <title lang="en">Sail Grand Prix</title>
     <title lang="ar">سباق الجائزة الكبرى للشراع</title>
     <desc lang="en">Special coverage of the Sail Grand Prix.</desc>
@@ -6536,13 +6526,14 @@
     <category lang="en">Sport</category>
     <icon src="https://starzplay-epg-prod-ssl.akamaized.net/poster_streaming/Sports1.jpg" />
   </programme>
-  <programme start="20261201074000 +0000" stop="20261201080000 +0000" channel="Starz_redbulltv">
-    <title lang="en">Red Bull TV</title>
-    <desc lang="en">Red Bull TV takes you directly into the real-world communities, personalities and moments that push the boundaries of sports and culture.</desc>
+  <programme start="20261205080000 +0000" stop="20261205090000 +0000" channel="Starz_adsportsasia02">
+    <title lang="en">Yas Extra</title>
+    <title lang="ar">ياس إكسترا</title>
+    <desc lang="en">Yas Extra</desc>
     <category lang="en">Sport</category>
-    <icon src="https://evisioneand.com/image/catalog/user-8/Red Bull TV_1920x1080.jpg" />
+    <icon src="https://starzplay-epg-prod-ssl.akamaized.net/poster_streaming/Sports1.jpg" />
   </programme>
-  <programme start="20261201080000 +0000" stop="20261201090000 +0000" channel="Starz_redbulltv">
+  <programme start="20261201081000 +0000" stop="20261201090000 +0000" channel="Starz_redbulltv">
     <title lang="en">Red Bull TV</title>
     <desc lang="en">Red Bull TV takes you directly into the real-world communities, personalities and moments that push the boundaries of sports and culture.</desc>
     <category lang="en">Sport</category>
@@ -7118,163 +7109,13 @@
     <category lang="en">Sport</category>
     <icon src="https://evisioneand.com/image/catalog/user-8/Red Bull TV_1920x1080.jpg" />
   </programme>
-  <programme start="20261201074000 +0000" stop="20261201100000 +0000" channel="Starz_starzplayrugby">
-    <title lang="en">WOA STARZPLAY RUGBY</title>
-    <desc lang="en">WOA STARZPLAY RUGBY</desc>
+  <programme start="20261205080000 +0000" stop="20261205090000 +0000" channel="Starz_redbulltv">
+    <title lang="en">Red Bull TV</title>
+    <desc lang="en">Red Bull TV takes you directly into the real-world communities, personalities and moments that push the boundaries of sports and culture.</desc>
     <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/OWPkhSDm.jpg" />
+    <icon src="https://evisioneand.com/image/catalog/user-8/Red Bull TV_1920x1080.jpg" />
   </programme>
-  <programme start="20261201100000 +0000" stop="20261201140000 +0000" channel="Starz_starzplayrugby">
-    <title lang="en">WOA STARZPLAY RUGBY</title>
-    <desc lang="en">WOA STARZPLAY RUGBY</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/OWPkhSDm.jpg" />
-  </programme>
-  <programme start="20261201140000 +0000" stop="20261201180000 +0000" channel="Starz_starzplayrugby">
-    <title lang="en">WOA STARZPLAY RUGBY</title>
-    <desc lang="en">WOA STARZPLAY RUGBY</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/OWPkhSDm.jpg" />
-  </programme>
-  <programme start="20261201180000 +0000" stop="20261201220000 +0000" channel="Starz_starzplayrugby">
-    <title lang="en">WOA STARZPLAY RUGBY</title>
-    <desc lang="en">WOA STARZPLAY RUGBY</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/OWPkhSDm.jpg" />
-  </programme>
-  <programme start="20261201220000 +0000" stop="20261202020000 +0000" channel="Starz_starzplayrugby">
-    <title lang="en">WOA STARZPLAY RUGBY</title>
-    <desc lang="en">WOA STARZPLAY RUGBY</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/OWPkhSDm.jpg" />
-  </programme>
-  <programme start="20261202020000 +0000" stop="20261202060000 +0000" channel="Starz_starzplayrugby">
-    <title lang="en">WOA STARZPLAY RUGBY</title>
-    <desc lang="en">WOA STARZPLAY RUGBY</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/OWPkhSDm.jpg" />
-  </programme>
-  <programme start="20261202060000 +0000" stop="20261202100000 +0000" channel="Starz_starzplayrugby">
-    <title lang="en">WOA STARZPLAY RUGBY</title>
-    <desc lang="en">WOA STARZPLAY RUGBY</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/OWPkhSDm.jpg" />
-  </programme>
-  <programme start="20261202100000 +0000" stop="20261202140000 +0000" channel="Starz_starzplayrugby">
-    <title lang="en">WOA STARZPLAY RUGBY</title>
-    <desc lang="en">WOA STARZPLAY RUGBY</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/OWPkhSDm.jpg" />
-  </programme>
-  <programme start="20261202140000 +0000" stop="20261202180000 +0000" channel="Starz_starzplayrugby">
-    <title lang="en">WOA STARZPLAY RUGBY</title>
-    <desc lang="en">WOA STARZPLAY RUGBY</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/OWPkhSDm.jpg" />
-  </programme>
-  <programme start="20261202180000 +0000" stop="20261202220000 +0000" channel="Starz_starzplayrugby">
-    <title lang="en">WOA STARZPLAY RUGBY</title>
-    <desc lang="en">WOA STARZPLAY RUGBY</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/OWPkhSDm.jpg" />
-  </programme>
-  <programme start="20261202220000 +0000" stop="20261203020000 +0000" channel="Starz_starzplayrugby">
-    <title lang="en">WOA STARZPLAY RUGBY</title>
-    <desc lang="en">WOA STARZPLAY RUGBY</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/OWPkhSDm.jpg" />
-  </programme>
-  <programme start="20261203020000 +0000" stop="20261203060000 +0000" channel="Starz_starzplayrugby">
-    <title lang="en">WOA STARZPLAY RUGBY</title>
-    <desc lang="en">WOA STARZPLAY RUGBY</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/OWPkhSDm.jpg" />
-  </programme>
-  <programme start="20261203060000 +0000" stop="20261203100000 +0000" channel="Starz_starzplayrugby">
-    <title lang="en">WOA STARZPLAY RUGBY</title>
-    <desc lang="en">WOA STARZPLAY RUGBY</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/OWPkhSDm.jpg" />
-  </programme>
-  <programme start="20261203100000 +0000" stop="20261203140000 +0000" channel="Starz_starzplayrugby">
-    <title lang="en">WOA STARZPLAY RUGBY</title>
-    <desc lang="en">WOA STARZPLAY RUGBY</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/OWPkhSDm.jpg" />
-  </programme>
-  <programme start="20261203140000 +0000" stop="20261203180000 +0000" channel="Starz_starzplayrugby">
-    <title lang="en">WOA STARZPLAY RUGBY</title>
-    <desc lang="en">WOA STARZPLAY RUGBY</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/OWPkhSDm.jpg" />
-  </programme>
-  <programme start="20261203180000 +0000" stop="20261203220000 +0000" channel="Starz_starzplayrugby">
-    <title lang="en">WOA STARZPLAY RUGBY</title>
-    <desc lang="en">WOA STARZPLAY RUGBY</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/OWPkhSDm.jpg" />
-  </programme>
-  <programme start="20261203220000 +0000" stop="20261204020000 +0000" channel="Starz_starzplayrugby">
-    <title lang="en">WOA STARZPLAY RUGBY</title>
-    <desc lang="en">WOA STARZPLAY RUGBY</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/OWPkhSDm.jpg" />
-  </programme>
-  <programme start="20261204020000 +0000" stop="20261204060000 +0000" channel="Starz_starzplayrugby">
-    <title lang="en">WOA STARZPLAY RUGBY</title>
-    <desc lang="en">WOA STARZPLAY RUGBY</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/OWPkhSDm.jpg" />
-  </programme>
-  <programme start="20261204060000 +0000" stop="20261204100000 +0000" channel="Starz_starzplayrugby">
-    <title lang="en">WOA STARZPLAY RUGBY</title>
-    <desc lang="en">WOA STARZPLAY RUGBY</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/OWPkhSDm.jpg" />
-  </programme>
-  <programme start="20261204100000 +0000" stop="20261204140000 +0000" channel="Starz_starzplayrugby">
-    <title lang="en">WOA STARZPLAY RUGBY</title>
-    <desc lang="en">WOA STARZPLAY RUGBY</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/OWPkhSDm.jpg" />
-  </programme>
-  <programme start="20261204140000 +0000" stop="20261204180000 +0000" channel="Starz_starzplayrugby">
-    <title lang="en">WOA STARZPLAY RUGBY</title>
-    <desc lang="en">WOA STARZPLAY RUGBY</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/OWPkhSDm.jpg" />
-  </programme>
-  <programme start="20261204180000 +0000" stop="20261204220000 +0000" channel="Starz_starzplayrugby">
-    <title lang="en">WOA STARZPLAY RUGBY</title>
-    <desc lang="en">WOA STARZPLAY RUGBY</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/OWPkhSDm.jpg" />
-  </programme>
-  <programme start="20261204220000 +0000" stop="20261205020000 +0000" channel="Starz_starzplayrugby">
-    <title lang="en">WOA STARZPLAY RUGBY</title>
-    <desc lang="en">WOA STARZPLAY RUGBY</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/OWPkhSDm.jpg" />
-  </programme>
-  <programme start="20261205020000 +0000" stop="20261205060000 +0000" channel="Starz_starzplayrugby">
-    <title lang="en">WOA STARZPLAY RUGBY</title>
-    <desc lang="en">WOA STARZPLAY RUGBY</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/OWPkhSDm.jpg" />
-  </programme>
-  <programme start="20261205060000 +0000" stop="20261205100000 +0000" channel="Starz_starzplayrugby">
-    <title lang="en">WOA STARZPLAY RUGBY</title>
-    <desc lang="en">WOA STARZPLAY RUGBY</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/OWPkhSDm.jpg" />
-  </programme>
-  <programme start="20261201074000 +0000" stop="20261201080121 +0000" channel="Starz_fifaplus">
-    <title lang="en">German Giants | The Official Film of the 1954 FIFA World Cup™</title>
-    <desc lang="en">Evocative footage from Switzerland 1954 captures ‘The Miracle of Berne’ - the unforgettable conclusion to a remarkable FIFA World Cup™.</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://partner-upload-assets.wurl.com/sysdata_s_p_a/5w9bpm0BwG7tLTiddwSqC4.jpg" />
-  </programme>
-  <programme start="20261201080121 +0000" stop="20261201100039 +0000" channel="Starz_fifaplus">
+  <programme start="20261201081000 +0000" stop="20261201100039 +0000" channel="Starz_fifaplus">
     <title lang="en">Hinein | The Official Film of the 1958 FIFA World Cup™</title>
     <desc lang="en">This enrapturing film looks at inimitable talents Garrincha and Pele propelling Brazil to their first FIFA World Cup trophy, and exclusive footage of how players entertained themselves off the pitch in Sweden.</desc>
     <category lang="en">Sport</category>
@@ -7712,13 +7553,7 @@
     <category lang="en">Sport</category>
     <icon src="https://partner-upload-assets.wurl.com/sysdata_s_p_a/72820.jpg" />
   </programme>
-  <programme start="20261201074000 +0000" stop="20261201074800 +0000" channel="Starz_superleaguekerala">
-    <title lang="en">Thiruvananthapuram Kombans FC vs. Kannur Warriors FC - Super League Kerala Highlights</title>
-    <desc lang="en">S2026 , Ep.Thiruvananthapuram Kombans FC vs. Kannur Warriors FC :</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p34214019_b_h8_aa.jpg" />
-  </programme>
-  <programme start="20261201074800 +0000" stop="20261201081500 +0000" channel="Starz_superleaguekerala">
+  <programme start="20261201081000 +0000" stop="20261201081500 +0000" channel="Starz_superleaguekerala">
     <title lang="en">Thrissur Magic FC vs. Calicut FC - Super League Kerala Highlights</title>
     <desc lang="en">S2026 , Ep.Thrissur Magic FC vs. Calicut FC :</desc>
     <category lang="en">Sport</category>
@@ -8648,1081 +8483,7 @@
     <category lang="en">Sport</category>
     <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p514472_b_h8_dp.jpg" />
   </programme>
-  <programme start="20261201074000 +0000" stop="20261201074200 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Afghanistan vs Hong Kong - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Afghanistan vs Hong Kong - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261201074200 +0000" stop="20261201081100 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Sri Lanka vs Bangladesh - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Sri Lanka vs Bangladesh - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261201081100 +0000" stop="20261201084200 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: India vs UAE - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: India vs UAE - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261201084200 +0000" stop="20261201091100 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Pakistan vs Nepal - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Pakistan vs Nepal - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261201091100 +0000" stop="20261201093900 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Bangladesh A vs Hong Kong - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Bangladesh A vs Hong Kong - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261201093900 +0000" stop="20261201100800 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Sri Lanka vs Afghanistan - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Sri Lanka vs Afghanistan - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261201100800 +0000" stop="20261201103600 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Pakistan Shaheens vs. United Arab Emirates - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Pakistan Shaheens vs. United Arab Emirates - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261201103600 +0000" stop="20261201110700 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: India A vs. Nepal - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: India A vs. Nepal - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261201110700 +0000" stop="20261201113500 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Sri Lanka A vs. Hong Kong, China - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Sri Lanka A vs. Hong Kong, China - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261201113500 +0000" stop="20261201120300 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Bangladesh A vs. Afghanistan A - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Bangladesh A vs. Afghanistan A - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261201120300 +0000" stop="20261201123400 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: India A vs Pakistan Shaheens - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">Highlights of a cricket match wherein India A compete with Pakistan Shaheens to emerge victorious in the 2026 edition of the Asia Cup Rising Stars.</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261201123400 +0000" stop="20261201130200 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: UAE vs. Nepal - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: UAE vs. Nepal - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261201130200 +0000" stop="20261201133000 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Afghanistan vs Hong Kong - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Afghanistan vs Hong Kong - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261201133000 +0000" stop="20261201135900 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Sri Lanka vs Bangladesh - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Sri Lanka vs Bangladesh - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261201135900 +0000" stop="20261201143000 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: India vs UAE - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: India vs UAE - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261201143000 +0000" stop="20261201145900 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Pakistan vs Nepal - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Pakistan vs Nepal - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261201145900 +0000" stop="20261201152800 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Bangladesh A vs Hong Kong - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Bangladesh A vs Hong Kong - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261201152800 +0000" stop="20261201155700 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Sri Lanka vs Afghanistan - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Sri Lanka vs Afghanistan - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261201155700 +0000" stop="20261201162500 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Pakistan Shaheens vs. United Arab Emirates - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Pakistan Shaheens vs. United Arab Emirates - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261201162500 +0000" stop="20261201165500 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: India A vs. Nepal - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: India A vs. Nepal - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261201165500 +0000" stop="20261201172300 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Sri Lanka A vs. Hong Kong, China - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Sri Lanka A vs. Hong Kong, China - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261201172300 +0000" stop="20261201175200 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Bangladesh A vs. Afghanistan A - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Bangladesh A vs. Afghanistan A - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261201175200 +0000" stop="20261201182200 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: India A vs Pakistan Shaheens - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">Highlights of a cricket match wherein India A compete with Pakistan Shaheens to emerge victorious in the 2026 edition of the Asia Cup Rising Stars.</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261201182200 +0000" stop="20261201185000 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: UAE vs. Nepal - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: UAE vs. Nepal - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261201185000 +0000" stop="20261201191800 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Afghanistan vs Hong Kong - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Afghanistan vs Hong Kong - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261201191800 +0000" stop="20261201194800 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Sri Lanka vs Bangladesh - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Sri Lanka vs Bangladesh - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261201194800 +0000" stop="20261201201800 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: India vs UAE - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: India vs UAE - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261201201800 +0000" stop="20261201204700 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Pakistan vs Nepal - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Pakistan vs Nepal - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261201204700 +0000" stop="20261201211600 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Bangladesh A vs Hong Kong - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Bangladesh A vs Hong Kong - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261201211600 +0000" stop="20261201214500 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Sri Lanka vs Afghanistan - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Sri Lanka vs Afghanistan - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261201214500 +0000" stop="20261201221300 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Pakistan Shaheens vs. United Arab Emirates - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Pakistan Shaheens vs. United Arab Emirates - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261201221300 +0000" stop="20261201224300 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: India A vs. Nepal - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: India A vs. Nepal - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261201224300 +0000" stop="20261201231200 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Sri Lanka A vs. Hong Kong, China - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Sri Lanka A vs. Hong Kong, China - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261201231200 +0000" stop="20261201234000 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Bangladesh A vs. Afghanistan A - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Bangladesh A vs. Afghanistan A - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261201234000 +0000" stop="20261202001100 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: India A vs Pakistan Shaheens - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">Highlights of a cricket match wherein India A compete with Pakistan Shaheens to emerge victorious in the 2026 edition of the Asia Cup Rising Stars.</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261202001100 +0000" stop="20261202003800 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: UAE vs. Nepal - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: UAE vs. Nepal - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261202003800 +0000" stop="20261202010700 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Afghanistan vs Hong Kong - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Afghanistan vs Hong Kong - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261202010700 +0000" stop="20261202013600 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Sri Lanka vs Bangladesh - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Sri Lanka vs Bangladesh - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261202013600 +0000" stop="20261202020700 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: India vs UAE - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: India vs UAE - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261202020700 +0000" stop="20261202023600 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Pakistan vs Nepal - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Pakistan vs Nepal - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261202023600 +0000" stop="20261202030400 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Bangladesh A vs Hong Kong - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Bangladesh A vs Hong Kong - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261202030400 +0000" stop="20261202033300 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Sri Lanka vs Afghanistan - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Sri Lanka vs Afghanistan - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261202033300 +0000" stop="20261202040100 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Pakistan Shaheens vs. United Arab Emirates - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Pakistan Shaheens vs. United Arab Emirates - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261202040100 +0000" stop="20261202043100 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: India A vs. Nepal - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: India A vs. Nepal - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261202043100 +0000" stop="20261202050000 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Sri Lanka A vs. Hong Kong, China - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Sri Lanka A vs. Hong Kong, China - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261202050000 +0000" stop="20261202052800 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Bangladesh A vs. Afghanistan A - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Bangladesh A vs. Afghanistan A - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261202052800 +0000" stop="20261202055900 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: India A vs Pakistan Shaheens - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">Highlights of a cricket match wherein India A compete with Pakistan Shaheens to emerge victorious in the 2026 edition of the Asia Cup Rising Stars.</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261202055900 +0000" stop="20261202062700 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: UAE vs. Nepal - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: UAE vs. Nepal - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261202062700 +0000" stop="20261202065500 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Afghanistan vs Hong Kong - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Afghanistan vs Hong Kong - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261202065500 +0000" stop="20261202072400 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Sri Lanka vs Bangladesh - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Sri Lanka vs Bangladesh - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261202072400 +0000" stop="20261202075500 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: India vs UAE - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: India vs UAE - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261202075500 +0000" stop="20261202082400 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Pakistan vs Nepal - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Pakistan vs Nepal - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261202082400 +0000" stop="20261202085200 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Bangladesh A vs Hong Kong - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Bangladesh A vs Hong Kong - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261202085200 +0000" stop="20261202092100 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Sri Lanka vs Afghanistan - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Sri Lanka vs Afghanistan - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261202092100 +0000" stop="20261202094900 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Pakistan Shaheens vs. United Arab Emirates - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Pakistan Shaheens vs. United Arab Emirates - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261202094900 +0000" stop="20261202102000 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: India A vs. Nepal - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: India A vs. Nepal - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261202102000 +0000" stop="20261202104800 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Sri Lanka A vs. Hong Kong, China - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Sri Lanka A vs. Hong Kong, China - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261202104800 +0000" stop="20261202111600 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Bangladesh A vs. Afghanistan A - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Bangladesh A vs. Afghanistan A - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261202111600 +0000" stop="20261202114700 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: India A vs Pakistan Shaheens - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">Highlights of a cricket match wherein India A compete with Pakistan Shaheens to emerge victorious in the 2026 edition of the Asia Cup Rising Stars.</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261202114700 +0000" stop="20261202121500 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: UAE vs. Nepal - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: UAE vs. Nepal - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261202121500 +0000" stop="20261202124300 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Afghanistan vs Hong Kong - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Afghanistan vs Hong Kong - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261202124300 +0000" stop="20261202131200 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Sri Lanka vs Bangladesh - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Sri Lanka vs Bangladesh - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261202131200 +0000" stop="20261202134300 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: India vs UAE - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: India vs UAE - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261202134300 +0000" stop="20261202141200 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Pakistan vs Nepal - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Pakistan vs Nepal - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261202141200 +0000" stop="20261202144100 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Bangladesh A vs Hong Kong - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Bangladesh A vs Hong Kong - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261202144100 +0000" stop="20261202151000 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Sri Lanka vs Afghanistan - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Sri Lanka vs Afghanistan - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261202151000 +0000" stop="20261202153800 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Pakistan Shaheens vs. United Arab Emirates - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Pakistan Shaheens vs. United Arab Emirates - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261202153800 +0000" stop="20261202160800 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: India A vs. Nepal - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: India A vs. Nepal - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261202160800 +0000" stop="20261202163600 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Sri Lanka A vs. Hong Kong, China - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Sri Lanka A vs. Hong Kong, China - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261202163600 +0000" stop="20261202170500 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Bangladesh A vs. Afghanistan A - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Bangladesh A vs. Afghanistan A - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261202170500 +0000" stop="20261202173500 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: India A vs Pakistan Shaheens - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">Highlights of a cricket match wherein India A compete with Pakistan Shaheens to emerge victorious in the 2026 edition of the Asia Cup Rising Stars.</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261202173500 +0000" stop="20261202180300 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: UAE vs. Nepal - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: UAE vs. Nepal - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261202180300 +0000" stop="20261202183100 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Afghanistan vs Hong Kong - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Afghanistan vs Hong Kong - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261202183100 +0000" stop="20261202190100 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Sri Lanka vs Bangladesh - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Sri Lanka vs Bangladesh - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261202190100 +0000" stop="20261202193100 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: India vs UAE - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: India vs UAE - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261202193100 +0000" stop="20261202200000 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Pakistan vs Nepal - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Pakistan vs Nepal - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261202200000 +0000" stop="20261202202900 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Bangladesh A vs Hong Kong - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Bangladesh A vs Hong Kong - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261202202900 +0000" stop="20261202205800 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Sri Lanka vs Afghanistan - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Sri Lanka vs Afghanistan - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261202205800 +0000" stop="20261202212600 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Pakistan Shaheens vs. United Arab Emirates - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Pakistan Shaheens vs. United Arab Emirates - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261202212600 +0000" stop="20261202215600 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: India A vs. Nepal - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: India A vs. Nepal - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261202215600 +0000" stop="20261202222500 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Sri Lanka A vs. Hong Kong, China - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Sri Lanka A vs. Hong Kong, China - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261202222500 +0000" stop="20261202225300 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Bangladesh A vs. Afghanistan A - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Bangladesh A vs. Afghanistan A - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261202225300 +0000" stop="20261202232400 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: India A vs Pakistan Shaheens - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">Highlights of a cricket match wherein India A compete with Pakistan Shaheens to emerge victorious in the 2026 edition of the Asia Cup Rising Stars.</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261202232400 +0000" stop="20261202235100 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: UAE vs. Nepal - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: UAE vs. Nepal - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261202235100 +0000" stop="20261203002000 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Afghanistan vs Hong Kong - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Afghanistan vs Hong Kong - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261203002000 +0000" stop="20261203004900 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Sri Lanka vs Bangladesh - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Sri Lanka vs Bangladesh - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261203004900 +0000" stop="20261203011900 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: India vs UAE - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: India vs UAE - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261203011900 +0000" stop="20261203014900 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Pakistan vs Nepal - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Pakistan vs Nepal - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261203014900 +0000" stop="20261203021700 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Bangladesh A vs Hong Kong - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Bangladesh A vs Hong Kong - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261203021700 +0000" stop="20261203024600 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Sri Lanka vs Afghanistan - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Sri Lanka vs Afghanistan - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261203024600 +0000" stop="20261203031400 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Pakistan Shaheens vs. United Arab Emirates - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Pakistan Shaheens vs. United Arab Emirates - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261203031400 +0000" stop="20261203034400 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: India A vs. Nepal - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: India A vs. Nepal - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261203034400 +0000" stop="20261203041300 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Sri Lanka A vs. Hong Kong, China - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Sri Lanka A vs. Hong Kong, China - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261203041300 +0000" stop="20261203044100 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Bangladesh A vs. Afghanistan A - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Bangladesh A vs. Afghanistan A - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261203044100 +0000" stop="20261203051200 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: India A vs Pakistan Shaheens - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">Highlights of a cricket match wherein India A compete with Pakistan Shaheens to emerge victorious in the 2026 edition of the Asia Cup Rising Stars.</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261203051200 +0000" stop="20261203054000 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: UAE vs. Nepal - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: UAE vs. Nepal - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261203054000 +0000" stop="20261203060800 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Afghanistan vs Hong Kong - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Afghanistan vs Hong Kong - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261203060800 +0000" stop="20261203063700 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Sri Lanka vs Bangladesh - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Sri Lanka vs Bangladesh - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261203063700 +0000" stop="20261203070800 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: India vs UAE - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: India vs UAE - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261203070800 +0000" stop="20261203073700 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Pakistan vs Nepal - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Pakistan vs Nepal - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261203073700 +0000" stop="20261203080500 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Bangladesh A vs Hong Kong - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Bangladesh A vs Hong Kong - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261203080500 +0000" stop="20261203083400 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Sri Lanka vs Afghanistan - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Sri Lanka vs Afghanistan - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261203083400 +0000" stop="20261203090200 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Pakistan Shaheens vs. United Arab Emirates - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Pakistan Shaheens vs. United Arab Emirates - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261203090200 +0000" stop="20261203093300 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: India A vs. Nepal - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: India A vs. Nepal - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261203093300 +0000" stop="20261203100100 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Sri Lanka A vs. Hong Kong, China - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Sri Lanka A vs. Hong Kong, China - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261203100100 +0000" stop="20261203102900 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Bangladesh A vs. Afghanistan A - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Bangladesh A vs. Afghanistan A - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261203102900 +0000" stop="20261203110000 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: India A vs Pakistan Shaheens - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">Highlights of a cricket match wherein India A compete with Pakistan Shaheens to emerge victorious in the 2026 edition of the Asia Cup Rising Stars.</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261203110000 +0000" stop="20261203112800 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: UAE vs. Nepal - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: UAE vs. Nepal - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261203112800 +0000" stop="20261203115600 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Afghanistan vs Hong Kong - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Afghanistan vs Hong Kong - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261203115600 +0000" stop="20261203122500 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Sri Lanka vs Bangladesh - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Sri Lanka vs Bangladesh - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261203122500 +0000" stop="20261203125600 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: India vs UAE - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: India vs UAE - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261203125600 +0000" stop="20261203132500 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Pakistan vs Nepal - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Pakistan vs Nepal - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261203132500 +0000" stop="20261203135400 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Bangladesh A vs Hong Kong - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Bangladesh A vs Hong Kong - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261203135400 +0000" stop="20261203142300 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Sri Lanka vs Afghanistan - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Sri Lanka vs Afghanistan - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261203142300 +0000" stop="20261203145100 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Pakistan Shaheens vs. United Arab Emirates - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Pakistan Shaheens vs. United Arab Emirates - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261203145100 +0000" stop="20261203152100 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: India A vs. Nepal - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: India A vs. Nepal - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261203152100 +0000" stop="20261203154900 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Sri Lanka A vs. Hong Kong, China - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Sri Lanka A vs. Hong Kong, China - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261203154900 +0000" stop="20261203161700 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Bangladesh A vs. Afghanistan A - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Bangladesh A vs. Afghanistan A - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261203161700 +0000" stop="20261203164800 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: India A vs Pakistan Shaheens - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">Highlights of a cricket match wherein India A compete with Pakistan Shaheens to emerge victorious in the 2026 edition of the Asia Cup Rising Stars.</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261203164800 +0000" stop="20261203171600 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: UAE vs. Nepal - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: UAE vs. Nepal - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261203171600 +0000" stop="20261203174400 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Afghanistan vs Hong Kong - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Afghanistan vs Hong Kong - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261203174400 +0000" stop="20261203181400 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Sri Lanka vs Bangladesh - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Sri Lanka vs Bangladesh - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261203181400 +0000" stop="20261203184400 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: India vs UAE - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: India vs UAE - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261203184400 +0000" stop="20261203191300 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Pakistan vs Nepal - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Pakistan vs Nepal - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261203191300 +0000" stop="20261203194200 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Bangladesh A vs Hong Kong - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Bangladesh A vs Hong Kong - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261203194200 +0000" stop="20261203201100 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Sri Lanka vs Afghanistan - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Sri Lanka vs Afghanistan - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261203201100 +0000" stop="20261203203900 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Pakistan Shaheens vs. United Arab Emirates - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Pakistan Shaheens vs. United Arab Emirates - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261203203900 +0000" stop="20261203210900 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: India A vs. Nepal - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: India A vs. Nepal - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261203210900 +0000" stop="20261203213800 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Sri Lanka A vs. Hong Kong, China - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Sri Lanka A vs. Hong Kong, China - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261203213800 +0000" stop="20261203220600 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Bangladesh A vs. Afghanistan A - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Bangladesh A vs. Afghanistan A - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261203220600 +0000" stop="20261203223700 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: India A vs Pakistan Shaheens - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">Highlights of a cricket match wherein India A compete with Pakistan Shaheens to emerge victorious in the 2026 edition of the Asia Cup Rising Stars.</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261203223700 +0000" stop="20261203230400 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: UAE vs. Nepal - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: UAE vs. Nepal - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261203230400 +0000" stop="20261203233300 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Afghanistan vs Hong Kong - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Afghanistan vs Hong Kong - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261203233300 +0000" stop="20261204000200 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Sri Lanka vs Bangladesh - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Sri Lanka vs Bangladesh - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261204000200 +0000" stop="20261204003200 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: India vs UAE - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: India vs UAE - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261204003200 +0000" stop="20261204010200 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Pakistan vs Nepal - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Pakistan vs Nepal - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261204010200 +0000" stop="20261204013000 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Bangladesh A vs Hong Kong - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Bangladesh A vs Hong Kong - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261204013000 +0000" stop="20261204015900 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Sri Lanka vs Afghanistan - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Sri Lanka vs Afghanistan - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261204015900 +0000" stop="20261204022700 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Pakistan Shaheens vs. United Arab Emirates - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Pakistan Shaheens vs. United Arab Emirates - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261204022700 +0000" stop="20261204025700 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: India A vs. Nepal - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: India A vs. Nepal - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261204025700 +0000" stop="20261204032600 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Sri Lanka A vs. Hong Kong, China - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Sri Lanka A vs. Hong Kong, China - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261204032600 +0000" stop="20261204035400 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Bangladesh A vs. Afghanistan A - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Bangladesh A vs. Afghanistan A - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261204035400 +0000" stop="20261204042500 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: India A vs Pakistan Shaheens - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">Highlights of a cricket match wherein India A compete with Pakistan Shaheens to emerge victorious in the 2026 edition of the Asia Cup Rising Stars.</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261204042500 +0000" stop="20261204045300 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: UAE vs. Nepal - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: UAE vs. Nepal - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261204045300 +0000" stop="20261204052100 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Afghanistan vs Hong Kong - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Afghanistan vs Hong Kong - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261204052100 +0000" stop="20261204055000 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Sri Lanka vs Bangladesh - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Sri Lanka vs Bangladesh - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261204055000 +0000" stop="20261204062100 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: India vs UAE - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: India vs UAE - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261204062100 +0000" stop="20261204065000 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Pakistan vs Nepal - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Pakistan vs Nepal - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261204065000 +0000" stop="20261204071800 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Bangladesh A vs Hong Kong - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Bangladesh A vs Hong Kong - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261204071800 +0000" stop="20261204074700 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Sri Lanka vs Afghanistan - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Sri Lanka vs Afghanistan - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261204074700 +0000" stop="20261204081500 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Pakistan Shaheens vs. United Arab Emirates - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Pakistan Shaheens vs. United Arab Emirates - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261204081500 +0000" stop="20261204084600 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: India A vs. Nepal - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: India A vs. Nepal - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261204084600 +0000" stop="20261204091400 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Sri Lanka A vs. Hong Kong, China - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Sri Lanka A vs. Hong Kong, China - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261204091400 +0000" stop="20261204094200 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Bangladesh A vs. Afghanistan A - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Bangladesh A vs. Afghanistan A - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261204094200 +0000" stop="20261204101300 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: India A vs Pakistan Shaheens - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">Highlights of a cricket match wherein India A compete with Pakistan Shaheens to emerge victorious in the 2026 edition of the Asia Cup Rising Stars.</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261204101300 +0000" stop="20261204104100 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: UAE vs. Nepal - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: UAE vs. Nepal - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261204104100 +0000" stop="20261204110900 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Afghanistan vs Hong Kong - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Afghanistan vs Hong Kong - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261204110900 +0000" stop="20261204113800 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Sri Lanka vs Bangladesh - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Sri Lanka vs Bangladesh - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261204113800 +0000" stop="20261204120900 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: India vs UAE - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: India vs UAE - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261204120900 +0000" stop="20261204123800 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Pakistan vs Nepal - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Pakistan vs Nepal - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261204123800 +0000" stop="20261204130700 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Bangladesh A vs Hong Kong - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Bangladesh A vs Hong Kong - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261204130700 +0000" stop="20261204133600 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Sri Lanka vs Afghanistan - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Sri Lanka vs Afghanistan - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261204133600 +0000" stop="20261204140400 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Pakistan Shaheens vs. United Arab Emirates - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Pakistan Shaheens vs. United Arab Emirates - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261204140400 +0000" stop="20261204143400 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: India A vs. Nepal - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: India A vs. Nepal - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261204143400 +0000" stop="20261204150200 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Sri Lanka A vs. Hong Kong, China - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Sri Lanka A vs. Hong Kong, China - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261204150200 +0000" stop="20261204153000 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Bangladesh A vs. Afghanistan A - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Bangladesh A vs. Afghanistan A - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261204153000 +0000" stop="20261204160100 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: India A vs Pakistan Shaheens - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">Highlights of a cricket match wherein India A compete with Pakistan Shaheens to emerge victorious in the 2026 edition of the Asia Cup Rising Stars.</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261204160100 +0000" stop="20261204162900 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: UAE vs. Nepal - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: UAE vs. Nepal - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261204162900 +0000" stop="20261204165700 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Afghanistan vs Hong Kong - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Afghanistan vs Hong Kong - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261204165700 +0000" stop="20261204172700 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Sri Lanka vs Bangladesh - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Sri Lanka vs Bangladesh - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261204172700 +0000" stop="20261204175700 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: India vs UAE - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: India vs UAE - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261204175700 +0000" stop="20261204182600 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Pakistan vs Nepal - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Pakistan vs Nepal - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261204182600 +0000" stop="20261204185500 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Bangladesh A vs Hong Kong - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Bangladesh A vs Hong Kong - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261204185500 +0000" stop="20261204192400 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Sri Lanka vs Afghanistan - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Sri Lanka vs Afghanistan - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261204192400 +0000" stop="20261204195200 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: Pakistan Shaheens vs. United Arab Emirates - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: Pakistan Shaheens vs. United Arab Emirates - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261204195200 +0000" stop="20261204220000 +0000" channel="Starz_criclifemax">
-    <title lang="en">2026: India A vs. Nepal - Asia Cup Rising Stars Cricket Highlights</title>
-    <desc lang="en">2026: India A vs. Nepal - Asia Cup Rising Stars Cricket Highlights</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261204220000 +0000" stop="20261205020000 +0000" channel="Starz_criclifemax">
-    <title lang="en">STARZPLAY Cricket 2</title>
-    <desc lang="en">STARZPLAY Cricket 2</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261205020000 +0000" stop="20261205060000 +0000" channel="Starz_criclifemax">
-    <title lang="en">STARZPLAY Cricket 2</title>
-    <desc lang="en">STARZPLAY Cricket 2</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261205060000 +0000" stop="20261205100000 +0000" channel="Starz_criclifemax">
-    <title lang="en">STARZPLAY Cricket 2</title>
-    <desc lang="en">STARZPLAY Cricket 2</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/ebYrL7rv.jpg" />
-  </programme>
-  <programme start="20261201074000 +0000" stop="20261201083000 +0000" channel="Starz_abudhabisportshdr">
+  <programme start="20261201081000 +0000" stop="20261201083000 +0000" channel="Starz_abudhabisportshdr">
     <title lang="en">Abu Dhabi Sports HDR</title>
     <desc lang="en">Abu Dhabi Sports HDR</desc>
     <category lang="en">Sport</category>
@@ -10304,7 +9065,7 @@
     <category lang="en">Sport</category>
     <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/xVZXeYBL.jpg" />
   </programme>
-  <programme start="20261201074000 +0000" stop="20261201090000 +0000" channel="Starz_admnyastv">
+  <programme start="20261201081000 +0000" stop="20261201090000 +0000" channel="Starz_admnyastv">
     <title lang="en">Program: Khaleeji Al Wathba 2026</title>
     <desc lang="en">Program: Khaleeji Al Wathba 2026</desc>
     <category lang="en">Sport</category>
@@ -10700,7 +9461,7 @@
     <category lang="en">Sport</category>
     <icon src="http://mena-img-cdn-lb.aws.playco.com/admn-ingest-inhouse/ADMNYASY2025MAR/ADMNYASY2025MAR-landscape-poster-v1.jpg" />
   </programme>
-  <programme start="20261201074000 +0000" stop="20261201115000 +0000" channel="Starz_adfight">
+  <programme start="20261201081000 +0000" stop="20261201115000 +0000" channel="Starz_adfight">
     <title lang="en">AD World Professional Jiu Jitsu Championship 2026</title>
     <desc lang="en">AD World Professional Jiu Jitsu Championship 2026 (18th Edition )</desc>
     <category lang="en">Sport</category>
