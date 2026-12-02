@@ -51,6 +51,7 @@ class StudyBookReaderActivity : BaseActivity() {
         if (pages.length() == 0) { finish(); return }
         if (prefs.getBoolean(KEY_AUTO, true)) autoSort()
         at = intent.getIntExtra(EXTRA_AT, prefs.getInt(KEY_AT, 0)).coerceIn(0, pages.length() - 1)
+        visible().let { v -> if (v.isEmpty()) tab = "all" else if (at !in v) at = v.first() }
         ink = prefs.getInt("study_ink", ink)
         nib = prefs.getFloat("study_nib", nib)
         body = LinearLayout(this).apply {
@@ -142,6 +143,29 @@ class StudyBookReaderActivity : BaseActivity() {
         setOnClickListener { go() }
     }
 
+    /** Which book is open: the questions, the lessons, or both together. */
+    private var tab: String
+        get() = prefs.getString("study_tab", "all") ?: "all"
+        set(v) { prefs.edit().putString("study_tab", v).apply() }
+
+    private fun inTab(p: JSONObject?) = when (tab) {
+        "qa" -> p?.optString("kind") == "qa"
+        "note" -> p != null && p.optString("kind") != "qa"
+        else -> true
+    }
+
+    /** The pages of the open book, in the book's order. */
+    private fun visible(): List<Int> = (0 until pages.length()).filter { inTab(pages.optJSONObject(it)) }
+
+    private fun switchTab(t: String) {
+        save()
+        tab = t
+        val v = visible()
+        if (v.isNotEmpty() && at !in v) at = v.first()
+        drawing = false
+        paint()
+    }
+
     private fun go(to: Int) {
         save()
         at = to.coerceIn(0, pages.length() - 1)
@@ -153,24 +177,38 @@ class StudyBookReaderActivity : BaseActivity() {
         placed.clear()
         body.removeAllViews()
         val p = page()
+        // Every question gets its animation without being asked, the first time it is opened.
+        if (p.optString("kind") == "qa" && !p.has("anim") && Gemini.hasKey(this)) makeAnim(p)
 
         // ---- the head: where we are in the book, and the way through it ----
         val head = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
             setBackgroundColor(0xFF1B222C.toInt()); setPadding(dp(6), dp(7), dp(8), dp(7))
         }
-        head.addView(chip("‹", 0xFF2A3B4D.toInt()) { if (at > 0) go(at - 1) else finish() },
+        val vis = visible()
+        val pos = vis.indexOf(at)
+        head.addView(chip("‹", 0xFF2A3B4D.toInt()) { if (pos > 0) go(vis[pos - 1]) else finish() },
             LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(6) })
         val mid = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER }
         mid.addView(EfbUi.text(this, p.optString("t", "GENERAL"), 13f, 0xFFFFD60A.toInt(), bold = true).apply { gravity = Gravity.CENTER })
-        mid.addView(EfbUi.text(this, "page ${at + 1} of ${pages.length()}", 11f, 0xFFA9B6C3.toInt()).apply { gravity = Gravity.CENTER })
+        mid.addView(EfbUi.text(this, if (pos >= 0) "page ${pos + 1} of ${vis.size}" else "page ${at + 1} of ${pages.length()}", 11f, 0xFFA9B6C3.toInt()).apply { gravity = Gravity.CENTER })
         head.addView(mid, LinearLayout.LayoutParams(0, -2, 1f))
         head.addView(chip("📑", 0xFF8E5CF7.toInt()) { contents() },
             LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(6) })
         head.addView(chip("PDF", 0xFF2D7FF9.toInt()) { exportPdf() },
             LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(6) })
-        head.addView(chip("›", 0xFF2A3B4D.toInt()) { if (at < pages.length() - 1) go(at + 1) })
+        head.addView(chip("›", 0xFF2A3B4D.toInt()) { if (pos >= 0 && pos < vis.size - 1) go(vis[pos + 1]) })
         body.addView(head)
+        // The two books: the questions, and the lessons from the course, each on its own.
+        val tabs = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; setBackgroundColor(0xFF161D25.toInt()); setPadding(dp(8), dp(5), dp(8), dp(5))
+        }
+        val nQ = (0 until pages.length()).count { pages.optJSONObject(it)?.optString("kind") == "qa" }
+        for ((key, label) in listOf("qa" to "❓  Questions  $nQ", "note" to "📘  Lessons  ${pages.length() - nQ}", "all" to "All")) {
+            tabs.addView(chip(label, if (tab == key) 0xFF2D7FF9.toInt() else 0xFF2A3B4D.toInt()) { switchTab(key) },
+                LinearLayout.LayoutParams(if (key == "all") -2 else 0, -2, if (key == "all") 0f else 1f).apply { marginEnd = dp(6) })
+        }
+        body.addView(tabs)
 
         // ---- the page: the words, and the ink over them ----
         val sheet = android.widget.FrameLayout(this)
@@ -671,6 +709,19 @@ class StudyBookReaderActivity : BaseActivity() {
         dlg.show()
     }
 
+    private val animMaking = HashSet<Long>()
+
+    /** Makes the page's animation once, keeps it with the page, and hands it on. */
+    private fun makeAnim(p: org.json.JSONObject, done: ((org.json.JSONObject?) -> Unit)? = null) {
+        val key = p.optLong("at")
+        if (!animMaking.add(key)) return
+        ExplainAnim.make(this, pageText(p)) { st ->
+            animMaking.remove(key)
+            if (st != null) { p.put("anim", st); save(); if (page() === p) paint() }
+            done?.invoke(st)
+        }
+    }
+
     /** What the page says, as plain text for the assistant: the question, its choices and verdicts, or the lesson's points. */
     private fun pageText(p: org.json.JSONObject): String {
         val sb = StringBuilder()
@@ -788,6 +839,13 @@ class StudyBookReaderActivity : BaseActivity() {
         }
         row.addView(chip(if (keptSolve.isEmpty()) "🧮 Solve step by step" else "🧮 Solve again", 0xFF1E8E5A.toInt()) { solve() },
             LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(6) })
+        // The animated explanation, made by the assistant on its own for every question in the book.
+        if (qa) row.addView(chip(if (p.has("anim")) "🎬 Animated explanation" else "🎬 Make animation", 0xFFE0662B.toInt()) {
+            p.optJSONObject("anim")?.let { ExplainAnim.play(this, it); return@chip }
+            if (!Gemini.hasKey(this)) { AiKey.ask(this); return@chip }
+            Toast.makeText(this, "🎬 Making the animation… (about 20 s)", Toast.LENGTH_LONG).show()
+            makeAnim(p) { st -> if (st != null) ExplainAnim.play(this, st) else Toast.makeText(this, "The assistant could not make it — try again", Toast.LENGTH_LONG).show() }
+        }, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(6) })
         row.addView(chip("💬 Ask more", 0xFF2A3B4D.toInt()) {
             AiChatActivity.open(this, null, pageText(p), p.optString("t", "Study Book"), 0)
         }, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(6) })
@@ -855,7 +913,7 @@ class StudyBookReaderActivity : BaseActivity() {
             .apply { letterSpacing = 0.1f; setPadding(dp(16), dp(16), dp(16), dp(10)) })
         // The chapters in the order the book is in, so the contents read the way the pages do.
         val byChapter = LinkedHashMap<String, MutableList<Int>>()
-        for (i in 0 until pages.length()) {
+        for (i in visible()) {
             val p = pages.optJSONObject(i) ?: continue
             byChapter.getOrPut(chapterOf(p)) { ArrayList() }.add(i)
         }
