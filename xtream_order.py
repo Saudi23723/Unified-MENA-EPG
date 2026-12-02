@@ -216,7 +216,7 @@ def saved_group_order(playlist: str | None) -> dict:
 
 
 # Playlists copied channel by channel from the owner's own TiviMate: channel_map.json is already in his order
-PLAYLIST_EXACT = {"strong"}
+PLAYLIST_EXACT = {"strong", "1cent"}  # 1cent: the panel's own order (owner, 2 Dec 2026)
 
 
 # owner, 4 Nov 2026: in every beIN Sports group, on every playlist, HEVC and RAW first, then 4K, FHD, HD, SD / low

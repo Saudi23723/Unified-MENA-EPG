@@ -5,8 +5,11 @@ The copy is made on the owner's laptop by Documents\\CleanYourTV\\1cent-export.b
 [T]; this script refuses a file that still has one. Usage:
     python tools/onecent_build.py path/to/1cent_clean.m3u
 
-Writes live_categories.json, live_streams.json, cat/<id>.json and owner_arrange.json (every group hidden for
-everyone until the owner shows them: "add all categories but keep hidden for all users").
+Writes channel_map.json and category_ids.json (xtream_epg.py builds the lists, guides and logos from them, like
+every playlist), a first live_categories.json / live_streams.json / cat/<id>.json so the relay answers before that
+build, and owner_arrange.json (every group hidden for everyone until the owner shows them: "add all categories but
+keep hidden for all users"). Guides and logos are matched later by tools/onecent_match.py (the "epg" / "logo"
+fields of channel_map.json are kept when this is run again).
 """
 import json
 import os
@@ -71,6 +74,20 @@ def main():
     dump(streams, "live_streams.json")
     for c in cats:
         dump([s for s in streams if s["category_id"] == c["category_id"]], f"cat/{c['category_id']}.json")
+    # the list every playlist is built from (guide ids and logos found earlier are kept)
+    old = {}
+    if os.path.exists(os.path.join(OUT, "channel_map.json")):
+        old = {c["stream_id"]: c for c in json.load(open(os.path.join(OUT, "channel_map.json"), encoding="utf-8"))}
+    cmap = []
+    for s in streams:
+        c = {"stream_id": s["stream_id"], "name": s["name"], "group": next(x["category_name"] for x in cats if x["category_id"] == s["category_id"])}
+        for k in ("epg", "logo"):
+            if old.get(s["stream_id"], {}).get(k):
+                c[k] = old[s["stream_id"]][k]
+        cmap.append(c)
+    json.dump(cmap, open(os.path.join(OUT, "channel_map.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+    json.dump({"ids": {c["category_name"]: int(c["category_id"]) for c in cats}},
+              open(os.path.join(OUT, "category_ids.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     arr = {"from": "claude", "saved": datetime.now(timezone.utc).isoformat(timespec="seconds"),
            "order": [c["category_id"] for c in cats], "hidden": [c["category_id"] for c in cats], "shown": [],
            "hidden_channels": [], "channel_order": {}, "names": {}}
