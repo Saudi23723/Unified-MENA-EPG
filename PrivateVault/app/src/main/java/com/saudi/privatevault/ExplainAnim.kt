@@ -28,24 +28,54 @@ import java.util.Locale
  * airplane, the arrows, the numbers — the way an instructor draws on a whiteboard while talking.
  */
 object ExplainAnim {
-    private val SYSTEM = "You are a flight instructor making a short whiteboard explainer for a student pilot. " +
+    /** Bumped when the way animations are made gets better, so older ones are made again. */
+    const val VERSION = 2
+
+    private val SYSTEM = "You are an experienced FAA flight instructor (CFI) making a short whiteboard explainer for a student pilot " +
+        "preparing for the FAA knowledge test. Use correct FAA and ICAO aviation terminology exactly as in the FAR/AIM, PHAK, AFH and " +
+        "Aviation Weather Handbook (e.g. pressure altitude, density altitude, true course, magnetic heading, wind correction angle, " +
+        "groundspeed, CTAF, Class D airspace, VFR minimums, load factor, angle of attack, METAR, TAF, NOTAM). " +
+        "Teach by drawing: every scene is a real diagram, not a slide of words. " +
         "Reply with ONLY a JSON object, no prose, no code fences. Never invent aircraft figures; use only the numbers given."
 
     fun prompt(ctx: Context, pageText: String): String {
-        val lang = if (Gemini.english(ctx)) "English" else "simple Arabic (Levantine-friendly), keeping technical terms in English in brackets"
-        return """Make a short animated whiteboard explanation (4 to 7 scenes, about 60–90 seconds spoken) of this test question:
-what it asks, how to reason or calculate it step by step, why the correct answer is right, and why the tempting wrong one is wrong.
-Narration ("say") in $lang, one or two short sentences per scene. On-screen words ("t", "cap") short, in English.
-Draw with these items, coordinates 0..1 on a 16:9 board (x right, y down):
-{"k":"text","x":0.1,"y":0.2,"t":"Pressure altitude","s":1.0}
-{"k":"num","x":0.5,"y":0.5,"t":"2,991 ft"}   (a big highlighted number)
-{"k":"line","a":[x1,y1,x2,y2]}  {"k":"arrow","a":[x1,y1,x2,y2],"t":"optional label"}
+        val lang = if (Gemini.english(ctx)) "English" else "simple Arabic (Levantine-friendly), keeping aviation terms in English"
+        return """Make an animated whiteboard explanation (5 to 8 scenes, about 60–100 seconds spoken) of this test question:
+what it asks, the aviation idea behind it, how to reason or calculate it step by step, why the correct answer is right,
+and why each wrong answer is wrong.
+
+NARRATION ("say"): $lang, one to three short sentences per scene, written to be read aloud by a voice:
+write abbreviations the way pilots say them (M S L, A G L, knots, nautical miles, feet per minute, "no-tam" for NOTAM,
+"mee-tar" for METAR, "see-taff" for CTAF, "V F R", "I F R", "A T C"), headings as digits ("heading two seven zero"),
+and regulations as "fourteen C F R ninety-one point one five five".
+ON-SCREEN words ("t", "cap", list items): short, in English, with the proper abbreviations (MSL, kt, 14 CFR 91.155).
+
+DRAWING: every scene MUST have 4 to 10 draw items and at least two that are pictures (plane, runway, cloud, mountain,
+compass, wind, arrow, line, curve, circle, box) — show the situation: the airplane and the wind, the airspace and the
+cloud clearances, the chart symbol, the forces, the altimeter numbers worked out, a timeline for a regulation, a
+yes/no check for each answer choice. Keep everything inside the board with a margin of 0.04; do not overlap items.
+Coordinates 0..1 on a 16:9 board (x right, y down). Items:
+{"k":"text","x":0.06,"y":0.15,"t":"Pressure altitude","s":1.0}   (x,y = left end of the baseline)
+{"k":"num","x":0.5,"y":0.5,"t":"2,991 ft"}                       (a big highlighted number)
+{"k":"box","a":[x1,y1,x2,y2],"t":"text inside, wraps"}
+{"k":"list","x":0.55,"y":0.25,"items":["first point","second point"]}
+{"k":"line","a":[x1,y1,x2,y2]}  {"k":"dash","a":[x1,y1,x2,y2]}  {"k":"arrow","a":[x1,y1,x2,y2],"t":"optional label"}
+{"k":"curve","p":[x1,y1,x2,y2,x3,y3,...]}
 {"k":"rect","a":[x1,y1,x2,y2]}  {"k":"circle","c":[x,y,r]}
-{"k":"plane","x":0.5,"y":0.5,"r":90,"s":1.0}  (r = heading in degrees, 0 = up)
-{"k":"runway","x":0.5,"y":0.8,"r":90,"s":1.0}
+{"k":"plane","x":0.5,"y":0.5,"r":90,"s":1.0}       (r = heading in degrees, 0 = up/north)
+{"k":"runway","x":0.5,"y":0.8,"r":90,"s":1.0,"t":"27"}
+{"k":"compass","x":0.2,"y":0.5,"s":1.0,"h":270}   (compass rose with a needle on heading h)
+{"k":"wind","x":0.8,"y":0.2,"r":300,"t":"20 kt"}  (wind FROM r degrees, arrow drawn blowing downwind)
 {"k":"cloud","x":0.7,"y":0.2,"s":1.0}  {"k":"mountain","x":0.6,"y":0.8,"s":1.0}
 {"k":"check","x":0.8,"y":0.3}  {"k":"cross","x":0.8,"y":0.3}
-Colours optional: "c":"yellow|red|green|blue|white".
+Colours optional: "c":"yellow|red|green|blue|white|orange".
+
+Example scene:
+{"cap":"Wind from the right pushes us left","say":"The wind is from two seven zero at twenty knots, so it pushes the airplane to the left of the course.",
+ "draw":[{"k":"dash","a":[0.1,0.8,0.9,0.2],"c":"white"},{"k":"text","x":0.62,"y":0.2,"t":"True course 050°"},
+ {"k":"plane","x":0.45,"y":0.55,"r":50},{"k":"wind","x":0.85,"y":0.6,"r":270,"t":"270° / 20 kt"},
+ {"k":"arrow","a":[0.45,0.55,0.38,0.45],"c":"red","t":"drift"},{"k":"box","a":[0.05,0.06,0.4,0.2],"t":"Turn into the wind: WCA right"}]}
+
 Format: {"title":"...","scenes":[{"cap":"short caption","say":"narration","draw":[...]}]}
 
 $pageText"""
@@ -70,9 +100,50 @@ $pageText"""
         if (!Gemini.hasKey(ctx)) { done(null); return }
         Thread {
             val ans = try { Gemini.chat(ctx, listOf(Gemini.Turn(true, prompt(ctx, pageText))), system = system()) { } } catch (e: Exception) { null }
-            val story = parse(ans?.text)
+            val story = parse(ans?.text)?.apply { put("v", VERSION) }
             main.post { done(story) }
         }.start()
+    }
+
+    /** A scene's drawing; a scene the assistant left bare gets its caption written up on the board. */
+    private fun withPicture(sc: JSONObject): JSONArray {
+        val dr = sc.optJSONArray("draw") ?: JSONArray()
+        if (dr.length() > 0) return dr
+        val out = JSONArray()
+        out.put(JSONObject().put("k", "box").put("a", JSONArray(listOf(0.08, 0.12, 0.92, 0.42))).put("t", sc.optString("cap")).put("c", "yellow"))
+        out.put(JSONObject().put("k", "plane").put("x", 0.5).put("y", 0.68).put("r", 45).put("s", 1.4))
+        return out
+    }
+
+    /** About how long the voice takes on a sentence, so the drawing is spread over it. */
+    private fun estimateMs(say: String) = (say.split(Regex("\\s+")).size * 380L).coerceIn(2500L, 20000L)
+
+    private val SAY = listOf(
+        Regex("\\bNOTAMs?\\b") to "no-tams", Regex("\\bMETARs?\\b") to "mee-tar", Regex("\\bTAFs?\\b") to "taff",
+        Regex("\\bCTAF\\b") to "see-taff", Regex("\\bATIS\\b") to "ay-tiss", Regex("\\bAWOS\\b") to "ay-woss",
+        Regex("\\bASOS\\b") to "ay-soss", Regex("\\bUNICOM\\b") to "you-nee-com", Regex("\\bSIGMETs?\\b") to "sig-met",
+        Regex("\\bAIRMETs?\\b") to "air-met", Regex("\\bPIREPs?\\b") to "pie-rep", Regex("\\bNOTAM\\b") to "no-tam",
+        Regex("\\bkts?\\b") to "knots", Regex("(?<=\\d)\\s?kts?\\b") to " knots", Regex("\\b(?i:nm)\\b") to "nautical miles",
+        Regex("(?<=\\d)\\s?ft\\b") to " feet", Regex("\\bfpm\\b") to "feet per minute", Regex("\\bgph\\b") to "gallons per hour",
+        Regex("(?<=\\d)\\s?lbs?\\b") to " pounds", Regex("\\bin\\.?\\s?Hg\\b") to "inches of mercury", Regex("\\bhPa\\b") to "hectopascals",
+        Regex("\\bCFR\\b") to "C F R", Regex("\\bFAR\\b") to "F A R", Regex("\\bAIM\\b") to "A I M", Regex("\\bPOH\\b") to "P O H",
+        Regex("\\bVORTAC\\b") to "vor-tack", Regex("\\bVOR\\b") to "V O R", Regex("\\bDME\\b") to "D M E", Regex("\\bNDB\\b") to "N D B",
+        Regex("\\bILS\\b") to "I L S", Regex("\\bGPS\\b") to "G P S", Regex("\\bMSL\\b") to "M S L", Regex("\\bAGL\\b") to "A G L",
+        Regex("\\bVFR\\b") to "V F R", Regex("\\bIFR\\b") to "I F R", Regex("\\bATC\\b") to "A T C", Regex("\\bNTSB\\b") to "N T S B",
+        Regex("\\bTFR\\b") to "T F R", Regex("\\bMOA\\b") to "M O A", Regex("\\bCAS\\b") to "C A S", Regex("\\bKIAS\\b") to "K I A S",
+        Regex("\\bTAS\\b") to "true airspeed", Regex("\\bIAS\\b") to "indicated airspeed", Regex("\\bGS\\b") to "groundspeed",
+        Regex("\\bWCA\\b") to "wind correction angle", Regex("\\bCG\\b") to "C G", Regex("\\bAOA\\b") to "angle of attack",
+        Regex("\\bRPM\\b") to "R P M", Regex("\\bEGT\\b") to "E G T", Regex("\\bELT\\b") to "E L T", Regex("\\bCFI\\b") to "C F I",
+        Regex("\\bV(so|s0|s1|x|y|a|fe|no|ne|le|lo|r|ref)\\b") to "V \$1",
+        Regex("\\bRwy\\b|\\bRWY\\b") to "runway", Regex("°\\s?F\\b") to " degrees Fahrenheit", Regex("°\\s?C\\b") to " degrees Celsius",
+        Regex("°") to " degrees")
+    /** The narration as the voice should say it: aviation abbreviations and units read the way pilots say them. */
+    fun speakable(t: String): String {
+        var s = t
+        // Headings like 270° are said digit by digit.
+        s = Regex("\\b(\\d)(\\d)(\\d)°").replace(s) { m -> listOf(m.groupValues[1], m.groupValues[2], m.groupValues[3]).joinToString(" ") { if (it == "9") "niner" else it } + " degrees" }
+        for ((r, w) in SAY) s = r.replace(s, w)
+        return s
     }
 
     /** Plays the story full screen: the drawing builds while the narration is spoken, scene by scene. */
@@ -113,9 +184,9 @@ $pageText"""
             at = i
             val sc = scenes.optJSONObject(i) ?: return
             cap.text = "${i + 1}/${scenes.length()}  ·  " + sc.optString("cap").ifEmpty { sc.optString("say") }
-            board.start(sc.optJSONArray("draw") ?: JSONArray())
+            val say = speakable(sc.optString("say"))
+            board.start(withPicture(sc), estimateMs(say))
             spokenDone = false
-            val say = sc.optString("say")
             val t = tts
             if (t != null && say.isNotEmpty()) t.speak(say, TextToSpeech.QUEUE_FLUSH, null, "s$i")
             else main.postDelayed({ if (at == i && !paused) show(i + 1) }, 5000)
@@ -159,17 +230,39 @@ $pageText"""
         private val d = ctx.resources.displayMetrics.density
         private var items = JSONArray()
         private var t0 = 0L
-        private val per = 700L
+        private var per = 700L
         private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND }
         private val f = Paint(Paint.ANTI_ALIAS_FLAG)
         private val tx = Paint(Paint.ANTI_ALIAS_FLAG).apply { isFakeBoldText = true }
 
-        fun start(a: JSONArray) { items = a; t0 = SystemClock.uptimeMillis(); invalidate() }
+        fun start(a: JSONArray, speakMs: Long = 6000L) {
+            // Items written with another key for their kind are read all the same.
+            for (i in 0 until a.length()) a.optJSONObject(i)?.let { o ->
+                if (o.optString("k").isEmpty()) o.put("k", o.optString("type").ifEmpty { o.optString("kind") }.lowercase())
+            }
+            items = a; t0 = SystemClock.uptimeMillis()
+            // The drawing keeps pace with the voice: spread over about three quarters of the sentence.
+            per = if (a.length() == 0) 700L else (speakMs * 3 / 4 / a.length()).coerceIn(350L, 1400L)
+            invalidate()
+        }
+
+        /** Words wrapped to a width, drawn from a baseline down. */
+        private fun wrap(c: Canvas, t: String, x: Float, y: Float, maxW: Float, k: Float) {
+            val n = (t.length * k).toInt().coerceAtLeast(1)
+            val shown = t.take(n)
+            var line = ""; var yy = y
+            for (w in shown.split(' ')) {
+                val tryL = if (line.isEmpty()) w else "$line $w"
+                if (tx.measureText(tryL) > maxW && line.isNotEmpty()) { c.drawText(line, x, yy, tx); yy += tx.textSize * 1.2f; line = w }
+                else line = tryL
+            }
+            if (line.isNotEmpty()) c.drawText(line, x, yy, tx)
+        }
         fun remainingMs(): Long = maxOf(0L, items.length() * per - (SystemClock.uptimeMillis() - t0))
 
         private fun colour(o: JSONObject) = when (o.optString("c")) {
             "red" -> 0xFFFF5A5F.toInt(); "green" -> 0xFF4CD964.toInt(); "blue" -> 0xFF64D2FF.toInt()
-            "white" -> 0xFFFFFFFF.toInt(); "yellow" -> 0xFFFFD60A.toInt()
+            "white" -> 0xFFFFFFFF.toInt(); "yellow" -> 0xFFFFD60A.toInt(); "orange" -> 0xFFFF9F0A.toInt()
             else -> when (o.optString("k")) { "num" -> 0xFFFFD60A.toInt(); "arrow" -> 0xFF64D2FF.toInt(); "cross" -> 0xFFFF5A5F.toInt(); "check" -> 0xFF4CD964.toInt(); else -> 0xFFF2F2F2.toInt() }
         }
 
@@ -196,8 +289,85 @@ $pageText"""
                     "text", "num" -> {
                         val t = o.optString("t")
                         tx.textSize = (if (o.optString("k") == "num") 34f else 20f) * d * s
-                        val n = (t.length * k).toInt().coerceAtLeast(1)
-                        c.drawText(t.take(n), X(o.optDouble("x")), Y(o.optDouble("y")), tx)
+                        val x0 = X(o.optDouble("x")).coerceIn(ox + 4 * d, ox + bw - 40 * d)
+                        wrap(c, t, x0, Y(o.optDouble("y")), ox + bw - x0 - 8 * d, k)
+                    }
+                    "box" -> {
+                        val a = o.optJSONArray("a") ?: continue
+                        val r = RectF(X(a.optDouble(0)), Y(a.optDouble(1)), X(a.optDouble(2)), Y(a.optDouble(3)))
+                        f.color = (col and 0x00FFFFFF) or 0x22000000; c.drawRoundRect(r, 10 * d, 10 * d, f)
+                        drawPart(c, Path().apply { addRoundRect(r, 10 * d, 10 * d, Path.Direction.CW) }, minOf(1f, k * 1.6f))
+                        tx.textSize = 17f * d * s
+                        if (k > 0.4f) wrap(c, o.optString("t"), r.left + 10 * d, r.top + tx.textSize + 6 * d, r.width() - 20 * d, ((k - 0.4f) / 0.6f))
+                    }
+                    "list" -> {
+                        val its = o.optJSONArray("items") ?: continue
+                        tx.textSize = 17f * d * s
+                        var yy = Y(o.optDouble("y")); val x0 = X(o.optDouble("x"))
+                        val n = its.length()
+                        for (j in 0 until n) {
+                            val kk = (k * n - j).coerceIn(0f, 1f)
+                            if (kk <= 0f) break
+                            c.drawCircle(x0 + 5 * d, yy - tx.textSize * 0.35f, 4 * d, f)
+                            wrap(c, its.optString(j), x0 + 16 * d, yy, ox + bw - x0 - 24 * d, kk)
+                            yy += tx.textSize * 1.6f * maxOf(1, Math.ceil((tx.measureText(its.optString(j)) / (ox + bw - x0 - 24 * d)).toDouble()).toInt())
+                        }
+                    }
+                    "dash" -> {
+                        val a = o.optJSONArray("a") ?: continue
+                        val x1 = X(a.optDouble(0)); val y1 = Y(a.optDouble(1)); val x2 = X(a.optDouble(2)); val y2 = Y(a.optDouble(3))
+                        p.pathEffect = android.graphics.DashPathEffect(floatArrayOf(14 * d, 10 * d), 0f)
+                        c.drawLine(x1, y1, x1 + (x2 - x1) * k, y1 + (y2 - y1) * k, p)
+                        p.pathEffect = null
+                    }
+                    "curve" -> {
+                        val a = o.optJSONArray("p") ?: continue
+                        if (a.length() < 4) continue
+                        val path = Path().apply {
+                            moveTo(X(a.optDouble(0)), Y(a.optDouble(1)))
+                            var j = 2; while (j + 1 < a.length()) { lineTo(X(a.optDouble(j)), Y(a.optDouble(j + 1))); j += 2 }
+                        }
+                        drawPart(c, path, k)
+                    }
+                    "compass" -> {
+                        val cx = X(o.optDouble("x")); val cy = Y(o.optDouble("y")); val r = 60 * d * s
+                        p.strokeWidth = 2.5f * d
+                        c.drawArc(RectF(cx - r, cy - r, cx + r, cy + r), -90f, 360f * k, false, p)
+                        if (k >= 1f) {
+                            p.strokeWidth = 1.5f * d
+                            for (deg in 0 until 360 step 30) {
+                                val an = Math.toRadians(deg.toDouble()); val r2 = if (deg % 90 == 0) r - 12 * d else r - 7 * d
+                                c.drawLine(cx + (r * Math.sin(an)).toFloat(), cy - (r * Math.cos(an)).toFloat(), cx + (r2 * Math.sin(an)).toFloat(), cy - (r2 * Math.cos(an)).toFloat(), p)
+                            }
+                            tx.textSize = 13f * d * s; tx.textAlign = Paint.Align.CENTER
+                            for ((deg, l) in listOf(0 to "N", 90 to "E", 180 to "S", 270 to "W")) {
+                                val an = Math.toRadians(deg.toDouble()); val r3 = r - 22 * d * s
+                                c.drawText(l, cx + (r3 * Math.sin(an)).toFloat(), cy - (r3 * Math.cos(an)).toFloat() + 5 * d, tx)
+                            }
+                            tx.textAlign = Paint.Align.LEFT
+                        }
+                        if (o.has("h")) {
+                            val an = Math.toRadians(o.optDouble("h")); val rl = r * 0.8f * k
+                            p.color = 0xFFFF5A5F.toInt(); p.strokeWidth = 3.5f * d
+                            c.drawLine(cx, cy, cx + (rl * Math.sin(an)).toFloat(), cy - (rl * Math.cos(an)).toFloat(), p)
+                        }
+                    }
+                    "wind" -> {
+                        // Wind from r: the arrow blows towards r + 180.
+                        val cx = X(o.optDouble("x")); val cy = Y(o.optDouble("y")); val L = 70 * d * s
+                        val an = Math.toRadians(o.optDouble("r") + 180.0)
+                        val dx = (Math.sin(an) * L).toFloat(); val dy = (-Math.cos(an) * L).toFloat()
+                        val x1 = cx - dx / 2; val y1 = cy - dy / 2; val x2 = x1 + dx * k; val y2 = y1 + dy * k
+                        p.color = 0xFF64D2FF.toInt().takeIf { !o.has("c") } ?: col
+                        for (off in floatArrayOf(-8f, 0f, 8f)) {
+                            val nx = (-dy / L * off * d); val ny = (dx / L * off * d)
+                            c.drawLine(x1 + nx, y1 + ny, x2 + nx, y2 + ny, p)
+                        }
+                        if (k >= 1f) {
+                            val ang = Math.atan2(dy.toDouble(), dx.toDouble()); val h = 16 * d
+                            for (sg in doubleArrayOf(2.6, -2.6)) c.drawLine(x2, y2, (x2 + h * Math.cos(ang + sg)).toFloat(), (y2 + h * Math.sin(ang + sg)).toFloat(), p)
+                            o.optString("t").takeIf { it.isNotEmpty() }?.let { tx.color = p.color; tx.textSize = 15f * d; c.drawText(it, cx - tx.measureText(it) / 2, cy + L / 2 + 20 * d, tx) }
+                        }
                     }
                     "line", "arrow" -> {
                         val a = o.optJSONArray("a") ?: continue
@@ -230,6 +400,7 @@ $pageText"""
                         var yy = -L / 2 + 6 * d
                         while (yy < L / 2 - 6 * d) { c.drawLine(0f, yy, 0f, yy + 6 * d, p); yy += 12 * d }
                         c.restore()
+                        o.optString("t").takeIf { it.isNotEmpty() && k >= 1f }?.let { tx.textSize = 15f * d; c.drawText(it, X(o.optDouble("x")) + 14 * d * s, Y(o.optDouble("y")), tx) }
                     }
                     "cloud" -> {
                         val cx = X(o.optDouble("x")); val cy = Y(o.optDouble("y")); val r = 16 * d * s

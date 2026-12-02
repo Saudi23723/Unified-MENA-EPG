@@ -178,7 +178,7 @@ class StudyBookReaderActivity : BaseActivity() {
         body.removeAllViews()
         val p = page()
         // Every question gets its animation without being asked, the first time it is opened.
-        if (p.optString("kind") == "qa" && !p.has("anim") && Gemini.hasKey(this)) makeAnim(p)
+        if (p.optString("kind") == "qa" && animOld(p) && Gemini.hasKey(this)) makeAnim(p)
 
         // ---- the head: where we are in the book, and the way through it ----
         val head = LinearLayout(this).apply {
@@ -711,6 +711,9 @@ class StudyBookReaderActivity : BaseActivity() {
 
     private val animMaking = HashSet<Long>()
 
+    /** No animation yet, or one made the older, plainer way. */
+    private fun animOld(p: org.json.JSONObject) = (p.optJSONObject("anim")?.optInt("v", 1) ?: 0) < ExplainAnim.VERSION
+
     /** Makes the page's animation once, keeps it with the page, and hands it on. */
     private fun makeAnim(p: org.json.JSONObject, done: ((org.json.JSONObject?) -> Unit)? = null) {
         val key = p.optLong("at")
@@ -840,11 +843,19 @@ class StudyBookReaderActivity : BaseActivity() {
         row.addView(chip(if (keptSolve.isEmpty()) "🧮 Solve step by step" else "🧮 Solve again", 0xFF1E8E5A.toInt()) { solve() },
             LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(6) })
         // The animated explanation, made by the assistant on its own for every question in the book.
-        if (qa) row.addView(chip(if (p.has("anim")) "🎬 Animated explanation" else "🎬 Make animation", 0xFFE0662B.toInt()) {
-            p.optJSONObject("anim")?.let { ExplainAnim.play(this, it); return@chip }
+        if (qa) row.addView(chip(if (!animOld(p)) "🎬 Animated explanation" else "🎬 Make animation", 0xFFE0662B.toInt()) {
+            if (!animOld(p)) p.optJSONObject("anim")?.let { ExplainAnim.play(this, it); return@chip }
             if (!Gemini.hasKey(this)) { AiKey.ask(this); return@chip }
             Toast.makeText(this, "🎬 Making the animation… (about 20 s)", Toast.LENGTH_LONG).show()
             makeAnim(p) { st -> if (st != null) ExplainAnim.play(this, st) else Toast.makeText(this, "The assistant could not make it — try again", Toast.LENGTH_LONG).show() }
+        }.apply {
+            // Held: make it again from scratch.
+            setOnLongClickListener {
+                if (!Gemini.hasKey(this@StudyBookReaderActivity)) { AiKey.ask(this@StudyBookReaderActivity); return@setOnLongClickListener true }
+                Toast.makeText(this@StudyBookReaderActivity, "🎬 Making a new animation… (about 20 s)", Toast.LENGTH_LONG).show()
+                makeAnim(p) { st -> if (st != null) ExplainAnim.play(this@StudyBookReaderActivity, st) else Toast.makeText(this@StudyBookReaderActivity, "The assistant could not make it — try again", Toast.LENGTH_LONG).show() }
+                true
+            }
         }, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(6) })
         row.addView(chip("💬 Ask more", 0xFF2A3B4D.toInt()) {
             AiChatActivity.open(this, null, pageText(p), p.optString("t", "Study Book"), 0)
