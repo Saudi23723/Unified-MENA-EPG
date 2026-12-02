@@ -258,11 +258,15 @@ class VodDetailActivity : BaseActivity() {
         val rv = rowsV ?: return
         val r = rowOf(i); val p = i - (seasonStart.getOrNull(r) ?: 0)
         rv.selectedPosition = r
+        // ▼ lands on exactly the episode on the Play button (owner, 1 Dec 2026: it went to the last episode): the card
+        // is focused only once it is on the screen, and it is checked
         fun go(n: Int) {
             val hg = (rv.findViewHolderForAdapterPosition(r) as? RowAdapter.H)?.grid
-            if (hg == null) { if (n < 10) rv.postDelayed({ go(n + 1) }, 40); return }
-            hg.selectedPosition = p
-            hg.post { hg.findViewHolderForAdapterPosition(p)?.itemView?.requestFocus() ?: hg.requestFocus() }
+            if (hg == null) { if (n < 15) rv.postDelayed({ go(n + 1) }, 40); return }
+            if (hg.selectedPosition != p) hg.selectedPosition = p
+            val v = hg.findViewHolderForAdapterPosition(p)?.itemView
+            if (v != null && v.isAttachedToWindow) { v.requestFocus(); if (v.isFocused || n >= 15) return }
+            if (n < 15) hg.postDelayed({ go(n + 1) }, 40)
         }
         rv.post { go(0) }
     }
