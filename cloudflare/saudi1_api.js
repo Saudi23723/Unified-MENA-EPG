@@ -8,6 +8,8 @@ const PLAYLISTS = {
   argon: "https://argon.1saifsaudi.workers.dev", hydra: "https://hydra.1saifsaudi.workers.dev",
   family4k: "https://family4k.1saifsaudi.workers.dev", aroma: "https://aroma.1saifsaudi.workers.dev",
   up1: "https://up1.1saifsaudi.workers.dev",
+  // 1cent / only4.tv (owner, 2 Dec 2026): the password is the viewer's only4 token (worker_1cent.js)
+  "1cent": "https://onecent.1saifsaudi.workers.dev",
 };
 const J = { "Content-Type": "application/json; charset=utf-8", "Access-Control-Allow-Origin": "*", "Cache-Control": "no-store" };
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: J });
