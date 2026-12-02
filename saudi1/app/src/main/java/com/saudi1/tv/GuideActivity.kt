@@ -139,7 +139,7 @@ class GuideActivity : BaseActivity() {
         override fun onBindViewHolder(h: H, i: Int) {
             val c = group!!.channels[i]
             h.num.text = c.num.toString(); h.name.text = c.name
-            LogoBadge.into(h.logo, c.logo, c.name)
+            LogoBadge.into(h.logo, c)
             h.cells.removeAllViews()
             h.itemView.tag = c.id
             lifecycleScope.launch {

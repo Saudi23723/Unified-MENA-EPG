@@ -62,6 +62,16 @@ class LogoBadge(name: String) : Drawable() {
         /** our own generic pictures (owner, 2 Dec 2026: Shoof Comedy, Noor Play, the series and PPV loops have no logo of
          *  their own): the repo's logos/gen/ folder and the Shoof Max picture. Never a channel's real logo (Fox, Al Jazeera
          *  and the rest keep theirs) */
+        /** channels of the loop groups have no logo of their own (owner, 2 Dec 2026: Shoof Comedy / Shoof Max, Noor
+         *  Play, Solo Sports, On Demand): the name tile, whatever picture the list gives them */
+        private val SC = "ᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴘǫʀꜱᴛᴜᴠᴡʏᴢ"; private val PL = "abcdefghijklmnopqrstuvwyz"
+        private val loopGroup = Regex("shoof|noor\\s*play|solo\\s*sport|on\\s*demand")
+        fun loop(c: Channel): Boolean {
+            val g = (Api.group(c.group)?.name ?: return false).map { ch -> SC.indexOf(ch).let { i -> if (i >= 0) PL[i] else ch } }.joinToString("").lowercase()
+            return loopGroup.containsMatchIn(g)
+        }
+        /** a channel: its logo, or the name tile (no logo, a stand-in picture, or a loop group) */
+        fun into(v: ImageView, c: Channel, w: Int = 124, h: Int = 80) = into(v, if (loop(c)) "" else c.logo, c.name, w, h)
         fun standIn(u: String) = u.contains("/logos/gen/") || u.substringBefore('#').endsWith("/logos/shoofmax.png")
         private fun blank(d: Drawable): Boolean {
             val b = (d as? android.graphics.drawable.BitmapDrawable)?.bitmap ?: return false
