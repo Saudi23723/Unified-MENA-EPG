@@ -140,6 +140,7 @@ def loop_title(name):
     n = re.sub(r"^\s*(\|?[A-Z]{2,4}\|?\s*[:|]\s*)+", "", str(name))
     n = re.sub(r"\b(UHD|FHD|HD|SD|HEVC|4K|8K|RAW|H265|60FPS|50FPS)\b|[ᴬ-ᵛ⁰-⁹]+", " ", n, flags=re.I)
     return " ".join(n.split()) or "Program 24/7"
+NO_FHD = re.compile(r"SHOOF\s*COMEDY|SHAHID\s*VIP|OSN\s*PLUS|NETFLIX\s*MOVIES|MAJESTIC|NOOR\s*PLAY", re.I)
 # never on sports or news (a "24/7" label there would hide that the guide is missing)
 NOT_247 = re.compile(r"SPORT|ꜱᴘᴏʀᴛ|NEWS|ɴᴇᴡꜱ|رياض|أخبار|اخبار|\bTOD\b|BEIN|ALWAN|STARZ", re.I)
 hydra_compat = set()
@@ -190,7 +191,12 @@ for f in sorted(glob.glob("xtream/*/channel_map.json")):
         # every TOD group shows the TOD logo, like Strong's (owner, 27 Nov 2026), whatever guide it takes
         if "TOD" in _g.upper():
             icon = TOD_LOGO
-        s = {"num": n, "name": c["name"], "stream_type": "live", "stream_id": c["stream_id"], "stream_icon": icon,
+        # no "FHD" on the looping channels' names (owner, 1 Dec 2026: Shoof Comedy, Shahid VIP, OSN Plus, Netflix
+        # Movies, Majestic, Noor Play): "Majestic Action FHD" -> "Majestic Action"
+        _shown = c["name"]
+        if NO_FHD.search(_g + " " + c["name"]):
+            _shown = re.sub(r"\s+FHD\b", "", _shown).strip() or c["name"]
+        s = {"num": n, "name": _shown, "stream_type": "live", "stream_id": c["stream_id"], "stream_icon": icon,
              "epg_channel_id": sp[1] if sp else None, "added": "0", "category_id": cid, "custom_sid": "",
              "tv_archive": 0, "direct_source": "", "tv_archive_duration": 0}
         streams.append(s); bycat.setdefault(cid, []).append(s)

@@ -308,4 +308,6 @@ SWAP_STREAM = {
 # owner, 17 Nov 2026: FOX WEATHER also in the USA group, 4th.
 COPIES = {
     "strong": [(r"^US:\s*FOX\s+WEATHER$", r"^🇺🇲 \| USA$", 4)],
+    # owner, 1 Dec 2026: "fox weather 4th on Argon as well"
+    "argon": [(r"^FOX\s+Weather(\s+FHD)?$", r"^🇺🇲 \| USA$", 4)],
 }
