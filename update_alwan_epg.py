@@ -914,6 +914,9 @@ def _clock(h, m, ap):
 
 
 KNOWN_TEAMS = set()   # every team name Alwan wrote in its list posts: the poster's reading is checked against them
+# the clubs and national teams Alwan shows most, as it spells them (owner, 2 Dec 2026: "لذييزيج" for لايبزيج): the
+# poster's reading is set right against these as well as against the names its list posts used
+SEED_TEAMS = set("ليفربول، مان سيتي، مانشستر سيتي، مان يونايتد، مانشستر يونايتد، أرسنال، تشيلسي، توتنهام، نيوكاسل، أستون فيلا، إيفرتون، برايتون، بورنموث، برينتفورد، بريتتغورد، كريستال بالاس، فولهام، وست هام، ولفرهامبتون، نوتينغهام، ليدز، ساندرلاند، بيرنلي، هال سيتي، ليستر سيتي، ساوثهامبتون، إيبسويتش، كوفنتري، ريال مدريد، برشلونة، أتلتيكو مدريد، ريال سوسيداد، إشبيلية، فالنسيا، فياريال، ريال بيتيس، أتلتيك بلباو، جيرونا، سيلتا فيغو، أوساسونا، خيتافي، إسبانيول، مايوركا، ألافيس، رايو فاليكانو، إنتر، إنتر ميلان، ميلان، يوفنتوس، نابولي، روما، لاتسيو، أتالانتا، فيورنتينا، بولونيا، تورينو، جنوى، كالياري، ليتشي، أودينيزي، بايرن ميونخ، دورتموند، لايبزيج، لايبزيغ، ليفركوزن، شتوتغارت، فرانكفورت، فولفسبورغ، هيرتا برلين، مونشنغلادباخ، فرايبورغ، هوفنهايم، دريسدن، باريس سان جيرمان، مارسيليا، موناكو، ليون، ليل، نيس، الهلال، النصر، الاتحاد، الأهلي، الشباب، الاتفاق، التعاون، الفتح، الزمالك، بيراميدز، الوداد، الرجاء، الترجي، الصفاقسي، غلطة سراي، فنربخشة، بشكتاش، طرابزون، بنفيكا، بورتو، سبورتنغ، أياكس، آيندهوفن، فينورد، سيلتك، رينجرز، السعودية، مصر، المغرب، الجزائر، تونس، الأردن، العراق، قطر، الإمارات، الكويت، عمان، البحرين، فلسطين، سوريا، لبنان، ليبيا، البرازيل، الأرجنتين، فرنسا، ألمانيا، إسبانيا، إنجلترا، إيطاليا، البرتغال، هولندا، بلجيكا، كولومبيا، تشيلي، فنزويلا، المكسيك".split("، "))
 
 
 def parse_schedule_list(text, post_day, everything=False):
@@ -980,7 +983,8 @@ def known_team(t):
     Strict on purpose (a wrong team is worse than a raw reading): a near-identical spelling, the same name read
     backwards (tesseract hands some Arabic words back reversed), or the known name inside a reading barely longer."""
     import difflib
-    if not t or not KNOWN_TEAMS:
+    KNOWN_TEAMS.update(SEED_TEAMS)
+    if not t:
         return ""
     if t in KNOWN_TEAMS:
         return t
@@ -1131,12 +1135,14 @@ def parse_poster_rows(im, day):
         ka = known_team(a1) or known_team(" ".join(w[::-1] for w in a1.split()))
         kb = known_team(b1) or known_team(" ".join(w[::-1] for w in b1.split()))
         a1, b1 = ka or a1, kb or b1
-        if len(a1) < 3 or len(b1) < 3:
+        if len(a1) < 3 and len(b1) < 3:
             continue
         clock = _clock(mm.group(1), mm.group(2), ((mm.group(3) or "P") + "M").lower())
         start = datetime(day.year, day.month, day.day, clock[0], clock[1], tzinfo=TZ)
         if in_window(start):
-            out.append({"channel": chan, "start": start, "title": f"{a1} - {b1}", "source": TELEGRAM_URL})
+            # one name not read: the match is still on its channel at its time, with the name that was read
+            title = f"{a1} - {b1}" if len(a1) >= 3 and len(b1) >= 3 else (a1 if len(a1) >= 3 else b1)
+            out.append({"channel": chan, "start": start, "title": title, "source": TELEGRAM_URL})
     return out
 
 
