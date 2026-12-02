@@ -32,3 +32,12 @@ jobs:
           python3 -c 'import json; d=json.load(open("up.json")); print("upload ok:", d.get("success"), d.get("errors"))'
           curl -sS -X PUT "$API/saudi1-epg-clock/schedules" -H "Authorization: Bearer $CF_TOKEN" -H "Content-Type: application/json" \
             --data '[{"cron":"7,37 * * * *"}]' | python3 -c 'import json,sys; d=json.load(sys.stdin); print("cron ok:", d.get("success"), d.get("result"), d.get("errors"))'
+      - name: Check it works
+        run: |
+          # the token itself can start the build (a real start: one more EPG pass)
+          curl -s -o /dev/null -w "dispatch from here: %{http_code}\n" -X POST -H "Authorization: Bearer $GH" -H "Accept: application/vnd.github+json" \
+            https://api.github.com/repos/Saudi23723/Unified-MENA-EPG/actions/workflows/update_all_epg.yml/dispatches -d '{"ref":"main"}'
+          # the worker's cron runs over the last 3 hours, as Cloudflare counts them
+          Q='{"query":"query($a:String!,$s:Time!){viewer{accounts(filter:{accountTag:$a}){workersInvocationsAdaptive(limit:50,filter:{scriptName:\"saudi1-epg-clock\",datetime_geq:$s}){sum{requests errors subrequests}dimensions{datetimeHour status}}}}}","variables":{"a":"'$ACC'","s":"'$(date -u -d '-3 hours' +%Y-%m-%dT%H:%M:%SZ)'"}}'
+          curl -sS https://api.cloudflare.com/client/v4/graphql -H "Authorization: Bearer $CF_TOKEN" -H "Content-Type: application/json" --data "$Q"; echo
+          curl -sS "https://api.cloudflare.com/client/v4/accounts/$ACC/workers/scripts/saudi1-epg-clock/schedules" -H "Authorization: Bearer $CF_TOKEN"; echo
