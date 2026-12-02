@@ -77,6 +77,8 @@ object Updater {
 
     private fun session(a: AppCompatActivity, f: File): Boolean = try {
         val pi = a.packageManager.packageInstaller
+        // the app opens itself again once the new version is in (ReopenReceiver); written now, before Android closes it
+        App.prefs.edit().putBoolean("reopen_after_update", true).commit()
         val params = android.content.pm.PackageInstaller.SessionParams(android.content.pm.PackageInstaller.SessionParams.MODE_FULL_INSTALL)
         params.setSize(f.length())
         val id = pi.createSession(params)
