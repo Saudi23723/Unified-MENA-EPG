@@ -52,22 +52,78 @@ def parse(path):
     return rows
 
 
+# the groups' order (owner, 2 Dec 2026: "arrange like the other playlists"): sport and 4K first, the Russian genre
+# groups, then the countries (west to east), adults last; a group not listed goes before the adults
+ORDER = ["Спорт", "UHD", "Русские", "Кино", "КиноПлюс", "Познавательные", "Детские", "Музыка", "Разное",
+         "UK", "Deutsch", "Italy", "Netherlands", "Turkish", "Israel", "Polska", "Czech", "Hungary", "Romania", "Bulgaria",
+         "Українські", "Белорусские", "Baltic", "Молдова", "Georgia", "Հայկական", "Azerbaijan", "Казахские", "Uzbekistan",
+         "Кыргызстан", "Tajikistan", "ХХХ"]
+QUALITY = [(re.compile(r"\b(4K|UHD|2160)\b", re.I), 0), (re.compile(r"\b(FHD|1080)\b", re.I), 1), (re.compile(r"\bHD\b", re.I), 2)]
+SHIFT = re.compile(r"\(?\s*\+\s*(\d{1,2})\s*\)?")
+
+
+def tidy(name):
+    """'Dave HD [UK]' -> 'Dave HD' (the group already says the country); spaces tidied"""
+    name = re.sub(r"\s*\[[A-Z]{2,3}\]\s*$", "", name)
+    name = re.sub(r"\s*\(\s*\d{2}\s*fps[^)]*\)", "", name, flags=re.I)  # "TNT Sports 1 (50 fps_5.1) HD" -> "TNT Sports 1 HD"
+    return re.sub(r"\s+", " ", name).strip()
+
+
+def base(name):
+    n = SHIFT.sub(" ", name.lower().replace("ё", "е"))
+    n = re.sub(r"\((orig|original)\)|\b(4k|uhd|fhd|hd|sd|50)\b", " ", n)
+    return re.sub(r"[^\w]+", " ", n).strip()
+
+
+def channel_order(items):
+    """one channel's copies together, where it first appears: main picture first (4K, FHD, HD, then the rest; the
+    original feed before its copy), time-shifted copies (+2, +4...) at the end of the group in shift order"""
+    # numbered channels of one brand in number order ("now Sports 1, 2, 3...", the panel lists some backwards)
+    brand = lambda n: re.sub(r"\s*\d+$", "", base(n))
+    number = lambda n: int(re.search(r"(\d+)$", base(n)).group(1)) if re.search(r"\d+$", base(n)) else 0
+    first, fbrand = {}, {}
+    for i, (name, _) in enumerate(items):
+        first.setdefault(base(name), i)
+        fbrand.setdefault(brand(name), i)
+    def key(x):
+        i, (name, _) = x
+        sh = SHIFT.search(name)
+        q = next((v for r, v in QUALITY if r.search(name)), 3)
+        return (1 if sh else 0, int(sh.group(1)) if sh else 0, fbrand[brand(name)], number(name), first[base(name)], q,
+                0 if "(orig" in name.lower() else 1, i)
+    return [it for _, it in sorted(enumerate(items), key=key)]
+
+
 def main():
     rows = parse(sys.argv[1])
     if len(rows) < 500:
         sys.exit(f"only {len(rows)} channels read: not written")
-    groups, cats = {}, []
-    for g, _, _ in rows:
-        if g not in groups:
-            groups[g] = str(len(groups) + 1)
-            cats.append({"category_id": groups[g], "category_name": NAMES.get(g, g), "parent_id": 0})
-    seen, streams = {}, []
-    for k, (g, name, oid) in enumerate(rows, 1):
+    # stream ids in the provider's order (a channel listed twice: + OFFSET), so they never move when the order does
+    seen, byg = {}, {}
+    for g, name, oid in rows:
         n = seen.get(oid, 0)
         seen[oid] = n + 1
-        streams.append({"num": k, "name": name, "stream_type": "live", "stream_id": oid + OFFSET * n, "stream_icon": "",
-                        "epg_channel_id": None, "added": "0", "category_id": groups[g], "custom_sid": "",
-                        "tv_archive": 0, "direct_source": "", "tv_archive_duration": 0})
+        byg.setdefault(g, []).append((tidy(name), oid + OFFSET * n))
+    names = sorted(byg, key=lambda g: ORDER.index(g) if g in ORDER else len(ORDER) - 1.5)
+    # category ids kept from the last build (the viewers' hidden / shown groups are kept by id)
+    ids = {}
+    if os.path.exists(os.path.join(OUT, "category_ids.json")):
+        ids = json.load(open(os.path.join(OUT, "category_ids.json"), encoding="utf-8"))["ids"]
+    nxt = max(ids.values(), default=0)
+    cats, groups = [], {}
+    for g in names:
+        shown = NAMES.get(g, g)
+        if shown not in ids:
+            nxt += 1
+            ids[shown] = nxt
+        groups[g] = str(ids[shown])
+        cats.append({"category_id": groups[g], "category_name": shown, "parent_id": 0})
+    streams = []
+    for g in names:
+        for name, sid in channel_order(byg[g]):
+            streams.append({"num": len(streams) + 1, "name": name, "stream_type": "live", "stream_id": sid, "stream_icon": "",
+                            "epg_channel_id": None, "added": "0", "category_id": groups[g], "custom_sid": "",
+                            "tv_archive": 0, "direct_source": "", "tv_archive_duration": 0})
     os.makedirs(os.path.join(OUT, "cat"), exist_ok=True)
     dump = lambda o, f: json.dump(o, open(os.path.join(OUT, f), "w", encoding="utf-8"), ensure_ascii=True, separators=(",", ":"))
     dump(cats, "live_categories.json")
@@ -86,7 +142,7 @@ def main():
                 c[k] = old[s["stream_id"]][k]
         cmap.append(c)
     json.dump(cmap, open(os.path.join(OUT, "channel_map.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=0)
-    json.dump({"ids": {c["category_name"]: int(c["category_id"]) for c in cats}},
+    json.dump({"ids": ids},
               open(os.path.join(OUT, "category_ids.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     arr = {"from": "claude", "saved": datetime.now(timezone.utc).isoformat(timespec="seconds"),
            "order": [c["category_id"] for c in cats], "hidden": [c["category_id"] for c in cats], "shown": [],
