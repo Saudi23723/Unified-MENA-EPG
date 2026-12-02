@@ -29,7 +29,7 @@ import java.util.Locale
  */
 object ExplainAnim {
     /** Bumped when the way animations are made gets better, so older ones are made again. */
-    const val VERSION = 3
+    const val VERSION = 4
 
     private val SYSTEM = "You are an experienced FAA flight instructor (CFI) making a short whiteboard explainer for a student pilot " +
         "preparing for the FAA knowledge test. Use correct FAA and ICAO aviation terminology exactly as in the FAR/AIM, PHAK, AFH and " +
@@ -39,7 +39,8 @@ object ExplainAnim {
         "Reply with ONLY a JSON object, no prose, no code fences. Never invent aircraft figures; use only the numbers given."
 
     fun prompt(ctx: Context, pageText: String): String {
-        val lang = if (Gemini.english(ctx)) "English" else "simple Arabic (Levantine-friendly), keeping aviation terms in English"
+        // Spoken in English always: the voice reads English well and the test is in English.
+        val lang = "clear, simple English"
         return """Make an animated whiteboard explanation (5 to 8 scenes, about 60–100 seconds spoken) of this test question:
 what it asks, the aviation idea behind it, how to reason or calculate it step by step, why the correct answer is right,
 and why each wrong answer is wrong.
@@ -50,6 +51,8 @@ write abbreviations the way pilots say them (M S L, A G L, knots, nautical miles
 and regulations as "fourteen C F R ninety-one point one five five".
 ON-SCREEN words ("t", "cap", list items): short, in English, with the proper abbreviations (MSL, kt, 14 CFR 91.155).
 
+MOTION: make things move — in most scenes a plane flies ("to"), arrows grow, numbers appear as they are worked out.
+COORDINATES ARE FRACTIONS 0..1 (0.5 = middle), never pixels or percent.
 DRAWING: every scene MUST have 4 to 10 draw items and at least two that are pictures (plane, runway, cloud, mountain,
 compass, wind, arrow, line, curve, circle, box) — show the situation: the airplane and the wind, the airspace and the
 cloud clearances, the chart symbol, the forces, the altimeter numbers worked out, a timeline for a regulation, a
@@ -62,7 +65,7 @@ Coordinates 0..1 on a 16:9 board (x right, y down). Items:
 {"k":"line","a":[x1,y1,x2,y2]}  {"k":"dash","a":[x1,y1,x2,y2]}  {"k":"arrow","a":[x1,y1,x2,y2],"t":"optional label"}
 {"k":"curve","p":[x1,y1,x2,y2,x3,y3,...]}
 {"k":"rect","a":[x1,y1,x2,y2]}  {"k":"circle","c":[x,y,r]}
-{"k":"plane","x":0.5,"y":0.5,"r":90,"s":1.0}       (r = heading in degrees, 0 = up/north)
+{"k":"plane","x":0.2,"y":0.5,"r":90,"s":1.0,"to":[0.8,0.5]}  (r = heading in degrees, 0 = up/north; "to" makes it FLY there)
 {"k":"runway","x":0.5,"y":0.8,"r":90,"s":1.0,"t":"27"}
 {"k":"compass","x":0.2,"y":0.5,"s":1.0,"h":270}   (compass rose with a needle on heading h)
 {"k":"wind","x":0.8,"y":0.2,"r":300,"t":"20 kt"}  (wind FROM r degrees, arrow drawn blowing downwind)
@@ -99,7 +102,7 @@ $pageText"""
         val main = Handler(Looper.getMainLooper())
         if (!Gemini.hasKey(ctx)) { done(null); return }
         Thread {
-            val ans = try { Gemini.chat(ctx, listOf(Gemini.Turn(true, prompt(ctx, pageText))), system = system()) { } } catch (e: Exception) { null }
+            val ans = try { Gemini.chat(ctx, listOf(Gemini.Turn(true, prompt(ctx, pageText))), deep = true, system = system()) { } } catch (e: Exception) { null }
             val story = parse(ans?.text)?.apply { put("v", VERSION) }
             main.post { done(story) }
         }.start()
@@ -194,8 +197,15 @@ $pageText"""
         tts = TextToSpeech(act) { st ->
             val t = tts ?: return@TextToSpeech
             if (st == TextToSpeech.SUCCESS) {
-                t.language = if (Gemini.english(act)) Locale.US else Locale("ar")
-                t.setSpeechRate(0.95f)
+                t.language = Locale.US
+                // The clearest English voice on the phone: installed, highest quality, US first.
+                try {
+                    t.voices?.filter { v -> v.locale.language == "en" && !v.features.contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED) }
+                        ?.sortedWith(compareByDescending<android.speech.tts.Voice> { it.quality }
+                            .thenByDescending { it.locale.country == "US" }.thenBy { it.isNetworkConnectionRequired })
+                        ?.firstOrNull()?.let { t.voice = it }
+                } catch (e: Exception) { }
+                t.setSpeechRate(0.92f); t.setPitch(1.0f)
                 t.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
                     override fun onStart(id: String?) {}
                     @Deprecated("Deprecated in Java") override fun onError(id: String?) { main.post { if (!paused) main.postDelayed({ show(at + 1) }, 800) } }
@@ -219,6 +229,12 @@ $pageText"""
         }
         bar.addView(pp, LinearLayout.LayoutParams((44 * d).toInt(), (44 * d).toInt()).apply { marginEnd = (6 * d).toInt() })
         bar.addView(btn("⏭") { tts?.stop(); show(at + 1) }, LinearLayout.LayoutParams((44 * d).toInt(), (44 * d).toInt()).apply { marginEnd = (6 * d).toInt() })
+        bar.addView(btn("🔍") {
+            // What the assistant sent for this scene, to see why a drawing is missing.
+            val sc = scenes.optJSONObject(maxOf(0, at))
+            android.app.AlertDialog.Builder(act).setTitle("Scene ${at + 1} — ${board.count()} drawings on the board")
+                .setMessage(sc?.toString(2) ?: "—").setPositiveButton("OK", null).show()
+        }, LinearLayout.LayoutParams((44 * d).toInt(), (44 * d).toInt()).apply { marginEnd = (6 * d).toInt() })
         bar.addView(btn("✕") { dlg.dismiss() }, LinearLayout.LayoutParams((44 * d).toInt(), (44 * d).toInt()))
         dlg.setOnDismissListener { tts?.stop(); tts?.shutdown(); main.removeCallbacksAndMessages(null) }
         dlg.setContentView(box)
@@ -231,6 +247,7 @@ $pageText"""
         private var items = JSONArray()
         private var t0 = 0L
         private var per = 700L
+        private var flyMs = 6000L
         private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND }
         private val f = Paint(Paint.ANTI_ALIAS_FLAG)
         private val tx = Paint(Paint.ANTI_ALIAS_FLAG).apply { isFakeBoldText = true }
@@ -240,10 +257,44 @@ $pageText"""
             for (i in 0 until a.length()) a.optJSONObject(i)?.let { o ->
                 if (o.optString("k").isEmpty()) o.put("k", o.optString("type").ifEmpty { o.optString("kind") }.lowercase())
             }
+            fit(a)
             items = a; t0 = SystemClock.uptimeMillis()
             // The drawing keeps pace with the voice: spread over about three quarters of the sentence.
             per = if (a.length() == 0) 700L else (speakMs * 3 / 4 / a.length()).coerceIn(350L, 1400L)
+            flyMs = speakMs
             invalidate()
+        }
+
+        fun count() = items.length()
+
+        /**
+         * Puts every drawing on the board: coordinates sent as percent or as pixels are brought
+         * back to 0..1, and anything still off the edge is pulled in.
+         */
+        private fun fit(a: JSONArray) {
+            var mx = 0.0; var my = 0.0
+            fun pairs(o: JSONObject, f: (JSONArray, Int) -> Unit) {
+                for (key in listOf("a", "p", "to", "c")) o.optJSONArray(key)?.let { arr ->
+                    val n = if (key == "c") 2 else arr.length()
+                    var j = 0; while (j + 1 < n) { f(arr, j); j += 2 }
+                }
+            }
+            for (i in 0 until a.length()) a.optJSONObject(i)?.let { o ->
+                if (o.has("x")) mx = maxOf(mx, o.optDouble("x", 0.0)); if (o.has("y")) my = maxOf(my, o.optDouble("y", 0.0))
+                pairs(o) { arr, j -> mx = maxOf(mx, arr.optDouble(j, 0.0)); my = maxOf(my, arr.optDouble(j + 1, 0.0)) }
+            }
+            fun div(m: Double) = when { m <= 1.5 -> 1.0; m <= 100.0 -> 100.0; else -> m / 0.92 }
+            val dx = div(mx); val dy = div(my)
+            fun cx(v: Double) = (v / dx).coerceIn(0.03, 0.97)
+            fun cy(v: Double) = (v / dy).coerceIn(0.05, 0.97)
+            for (i in 0 until a.length()) a.optJSONObject(i)?.let { o ->
+                if (o.has("x")) o.put("x", cx(o.optDouble("x", 0.5))); if (o.has("y")) o.put("y", cy(o.optDouble("y", 0.5)))
+                pairs(o) { arr, j -> arr.put(j, cx(arr.optDouble(j, 0.5))); arr.put(j + 1, cy(arr.optDouble(j + 1, 0.5))) }
+                o.optJSONArray("c")?.let { if (it.length() > 2 && it.optDouble(2) > 1.0) it.put(2, (it.optDouble(2) / dx).coerceIn(0.02, 0.4)) }
+                // A missing place puts the item in the middle rather than at the corner.
+                val k = o.optString("k")
+                if (k in setOf("text", "num", "plane", "cloud", "mountain", "check", "cross", "compass", "wind", "runway", "list") && !o.has("x")) { o.put("x", 0.5); o.put("y", 0.5) }
+            }
         }
 
         /** Words wrapped to a width, drawn from a baseline down. */
@@ -391,7 +442,20 @@ $pageText"""
                         c.drawArc(RectF(X(a.optDouble(0)) - (a.optDouble(2) * bw).toFloat(), Y(a.optDouble(1)) - (a.optDouble(2) * bw).toFloat(),
                             X(a.optDouble(0)) + (a.optDouble(2) * bw).toFloat(), Y(a.optDouble(1)) + (a.optDouble(2) * bw).toFloat()), -90f, 360f * k, false, p)
                     }
-                    "plane" -> drawPlane(c, X(o.optDouble("x")), Y(o.optDouble("y")), o.optDouble("r").toFloat(), 26 * d * s, col, k)
+                    "plane" -> {
+                        // A plane given somewhere to go flies there over the rest of the scene.
+                        val to = o.optJSONArray("to")
+                        var px = X(o.optDouble("x")); var py = Y(o.optDouble("y")); var rr = o.optDouble("r", 0.0).toFloat()
+                        if (to != null && to.length() >= 2) {
+                            val fly = ((el - i * per).toFloat() / maxOf(1500f, flyMs.toFloat())).coerceIn(0f, 1f)
+                            val e2 = fly * fly * (3 - 2 * fly)
+                            val tx2 = X(to.optDouble(0)); val ty2 = Y(to.optDouble(1))
+                            if (!o.has("r")) rr = Math.toDegrees(Math.atan2((tx2 - px).toDouble(), -(ty2 - py).toDouble())).toFloat()
+                            px += (tx2 - px) * e2; py += (ty2 - py) * e2
+                            if (fly < 1f) live = true
+                        }
+                        drawPlane(c, px, py, rr, 26 * d * s, col, k)
+                    }
                     "runway" -> {
                         c.save(); c.translate(X(o.optDouble("x")), Y(o.optDouble("y"))); c.rotate(o.optDouble("r").toFloat())
                         val L = 90 * d * s * k; val W = 12 * d * s
