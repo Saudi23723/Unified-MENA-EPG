@@ -1,4 +1,4 @@
-// read again 2 Dec 2026 09:00 (1cent play reports)
+// read again 2 Dec 2026 09:00 (play reports)
 // Throw-away worker (owner, 1 Dec 2026: the preview closed when a series was opened): gives the newest crash
 // reports (kind, version, time, the error text) to a caller that knows the run's one-time key. No codes, no names.
 export default {
