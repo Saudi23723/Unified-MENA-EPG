@@ -50,6 +50,13 @@ class SettingsActivity : BaseActivity() {
         row("Subscription ends", exp, null)
         row("Change playlist / login", "Device code or Xtream login") { startActivity(Intent(this, SetupActivity::class.java)) }
         row("Reload channels", "Get the newest lists now") { reload() }
+        row("Downloads", if (Downloads.enabled) "On · episodes and movies can be kept on this device" else "Off · nothing is downloaded on this device") {
+            if (Downloads.enabled) androidx.appcompat.app.AlertDialog.Builder(this).setTitle("Turn downloads off?")
+                .setMessage("Every downloaded or half-downloaded episode and movie on this device is deleted, and no new download starts until you turn it on again.")
+                .setPositiveButton("Turn off and delete") { _, _ -> Downloads.enabled = false; Downloads.clearAll(this); build() }
+                .setNegativeButton("Cancel", null).show()
+            else { Downloads.enabled = true; build() }
+        }
         row("Arrange groups and channels", if (Arrange.any) "Your own order · ${Arrange.hiddenGroups.size} groups and ${Arrange.hiddenChannels.size} channels hidden" else "Live TV, Movies and Series: move or hide groups, hide channels") { startActivity(android.content.Intent(this, ArrangeActivity::class.java)) }
         // themes shown by their colours (owner, 1 Dec 2026): a small picture of Home in each theme, no names
         row("Theme", "") { themePicker() }

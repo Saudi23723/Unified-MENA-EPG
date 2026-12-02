@@ -44,7 +44,21 @@ object Downloads {
     fun dir(ctx: Context): File =
         (ctx.getExternalFilesDir(android.os.Environment.DIRECTORY_MOVIES) ?: File(ctx.filesDir, "dl")).resolve("downloads").also { it.mkdirs() }
 
+    /** downloads on this device (owner, 2 Dec 2026: a 4 GB Chromecast filled up with a half-finished episode and could not
+     *  update): Settings › Downloads. Off = no download buttons, nothing starts, and everything kept or queued is deleted */
+    var enabled: Boolean
+        get() = App.prefs.getBoolean("downloads_on", true)
+        set(v) { App.prefs.edit().putBoolean("downloads_on", v).apply() }
+
+    fun clearAll(ctx: Context) {
+        read().forEach { File(it.file).delete(); File(it.file + ".part").delete() }
+        try { dir(ctx).listFiles()?.forEach { it.delete() } } catch (e: Exception) { }
+        write(emptyList())
+        if (active != null) ctx.startService(Intent(ctx, DownloadService::class.java).setAction("skip"))
+    }
+
     fun add(ctx: Context, key: String, title: String, poster: String, url: String) {
+        if (!enabled) { android.widget.Toast.makeText(ctx, "Downloads are off on this device (Settings › Downloads)", android.widget.Toast.LENGTH_SHORT).show(); return }
         val l = read()
         if (l.any { it.key == key }) return
         val ext = url.substringAfterLast('.', "mp4").take(5)
@@ -65,7 +79,7 @@ object Downloads {
         val l = read(); l.firstOrNull { it.key == key }?.let { it.size = size; it.done = done }; write(l)
     }
 
-    fun next(): DlItem? = read().firstOrNull { !it.done }
+    fun next(): DlItem? = if (!enabled) null else read().firstOrNull { !it.done }
 
     fun start(ctx: Context) {
         val i = Intent(ctx, DownloadService::class.java)
