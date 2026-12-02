@@ -38,8 +38,9 @@ class App : Application(), ImageLoaderFactory {
      *  update file, lists of playlists no longer used; and everything of the pictures when they pass 350 MB.
      *  Favorites, Continue watching, settings, downloads and recordings are never touched. */
     fun tidy(force: Boolean = false, done: ((Long) -> Unit)? = null) {
-        if (!force && System.currentTimeMillis() - prefs.getLong("tidy_at", 0) < 86400_000L) return
-        prefs.edit().putLong("tidy_at", System.currentTimeMillis()).apply()
+        // once a day, and once right after each update (so the limits and the storage report apply at once)
+        if (!force && System.currentTimeMillis() - prefs.getLong("tidy_at", 0) < 86400_000L && prefs.getInt("tidy_ver", 0) == BuildConfig.VERSION_CODE) return
+        prefs.edit().putLong("tidy_at", System.currentTimeMillis()).putInt("tidy_ver", BuildConfig.VERSION_CODE).apply()
         Thread {
             var freed = 0L
             fun del(f: java.io.File) { val n = f.length(); if (f.delete()) freed += n }
@@ -61,7 +62,18 @@ class App : Application(), ImageLoaderFactory {
                 val size = img.sumOf { d -> d.walkBottomUp().filter { it.isFile }.sumOf { it.length() } }
                 for (d in img) d.walkBottomUp().forEach { if (it.isFile && (force || size > 350L * 1024 * 1024 || now - it.lastModified() > 3 * 86400_000L)) del(it) }
                 if (force || size > 350L * 1024 * 1024) try { imageLoader.diskCache?.clear() } catch (e: Exception) { }
-                java.io.File(cacheDir, "vod").walkBottomUp().forEach { if (it.isFile && now - it.lastModified() > 14 * 86400_000L) del(it) else if (it.isDirectory && it.list()?.isEmpty() == true) it.delete() }
+                java.io.File(cacheDir, "vod").walkBottomUp().forEach { if (it.isFile && (force || now - it.lastModified() > 14 * 86400_000L)) del(it) else if (it.isDirectory && it.list()?.isEmpty() == true) it.delete() }
+                // limits (owner, 2 Dec 2026: a 4 GB Chromecast was full): the Movies/Series lists 150 MB, the details
+                // 60 MB, the oldest go first
+                fun cap(dirs: List<java.io.File>, max: Long) {
+                    val fs = dirs.flatMap { d -> d.walkBottomUp().filter { it.isFile }.toList() }.sortedBy { it.lastModified() }
+                    var total = fs.sumOf { it.length() }
+                    for (f in fs) { if (total <= max) break; total -= f.length(); del(f) }
+                }
+                cap(listOf(java.io.File(cacheDir, "vod")), 150L * 1024 * 1024)
+                cap(listOf(java.io.File(cacheDir, "info"), java.io.File(cacheDir, "hero")), 60L * 1024 * 1024)
+                if (force) { java.io.File(cacheDir, "info").walkBottomUp().forEach { if (it.isFile) del(it) }; java.io.File(cacheDir, "hero").walkBottomUp().forEach { if (it.isFile) del(it) } }
+                storageReport()
                 cacheDir.listFiles()?.forEach { if (it.isFile && (force || now - it.lastModified() > 3 * 86400_000L)) del(it) }
                 if (force) try { imageLoader.memoryCache?.clear() } catch (e: Exception) { }
             } catch (e: Exception) { }
@@ -69,6 +81,21 @@ class App : Application(), ImageLoaderFactory {
         }.start()
     }
     private val imageLoader by lazy { coil.Coil.imageLoader(this) }
+
+    /** what the app keeps on the device, by folder, sent once a day when it is over 500 MB (owner, 2 Dec 2026: 1.5 GB on a
+     *  Chromecast and no way to see what from outside) */
+    private fun storageReport() {
+        fun size(f: java.io.File): Long = if (!f.exists()) 0 else f.walkBottomUp().filter { it.isFile }.sumOf { it.length() }
+        val parts = LinkedHashMap<String, Long>()
+        cacheDir.listFiles()?.forEach { parts["cache/" + it.name] = size(it) }
+        filesDir.listFiles()?.forEach { parts["files/" + it.name] = size(it) }
+        java.io.File(applicationInfo.dataDir).listFiles()?.forEach { if (it.name != "cache" && it.name != "files") parts[it.name] = size(it) }
+        getExternalFilesDir(null)?.let { parts["external"] = size(it) }
+        val total = parts.values.sum()
+        if (total < 500L * 1024 * 1024) return
+        val mb = { b: Long -> (b / (1024 * 1024)).toString() + "MB" }
+        Health.report("freeze", "STORAGE total " + mb(total) + " · " + parts.entries.sortedByDescending { it.value }.take(10).joinToString(" · ") { it.key + " " + mb(it.value) })
+    }
 
     // small memory cache: the Chromecast has 2 GB for everything (Dream froze from memory pressure)
     override fun newImageLoader(): ImageLoader = ImageLoader.Builder(this)
