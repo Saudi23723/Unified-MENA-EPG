@@ -100,9 +100,14 @@ def split(epg):
 import channel_logos
 LOGOS = channel_logos.Logos()
 # logos shared between playlists: the last build's real logos of every playlist (xtream/*/live_streams.json)
+# playlists whose channels take only the logo their own matcher found (owner, 2 Dec 2026: 1cent, "logos from
+# original sources"): no logo by name from another country, and theirs are not lent to the other playlists
+OWN_LOGOS_ONLY = {"1cent"}
 for _f in glob.glob("xtream/*/live_streams.json"):
     try:
         _p = os.path.basename(os.path.dirname(_f))
+        if _p in OWN_LOGOS_ONLY:
+            continue
         _cats = {c["category_id"]: c["category_name"] for c in json.load(open(os.path.dirname(_f) + "/live_categories.json", encoding="utf-8"))}
         LOGOS.share_from(json.load(open(_f, encoding="utf-8")), _cats, _p)
     except Exception:
@@ -187,7 +192,10 @@ for f in sorted(glob.glob("xtream/*/channel_map.json")):
         cid = catid[c["group"]]
         if sp and sp[0] == "f":
             loop_ids.add(c["stream_id"])
-        icon = LOGOS.find(c["name"], c["group"], name, sp[0] if sp else None, sp[1] if sp else None)
+        # a logo found for this channel by its own playlist's matcher (1cent: tools/onecent_match.py) comes first
+        # 1cent: only the channel's own logo (Wikidata / its country's tv-logos), never one found by name elsewhere
+        icon = c.get("logo") or ("" if name in OWN_LOGOS_ONLY else
+                                 LOGOS.find(c["name"], c["group"], name, sp[0] if sp else None, sp[1] if sp else None))
         # every TOD group shows the TOD logo, like Strong's (owner, 27 Nov 2026), whatever guide it takes
         if "TOD" in _g.upper():
             icon = TOD_LOGO
@@ -205,8 +213,9 @@ for f in sorted(glob.glob("xtream/*/channel_map.json")):
             mp.setdefault(str(c["stream_id"] % 256), {})[str(c["stream_id"])] = f"{sp[0]}/{safe(sp[1])}"
             if name == "hydra" and sp[0] in ("u", "o"):
                 hydra_compat.add((sp[0], sp[1]))
-    LOGOS.fill_playlist(streams, {catid[g]: g for g in cats}, name)
-    LOGOS.share_from(streams, {catid[g]: g for g in cats}, name)
+    if name not in OWN_LOGOS_ONLY:
+        LOGOS.fill_playlist(streams, {catid[g]: g for g in cats}, name)
+        LOGOS.share_from(streams, {catid[g]: g for g in cats}, name)
     # a looping channel (series, Quran, replays) keeps the logo found here: the provider's own logos for these are
     # other channels' ("مرايا 8" showed C8, "مرايا 10" Ten) or broken (owner, 11 Nov 2026)
     for s_ in streams:

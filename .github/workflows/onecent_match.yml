@@ -1,0 +1,36 @@
+name: 1cent guides and logos
+
+# Manual (owner, 2 Dec 2026): finds a guide and a logo for every 1cent channel (tools/onecent_match.py), commits
+# xtream/1cent/channel_map.json and starts the relays' build (update_argon_epg.yml), which makes the lists, guides
+# and logos the app reads.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: onecent-match
+  cancel-in-progress: false
+
+jobs:
+  match:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - name: Match guides and logos
+        run: python tools/onecent_match.py
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add xtream/1cent/channel_map.json
+          git diff --cached --quiet && { echo "nothing new"; exit 0; }
+          git commit -q -m "1cent: guides and logos matched"
+          for i in 1 2 3 4 5; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 5; done
+      - name: Build the relays' lists
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run update_argon_epg.yml --ref main -R "$GITHUB_REPOSITORY"
