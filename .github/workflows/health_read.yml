@@ -28,4 +28,5 @@ jobs:
           python3 -c 'import json; [print("=====", x["t"], x["kind"], x["ver"], "\n", x["info"]) for x in json.load(open("h.json"))]'
       - name: Remove the throw-away worker
         if: always()
-        run: curl -sS -o /dev/null -w "%{http_code}\n" -X DELETE "https://api.cloudflare.com/client/v4/accounts/$ACC/workers/scripts/saudi1-health?force=true" -H "Authorization: Bearer $CF_TOKEN"
+        run: |
+          curl -sS -o /dev/null -w "%{http_code}\n" -X DELETE "https://api.cloudflare.com/client/v4/accounts/$ACC/workers/scripts/saudi1-health?force=true" -H "Authorization: Bearer $CF_TOKEN"
