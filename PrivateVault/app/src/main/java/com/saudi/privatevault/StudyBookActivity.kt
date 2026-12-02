@@ -1569,12 +1569,25 @@ class StudyBookActivity : BaseActivity() {
         }.start()
     }
 
-    /** Puts a fetched video in the vault's "Study Book videos" folder, under the question's name. */
+    /**
+     * Everything taken from Gleim lives in one folder named "Gleim". Videos kept before in the old
+     * "Study Book videos" folder are moved into it, and the old folder taken away.
+     */
+    private fun gleimFolder(): Folder {
+        val g = VaultStore.folders.firstOrNull { it.name == "Gleim" && it.parentId == null } ?: VaultStore.addFolder("Gleim", null)
+        VaultStore.folders.filter { it.name == "Study Book videos" && it.parentId == null }.forEach { old ->
+            VaultStore.items.filter { it.folderId == old.id }.forEach { it.folderId = g.id }
+            VaultStore.save()
+            if (VaultStore.items.none { it.folderId == old.id }) VaultStore.deleteFolder(old.id)
+        }
+        return g
+    }
+
+    /** Puts a fetched video in the vault's "Gleim" folder, under the question's name. */
     private fun keepVideo(f: java.io.File, name: String) {
         fetching.remove(name)
         if (VaultStore.items.any { it.name == name }) { f.delete(); return }
-        val folder = VaultStore.folders.firstOrNull { it.name == "Study Book videos" && it.parentId == null }
-            ?: VaultStore.addFolder("Study Book videos", null)
+        val folder = gleimFolder()
         val mime = if (f.name.endsWith(".ts")) "video/mp2t" else "video/mp4"
         val item = VaultStore.adopt(f, name, mime, folder.id)
         Thread { try { VaultStore.makeThumb(item) } catch (e: Exception) { } }.start()
@@ -1599,7 +1612,7 @@ class StudyBookActivity : BaseActivity() {
         wv.webViewClient = object : WebViewClient() {
             override fun shouldInterceptRequest(v: WebView?, req: android.webkit.WebResourceRequest?): android.webkit.WebResourceResponse? {
                 val u = req?.url?.toString() ?: return null
-                if (Regex("\\.(mp4|m4v|webm|mov|m3u8)(\\?|$)", RegexOption.IGNORE_CASE).containsMatchIn(u) && u !in seen) seen.add(u)
+                if (Regex("\\.(mp4|m4v|webm|mov|m3u8|m4a|aac|mp3)(\\?|$)", RegexOption.IGNORE_CASE).containsMatchIn(u) && u !in seen) seen.add(u)
                 return null
             }
         }
@@ -1639,17 +1652,11 @@ class StudyBookActivity : BaseActivity() {
             // often a few seconds of black (a lead-in), not the lesson. The biggest file wins.
             if (tries >= 10 && synchronized(seen) { seen.isNotEmpty() }) {
                 val cands = synchronized(seen) { seen.toList() }
+                try { wv.evaluateJavascript(stopJs, null) } catch (e: Exception) { }
+                holder.removeView(wv); wv.destroy()
                 Thread {
-                    var best: String? = null; var bestLen = -1L
-                    for (c in cands) {
-                        if (c.contains(".m3u8", true)) continue
-                        val len = try { val h = httpOpen(c); h.requestMethod = "HEAD"; val l = h.contentLengthLong; h.disconnect(); l } catch (e: Exception) { -1L }
-                        note("video candidate: $c  (${if (len >= 0) "${len / 1024} KB" else "size unknown"})")
-                        if (len > bestLen) { bestLen = len; best = c }
-                    }
-                    val hlsUrl = cands.firstOrNull { it.contains(".m3u8", true) }
-                    val pick = if ((best == null || bestLen in 0..1_500_000) && hlsUrl != null) hlsUrl else best
-                    runOnUiThread { finish(pick) }
+                    val f = try { chooseAndSave(cands, name) } catch (e: Exception) { note("video: ${e.message}"); null }
+                    if (f != null) runOnUiThread { keepVideo(f, name) } else fetching.remove(name)
                 }.start()
                 return
             }
@@ -1663,6 +1670,104 @@ class StudyBookActivity : BaseActivity() {
         wv.postDelayed({ poll() }, 2500)
     }
 
+    private fun headers(): Map<String, String> {
+        val h = HashMap<String, String>()
+        h["User-Agent"] = android.webkit.WebSettings.getDefaultUserAgent(applicationContext)
+        h["Referer"] = prefs.getString("study_last_url", "") ?: ""
+        return h
+    }
+
+    /** What a file holds: a picture track, a sound track, or both, read from its first bytes. */
+    private fun tracksOf(u: String): Pair<Boolean, Boolean> = try {
+        val ex = android.media.MediaExtractor()
+        val h = headers().toMutableMap()
+        android.webkit.CookieManager.getInstance().getCookie(u)?.let { h["Cookie"] = it }
+        if (u.startsWith("http")) ex.setDataSource(u, h) else ex.setDataSource(u)
+        var v = false; var a = false
+        for (i in 0 until ex.trackCount) {
+            val m = ex.getTrackFormat(i).getString(android.media.MediaFormat.KEY_MIME) ?: ""
+            if (m.startsWith("video/")) v = true
+            if (m.startsWith("audio/")) a = true
+        }
+        ex.release()
+        v to a
+    } catch (e: Exception) { false to false }
+
+    private fun download(u: String, to: java.io.File): Boolean {
+        val c = httpOpen(u)
+        try {
+            if (c.responseCode != 200) { note("video: HTTP ${c.responseCode} for $u"); return false }
+            c.inputStream.use { inp -> to.outputStream().use { inp.copyTo(it, 1 shl 16) } }
+            return to.length() > 0
+        } finally { c.disconnect() }
+    }
+
+    /**
+     * The lesson from what the player asked for. Players often send the picture and the sound as
+     * two files: both are fetched and joined into one video, so it plays with its sound. A file that
+     * already holds both is taken as it is; a short lead-in is never taken.
+     */
+    private fun chooseAndSave(cands: List<String>, name: String): java.io.File? {
+        val files = cands.filter { !it.contains(".m3u8", true) }
+        var bestBoth: String? = null; var bestBothLen = -1L
+        var bestV: String? = null; var bestVLen = -1L
+        var bestA: String? = null; var bestALen = -1L
+        for (c in files) {
+            val len = try { val h = httpOpen(c); h.requestMethod = "HEAD"; val l = h.contentLengthLong; h.disconnect(); l } catch (e: Exception) { -1L }
+            val (v, a) = tracksOf(c)
+            note("video candidate: $c  (${if (len >= 0) "${len / 1024} KB" else "size ?"}, picture=$v, sound=$a)")
+            if (v && a && len > bestBothLen) { bestBothLen = len; bestBoth = c }
+            else if (v && !a && len > bestVLen) { bestVLen = len; bestV = c }
+            else if (a && !v && len > bestALen) { bestALen = len; bestA = c }
+        }
+        if (bestBoth != null && bestBothLen > 1_500_000) {
+            val t = VaultStore.downloadTarget(name)
+            if (download(bestBoth, t) && t.length() > 1_500_000) return t
+            t.delete()
+        }
+        if (bestV != null && bestVLen > 1_500_000) {
+            val vf = java.io.File(cacheDir, "sb_v.mp4"); val af = java.io.File(cacheDir, "sb_a.mp4")
+            if (!download(bestV, vf)) return null
+            val t = VaultStore.downloadTarget(name)
+            if (bestA != null && download(bestA, af) && mux(vf, af, t)) { note("video: picture and sound joined"); vf.delete(); af.delete(); return t }
+            note("video: no separate sound found — saved without sound")
+            vf.copyTo(t, true); vf.delete(); af.delete()
+            return t
+        }
+        cands.firstOrNull { it.contains(".m3u8", true) }?.let { return hls(it, name) }
+        note("video: nothing long enough to be the lesson")
+        return null
+    }
+
+    /** Joins a picture-only file and a sound-only file into one MP4, copying the tracks as they are. */
+    private fun mux(videoF: java.io.File, audioF: java.io.File, out: java.io.File): Boolean = try {
+        val vEx = android.media.MediaExtractor().apply { setDataSource(videoF.path) }
+        val aEx = android.media.MediaExtractor().apply { setDataSource(audioF.path) }
+        fun pick(ex: android.media.MediaExtractor, kind: String) = (0 until ex.trackCount).firstOrNull {
+            (ex.getTrackFormat(it).getString(android.media.MediaFormat.KEY_MIME) ?: "").startsWith(kind) }
+        val vi = pick(vEx, "video/"); val ai = pick(aEx, "audio/")
+        if (vi == null || ai == null) { vEx.release(); aEx.release(); false } else {
+            val m = android.media.MediaMuxer(out.path, android.media.MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
+            val vt = m.addTrack(vEx.getTrackFormat(vi)); val at = m.addTrack(aEx.getTrackFormat(ai))
+            m.start()
+            val buf = java.nio.ByteBuffer.allocate(4 * 1024 * 1024)
+            val info = android.media.MediaCodec.BufferInfo()
+            for ((ex, ti, tt) in listOf(Triple(vEx, vi, vt), Triple(aEx, ai, at))) {
+                ex.selectTrack(ti)
+                while (true) {
+                    val n = ex.readSampleData(buf, 0)
+                    if (n < 0) break
+                    info.offset = 0; info.size = n; info.presentationTimeUs = ex.sampleTime
+                    info.flags = if ((ex.sampleFlags and android.media.MediaExtractor.SAMPLE_FLAG_SYNC) != 0) android.media.MediaCodec.BUFFER_FLAG_KEY_FRAME else 0
+                    m.writeSampleData(tt, buf, info)
+                    ex.advance()
+                }
+            }
+            m.stop(); m.release(); vEx.release(); aEx.release()
+            out.length() > 1_500_000
+        }
+    } catch (e: Exception) { note("video: joining failed: ${e.message}"); false }
+
     /**
      * A video sent in pieces (HLS): the best quality's pieces fetched in order into one file the
      * player plays. A stream sent encrypted is left alone and kept as a link.
@@ -1671,6 +1776,10 @@ class StudyBookActivity : BaseActivity() {
         fun get(u: String): String { val c = httpOpen(u); try { return c.inputStream.bufferedReader().readText() } finally { c.disconnect() } }
         var u = url
         var list = get(u)
+        // Sound sent as its own stream beside the picture.
+        val audioList = if (list.contains("#EXT-X-STREAM-INF"))
+            Regex("#EXT-X-MEDIA:[^\\n]*TYPE=AUDIO[^\\n]*URI=\"([^\"]+)\"").find(list)?.groupValues?.get(1)?.let { java.net.URL(java.net.URL(u), it).toString() }
+            else null
         if (list.contains("#EXT-X-STREAM-INF")) {
             val lines = list.lines()
             var best = -1L; var pick: String? = null
@@ -1694,7 +1803,22 @@ class StudyBookActivity : BaseActivity() {
             for (sg in segs) pull(sg)
         }
         note("video: ${segs.size} pieces joined")
-        return if (out.length() > 50_000) out else { out.delete(); null }
+        if (out.length() < 1_500_000) { out.delete(); return null }
+        if (audioList != null && !tracksOf(out.path).second) {
+            val af = java.io.File(cacheDir, "sb_a.ts")
+            val al = get(audioList)
+            val ab = java.net.URL(audioList)
+            val am = Regex("#EXT-X-MAP:URI=\"([^\"]+)\"").find(al)?.groupValues?.get(1)
+            af.outputStream().use { o ->
+                fun pull(seg: String) { val c = httpOpen(java.net.URL(ab, seg).toString()); try { c.inputStream.use { it.copyTo(o, 1 shl 16) } } finally { c.disconnect() } }
+                am?.let { pull(it) }
+                for (sg in al.lines().filter { it.isNotBlank() && !it.startsWith("#") }) pull(sg)
+            }
+            val joined = VaultStore.downloadTarget(name)
+            if (mux(out, af, joined)) { note("video: picture and sound joined"); out.delete(); af.delete(); return joined }
+            joined.delete(); af.delete()
+        }
+        return out
     }
 
     /** Closes the picture viewer the tap opened, the way its own close button would. */
