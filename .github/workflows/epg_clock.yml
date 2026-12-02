@@ -1,0 +1,34 @@
+name: "EPG clock (Cloudflare cron)"
+
+# Owner, 1 Dec 2026: GitHub drops most scheduled runs of "Build every EPG" (gaps of up to three hours), so a
+# Cloudflare worker with a cron starts it at :07 and :37 instead. This puts the worker up (or updates it).
+# Needs the repo secret EPG_CLOCK_TOKEN: a fine-grained token for this repo only, "Actions: Read and write".
+on:
+  push:
+    branches: [main]
+    paths: ["tools/epg_clock.js", ".github/workflows/epg_clock.yml"]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      GH: ${{ secrets.EPG_CLOCK_TOKEN }}
+      ACC: 6ebea2f90132db027f0713f5ca1ffa01
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the token
+        run: |
+          if [ -z "$GH" ]; then echo "::error::The secret EPG_CLOCK_TOKEN is not set yet (Settings > Secrets and variables > Actions)."; exit 1; fi
+          code=$(curl -s -o /dev/null -w "%{http_code}" -H "Authorization: Bearer $GH" https://api.github.com/repos/Saudi23723/Unified-MENA-EPG/actions/workflows/update_all_epg.yml)
+          echo "token can read the workflow: $code"; [ "$code" = "200" ] || exit 1
+      - name: Put the worker up with its cron
+        run: |
+          API=https://api.cloudflare.com/client/v4/accounts/$ACC/workers/scripts
+          META=$(python3 -c 'import json,os; print(json.dumps({"main_module":"worker.js","compatibility_date":"2024-09-01","bindings":[{"type":"secret_text","name":"GH","text":os.environ["GH"]}]}))')
+          curl -sS -o up.json -w "upload %{http_code}\n" -X PUT "$API/saudi1-epg-clock" -H "Authorization: Bearer $CF_TOKEN" \
+            -F "metadata=$META;type=application/json" -F 'worker.js=@tools/epg_clock.js;type=application/javascript+module;filename=worker.js'
+          python3 -c 'import json; d=json.load(open("up.json")); print("upload ok:", d.get("success"), d.get("errors"))'
+          curl -sS -X PUT "$API/saudi1-epg-clock/schedules" -H "Authorization: Bearer $CF_TOKEN" -H "Content-Type: application/json" \
+            --data '[{"cron":"7,37 * * * *"}]' | python3 -c 'import json,sys; d=json.load(sys.stdin); print("cron ok:", d.get("success"), d.get("result"), d.get("errors"))'
