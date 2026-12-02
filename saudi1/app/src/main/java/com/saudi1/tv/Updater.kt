@@ -61,14 +61,33 @@ object Updater {
                 }
                 try { dlg.dismiss() } catch (e: Exception) { }
                 if (!ok) { android.widget.Toast.makeText(a, "Download failed — check the internet and try again", android.widget.Toast.LENGTH_LONG).show(); return@launch }
-                val uri = FileProvider.getUriForFile(a, "${a.packageName}.files", f)
-                a.lifecycle.withResumed {
-                    a.startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uri, "application/vnd.android.package-archive")
-                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK))
-                }
+                // Android's own install session first: the app hands the bytes over itself, so an installer that
+                // cannot read the file from the app (a TCL TV gave "There was a problem parsing the package", owner,
+                // 1 Dec 2026) is never asked to; the old way stays as the fallback
+                a.lifecycle.withResumed { if (!session(a, f)) view(a, f) }
             } finally { busy = false; try { dlg.dismiss() } catch (e: Exception) { } }
         }
     }
+
+    fun view(c: android.content.Context, f: File) {
+        val uri = FileProvider.getUriForFile(c, "${c.packageName}.files", f)
+        c.startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uri, "application/vnd.android.package-archive")
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
+
+    private fun session(a: AppCompatActivity, f: File): Boolean = try {
+        val pi = a.packageManager.packageInstaller
+        val params = android.content.pm.PackageInstaller.SessionParams(android.content.pm.PackageInstaller.SessionParams.MODE_FULL_INSTALL)
+        params.setSize(f.length())
+        val id = pi.createSession(params)
+        pi.openSession(id).use { s ->
+            s.openWrite("base.apk", 0, f.length()).use { o -> f.inputStream().use { it.copyTo(o) }; s.fsync(o) }
+            val back = Intent(a, UpdateReceiver::class.java).putExtra("apk", f.path)
+            val fl = android.app.PendingIntent.FLAG_UPDATE_CURRENT or (if (android.os.Build.VERSION.SDK_INT >= 31) android.app.PendingIntent.FLAG_MUTABLE else 0)
+            s.commit(android.app.PendingIntent.getBroadcast(a, id, back, fl).intentSender)
+        }
+        true
+    } catch (e: Exception) { android.util.Log.w("SAUDI", "install session: $e"); false }
 
     private suspend fun fetch(a: AppCompatActivity, f: File, bar: android.widget.ProgressBar, msg: android.widget.TextView, build: Int): Boolean {
         return withContext(Dispatchers.IO) {
