@@ -53,7 +53,7 @@ class LogoBadge(name: String) : Drawable() {
         /** the channel's logo, or the tile when there is none or it does not load */
         fun into(v: ImageView, logo: String, name: String, w: Int = 124, h: Int = 80) {
             val badge = LogoBadge(name)
-            v.load(logo.takeIf { it.isNotBlank() && it !in Api.genericLogos }) {
+            v.load(logo.ifBlank { null }) {
                 size(w, h); error(badge); fallback(badge); allowHardware(false)
                 // a logo that comes but shows nothing (see-through, one plain colour, a dot) gets the tile too
                 listener(onSuccess = { _, r -> if (blank(r.drawable)) v.setImageDrawable(badge) })
