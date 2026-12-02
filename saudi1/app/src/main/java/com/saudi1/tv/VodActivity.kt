@@ -260,7 +260,21 @@ class VodActivity : BaseActivity() {
             kotlinx.coroutines.delay(350)
             if (heroItem?.id == it.id) try {
                 val j = VodInfo.peek(series, it.id) ?: VodInfo.get(series, it.id)
-                if (series && j != null && heroItem?.id == it.id) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { VodInfo.episodes(it.id, j) }
+                if (series && j != null && heroItem?.id == it.id) {
+                    val se = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { VodInfo.episodes(it.id, j) }
+                    // the episode pictures of the season it opens on (owner, 1 Dec 2026: they took 2 s to show): fetched
+                    // now, at the very size the episode cards ask for, so the page finds them in memory
+                    val sid = it.id
+                    val lastKey = Resume.list().firstOrNull { r -> r.optInt("s") == sid }?.optString("k")
+                    val season = se.entries.firstOrNull { (_, l) -> l.any { e -> "e${e.id}" == lastKey } }?.key ?: se.keys.firstOrNull()
+                    val list = se[season] ?: emptyList()
+                    val at = list.indexOfFirst { e -> "e${e.id}" == lastKey }.coerceAtLeast(0)
+                    val art = VodInfo.backdrop(j, it.poster)
+                    list.drop((at - 1).coerceAtLeast(0)).take(8).map { e -> e.image.takeIf { u -> u.startsWith("http") } ?: art }.distinct()
+                        .filter { u -> u.isNotEmpty() }.forEach { u ->
+                            coil.Coil.imageLoader(this@VodActivity).enqueue(coil.request.ImageRequest.Builder(this@VodActivity).data(u).size(480, 270).build())
+                        }
+                }
             } catch (e: Exception) { }
             // the posters on each side are read only after the focus has rested a while, two at most
             kotlinx.coroutines.delay(700)
