@@ -53,12 +53,16 @@ class LogoBadge(name: String) : Drawable() {
         /** the channel's logo, or the tile when there is none or it does not load */
         fun into(v: ImageView, logo: String, name: String, w: Int = 124, h: Int = 80) {
             val badge = LogoBadge(name)
-            v.load(logo.ifBlank { null }) {
+            v.load(logo.takeIf { it.isNotBlank() && !standIn(it) }) {
                 size(w, h); error(badge); fallback(badge); allowHardware(false)
                 // a logo that comes but shows nothing (see-through, one plain colour, a dot) gets the tile too
                 listener(onSuccess = { _, r -> if (blank(r.drawable)) v.setImageDrawable(badge) })
             }
         }
+        /** our own generic pictures (owner, 2 Dec 2026: Shoof Comedy, Noor Play, the series and PPV loops have no logo of
+         *  their own): the repo's logos/gen/ folder and the Shoof Max picture. Never a channel's real logo (Fox, Al Jazeera
+         *  and the rest keep theirs) */
+        fun standIn(u: String) = u.contains("/logos/gen/") || u.substringBefore('#').endsWith("/logos/shoofmax.png")
         private fun blank(d: Drawable): Boolean {
             val b = (d as? android.graphics.drawable.BitmapDrawable)?.bitmap ?: return false
             if (b.width < 12 || b.height < 12) return true
