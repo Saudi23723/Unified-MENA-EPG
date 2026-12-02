@@ -1532,6 +1532,8 @@ class StudyBookActivity : BaseActivity() {
     private val videoRe = Regex("\\.(mp4|m4v|mov|webm)(\\?|$)", RegexOption.IGNORE_CASE)
 
     private fun fetchVideo(url: String, name: String) {
+        // A short copy kept before (the black lead-in) is taken out, so the real video replaces it.
+        VaultStore.items.filter { it.name == name && VaultStore.fileOf(it).length() < 1_500_000 }.forEach { VaultStore.deleteItem(it) }
         if (VaultStore.items.any { it.name == name }) return
         if (!fetching.add(name)) return
         Thread {
@@ -1622,7 +1624,8 @@ class StudyBookActivity : BaseActivity() {
                             val t = VaultStore.downloadTarget(name)
                             c.inputStream.use { inp -> t.outputStream().use { inp.copyTo(it, 1 shl 16) } }
                             c.disconnect()
-                            if (t.length() > 50_000) t else { t.delete(); null }
+                            // A few seconds of black is not the lesson.
+                            if (t.length() > 1_500_000) t else { note("video: only ${t.length() / 1024} KB — not the lesson, not kept"); t.delete(); null }
                         }
                     }
                 } catch (e: Exception) { note("video: ${e.message}"); null }
@@ -1632,8 +1635,24 @@ class StudyBookActivity : BaseActivity() {
         fun poll() {
             tries++
             if (tries == 2 || tries == 5) wv.evaluateJavascript(playJs) { r -> note("video page: started " + unJs(r)) }
-            val file = synchronized(seen) { seen.lastOrNull { videoRe.containsMatchIn(it) } ?: seen.lastOrNull() }
-            if (file != null) { finish(file); return }
+            // The player is let run a while before anything is taken: the first file it asks for is
+            // often a few seconds of black (a lead-in), not the lesson. The biggest file wins.
+            if (tries >= 10 && synchronized(seen) { seen.isNotEmpty() }) {
+                val cands = synchronized(seen) { seen.toList() }
+                Thread {
+                    var best: String? = null; var bestLen = -1L
+                    for (c in cands) {
+                        if (c.contains(".m3u8", true)) continue
+                        val len = try { val h = httpOpen(c); h.requestMethod = "HEAD"; val l = h.contentLengthLong; h.disconnect(); l } catch (e: Exception) { -1L }
+                        note("video candidate: $c  (${if (len >= 0) "${len / 1024} KB" else "size unknown"})")
+                        if (len > bestLen) { bestLen = len; best = c }
+                    }
+                    val hlsUrl = cands.firstOrNull { it.contains(".m3u8", true) }
+                    val pick = if ((best == null || bestLen in 0..1_500_000) && hlsUrl != null) hlsUrl else best
+                    runOnUiThread { finish(pick) }
+                }.start()
+                return
+            }
             if (tries >= 16) {
                 // Last look: the video element's own address.
                 wv.evaluateJavascript(findVideoJs) { r -> val u = unJs(r); finish(u.takeIf { it.startsWith("http") }) }

@@ -282,8 +282,15 @@ class StudyBookReaderActivity : BaseActivity() {
                     rich(card, reason, 13f, if (right) 0xFFB7D9C2.toInt() else 0xFFD9B7BC.toInt(), dp(42))
                 }
                 // Its video explanation, when the bank gave one: played from the phone once fetched.
-                if (o.optString("vid").isNotEmpty()) card.addView(chip("▶  Video explanation", 0xFF8E5CF7.toInt()) { playVideo(o) },
-                    LinearLayout.LayoutParams(-2, -2).apply { setMargins(dp(42), dp(8), 0, 0) })
+                // Both ways to watch it: on the phone, once it was saved, and online on its own page.
+                if (o.optString("vid").isNotEmpty()) {
+                    val vr = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+                    if (VaultStore.items.any { it.name == o.optString("vidName") })
+                        vr.addView(chip("📥  Play saved video", 0xFF1E8E5A.toInt()) { playVideo(o, offline = true) },
+                            LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(6) })
+                    vr.addView(chip("▶  Watch online", 0xFF8E5CF7.toInt()) { playVideo(o, offline = false) })
+                    card.addView(vr, LinearLayout.LayoutParams(-2, -2).apply { setMargins(dp(42), dp(8), 0, 0) })
+                }
                 col.addView(card, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(7) })
             }
         }
@@ -622,9 +629,9 @@ class StudyBookReaderActivity : BaseActivity() {
 
     /** What the pilot wrote for themselves, which is the part worth the book. */
     /** The video for a choice: from the vault when it was fetched, else its page, signed in, in a window over the book. */
-    private fun playVideo(o: org.json.JSONObject) {
+    private fun playVideo(o: org.json.JSONObject, offline: Boolean) {
         val item = VaultStore.items.firstOrNull { it.name == o.optString("vidName") }
-        if (item != null) {
+        if (offline && item != null) {
             startActivity(Intent(this, VideoPlayerActivity::class.java).putExtra(Viewers.EXTRA_ID, item.id))
             return
         }
