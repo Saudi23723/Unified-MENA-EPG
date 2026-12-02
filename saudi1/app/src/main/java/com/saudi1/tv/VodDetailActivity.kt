@@ -119,7 +119,17 @@ class VodDetailActivity : BaseActivity() {
         })
 
         // what the list already knew shows at once
-        VodInfo.peek(series, id)?.let { fill(it) } ?: run { if (poster.isNotEmpty()) artView.load(poster) { size(1280, 720); transformations(EdgeFade(getColor(R.color.bg), 0.5f, 0.5f)) } }
+        // what the list already knew shows at once (owner, 2 Dec 2026: half a second of the bare poster before the
+        // page): the picture, line, cast and plot the Series screen showed above its posters, from memory; the
+        // buttons and episodes follow when the details come
+        VodInfo.peek(series, id)?.let { fill(it) } ?: run {
+            val h = VodInfo.heroPeek(series, id) ?: VodInfo.heroDisk(series, id)
+            if (h != null) {
+                lineV.text = h.line; castV.text = h.cast; plotV.text = h.plot
+                ratingV.text = h.rating; ratingV.visibility = if (h.rating.isEmpty()) View.GONE else View.VISIBLE
+                if (h.art.isNotEmpty()) { art = h.art; artView.load(h.art) { size(960, 540); transformations(EdgeFade(getColor(R.color.bg))) } }
+            } else if (poster.isNotEmpty()) artView.load(poster) { size(960, 540); transformations(EdgeFade(getColor(R.color.bg))) }
+        }
         lifecycleScope.launch {
             val j = VodInfo.get(series, id)
             if (j == null) {
