@@ -365,7 +365,10 @@ class LiveActivity : BaseActivity() {
     private val backHold = Runnable {
         if (!backDown || full || isFinishing) return@Runnable
         backDown = false; backHeld = true
-        if (groupsPanel.visibility == View.VISIBLE) { groupsPanel.animate().cancel(); closeGroups() }
+        // the groups panel only goes away: closeGroups() also rebuilt the whole channel list and both adapters and moved
+        // the focus into the list, in the same frames as the picture growing — the pause after holding Back in the
+        // groups (owner, 2 Dec 2026). The list already shows this group; coming back from full screen focuses it again.
+        if (groupsPanel.visibility == View.VISIBLE) { groupsPanel.animate().cancel(); groupsPanel.visibility = View.GONE }
         setFull(true)
     }
     private var zapAt = 0L
@@ -437,7 +440,12 @@ class LiveActivity : BaseActivity() {
         browse.background = ColorDrawable(getColor(R.color.bg))
         rightCol.visibility = View.VISIBLE
         channelCol.background = null
-        browse.visibility = if (on) View.INVISIBLE else View.VISIBLE
+        // to full screen: the picture grows first and the list goes two frames later (owner, 2 Dec 2026: a moment of a small
+        // picture on an empty screen — the video layer follows the new size a frame or two after the rest)
+        if (on) {
+            val ch = android.view.Choreographer.getInstance()
+            ch.postFrameCallback { ch.postFrameCallback { ch.postFrameCallback { if (full && !overlay) browse.visibility = View.INVISIBLE } } }
+        } else { browse.visibility = View.VISIBLE; handler.removeCallbacks(unfreeze); unfreeze.run() }
         fullClock.visibility = if (on && App.prefs.getBoolean("clock", true)) View.VISIBLE else View.GONE
         place()
         if (on) showBanner() else {
@@ -445,9 +453,46 @@ class LiveActivity : BaseActivity() {
             focusChannel(playing)
         }
         playerView.bringToFront()
+        if (on) freezeFrame()
         if (on) { banner.bringToFront(); fullClock.bringToFront() }
         toastV.bringToFront()
         applyDim()
+    }
+
+    /** To full screen, the video layer itself (a SurfaceView) takes a moment to follow the new size: on the owner's TV
+     *  about a quarter of a second of a small picture in a corner of a black screen (video, 2 Dec 2026). The picture
+     *  of that moment is copied from the video and shown full size on top until the video has grown under it, so the
+     *  switch looks instant. Nothing is held up: the copy comes a frame later, and if the copy is not possible the
+     *  switch is as before. */
+    private var freeze: android.widget.ImageView? = null
+    private val unfreeze = Runnable { freeze?.let { it.visibility = View.GONE; it.setImageBitmap(null) } }
+    private fun freezeFrame() {
+        if (android.os.Build.VERSION.SDK_INT < 24) return
+        val sv = playerView.videoSurfaceView as? android.view.SurfaceView ?: return
+        val vs = player.videoSize
+        if (vs.width <= 0 || vs.height <= 0 || player.playbackState != Player.STATE_READY || !sv.holder.surface.isValid) return
+        val scale = minOf(1f, 960f / vs.width)
+        val bmp = try {
+            android.graphics.Bitmap.createBitmap((vs.width * scale).toInt().coerceAtLeast(2), (vs.height * scale).toInt().coerceAtLeast(2), android.graphics.Bitmap.Config.ARGB_8888)
+        } catch (_: Throwable) { return }
+        val started = android.os.SystemClock.uptimeMillis()
+        try {
+            android.view.PixelCopy.request(sv, bmp, { r ->
+                // only if it came quickly and the screen is still full (else the video has already grown)
+                if (r != android.view.PixelCopy.SUCCESS || !full || isFinishing || android.os.SystemClock.uptimeMillis() - started > 150) return@request
+                val iv = freeze ?: android.widget.ImageView(this).also {
+                    it.scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+                    it.setBackgroundColor(0xFF000000.toInt())
+                    findViewById<ViewGroup>(R.id.root).addView(it, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+                    freeze = it
+                }
+                iv.setImageBitmap(bmp); iv.visibility = View.VISIBLE
+                iv.bringToFront()
+                if (banner.visibility == View.VISIBLE) { banner.bringToFront(); fullClock.bringToFront() }
+                toastV.bringToFront()
+                handler.removeCallbacks(unfreeze); handler.postDelayed(unfreeze, 350)
+            }, handler)
+        } catch (_: Throwable) { }
     }
 
     /** OK in full screen: the channel list over the picture, the picture keeps playing (like TiviMate) */
