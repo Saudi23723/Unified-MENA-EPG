@@ -356,6 +356,10 @@ for f in sorted(glob.glob("xtream/*/channel_map.json")):
                 print(f"{name}: new hidden group(s) at the end: " + ", ".join(x["category_name"] for x in _new))
         dump({"cats": hcats, "streams": hstreams, "copies": copies}, f"{play}/hidden_live.json")
         print(f"{name}: {len(hcats)} hidden groups, {len(hstreams)} channels built for SAUDI.TV")
+    elif copies:
+        # no provider list for this playlist (Argon): the file still carries the copies (FOX Weather 4th in USA)
+        dump({"cats": [], "streams": [], "copies": copies}, f"{play}/hidden_live.json")
+        print(f"{name}: {len(copies)} channel copies for SAUDI.TV")
 
 listings = {k: {c: [] for c in v} for k, v in want.items()}
 # a shifted copy ("<id>@+180", see 2a) needs its base guide read too
