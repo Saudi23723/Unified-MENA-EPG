@@ -5,6 +5,7 @@ import android.text.Spanned
 import android.text.style.ForegroundColorSpan
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.launch
 import org.json.JSONObject
 
 /** The details of a movie or a series (plot, cast, picture), kept for 20 minutes: the big title at the top of
@@ -46,11 +47,28 @@ object VodInfo {
     fun peek(series: Boolean, id: Int): JSONObject? =
         cache.get(k(series, id))?.takeIf { System.currentTimeMillis() - it.first < 20 * 60_000L }?.second
 
+    /** the whole details kept on the device too (owner, 2 Dec 2026: the series page waited 1-2 s for the provider):
+     *  a title opened before shows at once from here, and is read again from the provider behind the screen */
+    private fun infoFile(key: String) = java.io.File(App.app.cacheDir, "info/$key.json")
+    private fun fetch(series: Boolean, id: Int): JSONObject? = try {
+        (if (series) Vod.seriesInfo(id) else Vod.movieInfo(id)).also { j ->
+            cache.put(k(series, id), System.currentTimeMillis() to j)
+            try { infoFile(k(series, id)).apply { parentFile?.mkdirs() }.writeText(j.toString()) } catch (e: Exception) { }
+        }
+    } catch (e: Exception) { null }
+
     suspend fun get(series: Boolean, id: Int): JSONObject? {
         peek(series, id)?.let { return it }
         return withContext(Dispatchers.IO) {
-            try { (if (series) Vod.seriesInfo(id) else Vod.movieInfo(id)).also { cache.put(k(series, id), System.currentTimeMillis() to it) } }
-            catch (e: Exception) { null }
+            val f = infoFile(k(series, id))
+            val kept = try { if (f.isFile && System.currentTimeMillis() - f.lastModified() < 7 * 86400_000L) JSONObject(f.readText()) else null } catch (e: Exception) { null }
+            if (kept != null) {
+                cache.put(k(series, id), System.currentTimeMillis() to kept)
+                // older than half an hour: read again quietly, for the next time (new episodes)
+                if (System.currentTimeMillis() - f.lastModified() > 30 * 60_000L)
+                    kotlinx.coroutines.GlobalScope.launch(Dispatchers.IO) { fetch(series, id) }
+                kept
+            } else fetch(series, id)
         }
     }
 
