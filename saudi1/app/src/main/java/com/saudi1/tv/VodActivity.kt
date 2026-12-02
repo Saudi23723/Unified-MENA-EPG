@@ -258,7 +258,10 @@ class VodActivity : BaseActivity() {
             }
             // the whole details too (episodes...), so opening it shows everything at once (owner: "lag while loading")
             kotlinx.coroutines.delay(350)
-            if (heroItem?.id == it.id && VodInfo.peek(series, it.id) == null) try { VodInfo.get(series, it.id) } catch (e: Exception) { }
+            if (heroItem?.id == it.id) try {
+                val j = VodInfo.peek(series, it.id) ?: VodInfo.get(series, it.id)
+                if (series && j != null && heroItem?.id == it.id) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { VodInfo.episodes(it.id, j) }
+            } catch (e: Exception) { }
             // the posters on each side are read only after the focus has rested a while, two at most
             kotlinx.coroutines.delay(700)
             val i = items.indexOfFirst { x -> x.id == it.id }

@@ -143,15 +143,14 @@ class VodDetailActivity : BaseActivity() {
         if (a.isNotEmpty() && a != art) { art = a; artView.load(a) { size(960, 540); transformations(EdgeFade(getColor(R.color.bg))) } }
         // the series' episodes are read off the screen's thread (owner, 1 Dec 2026: a short hang on opening a series):
         // the page shows at once, the rows come right after
-        if (series) lifecycleScope.launch {
-            val parsed = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
-                val se = Vod.episodes(j); val d = Resume.list().associate { it.optString("k") to it.optLong("dur") }; se to d }
-            // the rows come after the screen's fade-in (owner, 1 Dec 2026: "not a smooth transition"): the TV's
-            // graphics chip is the slow part (measured), so the fade and the rows are not drawn in the same frames
-            val wait = 200 - (android.os.SystemClock.uptimeMillis() - created)
-            if (wait > 0) kotlinx.coroutines.delay(wait)
-            if (isFinishing) return@launch
-            seriesUi(parsed.first, parsed.second)
+        if (series) {
+            val durNow = { Resume.list().associate { it.optString("k") to it.optLong("dur") } }
+            val ready = VodInfo.episodesPeek(id)
+            if (ready != null) seriesUi(ready, durNow())
+            else lifecycleScope.launch {
+                val se = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { VodInfo.episodes(id, j) }
+                if (!isFinishing) seriesUi(se, durNow())
+            }
             rowsV?.post { perf?.note("rows " + (android.os.SystemClock.uptimeMillis() - t0) + "ms") }
         } else movieButtons(j.optJSONObject("movie_data"))
     }

@@ -13,6 +13,11 @@ object VodInfo {
     // the whole answer (episodes included) for the few last opened; the short top-of-screen details for many more,
     // kept on the device too so they show at once next time (owner, 1 Dec 2026: "slow, the picture does not show")
     private val cache = android.util.LruCache<String, Pair<Long, JSONObject>>(12)
+    /** a series' episodes, already read out of its details while the poster had the focus (owner, 1 Dec 2026: "it
+     *  pauses before it puts the episodes"): the series page puts them in its first frame */
+    private val epsCache = android.util.LruCache<Int, Map<String, List<Episode>>>(12)
+    fun episodesPeek(id: Int): Map<String, List<Episode>>? = epsCache.get(id)
+    fun episodes(id: Int, j: JSONObject): Map<String, List<Episode>> = epsCache.get(id) ?: Vod.episodes(j).also { epsCache.put(id, it) }
     class Hero(val line: String, val cast: String, val plot: String, val art: String, val rating: String)
     private val heroes = android.util.LruCache<String, Hero>(600)
     private fun heroFile(key: String) = java.io.File(App.app.cacheDir, "hero/$key.txt")
