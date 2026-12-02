@@ -69,8 +69,11 @@ class PlayerActivity : BaseActivity() {
         })
         view.setControllerVisibilityListener(androidx.media3.ui.PlayerView.ControllerVisibilityListener { v ->
             if (v == View.VISIBLE) {
-                topTitle.text = title
-                topClock.text = java.text.SimpleDateFormat(if (android.text.format.DateFormat.is24HourFormat(this)) "HH:mm" else "h:mm a", Locale.getDefault()).format(java.util.Date())
+                // TiviMate's bar (preview): the title sits above the line at the bottom, the date and time at the top right
+                topTitle.text = ""
+                topClock.text = java.text.SimpleDateFormat(if (android.text.format.DateFormat.is24HourFormat(this)) "EEE, MMM d, HH:mm" else "EEE, MMM d, h:mm a", Locale.ENGLISH).format(java.util.Date())
+                view.findViewById<TextView>(R.id.tm_title)?.text = title
+                fillChips()
             }
             topBar.animate().alpha(if (v == View.VISIBLE) 1f else 0f).setDuration(180).start()
         })
@@ -81,6 +84,7 @@ class PlayerActivity : BaseActivity() {
         view.controllerAutoShow = false; view.useController = true; view.controllerShowTimeoutMs = 3500
         // the ⚙ on the player's bar opens this app's options (picture, audio, subtitles, speed...), not the small built-in menu
         view.findViewById<View>(androidx.media3.ui.R.id.exo_settings)?.setOnClickListener { options() }
+        view.findViewById<View>(R.id.tm_restart)?.setOnClickListener { player.seekTo(0); player.play() }
         // the picture: TiviMate's display modes (owner, 15 Nov 2026), for this title or for all movies and shows
         applyMode()
         load(url, intent.getLongExtra("from", Resume.get(key)))
@@ -109,6 +113,22 @@ class PlayerActivity : BaseActivity() {
     }
 
     private var reconnects = 0
+
+    /** the small white boxes over the line on the right: 1080P · 25 FPS · AAC 2.0 (as TiviMate shows them) */
+    private fun fillChips() {
+        val box = view.findViewById<LinearLayout>(R.id.tm_info) ?: return
+        box.removeAllViews()
+        val v = player.videoFormat; val a = player.audioFormat
+        val chips = listOfNotNull(
+            v?.takeIf { it.height > 0 }?.let { f -> val h = minOf(f.height, f.width.takeIf { it > 0 } ?: f.height); when { h >= 2000 -> "4K"; h >= 1400 -> "1440P"; h >= 1000 -> "1080P"; h >= 700 -> "720P"; else -> "${h}P" } },
+            v?.frameRate?.takeIf { it > 0 }?.let { "${Math.round(it)} FPS" },
+            a?.let { f -> codec(f.sampleMimeType).uppercase(Locale.ENGLISH).replace("DOLBY DIGITAL+", "E-AC3").replace("DOLBY DIGITAL", "AC3") +
+                when (f.channelCount) { 1 -> " 1.0"; 2 -> " 2.0"; 6 -> " 5.1"; 8 -> " 7.1"; else -> "" } })
+        for (c in chips) box.addView(TextView(this).apply {
+            text = c; textSize = 11f; setTypeface(typeface, android.graphics.Typeface.BOLD); setTextColor(0xFF0B0E14.toInt())
+            setBackgroundResource(R.drawable.tm_chip); setPadding((6 * d).toInt(), (1 * d).toInt(), (6 * d).toInt(), (1 * d).toInt())
+        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = (6 * d).toInt() })
+    }
 
     /** Hardware ↔ Software picture decoding, at once, from the same second (for a film the TV's chip shows badly) */
     private fun switchDecoder() {

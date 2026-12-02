@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"
+    android:layout_margin="5dp" android:background="@drawable/tm_card" android:focusable="true" android:clickable="true">
+    <FrameLayout android:layout_width="match_parent" android:layout_height="200dp">
+        <ImageView android:id="@+id/poster" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop"/>
+        <TextView android:id="@+id/rating" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="bottom|start"
+            android:layout_margin="6dp" android:background="@drawable/tm_badge" android:paddingStart="4dp" android:paddingEnd="4dp"
+            android:textColor="#FFFFFF" android:textSize="11sp" android:textStyle="bold"/>
+        <ProgressBar android:id="@+id/progress" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent"
+            android:layout_height="3dp" android:layout_gravity="bottom" android:max="1000" android:progressDrawable="@drawable/progress_resume" android:visibility="gone"/>
+    </FrameLayout>
+    <!-- one fixed height for every card (the TV grid needs equal heights) -->
+    <TextView android:id="@+id/name" android:layout_width="match_parent" android:layout_height="30dp" android:gravity="center_vertical"
+        android:paddingStart="8dp" android:paddingEnd="8dp" android:singleLine="true" android:ellipsize="marquee" android:marqueeRepeatLimit="marquee_forever"
+        android:textSize="13sp" android:textStyle="bold" android:textColor="@color/tm_text" android:duplicateParentState="true"/>
+</LinearLayout>

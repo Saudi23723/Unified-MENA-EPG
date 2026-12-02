@@ -1,8 +1,15 @@
-name: SAUDI.TV preview copy
+name: SAUDI.TV preview (owner only)
 
-# A copy of the app with another package name (com.saudi1.tv.preview), to see a brand-new install
-# (activation, payment, promo code) on a TV that already has the real app. Put on its own pre-release "saudi1-preview".
+# A look for the owner to try before anything reaches the viewers (owner, 1 Dec 2026: "do a preview, don't send
+# anything to the customers, I try first"). Pushes to the "preview" branch build the app and put it on the
+# pre-release "saudi1-preview" only; the "saudi1" release the TVs update from is never touched.
+# It carries the viewers' current build number, so it installs over the app (nothing is lost) and the next real
+# update replaces it by itself.
+#   https://github.com/Saudi23723/Unified-MENA-EPG/releases/download/saudi1-preview/SAUDI1_preview.apk
 on:
+  push:
+    branches: [preview]
+    paths: ["saudi1/**", ".github/workflows/saudi1_preview.yml"]
   workflow_dispatch:
 
 permissions:
@@ -22,21 +29,23 @@ jobs:
         with: { distribution: temurin, java-version: "17" }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: "8.7" }
-      - name: Find the FFmpeg sound decoder for this Media3 version
+      - name: Find the FFmpeg sound decoder and the viewers' build number
         run: |
           M=$(grep -o 'media3-exoplayer:[0-9.]*' saudi1/app/build.gradle.kts | head -1 | cut -d: -f2)
-          curl -s https://repo1.maven.org/maven2/org/jellyfin/media3/media3-ffmpeg-decoder/maven-metadata.xml | grep -o '<version>[^<]*' | sed 's/<version>//' | tee /tmp/ff.txt
-          V=$(grep "^$M+" /tmp/ff.txt | tail -1)
+          V=$(curl -s https://repo1.maven.org/maven2/org/jellyfin/media3/media3-ffmpeg-decoder/maven-metadata.xml | grep -o '<version>[^<]*' | sed 's/<version>//' | grep "^$M+" | tail -1)
           echo "FFMPEG_VER=$V" >> $GITHUB_ENV
+          N=$(curl -sL "https://github.com/${{ github.repository }}/releases/download/saudi1/version.txt?x=$RANDOM" | tr -dc 0-9)
+          echo "viewers have build $N"
+          echo "BUILD_NUMBER=$N" >> $GITHUB_ENV
       - name: Build
-        env:
-          BUILD_NUMBER: ${{ github.run_number }}
-          APP_SUFFIX: ".preview"
         run: gradle -p saudi1 assembleRelease --no-daemon --console=plain
-      - name: Publish the copy
+      - name: Publish for the owner only
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp saudi1/app/build/outputs/apk/release/app-release.apk SAUDI1_preview.apk
-          gh release view saudi1-preview >/dev/null 2>&1 || gh release create saudi1-preview --title "SAUDI.TV preview copy" --notes "Test copy (com.saudi1.tv.preview) for screenshots of a new install. Not for viewers." --prerelease --latest=false
+          gh release view saudi1-preview >/dev/null 2>&1 || gh release create saudi1-preview --title "SAUDI.TV preview (owner only)" --notes "For the owner to try. Not for viewers." --prerelease --latest=false --target preview
           gh release upload saudi1-preview SAUDI1_preview.apk --clobber
+          echo "preview of build $BUILD_NUMBER (${GITHUB_SHA::7})" > preview_version.txt
+          gh release upload saudi1-preview preview_version.txt --clobber
+          echo "preview ready: build $BUILD_NUMBER"

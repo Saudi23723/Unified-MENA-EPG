@@ -3,221 +3,324 @@ package com.saudi1.tv
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.text.TextUtils
 import android.view.Gravity
+import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
+import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
 import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.ScrollView
+import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.RecyclerView
 import coil.load
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
-/** A movie (plot, Play / Resume) or a series (seasons, episodes). */
-@SuppressLint("SetTextI18n")
+/** A movie or a series in TiviMate's style (preview, owner 1 Dec 2026): the picture large on the right fading into
+ *  the screen, the title, rating, year, seasons, genres, cast and plot on the left, one row of buttons
+ *  (Play S4 E5 / Resume, Trailer, Favorites, History, Download, external player) and, for a series, every episode of
+ *  every season in one row of pictures; the season's name and "5 / 15" follow the focused episode. */
+@SuppressLint("SetTextI18n", "NotifyDataSetChanged")
 class VodDetailActivity : BaseActivity() {
     private val d by lazy { resources.displayMetrics.density }
-    private lateinit var right: LinearLayout
-    private lateinit var episodesBox: LinearLayout
-    private lateinit var seasonsBox: LinearLayout
+    private fun dp(v: Int) = (v * d).toInt()
     private var seasons: Map<String, List<Episode>> = emptyMap()
+    private var eps: List<Pair<String, Episode>> = emptyList()
     private var series = false
     private var id = 0
     private var name = ""
     private var poster = ""
+    private var art = ""
+    private var info: JSONObject? = null
+
+    private lateinit var artView: ImageView
+    private lateinit var titleV: TextView
+    private lateinit var ratingV: TextView
+    private lateinit var lineV: TextView
+    private lateinit var castV: TextView
+    private lateinit var plotV: TextView
+    private lateinit var buttons: LinearLayout
+    private lateinit var seasonV: TextView
+    private lateinit var countV: TextView
+    private var epGrid: androidx.leanback.widget.HorizontalGridView? = null
+    private var playBtn: TextView? = null
+    private var histBtn: TextView? = null
+    private val epAdapter = EpAdapter()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         series = intent.getBooleanExtra("series", false)
         id = intent.getIntExtra("id", 0); name = intent.getStringExtra("name") ?: ""; poster = intent.getStringExtra("poster") ?: ""
-        val root = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding((40 * d).toInt(), (34 * d).toInt(), (40 * d).toInt(), 0) }
-        val img = ImageView(this).apply { scaleType = ImageView.ScaleType.CENTER_CROP }
-        if (poster.isNotEmpty()) img.load(poster) { size(480, 720) }
-        root.addView(img, LinearLayout.LayoutParams((240 * d).toInt(), (360 * d).toInt()))
-        val scroll = ScrollView(this)
-        right = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding((34 * d).toInt(), 0, 0, (60 * d).toInt()) }
-        scroll.addView(right)
-        root.addView(scroll, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f))
-        setContentView(root)
-        right.addView(TextView(this).apply { text = name; textSize = 30f; setTypeface(typeface, Typeface.BOLD) })
-        lifecycleScope.launch {
-            val info = withContext(Dispatchers.IO) { try { if (series) Vod.seriesInfo(id) else Vod.movieInfo(id) } catch (e: Exception) { null } }
-            if (info == null) { line("Could not load the details. Press OK to try playing anyway.", 16f, R.color.text2); if (!series) buttons(null); return@launch }
-            val i = info.optJSONObject("info") ?: JSONObject()
-            val meta = listOf(i.optString("releasedate").ifEmpty { i.optString("releaseDate") }.take(4), i.optString("genre"),
-                i.optString("duration"), i.optString("rating").takeIf { it.isNotEmpty() && it != "0" }?.let { "★ $it" } ?: "")
-                .filter { it.isNotBlank() }.joinToString("   ·   ")
-            if (meta.isNotEmpty()) line(meta, 16f, R.color.text2)
-            val plot = i.optString("plot").ifEmpty { i.optString("description") }
-            if (plot.isNotEmpty()) line(plot, 16f, R.color.text, 5)
-            val cast = i.optString("cast").ifEmpty { i.optString("actors") }
-            if (cast.isNotEmpty()) line("Cast: $cast", 14f, R.color.text2, 2)
-            if (!series) buttons(info.optJSONObject("movie_data")) else seriesUi(info)
-            if (series) {  // ★ for the series (movies have it next to Play)
-                val ext = intent.getStringExtra("ext") ?: ""
-                right.addView(favButton(i.optString("rating")), 2.coerceAtMost(right.childCount))
+        val dm = resources.displayMetrics
+        val bg = getColor(R.color.bg); val clear = bg and 0x00FFFFFF
+        val root = FrameLayout(this).apply { setBackgroundColor(bg) }
+        val aw = (dm.widthPixels * 0.74f).toInt(); val ah = (dm.heightPixels * 0.80f).toInt()
+        artView = ImageView(this).apply { scaleType = ImageView.ScaleType.CENTER_CROP }
+        root.addView(artView, FrameLayout.LayoutParams(aw, ah, Gravity.TOP or Gravity.END))
+        root.addView(View(this).apply { background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(bg, clear or 0xB0000000.toInt(), clear, clear)) },
+            FrameLayout.LayoutParams(aw, ah, Gravity.TOP or Gravity.END))
+        root.addView(View(this).apply { background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(clear, clear, clear or 0xA0000000.toInt(), bg)) },
+            FrameLayout.LayoutParams(aw, ah, Gravity.TOP or Gravity.END))
+
+        val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(44), dp(30), 0, dp(18)) }
+        val textW = (dm.widthPixels * 0.56f).toInt()
+        titleV = TextView(this).apply {
+            text = Vod.shown(name); textSize = 28f; setTypeface(typeface, Typeface.BOLD); setTextColor(0xFFFFFFFF.toInt()); maxLines = 2
+            ellipsize = TextUtils.TruncateAt.END; setShadowLayer(8f, 0f, 0f, 0xAA000000.toInt())
+            textDirection = View.TEXT_DIRECTION_FIRST_STRONG; textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+        }
+        col.addView(titleV, LinearLayout.LayoutParams(textW + dp(120), ViewGroup.LayoutParams.WRAP_CONTENT))
+        val meta = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(0, dp(10), 0, 0) }
+        ratingV = TextView(this).apply { textSize = 12f; setTextColor(0xFFFFFFFF.toInt()); setBackgroundResource(R.drawable.tm_badge); setPadding(dp(5), 0, dp(5), 0); visibility = View.GONE }
+        meta.addView(ratingV, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginEnd = dp(10) })
+        lineV = TextView(this).apply { textSize = 14f; setTextColor(0xE6FFFFFF.toInt()); isSingleLine = true }
+        meta.addView(lineV)
+        col.addView(meta)
+        castV = TextView(this).apply { textSize = 13f; setTextColor(0xE6FFFFFF.toInt()); isSingleLine = true; ellipsize = TextUtils.TruncateAt.END; setPadding(0, dp(8), 0, 0) }
+        col.addView(castV, LinearLayout.LayoutParams(textW, ViewGroup.LayoutParams.WRAP_CONTENT))
+        plotV = TextView(this).apply {
+            textSize = 14f; setTextColor(0xD9FFFFFF.toInt()); maxLines = 3; ellipsize = TextUtils.TruncateAt.END; setPadding(0, dp(8), 0, 0)
+            setLineSpacing(0f, 1.12f); textDirection = View.TEXT_DIRECTION_FIRST_STRONG; textAlignment = View.TEXT_ALIGNMENT_TEXT_START
+        }
+        col.addView(plotV, LinearLayout.LayoutParams(textW, ViewGroup.LayoutParams.WRAP_CONTENT))
+        col.addView(View(this), LinearLayout.LayoutParams(1, 0, 1f))
+        buttons = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, dp(4), dp(44), dp(4)) }
+        col.addView(HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; clipToPadding = false; addView(buttons) })
+        if (series) {
+            val head = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(0, dp(14), dp(44), dp(6)) }
+            seasonV = TextView(this).apply { textSize = 16f; setTypeface(typeface, Typeface.BOLD); setTextColor(0xFFFFFFFF.toInt()) }
+            countV = TextView(this).apply { textSize = 14f; setTextColor(0xFFB4BCCB.toInt()) }
+            head.addView(seasonV, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)); head.addView(countV)
+            col.addView(head)
+            val cardW = dp(236); val cardH = cardW * 9 / 16 + dp(34)
+            epGrid = androidx.leanback.widget.HorizontalGridView(this).apply {
+                setNumRows(1); setItemSpacing(dp(12)); clipToPadding = false; setPadding(0, dp(4), dp(44), dp(4))
+                windowAlignment = androidx.leanback.widget.BaseGridView.WINDOW_ALIGN_NO_EDGE
+                windowAlignmentOffsetPercent = 0f; windowAlignmentOffset = 0; itemAlignmentOffsetPercent = 0f
+                adapter = epAdapter; itemAnimator = null
             }
+            col.addView(epGrid, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, cardH + dp(8)))
+        } else col.addView(View(this), LinearLayout.LayoutParams(1, (dm.heightPixels * 0.18f).toInt()))
+        root.addView(col, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        setContentView(root)
+
+        // what the list already knew shows at once
+        VodInfo.peek(series, id)?.let { fill(it) } ?: run { if (poster.isNotEmpty()) artView.load(poster) { size(1280, 720) } }
+        lifecycleScope.launch {
+            val j = VodInfo.get(series, id)
+            if (j == null) {
+                if (info == null) { plotV.text = "Could not load the details. Press OK to try playing anyway."; if (!series) movieButtons(null) }
+                return@launch
+            }
+            if (info == null) fill(j)
         }
     }
 
-    private fun line(t: String, size: Float, color: Int, max: Int = 1) {
-        right.addView(TextView(this).apply {
-            text = t; textSize = size; setTextColor(getColor(color)); maxLines = max; ellipsize = TextUtils.TruncateAt.END
-            setPadding(0, (10 * d).toInt(), 0, 0)
+    private fun fill(j: JSONObject) {
+        info = j
+        val i = VodInfo.info(j)
+        val r = VodInfo.rating(i.optString("rating"))
+        ratingV.text = r; ratingV.visibility = if (r.isEmpty()) View.GONE else View.VISIBLE
+        lineV.text = VodInfo.line(j, series, "")
+        castV.text = VodInfo.cast(j); plotV.text = VodInfo.plot(j)
+        val a = VodInfo.backdrop(j, poster)
+        if (a.isNotEmpty() && a != art) { art = a; artView.load(a) { crossfade(250); size(1280, 720) } }
+        if (series) seriesUi(j) else movieButtons(j.optJSONObject("movie_data"))
+    }
+
+    // ---- buttons ----
+    private fun button(t: String, go: () -> Unit) = TextView(this).apply {
+        text = t; textSize = 14f; gravity = Gravity.CENTER; isFocusable = true; isClickable = true; isSingleLine = true
+        setTypeface(typeface, Typeface.BOLD); setBackgroundResource(R.drawable.tm_btn); setTextColor(getColorStateList(R.color.tm_text))
+        setPadding(dp(18), dp(9), dp(18), dp(9))
+        setOnClickListener { go() }
+        // ▼ from any button goes to the episode to go on with
+        setOnKeyListener { _, k, e ->
+            if (e.action == KeyEvent.ACTION_DOWN && k == KeyEvent.KEYCODE_DPAD_DOWN && epGrid != null && eps.isNotEmpty()) { focusEpisode(targetIdx()); true } else false
+        }
+    }
+    private fun add(b: TextView) { buttons.addView(b, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginEnd = dp(12) }) }
+
+    private fun commonButtons(url: () -> String?) {
+        val tr = VodInfo.trailer(info)
+        if (tr.isNotEmpty()) add(button("▶  Trailer") {
+            try { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(tr))) } catch (e: Exception) { toastS("No app to play the trailer") }
+        })
+        lateinit var fav: TextView
+        fun favLabel() = if (VodFav.has(series, id)) "★  Remove from Favorites" else "☆  Add to Favorites"
+        fav = button(favLabel()) {
+            val on = VodFav.toggle(series, id, name, poster, intent.getStringExtra("ext") ?: "", VodInfo.info(info).optString("rating"))
+            fav.text = favLabel(); toastS(if (on) "★ Added to Favorites" else "Removed from Favorites")
+        }
+        add(fav)
+        histBtn = button("🗑  Remove from History") {
+            if (series) Resume.list().filter { it.optInt("s") == id || eps.any { (_, e) -> "e${e.id}" == it.optString("k") } }.forEach { Resume.remove(it.optString("k")) }
+            else Resume.remove("m$id")
+            toastS("Removed from History"); refresh()
+        }
+        add(histBtn!!)
+        add(button("⧉  Open in external player") {
+            val u = url() ?: return@button
+            try { startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(android.net.Uri.parse(u), "video/*")) } catch (e: Exception) { toastS("No other player on this TV") }
         })
     }
 
-    private fun button(t: String, primary: Boolean, resume: Boolean = false, go: () -> Unit) = TextView(this).apply {
-        text = t; textSize = 17f; gravity = Gravity.CENTER; isFocusable = true; isClickable = true
-        setTypeface(typeface, Typeface.BOLD)
-        setBackgroundResource(if (resume) R.drawable.resume_bg else if (primary) R.drawable.tile_bg else R.drawable.item_bg)
-        setTextColor(getColorStateList(R.color.on_focus))
-        setPadding((26 * d).toInt(), (12 * d).toInt(), (26 * d).toInt(), (12 * d).toInt())
-        setOnClickListener { go() }
-    }
-
-    private fun buttons(data: JSONObject?) {
+    private fun movieButtons(data: JSONObject?) {
+        buttons.removeAllViews()
         val ext = data?.optString("container_extension")?.ifEmpty { null } ?: intent.getStringExtra("ext") ?: "mp4"
-        val url = Vod.movieUrl(id, ext)
-        val key = "m$id"
-        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, (24 * d).toInt(), 0, 0) }
-        val pos = Resume.get(key)
-        val play = button(if (pos > 0) "▶  Resume from " + hms(pos) else "▶  Play", true, resume = pos > 0) { watch(url, name, key, if (pos > 0) pos else 0) }
-        row.addView(play)
-        if (pos > 0) { row.addView(View(this), LinearLayout.LayoutParams((14 * d).toInt(), 1)); row.addView(button("⟲  From the start", false) { watch(url, name, key, 0) }) }
-        row.addView(View(this), LinearLayout.LayoutParams((14 * d).toInt(), 1))
+        val url = Vod.movieUrl(id, ext); val key = "m$id"
+        playBtn = button("") { val p = Resume.get(key); watch(url, name, key, if (p > 0) p else 0) }
+        add(playBtn!!)
+        add(button("⟲  From the start") { watch(url, name, key, 0) }.also { it.tag = "start" })
+        commonButtons { url }
         lateinit var dl: TextView
         fun dlText() = Downloads.get(key)?.let { if (it.done) "✓  Downloaded" else "⬇  Downloading…" } ?: "⬇  Download"
-        dl = button(dlText(), false) {
-            val it = Downloads.get(key)
-            if (it == null) { askNotify(); Downloads.add(this, key, name, poster, url); toastS("Downloading — watch it later without internet") }
+        dl = button(dlText()) {
+            if (Downloads.get(key) == null) { askNotify(); Downloads.add(this, key, name, poster, url); toastS("Downloading — watch it later without internet") }
             else androidx.appcompat.app.AlertDialog.Builder(this).setTitle(name).setItems(arrayOf("🗑  Delete the download")) { _, _ -> Downloads.remove(this, key); dl.text = dlText() }.show()
             dl.text = dlText()
         }
-        row.addView(dl)
-        row.addView(View(this), LinearLayout.LayoutParams((14 * d).toInt(), 1))
-        row.addView(favButton(""))
-        right.addView(HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(row) })
-        play.requestFocus()
+        add(dl)
+        refresh()
+        playBtn?.requestFocus()
     }
 
-    private fun seriesUi(info: JSONObject) {
-        seasons = Vod.episodes(info)
-        if (seasons.isEmpty()) { line("No episodes", 16f, R.color.text2); return }
-        seasonsBox = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, (22 * d).toInt(), 0, (10 * d).toInt()) }
-        val hs = HorizontalScrollView(this).apply { addView(seasonsBox) }
-        right.addView(hs)
-        episodesBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        var firstBtn: View? = null
-        seasons.keys.forEach { s ->
-            val eps = seasons[s] ?: emptyList()
-            val seen = eps.count { Resume.done("e${it.id}") }
-            val b = button("Season $s" + (if (seen > 0) "  ·  ✓ $seen/${eps.size}" else ""), false) { showSeason(s) }
-            seasonsBox.addView(b, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginEnd = (10 * d).toInt() })
-            if (firstBtn == null) firstBtn = b
-        }
-        // the season of the episode watched last, else the first
-        right.addView(button("⬇  Download this season", false) {
-            val s = App.prefs.getString("last_season_$id", null) ?: seasons.keys.first()
+    private fun seriesUi(j: JSONObject) {
+        seasons = Vod.episodes(j)
+        eps = seasons.flatMap { (s, l) -> l.map { s to it } }
+        buttons.removeAllViews()
+        if (eps.isEmpty()) { seasonV.text = "No episodes"; commonButtons { null }; return }
+        playBtn = button("") { val t = targetIdx(); playEp(t, resume = true) }
+        add(playBtn!!)
+        commonButtons { eps.getOrNull(targetIdx())?.let { (_, e) -> Vod.episodeUrl(e.id, e.ext) } }
+        add(button("⬇  Download season") {
+            val s = eps.getOrNull(targetIdx())?.first ?: return@button
             askNotify()
             seasons[s]?.forEach { e -> Downloads.add(this, "e${e.id}", "$name · S$s E${e.num}", poster, Vod.episodeUrl(e.id, e.ext)) }
-            toastS("Season $s: downloading ${seasons[s]?.size ?: 0} episodes"); showSeason(s)
-        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = (10 * d).toInt() })
-        // the episode watched last (owner, 1 Dec 2026: "the selection goes to the last one"): Continue watching keeps
-        // one line per series, the episode played last (or the next one when that one was finished)
-        lastKey = Resume.list().firstOrNull { it.optInt("s") == id }?.optString("k")
-        val lastSeason = lastKey?.let { k -> seasons.entries.firstOrNull { (_, eps) -> eps.any { "e${it.id}" == k } }?.key }
-        val last = lastSeason ?: App.prefs.getString("last_season_$id", null)?.takeIf { it in seasons } ?: seasons.keys.first()
-        right.addView(episodesBox)
-        showSeason(last)
-        // the episode to go on with gets the focus (owner, 27 Nov 2026): OK on it resumes at the minute it stopped
-        (target ?: firstBtn)?.requestFocus()
+            toastS("Season $s: downloading ${seasons[s]?.size ?: 0} episodes"); epAdapter.notifyDataSetChanged()
+        })
+        epAdapter.notifyDataSetChanged()
+        refresh()
+        val t = targetIdx()
+        epGrid?.selectedPosition = t; label(t)
+        playBtn?.requestFocus()
     }
-    /** the episode to go on with: the one left in the middle, else the one after the last watched, else the first */
-    private var target: View? = null
-    private var lastKey: String? = null
 
-    private fun showSeason(s: String) {
-        App.prefs.edit().putString("last_season_$id", s).apply()
-        episodesBox.removeAllViews()
-        var resumeRow: View? = null; var nextRow: View? = null; var afterDone = false; var firstRow: View? = null; var lastRow: View? = null
-        for (e in seasons[s] ?: emptyList()) {
+    /** the episode to go on with: the one played last (or the one after it when finished), else one left in the
+     *  middle, else the first */
+    private fun targetIdx(): Int {
+        if (eps.isEmpty()) return 0
+        val lastKey = Resume.list().firstOrNull { it.optInt("s") == id }?.optString("k")
+        val li = eps.indexOfFirst { "e${it.second.id}" == lastKey }
+        if (li >= 0) return if (Resume.done(lastKey!!) && li + 1 < eps.size) li + 1 else li
+        val mid = eps.indexOfFirst { val k = "e${it.second.id}"; Resume.get(k) > 0 && !Resume.done(k) }
+        return if (mid >= 0) mid else 0
+    }
+
+    private fun label(i: Int) {
+        val (s, e) = eps.getOrNull(i) ?: return
+        seasonV.text = "Season $s"
+        val l = seasons[s] ?: emptyList()
+        countV.text = "${l.indexOf(e) + 1} / ${l.size}"
+    }
+
+    private fun focusEpisode(i: Int) {
+        val g = epGrid ?: return
+        g.selectedPosition = i
+        g.post { g.findViewHolderForAdapterPosition(i)?.itemView?.requestFocus() ?: g.requestFocus() }
+    }
+
+    /** the Play button and History follow what was watched (also when back from the player) */
+    private fun refresh() {
+        if (series) {
+            val t = targetIdx(); val (s, e) = eps.getOrNull(t) ?: return
+            val p = Resume.get("e${e.id}")
+            playBtn?.text = (if (p > 0 && !Resume.done("e${e.id}")) "▶  Resume S$s E${e.num}" else "▶  Play S$s E${e.num}")
+            histBtn?.visibility = if (Resume.list().any { it.optInt("s") == id }) View.VISIBLE else View.GONE
+        } else {
+            val p = Resume.get("m$id")
+            playBtn?.text = if (p > 0) "▶  Resume " + hms(p) else "▶  Play"
+            buttons.findViewWithTag<View>("start")?.visibility = if (p > 0) View.VISIBLE else View.GONE
+            histBtn?.visibility = if (p > 0) View.VISIBLE else View.GONE
+        }
+    }
+
+    private fun playEp(i: Int, resume: Boolean) {
+        val (s, e) = eps.getOrNull(i) ?: return
+        val key = "e${e.id}"
+        val p = Resume.get(key)
+        watch(Vod.episodeUrl(e.id, e.ext), "$name · S$s E${e.num}", key, if (resume && p > 0 && !Resume.done(key)) p else 0, nextAfter(s, e))
+    }
+
+    // ---- the episodes: one row of pictures for every season ----
+    inner class EpAdapter : RecyclerView.Adapter<EpAdapter.H>() {
+        inner class H(v: View, val img: ImageView, val bar: ProgressBar, val title: TextView, val mark: TextView) : RecyclerView.ViewHolder(v)
+        override fun getItemCount() = eps.size
+        override fun onCreateViewHolder(p: ViewGroup, t: Int): H {
+            val w = dp(236); val ih = w * 9 / 16
+            val card = LinearLayout(this@VodDetailActivity).apply {
+                orientation = LinearLayout.VERTICAL; isFocusable = true; isClickable = true; setBackgroundResource(R.drawable.tm_card); clipToOutline = true
+                layoutParams = RecyclerView.LayoutParams(w, ViewGroup.LayoutParams.WRAP_CONTENT)
+            }
+            val box = FrameLayout(this@VodDetailActivity)
+            val img = ImageView(this@VodDetailActivity).apply { scaleType = ImageView.ScaleType.CENTER_CROP; setBackgroundColor(0xFF1B2130.toInt()) }
+            box.addView(img, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+            val mark = TextView(this@VodDetailActivity).apply { textSize = 11f; setTypeface(typeface, Typeface.BOLD); setTextColor(0xFFFFFFFF.toInt()); setBackgroundResource(R.drawable.tm_badge); setPadding(dp(5), 0, dp(5), 0) }
+            box.addView(mark, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.END).apply { setMargins(dp(6), dp(6), dp(6), dp(6)) })
+            val bar = ProgressBar(this@VodDetailActivity, null, android.R.attr.progressBarStyleHorizontal).apply {
+                max = 1000; progressTintList = android.content.res.ColorStateList.valueOf(0xFFFFC83D.toInt())
+                progressBackgroundTintList = android.content.res.ColorStateList.valueOf(0x55FFFFFF)
+            }
+            box.addView(bar, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(4), Gravity.BOTTOM).apply { setMargins(dp(8), 0, dp(8), dp(6)) })
+            card.addView(box, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ih))
+            val title = TextView(this@VodDetailActivity).apply {
+                textSize = 13f; setTypeface(typeface, Typeface.BOLD); setTextColor(getColorStateList(R.color.tm_text)); isDuplicateParentStateEnabled = true
+                isSingleLine = true; ellipsize = TextUtils.TruncateAt.MARQUEE; marqueeRepeatLimit = -1; gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(10), 0, dp(10), 0)
+            }
+            card.addView(title, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(34)))
+            val h = H(card, img, bar, title, mark)
+            card.setOnFocusChangeListener { _, f -> title.isSelected = f; if (f) label(h.bindingAdapterPosition) }
+            card.setOnClickListener {
+                val i = h.bindingAdapterPosition; val (s, e) = eps.getOrNull(i) ?: return@setOnClickListener
+                val key = "e${e.id}"; val p = Resume.get(key)
+                if (p <= 0 || Resume.done(key)) playEp(i, false)
+                else androidx.appcompat.app.AlertDialog.Builder(this@VodDetailActivity).setTitle("S$s E${e.num}  ·  ${e.title}")
+                    .setItems(arrayOf("▶  Resume from " + hms(p), "⟲  From the beginning")) { _, w -> playEp(i, w == 0) }.show()
+            }
+            // hold OK: download this episode (or delete the download)
+            card.setOnLongClickListener {
+                val i = h.bindingAdapterPosition; val (s, e) = eps.getOrNull(i) ?: return@setOnLongClickListener true
+                val key = "e${e.id}"
+                if (Downloads.get(key) == null) { askNotify(); Downloads.add(this@VodDetailActivity, key, "$name · S$s E${e.num}", poster, Vod.episodeUrl(e.id, e.ext)); toastS("⬇ Downloading E${e.num}") }
+                else { Downloads.remove(this@VodDetailActivity, key); toastS("Download deleted") }
+                notifyItemChanged(i); true
+            }
+            // ▲ back to the buttons (Play first)
+            card.setOnKeyListener { _, k, e -> if (e.action == KeyEvent.ACTION_DOWN && k == KeyEvent.KEYCODE_DPAD_UP) { playBtn?.requestFocus(); true } else false }
+            return h
+        }
+        override fun onBindViewHolder(h: H, i: Int) {
+            val (_, e) = eps[i]
             val key = "e${e.id}"
-            val pos = Resume.get(key)
-            val done = Resume.done(key)
-            val row = LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-                setBackgroundResource(if (pos > 0) R.drawable.resume_row_bg else R.drawable.item_bg); isFocusable = true; isClickable = true
-                setPadding((16 * d).toInt(), (8 * d).toInt(), (16 * d).toInt(), (8 * d).toInt())
-                setOnClickListener {
-                    val p = Resume.get(key)
-                    val go = { from: Long -> watch(Vod.episodeUrl(e.id, e.ext), "$name · S$s E${e.num}", key, from, nextAfter(s, e)) }
-                    if (p <= 0) go(0)
-                    else androidx.appcompat.app.AlertDialog.Builder(this@VodDetailActivity).setTitle("E${e.num}  ·  ${e.title}")
-                        .setItems(arrayOf("▶  Resume from " + hms(p), "⟲  From the beginning")) { _, w -> go(if (w == 0) p else 0) }.show()
-                }
-                // hold OK / long press: download this episode (or delete the download)
-                setOnLongClickListener {
-                    if (Downloads.get(key) == null) { askNotify(); Downloads.add(this@VodDetailActivity, key, "$name · S$s E${e.num}", poster, Vod.episodeUrl(e.id, e.ext)); toastS("⬇ Downloading E${e.num}") }
-                    else { Downloads.remove(this@VodDetailActivity, key); toastS("Download deleted") }
-                    showSeason(s); true
-                }
-            }
-            if (key == lastKey) lastRow = row
-            if (pos > 0 && !done && resumeRow == null) resumeRow = row
-            if (done) { afterDone = true; nextRow = null } else if (afterDone && nextRow == null) nextRow = row
-            // watched / half watched / not yet (owner, 11 Nov 2026): a red ✓ for a finished episode, amber with a bar
-            // for one left in the middle, a green dot for one not seen yet
-            val durMs = Resume.dur(key).takeIf { it > 0 } ?: parseDur(e.duration)
-            val (chipTxt, chipCol) = when {
-                done -> "✓  Watched" to 0xFFDC2626.toInt()
-                pos > 0 -> "▶  " + hms(pos) to 0xFFF59E0B.toInt()
-                else -> "●  New" to 0xFF10B981.toInt()
-            }
-            row.orientation = LinearLayout.VERTICAL
-            val line = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; isDuplicateParentStateEnabled = true }
-            line.addView(TextView(this).apply {
-                text = chipTxt; textSize = 12f; setTypeface(typeface, Typeface.BOLD); setTextColor(0xFFFFFFFF.toInt()); gravity = Gravity.CENTER
-                background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = 20 * d; setColor(chipCol) }
-                setPadding((10 * d).toInt(), (3 * d).toInt(), (10 * d).toInt(), (3 * d).toInt())
-            }, LinearLayout.LayoutParams((104 * d).toInt(), ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginEnd = (12 * d).toInt() })
-            line.addView(TextView(this).apply { text = "E${e.num}"; textSize = 16f; setTypeface(typeface, Typeface.BOLD); setTextColor(getColorStateList(R.color.on_focus)); isDuplicateParentStateEnabled = true },
-                LinearLayout.LayoutParams((60 * d).toInt(), ViewGroup.LayoutParams.WRAP_CONTENT))
-            line.addView(TextView(this).apply {
-                text = (Downloads.get(key)?.let { if (it.done) "⬇✓ " else "⬇… " } ?: "") + e.title + (if (e.duration.isNotEmpty()) "   ·   ${e.duration}" else "")
-                textSize = 15f; maxLines = 2; ellipsize = TextUtils.TruncateAt.END; setTextColor(getColorStateList(R.color.on_focus)); isDuplicateParentStateEnabled = true
-            }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-            row.addView(line)
-            if (pos > 0 && durMs > 0) {
-                val bar = android.widget.ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
-                    max = 1000; progress = (pos * 1000 / durMs).toInt().coerceIn(0, 1000)
-                    progressTintList = android.content.res.ColorStateList.valueOf(0xFFF59E0B.toInt())
-                    progressBackgroundTintList = android.content.res.ColorStateList.valueOf(0x33FFFFFF)
-                }
-                row.addView(bar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (4 * d).toInt()).apply { topMargin = (6 * d).toInt() })
-            }
-            if (done) row.alpha = 0.72f
-            if (firstRow == null) firstRow = row
-            episodesBox.addView(row, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = (6 * d).toInt() })
+            h.title.text = "E${e.num}. " + e.title.ifBlank { name }
+            val pic = e.image.takeIf { it.startsWith("http") } ?: art.ifEmpty { poster }
+            if (pic.isNotEmpty()) h.img.load(pic) { size(480, 270); crossfade(150) } else h.img.setImageDrawable(null)
+            val pos = Resume.get(key); val done = Resume.done(key)
+            val dur = Resume.dur(key).takeIf { it > 0 } ?: parseDur(e.duration)
+            h.bar.visibility = if (pos > 0 && dur > 0 && !done) View.VISIBLE else View.GONE
+            h.bar.progress = if (dur > 0) (pos * 1000 / dur).toInt().coerceIn(0, 1000) else 0
+            val dl = Downloads.get(key)
+            h.mark.text = when { done -> "✓"; dl != null -> if (dl.done) "⬇✓" else "⬇…"; else -> "" }
+            h.mark.visibility = if (h.mark.text.isEmpty()) View.GONE else View.VISIBLE
+            h.itemView.alpha = if (done) 0.75f else 1f
         }
-        target = lastRow ?: resumeRow ?: nextRow ?: firstRow
-    }
-
-    private fun favButton(rating: String): TextView {
-        lateinit var b: TextView
-        fun label() = if (VodFav.has(series, id)) "★  In Favorites" else "☆  Add to Favorites"
-        b = button(label(), false) {
-            val on = VodFav.toggle(series, id, name, poster, intent.getStringExtra("ext") ?: "", rating)
-            b.text = label(); toastS(if (on) "★ Added to Favorites" else "Removed from Favorites")
-        }
-        return b
     }
 
     /** "00:42:10" / "42:10" / "45 min" -> milliseconds */
@@ -262,9 +365,13 @@ class VodDetailActivity : BaseActivity() {
 
     override fun onResume() {
         super.onResume()
-        if (series && seasons.isNotEmpty()) {
-            lastKey = Resume.list().firstOrNull { it.optInt("s") == id }?.optString("k")
-            App.prefs.getString("last_season_$id", null)?.let { showSeason(it); target?.post { target?.requestFocus() } }
-        }
+        // back from the player: the marks, the bars and "Resume S4 E6" follow what was just watched
+        if (eps.isNotEmpty()) {
+            epAdapter.notifyDataSetChanged()
+            val had = epGrid?.hasFocus() == true
+            refresh()
+            val t = targetIdx(); label(t)
+            if (had) focusEpisode(t) else epGrid?.selectedPosition = t
+        } else if (!series && info != null) refresh()
     }
 }

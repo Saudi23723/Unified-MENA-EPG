@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TiviMate-style card (preview, owner 1 Dec 2026): a quiet glass card, white when focused -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true"><shape><solid android:color="#FFFFFFFF"/><corners android:radius="8dp"/></shape></item>
+    <item><shape><solid android:color="#1FFFFFFF"/><corners android:radius="8dp"/></shape></item>
+</selector>
