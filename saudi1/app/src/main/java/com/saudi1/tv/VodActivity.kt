@@ -124,7 +124,7 @@ class VodActivity : BaseActivity() {
         // the focused poster grows a little: nothing around it cuts it off
         // the posters are drawn only inside their own area: drawn outside it, rows leaving the screen showed over the big
         // title (the "ghost" posters, owner 1 Dec 2026); the top padding leaves room for the focused one to grow
-        grid.clipChildren = true; grid.clipToPadding = false
+        grid.clipChildren = true; grid.clipToPadding = false; grid.overScrollMode = View.OVER_SCROLL_NEVER
         grid.setPadding(grid.paddingLeft, (12 * resources.displayMetrics.density).toInt(), grid.paddingRight, grid.paddingBottom)
         findViewById<TextView>(R.id.vodSort).apply {
             setTextColor(getColorStateList(R.color.tm_text)); setOnClickListener { sortDialog() }; text = "⇅  " + sortNames[sort]
@@ -376,6 +376,12 @@ class VodActivity : BaseActivity() {
         if (current == RESUME) {
             val key = (if (series) "e" else "m") + it.id
             val r = Resume.entry(key)
+            // a series whose episode was finished and whose next one is not known here: its page, on the next episode
+            if (r != null && r.optBoolean("fin") && r.optInt("s", 0) != 0) {
+                startActivity(Intent(this, VodDetailActivity::class.java).putExtra("t0", android.os.SystemClock.uptimeMillis()).putExtra("series", true)
+                    .putExtra("id", r.optInt("s")).putExtra("name", it.name.substringBefore(" · S")).putExtra("poster", it.poster))
+                return
+            }
             val n = r?.optJSONArray("n")
             fun go(from: Long) {
                 val i = Intent(this, PlayerActivity::class.java).putExtra("url", it.ext).putExtra("title", it.name)
@@ -550,13 +556,17 @@ class VodActivity : BaseActivity() {
             val key = (if (series) "e" else "m") + it.id
             val r = resumeOf[key]; val pos = r?.get(0) ?: 0L; val dur = r?.get(1) ?: 0L
             // where it stopped and how much is left, easy to see from the sofa (owner, 1 Dec 2026)
-            val show = pos > 0 && (!series || current == RESUME)
+            val upNext = series && current == RESUME && pos <= 0
+            val fin = upNext && Resume.entry(key)?.optBoolean("fin") == true
+            val show = (pos > 0 && (!series || current == RESUME)) || upNext
             h.progress.visibility = if (show) View.VISIBLE else View.GONE
             h.progress.progress = if (dur > 0) (pos * 1000 / dur).toInt().coerceIn(30, 1000) else 0
             val leftMin = if (dur > pos) ((dur - pos) / 60_000).coerceAtLeast(1) else 0
             // Continue watching: the episode and what is left, in a clear box ("S2 E5 · 32 min left")
             val ep = if (current == RESUME) Regex("S\\d+\\s*E\\d+").find(it.name)?.value else null
-            h.left.text = if (!show) "" else (ep?.let { e -> "$e  ·  " } ?: "") + (if (dur <= 0) fmtMin(pos / 60_000) + " watched" else fmtMin(leftMin) + " left")
+            h.left.text = if (!show) "" else if (upNext) (if (fin) (ep?.let { e -> "$e ✓  ·  " } ?: "") + "Next episode" else (ep?.let { e -> "$e  ·  " } ?: "") + "Up next")
+                else (ep?.let { e -> "$e  ·  " } ?: "") + (if (dur <= 0) fmtMin(pos / 60_000) + " watched" else fmtMin(leftMin) + " left")
+            if (upNext) h.progress.visibility = View.GONE
             h.left.visibility = if (show) View.VISIBLE else View.GONE
             h.shade.visibility = h.left.visibility
         }

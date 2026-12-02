@@ -105,7 +105,7 @@ class VodDetailActivity : BaseActivity() {
                 clipToPadding = true; clipChildren = true; setPadding(0, 0, 0, dp(12))
                 windowAlignment = androidx.leanback.widget.BaseGridView.WINDOW_ALIGN_NO_EDGE
                 windowAlignmentOffsetPercent = 0f; windowAlignmentOffset = 0; itemAlignmentOffsetPercent = 0f
-                adapter = rowAdapter; itemAnimator = null
+                adapter = rowAdapter; itemAnimator = null; overScrollMode = View.OVER_SCROLL_NEVER
             }
             col.addView(rowsV, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         } else col.addView(View(this), LinearLayout.LayoutParams(1, (dm.heightPixels * 0.18f).toInt()))
@@ -287,6 +287,8 @@ class VodDetailActivity : BaseActivity() {
                 setNumRows(1); setItemSpacing(dp(16)); clipToPadding = false; clipChildren = false; setPadding(dp(10), dp(13), dp(44), dp(13))
                 windowAlignment = androidx.leanback.widget.BaseGridView.WINDOW_ALIGN_NO_EDGE
                 windowAlignmentOffsetPercent = 0f; windowAlignmentOffset = 0; itemAlignmentOffsetPercent = 0f; itemAnimator = null
+                // no stretch at the ends when dragged by finger (owner, 1 Dec 2026: the tablet smeared the episodes)
+                overScrollMode = View.OVER_SCROLL_NEVER
             }
             box.addView(hg, LinearLayout.LayoutParams(dm().widthPixels - dp(44), cardH + dp(34)))
             return H(box, title, count, hg)

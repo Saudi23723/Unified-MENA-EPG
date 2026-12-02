@@ -331,7 +331,16 @@ object Resume {
         val e = App.prefs.edit()
         if (dur > 0 && pos > dur - 90_000) {   // finished: off the list, and the next episode takes its place (owner, 17 Nov 2026)
             e.remove(pk(key)).remove("pos_$key").putBoolean(dk(key), true); e.apply(); drop(key)
+            // one place per series, always the newest (owner, 1 Dec 2026: "it keeps the episode before, not the one
+            // after"): whatever this series had in the list goes, finished or not
+            if (sid != 0) App.prefs.edit().putString(lk(), JSONArray(list().filterNot { it.optInt("s", 0) == sid }).toString()).apply()
             val n = next?.optJSONArray(0)
+            if (n == null && sid != 0) {
+                // the next episode is not known here: the series stays, and opening it goes to its page on the next one
+                val a = list().toMutableList()
+                a.add(0, JSONObject().put("k", key).put("t", title).put("p", poster).put("u", url).put("pos", 0).put("dur", 0).put("s", sid).put("fin", true))
+                App.prefs.edit().putString(lk(), JSONArray(a.take(30)).toString()).apply()
+            }
             if (n != null) {
                 val rest = JSONArray(); for (i in 1 until next.length()) rest.put(next.get(i))
                 val a = list().filterNot { it.optString("k") == n.optString(2) || sameSeries(it, sid, n.optString(2), poster) }.toMutableList()
@@ -340,7 +349,8 @@ object Resume {
             }
             return
         }
-        else if (pos > 60_000) {
+        // an episode of a series counts after 15 s (the next one started replaces the one before); a movie after a minute
+        else if (pos > (if (sid != 0) 15_000 else 60_000)) {
             e.putLong(pk(key), pos)
             val a = list().filterNot { it.optString("k") == key || sameSeries(it, sid, key, poster) }.toMutableList()
             a.add(0, JSONObject().put("k", key).put("t", title).put("p", poster).put("u", url).put("pos", pos).put("dur", dur).put("s", sid).apply { if (next != null) put("n", next) })

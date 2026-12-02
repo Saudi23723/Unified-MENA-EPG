@@ -52,7 +52,16 @@ class HomeActivity : BaseActivity() {
     // fills with its colour, gets an even white edge and grows a little.
     private val d by lazy { resources.displayMetrics.density }
     private fun dp(v: Float) = (v * d).toInt()
-    private val k by lazy { if (isTouch) 0.8f else 1f }
+    // the size of Home on a touch screen follows the screen (owner, 1 Dec 2026: tiny on the tablet): the block of tiles
+    // takes the width it can and the height left under the clock; the TV stays as it is
+    private val k by lazy {
+        if (!isTouch) 1f else {
+            val c = resources.configuration
+            val w = (c.screenWidthDp - 44) * 0.92f / 636f
+            val h = (c.screenHeightDp - 14 - 40 - 96 - 26) / 376f
+            minOf(w, h).coerceIn(0.6f, 2.2f)
+        }
+    }
     private var liveName: TextView? = null
     private var liveCard: View? = null
     private var liveNow: TextView? = null
@@ -114,7 +123,7 @@ class HomeActivity : BaseActivity() {
         val t = Theme.now
         focusFx(v, solid(t.tile, 14f, Theme.edge(t)), solid(t.focus, 14f), 14f) { f ->
             lb.setTextColor(if (f) t.ink else 0xFFE6E9F0.toInt()); ic.imageTintList = android.content.res.ColorStateList.valueOf(if (f) t.ink else 0xFFFFFFFF.toInt()) }
-        row.addView(v, LinearLayout.LayoutParams(0, dp(68f * k), 1f).apply { if (!last) marginEnd = dp(CHIP_GAP) })
+        row.addView(v, LinearLayout.LayoutParams(0, dp(68f * k), 1f).apply { if (!last) marginEnd = dp(CHIP_GAP * k) })
     }
     private val CHIP_GAP = 16f
 
@@ -134,7 +143,7 @@ class HomeActivity : BaseActivity() {
         v.setOnClickListener { vpnTap() }
         focusFx(v, vpnBg, solid(0xFFF2F4F8.toInt(), 14f), 14f) { f ->
             val c = if (f) 0xFF0B0E14.toInt() else 0xFFFFFFFF.toInt(); lb.setTextColor(c); ic.imageTintList = android.content.res.ColorStateList.valueOf(c) }
-        row.addView(v, LinearLayout.LayoutParams(0, dp(68f * k), 1f).apply { marginEnd = dp(CHIP_GAP) })
+        row.addView(v, LinearLayout.LayoutParams(0, dp(68f * k), 1f).apply { marginEnd = dp(CHIP_GAP * k) })
         vpnBtn = v; vpnLb = lb; vpnIc = ic
         vpnShow()
     }
@@ -180,7 +189,7 @@ class HomeActivity : BaseActivity() {
         val logo = SpannableString("SAUDI.TV"); logo.setSpan(ForegroundColorSpan(t.accent), 5, 8, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         findViewById<TextView>(R.id.logo).text = logo
         main.gravity = android.view.Gravity.CENTER_HORIZONTAL
-        val size = dp(188f * k); val gap = dp(36f); val width = size * 3 + gap * 2
+        val size = dp(188f * k); val gap = dp(36f * k); val width = size * 3 + gap * 2
         fun focusable(v: View, r: Float, parts: List<View>) {
             val rest = solid(t.tile, r, Theme.edge(t)); val on = solid(t.focus, r)
             v.background = rest
@@ -232,7 +241,7 @@ class HomeActivity : BaseActivity() {
         wide(R.drawable.hp_ic_sports, "Sports today", true) { open(SportsActivity::class.java) }
         val wrap2 = LinearLayout(this).apply { gravity = android.view.Gravity.CENTER_HORIZONTAL; clipChildren = false }
         wrap2.addView(two, LinearLayout.LayoutParams(width, -2))
-        col.addView(wrap2, col.indexOfChild(small), LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(30f) })
+        col.addView(wrap2, col.indexOfChild(small), LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(30f * k) })
 
         // the small buttons: one even row, the same width again
         small.gravity = android.view.Gravity.CENTER_HORIZONTAL
@@ -244,7 +253,7 @@ class HomeActivity : BaseActivity() {
         chip(row, R.drawable.hp_ic_epg, "Update EPG") { updateEpg() }
         vpnChip(row)
         chip(row, R.drawable.hp_ic_settings, "Settings", last = true) { startActivity(Intent(this, SettingsActivity::class.java)) }
-        (small.layoutParams as? LinearLayout.LayoutParams)?.topMargin = dp(26f)
+        (small.layoutParams as? LinearLayout.LayoutParams)?.topMargin = dp(26f * k)
         live.requestFocus()
         if (isTouch) findViewById<View>(R.id.homeCol).setPadding(dp(22f), dp(14f), dp(22f), dp(40f))
     }
