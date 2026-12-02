@@ -1,0 +1,28 @@
+name: "Spain guide probe (one-off)"
+# Owner, 1 Dec 2026: "ES M+ channels ... make sure to put all its epg's". Lists the Spanish guide's channel ids for
+# Movistar Plus+ Deportes and DAZN, with how many programmes each has, through att_epg.py's own source reader.
+on:
+  push:
+    branches: [preview]
+    paths: [".github/workflows/es_probe.yml"]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - run: pip install requests lxml 2>/dev/null | tail -1
+      - name: Probe
+        run: |
+          python - <<'PY'
+          import att_epg, gzip, io, re, urllib.request, collections
+          for src in ("ES1",):
+              url = att_epg.source_url(src); print(src, "->", url.split("/")[2])
+              raw = urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=120).read()
+              d = gzip.decompress(raw).decode("utf-8", "replace")
+              ids = re.findall(r'<channel id="([^"]+)">\s*<display-name[^>]*>([^<]*)', d)
+              cnt = collections.Counter(re.findall(r'<programme[^>]*channel="([^"]+)"', d))
+              for i, n in ids:
+                  if re.search(r"(?i)deporte|dazn|m\+|movistar|liga|vamos|ellas", i + " " + n):
+                      print(f"  {i} | {n} | {cnt.get(i, 0)}")
+          PY
