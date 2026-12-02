@@ -253,17 +253,32 @@ class HomeActivity : BaseActivity() {
     private var epgBusy = false
     private fun updateEpg() {
         if (epgBusy) return
+        // the owner picks the groups (1 Dec 2026): a list of the Live groups with ticks, remembered for the next time;
+        // the first time: Favorites and the last group
+        val gs = Api.groups.filter { it.id != Api.DASH && it.channels.any { c -> c.id > 0 } }
+        if (gs.isEmpty()) { android.widget.Toast.makeText(this, "No channels yet", android.widget.Toast.LENGTH_SHORT).show(); return }
+        val saved = App.prefs.getStringSet("epg_groups", null) ?: setOf(Api.FAV, Prefs.lastGroup)
+        val chk = BooleanArray(gs.size) { gs[it].id in saved }
+        val names = gs.map { it.name + "  (" + it.channels.count { c -> c.id > 0 } + ")" }.toTypedArray()
+        androidx.appcompat.app.AlertDialog.Builder(this).setTitle("Update EPG · pick the groups")
+            .setMultiChoiceItems(names, chk) { _, w, on -> chk[w] = on }
+            .setPositiveButton("Update") { _, _ ->
+                val pick = gs.filterIndexed { i, _ -> chk[i] }
+                App.prefs.edit().putStringSet("epg_groups", pick.map { it.id }.toSet()).apply()
+                if (pick.isNotEmpty()) runEpg(pick.flatMap { it.channels })
+            }
+            .setNeutralButton("All") { _, _ -> App.prefs.edit().putStringSet("epg_groups", gs.map { it.id }.toSet()).apply(); runEpg(gs.flatMap { it.channels }) }
+            .setNegativeButton("Cancel", null).show()
+    }
+    /** reads the guides again from the repo only (never the provider), eight at a time, the count on Home; a channel
+     *  whose new guide does not come keeps the one it had */
+    private fun runEpg(cs: List<Channel>) {
         epgBusy = true
         lifecycleScope.launch {
             try {
-                status.text = "Updating EPG…"
-                // nothing is thrown away (owner, 1 Dec 2026): each guide is read again and replaces the one kept
-                // only when the new one came in; a channel whose new guide fails keeps the one it had
-                val fav = Api.groups.firstOrNull { it.id == Api.FAV }?.channels ?: emptyList()
-                val last = Api.groups.firstOrNull { it.id == Prefs.lastGroup }?.channels ?: emptyList()
-                val on = listOfNotNull(Api.byId[Prefs.lastChannel])
-                val list = (on + fav + last).filter { it.id > 0 }.distinctBy { it.id }.take(400)
+                val list = cs.filter { it.id > 0 }.distinctBy { it.id }
                 var done = 0; var fresh = 0
+                status.text = "Updating EPG…  0 / ${list.size}"
                 withContext(Dispatchers.IO) {
                     Api.refreshMaps(list)
                     list.chunked(8).forEach { part ->
@@ -272,7 +287,7 @@ class HomeActivity : BaseActivity() {
                         withContext(Dispatchers.Main) { status.text = "Updating EPG…  $done / ${list.size}" }
                     }
                 }
-                status.text = "EPG updated · $fresh of ${list.size} channels refreshed"
+                status.text = "EPG updated · $fresh of ${list.size} channels have a guide"
                 android.widget.Toast.makeText(this@HomeActivity, "EPG updated", android.widget.Toast.LENGTH_SHORT).show()
                 showLast()
             } finally { epgBusy = false }
