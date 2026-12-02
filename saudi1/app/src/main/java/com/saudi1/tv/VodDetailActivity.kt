@@ -213,7 +213,7 @@ class VodDetailActivity : BaseActivity() {
             else androidx.appcompat.app.AlertDialog.Builder(this).setTitle(name).setItems(arrayOf("🗑  Delete the download")) { _, _ -> Downloads.remove(this, key); dl.text = dlText() }.show()
             dl.text = dlText()
         }
-        add(dl)
+        if (Downloads.enabled) add(dl)
         refresh()
         playBtn?.requestFocus()
     }
@@ -235,7 +235,7 @@ class VodDetailActivity : BaseActivity() {
                 .setSingleChoiceItems(names, rowOf(targetIdx())) { d, r -> d.dismiss(); focusEpisode(seasonStart.getOrNull(r) ?: 0) }.show()
         })
         commonButtons { eps.getOrNull(targetIdx())?.let { (_, e) -> Vod.episodeUrl(e.id, e.ext) } }
-        add(button("⬇  Download season") {
+        if (Downloads.enabled) add(button("⬇  Download season") {
             val s = eps.getOrNull(targetIdx())?.first ?: return@button
             askNotify()
             seasons[s]?.forEach { e -> Downloads.add(this, "e${e.id}", "$name · S$s E${e.num}", poster, Vod.episodeUrl(e.id, e.ext)) }
@@ -393,6 +393,7 @@ class VodDetailActivity : BaseActivity() {
             card.setOnLongClickListener {
                 val i = start + h.bindingAdapterPosition; val (s, e) = eps.getOrNull(i) ?: return@setOnLongClickListener true
                 val key = "e${e.id}"
+                if (!Downloads.enabled) return@setOnLongClickListener true
                 if (Downloads.get(key) == null) { askNotify(); Downloads.add(this@VodDetailActivity, key, "$name · S$s E${e.num}", poster, Vod.episodeUrl(e.id, e.ext)); toastS("⬇ Downloading E${e.num}") }
                 else { Downloads.remove(this@VodDetailActivity, key); toastS("Download deleted") }
                 notifyItemChanged(i - start); true
