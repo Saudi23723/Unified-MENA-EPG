@@ -317,6 +317,11 @@ class PlayerActivity : BaseActivity() {
         // the menus (bottom bar, side panels): Back closes the top one, the other keys move in them
         if (menus.isNotEmpty()) {
             if (e.keyCode == KeyEvent.KEYCODE_BACK) { if (e.action == KeyEvent.ACTION_UP) popMenu(); return true }
+            // ▲ on the options bar goes back up to the Pause bar (owner, 1 Dec 2026)
+            if (e.keyCode == KeyEvent.KEYCODE_DPAD_UP && menus.size == 1) {
+                if (e.action == KeyEvent.ACTION_DOWN && e.repeatCount == 0) { popMenu(); view.showController() }
+                return true
+            }
             return super.dispatchKeyEvent(e)
         }
         // Back with the bar (seek bar, buttons) showing: only the bar goes, the picture stays (owner, 17 Nov 2026)

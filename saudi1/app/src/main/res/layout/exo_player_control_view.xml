@@ -30,9 +30,9 @@
             <!-- five buttons, the same on both sides, so Play is exactly in the middle of the screen -->
             <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center_horizontal|top" android:orientation="horizontal">
                 <ImageButton android:id="@+id/tm_prev" android:layout_width="44dp" android:layout_height="44dp" android:layout_marginTop="8dp" android:layout_marginEnd="18dp"
-                    android:background="@drawable/tm_round_btn" android:focusable="false" android:src="@drawable/tm_ic_prev" android:scaleType="center"/>
+                    android:background="@drawable/tm_round_btn" android:visibility="gone" android:focusable="false" android:src="@drawable/tm_ic_prev" android:scaleType="center"/>
                 <ImageButton android:id="@id/exo_rew" android:layout_width="44dp" android:layout_height="44dp" android:layout_marginTop="8dp" android:layout_marginEnd="18dp"
-                    android:background="@drawable/tm_round_btn" android:focusable="false" android:src="@drawable/tm_ic_rew" android:scaleType="center"/>
+                    android:background="@drawable/tm_round_btn" android:visibility="gone" android:focusable="false" android:src="@drawable/tm_ic_rew" android:scaleType="center"/>
                 <LinearLayout android:layout_width="60dp" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center_horizontal">
                     <ImageButton android:id="@id/exo_play_pause" android:layout_width="60dp" android:layout_height="60dp" android:background="@drawable/tm_play_bg" android:focusable="false"
                         android:tint="#0B0E14" android:scaleType="fitCenter" android:padding="17dp"/>
@@ -41,12 +41,12 @@
                         android:src="@drawable/tm_ic_more" android:scaleType="fitCenter" android:padding="1dp"/>
                 </LinearLayout>
                 <ImageButton android:id="@id/exo_ffwd" android:layout_width="44dp" android:layout_height="44dp" android:layout_marginTop="8dp" android:layout_marginStart="18dp"
-                    android:background="@drawable/tm_round_btn" android:focusable="false" android:src="@drawable/tm_ic_ffwd" android:scaleType="center"/>
+                    android:background="@drawable/tm_round_btn" android:visibility="gone" android:focusable="false" android:src="@drawable/tm_ic_ffwd" android:scaleType="center"/>
                 <ImageButton android:id="@+id/tm_next" android:layout_width="44dp" android:layout_height="44dp" android:layout_marginTop="8dp" android:layout_marginStart="18dp"
-                    android:background="@drawable/tm_round_btn" android:focusable="false" android:src="@drawable/tm_ic_next" android:scaleType="center"/>
+                    android:background="@drawable/tm_round_btn" android:visibility="gone" android:focusable="false" android:src="@drawable/tm_ic_next" android:scaleType="center"/>
             </LinearLayout>
             <ImageButton android:id="@+id/tm_restart" android:layout_width="44dp" android:layout_height="44dp" android:layout_gravity="end|top" android:layout_marginTop="8dp"
-                android:background="@drawable/tm_round_btn" android:focusable="false" android:src="@drawable/tm_ic_restart" android:scaleType="center"/>
+                android:background="@drawable/tm_round_btn" android:visibility="gone" android:focusable="false" android:src="@drawable/tm_ic_restart" android:scaleType="center"/>
         </FrameLayout>
     </LinearLayout>
 </merge>

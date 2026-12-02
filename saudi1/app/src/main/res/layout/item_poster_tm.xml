@@ -4,14 +4,19 @@
     android:layout_margin="7dp" android:padding="3dp" android:background="@drawable/tm_card" android:focusable="true" android:clickable="true">
     <FrameLayout android:layout_width="match_parent" android:layout_height="200dp">
         <ImageView android:id="@+id/poster" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop"/>
-        <TextView android:id="@+id/rating" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="bottom|start"
+        <TextView android:id="@+id/rating" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="top|start"
             android:layout_margin="6dp" android:background="@drawable/tm_badge" android:paddingStart="4dp" android:paddingEnd="4dp"
-            android:textColor="#FFFFFF" android:textSize="11sp" android:textStyle="bold"/>
+            android:textColor="#FFFFFF" android:textSize="12sp" android:textStyle="bold"/>
+        <!-- where it stopped (owner, 1 Dec 2026): a dark shade, "1h 12m left" in amber, a thick amber line along the bottom -->
+        <View android:id="@+id/shade" android:layout_width="match_parent" android:layout_height="64dp" android:layout_gravity="bottom"
+            android:background="@drawable/tm_left_shade" android:visibility="gone"/>
+        <TextView android:id="@+id/left" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="bottom|start"
+            android:layout_marginStart="8dp" android:layout_marginBottom="12dp" android:textColor="#FFC83D" android:textSize="14sp" android:textStyle="bold"
+            android:shadowColor="#E6000000" android:shadowRadius="4" android:visibility="gone"/>
         <ProgressBar android:id="@+id/progress" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent"
-            android:layout_height="3dp" android:layout_gravity="bottom" android:max="1000" android:progressDrawable="@drawable/progress_resume" android:visibility="gone"/>
+            android:layout_height="6dp" android:layout_gravity="bottom" android:max="1000" android:progressDrawable="@drawable/left_progress" android:visibility="gone"/>
     </FrameLayout>
-    <!-- one fixed height for every card (the TV grid needs equal heights) -->
-    <TextView android:id="@+id/name" android:layout_width="match_parent" android:layout_height="30dp" android:gravity="center_vertical"
+    <TextView android:id="@+id/name" android:layout_width="match_parent" android:layout_height="34dp" android:gravity="center_vertical"
         android:paddingStart="8dp" android:paddingEnd="8dp" android:singleLine="true" android:ellipsize="marquee" android:marqueeRepeatLimit="marquee_forever"
-        android:textSize="13sp" android:textStyle="bold" android:textColor="@color/tm_text" android:duplicateParentState="true"/>
+        android:textSize="15sp" android:textStyle="bold" android:textColor="@color/tm_text" android:duplicateParentState="true"/>
 </LinearLayout>

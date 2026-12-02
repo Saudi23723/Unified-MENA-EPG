@@ -386,6 +386,8 @@ class VodActivity : BaseActivity() {
             .putExtra("name", it.name).putExtra("poster", it.poster).putExtra("ext", it.ext))
     }
 
+    private fun fmtMin(m: Long) = if (m >= 60) "${m / 60}h ${m % 60}m" else "$m min"
+
     /** "★ 7.5" without String.format for every poster drawn */
     private fun ratingText(r: String): String {
         val v = r.toDoubleOrNull() ?: return ""
@@ -410,8 +412,14 @@ class VodActivity : BaseActivity() {
     /** a real poster shape (2:3) for the width a column has (known before the first layout too) */
     private fun posterH(): Int {
         val d = resources.displayMetrics.density
-        val gw = if (grid.width > 0) grid.width else resources.displayMetrics.widthPixels - (266 * d).toInt()
-        return (((gw - grid.paddingLeft - grid.paddingRight) / COLS - (20 * d).toInt()) * 3 / 2).coerceAtLeast((90 * d).toInt())
+        val gw = if (grid.width > 0) grid.width else resources.displayMetrics.widthPixels - (308 * d).toInt()
+        val byWidth = ((gw - grid.paddingLeft - grid.paddingRight) / COLS - (20 * d).toInt()) * 3 / 2
+        // one whole row under the big title and the top of the next one, never a row cut in half (owner, 1 Dec 2026:
+        // "the page looks cut")
+        val dm = resources.displayMetrics
+        val gh = if (grid.height > 0) grid.height else (dm.heightPixels - (20 * d) - dm.heightPixels * 0.36f - 36 * d).toInt()
+        val byHeight = (gh * 0.78f).toInt() - (34 + 20 + 6) .let { (it * d).toInt() }
+        return minOf(byWidth, byHeight).coerceAtLeast((90 * d).toInt())
     }
 
     private var lastStep = 0L
@@ -472,6 +480,7 @@ class VodActivity : BaseActivity() {
         inner class H(v: View) : RecyclerView.ViewHolder(v) {
             val poster: ImageView = v.findViewById(R.id.poster); val name: TextView = v.findViewById(R.id.name)
             val rating: TextView = v.findViewById(R.id.rating); val progress: ProgressBar = v.findViewById(R.id.progress)
+            val left: TextView = v.findViewById(R.id.left); val shade: View = v.findViewById(R.id.shade)
         }
         override fun getItemCount() = items.size
         override fun onCreateViewHolder(p: ViewGroup, t: Int): H {
@@ -526,8 +535,14 @@ class VodActivity : BaseActivity() {
             if (it.poster.isEmpty()) h.poster.setImageResource(R.drawable.banner) else h.poster.load(it.poster) { size(pw, ph); error(R.drawable.banner) }
             val key = (if (series) "e" else "m") + it.id
             val r = resumeOf[key]; val pos = r?.get(0) ?: 0L; val dur = r?.get(1) ?: 0L
-            h.progress.visibility = if (pos > 0 && !series || current == RESUME) View.VISIBLE else View.GONE
-            h.progress.progress = if (dur > 0) (pos * 1000 / dur).toInt() else 0
+            // where it stopped and how much is left, easy to see from the sofa (owner, 1 Dec 2026)
+            val show = pos > 0 && (!series || current == RESUME)
+            h.progress.visibility = if (show) View.VISIBLE else View.GONE
+            h.progress.progress = if (dur > 0) (pos * 1000 / dur).toInt().coerceIn(30, 1000) else 0
+            val leftMin = if (dur > pos) ((dur - pos) / 60_000).coerceAtLeast(1) else 0
+            h.left.text = if (!show) "" else if (dur <= 0) "▶  " + fmtMin(pos / 60_000) else "▶  " + fmtMin(leftMin) + " left"
+            h.left.visibility = if (show) View.VISIBLE else View.GONE
+            h.shade.visibility = h.left.visibility
         }
     }
 }

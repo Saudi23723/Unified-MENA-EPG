@@ -77,21 +77,21 @@ class VodDetailActivity : BaseActivity() {
         val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(44), dp(30), 0, dp(18)) }
         val textW = (dm.widthPixels * 0.56f).toInt()
         titleV = TextView(this).apply {
-            text = Vod.shown(name); textSize = 28f; setTypeface(typeface, Typeface.BOLD); setTextColor(0xFFFFFFFF.toInt()); maxLines = 2
+            text = Vod.shown(name); textSize = 31f; setTypeface(typeface, Typeface.BOLD); setTextColor(0xFFFFFFFF.toInt()); maxLines = 2
             ellipsize = TextUtils.TruncateAt.END; setShadowLayer(8f, 0f, 0f, 0xAA000000.toInt())
             textDirection = View.TEXT_DIRECTION_FIRST_STRONG; textAlignment = View.TEXT_ALIGNMENT_VIEW_START
         }
         col.addView(titleV, LinearLayout.LayoutParams(textW + dp(120), ViewGroup.LayoutParams.WRAP_CONTENT))
         val meta = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(0, dp(10), 0, 0) }
-        ratingV = TextView(this).apply { textSize = 12f; setTextColor(0xFFFFFFFF.toInt()); setBackgroundResource(R.drawable.tm_badge); setPadding(dp(5), 0, dp(5), 0); visibility = View.GONE }
+        ratingV = TextView(this).apply { textSize = 13f; setTextColor(0xFFFFFFFF.toInt()); setBackgroundResource(R.drawable.tm_badge); setPadding(dp(5), 0, dp(5), 0); visibility = View.GONE }
         meta.addView(ratingV, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginEnd = dp(10) })
-        lineV = TextView(this).apply { textSize = 14f; setTextColor(0xE6FFFFFF.toInt()); isSingleLine = true }
+        lineV = TextView(this).apply { textSize = 16f; setTextColor(0xE6FFFFFF.toInt()); isSingleLine = true }
         meta.addView(lineV)
         col.addView(meta)
-        castV = TextView(this).apply { textSize = 13f; setTextColor(0xE6FFFFFF.toInt()); isSingleLine = true; ellipsize = TextUtils.TruncateAt.END; setPadding(0, dp(8), 0, 0) }
+        castV = TextView(this).apply { textSize = 15f; setTextColor(0xE6FFFFFF.toInt()); isSingleLine = true; ellipsize = TextUtils.TruncateAt.END; setPadding(0, dp(8), 0, 0) }
         col.addView(castV, LinearLayout.LayoutParams(textW, ViewGroup.LayoutParams.WRAP_CONTENT))
         plotV = TextView(this).apply {
-            textSize = 14f; setTextColor(0xD9FFFFFF.toInt()); maxLines = 3; ellipsize = TextUtils.TruncateAt.END; setPadding(0, dp(8), 0, 0)
+            textSize = 16f; setTextColor(0xD9FFFFFF.toInt()); maxLines = 3; ellipsize = TextUtils.TruncateAt.END; setPadding(0, dp(8), 0, 0)
             setLineSpacing(0f, 1.12f); textDirection = View.TEXT_DIRECTION_FIRST_STRONG; textAlignment = View.TEXT_ALIGNMENT_TEXT_START
         }
         col.addView(plotV, LinearLayout.LayoutParams(textW, ViewGroup.LayoutParams.WRAP_CONTENT))
@@ -139,9 +139,9 @@ class VodDetailActivity : BaseActivity() {
 
     // ---- buttons ----
     private fun button(t: String, go: () -> Unit) = TextView(this).apply {
-        text = t; textSize = 14f; gravity = Gravity.CENTER; isFocusable = true; isClickable = true; isSingleLine = true
+        text = t; textSize = 17f; gravity = Gravity.CENTER; isFocusable = true; isClickable = true; isSingleLine = true
         setTypeface(typeface, Typeface.BOLD); setBackgroundResource(R.drawable.tm_btn); setTextColor(getColorStateList(R.color.tm_text))
-        setPadding(dp(18), dp(9), dp(18), dp(9))
+        setPadding(dp(22), dp(11), dp(22), dp(11))
         setOnClickListener { go() }
         // ▼ from any button goes to the episode to go on with
         setOnKeyListener { _, k, e ->
@@ -162,7 +162,7 @@ class VodDetailActivity : BaseActivity() {
             fav.text = favLabel(); toastS(if (on) "★ Added to Favorites" else "Removed from Favorites")
         }
         add(fav)
-        histBtn = button("🗑  Remove from History") {
+        histBtn = button("Remove from History") {
             if (series) Resume.list().filter { it.optInt("s") == id || eps.any { (_, e) -> "e${e.id}" == it.optString("k") } }.forEach { Resume.remove(it.optString("k")) }
             else Resume.remove("m$id")
             toastS("Removed from History"); refresh()
@@ -250,11 +250,11 @@ class VodDetailActivity : BaseActivity() {
         override fun onCreateViewHolder(p: ViewGroup, t: Int): H {
             val box = LinearLayout(this@VodDetailActivity).apply { orientation = LinearLayout.VERTICAL }
             val head = LinearLayout(this@VodDetailActivity).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(0, dp(8), dp(44), dp(2)) }
-            val title = TextView(this@VodDetailActivity).apply { textSize = 16f; setTypeface(typeface, Typeface.BOLD); setTextColor(0xFFFFFFFF.toInt()) }
-            val count = TextView(this@VodDetailActivity).apply { textSize = 14f; setTextColor(0xFFB4BCCB.toInt()) }
+            val title = TextView(this@VodDetailActivity).apply { textSize = 18f; setTypeface(typeface, Typeface.BOLD); setTextColor(0xFFFFFFFF.toInt()) }
+            val count = TextView(this@VodDetailActivity).apply { textSize = 15f; setTextColor(0xFFB4BCCB.toInt()) }
             head.addView(title, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)); head.addView(count)
             box.addView(head, LinearLayout.LayoutParams(dm().widthPixels - dp(44), ViewGroup.LayoutParams.WRAP_CONTENT))
-            val cardW = dp(236); val cardH = cardW * 9 / 16 + dp(34)
+            val cardW = dp(236); val cardH = cardW * 9 / 16 + dp(38)
             val hg = androidx.leanback.widget.HorizontalGridView(this@VodDetailActivity).apply {
                 setNumRows(1); setItemSpacing(dp(14)); clipToPadding = false; clipChildren = false; setPadding(dp(8), dp(10), dp(44), dp(10))
                 windowAlignment = androidx.leanback.widget.BaseGridView.WINDOW_ALIGN_NO_EDGE
@@ -317,7 +317,7 @@ class VodDetailActivity : BaseActivity() {
             }
             box.addView(shade, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ih / 2, Gravity.BOTTOM))
             val state = TextView(this@VodDetailActivity).apply {
-                textSize = 12f; setTypeface(typeface, Typeface.BOLD); setTextColor(0xFFFFFFFF.toInt()); setShadowLayer(4f, 0f, 1f, 0xCC000000.toInt())
+                textSize = 15f; setTypeface(typeface, Typeface.BOLD); setTextColor(0xFFFFFFFF.toInt()); setShadowLayer(5f, 0f, 1f, 0xE6000000.toInt())
                 compoundDrawablePadding = dp(4)
             }
             box.addView(state, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.START).apply { setMargins(dp(10), 0, dp(10), dp(12)) })
@@ -328,14 +328,14 @@ class VodDetailActivity : BaseActivity() {
             val bar = ProgressBar(this@VodDetailActivity, null, android.R.attr.progressBarStyleHorizontal).apply {
                 max = 1000; progressDrawable = androidx.core.content.ContextCompat.getDrawable(context, R.drawable.ep_progress)
             }
-            box.addView(bar, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(5), Gravity.BOTTOM))
+            box.addView(bar, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(6), Gravity.BOTTOM))
             card.addView(box, LinearLayout.LayoutParams(w, ih))
             val title = TextView(this@VodDetailActivity).apply {
-                textSize = 13f; setTypeface(typeface, Typeface.BOLD); setTextColor(getColorStateList(R.color.tm_text)); isDuplicateParentStateEnabled = true
+                textSize = 14.5f; setTypeface(typeface, Typeface.BOLD); setTextColor(getColorStateList(R.color.tm_text)); isDuplicateParentStateEnabled = true
                 isSingleLine = true; ellipsize = TextUtils.TruncateAt.MARQUEE; marqueeRepeatLimit = -1; gravity = Gravity.CENTER_VERTICAL
                 setPadding(dp(10), 0, dp(10), 0)
             }
-            card.addView(title, LinearLayout.LayoutParams(w, dp(34)))
+            card.addView(title, LinearLayout.LayoutParams(w, dp(38)))
             val h = H(card, img, bar, title, mark, state, shade)
             card.setOnFocusChangeListener { v, f ->
                 title.isSelected = f
@@ -379,7 +379,7 @@ class VodDetailActivity : BaseActivity() {
                 started -> "▶  " + hms(pos)
                 else -> e.duration.takeIf { it.isNotBlank() }?.let { d -> parseDur(d).takeIf { it > 0 }?.let { "${it / 60_000} min" } } ?: ""
             }
-            h.state.setTextColor(if (done) 0xFF86EFAC.toInt() else 0xFFFFFFFF.toInt())
+            h.state.setTextColor(if (done) 0xFF4ADE80.toInt() else if (started) 0xFFFFC83D.toInt() else 0xFFFFFFFF.toInt())
             h.shade.visibility = if (h.state.text.isEmpty()) View.GONE else View.VISIBLE
             val dl = Downloads.get(key)
             h.mark.text = if (dl != null) (if (dl.done) "⬇ Saved" else "⬇ …") else ""
