@@ -139,8 +139,7 @@ class LiveActivity : BaseActivity() {
                 // the reason goes to the log only (owner, 25 Nov 2026: shown on screen in build 126 for the diagnosis, removed in 127)
                 val why = error.errorCodeName + (generateSequence(error as Throwable?) { it.cause }.lastOrNull()?.let { " · " + it.javaClass.simpleName + ": " + (it.message ?: "").take(80) } ?: "")
                 android.util.Log.w("SAUDI", "play error: $why")
-                // what the server answered, for the admin site when the channel is given up (owner, 2 Dec 2026: "lots
-                // of 1cent channels do not work, find out why"): the HTTP code and the address it came from, with no
+                // what the server answered, for the admin site when the channel is given up (owner, 2 Dec 2026): the HTTP code and the address it came from, with no
                 // login, password or token in it
                 val http = generateSequence(error as Throwable?) { it.cause }.filterIsInstance<androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException>().firstOrNull()
                 val where = http?.dataSpec?.uri?.let { u -> (u.host ?: "") + (if (u.port > 0) ":" + u.port else "") + hide(u.path ?: "") } ?: ""
@@ -418,8 +417,7 @@ class LiveActivity : BaseActivity() {
         // HLS: the player itself stays 6 s from live, a little faster / slower to keep there
         val liveCfg = MediaItem.LiveConfiguration.Builder().setTargetOffsetMs(6_000).setMinOffsetMs(3_000).setMaxOffsetMs(20_000)
             .setMinPlaybackSpeed(0.97f).setMaxPlaybackSpeed(1.06f).build()
-        // (a playlist played as HLS from the start, 1cent: its .m3u8 link is HLS whatever the redirects lead to)
-        player.setMediaItem(if (usingHls || u.endsWith(".m3u8")) MediaItem.Builder().setUri(if (usingHls) u.removeSuffix(".ts") + ".m3u8" else u)
+        player.setMediaItem(if (usingHls) MediaItem.Builder().setUri(u.removeSuffix(".ts") + ".m3u8")
             .setMimeType(androidx.media3.common.MimeTypes.APPLICATION_M3U8).setLiveConfiguration(liveCfg).build() else MediaItem.fromUri(u))
         lag = 0; bufStart = 0
         player.setPlaybackSpeed(1f)
