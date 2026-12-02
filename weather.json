@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-02T09:21:32.555Z",
+  "updated_at": "2026-12-02T09:27:19.200Z",
   "source": "Open-Meteo",
   "cities": [
     {
@@ -291,20 +291,20 @@
       "country": "بريطانيا",
       "latitude": 51.5074,
       "longitude": -0.1278,
-      "temperature_c": 13.1,
-      "humidity": 87,
+      "temperature_c": 13.0,
+      "humidity": 88,
       "wind_speed": 16.6,
       "rain_chance": 37,
       "condition": "غائم",
       "weather_code": 3,
       "observed_at": "2026-12-02T09:15",
-      "feels_c": 11.0,
+      "feels_c": 10.9,
       "utc_offset": 0,
       "days": [
         {
           "date": "2026-12-02",
           "code": 63,
-          "max": 13.4,
+          "max": 13.3,
           "min": 8.8,
           "rain": 99
         },
@@ -351,7 +351,7 @@
           "rain": 21
         }
       ],
-      "today_max": 13.4,
+      "today_max": 13.3,
       "today_min": 8.8,
       "sunrise": "07:45",
       "sunset": "15:54",
@@ -362,8 +362,8 @@
       "country": "بريطانيا",
       "latitude": 53.4808,
       "longitude": -2.2426,
-      "temperature_c": 8.7,
-      "humidity": 81,
+      "temperature_c": 8.6,
+      "humidity": 83,
       "wind_speed": 8.3,
       "rain_chance": 25,
       "condition": "غائم",
