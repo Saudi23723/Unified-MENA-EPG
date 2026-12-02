@@ -1,0 +1,24 @@
+name: "Alwan probe (one-off)"
+# owner, 2 Dec 2026: is today's Alwan schedule (a poster) in the guide? what do the latest posts carry?
+on:
+  push:
+    branches: [preview]
+    paths: [".github/workflows/alwan_probe.yml"]
+  workflow_dispatch:
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: pip install requests beautifulsoup4 >/dev/null
+      - name: Latest posts
+        run: |
+          python3 - <<'PY'
+          import requests, re
+          from bs4 import BeautifulSoup
+          h={"User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120 Safari/537.36"}
+          s=BeautifulSoup(requests.get("https://t.me/s/AlwanSports",headers=h,timeout=30).text,"html.parser")
+          for p in s.select(".tgme_widget_message")[-12:]:
+              t=p.select_one("time[datetime]"); txt=p.select_one(".tgme_widget_message_text")
+              photo=bool(p.select_one(".tgme_widget_message_photo_wrap"))
+              print("POST", t.get("datetime") if t else "?", "| photo:", photo, "|", (txt.get_text(" ",strip=True) if txt else "")[:300].replace("\n"," "))
+          PY
