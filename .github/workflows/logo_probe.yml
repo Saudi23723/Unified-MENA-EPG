@@ -1,0 +1,16 @@
+name: "Logo probe (one-off)"
+# owner, 2 Dec 2026: the real Serie A logo (not Sky Sport's) — find its picture link and check it answers
+on:
+  push:
+    branches: [preview]
+    paths: [".github/workflows/logo_probe.yml"]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for t in "File:Serie_A_logo_2022.svg" "File:Serie_A_logo_(2019).svg" "File:Serie_A_logo_2019.svg" "File:Serie_A_ENILIVE_logo.svg"; do
+            u=$(curl -s -A "Mozilla/5.0" "https://commons.wikimedia.org/w/api.php?action=query&titles=$(python3 -c "import urllib.parse,sys;print(urllib.parse.quote(sys.argv[1]))" "$t")&prop=imageinfo&iiprop=url&iiurlwidth=400&format=json" | python3 -c "import json,sys; p=list(json.load(sys.stdin)['query']['pages'].values())[0]; print(p.get('imageinfo',[{}])[0].get('thumburl',''))")
+            [ -n "$u" ] && echo "FOUND $t $u $(curl -s -o /dev/null -w '%{http_code} %{content_type}' -A 'Mozilla/5.0 (Linux; Android 12; TV)' "$u")" || echo "none $t"
+          done
+          curl -s -A "Mozilla/5.0" "https://commons.wikimedia.org/w/api.php?action=query&list=search&srnamespace=6&srsearch=Serie%20A%20logo&format=json&srlimit=10" | python3 -c "import json,sys; [print('SEARCH', x['title']) for x in json.load(sys.stdin)['query']['search']]"
