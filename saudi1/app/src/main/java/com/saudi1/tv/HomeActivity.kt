@@ -54,13 +54,24 @@ class HomeActivity : BaseActivity() {
     private fun dp(v: Float) = (v * d).toInt()
     // the size of Home on a touch screen follows the screen (owner, 1 Dec 2026: tiny on the tablet): the block of tiles
     // takes the width it can and the height left under the clock; the TV stays as it is
+    // a phone on its side (owner, 2 Dec 2026: "on the phone the Home buttons are small"): the screen is wide and very
+    // low (Pixel 9a: 866 x 387dp), so the height alone set the size and everything came out at the 0.6 floor. There
+    // the big tiles become wide cards (0.8 of their height), the header loses its second lines and the rows sit
+    // closer: the height buys a bigger size and the width (kw) is used for the widths.
+    private val short by lazy { isTouch && resources.configuration.screenHeightDp < 560 }
+    private val tileH get() = if (short) 0.8f else 1f
     private val k by lazy {
         if (!isTouch) 1f else {
             val c = resources.configuration
             val w = (c.screenWidthDp - 44) * 0.92f / 636f
-            val h = (c.screenHeightDp - 14 - 40 - 96 - 26) / 376f
+            val h = if (short) (c.screenHeightDp - 14 - 24 - 46 - 10) / (188f * 0.8f + 64 + 68 + 30 + 26)
+                    else (c.screenHeightDp - 14 - 40 - 96 - 26) / 376f
             minOf(w, h).coerceIn(0.6f, 2.2f)
         }
+    }
+    /** the widths: on a phone on its side as wide as the screen lets them (never narrower than k) */
+    private val kw by lazy {
+        if (!short) k else maxOf(k, minOf((resources.configuration.screenWidthDp - 44) * 0.92f / 636f, k * 1.9f))
     }
     private var liveName: TextView? = null
     private var liveCard: View? = null
@@ -190,7 +201,8 @@ class HomeActivity : BaseActivity() {
         val logo = SpannableString("SAUDI.TV"); logo.setSpan(ForegroundColorSpan(t.accent), 5, if (t.key == "usa" || t.key == "jordan") 6 else 8, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         findViewById<TextView>(R.id.logo).text = logo
         main.gravity = android.view.Gravity.CENTER_HORIZONTAL
-        val size = dp(188f * k); val gap = dp(36f * k); val width = size * 3 + gap * 2
+        val size = dp(188f * kw); val gap = dp(36f * kw); val width = size * 3 + gap * 2
+        val tileHeight = dp(188f * k * tileH)
         fun focusable(v: View, r: Float, parts: List<View>) {
             val rest = solid(t.tile, r, Theme.edge(t)); val on = solid(t.focus, r)
             v.background = rest
@@ -209,7 +221,7 @@ class HomeActivity : BaseActivity() {
             v.addView(lb, LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(12f) })
             v.setOnClickListener { go() }
             focusable(v, 18f, listOf(ic, lb))
-            main.addView(v, LinearLayout.LayoutParams(size, size).apply { if (!last) marginEnd = gap })
+            main.addView(v, LinearLayout.LayoutParams(size, tileHeight).apply { if (!last) marginEnd = gap })
             return v
         }
         val live = tile(R.drawable.hp_ic_live, "Live TV", false) { open(LiveActivity::class.java) }
@@ -256,7 +268,12 @@ class HomeActivity : BaseActivity() {
         chip(row, R.drawable.hp_ic_settings, "Settings", last = true) { startActivity(Intent(this, SettingsActivity::class.java)) }
         (small.layoutParams as? LinearLayout.LayoutParams)?.topMargin = dp(26f * k)
         live.requestFocus()
-        if (isTouch) findViewById<View>(R.id.homeCol).setPadding(dp(22f), dp(14f), dp(22f), dp(40f))
+        if (isTouch) findViewById<View>(R.id.homeCol).setPadding(dp(22f), dp(14f), dp(22f), dp(if (short) 24f else 40f))
+        if (short) {
+            // the header in one line each side: logo and clock, the greeting and the date go
+            findViewById<View>(R.id.hello).visibility = View.GONE; findViewById<View>(R.id.date).visibility = View.GONE
+            (main.layoutParams as? LinearLayout.LayoutParams)?.topMargin = dp(10f)
+        }
     }
 
     /** Update EPG, as in TiviMate (owner, 1 Dec 2026): every guide kept on the device is dropped and the guides of the
