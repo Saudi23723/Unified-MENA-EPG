@@ -1017,6 +1017,126 @@ def _poster_url(post):
     return None
 
 
+def parse_poster_rows(im, day):
+    """The table as Alwan draws it since Dec 2026 (owner, 2 Dec 2026: today's poster was not read): each row has its
+    kick-off in orange; the rows are found from those orange times, the columns from where they sit, so the reader
+    follows the layout instead of fixed places. Channel = the white digit in the pill at the right (voted)."""
+    import numpy as np
+    import pytesseract
+    from PIL import Image, ImageOps
+    a = np.asarray(im).astype(int); H, W, _ = a.shape
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    orange = (r > 200) & (g > 120) & (g < 205) & (b < 100)
+    cols = orange[int(.12 * H):].sum(0)
+    lim = cols[int(.2 * W):int(.7 * W)].max() if W else 0
+    # the time column: where most of the orange is (club badges with a little orange are left out)
+    xs = [x for x in range(int(.2 * W), int(.7 * W)) if cols[x] > max(3, lim * .25)]
+    if not xs:
+        return []
+    tx0, tx1 = min(xs), max(xs)
+    band = orange[:, tx0:tx1 + 1].sum(1); on = band > 2
+    rows = []; y = int(.12 * H)
+    while y < H:
+        if on[y]:
+            y0 = y
+            while y < H and on[y]:
+                y += 1
+            if y - y0 >= max(6, int(H * .012)):
+                rows.append((y0, y))
+        y += 1
+
+    def ocr(box, lang, psm, cfg=""):
+        c = im.crop(box).convert("L"); k = max(2, int(round(1650 / W * 3)))
+        c = ImageOps.invert(c.resize((max(1, c.width * k), max(1, c.height * k)), Image.LANCZOS))
+        return pytesseract.image_to_string(c, lang=lang, config=f"--psm {psm} {cfg}").strip()
+
+    def side(s):
+        words = []
+        for w in s.split():
+            if "\u200e" in w or "\u200f" in w:      # tesseract marks the words it hands back reversed
+                w = w.replace("\u200e", "").replace("\u200f", "")[::-1]
+            w = re.sub(r"[^\u0621-\u064A\.]", "", w)
+            if len(w) >= 2:
+                words.append(w)
+        return " ".join(words)
+
+    out = []
+    for y0, y1 in rows:
+        pad = int((y1 - y0) * .5); ya, yb = max(0, y0 - pad), min(H, y1 + pad)
+        t = ocr((tx0 - 4, ya, tx1 + 6, yb), "eng", 7, "-c tessedit_char_whitelist=0123456789:APM").replace(" ", "")
+        mm = re.search(r"(1[0-2]|0?[1-9]):([0-5]\d)([AP])?", t)
+        if not mm:
+            continue
+        # the channel pill: white digit, several readings, the digit most agree on
+        sub = a[ya:yb, int(.905 * W):int(.975 * W)]
+        votes = {}
+        for th in (170,):
+            bw = Image.fromarray(np.where(sub.min(2) > th, 0, 255).astype("uint8"))
+            bw = bw.resize((bw.width * 4, bw.height * 4))
+            for psm in ("7", "8", "10", "13"):
+                d = re.sub(r"\D", "", pytesseract.image_to_string(bw, lang="eng", config=f"--psm {psm} -c tessedit_char_whitelist=123456789"))
+                if d:
+                    votes[d[0]] = votes.get(d[0], 0) + 1
+        if not votes:
+            continue
+        chan = int(max(votes, key=votes.get))
+        # the names: the zone between the time and the pill, cut at the widest gap in its middle (around the dash):
+        # the right part is the home team, the left the away team, each read on its own (one reading of the whole
+        # line sometimes came back with the two names swapped)
+        zx0, zx1 = tx1 + int(.03 * W), int(.86 * W)
+        zone = a[ya:yb, zx0:zx1].min(2) > 160
+        has = zone.any(0); n = len(has); best = (0, 0, 0); run = None
+        for x in range(int(n * .2), int(n * .8)):
+            if not has[x]:
+                run = x if run is None else run
+                if x - run + 1 > best[0]:
+                    best = (x - run + 1, run, x)
+            else:
+                run = None
+        a1 = b1 = ""
+        if best[0] >= 3:
+            cut = zx0 + (best[1] + best[2]) // 2
+
+            def read_side(x0, x1):
+                for white in (False, True):
+                    if white:
+                        c = Image.fromarray(np.where(a[ya:yb, x0:x1].min(2) > 160, 0, 255).astype("uint8"))
+                        c = c.resize((c.width * 3, c.height * 3), Image.LANCZOS)
+                        t = pytesseract.image_to_string(c, lang="ara", config="--psm 7")
+                    else:
+                        t = ocr((x0, ya, x1, yb), "ara", 7)
+                    t = side(t.replace("-", " "))
+                    if len(t) >= 3:
+                        return t
+                return ""
+            a1 = read_side(cut, zx1)
+            b1 = read_side(zx0, cut)
+        if not a1 or not b1:
+            # no clear gap: the whole line, split at the dash
+            for white in (False, True):
+                if white:
+                    c = Image.fromarray(np.where(a[ya:yb, zx0:zx1].min(2) > 160, 0, 255).astype("uint8"))
+                    c = c.resize((c.width * 3, c.height * 3), Image.LANCZOS)
+                    teams = pytesseract.image_to_string(c, lang="ara", config="--psm 7")
+                else:
+                    teams = ocr((zx0, ya, zx1, yb), "ara", 7)
+                parts = [side(x) for x in re.split(r"\s[-–—_=١]\s|\s-|-\s", teams) if side(x)]
+                if len(parts) >= 2 and len(parts[0]) >= 3 and len(parts[-1]) >= 3:
+                    a1, b1 = parts[0], parts[-1]
+                    break
+        # tesseract sometimes hands a name back letter-reversed: the reading that matches a known name wins
+        ka = known_team(a1) or known_team(" ".join(w[::-1] for w in a1.split()))
+        kb = known_team(b1) or known_team(" ".join(w[::-1] for w in b1.split()))
+        a1, b1 = ka or a1, kb or b1
+        if len(a1) < 3 or len(b1) < 3:
+            continue
+        clock = _clock(mm.group(1), mm.group(2), ((mm.group(3) or "P") + "M").lower())
+        start = datetime(day.year, day.month, day.day, clock[0], clock[1], tzinfo=TZ)
+        if in_window(start):
+            out.append({"channel": chan, "start": start, "title": f"{a1} - {b1}", "source": TELEGRAM_URL})
+    return out
+
+
 def parse_poster(post, post_day):
     """The day's table as a picture -> events. [] when tesseract is missing or it is not the table."""
     url = _poster_url(post)
@@ -1090,6 +1210,15 @@ def parse_poster(post, post_day):
             day = date(int(m.group(3) or day.year), AR_MONTHS[m.group(2)], int(m.group(1)))
         except ValueError:
             pass
+    # the newer layout first (rows found from the orange kick-off times); the older one when that finds nothing
+    try:
+        newer = parse_poster_rows(im, day)
+    except Exception as exc:
+        warn(f"Alwan poster (rows by time) failed: {exc}")
+        newer = []
+    if newer:
+        log(f"Alwan poster {day}: {len(newer)} match(es) read")
+        return newer
     # the rows: one dark-green channel pill each, on the right
     px = im.load(); rows = []; run = None
     for y in range(int(.15 * H), H):
