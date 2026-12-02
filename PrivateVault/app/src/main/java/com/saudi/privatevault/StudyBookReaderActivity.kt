@@ -288,7 +288,15 @@ class StudyBookReaderActivity : BaseActivity() {
                     if (VaultStore.items.any { it.name == o.optString("vidName") })
                         vr.addView(chip("📥  Play saved video", 0xFF1E8E5A.toInt()) { playVideo(o, offline = true) },
                             LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(6) })
-                    vr.addView(chip("▶  Watch online", 0xFF8E5CF7.toInt()) { playVideo(o, offline = false) })
+                    vr.addView(chip("▶  Watch online", 0xFF8E5CF7.toInt()) { playVideo(o, offline = false) },
+                        LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(6) })
+                    // Saved on the phone, to watch without the internet.
+                    if (o.optString("vid").startsWith("http") && VaultStore.items.none { it.name == o.optString("vidName") })
+                        vr.addView(chip("📥  Save for offline", 0xFF2A3B4D.toInt()) {
+                            startActivity(Intent(this, StudyBookActivity::class.java)
+                                .putExtra(StudyBookActivity.EXTRA_GRAB_URL, o.optString("vid"))
+                                .putExtra(StudyBookActivity.EXTRA_GRAB_NAME, o.optString("vidName")))
+                        })
                     card.addView(vr, LinearLayout.LayoutParams(-2, -2).apply { setMargins(dp(42), dp(8), 0, 0) })
                 }
                 col.addView(card, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(7) })

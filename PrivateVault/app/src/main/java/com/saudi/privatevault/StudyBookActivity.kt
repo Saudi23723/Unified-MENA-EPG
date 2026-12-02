@@ -150,6 +150,13 @@ class StudyBookActivity : BaseActivity() {
             root.setPadding(0, bars.top, 0, bars.bottom); ins
         }
         web.loadUrl(prefs.getString("study_last_url", HOME) ?: HOME)
+        // Sent here from the book to save a video for watching offline: fetched in the background
+        // with the signed-in session this screen holds.
+        intent.getStringExtra(EXTRA_GRAB_URL)?.let { u ->
+            val n = intent.getStringExtra(EXTRA_GRAB_NAME) ?: "Video.mp4"
+            Toast.makeText(this, "📥 Saving the video for offline… (about 30 s)", Toast.LENGTH_LONG).show()
+            web.postDelayed({ fetchVideo(u, n) }, 2500)
+        }
     }
 
     private fun chip(label: String, colour: Int, go: () -> Unit) = TextView(this).apply {
@@ -2033,6 +2040,8 @@ class StudyBookActivity : BaseActivity() {
         private const val HOME = "https://www.gleim.com/aviation/"
 
         fun open(ctx: Context) = ctx.startActivity(Intent(ctx, StudyBookActivity::class.java))
+        const val EXTRA_GRAB_URL = "grab_url"
+        const val EXTRA_GRAB_NAME = "grab_name"
 
         /** What a question is about, read off the words in it, so the book files itself. */
         fun topicOf(text: String): String {
