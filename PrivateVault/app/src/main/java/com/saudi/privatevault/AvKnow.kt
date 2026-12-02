@@ -43,6 +43,7 @@ REGULATIONS (14 CFR)
 - 91.155 basic VFR minimums: Class B 3 SM, clear of clouds; Class C, D, and E below 10,000 MSL 3 SM, 500 below, 1,000 above, 2,000 horizontal; at or above 10,000 MSL (E/G above 1,200 AGL) 5 SM, 1,000 below, 1,000 above, 1 SM horizontal; Class G day at or below 1,200 AGL 1 SM clear of clouds.
 - Currency 61.57: 3 takeoffs and landings in 90 days to carry passengers (night: full stop, 1 h after sunset to 1 h before sunrise). Instrument: 6 approaches, holding, intercepting and tracking within 6 calendar months. Flight review 61.56: 24 calendar months.
 - 91.167 alternate needed unless from 1 h before to 1 h after ETA ceiling ≥ 2,000 ft and visibility ≥ 3 SM (1-2-3 rule); 91.169 standard alternate minimums 600-2 precision, 800-2 non-precision. Lost comms 91.185: route AVE-F, altitude highest of MEA, expected, assigned.
+- Pilot-controlled lighting: key the mic on the CTAF or listed frequency 7 times within 5 seconds for highest intensity, 5 for medium, 3 for lowest.
 - NTSB 830: immediate notification for accidents and listed serious incidents; report within 10 days for an accident.
 
 INSTRUMENTS & IFR

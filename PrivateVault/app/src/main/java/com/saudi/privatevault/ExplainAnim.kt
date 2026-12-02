@@ -29,13 +29,13 @@ import java.util.Locale
  */
 object ExplainAnim {
     /** Bumped when the way animations are made gets better, so older ones are made again. */
-    const val VERSION = 4
+    const val VERSION = 5
 
     private val SYSTEM = "You are an experienced FAA flight instructor (CFI) making a short whiteboard explainer for a student pilot " +
         "preparing for the FAA knowledge test. Use correct FAA and ICAO aviation terminology exactly as in the FAR/AIM, PHAK, AFH and " +
         "Aviation Weather Handbook (e.g. pressure altitude, density altitude, true course, magnetic heading, wind correction angle, " +
         "groundspeed, CTAF, Class D airspace, VFR minimums, load factor, angle of attack, METAR, TAF, NOTAM). " +
-        "Teach by drawing: every scene is a real diagram, not a slide of words. " +
+        "Teach like an animated explainer video: every scene SHOWS the idea with a moving picture; never put the question or the answer text on screen and never read them out. " +
         "Reply with ONLY a JSON object, no prose, no code fences. Never invent aircraft figures; use only the numbers given."
 
     fun prompt(ctx: Context, pageText: String): String {
@@ -51,35 +51,37 @@ write abbreviations the way pilots say them (M S L, A G L, knots, nautical miles
 and regulations as "fourteen C F R ninety-one point one five five".
 ON-SCREEN words ("t", "cap", list items): short, in English, with the proper abbreviations (MSL, kt, 14 CFR 91.155).
 
-MOTION: make things move — in most scenes a plane flies ("to"), arrows grow, numbers appear as they are worked out.
-COORDINATES ARE FRACTIONS 0..1 (0.5 = middle), never pixels or percent.
-DRAWING: every scene MUST have 4 to 10 draw items and at least two that are pictures (plane, runway, cloud, mountain,
-compass, wind, arrow, line, curve, circle, box) — show the situation: the airplane and the wind, the airspace and the
-cloud clearances, the chart symbol, the forces, the altimeter numbers worked out, a timeline for a regulation, a
-yes/no check for each answer choice. Keep everything inside the board with a margin of 0.04; do not overlap items.
-Coordinates 0..1 on a 16:9 board (x right, y down). Items:
-{"k":"text","x":0.06,"y":0.15,"t":"Pressure altitude","s":1.0}   (x,y = left end of the baseline)
-{"k":"num","x":0.5,"y":0.5,"t":"2,991 ft"}                       (a big highlighted number)
-{"k":"box","a":[x1,y1,x2,y2],"t":"text inside, wraps"}
-{"k":"list","x":0.55,"y":0.25,"items":["first point","second point"]}
-{"k":"line","a":[x1,y1,x2,y2]}  {"k":"dash","a":[x1,y1,x2,y2]}  {"k":"arrow","a":[x1,y1,x2,y2],"t":"optional label"}
-{"k":"curve","p":[x1,y1,x2,y2,x3,y3,...]}
-{"k":"rect","a":[x1,y1,x2,y2]}  {"k":"circle","c":[x,y,r]}
-{"k":"plane","x":0.2,"y":0.5,"r":90,"s":1.0,"to":[0.8,0.5]}  (r = heading in degrees, 0 = up/north; "to" makes it FLY there)
-{"k":"runway","x":0.5,"y":0.8,"r":90,"s":1.0,"t":"27"}
-{"k":"compass","x":0.2,"y":0.5,"s":1.0,"h":270}   (compass rose with a needle on heading h)
-{"k":"wind","x":0.8,"y":0.2,"r":300,"t":"20 kt"}  (wind FROM r degrees, arrow drawn blowing downwind)
-{"k":"cloud","x":0.7,"y":0.2,"s":1.0}  {"k":"mountain","x":0.6,"y":0.8,"s":1.0}
-{"k":"check","x":0.8,"y":0.3}  {"k":"cross","x":0.8,"y":0.3}
-Colours optional: "c":"yellow|red|green|blue|white|orange".
+THE PICTURES. Every scene has ONE moving picture "vis" that the app animates for you. Pick the one that SHOWS the idea:
+{"type":"flight","alt":[1500,5500,3000],"elev":1000,"ground":"flat|mountain","clouds":true,"agl":true,"from":"KABC","to":"KXYZ"}
+   a plane flying a profile over the ground, its MSL and AGL altitude counting — altitudes, climbs, descents, terrain clearance.
+{"type":"wind","course":50,"wind":270,"speed":20,"tas":110}
+   top view: wind streaming, the plane drifting off course, then crabbing; it works out WCA, heading and groundspeed itself.
+{"type":"gauge","name":"Altimeter","unit":"ft","min":0,"max":10000,"from":0,"to":5500,"window":"29.92","bands":[{"from":0,"to":60,"c":"white"}]}
+   a dial whose needle sweeps from→to — altimeter, airspeed (with white/green/yellow/red arcs), VSI, tachometer, fuel.
+{"type":"balance","items":[{"t":"Empty","w":1500,"arm":38},{"t":"Pilot","w":170,"arm":37},{"t":"Fuel","w":240,"arm":48}],"range":[35,47.3]}
+   weights dropping onto a beam at their arms, totals and the CG sliding to moment ÷ weight, the limits shown.
+{"type":"timeline","len":30,"unit":"days","marks":[{"at":0,"t":"Accident"},{"at":10,"t":"Report due"}]}
+   a clock running along a line, deadlines popping up — regulations with times (days, months, hours).
+{"type":"radio","clicks":5,"within":5,"level":"medium","freq":"CTAF 122.8"}
+   the mic keyed click by click, then the runway lights coming up — pilot-controlled lighting, radio procedures.
+{"type":"weather","kind":"cold|warm|fog|thunderstorm|icing|stable|unstable","temp":15,"dew":13,"ice":"rime|clear"}
+   fronts moving with their clouds and rain, temperature and dew point closing into fog, a storm growing through its stages, ice building on a wing.
+{"type":"turn","bank":60}   the plane rolling into a bank, lift tilting and growing, load factor and stall speed counting up.
+{"type":"forces","focus":"lift|weight|thrust|drag","pitch":5}   the four forces growing on the plane, one pulsing.
+{"type":"calc","lines":["PA = 29.92 − 30.12 = −0.20 inHg","−0.20 × 1,000 = −200 ft","PA = 1,250 − 200 = 1,050 ft"]}
+   a sum written line by line, the result boxed — use for every calculation, with the question's own numbers.
+{"type":"compare","items":[{"t":"A — 5 clicks","ok":true,"why":"medium intensity"},{"t":"B — 7 clicks","ok":false,"why":"that is high intensity"}]}
+   the choices sliding in and stamped right or wrong — use ONLY in the last scene.
+{"type":"airspace","cls":"B|C|D|E|G|A","alt":4500,"clear":true}   the airspace shape around an airport with a plane flying through it, cloud clearances.
+Optional extra labels on top ("draw"), coordinates are fractions 0..1 of a 16:9 board, keep them few and short:
+{"k":"text","x":0.06,"y":0.12,"t":"Pilot-controlled lighting"}  {"k":"num","x":0.7,"y":0.2,"t":"5 clicks"}  {"k":"arrow","a":[x1,y1,x2,y2],"t":"label"}
 
-Example scene:
-{"cap":"Wind from the right pushes us left","say":"The wind is from two seven zero at twenty knots, so it pushes the airplane to the left of the course.",
- "draw":[{"k":"dash","a":[0.1,0.8,0.9,0.2],"c":"white"},{"k":"text","x":0.62,"y":0.2,"t":"True course 050°"},
- {"k":"plane","x":0.45,"y":0.55,"r":50},{"k":"wind","x":0.85,"y":0.6,"r":270,"t":"270° / 20 kt"},
- {"k":"arrow","a":[0.45,0.55,0.38,0.45],"c":"red","t":"drift"},{"k":"box","a":[0.05,0.06,0.4,0.2],"t":"Turn into the wind: WCA right"}]}
+THE STORY (5 to 7 scenes): 1) the real situation, shown (not the question text); 2–4) the idea or rule behind it, step by
+step, each with its own picture; then the working-out if there are numbers (calc); last) "compare" of the choices.
+Each "cap" is at most 6 words. "say" explains like an instructor talking over the animation — it must not repeat the question or the choices word for word.
+Get the facts right; if the book's explanation is given, follow it.
 
-Format: {"title":"...","scenes":[{"cap":"short caption","say":"narration","draw":[...]}]}
+Format: {"title":"...","scenes":[{"cap":"short caption","say":"narration","vis":{...},"draw":[...]}]}
 
 $pageText"""
     }
@@ -108,10 +110,13 @@ $pageText"""
         }.start()
     }
 
+    /** The scene's moving picture, when it names one the app can draw. */
+    private fun visOf(sc: JSONObject) = sc.optJSONObject("vis")?.takeIf { it.optString("type").lowercase() in AnimVis.KINDS }
+
     /** A scene's drawing; a scene the assistant left bare gets its caption written up on the board. */
     private fun withPicture(sc: JSONObject): JSONArray {
         val dr = sc.optJSONArray("draw") ?: JSONArray()
-        if (dr.length() > 0) return dr
+        if (dr.length() > 0 || visOf(sc) != null) return dr
         val out = JSONArray()
         out.put(JSONObject().put("k", "box").put("a", JSONArray(listOf(0.08, 0.12, 0.92, 0.42))).put("t", sc.optString("cap")).put("c", "yellow"))
         out.put(JSONObject().put("k", "plane").put("x", 0.5).put("y", 0.68).put("r", 45).put("s", 1.4))
@@ -188,7 +193,7 @@ $pageText"""
             val sc = scenes.optJSONObject(i) ?: return
             cap.text = "${i + 1}/${scenes.length()}  ·  " + sc.optString("cap").ifEmpty { sc.optString("say") }
             val say = speakable(sc.optString("say"))
-            board.start(withPicture(sc), estimateMs(say))
+            board.start(withPicture(sc), estimateMs(say), visOf(sc))
             spokenDone = false
             val t = tts
             if (t != null && say.isNotEmpty()) t.speak(say, TextToSpeech.QUEUE_FLUSH, null, "s$i")
@@ -252,7 +257,10 @@ $pageText"""
         private val f = Paint(Paint.ANTI_ALIAS_FLAG)
         private val tx = Paint(Paint.ANTI_ALIAS_FLAG).apply { isFakeBoldText = true }
 
-        fun start(a: JSONArray, speakMs: Long = 6000L) {
+        private var vis: JSONObject? = null
+
+        fun start(a: JSONArray, speakMs: Long = 6000L, v: JSONObject? = null) {
+            vis = v
             // Items written with another key for their kind are read all the same.
             for (i in 0 until a.length()) a.optJSONObject(i)?.let { o ->
                 if (o.optString("k").isEmpty()) o.put("k", o.optString("type").ifEmpty { o.optString("kind") }.lowercase())
@@ -265,7 +273,7 @@ $pageText"""
             invalidate()
         }
 
-        fun count() = items.length()
+        fun count() = items.length() + (if (vis != null) 1 else 0)
 
         /**
          * Puts every drawing on the board: coordinates sent as percent or as pixels are brought
@@ -309,7 +317,13 @@ $pageText"""
             }
             if (line.isNotEmpty()) c.drawText(line, x, yy, tx)
         }
-        fun remainingMs(): Long = maxOf(0L, items.length() * per - (SystemClock.uptimeMillis() - t0))
+        fun remainingMs(): Long {
+            val el = SystemClock.uptimeMillis() - t0
+            // The moving picture under everything, keeping pace with the voice.
+            vis?.let { AnimVis.draw(c, it, RectF(ox, oy, ox + bw, oy + bh), (el / (flyMs * 0.9f)).coerceIn(0f, 1f), el, d) }
+            val v = if (vis != null) (flyMs * 9 / 10 + 800) - el else 0L
+            return maxOf(0L, items.length() * per - el, v)
+        }
 
         private fun colour(o: JSONObject) = when (o.optString("c")) {
             "red" -> 0xFFFF5A5F.toInt(); "green" -> 0xFF4CD964.toInt(); "blue" -> 0xFF64D2FF.toInt()
@@ -479,7 +493,7 @@ $pageText"""
                     "cross" -> drawPart(c, Path().apply { val x = X(o.optDouble("x")); val y = Y(o.optDouble("y")); moveTo(x - 12 * d, y - 12 * d); lineTo(x + 12 * d, y + 12 * d); moveTo(x + 12 * d, y - 12 * d); lineTo(x - 12 * d, y + 12 * d) }, k)
                 }
             }
-            if (live) postInvalidateOnAnimation()
+            if (live || vis != null) postInvalidateOnAnimation()
         }
 
         private fun drawPart(c: Canvas, path: Path, k: Float) {
