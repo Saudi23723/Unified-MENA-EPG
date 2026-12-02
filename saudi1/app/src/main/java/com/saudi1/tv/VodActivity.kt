@@ -316,6 +316,14 @@ class VodActivity : BaseActivity() {
         if (old >= 0) catAdapter.notifyItemChanged(old)
         cats.indexOfFirst { it.id == c.id }.takeIf { it >= 0 }?.let { catAdapter.notifyItemChanged(it) }
         loadJob?.cancel()
+        // Favorites and Continue watching: the details of the first series are read behind the screen, so opening
+        // one does not wait for the provider (owner, 2 Dec 2026)
+        if (series && (c.id == FAV || c.id == RESUME)) lifecycleScope.launch {
+            kotlinx.coroutines.delay(600)
+            val ids = (if (c.id == RESUME) Resume.list().filter { r -> r.optString("k").startsWith("e") }.map { r -> r.optInt("s", 0) }
+                       else favs().map { f -> f.optInt("id") }).filter { x -> x > 0 }.distinct().take(8)
+            for (x in ids) { if (current != c.id) break; try { VodInfo.get(true, x) } catch (e: Exception) { } }
+        }
         if (c.id == RESUME) {
             items = Resume.list().filter { it.optString("k").startsWith(if (series) "e" else "m") }.map {
                 VodItem(it.optString("k").drop(1).toIntOrNull() ?: 0, it.optString("t"), it.optString("p"), it.optString("u"), "", "")
