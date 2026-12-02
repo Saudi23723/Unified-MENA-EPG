@@ -346,13 +346,15 @@ class HomeActivity : BaseActivity() {
     override fun onStop() { Welcome.dismiss(); super.onStop() }
 
     private var themeShown = ""
+    companion object { @JvmStatic var quietRebuild = false }
     override fun onResume() {
-        if (themeShown.isNotEmpty() && themeShown != Theme.key) { themeShown = Theme.key; recreate() } else themeShown = Theme.key
+        // a new theme rebuilds Home: no welcome, no jump to the last channel (owner, 2 Dec 2026: it went back to the welcome)
+        if (themeShown.isNotEmpty() && themeShown != Theme.key) { themeShown = Theme.key; quietRebuild = true; recreate() } else themeShown = Theme.key
         super.onResume(); Backup.syncSoon()
         armIdle()
         var welcomed = false
         // only when "Start on the last channel" is on: straight to the channel that was on
-        val fresh = !resumedOnce; resumedOnce = true
+        val fresh = !resumedOnce && !quietRebuild; resumedOnce = true; quietRebuild = false
         if (fresh || BaseActivity.cameBack) {
             BaseActivity.cameBack = false
             if (Prefs.ready && App.prefs.contains("last_channel") && App.prefs.getBoolean("open_last", false)) {

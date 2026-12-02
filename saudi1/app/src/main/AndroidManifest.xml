@@ -55,5 +55,8 @@
             android:supportsPictureInPicture="true" android:resizeableActivity="true"
             android:configChanges="keyboard|keyboardHidden|navigation|screenSize|smallestScreenSize|screenLayout|orientation" />
         <receiver android:name=".UpdateReceiver" android:exported="false" />
+        <receiver android:name=".ReopenReceiver" android:exported="false">
+            <intent-filter><action android:name="android.intent.action.MY_PACKAGE_REPLACED" /></intent-filter>
+        </receiver>
     </application>
 </manifest>
