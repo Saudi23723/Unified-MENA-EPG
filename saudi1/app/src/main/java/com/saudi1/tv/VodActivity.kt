@@ -391,7 +391,7 @@ class VodActivity : BaseActivity() {
             AlertDialog.Builder(this).setTitle(it.name).setItems(arrayOf("▶  Resume from $at", "⟲  Start from the beginning")) { _, w -> go(if (w == 0) pos else 0) }.show()
             return
         }
-        startActivity(Intent(this, VodDetailActivity::class.java).putExtra("series", series).putExtra("id", it.id)
+        startActivity(Intent(this, VodDetailActivity::class.java).putExtra("t0", android.os.SystemClock.uptimeMillis()).putExtra("series", series).putExtra("id", it.id)
             .putExtra("name", it.name).putExtra("poster", it.poster).putExtra("ext", it.ext))
     }
 

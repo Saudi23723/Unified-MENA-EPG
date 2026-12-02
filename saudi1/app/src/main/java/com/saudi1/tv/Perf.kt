@@ -44,7 +44,7 @@ class Perf private constructor(private val name: String) {
     fun stop(a: Activity) {
         if (Build.VERSION.SDK_INT < 24) return
         try { (listener as? Window.OnFrameMetricsAvailableListener)?.let { a.window.removeOnFrameMetricsAvailableListener(it) } } catch (e: Exception) { }
-        if (frames < 60 || slow < 5) return
+        if ((frames < 60 || slow < 5) && notes.isEmpty()) return
         fun ms(i: Int) = if (slow > 0) "%.1f".format(sum[i] / 1000.0 / slow) else "0"
         val dm = a.resources.displayMetrics
         val info = "PERF $name · frames $frames · slow(>34ms) $slow · very slow(>100ms) $verySlow · worst ${worst}ms\n" +

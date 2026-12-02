@@ -58,9 +58,11 @@ class VodDetailActivity : BaseActivity() {
     private var seasonStart: List<Int> = emptyList()
     private var playBtn: TextView? = null
     private var histBtn: TextView? = null
+    private var created = 0L; private var t0 = 0L
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        created = android.os.SystemClock.uptimeMillis(); t0 = intent.getLongExtra("t0", created)
         series = intent.getBooleanExtra("series", false)
         id = intent.getIntExtra("id", 0); name = intent.getStringExtra("name") ?: ""; poster = intent.getStringExtra("poster") ?: ""
         val dm = resources.displayMetrics
@@ -110,6 +112,11 @@ class VodDetailActivity : BaseActivity() {
         root.addView(col, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         setContentView(root)
         window.setBackgroundDrawable(null)
+        // how long from OK on the poster to the page on the screen (in the speed report)
+        root.viewTreeObserver.addOnDrawListener(object : android.view.ViewTreeObserver.OnDrawListener {
+            var done = false
+            override fun onDraw() { if (!done) { done = true; val ms = android.os.SystemClock.uptimeMillis() - t0; root.post { perf?.note("open ${ms}ms"); root.viewTreeObserver.removeOnDrawListener(this) } } }
+        })
 
         // what the list already knew shows at once
         VodInfo.peek(series, id)?.let { fill(it) } ?: run { if (poster.isNotEmpty()) artView.load(poster) { size(1280, 720); transformations(EdgeFade(getColor(R.color.bg), 0.5f, 0.5f)) } }
@@ -137,7 +144,15 @@ class VodDetailActivity : BaseActivity() {
         if (series) lifecycleScope.launch {
             val parsed = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
                 val se = Vod.episodes(j); val d = Resume.list().associate { it.optString("k") to it.optLong("dur") }; se to d }
-            if (!isFinishing) seriesUi(parsed.first, parsed.second)
+            // the rows come after the screen's fade-in (owner, 1 Dec 2026: "not a smooth transition"): the TV's
+            // graphics chip is the slow part (measured), so the fade and the rows are not drawn in the same frames
+            val wait = 200 - (android.os.SystemClock.uptimeMillis() - created)
+            if (wait > 0) kotlinx.coroutines.delay(wait)
+            if (isFinishing) return@launch
+            rowsV?.alpha = 0f
+            seriesUi(parsed.first, parsed.second)
+            rowsV?.animate()?.alpha(1f)?.setDuration(160)?.start()
+            rowsV?.post { perf?.note("rows " + (android.os.SystemClock.uptimeMillis() - t0) + "ms") }
         } else movieButtons(j.optJSONObject("movie_data"))
     }
 
