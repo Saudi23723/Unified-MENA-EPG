@@ -9,6 +9,16 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q requests
+      - name: Run the generator
+        run: |
+          python starhub_epg.py
+          python3 -c "
+          import xml.etree.ElementTree as E;r=E.parse('starhub_epg.xml').getroot()
+          print([c.get('id') for c in r.findall('channel')], len(r.findall('programme')))
+          for p in r.findall('programme')[:8]: print(p.get('channel'),p.get('start'),p.findtext('title'))
+          "
       - name: Ask StarHub
         run: |
           python3 - <<'PY'
