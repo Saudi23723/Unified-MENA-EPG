@@ -57,7 +57,7 @@ class OtherList(p: JSONObject) {
                     j.endObject()
                     if (id == 0) continue
                     k++
-                    val c = Channel(id, if (num > 0) num else k, n.trim(), logo, "", cat, "$server/live/${enc(user)}/${enc(pass)}/$id.ts")
+                    val c = Channel(id, if (num > 0) num else k, n.trim(), logo, "", cat, "$server/live/${enc(user)}/${enc(pass)}/$id.${Api.ext(server)}")
                     (map[cat] ?: map.getOrPut(cat) { Group(cat, "Other").also { order.add(it) } }).channels.add(c)
                 }
                 j.endArray()

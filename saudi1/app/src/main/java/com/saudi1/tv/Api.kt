@@ -38,7 +38,12 @@ object Api {
 
     private fun enc(s: String) = java.net.URLEncoder.encode(s, "UTF-8")
 
-    fun streamUrl(c: Channel) = c.url.ifEmpty { "${direct?.takeIf { directFor == Prefs.server } ?: Prefs.server}/live/${enc(Prefs.user)}/${enc(Prefs.pass)}/${c.id}.ts" }
+    fun streamUrl(c: Channel) = c.url.ifEmpty { "${direct?.takeIf { directFor == Prefs.server } ?: Prefs.server}/live/${enc(Prefs.user)}/${enc(Prefs.pass)}/${c.id}.${ext(Prefs.server)}" }
+
+    /** 1cent (owner, 2 Dec 2026): its streaming servers refuse most .ts (MPEG-TS) links with 403 and serve every
+     *  channel as HLS, so its channels are played as HLS from the start (the .ts try first, then its retry, left
+     *  only "a little bit of channels" playing) */
+    fun ext(server: String) = if (server.contains("//onecent.")) "m3u8" else "ts"
 
     /** Faster channel changes (owner, 25 Nov 2026): the relay only answers every video link with a redirect to the
      *  provider, so once that address is known the player goes there straight and skips one round trip per channel.
