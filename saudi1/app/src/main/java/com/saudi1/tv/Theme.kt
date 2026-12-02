@@ -42,6 +42,29 @@ object Theme {
         T("gold", "Black and gold", 0xFF15130E.toInt(), 0xFF080706.toInt(), 0x33E8C468, 0x1AE8C468,
             0xFF26221A.toInt(), 0xFFE8C468.toInt(), 0xFF1A1406.toInt(), 0xFFE8C468.toInt(),
             intArrayOf(0xFF8A6D2F.toInt(), 0xFFE8C468.toInt(), 0xFF8A6D2F.toInt())),
+        // warm and earthy, like Black and gold (owner, 2 Dec 2026: "more like this")
+        T("mocha", "Mocha", 0xFF2A1E17.toInt(), 0xFF120C09.toInt(), 0x33C08A5B, 0x1AE8C9A0,
+            0xFF3A2A20.toInt(), 0xFFEBD9C4.toInt(), 0xFF2A1E17.toInt(), 0xFFC08A5B.toInt(),
+            intArrayOf(0xFF6B4A33.toInt(), 0xFFC08A5B.toInt(), 0xFF6B4A33.toInt())),
+        T("olive", "Olive", 0xFF1F2216.toInt(), 0xFF0C0E08.toInt(), 0x33A3A86B, 0x1AD9D2A6,
+            0xFF2E3322.toInt(), 0xFFE6E3C8.toInt(), 0xFF1F2216.toInt(), 0xFFB5B26E.toInt(),
+            intArrayOf(0xFF4B5133.toInt(), 0xFFA3A86B.toInt(), 0xFF4B5133.toInt())),
+        T("wine", "Wine", 0xFF2A1219.toInt(), 0xFF12070A.toInt(), 0x339E4A5E, 0x1AE8B4C0,
+            0xFF3B1C25.toInt(), 0xFFF2DCE2.toInt(), 0xFF2A1219.toInt(), 0xFFC27286.toInt(),
+            intArrayOf(0xFF6B2A3A.toInt(), 0xFF9E4A5E.toInt(), 0xFF6B2A3A.toInt())),
+        T("stone", "Stone", 0xFF24262A.toInt(), 0xFF0E0F11.toInt(), 0x26B0B6C0, 0x14FFFFFF,
+            0xFF33363C.toInt(), 0xFFE8EAED.toInt(), 0xFF1F2124.toInt(), 0xFF9AA3AE.toInt(),
+            intArrayOf(0xFF4A4F57.toInt(), 0xFF9AA3AE.toInt(), 0xFF4A4F57.toInt())),
+        // for the night: very dark, no bright white, a soft muted focus that does not glare in a dark room
+        T("nightgold", "Night gold", 0xFF120E08.toInt(), 0xFF070503.toInt(), 0x1AC9A55A, 0x0DC9A55A,
+            0xFF1E1810.toInt(), 0xFF9C8250.toInt(), 0xFF120E08.toInt(), 0xFFA88B55.toInt(),
+            intArrayOf(0xFF3D3220.toInt(), 0xFF7A6640.toInt(), 0xFF3D3220.toInt())),
+        T("nightblue", "Night blue", 0xFF0A0E16.toInt(), 0xFF040609.toInt(), 0x1A3B5B8C, 0x0D3B5B8C,
+            0xFF121826.toInt(), 0xFF6F84A8.toInt(), 0xFF0A0E16.toInt(), 0xFF6F84A8.toInt(),
+            intArrayOf(0xFF1C2638.toInt(), 0xFF3B4F70.toInt(), 0xFF1C2638.toInt())),
+        T("nightember", "Night ember", 0xFF140A08.toInt(), 0xFF070403.toInt(), 0x1AB4532A, 0x0DB4532A,
+            0xFF22130F.toInt(), 0xFFA8583A.toInt(), 0xFF140A08.toInt(), 0xFFA8583A.toInt(),
+            intArrayOf(0xFF3A1A10.toInt(), 0xFF6E3420.toInt(), 0xFF3A1A10.toInt())),
     )
 
     /** the tiles' edge: the same faint white line in every theme (owner, 1 Dec 2026: no coloured edges) */
