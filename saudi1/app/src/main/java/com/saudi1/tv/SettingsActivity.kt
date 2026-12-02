@@ -50,6 +50,15 @@ class SettingsActivity : BaseActivity() {
         row("Subscription ends", exp, null)
         row("Change playlist / login", "Device code or Xtream login") { startActivity(Intent(this, SetupActivity::class.java)) }
         row("Reload channels", "Get the newest lists now") { reload() }
+        row("Arrange groups and channels", if (Arrange.any) "Your own order · ${Arrange.hiddenGroups.size} groups and ${Arrange.hiddenChannels.size} channels hidden" else "Live TV, Movies and Series: move or hide groups, hide channels") { startActivity(android.content.Intent(this, ArrangeActivity::class.java)) }
+        // themes numbered (owner, 1 Dec 2026): Default, Theme 1, Theme 2, …
+        val tName = { i: Int -> if (i <= 0) "Default" else "Theme $i" }
+        row("Theme", tName(Theme.all.indexOf(Theme.now))) {
+            val names = Theme.all.indices.map(tName).toTypedArray()
+            androidx.appcompat.app.AlertDialog.Builder(this).setTitle("Theme").setSingleChoiceItems(names, Theme.all.indexOf(Theme.now)) { d, w ->
+                Theme.key = Theme.all[w].key; d.dismiss(); build()
+            }.show()
+        }
 
         section("Picture")
         val sizes = arrayOf("Fit", "Stretch", "Zoom"); val modes = intArrayOf(0, 3, 4)  // AspectRatioFrameLayout modes
@@ -61,12 +70,6 @@ class SettingsActivity : BaseActivity() {
         }
         row("Night mode at a set time", if (Dim.scheduled) "On · every day " + Dim.clock(Dim.from) + " – " + Dim.clock(Dim.to) else "Off") { nightSchedule() }
         val sc = App.prefs.getBoolean("showcase", true)
-        row("Theme", Theme.now.name) {
-            val names = Theme.all.map { it.name }.toTypedArray()
-            androidx.appcompat.app.AlertDialog.Builder(this).setTitle("Theme").setSingleChoiceItems(names, Theme.all.indexOf(Theme.now)) { d, w ->
-                Theme.key = Theme.all[w].key; d.dismiss(); build()
-            }.show()
-        }
         row("Showcase on Home", if (sc) "On · new and top rated titles when the remote rests" else "Off") { App.prefs.edit().putBoolean("showcase", !sc).apply(); build() }
         val aq = App.prefs.getBoolean("auto_quality", true)
         row("Lower the quality when the connection is slow", if (aq) "On · 4K → FHD → HD by itself after repeated waits" else "Off") { App.prefs.edit().putBoolean("auto_quality", !aq).apply(); build() }
@@ -101,9 +104,6 @@ class SettingsActivity : BaseActivity() {
                         Api.groups = emptyList(); applyDim(); build() } }.start()
                 }.setNegativeButton("Cancel", null).show()
         }
-
-        section("Arrange")
-        row("Arrange groups and channels", if (Arrange.any) "Your own order · ${Arrange.hiddenGroups.size} groups and ${Arrange.hiddenChannels.size} channels hidden" else "Live TV, Movies and Series: move or hide groups, hide channels") { startActivity(android.content.Intent(this, ArrangeActivity::class.java)) }
 
         section("Parental lock")
         row("PIN lock", if (Parental.on) "On · adult groups are locked" else "Off") { pinDialog() }
