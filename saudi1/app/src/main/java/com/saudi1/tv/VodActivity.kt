@@ -257,7 +257,7 @@ class VodActivity : BaseActivity() {
                 if (h != null) heroShow(it, h)
             }
             // the whole details too (episodes...), so opening it shows everything at once (owner: "lag while loading")
-            kotlinx.coroutines.delay(350)
+            kotlinx.coroutines.delay(150)
             if (heroItem?.id == it.id) try {
                 val j = VodInfo.peek(series, it.id) ?: VodInfo.get(series, it.id)
                 if (series && j != null && heroItem?.id == it.id) {
