@@ -278,7 +278,6 @@ object Api {
         out.add(Group(ALL, "All channels", all))
         // the provider's groups as they came (for the arranging screen), then the viewer's own order / hidden ones
         rawGroups = order.filter { it.channels.isNotEmpty() }.map { Group(it.id, it.name, ArrayList(it.channels)) }
-        try { genericLogos = findGeneric(rawGroups) } catch (e: Exception) { }
         out.addAll(Arrange.apply(order.filter { it.channels.isNotEmpty() }))
         // the dashboard screens open from "Sports today" on the home screen (not a group in the list);
         // Ain FM is the first channel of All channels
