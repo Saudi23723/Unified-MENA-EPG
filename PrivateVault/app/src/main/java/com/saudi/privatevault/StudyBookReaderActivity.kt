@@ -844,16 +844,16 @@ class StudyBookReaderActivity : BaseActivity() {
             LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(6) })
         // The animated explanation, made by the assistant on its own for every question in the book.
         if (qa) row.addView(chip(if (!animOld(p)) "🎬 Animated explanation" else "🎬 Make animation", 0xFFE0662B.toInt()) {
-            if (!animOld(p)) p.optJSONObject("anim")?.let { ExplainAnim.play(this, it); return@chip }
+            if (!animOld(p)) p.optJSONObject("anim")?.let { ExplainAnim.play(this, it) { save() }; return@chip }
             if (!Gemini.hasKey(this)) { AiKey.ask(this); return@chip }
             Toast.makeText(this, "🎬 Making the animation… (about 20 s)", Toast.LENGTH_LONG).show()
-            makeAnim(p) { st -> if (st != null) ExplainAnim.play(this, st) else Toast.makeText(this, "The assistant could not make it — try again", Toast.LENGTH_LONG).show() }
+            makeAnim(p) { st -> if (st != null) ExplainAnim.play(this, st) { save() } else Toast.makeText(this, "The assistant could not make it — try again", Toast.LENGTH_LONG).show() }
         }.apply {
             // Held: make it again from scratch.
             setOnLongClickListener {
                 if (!Gemini.hasKey(this@StudyBookReaderActivity)) { AiKey.ask(this@StudyBookReaderActivity); return@setOnLongClickListener true }
                 Toast.makeText(this@StudyBookReaderActivity, "🎬 Making a new animation… (about 20 s)", Toast.LENGTH_LONG).show()
-                makeAnim(p) { st -> if (st != null) ExplainAnim.play(this@StudyBookReaderActivity, st) else Toast.makeText(this@StudyBookReaderActivity, "The assistant could not make it — try again", Toast.LENGTH_LONG).show() }
+                makeAnim(p) { st -> if (st != null) ExplainAnim.play(this@StudyBookReaderActivity, st) { save() } else Toast.makeText(this@StudyBookReaderActivity, "The assistant could not make it — try again", Toast.LENGTH_LONG).show() }
                 true
             }
         }, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(6) })

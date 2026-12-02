@@ -29,7 +29,7 @@ import kotlin.math.sqrt
  * [prog] runs 0..1 over the scene's narration; [ms] is the time in the scene, for things that keep moving.
  */
 object AnimVis {
-    val KINDS = setOf("flight", "wind", "gauge", "balance", "timeline", "radio", "weather", "turn", "forces", "calc", "compare", "airspace")
+    val KINDS = setOf("flight", "wind", "gauge", "balance", "timeline", "radio", "weather", "turn", "forces", "calc", "compare", "airspace", "axes", "stall", "pattern", "papi", "vasi", "holding", "density")
 
     private const val W = 0xFFF2F2F2.toInt()
     private const val Y = 0xFFFFD60A.toInt()
@@ -123,6 +123,13 @@ object AnimVis {
                 "calc" -> calc(c, o, r, prog, ms, u)
                 "compare" -> compare(c, o, r, prog, u)
                 "airspace" -> airspace(c, o, r, prog, ms, u)
+                "axes" -> axes(c, o, r, prog, ms, u)
+                "stall" -> stall(c, o, r, prog, ms, u)
+                "pattern" -> pattern(c, o, r, prog, ms, u)
+                "papi" -> papi(c, o, r, prog, u)
+                "vasi" -> papi(c, JSONObject(o.toString()).put("kind", "vasi"), r, prog, u)
+                "holding" -> holding(c, o, r, prog, ms, u)
+                "density" -> density(c, o, r, prog, ms, u)
             }
         } catch (e: Exception) { }
     }
@@ -645,5 +652,264 @@ object AnimVis {
                 text(c, "2,000 horizontal", px + u * 17, py, u * 2.6f, Y, Paint.Align.LEFT)
             }
         }
+    }
+
+    /** A point and direction along a path, at fraction [t] of its length. */
+    private fun follow(path: Path, t: Float): FloatArray {
+        val pm = android.graphics.PathMeasure(path, false)
+        val pos = FloatArray(2); val tan = FloatArray(2)
+        pm.getPosTan(pm.length * (t.coerceIn(0f, 1f)), pos, tan)
+        // heading: 0 = up, clockwise
+        return floatArrayOf(pos[0], pos[1], deg(atan2(tan[0], -tan[1])))
+    }
+
+    private fun drawPathPart(c: Canvas, path: Path, t: Float) {
+        val pm = android.graphics.PathMeasure(path, false)
+        val out = Path(); pm.getSegment(0f, pm.length * t.coerceIn(0f, 1f), out, true); c.drawPath(out, p)
+    }
+
+    // ---------------------------------------------------------------- the three axes
+    private fun axes(c: Canvas, o: JSONObject, r: RectF, prog: Float, ms: Long, u: Float) {
+        val axis = o.optString("axis", "lateral").lowercase()
+        val swing = sin(ms / 650f) * ease(seg(prog, 0.1f, 0.3f))
+        val cx = r.centerX(); val cy = r.centerY()
+        val sz = u * 26
+        val (name, motion, surface) = when (axis) {
+            "longitudinal" -> Triple("Longitudinal axis", "ROLL", "ailerons")
+            "vertical" -> Triple("Vertical axis", "YAW", "rudder")
+            else -> Triple("Lateral axis", "PITCH", "elevator")
+        }
+        when (axis) {
+            "longitudinal" -> {
+                // From behind: the wings roll about the axis running nose to tail.
+                val bank = 30f * swing
+                c.save(); c.translate(cx, cy); c.rotate(bank)
+                p.color = W; p.strokeWidth = u * 1.8f; c.drawLine(-sz, 0f, sz, 0f, p)
+                f.color = W; c.drawCircle(0f, 0f, u * 3.5f, f)
+                p.strokeWidth = u * 1f; c.drawLine(0f, -u * 3.5f, 0f, -u * 10, p); c.drawLine(-u * 7, -u * 4f, u * 7, -u * 4f, p)
+                p.color = O; p.strokeWidth = u * 1.6f
+                val def = u * 3f * swing
+                c.drawLine(-sz, 0f, -sz * 0.7f, -def, p); c.drawLine(sz * 0.7f, def, sz, 0f, p)
+                c.restore()
+                f.color = Y; c.drawCircle(cx, cy, u * 1.6f, f)
+                p.color = Y; p.strokeWidth = u * 0.5f; c.drawCircle(cx, cy, u * 3, p)
+                text(c, "axis runs nose to tail, out of the screen", cx, cy + sz * 0.6f + u * 6, u * 3, alpha(Y, 0.9f))
+            }
+            "vertical" -> {
+                // From above: the nose swings left and right about the axis through the top.
+                val yaw = 20f * swing
+                topPlane(c, cx, cy, yaw, sz, W)
+                c.save(); c.translate(cx, cy); c.rotate(yaw)
+                p.color = O; p.strokeWidth = u * 1.4f
+                c.drawLine(0f, sz * 0.78f, -u * 4f * swing, sz * 0.98f, p)
+                c.restore()
+                f.color = Y; c.drawCircle(cx, cy, u * 1.6f, f)
+                p.color = Y; p.strokeWidth = u * 0.5f; c.drawCircle(cx, cy, u * 3, p)
+                text(c, "axis runs top to bottom, through the CG", cx, cy + sz + u * 8, u * 3, alpha(Y, 0.9f))
+            }
+            else -> {
+                // From the side: the nose goes up and down about the axis from wingtip to wingtip.
+                val pitch = 15f * swing
+                c.save(); c.translate(cx, cy); c.rotate(-pitch)
+                sidePlane(c, 0f, 0f, sz, 0f, W)
+                p.color = O; p.strokeWidth = u * 1.4f
+                c.drawLine(-sz * 0.9f, -u * 0.5f, -sz * 1.12f, -u * 0.5f + u * 4 * swing, p)
+                c.restore()
+                f.color = Y; c.drawCircle(cx, cy, u * 1.6f, f)
+                p.color = Y; p.strokeWidth = u * 0.5f; c.drawCircle(cx, cy, u * 3, p)
+                text(c, "axis runs wingtip to wingtip, out of the screen", cx, cy + sz * 0.6f + u * 8, u * 3, alpha(Y, 0.9f))
+            }
+        }
+        text(c, name, r.left + u * 5, r.top + u * 10, u * 4.6f, Y, Paint.Align.LEFT)
+        text(c, "Motion: $motion", r.left + u * 5, r.top + u * 17, u * 4f, W, Paint.Align.LEFT)
+        text(c, "Control: $surface", r.left + u * 5, r.top + u * 23, u * 4f, O, Paint.Align.LEFT)
+        text(c, "All three axes pass through the center of gravity", r.centerX(), r.bottom - u * 3, u * 3f, alpha(W, 0.8f))
+    }
+
+    // ---------------------------------------------------------------- angle of attack and the stall
+    private fun stall(c: Canvas, o: JSONObject, r: RectF, prog: Float, ms: Long, u: Float) {
+        val crit = o.optDouble("critical", 16.0).toFloat()
+        val aoas = nums(o, "aoa", listOf(2f, crit + 4f))
+        val aoa = aoas.first() + (aoas.last() - aoas.first()) * ease(seg(prog, 0.1f, 0.8f))
+        val cx = r.centerX() - u * 4; val cy = r.centerY() + u * 4
+        val ch = u * 50
+        for (i in 0 until 7) {
+            val y = cy - u * 21 + i * u * 7
+            val ph = ((ms / 1100f) + i * 0.17f) % 1f
+            val x = r.left + u * 4 + ph * u * 20
+            arrow(c, x, y, x + u * 8, y, alpha(B, 0.6f), u * 0.4f)
+        }
+        text(c, "Relative wind", r.left + u * 5, cy + u * 30, u * 3, B, Paint.Align.LEFT)
+        c.save(); c.translate(cx, cy); c.rotate(-aoa)
+        f.color = 0xFFB0B8C0.toInt()
+        c.drawPath(Path().apply {
+            moveTo(-ch / 2, 0f); cubicTo(-ch / 2, -u * 9, -ch * 0.1f, -u * 8, ch / 2, 0f)
+            cubicTo(0f, u * 3, -ch / 2, u * 4, -ch / 2, 0f); close()
+        }, f)
+        dashed(c, -ch / 2 - u * 4, 0f, ch / 2 + u * 4, 0f, alpha(W, 0.5f), u * 0.3f)
+        c.restore()
+        dashed(c, cx - ch / 2 - u * 6, cy, cx + ch / 2 + u * 6, cy, alpha(B, 0.5f), u * 0.3f)
+        p.color = Y; p.strokeWidth = u * 0.5f
+        c.drawArc(RectF(cx + ch / 2 - u * 10, cy - u * 10, cx + ch / 2 + u * 10, cy + u * 10), -aoa, aoa, false, p)
+        text(c, "AoA ${aoa.roundToInt()}°", cx + ch / 2 + u * 12, cy - u * 2, u * 4f, Y, Paint.Align.LEFT)
+        val stalled = aoa > crit
+        // The air over the top: smooth below the critical angle, breaking away above it.
+        if (!stalled) {
+            p.color = alpha(B, 0.8f); p.strokeWidth = u * 0.5f
+            val path = Path(); path.moveTo(cx - ch / 2 - u * 6, cy - u * 9)
+            path.quadTo(cx - ch * 0.1f, cy - u * 13 - aoa * u * 0.3f, cx + ch / 2 + u * 6, cy - u * 2 + aoa * u * 0.6f)
+            c.drawPath(path, p)
+        } else {
+            for (k in 0 until 6) {
+                val ph = ((ms / 900f) + k * 0.19f) % 1f
+                val x = cx - u * 4 + ph * u * 36; val y = cy - u * 9 - sin(ph * 6f + k) * u * 3
+                p.color = alpha(R, 0.8f * (1 - ph)); p.strokeWidth = u * 0.5f
+                c.drawCircle(x, y, u * (1.5f + ph * 3), p)
+            }
+        }
+        val lift = if (stalled) 0.55f - 0.05f * (aoa - crit) else aoa / crit
+        arrow(c, cx, cy - u * 4, cx, cy - u * 4 - u * 26 * lift.coerceIn(0.1f, 1f), if (stalled) R else G, u * 1f)
+        text(c, if (stalled) "Past the critical angle of attack (${crit.roundToInt()}°) → STALL: lift drops" else "More angle of attack → more lift",
+            r.centerX(), r.top + u * 8, u * 3.8f, if (stalled) R else G)
+        text(c, "A stall can happen at any airspeed, attitude or power", r.centerX(), r.bottom - u * 3, u * 3, alpha(W, 0.8f))
+    }
+
+    // ---------------------------------------------------------------- traffic pattern
+    private fun pattern(c: Canvas, o: JSONObject, r: RectF, prog: Float, ms: Long, u: Float) {
+        val right = o.optString("side", "left").lowercase() == "right"
+        val cx = r.centerX(); val ry = r.top + r.height() * (if (right) 0.3f else 0.7f)
+        val rl = r.width() * 0.3f
+        f.color = 0xFF4A4A4A.toInt(); c.drawRect(cx - rl / 2, ry - u * 3, cx + rl / 2, ry + u * 3, f)
+        dashed(c, cx - rl / 2 + u * 3, ry, cx + rl / 2 - u * 3, ry, alpha(W, 0.7f), u * 0.4f)
+        o.optString("runway").takeIf { it.isNotEmpty() }?.let { text(c, it, cx - rl / 2 + u * 6, ry + u * 1.2f, u * 3f, W) }
+        val sgn = if (right) 1f else -1f
+        val dy = r.height() * 0.42f * sgn
+        val x0 = cx - rl / 2 - u * 18; val x1 = cx + rl / 2 + u * 18
+        val path = Path().apply {
+            moveTo(cx - rl / 2 - u * 30, ry)            // final from the left, landing to the right? no: start on final
+        }
+        path.reset()
+        path.moveTo(cx - rl / 2, ry)                   // takeoff
+        path.lineTo(x1 - u * 8, ry)                   // upwind
+        path.quadTo(x1, ry, x1, ry + dy * 0.3f)
+        path.lineTo(x1, ry + dy * 0.85f)              // crosswind
+        path.quadTo(x1, ry + dy, x1 - u * 8, ry + dy)
+        path.lineTo(x0 + u * 8, ry + dy)              // downwind
+        path.quadTo(x0, ry + dy, x0, ry + dy * 0.85f)
+        path.lineTo(x0, ry + dy * 0.3f)               // base
+        path.quadTo(x0, ry, x0 + u * 8, ry)
+        path.lineTo(cx - rl / 2 + u * 6, ry)          // final
+        p.color = alpha(W, 0.25f); p.strokeWidth = u * 0.6f; c.drawPath(path, p)
+        p.color = alpha(B, 0.9f); p.strokeWidth = u * 0.7f; drawPathPart(c, path, prog)
+        val pos = follow(path, ease(seg(prog, 0.02f, 0.98f)))
+        topPlane(c, pos[0], pos[1], pos[2], u * 4.5f, O)
+        val legs = listOf("Upwind" to floatArrayOf((cx + x1) / 2, ry), "Crosswind" to floatArrayOf(x1, ry + dy * 0.55f),
+            "Downwind" to floatArrayOf(cx, ry + dy), "Base" to floatArrayOf(x0, ry + dy * 0.55f), "Final" to floatArrayOf((x0 + cx - rl / 2) / 2, ry))
+        val legAt = when { prog < 0.2f -> 0; prog < 0.36f -> 1; prog < 0.64f -> 2; prog < 0.8f -> 3; else -> 4 }
+        legs.forEachIndexed { i, (n, pt) ->
+            val off = when (i) { 1 -> u * 3; 3 -> -u * 3; else -> 0f }
+            val al = if (i == 1) Paint.Align.LEFT else if (i == 3) Paint.Align.RIGHT else Paint.Align.CENTER
+            val yy = pt[1] + (if (i == 2) sgn * u * 6 else if (i == 0 || i == 4) -sgn * u * 5 else 0f)
+            text(c, n, pt[0] + off, yy, u * (if (i == legAt) 4.2f else 3.2f), if (i == legAt) Y else alpha(W, 0.7f), al)
+        }
+        if (o.optBoolean("entry", true)) {
+            val ex = cx + rl * 0.2f; val ey = ry + dy
+            arrow(c, ex + u * 18, ey + sgn * u * 18, ex + u * 2, ey + sgn * u * 2, alpha(G, 0.8f), u * 0.6f)
+            text(c, "45° entry to midfield downwind", ex + u * 20, ey + sgn * u * 22, u * 3, G, Paint.Align.LEFT)
+        }
+        text(c, (if (right) "Right" else "Left") + " traffic — " + o.optString("tpa", "pattern altitude about 1,000 ft AGL"), r.left + u * 4, r.top + u * 6 + (if (right) r.height() * 0.84f else 0f), u * 3.2f, alpha(W, 0.85f), Paint.Align.LEFT)
+    }
+
+    // ---------------------------------------------------------------- PAPI / VASI glide path lights
+    private fun papi(c: Canvas, o: JSONObject, r: RectF, prog: Float, u: Float) {
+        val vasi = o.optString("kind").lowercase() == "vasi"
+        val gx = r.right - u * 12; val gy = r.bottom - u * 12
+        f.color = 0xFF2E4A2A.toInt(); c.drawRect(r.left, gy, r.right, r.bottom, f)
+        f.color = 0xFF4A4A4A.toInt(); c.drawRect(gx - u * 30, gy - u * 1, r.right, gy + u * 1, f)
+        val ang = rad(6f)
+        val sx = r.left + u * 6
+        val gpY = { x: Float -> gy - (gx - x) * sin(ang) / cos(ang) }
+        dashed(c, sx, gpY(sx), gx, gy, alpha(G, 0.6f), u * 0.4f)
+        // Above, then on, then below, then back on the glide path.
+        val dev = when {
+            prog < 0.3f -> 2f - 2f * ease(seg(prog, 0f, 0.3f))
+            prog < 0.6f -> -2f * ease(seg(prog, 0.3f, 0.6f))
+            else -> -2f + 2f * ease(seg(prog, 0.6f, 0.9f))
+        }
+        val px = sx + (gx - sx) * (0.15f + 0.55f * prog)
+        val py = gpY(px) - dev * u * 7
+        sidePlane(c, px, py, u * 4.5f, -3f, W)
+        val bx = r.left + u * 6; val by = r.top + u * 8
+        f.color = alpha(0xFF000000.toInt(), 0.6f); c.drawRoundRect(RectF(bx - u * 2, by - u * 2, bx + u * 40, by + u * (if (vasi) 14 else 8)), u * 2, u * 2, f)
+        if (vasi) {
+            val near = if (dev > -0.7f) W else R; val far = if (dev > 0.7f) W else R
+            for (k in 0..1) { f.color = far; c.drawCircle(bx + u * (8 + k * 20), by + u * 3, u * 2.5f, f); f.color = near; c.drawCircle(bx + u * (8 + k * 20), by + u * 10, u * 2.5f, f) }
+        } else {
+            val whites = when { dev > 1.4f -> 4; dev > 0.5f -> 3; dev > -0.5f -> 2; dev > -1.4f -> 1; else -> 0 }
+            for (k in 0..3) { f.color = if (k < whites) W else R; c.drawCircle(bx + u * (5 + k * 9.5f), by + u * 3, u * 2.8f, f) }
+        }
+        val msg = when { dev > 1.4f -> "Too high"; dev > 0.5f -> "Slightly high"; dev > -0.5f -> "On the glide path"; dev > -1.4f -> "Slightly low"; else -> "Too low" }
+        text(c, msg, bx + u * 46, by + u * 4, u * 4.4f, when { abs(dev) <= 0.5f -> G; dev > 0 -> W; else -> R }, Paint.Align.LEFT)
+        text(c, if (vasi) "Red over white — you're all right" else "PAPI: 2 white + 2 red = on the glide path", r.centerX(), r.bottom - u * 3, u * 3.2f, Y)
+    }
+
+    // ---------------------------------------------------------------- holding pattern
+    private fun holding(c: Canvas, o: JSONObject, r: RectF, prog: Float, ms: Long, u: Float) {
+        val inb = o.optDouble("inbound", 270.0).toFloat()
+        val leftTurns = o.optString("turns", "right").lowercase() == "left"
+        val vx = sin(rad(inb)); val vy = -cos(rad(inb))
+        var rx = cos(rad(inb)); var ry = sin(rad(inb))
+        if (leftTurns) { rx = -rx; ry = -ry }
+        val L = min(r.width(), r.height()) * 0.42f; val rad0 = L * 0.22f
+        val fx = r.centerX() + vx * L * 0.3f - rx * rad0; val fy = r.centerY() + vy * L * 0.3f - ry * rad0
+        val ax = fx - vx * L; val ay = fy - vy * L
+        val path = Path(); path.moveTo(ax, ay); path.lineTo(fx, fy)
+        val c1x = fx + rx * rad0; val c1y = fy + ry * rad0
+        for (k in 1..24) { val th = PI.toFloat() * k / 24; path.lineTo(c1x - rx * rad0 * cos(th) + vx * rad0 * sin(th), c1y - ry * rad0 * cos(th) + vy * rad0 * sin(th)) }
+        val bx = fx + rx * 2 * rad0; val by = fy + ry * 2 * rad0
+        path.lineTo(bx - vx * L, by - vy * L)
+        val c2x = ax + rx * rad0; val c2y = ay + ry * rad0
+        for (k in 1..24) { val th = PI.toFloat() * k / 24; path.lineTo(c2x + rx * rad0 * cos(th) - vx * rad0 * sin(th), c2y + ry * rad0 * cos(th) - vy * rad0 * sin(th)) }
+        p.color = alpha(W, 0.35f); p.strokeWidth = u * 0.6f; c.drawPath(path, p)
+        val loop = ((ms / 14000f) % 1f)
+        val pos = follow(path, loop)
+        topPlane(c, pos[0], pos[1], pos[2], u * 4.5f, O)
+        f.color = Y; c.drawPath(Path().apply { moveTo(fx, fy - u * 2.5f); lineTo(fx + u * 2.2f, fy + u * 1.5f); lineTo(fx - u * 2.2f, fy + u * 1.5f); close() }, f)
+        text(c, o.optString("fix", "Fix"), fx - rx * u * 6, fy - ry * u * 6, u * 3.4f, Y)
+        text(c, "Inbound %03d°".format(inb.roundToInt() % 360), (ax + fx) / 2 - rx * u * 6, (ay + fy) / 2 - ry * u * 6, u * 3.2f, W)
+        text(c, if (leftTurns) "Non-standard: left turns" else "Standard: right turns", r.left + u * 4, r.top + u * 8, u * 3.6f, Y, Paint.Align.LEFT)
+        text(c, "1-minute inbound legs at or below 14,000 MSL", r.left + u * 4, r.top + u * 14, u * 3f, alpha(W, 0.8f), Paint.Align.LEFT)
+        o.optString("entry").takeIf { it.isNotEmpty() }?.let { text(c, "Entry: ${it.replaceFirstChar { ch -> ch.uppercase() }}", r.left + u * 4, r.top + u * 20, u * 3.4f, G, Paint.Align.LEFT) }
+    }
+
+    // ---------------------------------------------------------------- density altitude
+    private fun density(c: Canvas, o: JSONObject, r: RectF, prog: Float, ms: Long, u: Float) {
+        val elev = o.optDouble("elev", 5000.0).toFloat()
+        val pa = o.optDouble("pa", elev.toDouble()).toFloat()
+        val temp = o.optDouble("temp", 30.0).toFloat()
+        val isa = 15f - 2f * pa / 1000f
+        val da = pa + 120f * (temp - isa)
+        val half = r.width() / 2
+        for (side in 0..1) {
+            val x0 = r.left + side * half; val hot = side == 1
+            val n = if (hot) 26 else 48
+            for (i in 0 until n) {
+                val bx = x0 + u * 4 + ((i * 37) % 97) / 97f * (half - u * 8)
+                val by = r.top + u * 16 + ((i * 53) % 89) / 89f * (r.height() * 0.42f)
+                val j = sin(ms / (if (hot) 120f else 260f) + i) * u * (if (hot) 1.5f else 0.6f)
+                f.color = alpha(if (hot) O else B, 0.7f); c.drawCircle(bx + j, by - j, u * 0.9f, f)
+            }
+            val gy = r.bottom - u * 14
+            f.color = 0xFF4A4A4A.toInt(); c.drawRect(x0 + u * 4, gy - u * 2, x0 + half - u * 4, gy + u * 2, f)
+            val need = if (hot) (0.45f + 0.4f * ((da - pa) / 4000f).coerceIn(0f, 1f)) else 0.45f
+            val e = ease(seg(prog, 0.3f, 0.85f))
+            val run = (e / need).coerceAtMost(1f)
+            val px = x0 + u * 8 + run * need * (half - u * 16)
+            val lift = if (e > need) (e - need) * u * 30 else 0f
+            sidePlane(c, px, gy - u * 4 - lift, u * 4, if (lift > 0) 8f else 0f, W)
+            if (e >= need) { p.color = alpha(Y, 0.8f); p.strokeWidth = u * 0.4f; c.drawLine(x0 + u * 8 + need * (half - u * 16), gy + u * 3, x0 + u * 8 + need * (half - u * 16), gy - u * 3, p) }
+            text(c, if (hot) "Hot / high: thin air" else "Standard day: dense air", x0 + half / 2, r.top + u * 9, u * 3.6f, if (hot) O else B)
+        }
+        text(c, "PA ${fmt(pa)} ft · OAT ${temp.roundToInt()}°C · ISA ${isa.roundToInt()}°C  →  DA ≈ ${fmt(da)} ft", r.centerX(), r.bottom - u * 3, u * 3.4f, Y)
     }
 }

@@ -29,7 +29,7 @@ import java.util.Locale
  */
 object ExplainAnim {
     /** Bumped when the way animations are made gets better, so older ones are made again. */
-    const val VERSION = 5
+    const val VERSION = 6
 
     private val SYSTEM = "You are an experienced FAA flight instructor (CFI) making a short whiteboard explainer for a student pilot " +
         "preparing for the FAA knowledge test. Use correct FAA and ICAO aviation terminology exactly as in the FAR/AIM, PHAK, AFH and " +
@@ -73,15 +73,22 @@ THE PICTURES. Every scene has ONE moving picture "vis" that the app animates for
 {"type":"compare","items":[{"t":"A — 5 clicks","ok":true,"why":"medium intensity"},{"t":"B — 7 clicks","ok":false,"why":"that is high intensity"}]}
    the choices sliding in and stamped right or wrong — use ONLY in the last scene.
 {"type":"airspace","cls":"B|C|D|E|G|A","alt":4500,"clear":true}   the airspace shape around an airport with a plane flying through it, cloud clearances.
+{"type":"axes","axis":"lateral|longitudinal|vertical"}   the plane moving about one axis (pitch/elevator, roll/ailerons, yaw/rudder).
+{"type":"stall","aoa":[2,20],"critical":16}   an airfoil in the relative wind, angle of attack growing, the airflow breaking away at the critical angle.
+{"type":"pattern","side":"left|right","runway":"27","entry":true,"tpa":"1,000 ft AGL"}   a plane flying the traffic pattern, legs named as it goes.
+{"type":"papi"} or {"type":"vasi"}   a plane on approach going high, on, low, with the lights changing.
+{"type":"holding","inbound":270,"turns":"right|left","fix":"ABC VOR","entry":"direct|teardrop|parallel"}   a plane flying the hold.
+{"type":"density","elev":5000,"temp":30}   dense vs thin air and the takeoff run getting longer, density altitude worked out.
 Optional extra labels on top ("draw"), coordinates are fractions 0..1 of a 16:9 board, keep them few and short:
 {"k":"text","x":0.06,"y":0.12,"t":"Pilot-controlled lighting"}  {"k":"num","x":0.7,"y":0.2,"t":"5 clicks"}  {"k":"arrow","a":[x1,y1,x2,y2],"t":"label"}
 
 THE STORY (5 to 7 scenes): 1) the real situation, shown (not the question text); 2–4) the idea or rule behind it, step by
 step, each with its own picture; then the working-out if there are numbers (calc); last) "compare" of the choices.
-Each "cap" is at most 6 words. "say" explains like an instructor talking over the animation — it must not repeat the question or the choices word for word.
+Use a DIFFERENT picture in most scenes. Each "cap" is at most 6 words. Each scene also has "ar": the narration in clear Arabic
+(easy for a Levantine speaker) with aviation terms kept in English letters. "say" explains like an instructor talking over the animation — it must not repeat the question or the choices word for word.
 Get the facts right; if the book's explanation is given, follow it.
 
-Format: {"title":"...","scenes":[{"cap":"short caption","say":"narration","vis":{...},"draw":[...]}]}
+Format: {"title":"...","scenes":[{"cap":"short caption","say":"narration","ar":"الشرح بالعربي","vis":{...},"draw":[...]}]}
 
 $pageText"""
     }
@@ -116,7 +123,13 @@ $pageText"""
     /** A scene's drawing; a scene the assistant left bare gets its caption written up on the board. */
     private fun withPicture(sc: JSONObject): JSONArray {
         val dr = sc.optJSONArray("draw") ?: JSONArray()
-        if (dr.length() > 0 || visOf(sc) != null) return dr
+        if (visOf(sc) != null) {
+            // Over a moving picture only small pictures are added; words would sit on top of it.
+            val keep = JSONArray()
+            for (i in 0 until dr.length()) dr.optJSONObject(i)?.let { if (it.optString("k", it.optString("type")) in setOf("arrow", "plane", "cloud", "check", "cross", "circle")) keep.put(it) }
+            return keep
+        }
+        if (dr.length() > 0) return dr
         val out = JSONArray()
         out.put(JSONObject().put("k", "box").put("a", JSONArray(listOf(0.08, 0.12, 0.92, 0.42))).put("t", sc.optString("cap")).put("c", "yellow"))
         out.put(JSONObject().put("k", "plane").put("x", 0.5).put("y", 0.68).put("r", 45).put("s", 1.4))
@@ -154,21 +167,54 @@ $pageText"""
         return s
     }
 
+    /**
+     * Arabic for a story made without it: every narration translated in one go, kept in the
+     * story as "ar". [done] gets whether it worked, on the main thread.
+     */
+    fun translate(ctx: Context, story: JSONObject, done: (Boolean) -> Unit) {
+        val main = Handler(Looper.getMainLooper())
+        val scenes = story.optJSONArray("scenes") ?: run { done(false); return }
+        if (!Gemini.hasKey(ctx)) { done(false); return }
+        val src = JSONArray()
+        for (i in 0 until scenes.length()) src.put(scenes.optJSONObject(i)?.optString("say") ?: "")
+        Thread {
+            val prompt = "Translate each English sentence of this JSON array into clear Arabic (easy for a Levantine speaker), " +
+                "for a student pilot. Keep aviation terms and abbreviations in English letters (e.g. elevator, AGL, METAR). " +
+                "Reply with ONLY a JSON array of the same length, no prose.\n" + src.toString()
+            val ans = try { Gemini.chat(ctx, listOf(Gemini.Turn(true, prompt)), system = system()) { } } catch (e: Exception) { null }
+            var ok = false
+            try {
+                val t = ans?.text ?: ""
+                val arr = JSONArray(t.substring(t.indexOf('['), t.lastIndexOf(']') + 1))
+                for (i in 0 until minOf(arr.length(), scenes.length())) scenes.optJSONObject(i)?.put("ar", arr.optString(i))
+                ok = arr.length() > 0
+            } catch (e: Exception) { }
+            main.post { done(ok) }
+        }.start()
+    }
+
     /** Plays the story full screen: the drawing builds while the narration is spoken, scene by scene. */
     @SuppressLint("SetTextI18n")
-    fun play(act: Activity, story: JSONObject) {
+    fun play(act: Activity, story: JSONObject, onChange: (() -> Unit)? = null) {
         val scenes = story.optJSONArray("scenes") ?: return
         val d = act.resources.displayMetrics.density
+        val prefs = VaultLock.prefs(act)
         val dlg = Dialog(act, android.R.style.Theme_Black_NoTitleBar_Fullscreen)
         val box = FrameLayout(act).apply { setBackgroundColor(0xFF0E1A14.toInt()) }
         val board = Board(act)
         box.addView(board, FrameLayout.LayoutParams(-1, -1))
+        val subs = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(0xAA000000.toInt()) }
         val cap = TextView(act).apply {
             setTextColor(0xFFFFFFFF.toInt()); textSize = 18f; gravity = Gravity.CENTER
-            setPadding((16 * d).toInt(), (10 * d).toInt(), (16 * d).toInt(), (10 * d).toInt())
-            setBackgroundColor(0xAA000000.toInt())
+            setPadding((16 * d).toInt(), (10 * d).toInt(), (16 * d).toInt(), (4 * d).toInt())
         }
-        box.addView(cap, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM))
+        val arSub = TextView(act).apply {
+            setTextColor(0xFFFFD60A.toInt()); textSize = 17f; gravity = Gravity.CENTER
+            textDirection = View.TEXT_DIRECTION_RTL
+            setPadding((16 * d).toInt(), 0, (16 * d).toInt(), (10 * d).toInt())
+        }
+        subs.addView(cap); subs.addView(arSub)
+        box.addView(subs, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM))
         val title = TextView(act).apply {
             text = story.optString("title"); setTextColor(0xFFFFD60A.toInt()); textSize = 16f
             setPadding((16 * d).toInt(), (34 * d).toInt(), (80 * d).toInt(), 0)
@@ -176,74 +222,124 @@ $pageText"""
         box.addView(title, FrameLayout.LayoutParams(-1, -2, Gravity.TOP))
         val bar = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL }
         fun btn(t: String, go: () -> Unit) = TextView(act).apply {
-            text = t; textSize = 20f; setTextColor(0xFFFFFFFF.toInt()); gravity = Gravity.CENTER
+            text = t; textSize = 19f; setTextColor(0xFFFFFFFF.toInt()); gravity = Gravity.CENTER
             background = EfbUi.cardBg(act, 0x99000000.toInt(), 22)
             setOnClickListener { go() }
         }
-        box.addView(bar, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.END).apply { setMargins(0, (28 * d).toInt(), (12 * d).toInt(), 0) })
+        val bars = android.widget.HorizontalScrollView(act).apply { isHorizontalScrollBarEnabled = false; addView(bar) }
+        box.addView(bars, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.END).apply { setMargins((12 * d).toInt(), (60 * d).toInt(), (12 * d).toInt(), 0) })
 
         val main = Handler(Looper.getMainLooper())
         var tts: TextToSpeech? = null
+        var ready = false
         var at = -1
         var paused = false
-        var spokenDone = false
+        var muted = prefs.getBoolean("anim_mute", false)
+        // 0 English, 1 English voice with Arabic words underneath, 2 Arabic voice and words.
+        var lang = prefs.getInt("anim_lang", 0)
+        var gen = 0
+
+        fun voiceFor(t: TextToSpeech, arabic: Boolean) {
+            t.language = if (arabic) Locale("ar") else Locale.US
+            try {
+                t.voices?.filter { v -> v.locale.language == (if (arabic) "ar" else "en") && !v.features.contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED) }
+                    ?.sortedWith(compareByDescending<android.speech.tts.Voice> { it.quality }
+                        .thenByDescending { it.locale.country == "US" }.thenBy { it.isNetworkConnectionRequired })
+                    ?.firstOrNull()?.let { t.voice = it }
+            } catch (e: Exception) { }
+            t.setSpeechRate(if (arabic) 0.95f else 0.92f); t.setPitch(1.0f)
+        }
+
         fun show(i: Int) {
-            if (i >= scenes.length()) { cap.text = "✓"; return }
+            gen++
+            val g = gen
+            if (i >= scenes.length()) { cap.text = "✓"; arSub.text = ""; return }
             at = i
             val sc = scenes.optJSONObject(i) ?: return
             cap.text = "${i + 1}/${scenes.length()}  ·  " + sc.optString("cap").ifEmpty { sc.optString("say") }
-            val say = speakable(sc.optString("say"))
-            board.start(withPicture(sc), estimateMs(say), visOf(sc))
-            spokenDone = false
+            val ar = sc.optString("ar")
+            arSub.text = if (lang > 0) ar.ifEmpty { "…" } else ""
+            arSub.visibility = if (lang > 0) View.VISIBLE else View.GONE
+            val say = if (lang == 2 && ar.isNotEmpty()) ar else speakable(sc.optString("say"))
+            val est = estimateMs(say)
+            board.start(withPicture(sc), est, visOf(sc))
             val t = tts
-            if (t != null && say.isNotEmpty()) t.speak(say, TextToSpeech.QUEUE_FLUSH, null, "s$i")
-            else main.postDelayed({ if (at == i && !paused) show(i + 1) }, 5000)
+            if (!muted && ready && t != null && say.isNotEmpty()) {
+                voiceFor(t, lang == 2 && ar.isNotEmpty())
+                t.speak(say, TextToSpeech.QUEUE_FLUSH, null, "s$i:$g")
+            } else {
+                // Without the voice the scene still gets its time, then moves on.
+                main.postDelayed({ if (g == gen && !paused) show(i + 1) }, maxOf(est + 900L, board.remainingMs() + 600L))
+            }
         }
         tts = TextToSpeech(act) { st ->
             val t = tts ?: return@TextToSpeech
             if (st == TextToSpeech.SUCCESS) {
-                t.language = Locale.US
-                // The clearest English voice on the phone: installed, highest quality, US first.
-                try {
-                    t.voices?.filter { v -> v.locale.language == "en" && !v.features.contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED) }
-                        ?.sortedWith(compareByDescending<android.speech.tts.Voice> { it.quality }
-                            .thenByDescending { it.locale.country == "US" }.thenBy { it.isNetworkConnectionRequired })
-                        ?.firstOrNull()?.let { t.voice = it }
-                } catch (e: Exception) { }
-                t.setSpeechRate(0.92f); t.setPitch(1.0f)
+                ready = true
                 t.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
                     override fun onStart(id: String?) {}
-                    @Deprecated("Deprecated in Java") override fun onError(id: String?) { main.post { if (!paused) main.postDelayed({ show(at + 1) }, 800) } }
+                    @Deprecated("Deprecated in Java") override fun onError(id: String?) {
+                        main.post { val g = id?.substringAfter(':')?.toIntOrNull(); if (g == gen && !paused) main.postDelayed({ if (g == gen) show(at + 1) }, 800) }
+                    }
                     override fun onDone(id: String?) {
                         main.post {
-                            val i = id?.removePrefix("s")?.toIntOrNull() ?: return@post
+                            val g = id?.substringAfter(':')?.toIntOrNull() ?: return@post
                             // The drawing finishes before the next scene, and the eye gets a moment on it.
-                            if (i == at && !paused) main.postDelayed({ if (at == i && !paused) show(i + 1) }, maxOf(900L, board.remainingMs() + 600L))
+                            if (g == gen && !paused) main.postDelayed({ if (g == gen && !paused) show(at + 1) }, maxOf(900L, board.remainingMs() + 600L))
                         }
                     }
                 })
             }
             show(0)
         }
-        bar.addView(btn("⏮") { tts?.stop(); show(maxOf(0, at - 1)) }, LinearLayout.LayoutParams((44 * d).toInt(), (44 * d).toInt()).apply { marginEnd = (6 * d).toInt() })
+        val lp = { LinearLayout.LayoutParams((44 * d).toInt(), (44 * d).toInt()).apply { marginEnd = (6 * d).toInt() } }
+        bar.addView(btn("⏮") { tts?.stop(); show(maxOf(0, at - 1)) }, lp())
         val pp = btn("⏸") {}
         pp.setOnClickListener {
             paused = !paused
             pp.text = if (paused) "▶" else "⏸"
-            if (paused) tts?.stop() else show(at)
+            if (paused) { gen++; tts?.stop() } else show(at)
         }
-        bar.addView(pp, LinearLayout.LayoutParams((44 * d).toInt(), (44 * d).toInt()).apply { marginEnd = (6 * d).toInt() })
-        bar.addView(btn("⏭") { tts?.stop(); show(at + 1) }, LinearLayout.LayoutParams((44 * d).toInt(), (44 * d).toInt()).apply { marginEnd = (6 * d).toInt() })
+        bar.addView(pp, lp())
+        bar.addView(btn("⏭") { tts?.stop(); show(at + 1) }, lp())
+        val mute = btn(if (muted) "🔇" else "🔊") {}
+        mute.setOnClickListener {
+            muted = !muted; prefs.edit().putBoolean("anim_mute", muted).apply()
+            mute.text = if (muted) "🔇" else "🔊"
+            tts?.stop(); if (!paused) show(at)
+        }
+        bar.addView(mute, lp())
+        val langBtn = btn(when (lang) { 1 -> "EN+ع"; 2 -> "ع"; else -> "EN" }) {}
+        langBtn.textSize = 14f
+        fun needArabic(then: () -> Unit) {
+            val have = (0 until scenes.length()).any { scenes.optJSONObject(it)?.optString("ar")?.isNotEmpty() == true }
+            if (have) { then(); return }
+            arSub.visibility = View.VISIBLE; arSub.text = "… جاري الترجمة"
+            translate(act, story) { ok ->
+                if (ok) onChange?.invoke()
+                else android.widget.Toast.makeText(act, "Translation failed — try again", android.widget.Toast.LENGTH_LONG).show()
+                then()
+            }
+        }
+        langBtn.setOnClickListener {
+            lang = (lang + 1) % 3; prefs.edit().putInt("anim_lang", lang).apply()
+            langBtn.text = when (lang) { 1 -> "EN+ع"; 2 -> "ع"; else -> "EN" }
+            android.widget.Toast.makeText(act, when (lang) { 1 -> "English voice, Arabic words"; 2 -> "صوت وكلام عربي"; else -> "English" }, android.widget.Toast.LENGTH_SHORT).show()
+            tts?.stop()
+            if (lang > 0) needArabic { if (!paused) show(at) } else if (!paused) show(at)
+        }
+        bar.addView(langBtn, LinearLayout.LayoutParams((56 * d).toInt(), (44 * d).toInt()).apply { marginEnd = (6 * d).toInt() })
         bar.addView(btn("🔍") {
             // What the assistant sent for this scene, to see why a drawing is missing.
             val sc = scenes.optJSONObject(maxOf(0, at))
             android.app.AlertDialog.Builder(act).setTitle("Scene ${at + 1} — ${board.count()} drawings on the board")
                 .setMessage(sc?.toString(2) ?: "—").setPositiveButton("OK", null).show()
-        }, LinearLayout.LayoutParams((44 * d).toInt(), (44 * d).toInt()).apply { marginEnd = (6 * d).toInt() })
+        }, lp())
         bar.addView(btn("✕") { dlg.dismiss() }, LinearLayout.LayoutParams((44 * d).toInt(), (44 * d).toInt()))
-        dlg.setOnDismissListener { tts?.stop(); tts?.shutdown(); main.removeCallbacksAndMessages(null) }
+        dlg.setOnDismissListener { gen++; tts?.stop(); tts?.shutdown(); main.removeCallbacksAndMessages(null) }
         dlg.setContentView(box)
         dlg.show()
+        if (lang > 0) needArabic { }
     }
 
     /** The board: each item drawn in turn, lines growing from their start, words appearing. */
