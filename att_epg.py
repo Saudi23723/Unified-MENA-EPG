@@ -1104,6 +1104,10 @@ def build() -> int:
             assign(("own", ALKASS_IDS[number]), name, ALKASS_LOGO.format(number),
                    [epg] if re.fullmatch(r"alkass\w+\.qa", epg or "", re.I) else [])
             counts["Alkass"] += 1
+        # Movistar Plus+ Deportes by number, straight to Spain's guide (ES1 calls them "Movistar Deportes N")
+        elif re.match(r"\s*ES\s*:\s*M\+\s*DEPORTES\s*(\d)\b", name, re.I):
+            n = re.match(r"\s*ES\s*:\s*M\+\s*DEPORTES\s*(\d)", name, re.I).group(1)
+            assign(["ES1", f"Movistar.Deportes.{n}.es"], name)
         # the Spanish channels the provider files under SOLO (M+ Deportes, DAZN F1) are real channels with real
         # guides, matched by name like any other (owner, 1 Dec 2026: "make sure to put all its epg's")
         elif SOLO.search(cat) and not re.match(r"\s*ES\s*:", name):
