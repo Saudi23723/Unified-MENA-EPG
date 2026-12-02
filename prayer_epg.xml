@@ -5,18 +5,6 @@
     <display-name lang="ar">مواقيت الصلاة</display-name>
     <display-name lang="en">Prayer Times</display-name>
   </channel>
-  <programme start="20261202150000 +0000" stop="20261202160000 +0000" channel="TodayPrayer">
-    <title lang="ar">🕌 مواقيت الصلاة</title>
-    <desc lang="ar">مواقيت الصلاة — كل مدينة بتوقيتها المحلي
-
-Amman (عمّان) — الفجر 05:53 · الشروق 07:19 · الظهر 12:26 · العصر 15:13 · المغرب 17:37 · العشاء 18:58
-Abu Dhabi (أبو ظبي) — الفجر 05:29 · الشروق 06:50 · الظهر 12:15 · العصر 15:14 · المغرب 17:37 · العشاء 18:55
-Henderson NV (هندرسون · نيفادا) — الفجر 05:18 · الشروق 06:33 · الظهر 11:29 · العصر 14:07 · المغرب 16:26 · العشاء 17:41
-Istanbul (إسطنبول) — الفجر 06:32 · الشروق 08:03 · الظهر 12:58 · العصر 15:22 · المغرب 17:43 · العشاء 19:09
-
-المصدر: Aladhan — طرق الحساب الرسمية لكل بلد</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_prayer_0.png" />
-  </programme>
   <programme start="20261202160000 +0000" stop="20261202170000 +0000" channel="TodayPrayer">
     <title lang="ar">🕌 مواقيت الصلاة</title>
     <desc lang="ar">مواقيت الصلاة — كل مدينة بتوقيتها المحلي
@@ -149,4 +137,16 @@ Istanbul (إسطنبول) — الفجر 06:32 · الشروق 08:03 · الظه
 المصدر: Aladhan — طرق الحساب الرسمية لكل بلد</desc>
     <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_prayer_0.png" />
   </programme>
-<programme start="20261203030000 +0000" stop="20261204155801 +0000" channel="TodayPrayer"><title lang="ar">لم يُعلن البث — No listing published</title></programme></tv>
+  <programme start="20261203030000 +0000" stop="20261203040000 +0000" channel="TodayPrayer">
+    <title lang="ar">🕌 مواقيت الصلاة</title>
+    <desc lang="ar">مواقيت الصلاة — كل مدينة بتوقيتها المحلي
+
+Amman (عمّان) — الفجر 05:53 · الشروق 07:19 · الظهر 12:26 · العصر 15:13 · المغرب 17:37 · العشاء 18:58
+Abu Dhabi (أبو ظبي) — الفجر 05:29 · الشروق 06:50 · الظهر 12:15 · العصر 15:14 · المغرب 17:37 · العشاء 18:55
+Henderson NV (هندرسون · نيفادا) — الفجر 05:18 · الشروق 06:33 · الظهر 11:29 · العصر 14:07 · المغرب 16:26 · العشاء 17:41
+Istanbul (إسطنبول) — الفجر 06:32 · الشروق 08:03 · الظهر 12:58 · العصر 15:22 · المغرب 17:43 · العشاء 19:09
+
+المصدر: Aladhan — طرق الحساب الرسمية لكل بلد</desc>
+    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/today_prayer_0.png" />
+  </programme>
+<programme start="20261203040000 +0000" stop="20261204161002 +0000" channel="TodayPrayer"><title lang="ar">لم يُعلن البث — No listing published</title></programme></tv>
