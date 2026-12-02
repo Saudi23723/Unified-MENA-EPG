@@ -28,7 +28,9 @@ class ShowcaseActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val d = resources.displayMetrics.density
+        // a phone or a small tablet: the same page, smaller (sizes were made for a 960dp-wide TV screen)
+        val k = minOf(1f, resources.configuration.screenWidthDp / 960f, resources.configuration.screenHeightDp / 540f).coerceAtLeast(0.55f)
+        val d = resources.displayMetrics.density * k
         fun dp(v: Int) = (v * d).toInt()
         val root = FrameLayout(this).apply {
             background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(0xFF05070D.toInt(), 0xFF0B1020.toInt(), 0xFF151027.toInt()))
@@ -36,13 +38,13 @@ class ShowcaseActivity : BaseActivity() {
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(90), dp(50), dp(90), dp(50)) }
         val poster = ImageView(this).apply { scaleType = ImageView.ScaleType.CENTER_CROP; clipToOutline = true
             background = GradientDrawable().apply { cornerRadius = dp(18).toFloat(); setColor(0xFF111827.toInt()) } }
-        val ph = resources.displayMetrics.heightPixels - dp(120)
+        val ph = minOf(resources.displayMetrics.heightPixels - dp(120), (resources.displayMetrics.widthPixels * 0.4f * 1.5f).toInt())
         row.addView(poster, LinearLayout.LayoutParams(ph * 2 / 3, ph))
         val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(56), 0, 0, 0) }
-        val label = TextView(this).apply { textSize = 17f; letterSpacing = 0.18f; setTextColor(0xFF10B981.toInt()); setTypeface(typeface, Typeface.BOLD) }
-        val title = TextView(this).apply { textSize = 44f; setTextColor(0xFFFFFFFF.toInt()); setTypeface(typeface, Typeface.BOLD); maxLines = 3 }
-        val meta = TextView(this).apply { textSize = 22f; setTextColor(0xFFFFC83D.toInt()) }
-        val brand = TextView(this).apply { text = "SAUDI.TV"; textSize = 15f; letterSpacing = 0.3f; setTextColor(0x80FFFFFF.toInt()); setTypeface(typeface, Typeface.BOLD) }
+        val label = TextView(this).apply { textSize = 17f * k; letterSpacing = 0.18f; setTextColor(0xFF10B981.toInt()); setTypeface(typeface, Typeface.BOLD) }
+        val title = TextView(this).apply { textSize = 44f * k; setTextColor(0xFFFFFFFF.toInt()); setTypeface(typeface, Typeface.BOLD); maxLines = 3 }
+        val meta = TextView(this).apply { textSize = 22f * k; setTextColor(0xFFFFC83D.toInt()) }
+        val brand = TextView(this).apply { text = "SAUDI.TV"; textSize = 15f * k; letterSpacing = 0.3f; setTextColor(0x80FFFFFF.toInt()); setTypeface(typeface, Typeface.BOLD) }
         col.addView(brand); col.addView(label, LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(26) })
         col.addView(title, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
         col.addView(meta, LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(14) })
@@ -79,6 +81,13 @@ class ShowcaseActivity : BaseActivity() {
     private var paused = false
     override fun onPause() { super.onPause(); paused = true }
     override fun onResume() { super.onResume(); paused = false }
+
+    // a touch screen: a tap goes back to Home, like any key on the remote
+    override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean {
+        if (overlayOpen) return super.dispatchTouchEvent(ev)
+        if (ev.actionMasked == android.view.MotionEvent.ACTION_UP) finish()
+        return true
+    }
 
     override fun dispatchKeyEvent(e: KeyEvent): Boolean {
         if (overlayOpen) return super.dispatchKeyEvent(e)

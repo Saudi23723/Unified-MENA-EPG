@@ -336,10 +336,12 @@ class HomeActivity : BaseActivity() {
     private var idleJob: kotlinx.coroutines.Job? = null
     private fun armIdle() {
         idleJob?.cancel()
-        if (!App.prefs.getBoolean("showcase", true) || !Prefs.ready || isTouch) return
+        // phones and tablets too (owner, 2 Dec 2026: "still the same on phones"): untouched for a minute
+        if (!App.prefs.getBoolean("showcase", true) || !Prefs.ready) return
         idleJob = lifecycleScope.launch { delay(60_000); if (!overlayOpen && hasWindowFocus()) startActivity(Intent(this@HomeActivity, ShowcaseActivity::class.java)) }
     }
     override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean { armIdle(); return super.dispatchKeyEvent(event) }
+    override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean { if (ev.actionMasked == android.view.MotionEvent.ACTION_DOWN) armIdle(); return super.dispatchTouchEvent(ev) }
     override fun onPause() { super.onPause(); idleJob?.cancel() }
 
     // Home left with the welcome still up (another screen opened, HOME pressed): it goes at once
