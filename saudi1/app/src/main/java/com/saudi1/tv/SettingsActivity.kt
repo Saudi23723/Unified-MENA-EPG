@@ -328,6 +328,11 @@ class SettingsActivity : BaseActivity() {
                 val t = all[i]
                 val cell = android.widget.FrameLayout(this).apply { isFocusable = true; isClickable = true; setPadding((4 * d).toInt(), (4 * d).toInt(), (4 * d).toInt(), (4 * d).toInt()) }
                 cell.addView(themeMini(t, cw - 8, ch - 8), android.widget.FrameLayout.LayoutParams(-1, -1))
+                if (i == 0) cell.addView(TextView(this).apply {
+                    text = "Default"; textSize = 13f; setTypeface(typeface, Typeface.BOLD); setTextColor(0xFFFFFFFF.toInt())
+                    background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = 6 * d; setColor(0x99000000.toInt()) }
+                    setPadding((8 * d).toInt(), (2 * d).toInt(), (8 * d).toInt(), (2 * d).toInt())
+                }, android.widget.FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.START).apply { setMargins((12 * d).toInt(), (12 * d).toInt(), 0, 0) })
                 if (t.key == Theme.now.key) cell.addView(TextView(this).apply {
                     text = "✓"; textSize = 15f; setTypeface(typeface, Typeface.BOLD); gravity = Gravity.CENTER; setTextColor(0xFF0B0E14.toInt())
                     background = android.graphics.drawable.GradientDrawable().apply { shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(0xFFFFFFFF.toInt()) }

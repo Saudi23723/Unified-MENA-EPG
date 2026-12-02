@@ -112,7 +112,7 @@ class HomeActivity : BaseActivity() {
         v.addView(lb, LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(6f) })
         v.setOnClickListener { go() }
         val t = Theme.now
-        focusFx(v, solid(t.tile, 14f, 0x26FFFFFF), solid(t.focus, 14f), 14f) { f ->
+        focusFx(v, solid(t.tile, 14f, Theme.edge(t)), solid(t.focus, 14f), 14f) { f ->
             lb.setTextColor(if (f) t.ink else 0xFFE6E9F0.toInt()); ic.imageTintList = android.content.res.ColorStateList.valueOf(if (f) t.ink else 0xFFFFFFFF.toInt()) }
         row.addView(v, LinearLayout.LayoutParams(0, dp(68f * k), 1f).apply { if (!last) marginEnd = dp(CHIP_GAP) })
     }
@@ -182,7 +182,7 @@ class HomeActivity : BaseActivity() {
         main.gravity = android.view.Gravity.CENTER_HORIZONTAL
         val size = dp(188f * k); val gap = dp(36f); val width = size * 3 + gap * 2
         fun focusable(v: View, r: Float, parts: List<View>) {
-            val rest = solid(t.tile, r, 0x26FFFFFF); val on = solid(t.focus, r)
+            val rest = solid(t.tile, r, Theme.edge(t)); val on = solid(t.focus, r)
             v.background = rest
             v.setOnFocusChangeListener { _, f ->
                 v.background = if (f) on else rest
@@ -207,6 +207,7 @@ class HomeActivity : BaseActivity() {
         liveName = tv("", 12.5f, 0xB3FFFFFF.toInt()).apply { gravity = android.view.Gravity.CENTER; tag = 0xB3FFFFFF.toInt() }.also { live.addView(it, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4f); marginStart = dp(10f); marginEnd = dp(10f) }) }
         liveBar = android.widget.ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
             max = 1000; progressDrawable = resources.getDrawable(R.drawable.hp_progress, theme); visibility = View.INVISIBLE
+            if (t.key != "default") progressTintList = android.content.res.ColorStateList.valueOf(t.accent)
         }.also { live.addView(it, LinearLayout.LayoutParams(dp(110f), dp(3f)).apply { topMargin = dp(6f) }) }
         live.setOnFocusChangeListener(null)
         focusable(live, 18f, listOf(live.getChildAt(0), live.getChildAt(1), liveName!!))
