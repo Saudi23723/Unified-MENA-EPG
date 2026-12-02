@@ -1,3 +1,4 @@
+// read again 1 Dec 2026 19:00
 // Throw-away worker (owner, 1 Dec 2026: the preview closed when a series was opened): gives the newest crash
 // reports (kind, version, time, the error text) to a caller that knows the run's one-time key. No codes, no names.
 export default {
