@@ -347,7 +347,10 @@ class LiveActivity : BaseActivity() {
     private val backHold = Runnable {
         if (!backDown || full || isFinishing) return@Runnable
         backDown = false; backHeld = true
-        if (groupsPanel.visibility == View.VISIBLE) { groupsPanel.animate().cancel(); closeGroups() }
+        // the groups panel only goes away: closeGroups() also rebuilt the whole channel list and both adapters and moved
+        // the focus into the list, in the same frames as the picture growing — the pause after holding Back in the
+        // groups (owner, 2 Dec 2026). The list already shows this group; coming back from full screen focuses it again.
+        if (groupsPanel.visibility == View.VISIBLE) { groupsPanel.animate().cancel(); groupsPanel.visibility = View.GONE }
         setFull(true)
     }
     private var zapAt = 0L
