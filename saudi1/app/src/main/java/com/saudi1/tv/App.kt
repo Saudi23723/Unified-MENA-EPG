@@ -72,7 +72,11 @@ class App : Application(), ImageLoaderFactory {
 
     // small memory cache: the Chromecast has 2 GB for everything (Dream froze from memory pressure)
     override fun newImageLoader(): ImageLoader = ImageLoader.Builder(this)
-        .okHttpClient(http)
+        // pictures are asked for as a browser does: some logo hosts (StarzPlay's AD Sports...) refuse the players'
+        // name the streams use (owner, 1 Dec 2026: the AD Sports logos were empty; checked on every playlist logo)
+        .okHttpClient(http.newBuilder().addNetworkInterceptor { c ->
+            c.proceed(c.request().newBuilder().header("User-Agent", "Mozilla/5.0 (Linux; Android 12; TV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36").build())
+        }.build())
         // posters kept decoded for the rows around (RGB 565: half the memory, the same look for pictures);
         // kept on disk too, so a group opened again shows its posters at once
         .memoryCache { MemoryCache.Builder(this).maxSizeBytes(48 * 1024 * 1024).build() }

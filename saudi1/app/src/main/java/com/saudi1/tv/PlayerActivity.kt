@@ -69,18 +69,27 @@ class PlayerActivity : BaseActivity() {
         })
         view.setControllerVisibilityListener(androidx.media3.ui.PlayerView.ControllerVisibilityListener { v ->
             if (v == View.VISIBLE) {
-                topTitle.text = title
-                topClock.text = java.text.SimpleDateFormat(if (android.text.format.DateFormat.is24HourFormat(this)) "HH:mm" else "h:mm a", Locale.getDefault()).format(java.util.Date())
+                // TiviMate's bar (preview): the title sits above the line at the bottom, the date and time at the top right
+                topTitle.text = ""
+                topClock.text = java.text.SimpleDateFormat(if (android.text.format.DateFormat.is24HourFormat(this)) "EEE, MMM d, HH:mm" else "EEE, MMM d, h:mm a", Locale.ENGLISH).format(java.util.Date())
+                view.findViewById<TextView>(R.id.tm_title)?.text = title
+                fillChips()
             }
             topBar.animate().alpha(if (v == View.VISIBLE) 1f else 0f).setDuration(180).start()
         })
         player = Players.make(this, live = false)
         view.player = player
         view.setShowNextButton(nextUrls.isNotEmpty()); view.setShowPreviousButton(false)
+        // the Pause bar shows Pause and the options arrow only; it appears and goes without sliding (the sliding moved
+        // the time line down over the buttons, owner 1 Dec 2026)
+        view.setShowRewindButton(false); view.setShowFastForwardButton(false); view.setControllerAnimationEnabled(false)
         // the remote: ◀ ▶ always move 10 s (faster when held), OK = pause / play — the bar shows by itself only then
         view.controllerAutoShow = false; view.useController = true; view.controllerShowTimeoutMs = 3500
         // the ⚙ on the player's bar opens this app's options (picture, audio, subtitles, speed...), not the small built-in menu
         view.findViewById<View>(androidx.media3.ui.R.id.exo_settings)?.setOnClickListener { options() }
+        view.findViewById<View>(R.id.tm_restart)?.setOnClickListener { player.seekTo(0); player.play() }
+        view.findViewById<View>(R.id.tm_prev)?.setOnClickListener { player.seekTo(0); player.play() }
+        view.findViewById<View>(R.id.tm_next)?.apply { alpha = if (nextUrls.isNotEmpty()) 1f else 0.35f; setOnClickListener { if (nextUrls.isNotEmpty()) playNext() } }
         // the picture: TiviMate's display modes (owner, 15 Nov 2026), for this title or for all movies and shows
         applyMode()
         load(url, intent.getLongExtra("from", Resume.get(key)))
@@ -109,6 +118,22 @@ class PlayerActivity : BaseActivity() {
     }
 
     private var reconnects = 0
+
+    /** the small white boxes over the line on the right: 1080P · 25 FPS · AAC 2.0 (as TiviMate shows them) */
+    private fun fillChips() {
+        val box = view.findViewById<LinearLayout>(R.id.tm_info) ?: return
+        box.removeAllViews()
+        val v = player.videoFormat; val a = player.audioFormat
+        val chips = listOfNotNull(
+            v?.takeIf { it.height > 0 }?.let { f -> val h = minOf(f.height, f.width.takeIf { it > 0 } ?: f.height); when { h >= 2000 -> "4K"; h >= 1400 -> "1440P"; h >= 1000 -> "1080P"; h >= 700 -> "720P"; else -> "${h}P" } },
+            v?.frameRate?.takeIf { it > 0 }?.let { "${Math.round(it)} FPS" },
+            a?.let { f -> codec(f.sampleMimeType).uppercase(Locale.ENGLISH).replace("DOLBY DIGITAL+", "E-AC3").replace("DOLBY DIGITAL", "AC3") +
+                when (f.channelCount) { 1 -> " 1.0"; 2 -> " 2.0"; 6 -> " 5.1"; 8 -> " 7.1"; else -> "" } })
+        for (c in chips) box.addView(TextView(this).apply {
+            text = c; textSize = 11f; setTypeface(typeface, android.graphics.Typeface.BOLD); setTextColor(0xFF0B0E14.toInt())
+            setBackgroundResource(R.drawable.tm_chip); setPadding((6 * d).toInt(), (1 * d).toInt(), (6 * d).toInt(), (1 * d).toInt())
+        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = (6 * d).toInt() })
+    }
 
     /** Hardware ↔ Software picture decoding, at once, from the same second (for a film the TV's chip shows badly) */
     private fun switchDecoder() {
@@ -139,7 +164,7 @@ class PlayerActivity : BaseActivity() {
         if (nextUrls.isEmpty()) { finish(); return }
         save()
         url = nextUrls.removeAt(0); title = nextTitles.removeAt(0); key = nextKeys.removeAt(0)
-        view.setShowNextButton(nextUrls.isNotEmpty())
+        view.setShowNextButton(nextUrls.isNotEmpty()); view.findViewById<View>(R.id.tm_next)?.alpha = if (nextUrls.isNotEmpty()) 1f else 0.35f
         load(url, Resume.get(key))
         creditsAsked = false; hideSkip()
         android.widget.Toast.makeText(this, title, android.widget.Toast.LENGTH_SHORT).show()
@@ -295,6 +320,11 @@ class PlayerActivity : BaseActivity() {
         // the menus (bottom bar, side panels): Back closes the top one, the other keys move in them
         if (menus.isNotEmpty()) {
             if (e.keyCode == KeyEvent.KEYCODE_BACK) { if (e.action == KeyEvent.ACTION_UP) popMenu(); return true }
+            // ▲ on the options bar goes back up to the Pause bar (owner, 1 Dec 2026)
+            if (e.keyCode == KeyEvent.KEYCODE_DPAD_UP && menus.size == 1) {
+                if (e.action == KeyEvent.ACTION_DOWN && e.repeatCount == 0) { popMenu(); view.showController() }
+                return true
+            }
             return super.dispatchKeyEvent(e)
         }
         // Back with the bar (seek bar, buttons) showing: only the bar goes, the picture stays (owner, 17 Nov 2026)

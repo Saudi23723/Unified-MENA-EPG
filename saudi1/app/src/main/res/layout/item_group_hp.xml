@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- a group in HotPlayer's style (preview): the name and "Total : 122" under it; yellow when focused -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="54dp" android:layout_marginBottom="5dp"
+    android:background="@drawable/hp_row" android:focusable="true" android:clickable="true"
+    android:orientation="vertical" android:gravity="center_vertical" android:paddingStart="12dp" android:paddingEnd="12dp">
+    <TextView android:id="@+id/name" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:singleLine="true" android:ellipsize="end" android:textSize="16sp" android:textStyle="bold" android:textColor="@color/hp_text" android:duplicateParentState="true"/>
+    <TextView android:id="@+id/count" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:singleLine="true" android:textSize="12sp" android:textColor="@color/hp_text2" android:duplicateParentState="true"/>
+</LinearLayout>

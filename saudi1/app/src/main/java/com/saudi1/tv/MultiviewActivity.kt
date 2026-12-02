@@ -188,7 +188,7 @@ class MultiviewActivity : BaseActivity() {
             val ch = t.channel
             t.empty.visibility = if (ch == null) View.VISIBLE else View.GONE
             t.bar.visibility = if (ch == null) View.GONE else View.VISIBLE
-            if (ch != null) { t.name.text = "${ch.num}   ${ch.name}" + (t.src?.let { "   ·   " + it.name } ?: ""); t.now.text = ""; t.logo.load(ch.logo.ifEmpty { null }) }
+            if (ch != null) { t.name.text = "${ch.num}   ${ch.name}" + (t.src?.let { "   ·   " + it.name } ?: ""); t.now.text = ""; LogoBadge.into(t.logo, ch.logo, ch.name) }
             else (t.empty as? TextView)?.text = "＋\nAdd a channel" + (t.src?.let { "\n(${it.name})" } ?: "")
         }
     }
@@ -277,7 +277,7 @@ class MultiviewActivity : BaseActivity() {
         if (c != null) flash(t)
         if (c == null) { t.player.stop(); t.player.clearMediaItems(); sound(tiles.indexOfFirst { it.root.hasFocus() }.coerceAtLeast(0)); return }
         t.name.text = "${c.num}   ${c.name}" + (t.src?.let { "   ·   " + it.name } ?: ""); t.now.text = ""
-        t.logo.load(c.logo.ifEmpty { null })
+        LogoBadge.into(t.logo, c.logo, c.name)
         // the TV's chip decodes 2 pictures at once only when they are light: a 4K / HEVC channel plays in its HD copy
         t.player.setMediaItem(MediaItem.fromUri(Api.streamUrl(t.src?.let { lightIn(it, c) } ?: light(c))))
         t.player.prepare(); t.player.playWhenReady = true

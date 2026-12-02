@@ -301,7 +301,7 @@ object Vod {
                 val i = e.optJSONObject("info") ?: JSONObject()
                 Episode(e.optString("id"), e.optInt("episode_num"), e.optString("title").trim(), e.optString("container_extension", "mp4").ifEmpty { "mp4" },
                     i.optString("plot"), i.optString("movie_image"), i.optString("duration"))
-            }
+            }.let { l -> if (l.all { it.num > 0 }) l.sortedBy { it.num } else l }   // some providers list a season newest first
         }
         return out
     }

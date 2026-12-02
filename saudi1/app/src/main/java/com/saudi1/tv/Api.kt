@@ -335,6 +335,23 @@ object Api {
     private val maps = ConcurrentHashMap<String, Map<String, String>>()
     private val epg = ConcurrentHashMap<String, Pair<Long, List<Program>>>()
 
+    /** Update EPG (owner, 1 Dec 2026: "don't clear everything"): the channel lists of the guide are read again for
+     *  the given channels, and each guide is read again; what was kept stays until a new one has come in */
+    fun refreshMaps(cs: List<Channel>) {
+        val pl = Prefs.playlist; if (pl.isEmpty()) return
+        for (b in cs.map { it.id % 256 }.distinct()) try {
+            get("$DATA" + "map/$pl/$b.json").use { r ->
+                if (r.isSuccessful) { val o = JSONObject(r.body!!.string()); maps["$pl/$b"] = o.keys().asSequence().associateWith { o.getString(it) } }
+            }
+        } catch (e: Exception) { }
+    }
+    fun refreshGuide(c: Channel): Boolean {
+        val list = try { fromRepo(c) } catch (e: Exception) { null } ?: return false
+        if (list.isEmpty()) return false
+        epg[Prefs.playlist + "/" + Prefs.server.hashCode() + "/" + c.id] = System.currentTimeMillis() to list
+        return true
+    }
+
     fun guide(c: Channel): List<Program> {
         val now = System.currentTimeMillis()
         val k = Prefs.playlist + "/" + Prefs.server.hashCode() + "/" + c.id

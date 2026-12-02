@@ -12,6 +12,7 @@ import android.widget.TextView
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
@@ -68,7 +69,7 @@ class HomeActivity : BaseActivity() {
 
     /** focus: fill with the card's colour, even white edge, eased grow */
     private fun focusFx(v: View, rest: android.graphics.drawable.Drawable, on: android.graphics.drawable.Drawable, r: Float, also: (Boolean) -> Unit = {}) {
-        val ring = solid(0, r).apply { setStroke(dp(2.5f), 0xFFFFFFFF.toInt()) }
+        val ring = solid(0, r).apply { setStroke(dp(1.5f), 0x66FFFFFF) }
         v.background = rest
         v.setOnFocusChangeListener { _, f ->
             v.background = if (f) on else rest
@@ -102,35 +103,45 @@ class HomeActivity : BaseActivity() {
     }
 
     /** a shortcut in the bottom row */
-    private fun chip(row: LinearLayout, icon: String, label: String, last: Boolean = false, go: () -> Unit) {
-        val v = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER; isFocusable = true; isClickable = true }
-        val ic = tv(icon, 18f, 0xFFFFFFFF.toInt()); val lb = tv(label, 16f, 0xFFE6E9F0.toInt(), true)
-        v.addView(ic); v.addView(lb, LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(10f) })
+    // the small buttons (owner, 1 Dec 2026: no emoji, room between them, the whole name shown): a line icon above the name
+    private fun chip(row: LinearLayout, icon: Int, label: String, last: Boolean = false, go: () -> Unit) {
+        val v = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = android.view.Gravity.CENTER; isFocusable = true; isClickable = true }
+        val ic = android.widget.ImageView(this).apply { setImageResource(icon); imageTintList = android.content.res.ColorStateList.valueOf(0xFFFFFFFF.toInt()) }
+        val lb = tv(label, 13.5f, 0xFFE6E9F0.toInt(), true).apply { gravity = android.view.Gravity.CENTER }
+        v.addView(ic, LinearLayout.LayoutParams(dp(22f * k), dp(22f * k)))
+        v.addView(lb, LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(6f) })
         v.setOnClickListener { go() }
-        focusFx(v, solid(0x14FFFFFF, 16f, 0x1AFFFFFF), solid(0xFFF2F4F8.toInt(), 16f), 16f) { f -> lb.setTextColor(if (f) 0xFF0B0E14.toInt() else 0xFFE6E9F0.toInt()) }
-        row.addView(v, LinearLayout.LayoutParams(0, dp(54f * k), 1f).apply { if (!last) marginEnd = dp(16f) })
+        val t = Theme.now
+        focusFx(v, solid(t.tile, 14f, Theme.edge(t)), solid(t.focus, 14f), 14f) { f ->
+            lb.setTextColor(if (f) t.ink else 0xFFE6E9F0.toInt()); ic.imageTintList = android.content.res.ColorStateList.valueOf(if (f) t.ink else 0xFFFFFFFF.toInt()) }
+        row.addView(v, LinearLayout.LayoutParams(0, dp(68f * k), 1f).apply { if (!last) marginEnd = dp(CHIP_GAP) })
     }
+    private val CHIP_GAP = 16f
 
     // VPN ON / OFF on Home, only on a device that has a VPN (owner, 11 Nov 2026): green ON, grey OFF
     private var vpnBtn: LinearLayout? = null
     private var vpnLb: TextView? = null
     private val vpnBg = android.graphics.drawable.GradientDrawable()
     private var vpnBusy = false
+    private var vpnIc: android.widget.ImageView? = null
     private fun vpnChip(row: LinearLayout) {
-        vpnBg.cornerRadius = 16f * d
-        val v = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER; isFocusable = true; isClickable = true }
-        val lb = tv("VPN", 16f, 0xFFFFFFFF.toInt(), true)
-        v.addView(lb)
+        vpnBg.cornerRadius = 14f * d
+        val v = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = android.view.Gravity.CENTER; isFocusable = true; isClickable = true }
+        val ic = android.widget.ImageView(this).apply { setImageResource(R.drawable.hp_ic_vpn); imageTintList = android.content.res.ColorStateList.valueOf(0xFFFFFFFF.toInt()) }
+        val lb = tv("VPN", 13.5f, 0xFFFFFFFF.toInt(), true).apply { gravity = android.view.Gravity.CENTER }
+        v.addView(ic, LinearLayout.LayoutParams(dp(22f * k), dp(22f * k)))
+        v.addView(lb, LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(6f) })
         v.setOnClickListener { vpnTap() }
-        focusFx(v, vpnBg, solid(0xFFF2F4F8.toInt(), 16f), 16f) { f -> lb.setTextColor(if (f) 0xFF0B0E14.toInt() else 0xFFFFFFFF.toInt()) }
-        row.addView(v, LinearLayout.LayoutParams(0, dp(54f * k), 1f).apply { marginEnd = dp(16f) })
-        vpnBtn = v; vpnLb = lb
+        focusFx(v, vpnBg, solid(0xFFF2F4F8.toInt(), 14f), 14f) { f ->
+            val c = if (f) 0xFF0B0E14.toInt() else 0xFFFFFFFF.toInt(); lb.setTextColor(c); ic.imageTintList = android.content.res.ColorStateList.valueOf(c) }
+        row.addView(v, LinearLayout.LayoutParams(0, dp(68f * k), 1f).apply { marginEnd = dp(CHIP_GAP) })
+        vpnBtn = v; vpnLb = lb; vpnIc = ic
         vpnShow()
     }
     private fun vpnShow() {
         val b = vpnBtn ?: return
         b.visibility = if (Vpn.conf.isBlank()) View.GONE else View.VISIBLE
-        vpnLb?.text = when { vpnBusy -> "🛡  VPN …"; Vpn.up -> "🛡  VPN  ON"; else -> "🛡  VPN  OFF" }
+        vpnLb?.text = when { vpnBusy -> "VPN …"; Vpn.up -> "VPN ON"; else -> "VPN OFF" }
         vpnBg.setColor(if (Vpn.up) 0xFF10B981.toInt() else 0xFF4B5563.toInt())
     }
     private fun vpnTap() {
@@ -157,46 +168,145 @@ class HomeActivity : BaseActivity() {
         if (req == 20 && res == RESULT_OK) vpnGo()
     }
 
+    /** Home (owner, 1 Dec 2026: "modern, professional, well organised"): one block in the middle, every row the same
+     *  width — three large tiles (Live TV with the channel that was on, Movies, Series), TV Guide and Sports today
+     *  under them, the small buttons last. Colours from Settings › Theme. */
     private fun buildCards() {
+        val t = Theme.now
         val main = findViewById<LinearLayout>(R.id.mainRow); val small = findViewById<LinearLayout>(R.id.smallRow)
-        val h = dp(286f * k)
-        // Live TV: the big card on the left — the channel that was on, what is on it and how far along
-        val live = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; isFocusable = true; isClickable = true; setPadding(dp(28f), dp(24f), dp(28f), dp(24f)) }
-        val top = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER_VERTICAL }
-        top.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
-        top.addView(tv("●  LIVE", 13f, 0xFFFFFFFF.toInt(), true).apply { background = solid(0xFFEF4444.toInt(), 12f); setPadding(dp(12f), dp(5f), dp(12f), dp(5f)) })
-        live.addView(top)
-        live.addView(View(this), LinearLayout.LayoutParams(1, 0, 1f))
-        live.addView(tv("Live TV", 30f, 0xFFFFFFFF.toInt(), true))
-        liveName = tv("All your channels", 17f, 0xE6FFFFFF.toInt()).also { live.addView(it, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4f) }) }
-        liveNow = tv("", 14f, 0xB3FFFFFF.toInt()).also { live.addView(it, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(2f) }) }
+        val col = findViewById<LinearLayout>(R.id.homeCol)
+        findViewById<View>(R.id.homeBg).background = Theme.background()
+        Theme.band(this)?.let { (findViewById<View>(R.id.homeBg).parent as android.widget.FrameLayout).addView(it, 1, android.widget.FrameLayout.LayoutParams(-1, dp(5f), android.view.Gravity.TOP)) }
+        val logo = SpannableString("SAUDI.TV"); logo.setSpan(ForegroundColorSpan(t.accent), 5, 8, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        findViewById<TextView>(R.id.logo).text = logo
+        main.gravity = android.view.Gravity.CENTER_HORIZONTAL
+        val size = dp(188f * k); val gap = dp(36f); val width = size * 3 + gap * 2
+        fun focusable(v: View, r: Float, parts: List<View>) {
+            val rest = solid(t.tile, r, Theme.edge(t)); val on = solid(t.focus, r)
+            v.background = rest
+            v.setOnFocusChangeListener { _, f ->
+                v.background = if (f) on else rest
+                val c = if (f) t.ink else 0xFFFFFFFF.toInt()
+                for (p in parts) when (p) { is android.widget.ImageView -> p.imageTintList = android.content.res.ColorStateList.valueOf(c); is TextView -> p.setTextColor(if (f) t.ink else (p.tag as? Int ?: 0xFFFFFFFF.toInt())) }
+                v.animate().scaleX(if (f) 1.05f else 1f).scaleY(if (f) 1.05f else 1f).setDuration(150).start()
+            }
+        }
+        fun tile(icon: Int, title: String, last: Boolean, go: () -> Unit): LinearLayout {
+            val v = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = android.view.Gravity.CENTER; isFocusable = true; isClickable = true }
+            val ic = android.widget.ImageView(this).apply { setImageResource(icon); imageTintList = android.content.res.ColorStateList.valueOf(0xFFFFFFFF.toInt()) }
+            val lb = tv(title, 19f, 0xFFFFFFFF.toInt(), true).apply { gravity = android.view.Gravity.CENTER }
+            v.addView(ic, LinearLayout.LayoutParams(dp(60f * k), dp(60f * k)))
+            v.addView(lb, LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(12f) })
+            v.setOnClickListener { go() }
+            focusable(v, 18f, listOf(ic, lb))
+            main.addView(v, LinearLayout.LayoutParams(size, size).apply { if (!last) marginEnd = gap })
+            return v
+        }
+        val live = tile(R.drawable.hp_ic_live, "Live TV", false) { open(LiveActivity::class.java) }
+        // the channel that was on, small, inside the Live TV tile
+        liveName = tv("", 12.5f, 0xB3FFFFFF.toInt()).apply { gravity = android.view.Gravity.CENTER; tag = 0xB3FFFFFF.toInt() }.also { live.addView(it, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4f); marginStart = dp(10f); marginEnd = dp(10f) }) }
         liveBar = android.widget.ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
-            max = 1000; progressDrawable = resources.getDrawable(R.drawable.progress_white, theme); visibility = View.INVISIBLE
-        }.also { live.addView(it, LinearLayout.LayoutParams(-1, dp(4f)).apply { topMargin = dp(12f) }) }
-        live.setOnClickListener { open(LiveActivity::class.java) }
+            max = 1000; progressDrawable = resources.getDrawable(R.drawable.hp_progress, theme); visibility = View.INVISIBLE
+            if (t.key != "default") progressTintList = android.content.res.ColorStateList.valueOf(t.accent)
+        }.also { live.addView(it, LinearLayout.LayoutParams(dp(110f), dp(3f)).apply { topMargin = dp(6f) }) }
+        live.setOnFocusChangeListener(null)
+        focusable(live, 18f, listOf(live.getChildAt(0), live.getChildAt(1), liveName!!))
+        liveNow = null
+        tile(R.drawable.hp_ic_movies, "Movies", false) { startActivity(Intent(this, VodActivity::class.java).putExtra("series", false)) }
+        tile(R.drawable.hp_ic_series, "Series", true) { startActivity(Intent(this, VodActivity::class.java).putExtra("series", true)) }
         liveCard = live
-        focusFx(live, grad(0xFF0F766E.toInt(), 0xFF134E6F.toInt(), 26f), grad(0xFF10B981.toInt(), 0xFF0EA5E9.toInt(), 26f), 26f)
-        main.addView(live, LinearLayout.LayoutParams(0, h, 1.15f).apply { marginEnd = dp(18f) })
 
-        // 2 × 2 beside it
-        val grid = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; clipChildren = false }
-        fun row() = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; clipChildren = false }
-        val r1 = row(); val r2 = row()
-        card(r1, "🎬", "Movies", "Latest added first", 0xFF8B5CF6.toInt(), 0xFF6366F1.toInt(), true) { startActivity(Intent(this, VodActivity::class.java).putExtra("series", false)) }
-        card(r1, "🎞", "Series", "Continue watching", 0xFFF97316.toInt(), 0xFFE11D48.toInt(), false) { startActivity(Intent(this, VodActivity::class.java).putExtra("series", true)) }
-        card(r2, "⚽", "Sports today", "Today's matches", 0xFF3B82F6.toInt(), 0xFF06B6D4.toInt(), true) { open(SportsActivity::class.java) }
-        card(r2, "🗓", "TV Guide", "What's on", 0xFFF59E0B.toInt(), 0xFFEA580C.toInt(), false) { open(GuideActivity::class.java) }
-        grid.addView(r1, LinearLayout.LayoutParams(-1, 0, 1f).apply { bottomMargin = dp(18f) })
-        grid.addView(r2, LinearLayout.LayoutParams(-1, 0, 1f))
-        main.addView(grid, LinearLayout.LayoutParams(0, h, 1.85f))
+        // TV Guide and Sports today: one row, the same width as the tiles above
+        val two = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; clipChildren = false }
+        fun wide(icon: Int, title: String, last: Boolean, go: () -> Unit) {
+            val v = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER; isFocusable = true; isClickable = true }
+            val ic = android.widget.ImageView(this).apply { setImageResource(icon); imageTintList = android.content.res.ColorStateList.valueOf(0xFFFFFFFF.toInt()) }
+            val lb = tv(title, 17f, 0xFFFFFFFF.toInt(), true)
+            v.addView(ic, LinearLayout.LayoutParams(dp(28f * k), dp(28f * k)))
+            v.addView(lb, LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(12f) })
+            v.setOnClickListener { go() }
+            focusable(v, 14f, listOf(ic, lb))
+            two.addView(v, LinearLayout.LayoutParams(0, dp(64f * k), 1f).apply { if (!last) marginEnd = gap })
+        }
+        wide(R.drawable.hp_ic_guide, "TV Guide", false) { open(GuideActivity::class.java) }
+        wide(R.drawable.hp_ic_sports, "Sports today", true) { open(SportsActivity::class.java) }
+        val wrap2 = LinearLayout(this).apply { gravity = android.view.Gravity.CENTER_HORIZONTAL; clipChildren = false }
+        wrap2.addView(two, LinearLayout.LayoutParams(width, -2))
+        col.addView(wrap2, col.indexOfChild(small), LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(30f) })
 
-        chip(small, "🔍", "Search") { open(SearchActivity::class.java) }
-        chip(small, "☰", "Playlists") { playlists() }
-        chip(small, "⟳", "Reload") { reload() }
-        vpnChip(small)
-        chip(small, "⚙", "Settings", last = true) { startActivity(Intent(this, SettingsActivity::class.java)) }
+        // the small buttons: one even row, the same width again
+        small.gravity = android.view.Gravity.CENTER_HORIZONTAL
+        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; clipChildren = false }
+        small.addView(row, LinearLayout.LayoutParams(width, -2))
+        chip(row, R.drawable.hp_ic_search, "Search") { open(SearchActivity::class.java) }
+        chip(row, R.drawable.hp_ic_list, "Playlists") { playlists() }
+        chip(row, R.drawable.hp_ic_reload, "Reload") { reload() }
+        chip(row, R.drawable.hp_ic_epg, "Update EPG") { updateEpg() }
+        vpnChip(row)
+        chip(row, R.drawable.hp_ic_settings, "Settings", last = true) { startActivity(Intent(this, SettingsActivity::class.java)) }
+        (small.layoutParams as? LinearLayout.LayoutParams)?.topMargin = dp(26f)
         live.requestFocus()
         if (isTouch) findViewById<View>(R.id.homeCol).setPadding(dp(22f), dp(14f), dp(22f), dp(40f))
+    }
+
+    /** Update EPG, as in TiviMate (owner, 1 Dec 2026): every guide kept on the device is dropped and the guides of the
+     *  favourites and of the last group are read again at once, eight at a time, with the count on screen */
+    private var epgBusy = false
+    private fun updateEpg() {
+        if (epgBusy) return
+        // the owner picks the groups (1 Dec 2026): a list of the Live groups with ticks, remembered for the next time;
+        // the first time: Favorites and the last group
+        val gs = Api.groups.filter { it.id != Api.DASH && it.channels.any { c -> c.id > 0 } }
+        if (gs.isEmpty()) { android.widget.Toast.makeText(this, "No channels yet", android.widget.Toast.LENGTH_SHORT).show(); return }
+        val saved = App.prefs.getStringSet("epg_groups", null) ?: setOf(Api.FAV, Prefs.lastGroup)
+        val chk = BooleanArray(gs.size) { gs[it].id in saved }
+        val names = gs.map { it.name + "  (" + it.channels.count { c -> c.id > 0 } + ")" }.toTypedArray()
+        androidx.appcompat.app.AlertDialog.Builder(this).setTitle("Update EPG · pick the groups")
+            .setMultiChoiceItems(names, chk) { _, w, on -> chk[w] = on }
+            .setPositiveButton("Update") { _, _ ->
+                val pick = gs.filterIndexed { i, _ -> chk[i] }
+                App.prefs.edit().putStringSet("epg_groups", pick.map { it.id }.toSet()).apply()
+                if (pick.isNotEmpty()) runEpg(pick.flatMap { it.channels })
+            }
+            .setNeutralButton("All") { _, _ -> App.prefs.edit().putStringSet("epg_groups", gs.map { it.id }.toSet()).apply(); runEpg(gs.flatMap { it.channels }) }
+            .setNegativeButton("Cancel", null).show().also { dlg ->
+                // ◀◀ (twice quickly): to the last group, or back to the first one (owner, 1 Dec 2026)
+                val lv = dlg.listView; var lastLeft = 0L
+                lv.setOnKeyListener { _, k, e ->
+                    if (k != android.view.KeyEvent.KEYCODE_DPAD_LEFT) return@setOnKeyListener false
+                    if (e.action == android.view.KeyEvent.ACTION_DOWN && e.repeatCount == 0) {
+                        val now = android.os.SystemClock.uptimeMillis()
+                        if (now - lastLeft < 450) {
+                            val to = if (lv.selectedItemPosition <= 0) lv.count - 1 else 0
+                            lv.setSelection(to); lv.requestFocus(); lastLeft = 0
+                        } else lastLeft = now
+                    }
+                    true
+                }
+            }
+    }
+    /** reads the guides again from the repo only (never the provider), eight at a time, the count on Home; a channel
+     *  whose new guide does not come keeps the one it had */
+    private fun runEpg(cs: List<Channel>) {
+        epgBusy = true
+        lifecycleScope.launch {
+            try {
+                val list = cs.filter { it.id > 0 }.distinctBy { it.id }
+                var done = 0; var fresh = 0
+                status.text = "Updating EPG…  0 / ${list.size}"
+                withContext(Dispatchers.IO) {
+                    Api.refreshMaps(list)
+                    list.chunked(8).forEach { part ->
+                        part.map { c -> async { try { Api.refreshGuide(c) } catch (e: Exception) { false } } }.forEach { if (it.await()) fresh++ }
+                        done += part.size
+                        withContext(Dispatchers.Main) { status.text = "Updating EPG…  $done / ${list.size}" }
+                    }
+                }
+                status.text = "EPG updated · $fresh of ${list.size} channels have a guide"
+                android.widget.Toast.makeText(this@HomeActivity, "EPG updated", android.widget.Toast.LENGTH_SHORT).show()
+                showLast()
+            } finally { epgBusy = false }
+        }
     }
 
     /** Live TV card: the channel that was on, what is on it now and how far along it is */
@@ -225,7 +335,9 @@ class HomeActivity : BaseActivity() {
     // Home left with the welcome still up (another screen opened, HOME pressed): it goes at once
     override fun onStop() { Welcome.dismiss(); super.onStop() }
 
+    private var themeShown = ""
     override fun onResume() {
+        if (themeShown.isNotEmpty() && themeShown != Theme.key) { themeShown = Theme.key; recreate() } else themeShown = Theme.key
         super.onResume(); Backup.syncSoon()
         armIdle()
         var welcomed = false
