@@ -29,7 +29,7 @@ import java.util.Locale
  */
 object ExplainAnim {
     /** Bumped when the way animations are made gets better, so older ones are made again. */
-    const val VERSION = 6
+    const val VERSION = 7
 
     private val SYSTEM = "You are an experienced FAA flight instructor (CFI) making a short whiteboard explainer for a student pilot " +
         "preparing for the FAA knowledge test. Use correct FAA and ICAO aviation terminology exactly as in the FAR/AIM, PHAK, AFH and " +
@@ -41,11 +41,12 @@ object ExplainAnim {
     fun prompt(ctx: Context, pageText: String): String {
         // Spoken in English always: the voice reads English well and the test is in English.
         val lang = "clear, simple English"
-        return """Make an animated whiteboard explanation (5 to 8 scenes, about 60–100 seconds spoken) of this test question:
-what it asks, the aviation idea behind it, how to reason or calculate it step by step, why the correct answer is right,
-and why each wrong answer is wrong.
+        return """Make an animated LESSON (8 to 12 scenes, about 2 to 3 minutes spoken) that TEACHES the topic behind this test question,
+so the student understands it well enough to answer any question on it — not just this one: the idea from the basics,
+why it works that way, a real flying example, how to reason or calculate it step by step, the common traps,
+a memory aid, why the correct answer is right and why each wrong answer is wrong, then a short summary.
 
-NARRATION ("say"): $lang, one to three short sentences per scene, written to be read aloud by a voice:
+NARRATION ("say"): $lang, two to four sentences per scene, like a patient instructor who explains WHY, not just WHAT, written to be read aloud by a voice:
 write abbreviations the way pilots say them (M S L, A G L, knots, nautical miles, feet per minute, "no-tam" for NOTAM,
 "mee-tar" for METAR, "see-taff" for CTAF, "V F R", "I F R", "A T C"), headings as digits ("heading two seven zero"),
 and regulations as "fourteen C F R ninety-one point one five five".
@@ -73,6 +74,8 @@ THE PICTURES. Every scene has ONE moving picture "vis" that the app animates for
 {"type":"compare","items":[{"t":"A — 5 clicks","ok":true,"why":"medium intensity"},{"t":"B — 7 clicks","ok":false,"why":"that is high intensity"}]}
    the choices sliding in and stamped right or wrong — use ONLY in the last scene.
 {"type":"airspace","cls":"B|C|D|E|G|A","alt":4500,"clear":true}   the airspace shape around an airport with a plane flying through it, cloud clearances.
+{"type":"points","title":"Remember","items":["Elevator → pitch → lateral axis","Ailerons → roll → longitudinal axis","Rudder → yaw → vertical axis"]}
+   key points appearing one by one with ticks — memory aids, rules, summaries.
 {"type":"axes","axis":"lateral|longitudinal|vertical"}   the plane moving about one axis (pitch/elevator, roll/ailerons, yaw/rudder).
 {"type":"stall","aoa":[2,20],"critical":16}   an airfoil in the relative wind, angle of attack growing, the airflow breaking away at the critical angle.
 {"type":"pattern","side":"left|right","runway":"27","entry":true,"tpa":"1,000 ft AGL"}   a plane flying the traffic pattern, legs named as it goes.
@@ -82,8 +85,15 @@ THE PICTURES. Every scene has ONE moving picture "vis" that the app animates for
 Optional extra labels on top ("draw"), coordinates are fractions 0..1 of a 16:9 board, keep them few and short:
 {"k":"text","x":0.06,"y":0.12,"t":"Pilot-controlled lighting"}  {"k":"num","x":0.7,"y":0.2,"t":"5 clicks"}  {"k":"arrow","a":[x1,y1,x2,y2],"t":"label"}
 
-THE STORY (5 to 7 scenes): 1) the real situation, shown (not the question text); 2–4) the idea or rule behind it, step by
-step, each with its own picture; then the working-out if there are numbers (calc); last) "compare" of the choices.
+THE LESSON (8 to 12 scenes):
+ 1) a real flying situation where this matters (picture, not the question text);
+ 2–4) the idea from the basics: what it is, why it happens, how it connects to what the pilot sees or does — one step per scene, each with its own picture;
+ 5) a worked example with real-looking numbers or a cockpit scenario (calc or a picture);
+ 6) the common mistake or trap students fall into, and how to avoid it;
+ 7) a memory aid (mnemonic, rhyme or rule of thumb) — shown with "points";
+ 8) the reference (14 CFR part, AIM chapter, PHAK chapter) if there is one;
+ 9) "compare" of the choices: why the right one is right and each wrong one is wrong;
+ last) "points": 3 to 5 key takeaways to remember.
 Use a DIFFERENT picture in most scenes. Each "cap" is at most 6 words. Each scene also has "ar": the narration in clear Arabic
 (easy for a Levantine speaker) with aviation terms kept in English letters. "say" explains like an instructor talking over the animation — it must not repeat the question or the choices word for word.
 Get the facts right; if the book's explanation is given, follow it.

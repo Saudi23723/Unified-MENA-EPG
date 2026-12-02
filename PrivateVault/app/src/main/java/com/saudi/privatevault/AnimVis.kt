@@ -29,7 +29,7 @@ import kotlin.math.sqrt
  * [prog] runs 0..1 over the scene's narration; [ms] is the time in the scene, for things that keep moving.
  */
 object AnimVis {
-    val KINDS = setOf("flight", "wind", "gauge", "balance", "timeline", "radio", "weather", "turn", "forces", "calc", "compare", "airspace", "axes", "stall", "pattern", "papi", "vasi", "holding", "density")
+    val KINDS = setOf("flight", "wind", "gauge", "balance", "timeline", "radio", "weather", "turn", "forces", "calc", "compare", "airspace", "axes", "stall", "pattern", "papi", "vasi", "holding", "density", "points")
 
     private const val W = 0xFFF2F2F2.toInt()
     private const val Y = 0xFFFFD60A.toInt()
@@ -130,6 +130,7 @@ object AnimVis {
                 "vasi" -> papi(c, JSONObject(o.toString()).put("kind", "vasi"), r, prog, u)
                 "holding" -> holding(c, o, r, prog, ms, u)
                 "density" -> density(c, o, r, prog, ms, u)
+                "points" -> points(c, o, r, prog, ms, u)
             }
         } catch (e: Exception) { }
     }
@@ -911,5 +912,33 @@ object AnimVis {
             text(c, if (hot) "Hot / high: thin air" else "Standard day: dense air", x0 + half / 2, r.top + u * 9, u * 3.6f, if (hot) O else B)
         }
         text(c, "PA ${fmt(pa)} ft · OAT ${temp.roundToInt()}°C · ISA ${isa.roundToInt()}°C  →  DA ≈ ${fmt(da)} ft", r.centerX(), r.bottom - u * 3, u * 3.4f, Y)
+    }
+
+    // ---------------------------------------------------------------- key points to remember
+    private fun points(c: Canvas, o: JSONObject, r: RectF, prog: Float, ms: Long, u: Float) {
+        val arr = o.optJSONArray("items") ?: return
+        val items = (0 until arr.length()).map { arr.optString(it) }.filter { it.isNotBlank() }
+        if (items.isEmpty()) return
+        val title = o.optString("title", "Remember")
+        text(c, title, r.left + u * 6, r.top + u * 11, u * 6f, Y, Paint.Align.LEFT)
+        p.color = alpha(Y, 0.6f); p.strokeWidth = u * 0.5f
+        tx.textSize = u * 6f
+        c.drawLine(r.left + u * 6, r.top + u * 14, r.left + u * 6 + tx.measureText(title) * ease(seg(prog, 0f, 0.15f)), r.top + u * 14, p)
+        val n = items.size
+        var size = min(u * 5.2f, (r.height() - u * 26) / (n * 1.7f))
+        var y = r.top + u * 22 + size
+        items.forEachIndexed { i, s ->
+            val k = ease(seg(prog, 0.12f + i * 0.75f / n, 0.12f + (i + 0.5f) * 0.75f / n))
+            if (k <= 0f) return@forEachIndexed
+            val x = r.left + u * 8 + (1 - k) * u * 20
+            // A tick drawn in, then the words.
+            p.color = alpha(G, k); p.strokeWidth = u * 0.9f
+            c.drawPath(Path().apply { moveTo(x, y - size * 0.35f); lineTo(x + size * 0.3f, y); lineTo(x + size * 0.8f, y - size * 0.75f) }, p)
+            tx.textSize = size
+            var sz = size
+            while (tx.measureText(s) > r.width() - u * 24 && sz > u * 2.6f) { sz *= 0.93f; tx.textSize = sz }
+            text(c, s, x + size * 1.3f, y, sz, alpha(W, k), Paint.Align.LEFT)
+            y += size * 1.7f
+        }
     }
 }
