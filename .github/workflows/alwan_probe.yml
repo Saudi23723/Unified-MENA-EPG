@@ -5,6 +5,8 @@ on:
     branches: [preview]
     paths: [".github/workflows/alwan_probe.yml"]
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   probe:
     runs-on: ubuntu-latest
@@ -27,5 +29,8 @@ jobs:
                   m=re.search(r"url\('([^']+)'\)", w.get("style",""))
                   if m: open(f"posters/p{i}.jpg","wb").write(requests.get(m.group(1),headers=h,timeout=30).content)
           PY
-      - uses: actions/upload-artifact@v4
-        with: { name: posters, path: posters }
+      - name: Posters to a throw-away branch
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          cd posters && git init -q && git checkout -q -b alwan-probe-tmp && git add . && git -c user.name=probe -c user.email=p@x commit -qm posters
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" alwan-probe-tmp
