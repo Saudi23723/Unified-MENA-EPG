@@ -38,6 +38,7 @@ object AnimVis {
     private const val G = 0xFF4CD964.toInt()
     private const val O = 0xFFFF9F0A.toInt()
     private const val M = 0xFFE07BFF.toInt()
+    private const val PINK = 0xFFFF2D95.toInt()
 
     private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND }
     private val f = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -69,6 +70,12 @@ object AnimVis {
     private fun dashed(c: Canvas, x1: Float, y1: Float, x2: Float, y2: Float, color: Int, w: Float) {
         p.color = color; p.strokeWidth = w; p.pathEffect = DashPathEffect(floatArrayOf(w * 4, w * 3), 0f)
         c.drawLine(x1, y1, x2, y2, p); p.pathEffect = null
+    }
+
+    /** A path drawn as a glowing pink line, the flown track. */
+    private fun neon(c: Canvas, path: Path, w: Float) {
+        p.color = alpha(PINK, 0.3f); p.strokeWidth = w * 3f; c.drawPath(path, p)
+        p.color = PINK; p.strokeWidth = w; c.drawPath(path, p)
     }
 
     private fun nums(o: JSONObject, key: String, def: List<Float>): List<Float> =
@@ -168,11 +175,10 @@ object AnimVis {
             val k = t * (alts.size - 1); val i = floor(k).toInt().coerceIn(0, alts.size - 2); val fr = ease(k - i)
             return alts[i] + (alts[i + 1] - alts[i]) * fr
         }
-        p.color = alpha(B, 0.7f); p.strokeWidth = u * 0.5f; p.pathEffect = DashPathEffect(floatArrayOf(u * 2, u * 1.5f), 0f)
         val tr = Path(); tr.moveTo(xf(0f), ya(altAt(0f)))
         var t = 0f
         while (t < e) { t = min(e, t + 0.01f); tr.lineTo(xf(t), ya(altAt(t))) }
-        c.drawPath(tr, p); p.pathEffect = null
+        neon(c, tr, u * 0.8f)
         val a = altAt(e); val px = xf(e); val py = ya(a)
         val e2 = min(1f, e + 0.01f)
         val pitch = deg(atan2(py - ya(altAt(e2)), xf(e2) - px)).coerceIn(-20f, 20f)
@@ -222,7 +228,7 @@ object AnimVis {
         } else {
             val t2 = ease(seg(prog, 0.5f, 0.95f))
             val x = sx + cdx * gs * k * t2; val y = sy + cdy * gs * k * t2
-            p.color = G; p.strokeWidth = u * 0.7f; c.drawLine(sx, sy, x, y, p)
+            neon(c, Path().apply { moveTo(sx, sy); lineTo(x, y) }, u * 0.8f)
             topPlane(c, x, y, crs + wcaD, u * 5, G)
             text(c, "Crab into the wind → stays on course", x, y + u * 9, u * 3.2f, G)
         }
@@ -801,7 +807,7 @@ object AnimVis {
         path.quadTo(x0, ry, x0 + u * 8, ry)
         path.lineTo(cx - rl / 2 + u * 6, ry)          // final
         p.color = alpha(W, 0.25f); p.strokeWidth = u * 0.6f; c.drawPath(path, p)
-        p.color = alpha(B, 0.9f); p.strokeWidth = u * 0.7f; drawPathPart(c, path, prog)
+        run { val pm = android.graphics.PathMeasure(path, false); val out = Path(); pm.getSegment(0f, pm.length * prog.coerceIn(0f, 1f), out, true); neon(c, out, u * 0.8f) }
         val pos = follow(path, ease(seg(prog, 0.02f, 0.98f)))
         topPlane(c, pos[0], pos[1], pos[2], u * 4.5f, O)
         val legs = listOf("Upwind" to floatArrayOf((cx + x1) / 2, ry), "Crosswind" to floatArrayOf(x1, ry + dy * 0.55f),
@@ -871,7 +877,7 @@ object AnimVis {
         path.lineTo(bx - vx * L, by - vy * L)
         val c2x = ax + rx * rad0; val c2y = ay + ry * rad0
         for (k in 1..24) { val th = PI.toFloat() * k / 24; path.lineTo(c2x + rx * rad0 * cos(th) - vx * rad0 * sin(th), c2y + ry * rad0 * cos(th) - vy * rad0 * sin(th)) }
-        p.color = alpha(W, 0.35f); p.strokeWidth = u * 0.6f; c.drawPath(path, p)
+        neon(c, path, u * 0.7f)
         val loop = ((ms / 14000f) % 1f)
         val pos = follow(path, loop)
         topPlane(c, pos[0], pos[1], pos[2], u * 4.5f, O)

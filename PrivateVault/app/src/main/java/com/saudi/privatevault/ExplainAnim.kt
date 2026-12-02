@@ -29,7 +29,7 @@ import java.util.Locale
  */
 object ExplainAnim {
     /** Bumped when the way animations are made gets better, so older ones are made again. */
-    const val VERSION = 7
+    const val VERSION = 8
 
     private val SYSTEM = "You are an experienced FAA flight instructor (CFI) making a short whiteboard explainer for a student pilot " +
         "preparing for the FAA knowledge test. Use correct FAA and ICAO aviation terminology exactly as in the FAR/AIM, PHAK, AFH and " +
@@ -41,12 +41,11 @@ object ExplainAnim {
     fun prompt(ctx: Context, pageText: String): String {
         // Spoken in English always: the voice reads English well and the test is in English.
         val lang = "clear, simple English"
-        return """Make an animated LESSON (8 to 12 scenes, about 2 to 3 minutes spoken) that TEACHES the topic behind this test question,
-so the student understands it well enough to answer any question on it — not just this one: the idea from the basics,
-why it works that way, a real flying example, how to reason or calculate it step by step, the common traps,
-a memory aid, why the correct answer is right and why each wrong answer is wrong, then a short summary.
+        return """Make a SHORT, SIMPLE animated explainer (4 to 6 scenes, about 30 to 50 seconds spoken) of the idea behind this test question,
+like a flight-training app animation: one clear idea per scene, a moving picture, a few key numbers, easy to remember.
+The student should understand the idea and remember it — so be simple and concrete, no long talk.
 
-NARRATION ("say"): $lang, two to four sentences per scene, like a patient instructor who explains WHY, not just WHAT, written to be read aloud by a voice:
+NARRATION ("say"): $lang, ONE or TWO short sentences per scene (under 25 words), simple words, explains why, written to be read aloud by a voice:
 write abbreviations the way pilots say them (M S L, A G L, knots, nautical miles, feet per minute, "no-tam" for NOTAM,
 "mee-tar" for METAR, "see-taff" for CTAF, "V F R", "I F R", "A T C"), headings as digits ("heading two seven zero"),
 and regulations as "fourteen C F R ninety-one point one five five".
@@ -85,20 +84,19 @@ THE PICTURES. Every scene has ONE moving picture "vis" that the app animates for
 Optional extra labels on top ("draw"), coordinates are fractions 0..1 of a 16:9 board, keep them few and short:
 {"k":"text","x":0.06,"y":0.12,"t":"Pilot-controlled lighting"}  {"k":"num","x":0.7,"y":0.2,"t":"5 clicks"}  {"k":"arrow","a":[x1,y1,x2,y2],"t":"label"}
 
-THE LESSON (8 to 12 scenes):
- 1) a real flying situation where this matters (picture, not the question text);
- 2–4) the idea from the basics: what it is, why it happens, how it connects to what the pilot sees or does — one step per scene, each with its own picture;
- 5) a worked example with real-looking numbers or a cockpit scenario (calc or a picture);
- 6) the common mistake or trap students fall into, and how to avoid it;
- 7) a memory aid (mnemonic, rhyme or rule of thumb) — shown with "points";
- 8) the reference (14 CFR part, AIM chapter, PHAK chapter) if there is one;
- 9) "compare" of the choices: why the right one is right and each wrong one is wrong;
- last) "points": 3 to 5 key takeaways to remember.
+THE STORY (4 to 6 scenes):
+ 1) the situation, shown with a picture (not the question text);
+ 2–3) the idea, one simple step per scene, each with its own picture (and the sum with "calc" if there are numbers);
+ 4) "compare": why the right choice is right and the others wrong;
+ last) "points": 2 to 4 short things to remember (a rule of thumb, a mnemonic).
+Each scene also has "strip": up to 4 key facts shown like cockpit readouts, label 1–5 letters, value very short,
+e.g. {"AXIS":"Lateral","MOVE":"Pitch","CTRL":"Elevator"} or {"IAS":"66","ALT":"500","FLAP":"30°"} or {"CLICKS":"5","LIGHTS":"MED"}.
+"cap" is a short step label of 2 to 5 words like "Base: descend · flaps" or "Elevator → pitch".
 Use a DIFFERENT picture in most scenes. Each "cap" is at most 6 words. Each scene also has "ar": the narration in clear Arabic
 (easy for a Levantine speaker) with aviation terms kept in English letters. "say" explains like an instructor talking over the animation — it must not repeat the question or the choices word for word.
 Get the facts right; if the book's explanation is given, follow it.
 
-Format: {"title":"...","scenes":[{"cap":"short caption","say":"narration","ar":"الشرح بالعربي","vis":{...},"draw":[...]}]}
+Format: {"title":"...","scenes":[{"cap":"short step label","say":"narration","ar":"الشرح بالعربي","strip":{"LBL":"value"},"vis":{...},"draw":[...]}]}
 
 $pageText"""
     }
@@ -215,7 +213,7 @@ $pageText"""
         box.addView(board, FrameLayout.LayoutParams(-1, -1))
         val subs = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(0xAA000000.toInt()) }
         val cap = TextView(act).apply {
-            setTextColor(0xFFFFFFFF.toInt()); textSize = 18f; gravity = Gravity.CENTER
+            setTextColor(0xFFFFFFFF.toInt()); textSize = 16f; gravity = Gravity.CENTER
             setPadding((16 * d).toInt(), (10 * d).toInt(), (16 * d).toInt(), (4 * d).toInt())
         }
         val arSub = TextView(act).apply {
@@ -266,13 +264,14 @@ $pageText"""
             if (i >= scenes.length()) { cap.text = "✓"; arSub.text = ""; return }
             at = i
             val sc = scenes.optJSONObject(i) ?: return
-            cap.text = "${i + 1}/${scenes.length()}  ·  " + sc.optString("cap").ifEmpty { sc.optString("say") }
+            cap.text = sc.optString("say").ifEmpty { sc.optString("cap") }
             val ar = sc.optString("ar")
             arSub.text = if (lang > 0) ar.ifEmpty { "…" } else ""
             arSub.visibility = if (lang > 0) View.VISIBLE else View.GONE
             val say = if (lang == 2 && ar.isNotEmpty()) ar else speakable(sc.optString("say"))
             val est = estimateMs(say)
             board.start(withPicture(sc), est, visOf(sc))
+            board.label(sc.optString("cap"), sc.optJSONObject("strip"), i, scenes.length())
             val t = tts
             if (!muted && ready && t != null && say.isNotEmpty()) {
                 voiceFor(t, lang == 2 && ar.isNotEmpty())
@@ -381,6 +380,75 @@ $pageText"""
 
         fun count() = items.length() + (if (vis != null) 1 else 0)
 
+        private var chip = ""
+        private var strip: JSONObject? = null
+        private var sceneAt = 0
+        private var sceneN = 1
+        /** The step label on the board and the cockpit readouts across its top, as on the maneuver animations. */
+        fun label(cap: String, st: JSONObject?, i: Int, n: Int) { chip = cap; strip = st; sceneAt = i; sceneN = maxOf(1, n); invalidate() }
+
+        private val bg = Paint(Paint.ANTI_ALIAS_FLAG)
+
+        /** The ground under everything: a soft checkerboard of fields, like the maneuver map. */
+        private fun ground(c: Canvas, r: RectF) {
+            val rr = 14 * d
+            c.save()
+            c.clipPath(android.graphics.Path().apply { addRoundRect(r, rr, rr, android.graphics.Path.Direction.CW) })
+            bg.color = 0xFF2B4F33.toInt(); c.drawRect(r, bg)
+            val tile = r.height() / 7f
+            var row = 0; var y = r.top
+            while (y < r.bottom) {
+                var col = 0; var x = r.left
+                while (x < r.right) {
+                    val h = ((row * 7 + col * 13) % 5)
+                    bg.color = when (h) { 0 -> 0xFF35603C.toInt(); 1 -> 0xFF2F5737.toInt(); 2 -> 0xFF3A6741.toInt(); 3 -> 0xFF284A30.toInt(); else -> 0xFF325B39.toInt() }
+                    c.drawRect(x, y, x + tile, y + tile, bg)
+                    x += tile; col++
+                }
+                y += tile; row++
+            }
+            bg.color = 0x55000000; c.drawRect(r, bg)
+            c.restore()
+        }
+
+        private fun overlay(c: Canvas, r: RectF, prog: Float) {
+            // Readouts across the top.
+            val st = strip
+            if (st != null && st.length() > 0) {
+                val keys = st.keys().asSequence().take(4).toList()
+                tx.textAlign = Paint.Align.CENTER
+                val cw = 64 * d; val h = 40 * d
+                val total = cw * keys.size
+                val box = RectF(r.centerX() - total / 2, r.top + 8 * d, r.centerX() + total / 2, r.top + 8 * d + h)
+                bg.color = 0xE6161D25.toInt(); c.drawRoundRect(box, 10 * d, 10 * d, bg)
+                p.color = 0x55FFFFFF; p.strokeWidth = 1.2f * d; c.drawRoundRect(box, 10 * d, 10 * d, p)
+                keys.forEachIndexed { k, key ->
+                    val cx = box.left + cw * k + cw / 2
+                    if (k > 0) { p.color = 0x33FFFFFF; c.drawLine(box.left + cw * k, box.top + 7 * d, box.left + cw * k, box.bottom - 7 * d, p) }
+                    tx.color = 0xFF8E9AA6.toInt(); tx.textSize = 9.5f * d; c.drawText(key.uppercase().take(6), cx, box.top + 14 * d, tx)
+                    tx.color = 0xFFFFFFFF.toInt(); tx.textSize = 15f * d
+                    var v = st.optString(key)
+                    while (tx.measureText(v) > cw - 6 * d && tx.textSize > 9 * d) tx.textSize = tx.textSize * 0.9f
+                    c.drawText(v, cx, box.top + 33 * d, tx)
+                }
+                tx.textAlign = Paint.Align.LEFT
+            }
+            // The step label in a pill at the bottom.
+            if (chip.isNotEmpty()) {
+                tx.textSize = 14f * d; tx.color = 0xFFFFFFFF.toInt(); tx.textAlign = Paint.Align.CENTER
+                val w = tx.measureText(chip) + 28 * d
+                val pill = RectF(r.centerX() - w / 2, r.bottom - 40 * d, r.centerX() + w / 2, r.bottom - 12 * d)
+                bg.color = 0xE6161D25.toInt(); c.drawRoundRect(pill, 14 * d, 14 * d, bg)
+                p.color = 0xFF2D8CFF.toInt(); p.strokeWidth = 1.5f * d; c.drawRoundRect(pill, 14 * d, 14 * d, p)
+                c.drawText(chip, r.centerX(), pill.centerY() + 5 * d, tx)
+                tx.textAlign = Paint.Align.LEFT
+            }
+            // Progress through the whole explainer.
+            val all = ((sceneAt + prog) / sceneN).coerceIn(0f, 1f)
+            bg.color = 0x33FFFFFF; c.drawRect(r.left, r.bottom + 4 * d, r.right, r.bottom + 7 * d, bg)
+            bg.color = 0xFF2D8CFF.toInt(); c.drawRect(r.left, r.bottom + 4 * d, r.left + r.width() * all, r.bottom + 7 * d, bg)
+        }
+
         /**
          * Puts every drawing on the board: coordinates sent as percent or as pixels are brought
          * back to 0..1, and anything still off the edge is pulled in.
@@ -442,11 +510,12 @@ $pageText"""
             val ox = (w0 - bw) / 2; val oy = height * 0.11f + (h0 - bh) / 2
             fun X(v: Double) = (ox + v * bw).toFloat()
             fun Y(v: Double) = (oy + v * bh).toFloat()
-            p.color = 0x22FFFFFF; p.strokeWidth = 1f
-            c.drawRect(ox, oy, ox + bw, oy + bh, p)
             val el = SystemClock.uptimeMillis() - t0
+            ground(c, RectF(ox, oy, ox + bw, oy + bh))
             // The moving picture under everything, keeping pace with the voice.
-            vis?.let { AnimVis.draw(c, it, RectF(ox, oy, ox + bw, oy + bh), (el / (flyMs * 0.9f)).coerceIn(0f, 1f), el, d) }
+            // The picture sits between the readouts at the top and the step label at the bottom.
+            val vr = RectF(ox, oy + (if ((strip?.length() ?: 0) > 0) 52 * d else 0f), ox + bw, oy + bh - (if (chip.isNotEmpty()) 44 * d else 0f))
+            vis?.let { AnimVis.draw(c, it, vr, (el / (flyMs * 0.9f)).coerceIn(0f, 1f), el, d) }
             var live = false
             for (i in 0 until items.length()) {
                 val o = items.optJSONObject(i) ?: continue
@@ -599,6 +668,7 @@ $pageText"""
                     "cross" -> drawPart(c, Path().apply { val x = X(o.optDouble("x")); val y = Y(o.optDouble("y")); moveTo(x - 12 * d, y - 12 * d); lineTo(x + 12 * d, y + 12 * d); moveTo(x + 12 * d, y - 12 * d); lineTo(x - 12 * d, y + 12 * d) }, k)
                 }
             }
+            overlay(c, RectF(ox, oy, ox + bw, oy + bh), (el / (flyMs * 0.9f)).coerceIn(0f, 1f))
             if (live || vis != null) postInvalidateOnAnimation()
         }
 
