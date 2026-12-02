@@ -45,9 +45,33 @@ object Updater {
         val dlg = AlertDialog.Builder(a).setTitle("Version 1.0.$build").setView(box).setCancelable(false).show()
         a.lifecycleScope.launch {
             try {
+                // the file is checked before the installer sees it: a copy cut short on the way gave "There was a
+                // problem parsing the package" on a customer's device (owner, 1 Dec 2026); a bad copy is fetched again
+                fun good() = f.isFile && try {
+                    @Suppress("DEPRECATION") val pi = a.packageManager.getPackageArchiveInfo(f.path, 0)
+                    pi != null && pi.packageName == a.packageName
+                } catch (e: Exception) { false }
                 val ok = withContext(Dispatchers.IO) {
                     val done = App.prefs.getLong("upd_len_$build", -1)
-                    if (f.isFile && f.length() == done && done > 0) return@withContext true
+                    if (f.isFile && f.length() == done && done > 0 && good()) return@withContext true
+                    var tries = 0; var res = false
+                    while (tries++ < 3 && !res) res = fetch(a, f, bar, msg, build) && good()
+                    if (!res) f.delete()
+                    res
+                }
+                try { dlg.dismiss() } catch (e: Exception) { }
+                if (!ok) { android.widget.Toast.makeText(a, "Download failed — check the internet and try again", android.widget.Toast.LENGTH_LONG).show(); return@launch }
+                val uri = FileProvider.getUriForFile(a, "${a.packageName}.files", f)
+                a.lifecycle.withResumed {
+                    a.startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uri, "application/vnd.android.package-archive")
+                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK))
+                }
+            } finally { busy = false; try { dlg.dismiss() } catch (e: Exception) { } }
+        }
+    }
+
+    private suspend fun fetch(a: AppCompatActivity, f: File, bar: android.widget.ProgressBar, msg: android.widget.TextView, build: Int): Boolean {
+        return withContext(Dispatchers.IO) {
                     a.cacheDir.listFiles()?.filter { it.name.startsWith("update") && it.name.endsWith(".apk") }?.forEach { it.delete() }
                     try {
                         App.http.newCall(Request.Builder().url(BASE + "SAUDI1.apk").build()).execute().use { r ->
@@ -70,15 +94,6 @@ object Updater {
                             else { App.prefs.edit().putLong("upd_len_$build", f.length()).apply(); true }
                         }
                     } catch (e: Exception) { false }
-                }
-                try { dlg.dismiss() } catch (e: Exception) { }
-                if (!ok) { android.widget.Toast.makeText(a, "Download failed — check the internet and try again", android.widget.Toast.LENGTH_LONG).show(); return@launch }
-                val uri = FileProvider.getUriForFile(a, "${a.packageName}.files", f)
-                a.lifecycle.withResumed {
-                    a.startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uri, "application/vnd.android.package-archive")
-                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK))
-                }
-            } finally { busy = false; try { dlg.dismiss() } catch (e: Exception) { } }
         }
     }
 
