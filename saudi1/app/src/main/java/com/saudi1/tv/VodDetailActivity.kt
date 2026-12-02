@@ -71,7 +71,7 @@ class VodDetailActivity : BaseActivity() {
         root.addView(artView, FrameLayout.LayoutParams(aw, ah, Gravity.TOP or Gravity.END))
         // the soft edges are painted into the picture (EdgeFade): no see-through layers drawn over it every frame
 
-        val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(44), dp(30), 0, dp(18)) }
+        val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; clipChildren = false; clipToPadding = false; setPadding(dp(44), dp(30), 0, dp(18)) }
         val textW = (dm.widthPixels * 0.56f).toInt()
         titleV = TextView(this).apply {
             text = Vod.shown(name); textSize = 27f; setTypeface(typeface, Typeface.BOLD); setTextColor(0xFFFFFFFF.toInt()); maxLines = 2
@@ -245,19 +245,19 @@ class VodDetailActivity : BaseActivity() {
         inner class H(v: View, val title: TextView, val count: TextView, val grid: androidx.leanback.widget.HorizontalGridView) : RecyclerView.ViewHolder(v)
         override fun getItemCount() = seasonKeys.size
         override fun onCreateViewHolder(p: ViewGroup, t: Int): H {
-            val box = LinearLayout(this@VodDetailActivity).apply { orientation = LinearLayout.VERTICAL }
+            val box = LinearLayout(this@VodDetailActivity).apply { orientation = LinearLayout.VERTICAL; clipChildren = false; clipToPadding = false }
             val head = LinearLayout(this@VodDetailActivity).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(0, dp(8), dp(44), dp(2)) }
             val title = TextView(this@VodDetailActivity).apply { textSize = 16.5f; setTypeface(typeface, Typeface.BOLD); setTextColor(0xFFFFFFFF.toInt()) }
             val count = TextView(this@VodDetailActivity).apply { textSize = 15f; setTextColor(0xFFB4BCCB.toInt()) }
             head.addView(title, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)); head.addView(count)
             box.addView(head, LinearLayout.LayoutParams(dm().widthPixels - dp(88), ViewGroup.LayoutParams.WRAP_CONTENT))
-            val cardW = dp(214); val cardH = cardW * 9 / 16 + dp(3) + dp(36)
+            val cardW = dp(262); val cardH = cardW * 9 / 16 + dp(3) + dp(36)
             val hg = androidx.leanback.widget.HorizontalGridView(this@VodDetailActivity).apply {
-                setNumRows(1); setItemSpacing(dp(14)); clipToPadding = false; clipChildren = false; setPadding(dp(8), dp(10), dp(44), dp(10))
+                setNumRows(1); setItemSpacing(dp(16)); clipToPadding = false; clipChildren = false; setPadding(dp(10), dp(13), dp(44), dp(13))
                 windowAlignment = androidx.leanback.widget.BaseGridView.WINDOW_ALIGN_NO_EDGE
                 windowAlignmentOffsetPercent = 0f; windowAlignmentOffset = 0; itemAlignmentOffsetPercent = 0f; itemAnimator = null
             }
-            box.addView(hg, LinearLayout.LayoutParams(dm().widthPixels - dp(44), cardH + dp(28)))
+            box.addView(hg, LinearLayout.LayoutParams(dm().widthPixels - dp(44), cardH + dp(34)))
             return H(box, title, count, hg)
         }
         override fun onBindViewHolder(h: H, r: Int) {
@@ -297,7 +297,7 @@ class VodDetailActivity : BaseActivity() {
         inner class H(v: View, val img: ImageView, val bar: ProgressBar, val title: TextView, val mark: TextView, val state: TextView, val shade: View) : RecyclerView.ViewHolder(v)
         override fun getItemCount() = n
         override fun onCreateViewHolder(p: ViewGroup, t: Int): H {
-            val w = dp(214); val ih = w * 9 / 16
+            val w = dp(262); val ih = w * 9 / 16
             val card = LinearLayout(this@VodDetailActivity).apply {
                 // no RecyclerView.LayoutParams here: the TV row needs its own kind (the app closed, 1 Dec 2026); the
                 // card's width comes from the picture inside
@@ -336,7 +336,7 @@ class VodDetailActivity : BaseActivity() {
             card.addView(title, LinearLayout.LayoutParams(w, dp(36)))
             val h = H(card, img, bar, title, mark, state, shade)
             card.setOnFocusChangeListener { v, f ->
-                v.animate().scaleX(if (f) 1.06f else 1f).scaleY(if (f) 1.06f else 1f).setDuration(110).start()
+                v.animate().scaleX(if (f) 1.04f else 1f).scaleY(if (f) 1.04f else 1f).setDuration(110).start()
                 if (f && h.bindingAdapterPosition >= 0) onFocus(h.bindingAdapterPosition)
             }
             card.setOnClickListener {

@@ -108,7 +108,7 @@ class HomeActivity : BaseActivity() {
         val ic = tv(icon, 18f, 0xFFFFFFFF.toInt()); val lb = tv(label, 16f, 0xFFE6E9F0.toInt(), true)
         v.addView(ic); v.addView(lb, LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(10f) })
         v.setOnClickListener { go() }
-        focusFx(v, solid(0xFF16284A.toInt(), 10f, 0x33FFFFFF), solid(0xFFF2C230.toInt(), 10f), 10f) { f -> lb.setTextColor(if (f) 0xFF0D1A30.toInt() else 0xFFE6E9F0.toInt()); ic.setTextColor(if (f) 0xFF0D1A30.toInt() else 0xFFFFFFFF.toInt()) }
+        focusFx(v, solid(0xFF16284A.toInt(), 10f, 0x33FFFFFF), solid(0xFFF4F6FB.toInt(), 10f), 10f) { f -> lb.setTextColor(if (f) 0xFF0D1A30.toInt() else 0xFFE6E9F0.toInt()); ic.setTextColor(if (f) 0xFF0D1A30.toInt() else 0xFFFFFFFF.toInt()) }
         row.addView(v, LinearLayout.LayoutParams(-2, dp(46f * k)).apply { if (!last) marginEnd = dp(12f) })
         v.setPadding(dp(18f), 0, dp(18f), 0)
     }
@@ -165,30 +165,30 @@ class HomeActivity : BaseActivity() {
     private fun buildCards() {
         val main = findViewById<LinearLayout>(R.id.mainRow); val small = findViewById<LinearLayout>(R.id.smallRow)
         main.gravity = android.view.Gravity.CENTER_HORIZONTAL
-        val size = dp(150f * k)
+        val size = dp(172f * k)
+        // focus: a clean white tile with navy text (owner, 1 Dec 2026: "a more professional, modern colour")
+        val FOCUS = 0xFFF4F6FB.toInt(); val INK = 0xFF0D1A30.toInt()
         fun tile(icon: Int, title: String, go: () -> Unit): View {
             val v = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = android.view.Gravity.CENTER; isFocusable = true; isClickable = true }
             val ic = android.widget.ImageView(this).apply { setImageResource(icon); imageTintList = android.content.res.ColorStateList.valueOf(0xFFFFFFFF.toInt()) }
             val lb = tv(title, 17f, 0xFFFFFFFF.toInt(), true).apply { gravity = android.view.Gravity.CENTER }
-            v.addView(ic, LinearLayout.LayoutParams(dp(54f * k), dp(54f * k)))
-            v.addView(lb, LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(12f) })
+            v.addView(ic, LinearLayout.LayoutParams(dp(64f * k), dp(64f * k)))
+            v.addView(lb.apply { textSize = 19f * k }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(14f) })
             v.setOnClickListener { go() }
-            val rest = solid(0xFF16284A.toInt(), 14f, 0x33FFFFFF); val on = solid(0xFFF2C230.toInt(), 14f)
+            val rest = solid(0xFF16284A.toInt(), 16f, 0x33FFFFFF); val on = solid(FOCUS, 16f)
             v.background = rest
             v.setOnFocusChangeListener { _, f ->
                 v.background = if (f) on else rest
-                val c = if (f) 0xFF0D1A30.toInt() else 0xFFFFFFFF.toInt()
+                val c = if (f) INK else 0xFFFFFFFF.toInt()
                 ic.imageTintList = android.content.res.ColorStateList.valueOf(c); lb.setTextColor(c)
                 v.animate().scaleX(if (f) 1.06f else 1f).scaleY(if (f) 1.06f else 1f).setDuration(150).start()
             }
-            main.addView(v, LinearLayout.LayoutParams(size, size).apply { marginStart = dp(10f); marginEnd = dp(10f) })
+            main.addView(v, LinearLayout.LayoutParams(size, size).apply { marginStart = dp(14f); marginEnd = dp(14f) })
             return v
         }
         val live = tile(R.drawable.hp_ic_live, "Live TV") { open(LiveActivity::class.java) }
         tile(R.drawable.hp_ic_movies, "Movies") { startActivity(Intent(this, VodActivity::class.java).putExtra("series", false)) }
         tile(R.drawable.hp_ic_series, "Series") { startActivity(Intent(this, VodActivity::class.java).putExtra("series", true)) }
-        tile(R.drawable.hp_ic_guide, "TV Guide") { open(GuideActivity::class.java) }
-        tile(R.drawable.hp_ic_sports, "Sports today") { open(SportsActivity::class.java) }
         liveCard = live
         // the channel that was on, what is on it now and how far along, in one line under the tiles
         val col = findViewById<LinearLayout>(R.id.homeCol)
@@ -207,6 +207,28 @@ class HomeActivity : BaseActivity() {
         chip(small, "🗓", "Update EPG") { updateEpg() }
         vpnChip(small)
         chip(small, "⚙", "Settings", last = true) { startActivity(Intent(this, SettingsActivity::class.java)) }
+        // TV Guide and Sports today: two smaller tiles side by side under the buttons, in the middle
+        val extra = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER_HORIZONTAL; clipChildren = false }
+        fun wide(icon: Int, title: String, go: () -> Unit) {
+            val v = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER; isFocusable = true; isClickable = true }
+            val ic = android.widget.ImageView(this).apply { setImageResource(icon); imageTintList = android.content.res.ColorStateList.valueOf(0xFFFFFFFF.toInt()) }
+            val lb = tv(title, 17f, 0xFFFFFFFF.toInt(), true)
+            v.addView(ic, LinearLayout.LayoutParams(dp(30f * k), dp(30f * k)))
+            v.addView(lb, LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(12f) })
+            v.setOnClickListener { go() }
+            val rest = solid(0xFF16284A.toInt(), 14f, 0x33FFFFFF); val on = solid(FOCUS, 14f)
+            v.background = rest
+            v.setOnFocusChangeListener { _, f ->
+                v.background = if (f) on else rest
+                val c = if (f) INK else 0xFFFFFFFF.toInt()
+                ic.imageTintList = android.content.res.ColorStateList.valueOf(c); lb.setTextColor(c)
+                v.animate().scaleX(if (f) 1.05f else 1f).scaleY(if (f) 1.05f else 1f).setDuration(150).start()
+            }
+            extra.addView(v, LinearLayout.LayoutParams(dp(230f * k), dp(72f * k)).apply { marginStart = dp(10f); marginEnd = dp(10f) })
+        }
+        wide(R.drawable.hp_ic_guide, "TV Guide") { open(GuideActivity::class.java) }
+        wide(R.drawable.hp_ic_sports, "Sports today") { open(SportsActivity::class.java) }
+        col.addView(extra, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(18f) })
         live.requestFocus()
         if (isTouch) findViewById<View>(R.id.homeCol).setPadding(dp(22f), dp(14f), dp(22f), dp(40f))
     }
