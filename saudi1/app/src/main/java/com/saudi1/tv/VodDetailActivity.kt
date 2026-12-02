@@ -197,6 +197,13 @@ class VodDetailActivity : BaseActivity() {
         if (eps.isEmpty()) { toastS("No episodes"); commonButtons { null }; return }
         playBtn = button("") { val t = targetIdx(); playEp(t, resume = true) }
         add(playBtn!!)
+        // pick a season (owner, 1 Dec 2026): second button, the list of seasons; the pick goes straight down to its
+        // first episode (Season 8 → S8 E1)
+        if (seasonKeys.size > 1) add(button("Seasons  ▾") {
+            val names = seasonKeys.mapIndexed { r, k -> "Season $k  ·  ${seasons[k]?.size ?: 0} episodes" }.toTypedArray()
+            androidx.appcompat.app.AlertDialog.Builder(this).setTitle("Seasons")
+                .setSingleChoiceItems(names, rowOf(targetIdx())) { d, r -> d.dismiss(); focusEpisode(seasonStart.getOrNull(r) ?: 0) }.show()
+        })
         commonButtons { eps.getOrNull(targetIdx())?.let { (_, e) -> Vod.episodeUrl(e.id, e.ext) } }
         add(button("⬇  Download season") {
             val s = eps.getOrNull(targetIdx())?.first ?: return@button
