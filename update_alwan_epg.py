@@ -1068,15 +1068,18 @@ def parse_poster_rows(im, day):
         if not mm:
             continue
         # the channel pill: white digit, several readings, the digit most agree on
-        sub = a[ya:yb, int(.905 * W):int(.975 * W)]
         votes = {}
-        for th in (170,):
-            bw = Image.fromarray(np.where(sub.min(2) > th, 0, 255).astype("uint8"))
-            bw = bw.resize((bw.width * 4, bw.height * 4))
-            for psm in ("7", "8", "10", "13"):
-                d = re.sub(r"\D", "", pytesseract.image_to_string(bw, lang="eng", config=f"--psm {psm} -c tessedit_char_whitelist=123456789"))
-                if d:
-                    votes[d[0]] = votes.get(d[0], 0) + 1
+        for x0, x1 in ((.905, .975), (.91, .965), (.915, .96)):
+            sub = a[ya:yb, int(x0 * W):int(x1 * W)]
+            for th in (150, 170, 190):
+                bw = Image.fromarray(np.where(sub.min(2) > th, 0, 255).astype("uint8"))
+                for k in (4, 6):
+                    big = bw.resize((bw.width * k, bw.height * k), Image.LANCZOS)
+                    for psm in ("7", "8", "10", "13"):
+                        d = re.sub(r"\D", "", pytesseract.image_to_string(big, lang="eng", config=f"--psm {psm} -c tessedit_char_whitelist=0123456789"))
+                        if d:
+                            votes[d[0]] = votes.get(d[0], 0) + 1
+        votes.pop("0", None)
         if not votes:
             continue
         chan = int(max(votes, key=votes.get))
