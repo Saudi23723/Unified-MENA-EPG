@@ -36,6 +36,10 @@ with sync_playwright() as pw:
         kind = "MKV" if head[:4] == b"\x1a\x45\xdf\xa3" else "MP4/other"
         print(f"episode {num}: the file is {kind}")
         if kind != "MKV": continue
+        # the file's first 12 MB, looked at by mkv.js offline (tools/e2e/mkv_diag.cjs); the bytes stay on the runner
+        hb = urllib.request.urlopen(urllib.request.Request(u, headers={"Range": "bytes=0-12582911", "User-Agent": "Mozilla/5.0 (iPhone) Safari/604.1"}), timeout=120).read()
+        open("/tmp/head.mkv", "wb").write(hb)
+        import subprocess; print(subprocess.run(["node", "tools/e2e/mkv_diag.cjs", "/tmp/head.mkv"], capture_output=True, text=True).stdout[:4000])
         pg.evaluate("(u)=>{window.FAIL=null; window.LOG=[]; window.P=MKV.play(document.getElementById('v'), u, 0, w=>{window.FAIL=w}, m=>LOG.push(m));}", u)
         st = lambda: pg.evaluate("""()=>{const v=document.getElementById('v');const b=[];for(let i=0;i<v.buffered.length;i++)b.push([+v.buffered.start(i).toFixed(1),+v.buffered.end(i).toFixed(1)]);
             return {t:+v.currentTime.toFixed(1), paused:v.paused, rs:v.readyState, dur:+(v.duration||0).toFixed(1), w:v.videoWidth, h:v.videoHeight, buf:b, fail:window.FAIL, err:v.error&&v.error.code, log:LOG}}""")

@@ -4,7 +4,7 @@ name: "MKV probe (one-off)"
 on:
   push:
     branches: [preview]
-    paths: [".github/workflows/mkv_probe.yml", "tools/e2e/mkv_real.py", "ios/mkv.js"]
+    paths: [".github/workflows/mkv_probe.yml", "tools/e2e/mkv_real.py", "tools/e2e/mkv_diag.cjs", "ios/mkv.js"]
 jobs:
   probe:
     runs-on: ubuntu-latest
