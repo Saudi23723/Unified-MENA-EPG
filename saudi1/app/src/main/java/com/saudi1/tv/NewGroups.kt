@@ -33,7 +33,7 @@ object NewGroups {
         }
         for (i in 0 until ca.length()) ca.optJSONObject(i)?.let { names[it.optString("category_id")] = it.optString("category_name") }
         // the channels the app does not have, by the provider's group (read as a stream: the list can be 30,000 long)
-        val byCat = LinkedHashMap<String, MutableList<JSONObject>>(); val knownCats = HashSet<String>(); val evCats = LinkedHashSet<String>()
+        val byCat = LinkedHashMap<String, MutableList<JSONObject>>(); val knownCats = HashMap<String, Int>(); val evCats = LinkedHashSet<String>()
         App.http.newCall(Request.Builder().url(base + "get_live_streams").build()).execute().use { r ->
             if (!r.isSuccessful) return false
             JsonReader(InputStreamReader(r.body!!.byteStream(), Charsets.UTF_8)).use { j ->
@@ -49,7 +49,7 @@ object NewGroups {
                     j.endObject()
                     if (id == 0) continue
                     if (id in events) evCats.add(cat)
-                    if (id in known) { knownCats.add(cat); continue }
+                    if (id in known) { knownCats[cat] = (knownCats[cat] ?: 0) + 1; continue }
                     if (name.isBlank() || SEPARATOR.containsMatchIn(name)) continue
                     byCat.getOrPut(cat) { ArrayList() }.add(JSONObject().put("stream_id", id).put("name", chan(name)).put("stream_icon", logo))
                 }
@@ -59,8 +59,10 @@ object NewGroups {
         if (byCat.isEmpty() && knownCats.isEmpty()) return false        // an empty answer is trouble, not "nothing new"
         // the provider's groups that hold our event / PPV channels: their names are asked again every 10 minutes
         App.prefs.edit().putString("ng_ev_" + pl(), JSONArray(evCats.toList()).toString()).apply()
-        // a provider group the app already shows part of is not new (the owner picked from it)
-        val fresh = byCat.filterKeys { it !in knownCats && !ADULT.containsMatchIn(names[it] ?: "") }
+        // a provider group the app already shows most of is not new (the owner picked from it). One it shows only a
+        // few of IS new: Strong's ESPN World takes Sky ESPN 1 and 2 from the provider's New Zealand group, and that
+        // whole group never came in (owner, 2 Dec 2026: "the provider added New Zealand, it is not on my TV")
+        val fresh = byCat.filter { (c, l) -> (knownCats[c] ?: 0) * 3 < l.size && !ADULT.containsMatchIn(names[c] ?: "") }
         // the groups keep the places they had; one the provider adds goes to the end
         val ok = "ng_o_" + pl()
         val before = try { JSONArray(App.prefs.getString(ok, "[]")).let { a -> (0 until a.length()).map { a.getString(it) } } } catch (e: Exception) { emptyList() }
