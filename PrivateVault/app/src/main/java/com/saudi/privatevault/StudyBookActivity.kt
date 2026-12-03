@@ -66,7 +66,7 @@ class StudyBookActivity : BaseActivity() {
      * page's history; only when there is neither does [atStart] run.
      */
     private fun stepBack(atStart: () -> Unit) {
-        web.evaluateJavascript(closeJs) { r ->
+        web.evaluateJavascript(backCloseJs) { r ->
             if (unJs(r) == "closed") return@evaluateJavascript
             if (web.canGoBack()) web.goBack() else atStart()
         }
@@ -1845,6 +1845,36 @@ class StudyBookActivity : BaseActivity() {
     }
 
     /** Closes the picture viewer the tap opened, the way its own close button would. */
+    /**
+     * Closes the bank's figure viewer for the back buttons, and touches nothing else. Unlike
+     * [closeJs] it never presses Done or Escape: the quiz's own Done sits in a bar fixed to the
+     * screen, and pressing it ends the quiz ("Please wait while we process all changes to your
+     * quiz"). Only a close button inside a visible box that is plainly a viewer is pressed.
+     */
+    private val backCloseJs = """(function(){
+        function shown(e){ if (!e.getClientRects || e.getClientRects().length === 0) return false; var r = e.getBoundingClientRect(); var cs = window.getComputedStyle(e); return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none'; }
+        var boxes = document.querySelectorAll('[role=dialog],[class*=viewer],[class*=Viewer],[id*=viewer],[id*=Viewer],[class*=lightbox],[class*=modal],[class*=Modal]');
+        for (var b = 0; b < boxes.length; b++){
+            var box = boxes[b];
+            if (!shown(box)) continue;
+            var r = box.getBoundingClientRect();
+            if (r.width < 150 || r.height < 150) continue;
+            var txt = (box.innerText || '');
+            if (/please wait|submit|grade|finish|end (the )?(quiz|test|session)/i.test(txt) && !/image viewer|figure/i.test(txt)) continue;
+            var els = box.querySelectorAll('button,a,span,div,img,[role=button]');
+            for (var i = 0; i < els.length; i++){
+                var e = els[i];
+                if (!shown(e)) continue;
+                var t = (e.innerText || '').trim(), tl = t.toLowerCase();
+                var al = (e.getAttribute('aria-label') || '').toLowerCase(), ti = (e.getAttribute('title') || '').toLowerCase(), alt = (e.getAttribute('alt') || '').toLowerCase();
+                if (tl === 'close' || tl === 'x' || t === '×' || t === '✕' || al === 'close' || ti === 'close' || alt === 'close' || al.indexOf('close viewer') >= 0){
+                    try { e.click(); return 'closed'; } catch (x) {}
+                }
+            }
+        }
+        return 'none';
+    })()"""
+
     private val closeJs = """(function(){
         try { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', keyCode: 27, bubbles: true })); } catch (x) {}
         var els = document.querySelectorAll('button,a,span,div,[role=button]');
@@ -1852,8 +1882,7 @@ class StudyBookActivity : BaseActivity() {
             var e = els[i];
             if (!e.getClientRects || e.getClientRects().length === 0) continue;
             var t = (e.innerText || '').trim(), al = (e.getAttribute('aria-label') || '').toLowerCase(), ti = (e.getAttribute('title') || '').toLowerCase();
-            var tl = t.toLowerCase(), cl = (typeof e.className === 'string' ? e.className : '').toLowerCase();
-            if (!(tl === 'done' || tl === 'close' || tl === 'x' || t === '×' || t === '✕' || al.indexOf('close') >= 0 || ti.indexOf('close') >= 0 || (t.length <= 6 && /(^|[^a-z])close/.test(cl)))) continue;
+            if (!(t === 'Done' || t === 'Close' || t === '×' || t === '✕' || al.indexOf('close') >= 0 || ti.indexOf('close') >= 0)) continue;
             // Only a viewer's own close button: one inside a dialog or a box floating over the page.
             // The lesson's Done button at the foot of the page shuts the lesson, not a viewer.
             var inDlg = false;
