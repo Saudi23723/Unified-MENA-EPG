@@ -371,7 +371,7 @@
     this.v = v; this.a = a; this.G = G; this.seq = 1;
     this.vq = []; this.aq = []; this.vDts = -1; this.out = null;
   }
-  Muxer.prototype.reanchor = function () { this.vDts = -1; this.vq = []; this.aq = []; };
+  Muxer.prototype.reanchor = function () { this.vDts = -1; this.vq = []; this.aq = []; this.aNext = undefined; };
   Muxer.prototype.video = function (ptsNs, key, data) {
     var v = this.v, ts = v.timescale;
     if (this.vDts < 0 && !key && !this.hold) return;       // start at a key frame
@@ -399,8 +399,9 @@
     var a = this.a; if (!a) return;
     if (this.vDts < 0) return;                             // sound starts with the picture
     var ts = a.timescale, t = Math.round((ptsNs + this.G) * ts / 1e9);
-    if (this.aq.length && Math.abs(t - this.aNext) > ts / 10) this.flushAudio();   // a gap: a new fragment at the file's time
-    if (!this.aq.length) this.aNext = t;
+    // the sound runs on without holes: a file's small jumps (a real Argon file: 58 ms at 2 s) are taken up (a hole in the
+    // sound stops the picture too, in Safari and Chrome alike); only a jump of over a second starts again at the file's time
+    if (this.aNext === undefined || Math.abs(t - this.aNext) > ts) { this.flushAudio(); this.aNext = t; }
     this.aq.push({ dts: this.aNext, dur: a.samples, cts: 0, key: true, data: data }); this.aNext += a.samples;
     if (this.aq.length >= 90) this.flushAudio();
   };

@@ -18,7 +18,7 @@ hit = [s for s in ser if "عنبر الموت" in (s.get("name") or "")][0]
 _, b = get(api("get_series_info", "&series_id=%s" % hit["series_id"])); info = json.loads(b)
 eps = [e for k in sorted(info["episodes"], key=lambda x: int(x)) for e in info["episodes"][k]]
 links = []
-for e in eps[:3]:
+for e in eps[:5]:
     link = p["server"] + "/series/" + urllib.parse.quote(p["user"]) + "/" + urllib.parse.quote(p["pass"]) + "/" + str(e["id"]) + "." + e["container_extension"]
     links.append((e["episode_num"], SITE + "/api/px?code=" + d["code"] + "&u=" + urllib.parse.quote(link, safe="")))
 with sync_playwright() as pw:
@@ -43,11 +43,13 @@ with sync_playwright() as pw:
         pg.evaluate("(u)=>{window.FAIL=null; window.LOG=[]; window.P=MKV.play(document.getElementById('v'), u, 0, w=>{window.FAIL=w}, m=>LOG.push(m));}", u)
         st = lambda: pg.evaluate("""()=>{const v=document.getElementById('v');const b=[];for(let i=0;i<v.buffered.length;i++)b.push([+v.buffered.start(i).toFixed(1),+v.buffered.end(i).toFixed(1)]);
             return {t:+v.currentTime.toFixed(1), paused:v.paused, rs:v.readyState, dur:+(v.duration||0).toFixed(1), w:v.videoWidth, h:v.videoHeight, buf:b, fail:window.FAIL, err:v.error&&v.error.code, log:LOG}}""")
-        time.sleep(15); a = st(); time.sleep(5); b2 = st()
-        print("  after 15 s:", a); print("  5 s later t =", b2["t"], "→", "PLAYING" if b2["t"] > a["t"] + 3 else "NOT PLAYING")
+        time.sleep(12); a = st(); time.sleep(40); b2 = st()
+        print("  after 12 s:", a); print("  40 s later t =", b2["t"], "→", "PLAYING ON" if b2["t"] > a["t"] + 36 else "STOPPED", "| buffered", b2["buf"], "| fail", b2["fail"])
         if b2["dur"] > 120:
-            pg.evaluate("document.getElementById('v').currentTime = document.getElementById('v').duration/2"); time.sleep(12); c = st(); time.sleep(4); c2 = st()
-            print("  jump to the middle:", c, "→ 4 s later t =", c2["t"], "→", "PLAYING" if c2["t"] > c["t"] + 2 else "NOT PLAYING")
+            pg.evaluate("document.getElementById('v').currentTime = document.getElementById('v').duration/2"); time.sleep(10); c = st(); time.sleep(30); c2 = st()
+            print("  jump to the middle:", c["t"], "→ 30 s later t =", c2["t"], "→", "PLAYING ON" if c2["t"] > c["t"] + 27 else "STOPPED", "| buffered", c2["buf"])
+            pg.evaluate("document.getElementById('v').currentTime = 300"); time.sleep(10); c = st(); time.sleep(20); c2 = st()
+            print("  jump back to 5:00:", c["t"], "→ 20 s later t =", c2["t"], "→", "PLAYING ON" if c2["t"] > c["t"] + 17 else "STOPPED")
         pg.evaluate("P && P.stop()")
     # the codecs the file says (for Safari: H.264/HEVC + AAC/AC-3/E-AC-3/MP3)
     print("page errors:", errs)
