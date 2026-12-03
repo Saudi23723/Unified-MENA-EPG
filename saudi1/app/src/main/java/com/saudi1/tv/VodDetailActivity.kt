@@ -107,8 +107,17 @@ class VodDetailActivity : BaseActivity() {
                 windowAlignmentOffsetPercent = 0f; windowAlignmentOffset = 0; itemAlignmentOffsetPercent = 0f
                 adapter = rowAdapter; itemAnimator = null; overScrollMode = View.OVER_SCROLL_NEVER
             }
-            col.addView(rowsV, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+            // a phone (owner, 2 Dec 2026: "the mobile version does not move around"): the page is too low for the
+            // title, the buttons and the seasons together, so on a touch screen the whole page scrolls with the finger
+            // and the seasons get a screen's height of their own under it
+            col.addView(rowsV, if (isTouch) LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (dm.heightPixels * 0.92f).toInt())
+                               else LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         } else col.addView(View(this), LinearLayout.LayoutParams(1, (dm.heightPixels * 0.18f).toInt()))
+        if (isTouch) {
+            val page = androidx.core.widget.NestedScrollView(this).apply { isFillViewport = true; overScrollMode = View.OVER_SCROLL_NEVER; isVerticalScrollBarEnabled = false }
+            page.addView(col, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            root.addView(page, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        } else
         root.addView(col, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         setContentView(root)
         window.setBackgroundDrawable(null)
