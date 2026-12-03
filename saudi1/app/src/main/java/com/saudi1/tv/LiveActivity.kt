@@ -30,6 +30,7 @@ import androidx.recyclerview.widget.RecyclerView
 import coil.load
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -455,8 +456,10 @@ class LiveActivity : BaseActivity() {
             previewBox.background = null
             place()                                   // the picture goes full behind the list
             browse.bringToFront(); toastV.bringToFront()
+            // measured on the owner's TV from his 120 fps video (3 Dec 2026): the picture is full one frame after
+            // this; the 350 ms first waited showed the picture cut in the window for a third of a second
             fullStep = Runnable { setFull(true, now = true) }
-            handler.postDelayed(fullStep!!, 350)
+            handler.postDelayed(fullStep!!, 50)
             return
         }
         val t0 = android.os.SystemClock.uptimeMillis()
@@ -829,15 +832,34 @@ class LiveActivity : BaseActivity() {
         channelAdapter.items = emptyList(); channelAdapter.notifyDataSetChanged()
         findViewById<TextView>(R.id.groupCount).text = ""
         searchBox.requestFocus()
-        searchBox.post { (getSystemService(INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager).showSoftInput(searchBox, 0) }
+        searchBox.post { (getSystemService(INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager).showSoftInput(searchBox, 0) }        // the guides of the channels he uses (the group he was in, favorites, last watched) are read behind the search,
+        // so their programs can be found by name
+        val want = (group?.channels.orEmpty() + Api.groups.firstOrNull { it.id == Api.FAV }?.channels.orEmpty() +
+            History.ids().mapNotNull { Api.byId[it] }).filter { it.id > 0 }.distinctBy { it.id }.take(120)
+        lifecycleScope.launch(Dispatchers.IO) {
+            for (part in want.chunked(8)) {
+                if (searchQ == null) return@launch
+                part.map { c -> async { try { Api.guide(c) } catch (e: Exception) { } } }.forEach { it.await() }
+                withContext(Dispatchers.Main) { val q = searchQ; if (q != null && q.trim().length >= 3 && searchBox.hasFocus()) searchRun(q) }
+            }
+        }
     }
     private fun searchRun(q0: String) {
         searchQ = q0
         val q = q0.trim()
-        val all = Api.groups.firstOrNull { it.id == Api.ALL }?.channels ?: emptyList()
+        // every channel the viewer can see: "All channels" holds only the playlist's own list, so the channels of a
+        // hidden group he showed were never found (owner, 3 Dec 2026: "italia" did not find "IT: ITALIA 1 UHD")
+        val seen = HashSet<Int>(); val all = ArrayList<Channel>()
+        (Api.groups.firstOrNull { it.id == Api.ALL }?.channels.orEmpty()).forEach { if (seen.add(it.id)) all.add(it) }
+        Api.groups.filter { it.id != Api.ALL && it.id != Api.FAV && it.id != Api.SEARCH }.forEach { g -> g.channels.forEach { if (seen.add(it.id)) all.add(it) } }
         val hits = if (q.isEmpty()) emptyList() else {
             val num = q.toIntOrNull()
-            all.filter { c -> (num != null && c.num == num) || c.name.contains(q, true) || Vod.shown(c.name).contains(q, true) }.take(400)
+            val byName = all.filter { c -> (num != null && c.num == num) || c.name.contains(q, true) || Vod.shown(c.name).contains(q, true) }
+            // then the channels showing a program of that name now or later ("coppa": Coppa Italia on Italia 1), from
+            // the guides already on the device
+            val t = System.currentTimeMillis() / 1000
+            val byProg = if (q.length < 3) emptyList() else all.filter { c -> Api.guideHeld(c).any { it.stop > t && it.title.contains(q, true) } }
+            (byProg + byName).distinctBy { it.id }.take(400)
         }
         channelAdapter.items = hits; channelAdapter.notifyDataSetChanged()
         findViewById<TextView>(R.id.groupCount).text = if (q.isEmpty()) "" else hits.size.toString()

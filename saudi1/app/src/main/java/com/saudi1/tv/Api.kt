@@ -380,6 +380,9 @@ object Api {
         return true
     }
 
+    /** the guide already on the device for this channel (nothing is asked from the network), for the search */
+    fun guideHeld(c: Channel): List<Program> = epg[Prefs.playlist + "/" + Prefs.server.hashCode() + "/" + c.id]?.second ?: emptyList()
+
     fun guide(c: Channel): List<Program> {
         val now = System.currentTimeMillis()
         val k = Prefs.playlist + "/" + Prefs.server.hashCode() + "/" + c.id
