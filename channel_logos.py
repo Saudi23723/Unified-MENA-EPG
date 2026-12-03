@@ -104,6 +104,9 @@ FIRST = [
     (None, r"(ROYA|رؤيا)\s*(NEWS|الإخبارية|الاخبارية)", "REPO:roya_news.png"),
     (None, r"ROYA|رؤيا", "https://img.roya.tv/imagechanger/Size01Q40R927/storage/app/public/images/channels/iMoPuU3u5qnqMsL.png"),
 ]
+# brand logos FIRST gives to a whole package of channels (see Logos.find)
+SHARED_BRAND = {"REPO:majestic_cinema.png", "REPO:majestic_aflam.png", "REPO:al_mayadeen_plus.png",
+                "https://i.imgur.com/GtQOKeW.png", "https://i.imgur.com/sEOjApe.png"}
 # Brand rules, used when nothing more exact was found.
 BRANDS = [
     # brand logos for numbered event / extra channels (owner, 28 Oct 2026: groups without logos)
@@ -340,7 +343,13 @@ class Logos:
         g = str(group).upper()
         for grx, nrx, url in FIRST:
             if (not grx or re.search(grx, g, re.I)) and re.search(nrx, up):
-                return REPO + url[5:] if url.startswith("REPO:") else url
+                u = REPO + url[5:] if url.startswith("REPO:") else url
+                # one brand logo on many channels of a package (Majestic's 8): the app takes a picture shared by
+                # three or more channels for a stand-in and shows the name tile; a mark of the channel after "#"
+                # (never sent to the server) keeps each one its own
+                if url in SHARED_BRAND:
+                    u += "#" + re.sub(r"[^a-z0-9]+", "-", up.lower()).strip("-")[:40]
+                return u
         if epg_src in ("u", "a") and epg_id and self.by_id[epg_src].get(epg_id):
             return self.by_id[epg_src][epg_id]
         r = region(group, playlist)
