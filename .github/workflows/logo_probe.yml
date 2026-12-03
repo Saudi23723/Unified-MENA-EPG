@@ -1,5 +1,6 @@
 name: "Logo probe (one-off)"
-# owner, 2 Dec 2026: the real Serie A logo (not Sky Sport's) — find its picture link and check it answers
+# owner, 2 Dec 2026: Majestic, Al Mayadeen and Saudi Alaan (السعودية الآن) with their own original logos — find the
+# picture links, check they answer, and keep the pictures as an artifact to look at
 on:
   push:
     branches: [preview]
@@ -9,8 +10,23 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          for t in "File:Serie_A_logo_2022.svg" "File:Serie_A_logo_(2019).svg" "File:Serie_A_logo_2019.svg" "File:Serie_A_ENILIVE_logo.svg"; do
-            u=$(curl -s -A "Mozilla/5.0" "https://commons.wikimedia.org/w/api.php?action=query&titles=$(python3 -c "import urllib.parse,sys;print(urllib.parse.quote(sys.argv[1]))" "$t")&prop=imageinfo&iiprop=url&iiurlwidth=400&format=json" | python3 -c "import json,sys; p=list(json.load(sys.stdin)['query']['pages'].values())[0]; print(p.get('imageinfo',[{}])[0].get('thumburl',''))")
-            [ -n "$u" ] && echo "FOUND $t $u $(curl -s -o /dev/null -w '%{http_code} %{content_type}' -A 'Mozilla/5.0 (Linux; Android 12; TV)' "$u")" || echo "none $t"
+          mkdir -p out; UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36"
+          wiki() { # $1 = wiki page; prints the infobox logo file's 400px picture link
+            curl -s -A "$UA" "https://en.wikipedia.org/w/api.php?action=query&titles=$1&prop=pageimages|images&piprop=original&format=json&imlimit=50" ; echo; }
+          for p in Al_Mayadeen Saudi_Broadcasting_Authority; do echo "== wiki $p"; wiki $p | head -c 3000; echo; done
+          for q in "Al Mayadeen logo" "Mayadeen" "Saudia Alaan" "السعودية الآن" "Majestic Cinema"; do
+            echo "== commons search $q"
+            curl -s -A "$UA" -G "https://commons.wikimedia.org/w/api.php" --data-urlencode "srsearch=$q" -d action=query -d list=search -d srnamespace=6 -d format=json -d srlimit=15 \
+              | python3 -c "import json,sys; [print('SEARCH', x['title']) for x in json.load(sys.stdin)['query']['search']]"
           done
-          curl -s -A "Mozilla/5.0" "https://commons.wikimedia.org/w/api.php?action=query&list=search&srnamespace=6&srsearch=Serie%20A%20logo&format=json&srlimit=10" | python3 -c "import json,sys; [print('SEARCH', x['title']) for x in json.load(sys.stdin)['query']['search']]"
+          echo "== lyngsat"
+          for u in https://www.lyngsat.com/tvchannels/--/Majestic-Cinema.html https://www.lyngsat.com/tvchannels/--/Majestic-Aflam.html; do
+            curl -s -A "$UA" "$u" | grep -oiE '(src|href)="[^"]*(logo|\.png|\.jpg)[^"]*"' | sort -u | head -30; done
+          echo "== almayadeen.net"
+          curl -s -A "$UA" https://www.almayadeen.net/ | grep -oiE '(src|href|content)="[^"]*(logo|icon|og-image|\.svg|\.png)[^"]*"' | sort -u | head -40
+          echo "== sba"
+          for u in https://sba.sa/ https://www.sba.sa/ar https://alaan.sa/; do echo "-- $u"; curl -sL -A "$UA" -m 20 "$u" | grep -oiE '(src|href|content)="[^"]*(logo|alaan|الآن|\.svg|\.png)[^"]*"' | sort -u | head -40; done
+          for u in https://www.altkia.com/wp-content/uploads/2015/04/Majestic-Cinema.jpg; do
+            curl -s -A "$UA" -o out/$(basename $u) -w "GET $u %{http_code} %{content_type} %{size_download}\n" "$u"; done
+      - uses: actions/upload-artifact@v4
+        with: {name: logos, path: out}
