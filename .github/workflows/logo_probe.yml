@@ -1,6 +1,6 @@
 name: "Logo probe (one-off)"
-# owner, 2 Dec 2026: Majestic, Al Mayadeen (+ Plus) and Saudi Alaan (السعودية الآن) with their own original logos —
-# download the candidate pictures so they can be looked at before any is used
+# owner, 2 Dec 2026: "put its real logos" (Strong's New Zealand Sky Sport channels showed name tiles): list the
+# tv-logos collection's New Zealand folder and the logos the owner's guide link gives the NZ channels
 on:
   push:
     branches: [preview]
@@ -8,17 +8,13 @@ on:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    permissions: {contents: write}
     steps:
       - run: |
-          mkdir -p out; UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36"
-          get() { curl -sL -A "$UA" -o "out/$1" -w "GET $2 %{http_code} %{content_type} %{size_download}\n" "$2"; }
-          getr() { curl -sL -A "$UA" -e "https://www.lyngsat.com/" -o "out/$1" -w "GET $2 %{http_code} %{content_type} %{size_download}\n" "$2"; }
-          getr majestic_cinema.png https://www.lyngsat.com/logo/tv/mm/majestic_cinema.png
-          getr majestic_aflam.png https://www.lyngsat.com/logo/tv/mm/majestic-aflam.png
-          getr mayadeen_plus.png https://www.lyngsat.com/logo/tv/aa/al-mayadeen-tv-plus-lb.png
-          get altkia_majestic.jpg https://www.altkia.com/wp-content/uploads/2015/04/Majestic-Cinema.jpg
-          ls -la out
-          # the pictures on a throwaway branch, to look at them (the artifact store is not reachable from the session)
-          cd out && git init -q -b logo-probe && git add . && git -c user.name=probe -c user.email=probe@x commit -qm probe \
-            && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" logo-probe
+          curl -s -H "Authorization: Bearer ${{ github.token }}" https://api.github.com/repos/tv-logo/tv-logos/contents/countries/new-zealand | python3 -c "import json,sys; [print('TVL', x['name']) for x in json.load(sys.stdin)]"
+          curl -sL -m 300 https://iptv-epg.org/files/epg-rhtwyyuokk.xml -o c.xml
+          python3 - <<'P'
+          import re
+          s=open('c.xml',encoding='utf-8',errors='ignore').read(50_000_000)
+          for cid,body in re.findall(r'<channel id="([^"]+\.nz)">(.*?)</channel>',s,re.S):
+              print('ICON',cid,' '.join(re.findall(r'<icon src="([^"]+)"',body)))
+          P
