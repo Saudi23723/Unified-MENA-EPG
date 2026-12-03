@@ -132,8 +132,12 @@ header h1{flex:1;margin:0;font-size:20px;font-weight:700;white-space:nowrap;over
   function toast(t) { var e = $("toast"); e.textContent = t; e.style.display = "block"; clearTimeout(e._t); e._t = setTimeout(function () { e.style.display = "none"; }, 2800); }
   function get(u) { return fetch(u, { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  // the code also lives in this site's own cookie (set by the site with every check-in): Safari can empty the page's
+  // storage, and a new code each time meant a new activation each time (owner, 2 Dec 2026)
+  function cookieCode() { var m = document.cookie.match(/(?:^|; )sdc=(\d{8})/); return m ? m[1] : null; }
   function code() {
-    var c = LS.get("code");
+    var c = LS.get("code") || cookieCode();
+    if (c && c.length === 8 && !LS.get("code")) LS.set("code", c);
     if (!c || c.length !== 8) { c = String(1 + Math.floor(Math.random() * 9)); for (var i = 0; i < 7; i++) c += Math.floor(Math.random() * 10); LS.set("code", c); }
     return c;
   }
@@ -160,7 +164,7 @@ header h1{flex:1;margin:0;font-size:20px;font-weight:700;white-space:nowrap;over
 
   // ---------- activation ----------
   function activate() {
-    return get(SITE + "/api/device?code=" + code() + "&model=" + encodeURIComponent(model)).then(function (o) {
+    return get(SITE + "/api/device?web=1&code=" + code() + "&model=" + encodeURIComponent(model)).then(function (o) {
       if (o.status !== "active") {
         $("code").textContent = pretty(code());
         $("setup-st").textContent = o.status === "stopped" ? "This device is stopped. Contact your provider." : o.status === "expired" ? "Your subscription has ended." : "Waiting for activation…";
