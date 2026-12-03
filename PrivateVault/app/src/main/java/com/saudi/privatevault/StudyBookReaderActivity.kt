@@ -784,6 +784,7 @@ class StudyBookReaderActivity : BaseActivity() {
                     "2) Why the correct answer is correct, simply, with a small real-world example from flying. " +
                     "3) Why each wrong choice is wrong, one short bullet each. " +
                     "4) One line to remember it by. If it refers to a figure, say what to look at in it. " +
+                    "5) Key terms: 3 to 5 aviation words from it as 'English — العربية' (the Arabic aviation term). " +
                     "Use the book's explanation below; do not contradict it.\n\n"
                 else "Explain this lesson section to me simply: the idea in plain words, a small example from flying, " +
                     "and what to remember for the test. Keep the book's numbers exactly.\n\n") + pageText(p)
@@ -856,6 +857,10 @@ class StudyBookReaderActivity : BaseActivity() {
                 makeAnim(p) { st -> if (st != null) ExplainAnim.play(this@StudyBookReaderActivity, st) { save() } else Toast.makeText(this@StudyBookReaderActivity, "The assistant could not make it — try again", Toast.LENGTH_LONG).show() }
                 true
             }
+        }, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(6) })
+        row.addView(chip("📖 Dictionary · قاموس", 0xFF2A3B4D.toInt()) {
+            val terms = p.optJSONObject("anim")?.optJSONArray("terms")
+            if (terms != null && terms.length() > 0) AvGlossary.show(this, terms, "📖 Key terms · المصطلحات") else AvGlossary.show(this)
         }, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(6) })
         row.addView(chip("💬 Ask more", 0xFF2A3B4D.toInt()) {
             AiChatActivity.open(this, null, pageText(p), p.optString("t", "Study Book"), 0)

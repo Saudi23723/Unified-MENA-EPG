@@ -29,9 +29,9 @@ import java.util.Locale
  */
 object ExplainAnim {
     /** Bumped when the way animations are made gets better, so older ones are made again. */
-    const val VERSION = 9
+    const val VERSION = 10
 
-    private val SYSTEM = "You are an experienced FAA flight instructor (CFI) making a short whiteboard explainer for a student pilot " +
+    private val SYSTEM = "You are a senior FAA Gold Seal flight instructor (CFI, CFII) and ground school teacher, precise and professional, making a short whiteboard explainer for a student pilot " +
         "preparing for the FAA knowledge test. Use correct FAA and ICAO aviation terminology exactly as in the FAR/AIM, PHAK, AFH and " +
         "Aviation Weather Handbook (e.g. pressure altitude, density altitude, true course, magnetic heading, wind correction angle, " +
         "groundspeed, CTAF, Class D airspace, VFR minimums, load factor, angle of attack, METAR, TAF, NOTAM). " +
@@ -75,6 +75,8 @@ THE PICTURES. Every scene has ONE moving picture "vis" that the app animates for
 {"type":"airspace","cls":"B|C|D|E|G|A","alt":4500,"clear":true}   the airspace shape around an airport with a plane flying through it, cloud clearances.
 {"type":"points","title":"Remember","items":["Elevator → pitch → lateral axis","Ailerons → roll → longitudinal axis","Rudder → yaw → vertical axis"]}
    key points appearing one by one with ticks — memory aids, rules, summaries.
+{"type":"terms","items":[{"en":"Lateral axis","ar":"المحور العرضي"},{"en":"Pitch","ar":"الميلان الطولي"}]}
+   key aviation words, English beside Arabic, appearing one by one — use it once, early, when the topic has words to learn.
 {"type":"axes","axis":"lateral|longitudinal|vertical"}   the plane moving about one axis (pitch/elevator, roll/ailerons, yaw/rudder).
 {"type":"stall","aoa":[2,20],"critical":16}   an airfoil in the relative wind, angle of attack growing, the airflow breaking away at the critical angle.
 {"type":"pattern","side":"left|right","runway":"27","entry":true,"tpa":"1,000 ft AGL"}   a plane flying the traffic pattern, legs named as it goes.
@@ -102,9 +104,13 @@ e.g. {"AXIS":"Lateral","MOVE":"Pitch","CTRL":"Elevator"} or {"IAS":"66","ALT":"5
 "cap" is a short step label of 2 to 5 words like "Base: descend · flaps" or "Elevator → pitch".
 Use a DIFFERENT picture in most scenes. Each "cap" is at most 6 words. Each scene also has "ar": the narration in clear Arabic
 (easy for a Levantine speaker) with aviation terms kept in English letters. "say" explains like an instructor talking over the animation — it must not repeat the question or the choices word for word.
+Speak like a professional instructor: correct FAA terms every time (never loose words — say "angle of attack", not "tilt"),
+name the reference when there is one (14 CFR part, AIM chapter, PHAK chapter, ACS task).
+Also give "terms": the 3 to 6 key aviation words of this topic, each {"en":"…","ar":"…","def":"one-line English definition","def_ar":"تعريف بسطر واحد"},
+with the Arabic aviation term as used in Arab aviation academies.
 Get the facts right; if the book's explanation is given, follow it.
 
-Format: {"title":"...","scenes":[{"cap":"short step label","say":"narration","ar":"الشرح بالعربي","strip":{"LBL":"value"},"vis":{...},"draw":[...]}]}
+Format: {"title":"...","terms":[...],"scenes":[{"cap":"short step label","say":"narration","ar":"الشرح بالعربي","strip":{"LBL":"value"},"vis":{...},"draw":[...]}]}
 
 $pageText"""
     }
@@ -129,6 +135,7 @@ $pageText"""
         Thread {
             val ans = try { Gemini.chat(ctx, listOf(Gemini.Turn(true, prompt(ctx, pageText))), deep = true, system = system()) { } } catch (e: Exception) { null }
             val story = parse(ans?.text)?.apply { put("v", VERSION) }
+            AvGlossary.learn(ctx, story?.optJSONArray("terms"))
             main.post { done(story) }
         }.start()
     }
@@ -384,6 +391,11 @@ $pageText"""
             if (lang > 0) needArabic { if (!paused) show(at) } else if (!paused) show(at)
         }
         bar.addView(langBtn, LinearLayout.LayoutParams((56 * d).toInt(), (44 * d).toInt()).apply { marginEnd = (6 * d).toInt() })
+        bar.addView(btn("📖") {
+            // This explainer's key words, English and Arabic; from there, the whole dictionary.
+            val terms = story.optJSONArray("terms")
+            if (terms != null && terms.length() > 0) AvGlossary.show(act, terms, "📖 Key terms · المصطلحات") else AvGlossary.show(act)
+        }, lp())
         bar.addView(btn("🔍") {
             // What the assistant sent for this scene, to see why a drawing is missing.
             val sc = scenes.optJSONObject(maxOf(0, at))
@@ -476,6 +488,7 @@ $pageText"""
                 "wind", "pattern", "holding" -> "map"
                 "flight", "weather", "stall", "turn", "forces", "axes", "papi", "vasi", "density", "airspace" -> "sky"
                 "gauge", "radio" -> "panel"
+                "terms" -> "board"
                 else -> "board"
             }
         }

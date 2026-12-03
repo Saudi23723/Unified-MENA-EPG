@@ -29,7 +29,7 @@ import kotlin.math.sqrt
  * [prog] runs 0..1 over the scene's narration; [ms] is the time in the scene, for things that keep moving.
  */
 object AnimVis {
-    val KINDS = setOf("flight", "wind", "gauge", "balance", "timeline", "radio", "weather", "turn", "forces", "calc", "compare", "airspace", "axes", "stall", "pattern", "papi", "vasi", "holding", "density", "points")
+    val KINDS = setOf("flight", "wind", "gauge", "balance", "timeline", "radio", "weather", "turn", "forces", "calc", "compare", "airspace", "axes", "stall", "pattern", "papi", "vasi", "holding", "density", "points", "terms")
 
     private const val W = 0xFFF2F2F2.toInt()
     private const val Y = 0xFFFFD60A.toInt()
@@ -138,6 +138,7 @@ object AnimVis {
                 "holding" -> holding(c, o, r, prog, ms, u)
                 "density" -> density(c, o, r, prog, ms, u)
                 "points" -> points(c, o, r, prog, ms, u)
+                "terms" -> terms(c, o, r, prog, u)
             }
         } catch (e: Exception) { }
     }
@@ -945,6 +946,30 @@ object AnimVis {
             while (tx.measureText(s) > r.width() - u * 24 && sz > u * 2.6f) { sz *= 0.93f; tx.textSize = sz }
             text(c, s, x + size * 1.3f, y, sz, alpha(W, k), Paint.Align.LEFT)
             y += size * 1.7f
+        }
+    }
+
+    // ---------------------------------------------------------------- key words, English and Arabic
+    private fun terms(c: Canvas, o: JSONObject, r: RectF, prog: Float, u: Float) {
+        val arr = o.optJSONArray("items") ?: return
+        val n = arr.length(); if (n == 0) return
+        text(c, "Key terms  ·  المصطلحات", r.centerX(), r.top + u * 10, u * 5f, Y)
+        val gap = u * 2.5f
+        val h = min(u * 15, (r.height() - u * 18 - gap * (n - 1)) / n)
+        var y = r.top + u * 15
+        for (i in 0 until n) {
+            val it = arr.optJSONObject(i) ?: continue
+            val k = ease(seg(prog, 0.05f + i * 0.8f / n, 0.05f + (i + 0.6f) * 0.8f / n))
+            if (k <= 0f) { y += h + gap; continue }
+            val rect = RectF(r.left + u * 6, y, r.right - u * 6, y + h)
+            f.color = alpha(0xFF22303C.toInt(), 0.95f * k); c.drawRoundRect(rect, u * 2, u * 2, f)
+            p.color = alpha(B, 0.5f * k); p.strokeWidth = u * 0.4f; c.drawRoundRect(rect, u * 2, u * 2, p)
+            val ts = min(u * 5f, h * 0.45f)
+            // English slides in from the left, Arabic from the right, meeting in the middle.
+            text(c, it.optString("en"), rect.left + u * 4 - (1 - k) * u * 20, rect.centerY() + ts * 0.35f, ts, alpha(W, k), Paint.Align.LEFT)
+            p.color = alpha(W, 0.25f * k); c.drawLine(rect.centerX(), rect.top + h * 0.2f, rect.centerX(), rect.bottom - h * 0.2f, p)
+            text(c, it.optString("ar"), rect.right - u * 4 + (1 - k) * u * 20, rect.centerY() + ts * 0.35f, ts, alpha(B, k), Paint.Align.RIGHT)
+            y += h + gap
         }
     }
 }
