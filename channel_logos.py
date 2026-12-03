@@ -105,6 +105,10 @@ FIRST = [
     (r"MAORI|MĀORI", "maori-television-nz.png"), (r"PARLIAMENT", "parliament-tv-nz.png"), (r"\bJONES\b", "jones-nz.png"),
     (r"\bTVSN\b", "tvsn-nz.png"), (r"TRACKSIDE\s*1\b", "trackside-1-nz.png"), (r"TRACKSIDE\s*2\b", "trackside-2-nz.png"),
 ]] + [
+    # Portugal's Sport TV (owner, 2 Dec 2026: Strong's "VIP: SPORT TV 1" got Germany's Sport1 logo): its own marks
+] + [(r"🇵🇹|PORTUGAL|DESPORTO|^\W*\s*\|?\s*PT\b", rx, TVLOGOS + "countries/portugal/" + f) for rx, f in [
+    (r"SPORT\s*TV\s*(\+|PLUS|MAIS)", "sport-tv-mais-pt.png")] + [(r"SPORT\s*TV\s*%d\b" % i, "sport-tv-%d-pt.png" % i) for i in range(1, 7)]
+] + [
     # owner's photos, 27 Oct 2026
     (None, r"FAJE?R", "https://i.imgur.com/1xERxmB.png"),
     (None, r"^((AR|[A-Z0-9]{1,4})\s*:\s*)?(AL\s*)?ARABY\s*2\b", "https://i.imgur.com/YMqWEe4.png"),
@@ -362,7 +366,7 @@ class Logos:
                 # one brand logo on many channels of a package (Majestic's 8): the app takes a picture shared by
                 # three or more channels for a stand-in and shows the name tile; a mark of the channel after "#"
                 # (never sent to the server) keeps each one its own
-                if url in SHARED_BRAND or url.startswith(NZ):
+                if url in SHARED_BRAND or url.startswith(NZ) or "/countries/portugal/sport-tv-" in url:
                     u += "#" + re.sub(r"[^a-z0-9]+", "-", up.lower()).strip("-")[:40]
                 return u
         if epg_src in ("u", "a") and epg_id and self.by_id[epg_src].get(epg_id):
