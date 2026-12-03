@@ -427,7 +427,38 @@ class LiveActivity : BaseActivity() {
 
     // ---------------- full screen ----------------
 
-    private fun setFull(on: Boolean) {
+    /** Going full screen, the TV moves its video picture a quarter of a second after the app has redrawn, and in
+     *  between the picture showed small in a corner on black (owner, 2 Dec 2026). So the list stays drawn over the
+     *  picture for that moment, with a window cut where the preview is: the viewer keeps seeing the list and the
+     *  small picture, and when the list goes the picture is already full */
+    private var fullStep: Runnable? = null
+    private class CutBg(private val color: Int, private val cut: android.graphics.Rect) : android.graphics.drawable.Drawable() {
+        private val paint = android.graphics.Paint().apply { this.color = color }
+        override fun draw(c: android.graphics.Canvas) {
+            c.save(); c.clipOutRect(cut); c.drawRect(bounds, paint); c.restore()
+        }
+        override fun setAlpha(a: Int) {}
+        override fun setColorFilter(f: android.graphics.ColorFilter?) {}
+        @Deprecated("") override fun getOpacity() = android.graphics.PixelFormat.TRANSLUCENT
+    }
+
+    private fun setFull(on: Boolean, now: Boolean = false) {
+        fullStep?.let { handler.removeCallbacks(it); fullStep = null; previewBox.setBackgroundColor(0xFF000000.toInt()) }
+        if (on && !now && !full && !overlay && !isTouch && browse.visibility == View.VISIBLE && previewBox.width > 0 &&
+            android.os.Build.VERSION.SDK_INT >= 26) {
+            val b = IntArray(2); browse.getLocationInWindow(b)
+            val p = IntArray(2); previewBox.getLocationInWindow(p)
+            val cut = android.graphics.Rect(p[0] - b[0], p[1] - b[1], p[0] - b[0] + previewBox.width, p[1] - b[1] + previewBox.height)
+            full = true
+            hideTouch(); epgPanel.visibility = View.GONE
+            browse.background = CutBg(getColor(R.color.bg), cut)
+            previewBox.background = null
+            place()                                   // the picture goes full behind the list
+            browse.bringToFront(); toastV.bringToFront()
+            fullStep = Runnable { setFull(true, now = true) }
+            handler.postDelayed(fullStep!!, 350)
+            return
+        }
         val t0 = android.os.SystemClock.uptimeMillis()
         android.view.Choreographer.getInstance().postFrameCallback { android.view.Choreographer.getInstance().postFrameCallback {
             android.util.Log.w("SAUDI", "switch to ${if (on) "full" else "list"} drawn in ${android.os.SystemClock.uptimeMillis() - t0}ms") } }

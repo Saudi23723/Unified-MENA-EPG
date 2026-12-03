@@ -80,6 +80,8 @@ class SearchActivity : BaseActivity() {
             chans.chunked(8).forEach { part ->
                 part.map { c -> async { c to Api.guide(c) } }.forEach { got.add(it.await()) }
                 guides = got.toList()
+                // the programs found so far show while the rest still load ("coppa" found nothing until all 80 were in)
+                withContext(Dispatchers.Main) { if (box.text.length >= 3 && box.hasFocus()) query(box.text.toString()) }
             }
             withContext(Dispatchers.Main) { if (box.text.length >= 3) query(box.text.toString()) }
         }
@@ -97,6 +99,15 @@ class SearchActivity : BaseActivity() {
         idxMovies = (allMovies ?: emptyList()).sortedByDescending { it.added }.map { norm(it.name) to it }
         idxSeries = (allSeries ?: emptyList()).sortedByDescending { it.added }.map { norm(it.name) to it }
     }
+    /** every channel the viewer can see: "All channels" holds only the playlist's own list, so the channels of a
+     *  hidden group the viewer showed (Strong's Italian "PLATINUM TV": "IT: ITALIA 1 UHD") were never found
+     *  (owner, 3 Dec 2026: searching "italia" found nothing) */
+    private fun visibleChannels(): List<Channel> {
+        val seen = HashSet<Int>(); val out = ArrayList<Channel>()
+        (Api.groups.firstOrNull { it.id == Api.ALL }?.channels.orEmpty()).forEach { if (seen.add(it.id)) out.add(it) }
+        Api.groups.filter { it.id != Api.ALL && it.id != Api.FAV }.forEach { g -> g.channels.forEach { if (seen.add(it.id)) out.add(it) } }
+        return out
+    }
     private val marks = Regex("\\p{M}")
     private fun norm(s: String) = java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFKD).replace(marks, "").lowercase()
 
@@ -109,7 +120,7 @@ class SearchActivity : BaseActivity() {
             val words = q.split(' ').filter { it.isNotEmpty() }
             fun hit(n: String) = norm(n).let { nn -> words.all { nn.contains(it) } }
             val (l, m, s) = withContext(Dispatchers.Default) {
-                val ch = (Api.groups.firstOrNull { it.id == Api.ALL }?.channels ?: emptyList()).filter { hit(it.name) }.take(200)
+                val ch = visibleChannels().filter { hit(it.name) }.take(200)
                 fun has(nn: String) = words.all { nn.contains(it) }
                 val mv = idxMovies.asSequence().filter { has(it.first) }.map { it.second }.take(200).toList()
                 val se = idxSeries.asSequence().filter { has(it.first) }.map { it.second }.take(200).toList()
