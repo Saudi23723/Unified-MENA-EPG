@@ -57,7 +57,19 @@ class StudyBookActivity : BaseActivity() {
     /** The phone's own back steps back through the page, and leaves once there is nowhere back to. */
     @Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
     override fun onBackPressed() {
-        if (web.canGoBack()) web.goBack() else super.onBackPressed()
+        stepBack { super.onBackPressed() }
+    }
+
+    /**
+     * One step back inside the bank: an open figure viewer is closed first (it floats over the
+     * question page and is not a page of its own, so the page's history can't close it), then the
+     * page's history; only when there is neither does [atStart] run.
+     */
+    private fun stepBack(atStart: () -> Unit) {
+        web.evaluateJavascript(closeJs) { r ->
+            if (unJs(r) == "closed") return@evaluateJavascript
+            if (web.canGoBack()) web.goBack() else atStart()
+        }
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -79,7 +91,10 @@ class StudyBookActivity : BaseActivity() {
         // of it — which is what happened. Stepping back inside the page has its own button.
         head.addView(chip("‹", 0xFF2A3B4D.toInt()) { finish() },
             LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(6) })
-        head.addView(chip("↶", 0xFF2A3B4D.toInt()) { if (web.canGoBack()) web.goBack() else finish() },
+        head.addView(chip("↶", 0xFF2A3B4D.toInt()) {
+            // Never leaves the study book: that is what ‹ is for.
+            stepBack { Toast.makeText(this, "Nothing to go back to — ‹ leaves the study book", Toast.LENGTH_SHORT).show() }
+        },
             LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(6) })
         head.addView(EfbUi.text(this, "STUDY BOOK", 14f, 0xFFFFFFFF.toInt(), bold = true).apply { gravity = Gravity.CENTER },
             LinearLayout.LayoutParams(0, -2, 1f))
@@ -1837,7 +1852,8 @@ class StudyBookActivity : BaseActivity() {
             var e = els[i];
             if (!e.getClientRects || e.getClientRects().length === 0) continue;
             var t = (e.innerText || '').trim(), al = (e.getAttribute('aria-label') || '').toLowerCase(), ti = (e.getAttribute('title') || '').toLowerCase();
-            if (!(t === 'Done' || t === 'Close' || t === '×' || t === '✕' || al.indexOf('close') >= 0 || ti.indexOf('close') >= 0)) continue;
+            var tl = t.toLowerCase(), cl = (typeof e.className === 'string' ? e.className : '').toLowerCase();
+            if (!(tl === 'done' || tl === 'close' || tl === 'x' || t === '×' || t === '✕' || al.indexOf('close') >= 0 || ti.indexOf('close') >= 0 || (t.length <= 6 && /(^|[^a-z])close/.test(cl)))) continue;
             // Only a viewer's own close button: one inside a dialog or a box floating over the page.
             // The lesson's Done button at the foot of the page shuts the lesson, not a viewer.
             var inDlg = false;
