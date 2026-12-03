@@ -47,14 +47,6 @@ CC = {"us": "US", "uk": "UK", "gb": "UK", "ie": "UK", "ca": "CA", "tr": "TR", "i
 
 # (group regex or None, name regex, logo). "" = leave it to the provider. Checked before everything else.
 FIRST = [
-    # the league replay channels (owner, 2 Dec 2026: "they had the league logos"; "EPL" below matched inside
-    # "REPLAY" and gave all of them the football picture)
-    (None, r"^\s*PL\s+(REPLAY|HIGHLIGHTS)", TVLOGOS + "countries/international/beinsports/old/stacked/bein-sports-premier-league-int.png"),
-    (None, r"^\s*LALIGA\s+(REPLAY|HIGHLIGHTS)", TVLOGOS + "countries/united-kingdom/laliga-tv-uk.png"),
-    (None, r"^\s*SERIE\s*A\s+(REPLAY|HIGHLIGHTS)", "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/Serie_A_logo_2022.svg/500px-Serie_A_logo_2022.svg.png"),
-    (None, r"\bNBA:?\s+REPLAY", TVLOGOS + "countries/united-states/nba-tv-us.png"),
-    (None, r"\bNFL\s+REPLAY", TVLOGOS + "countries/united-states/nfl-network-us.png"),
-    (None, r"\bNHL\s+REPLAY", TVLOGOS + "countries/united-states/nhl-network-us.png"),
     # owner, 10 Nov 2026: the MLS group showed the provider's NBA picture, Al Arabiya a Shahid one
     (r"\bMLS\b", r".", TVLOGOS + "countries/united-states/mls-logo-us.png"),
     # S Sport 1 and 2 (owner, 2 Dec 2026: "unify the logo to the one without the white background"): one logo for both
@@ -82,6 +74,14 @@ FIRST = [
     (r"LEBANON|^LB", r"^((LBN|LEB)\s*\|\s*)?ONE\b", ""),
     (r"LEBANON|^LB", r"\bMTV\b", LB + "mtv-lebanon-lb.png"),
     (None, r"^(LBN|LEB)\s*\|\s*MTV\b", LB + "mtv-lebanon-lb.png"),
+    # owner, 2 Dec 2026: "Majestic and Al Mayadeen, plus, have their own original logo"; "Saudi Alaan = Saudi Now".
+    # Al Mayadeen and Al Saudiya Alaan: the logos their own guide entries carry; Majestic and Al Mayadeen Plus: the
+    # channels' own marks (LyngSat's copies, kept in logos/ because LyngSat does not serve them to other sites)
+    (None, r"MA[YI]A?DEEN\s*(TV\s*)?(PLUS|\+)|الميادين\s*(بلس|\+)", "REPO:al_mayadeen_plus.png"),
+    (None, r"MA[YI]A?DEEN|الميادين", "https://i.imgur.com/GtQOKeW.png"),
+    (None, r"SAUDI(Y?A)?\s*AL[\s-]*AAN|SAUDI\s*NOW|السعودية\s*الآن", "https://i.imgur.com/sEOjApe.png"),
+    (None, r"MAJESTIC\s*AFLAM|ماجستيك\s*أفلام", "REPO:majestic_aflam.png"),
+    (None, r"MAJESTIC|ماجستيك", "REPO:majestic_cinema.png"),
     # owner's photos, 27 Oct 2026
     (None, r"FAJE?R", "https://i.imgur.com/1xERxmB.png"),
     (None, r"^((AR|[A-Z0-9]{1,4})\s*:\s*)?(AL\s*)?ARABY\s*2\b", "https://i.imgur.com/YMqWEe4.png"),
@@ -183,7 +183,7 @@ GROUP_BRANDS = [
     (r"TENNIS", "gen/tennis.png"),
     (r"ONBOARD|FORMULA", "f1.png"),
     (r"HBO\s*MAX|^🇬🇧 \| MAX|\bMAX\s*(ᴘᴘᴠ|PPV)", "gen/max_ppv.png"),
-    (r"SOCCER|CUP GAMES|FOOTBALL|UEFA|\bEPL\b", "gen/football.png"),
+    (r"SOCCER|CUP GAMES|FOOTBALL|UEFA|EPL", "gen/football.png"),
     (r"PPV EVENT|PAY PER VIEW|LIVE EVENTS?$|^🔥", "gen/ppv.png"),
     (r"ISLAM|اسلام|إسلام|QURAN|قرآن", "quran.png"),
     (r"\bSN\s*\+|SPORTSNET|ROGERS", TVLOGOS + "countries/canada/sportsnet-ca.png"),
