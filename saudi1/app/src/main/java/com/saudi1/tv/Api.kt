@@ -344,6 +344,7 @@ object Api {
     // kept per playlist: after a change of playlist the guides of the one before were looked up for the new
     // channels, and every channel said "No guide" (Argon, 9 Nov 2026)
     private val maps = ConcurrentHashMap<String, Map<String, String>>()
+    private val mapAt = ConcurrentHashMap<String, Long>()
     private val epg = ConcurrentHashMap<String, Pair<Long, List<Program>>>()
 
     /** Update EPG (owner, 1 Dec 2026: "don't clear everything"): the channel lists of the guide are read again for
@@ -368,7 +369,7 @@ object Api {
         val pl = Prefs.playlist; if (pl.isEmpty()) return
         for (b in cs.map { it.id % 256 }.distinct()) try {
             get("$DATA" + "map/$pl/$b.json").use { r ->
-                if (r.isSuccessful) { val o = JSONObject(r.body!!.string()); maps["$pl/$b"] = o.keys().asSequence().associateWith { o.getString(it) } }
+                if (r.isSuccessful) { val o = JSONObject(r.body!!.string()); maps["$pl/$b"] = o.keys().asSequence().associateWith { o.getString(it) }; mapAt["$pl/$b"] = System.currentTimeMillis() }
             }
         } catch (e: Exception) { }
     }
@@ -405,11 +406,14 @@ object Api {
         val pl = Prefs.playlist
         if (pl.isEmpty()) return null
         val bucket = c.id % 256
+        // a channel's guide link is read again after 20 minutes (owner, 2 Dec 2026: Sport TV kept "No guide" for the
+        // whole evening after the server had found its guide: the old link stayed until the app was closed)
+        if (System.currentTimeMillis() - (mapAt["$pl/$bucket"] ?: 0L) > 20 * 60_000L) maps.remove("$pl/$bucket")
         val m = maps["$pl/$bucket"] ?: get("$DATA" + "map/$pl/$bucket.json").use { r ->
             if (!r.isSuccessful) throw java.io.IOException("HTTP ${r.code}")
             val o = JSONObject(r.body!!.string())
             o.keys().asSequence().associateWith { o.getString(it) }
-        }.also { maps["$pl/$bucket"] = it }
+        }.also { maps["$pl/$bucket"] = it; mapAt["$pl/$bucket"] = System.currentTimeMillis() }
         val file = m[c.id.toString()] ?: return emptyList()
         return get("$DATA" + "epg/$file.json").use { r -> parse(r.body!!.byteStream()) }
     }
