@@ -440,43 +440,61 @@ class LiveActivity : BaseActivity() {
         browse.background = ColorDrawable(getColor(R.color.bg))
         rightCol.visibility = View.VISIBLE
         channelCol.background = null
-        // to full screen: the picture grows first and the list goes two frames later (owner, 2 Dec 2026: a moment of a small
-        // picture on an empty screen — the video layer follows the new size a frame or two after the rest)
-        if (on) {
-            val ch = android.view.Choreographer.getInstance()
-            ch.postFrameCallback { ch.postFrameCallback { ch.postFrameCallback { if (full && !overlay) browse.visibility = View.INVISIBLE } } }
-        } else { browse.visibility = View.VISIBLE; handler.removeCallbacks(unfreeze); unfreeze.run() }
+        // to full screen (owner, 2 Dec 2026: a small picture on a black screen, then "why the black screen"): the TV's
+        // video layer takes about a quarter of a second to follow the new size, and whatever covers that moment shows.
+        // So the list stays on top for that moment with a window cut where the preview is: through it the video, still
+        // at its small place, goes on playing exactly as before; then the list goes and the picture is already full
+        // size under it. Nothing black, nothing frozen, no second image.
+        handler.removeCallbacks(reveal)
         fullClock.visibility = if (on && App.prefs.getBoolean("clock", true)) View.VISIBLE else View.GONE
-        place()
-        if (on) showBanner() else {
+        if (on) {
+            val r = android.graphics.Rect(); val a = IntArray(2); val b = IntArray(2)
+            previewBox.getLocationInWindow(a); browse.getLocationInWindow(b)
+            r.set(a[0] - b[0], a[1] - b[1], a[0] - b[0] + previewBox.width, a[1] - b[1] + previewBox.height)
+            browse.visibility = View.VISIBLE
+            browse.background = WindowBg(getColor(R.color.bg), r)
+            previewBox.background = null
+            place()
+            browse.bringToFront()
+            banner.visibility = View.GONE
+            handler.postDelayed(reveal, 300)
+        } else {
+            browse.visibility = View.VISIBLE
+            previewBox.setBackgroundColor(0xFF000000.toInt())
+            place()
             banner.visibility = View.GONE
             focusChannel(playing)
+            playerView.bringToFront()
         }
-        playerView.bringToFront()
-        if (on) freezeFrame()
-        if (on) { banner.bringToFront(); fullClock.bringToFront() }
         toastV.bringToFront()
         applyDim()
     }
 
-    /** To full screen, the video layer itself (a SurfaceView) takes a moment to follow the new size: on the owner's TV
-     *  about a quarter of a second of a small picture in a corner of a black screen (video, 2 Dec 2026). A copy of the
-     *  picture held over it (1.0.187-191) looked different from the video itself on his TV (the TV treats the video
-     *  layer with its own picture settings) and flickered (owner: "glitching"). Now the screen dips to black for that
-     *  moment and the picture fades in full size: one even black, no small picture, no second image. */
-    private var freeze: View? = null
-    private val unfreeze = Runnable { freeze?.let { it.animate().cancel(); it.visibility = View.GONE } }
-    private fun freezeFrame() {
-        if (player.playbackState != Player.STATE_READY) return
-        val v = freeze ?: View(this).also {
-            it.setBackgroundColor(0xFF000000.toInt()); it.isClickable = false; it.isFocusable = false
-            findViewById<ViewGroup>(R.id.root).addView(it, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-            freeze = it
+    /** the end of the switch to full screen: the list goes, the picture (full size by now) comes to the front */
+    private val reveal = Runnable {
+        if (!full || isFinishing) return@Runnable
+        browse.background = ColorDrawable(getColor(R.color.bg))
+        previewBox.setBackgroundColor(0xFF000000.toInt())
+        if (!overlay) browse.visibility = View.INVISIBLE
+        playerView.bringToFront()
+        showBanner()
+        banner.bringToFront(); fullClock.bringToFront(); toastV.bringToFront()
+        applyDim()
+    }
+
+    /** the list's background with a see-through window (the preview's place) */
+    private class WindowBg(color: Int, private val hole: android.graphics.Rect) : android.graphics.drawable.Drawable() {
+        private val paint = android.graphics.Paint().apply { this.color = color }
+        private val path = android.graphics.Path().apply { fillType = android.graphics.Path.FillType.EVEN_ODD }
+        override fun draw(c: android.graphics.Canvas) {
+            path.reset(); path.fillType = android.graphics.Path.FillType.EVEN_ODD
+            path.addRect(android.graphics.RectF(bounds), android.graphics.Path.Direction.CW)
+            path.addRect(android.graphics.RectF(hole), android.graphics.Path.Direction.CW)
+            c.drawPath(path, paint)
         }
-        handler.removeCallbacks(unfreeze)
-        v.animate().cancel(); v.alpha = 1f; v.visibility = View.VISIBLE; v.bringToFront()
-        v.animate().alpha(0f).setStartDelay(220).setDuration(230).withEndAction { if (v.alpha == 0f) v.visibility = View.GONE }.start()
-        handler.postDelayed(unfreeze, 600)
+        override fun setAlpha(a: Int) { paint.alpha = a }
+        override fun setColorFilter(cf: android.graphics.ColorFilter?) { paint.colorFilter = cf }
+        @Deprecated("Deprecated in Java") override fun getOpacity() = android.graphics.PixelFormat.TRANSLUCENT
     }
 
     /** OK in full screen: the channel list over the picture, the picture keeps playing (like TiviMate) */
