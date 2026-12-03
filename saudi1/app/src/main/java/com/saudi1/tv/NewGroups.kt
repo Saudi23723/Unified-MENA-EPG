@@ -21,21 +21,23 @@ object NewGroups {
         val k = "ng_t_" + pl()
         val noEv = App.prefs.getString("ng_ev_" + pl(), null) == null && events.isNotEmpty()
         if (!force && !noEv && System.currentTimeMillis() - App.prefs.getLong(k, 0) < EVERY) return false
-        if (known.size < 20) return false
+        if (known.size < 20) { if (force) Health.report("groups", "GROUPS: only ${known.size} channels known"); return false }
         App.prefs.edit().putLong(k, System.currentTimeMillis()).apply()
-        val origin = origin(probe) ?: return false
+        // what the provider answered, sent once per Reload (owner, 2 Dec 2026: "reloaded and still no new groups")
+        fun tell(m: String) { if (force) Health.report("groups", "GROUPS ${pl()} v${BuildConfig.VERSION_NAME}: $m") }
+        val origin = origin(probe) ?: run { tell("no provider address (probe $probe)"); return false }
         App.prefs.edit().putString("ng_origin_" + pl(), origin).putString("ng_origin_for_" + pl(), Prefs.server).apply()
         val base = "$origin/player_api.php?username=${enc(Prefs.user)}&password=${enc(Prefs.pass)}&action="
         val names = HashMap<String, String>()
         val ca = App.http.newCall(Request.Builder().url(base + "get_live_categories").build()).execute().use { r ->
-            if (!r.isSuccessful) return false
+            if (!r.isSuccessful) { tell("groups list answered ${r.code} from ${origin.substringAfter("://").substringBefore('.')}…"); return false }
             JSONArray(r.body!!.string())
         }
         for (i in 0 until ca.length()) ca.optJSONObject(i)?.let { names[it.optString("category_id")] = it.optString("category_name") }
         // the channels the app does not have, by the provider's group (read as a stream: the list can be 30,000 long)
         val byCat = LinkedHashMap<String, MutableList<JSONObject>>(); val knownCats = HashMap<String, Int>(); val evCats = LinkedHashSet<String>()
         App.http.newCall(Request.Builder().url(base + "get_live_streams").build()).execute().use { r ->
-            if (!r.isSuccessful) return false
+            if (!r.isSuccessful) { tell("channel list answered ${r.code}"); return false }
             JsonReader(InputStreamReader(r.body!!.byteStream(), Charsets.UTF_8)).use { j ->
                 j.beginArray()
                 while (j.hasNext()) {
@@ -56,6 +58,8 @@ object NewGroups {
                 j.endArray()
             }
         }
+        tell("provider groups ${ca.length()}, ours ${known.size}, groups with channels we lack ${byCat.size} (${byCat.values.sumOf { it.size }} channels), groups we show from ${knownCats.size}; " +
+            byCat.keys.take(40).joinToString(", ") { names[it] ?: it })
         if (byCat.isEmpty() && knownCats.isEmpty()) return false        // an empty answer is trouble, not "nothing new"
         // the provider's groups that hold our event / PPV channels: their names are asked again every 10 minutes
         App.prefs.edit().putString("ng_ev_" + pl(), JSONArray(evCats.toList()).toString()).apply()
@@ -76,7 +80,8 @@ object NewGroups {
         }
         val out = JSONObject().put("cats", cats).put("streams", streams).toString()
         val f = file()
-        if (f.isFile && f.readText() == out) return false
+        if (f.isFile && f.readText() == out) { tell("same as before: ${order.size} hidden groups"); return false }
+        tell("written: ${order.size} hidden groups")
         f.writeText(out)
         return true
     }
