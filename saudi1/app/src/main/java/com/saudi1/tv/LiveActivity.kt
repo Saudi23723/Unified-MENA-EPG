@@ -460,39 +460,23 @@ class LiveActivity : BaseActivity() {
     }
 
     /** To full screen, the video layer itself (a SurfaceView) takes a moment to follow the new size: on the owner's TV
-     *  about a quarter of a second of a small picture in a corner of a black screen (video, 2 Dec 2026). The picture
-     *  of that moment is copied from the video and shown full size on top until the video has grown under it, so the
-     *  switch looks instant. Nothing is held up: the copy comes a frame later, and if the copy is not possible the
-     *  switch is as before. */
-    private var freeze: android.widget.ImageView? = null
-    private val unfreeze = Runnable { freeze?.let { it.visibility = View.GONE; it.setImageBitmap(null) } }
+     *  about a quarter of a second of a small picture in a corner of a black screen (video, 2 Dec 2026). A copy of the
+     *  picture held over it (1.0.187-191) looked different from the video itself on his TV (the TV treats the video
+     *  layer with its own picture settings) and flickered (owner: "glitching"). Now the screen dips to black for that
+     *  moment and the picture fades in full size: one even black, no small picture, no second image. */
+    private var freeze: View? = null
+    private val unfreeze = Runnable { freeze?.let { it.animate().cancel(); it.visibility = View.GONE } }
     private fun freezeFrame() {
-        if (android.os.Build.VERSION.SDK_INT < 24) return
-        val sv = playerView.videoSurfaceView as? android.view.SurfaceView ?: return
-        val vs = player.videoSize
-        if (vs.width <= 0 || vs.height <= 0 || player.playbackState != Player.STATE_READY || !sv.holder.surface.isValid) return
-        val scale = minOf(1f, 960f / vs.width)
-        val bmp = try {
-            android.graphics.Bitmap.createBitmap((vs.width * scale).toInt().coerceAtLeast(2), (vs.height * scale).toInt().coerceAtLeast(2), android.graphics.Bitmap.Config.ARGB_8888)
-        } catch (_: Throwable) { return }
-        val started = android.os.SystemClock.uptimeMillis()
-        try {
-            android.view.PixelCopy.request(sv, bmp, { r ->
-                // only if it came quickly and the screen is still full (else the video has already grown)
-                if (r != android.view.PixelCopy.SUCCESS || !full || isFinishing || android.os.SystemClock.uptimeMillis() - started > 150) return@request
-                val iv = freeze ?: android.widget.ImageView(this).also {
-                    it.scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
-                    it.setBackgroundColor(0xFF000000.toInt())
-                    findViewById<ViewGroup>(R.id.root).addView(it, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-                    freeze = it
-                }
-                iv.setImageBitmap(bmp); iv.visibility = View.VISIBLE
-                iv.bringToFront()
-                if (banner.visibility == View.VISIBLE) { banner.bringToFront(); fullClock.bringToFront() }
-                toastV.bringToFront()
-                handler.removeCallbacks(unfreeze); handler.postDelayed(unfreeze, 350)
-            }, handler)
-        } catch (_: Throwable) { }
+        if (player.playbackState != Player.STATE_READY) return
+        val v = freeze ?: View(this).also {
+            it.setBackgroundColor(0xFF000000.toInt()); it.isClickable = false; it.isFocusable = false
+            findViewById<ViewGroup>(R.id.root).addView(it, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+            freeze = it
+        }
+        handler.removeCallbacks(unfreeze)
+        v.animate().cancel(); v.alpha = 1f; v.visibility = View.VISIBLE; v.bringToFront()
+        v.animate().alpha(0f).setStartDelay(220).setDuration(230).withEndAction { if (v.alpha == 0f) v.visibility = View.GONE }.start()
+        handler.postDelayed(unfreeze, 600)
     }
 
     /** OK in full screen: the channel list over the picture, the picture keeps playing (like TiviMate) */
