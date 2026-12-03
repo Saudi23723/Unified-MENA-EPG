@@ -62,12 +62,9 @@
         </LinearLayout>
     </LinearLayout>
 
-    <!-- texture_view (owner, 2 Dec 2026: going full screen showed the small picture on black for a moment): a
-         SurfaceView is a separate video plane that the TV moves a frame or more after the app redraws; a TextureView
-         is drawn with the app itself, so the picture and the screen change in the same frame. Multiview uses it too -->
     <androidx.media3.ui.PlayerView android:id="@+id/player" android:layout_width="0dp" android:layout_height="0dp"
         app:use_controller="false" app:resize_mode="fit" app:shutter_background_color="#000000"
-        app:show_buffering="when_playing" app:surface_type="texture_view" android:focusable="false"/>
+        app:show_buffering="when_playing" app:surface_type="surface_view" android:focusable="false"/>
 
     <!-- full-screen banner -->
     <LinearLayout android:id="@+id/banner" android:layout_width="match_parent" android:layout_height="wrap_content"
