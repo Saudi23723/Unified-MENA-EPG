@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-03T02:06:21.098Z",
+  "updated_at": "2026-12-03T02:11:47.647Z",
   "source": "Open-Meteo",
   "cities": [
     {
@@ -295,8 +295,8 @@
       "humidity": 94,
       "wind_speed": 16.9,
       "rain_chance": 80,
-      "condition": "رذاذ خفيف",
-      "weather_code": 51,
+      "condition": "رذاذ",
+      "weather_code": 53,
       "observed_at": "2026-12-03T02:00",
       "feels_c": 6.0,
       "utc_offset": 0,
@@ -310,16 +310,16 @@
         },
         {
           "date": "2026-12-04",
-          "code": 3,
+          "code": 51,
           "max": 11.5,
           "min": 10.1,
           "rain": 2
         },
         {
           "date": "2026-12-05",
-          "code": 51,
+          "code": 3,
           "max": 10.7,
-          "min": 9.3,
+          "min": 7.6,
           "rain": 2
         },
         {
@@ -390,7 +390,7 @@
           "date": "2026-12-05",
           "code": 51,
           "max": 9.7,
-          "min": 7.9,
+          "min": 7.8,
           "rain": 37
         },
         {
