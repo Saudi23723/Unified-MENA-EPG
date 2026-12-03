@@ -184,10 +184,6 @@
     <display-name lang="en">TR: beIN SPORTS VIP 5</display-name>
     <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/main/logos/bein_vip5.png" />
   </channel>
-  <programme start="20261202054500 +0000" stop="20261202060000 +0000" channel="beINSPORTS1.tr">
-    <title lang="en">Süper Lig Haftanın Golleri (26-27) 13.Hafta</title>
-    <category lang="en">Sports</category>
-  </programme>
   <programme start="20261202060000 +0000" stop="20261202063000 +0000" channel="beINSPORTS1.tr">
     <title lang="en">Süper Lig Raporu (26-27) 13.Hafta / Bant</title>
     <category lang="en">Sports</category>
@@ -196,68 +192,44 @@
     <title lang="en">TFF 1.Lig Maç Özetleri (26-27) 16.Hafta</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261202070000 +0000" stop="20261202084500 +0000" channel="beINSPORTS1.tr">
-    <title lang="en">Eyüpspor - Başakşehir FK</title>
+  <programme start="20261202070000 +0000" stop="20261202083000 +0000" channel="beINSPORTS1.tr">
+    <title lang="en">beIN 1.Lig 26-27 12.Bölüm / Bant</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261202084500 +0000" stop="20261202090000 +0000" channel="beINSPORTS1.tr">
-    <title lang="en">Süper Lig Haftanın Golleri</title>
+  <programme start="20261202083000 +0000" stop="20261202100000 +0000" channel="beINSPORTS1.tr">
+    <title lang="en">beIN Avrupa (26-27) 14.Bölüm / Bant</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261202090000 +0000" stop="20261202093000 +0000" channel="beINSPORTS1.tr">
-    <title lang="en">Süper Lig Raporu</title>
+  <programme start="20261202100000 +0000" stop="20261202114500 +0000" channel="beINSPORTS1.tr">
+    <title lang="en">SUPER LIG (26-27) 13. HAFTA GOZTEPE - TRABZONSPOR - BANT -</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261202093000 +0000" stop="20261202100000 +0000" channel="beINSPORTS1.tr">
-    <title lang="en">TFF 1.Lig Maç Özetleri</title>
+  <programme start="20261202114500 +0000" stop="20261202120000 +0000" channel="beINSPORTS1.tr">
+    <title lang="en">TFF 1.Lig Haftanın Golleri (26-27) 16.Hafta</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261202100000 +0000" stop="20261202113000 +0000" channel="beINSPORTS1.tr">
-    <title lang="en">beIN 1.Lig</title>
+  <programme start="20261202120000 +0000" stop="20261202130000 +0000" channel="beINSPORTS1.tr">
+    <title lang="en">Süper Lig Maç Özetleri (26-27) 13.Hafta</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261202113000 +0000" stop="20261202130000 +0000" channel="beINSPORTS1.tr">
-    <title lang="en">beIN Avrupa</title>
+  <programme start="20261202130000 +0000" stop="20261202140000 +0000" channel="beINSPORTS1.tr">
+    <title lang="en">Muhabir Masası (26-27) 17.Bölüm / Canlı</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261202130000 +0000" stop="20261202144500 +0000" channel="beINSPORTS1.tr">
-    <title lang="en">Göztepe - Trabzonspor</title>
+  <programme start="20261202140000 +0000" stop="20261202143000 +0000" channel="beINSPORTS1.tr">
+    <title lang="en">Taraftar (26-27) 17.Bölüm</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261202144500 +0000" stop="20261202150000 +0000" channel="beINSPORTS1.tr">
-    <title lang="en">TFF 1.Lig Haftanın Golleri</title>
+  <programme start="20261202143000 +0000" stop="20261202180000 +0000" channel="beINSPORTS1.tr">
+    <title lang="en">Arşiv Süper Lig (26-27) 14.Hafta Galatasaray - Çaykur Rizespor</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261202150000 +0000" stop="20261202160000 +0000" channel="beINSPORTS1.tr">
-    <title lang="en">Süper Lig Maç Özetleri</title>
-    <category lang="en">Sports</category>
-  </programme>
-  <programme start="20261202160000 +0000" stop="20261202170000 +0000" channel="beINSPORTS1.tr">
-    <title lang="en">Muhabir Masası</title>
-    <category lang="en">Sports</category>
-  </programme>
-  <programme start="20261202170000 +0000" stop="20261202173000 +0000" channel="beINSPORTS1.tr">
-    <title lang="en">Taraftar</title>
-    <category lang="en">Sports</category>
-  </programme>
-  <programme start="20261202173000 +0000" stop="20261202181500 +0000" channel="beINSPORTS1.tr">
-    <title lang="en">Galatasaray - Rizespor</title>
-    <category lang="en">Sports</category>
-  </programme>
-  <programme start="20261202181500 +0000" stop="20261202183000 +0000" channel="beINSPORTS1.tr">
-    <title lang="en">Beşiktaş - Samsunspor</title>
-    <category lang="en">Sports</category>
-  </programme>
-  <programme start="20261202183000 +0000" stop="20261202190000 +0000" channel="beINSPORTS1.tr">
-    <title lang="en">Başakşehir - Fenerbahçe</title>
+  <programme start="20261202180000 +0000" stop="20261202190000 +0000" channel="beINSPORTS1.tr">
+    <title lang="en">Muhabir Masası (26-27) 17.Bölüm / Bant</title>
     <category lang="en">Sports</category>
   </programme>
   <programme start="20261202190000 +0000" stop="20261202193000 +0000" channel="beINSPORTS1.tr">
-    <title lang="en">Kasımpaşa - Göztepe</title>
-    <category lang="en">Sports</category>
-  </programme>
-  <programme start="20261202193000 +0000" stop="20261202200000 +0000" channel="beINSPORTS1.tr">
-    <title lang="en">Konyaspor - Gaziantep FK</title>
+    <title lang="en">Taraftar (26-27) 17.Bölüm</title>
     <category lang="en">Sports</category>
   </programme>
   <programme start="20261202210000 +0000" stop="20261202220000 +0000" channel="beINSPORTS1.tr">
@@ -341,11 +313,11 @@
     <category lang="en">Sports</category>
   </programme>
   <programme start="20261203200000 +0000" stop="20261203203000 +0000" channel="beINSPORTS1.tr">
-    <title lang="en">Kasımpaşa - Göztepe</title>
+    <title lang="en">Başakşehir - Fenerbahçe</title>
     <category lang="en">Sports</category>
   </programme>
   <programme start="20261203203000 +0000" stop="20261204060000 +0000" channel="beINSPORTS1.tr">
-    <title lang="en">Konyaspor - Gaziantep FK</title>
+    <title lang="en">Süper Lig Raporu</title>
     <category lang="en">Sports</category>
   </programme>
   <programme start="20261204060000 +0000" stop="20261204074500 +0000" channel="beINSPORTS1.tr">
@@ -444,44 +416,68 @@
     <title lang="en">beIN Süper Lig</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261202061500 +0000" stop="20261202080000 +0000" channel="beINSPORTS2.tr">
-    <title lang="en">Antalyaspor - F. Karagümrük</title>
+  <programme start="20261205200000 +0000" stop="20261206060000 +0000" channel="beINSPORTS1.tr">
+    <title lang="en">Trio</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261202080000 +0000" stop="20261202094500 +0000" channel="beINSPORTS2.tr">
-    <title lang="en">Boluspor - E. Erokspor</title>
+  <programme start="20261206060000 +0000" stop="20261206074500 +0000" channel="beINSPORTS1.tr">
+    <title lang="en">Başakşehir FK - Fenerbahçe</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261202094500 +0000" stop="20261202113000 +0000" channel="beINSPORTS2.tr">
-    <title lang="en">A. Keçiörengücü - Kayserispor</title>
+  <programme start="20261206074500 +0000" stop="20261206093000 +0000" channel="beINSPORTS1.tr">
+    <title lang="en">beIN Süper Lig</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261202113000 +0000" stop="20261202131500 +0000" channel="beINSPORTS2.tr">
-    <title lang="en">Sarıyer - İstanbulspor</title>
+  <programme start="20261206093000 +0000" stop="20261206110000 +0000" channel="beINSPORTS1.tr">
+    <title lang="en">Trio</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261202131500 +0000" stop="20261202150000 +0000" channel="beINSPORTS2.tr">
-    <title lang="en">Ümraniyespor - Manisa FK</title>
+  <programme start="20261206110000 +0000" stop="20261206114500 +0000" channel="beINSPORTS1.tr">
+    <title lang="en">Süper Lig Maç Özetleri</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261202150000 +0000" stop="20261202164500 +0000" channel="beINSPORTS2.tr">
-    <title lang="en">Bandırmaspor - Batman P.</title>
+  <programme start="20261206114500 +0000" stop="20261206120000 +0000" channel="beINSPORTS1.tr">
+    <title lang="en">Beşiktaş - Samsunspor</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261202164500 +0000" stop="20261202183000 +0000" channel="beINSPORTS2.tr">
-    <title lang="en">Sivasspor - Bodrum FK</title>
+  <programme start="20261206120000 +0000" stop="20261206130000 +0000" channel="beINSPORTS1.tr">
+    <title lang="en">beIN Süper Lig</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261202183000 +0000" stop="20261202190000 +0000" channel="beINSPORTS2.tr">
-    <title lang="en">TFF 1.Lig Maç Özetleri</title>
+  <programme start="20261206130000 +0000" stop="20261206150000 +0000" channel="beINSPORTS1.tr">
+    <title lang="en">Beşiktaş - Samsunspor</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261202190000 +0000" stop="20261202192000 +0000" channel="beINSPORTS2.tr">
-    <title lang="en">Süper Lig Haftanın Golleri</title>
+  <programme start="20261206150000 +0000" stop="20261206160000 +0000" channel="beINSPORTS1.tr">
+    <title lang="en">beIN Süper Lig</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261202192000 +0000" stop="20261202193000 +0000" channel="beINSPORTS2.tr">
-    <title lang="en">Maç Önü</title>
+  <programme start="20261206160000 +0000" stop="20261206200000 +0000" channel="beINSPORTS1.tr">
+    <title lang="en">Trabzonspor - A. Çorum FK</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261202064500 +0000" stop="20261202083000 +0000" channel="beINSPORTS2.tr">
+    <title lang="en">TFF 1.LIG (26-27) 16. HAFTA KECIORENGUCU - KAYSERISPOR - BANT -</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261202083000 +0000" stop="20261202101500 +0000" channel="beINSPORTS2.tr">
+    <title lang="en">TFF 1.LIG (26-27) 16. HAFTA SARIYER - ISTANBULSPOR - BANT -</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261202101500 +0000" stop="20261202120000 +0000" channel="beINSPORTS2.tr">
+    <title lang="en">TFF 1.LIG (26-27) 16. HAFTA UMRANIYESPOR - MANISA FK - BANT -</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261202120000 +0000" stop="20261202134500 +0000" channel="beINSPORTS2.tr">
+    <title lang="en">TFF 1.LIG (26-27) 16. HAFTA BANDIRMASPOR - BATMAN PETROLSPOR - BANT -</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261202134500 +0000" stop="20261202183000 +0000" channel="beINSPORTS2.tr">
+    <title lang="en">TFF 1.LIG (26-27) 16. HAFTA SIVASSPOR - BODRUMSPOR - BANT -</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261202183000 +0000" stop="20261202201500 +0000" channel="beINSPORTS2.tr">
+    <title lang="en">TFF 1.LIG (26-27) 16. HAFTA VANSPOR FK - BURSASPOR - BANT -</title>
     <category lang="en">Sports</category>
   </programme>
   <programme start="20261202213000 +0000" stop="20261202213100 +0000" channel="beINSPORTS2.tr">
@@ -588,56 +584,136 @@
     <title lang="en">Maç Önü</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261204194500 +0000" stop="20261205130000 +0000" channel="beINSPORTS2.tr">
+  <programme start="20261204194500 +0000" stop="20261205044500 +0000" channel="beINSPORTS2.tr">
     <title lang="en">Toulouse - PSG</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261205130000 +0000" stop="20261205150000 +0000" channel="beINSPORTS2.tr">
-    <title lang="en">Montpellier - Nantes</title>
+  <programme start="20261205044500 +0000" stop="20261205063000 +0000" channel="beINSPORTS2.tr">
+    <title lang="en">Sivasspor - Bodrum FK</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261205150000 +0000" stop="20261205180000 +0000" channel="beINSPORTS2.tr">
+  <programme start="20261205063000 +0000" stop="20261205064500 +0000" channel="beINSPORTS2.tr">
+    <title lang="en">TFF 1.Lig Haftanın Golleri</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261205064500 +0000" stop="20261205083000 +0000" channel="beINSPORTS2.tr">
+    <title lang="en">Vanspor FK - Bursaspor</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261205083000 +0000" stop="20261205084500 +0000" channel="beINSPORTS2.tr">
+    <title lang="en">TFF 1.Lig Haftanın Golleri</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261205084500 +0000" stop="20261205103000 +0000" channel="beINSPORTS2.tr">
+    <title lang="en">Muğlaspor - Mardin 1969</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261205103000 +0000" stop="20261205104500 +0000" channel="beINSPORTS2.tr">
+    <title lang="en">TFF 1.Lig Haftanın Golleri</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261205104500 +0000" stop="20261205123000 +0000" channel="beINSPORTS2.tr">
+    <title lang="en">Pendikspor - Igdır FK</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261205123000 +0000" stop="20261205124500 +0000" channel="beINSPORTS2.tr">
+    <title lang="en">TFF 1.Lig Haftanın Golleri</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261205124500 +0000" stop="20261205134500 +0000" channel="beINSPORTS2.tr">
+    <title lang="en">Gamer</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261205134500 +0000" stop="20261205141500 +0000" channel="beINSPORTS2.tr">
+    <title lang="en">Kasımpaşa - Göztepe</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261205141500 +0000" stop="20261205145000 +0000" channel="beINSPORTS2.tr">
+    <title lang="en">Başakşehir - Fenerbahçe</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261205145000 +0000" stop="20261205150000 +0000" channel="beINSPORTS2.tr">
+    <title lang="en">Maç Önü</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261205150000 +0000" stop="20261205170000 +0000" channel="beINSPORTS2.tr">
     <title lang="en">Bournemouth - Hull City</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261202064500 +0000" stop="20261202083000 +0000" channel="beINSPORTS3.tr">
-    <title lang="en">Man Utd - Brentford</title>
+  <programme start="20261205170000 +0000" stop="20261205173000 +0000" channel="beINSPORTS2.tr">
+    <title lang="en">Toulouse - PSG</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261202083000 +0000" stop="20261202101500 +0000" channel="beINSPORTS3.tr">
-    <title lang="en">Everton - Liverpool</title>
+  <programme start="20261205173000 +0000" stop="20261205175500 +0000" channel="beINSPORTS2.tr">
+    <title lang="en">Sporting CP - Maritimo</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261202101500 +0000" stop="20261202120000 +0000" channel="beINSPORTS3.tr">
-    <title lang="en">Sunderland - Tottenham</title>
-    <category lang="en">Sports</category>
-  </programme>
-  <programme start="20261202120000 +0000" stop="20261202134500 +0000" channel="beINSPORTS3.tr">
-    <title lang="en">C. Palace - Hull City</title>
-    <category lang="en">Sports</category>
-  </programme>
-  <programme start="20261202134500 +0000" stop="20261202153000 +0000" channel="beINSPORTS3.tr">
-    <title lang="en">Brighton - Newcastle</title>
-    <category lang="en">Sports</category>
-  </programme>
-  <programme start="20261202153000 +0000" stop="20261202171500 +0000" channel="beINSPORTS3.tr">
-    <title lang="en">Fulham - Bournemouth</title>
-    <category lang="en">Sports</category>
-  </programme>
-  <programme start="20261202171500 +0000" stop="20261202190000 +0000" channel="beINSPORTS3.tr">
-    <title lang="en">Coventry - Ipswich</title>
-    <category lang="en">Sports</category>
-  </programme>
-  <programme start="20261202190000 +0000" stop="20261202193000 +0000" channel="beINSPORTS3.tr">
-    <title lang="en">Premier League Netbusters</title>
-    <category lang="en">Sports</category>
-  </programme>
-  <programme start="20261202193000 +0000" stop="20261202200500 +0000" channel="beINSPORTS3.tr">
-    <title lang="en">Premier League Stories</title>
-    <category lang="en">Sports</category>
-  </programme>
-  <programme start="20261202200500 +0000" stop="20261202201500 +0000" channel="beINSPORTS3.tr">
+  <programme start="20261205175500 +0000" stop="20261205180000 +0000" channel="beINSPORTS2.tr">
     <title lang="en">Maç Önü</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261205180000 +0000" stop="20261205200000 +0000" channel="beINSPORTS2.tr">
+    <title lang="en">Santa Clara - Porto</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261205200000 +0000" stop="20261205204500 +0000" channel="beINSPORTS2.tr">
+    <title lang="en">Süper Lig Maç Özetleri</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261205204500 +0000" stop="20261206040000 +0000" channel="beINSPORTS2.tr">
+    <title lang="en">TFF 1.Lig Maç Özetleri</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261206040000 +0000" stop="20261206053000 +0000" channel="beINSPORTS2.tr">
+    <title lang="en">Trio</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261206053000 +0000" stop="20261206071500 +0000" channel="beINSPORTS2.tr">
+    <title lang="en">Manisa FK - Bandırmaspor</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261206071500 +0000" stop="20261206090000 +0000" channel="beINSPORTS2.tr">
+    <title lang="en">İstanbulspor - Ümraniyespor</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261206090000 +0000" stop="20261206091500 +0000" channel="beINSPORTS2.tr">
+    <title lang="en">TFF 1.Lig Maç Özetleri</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261206091500 +0000" stop="20261206103000 +0000" channel="beINSPORTS2.tr">
+    <title lang="en">Süper Lig Maç Özetleri</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261206103000 +0000" stop="20261206130000 +0000" channel="beINSPORTS2.tr">
+    <title lang="en">Erzurumspor FK - Kocaelispor</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261206130000 +0000" stop="20261206160000 +0000" channel="beINSPORTS2.tr">
+    <title lang="en">Gençlerbirliği - Eyüpspor</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261202071500 +0000" stop="20261202090000 +0000" channel="beINSPORTS3.tr">
+    <title lang="en">PREMIER LEAGUE (26-27) 12. HAFTA SUNDERLAND - TOTTENHAM - BANT -</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261202090000 +0000" stop="20261202104500 +0000" channel="beINSPORTS3.tr">
+    <title lang="en">PREMIER LEAGUE (26-27) 12. HAFTA PALACE - HULL - BANT -</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261202104500 +0000" stop="20261202123000 +0000" channel="beINSPORTS3.tr">
+    <title lang="en">PREMIER LEAGUE (26-27) 12. HAFTA BRIGHTON - NEWCASTLE - BANT -</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261202123000 +0000" stop="20261202141500 +0000" channel="beINSPORTS3.tr">
+    <title lang="en">PREMIER LEAGUE (26-27) 12. HAFTA FULHAM - BOURNEMOUTH - BANT -</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261202141500 +0000" stop="20261202191500 +0000" channel="beINSPORTS3.tr">
+    <title lang="en">PREMIER LEAGUE (26-27) 13. HAFTA COVENTRY - IPSWICH - BANT -</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261202191500 +0000" stop="20261202210000 +0000" channel="beINSPORTS3.tr">
+    <title lang="en">PREMIER LEAGUE (26-27) 13. HAFTA COVENTRY - IPSWICH - BANT -</title>
     <category lang="en">Sports</category>
   </programme>
   <programme start="20261202221500 +0000" stop="20261202221600 +0000" channel="beINSPORTS3.tr">
@@ -780,75 +856,119 @@
     <title lang="en">Maç Önü</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261205150000 +0000" stop="20261205171500 +0000" channel="beINSPORTS3.tr">
+  <programme start="20261205150000 +0000" stop="20261205172000 +0000" channel="beINSPORTS3.tr">
     <title lang="en">Man Utd - Coventry</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261205171500 +0000" stop="20261205173000 +0000" channel="beINSPORTS3.tr">
+  <programme start="20261205172000 +0000" stop="20261205173000 +0000" channel="beINSPORTS3.tr">
     <title lang="en">Maç Önü</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261205173000 +0000" stop="20261205194500 +0000" channel="beINSPORTS3.tr">
+  <programme start="20261205173000 +0000" stop="20261205195000 +0000" channel="beINSPORTS3.tr">
     <title lang="en">Nott'm Forest - Brighton</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261205194500 +0000" stop="20261205200000 +0000" channel="beINSPORTS3.tr">
+  <programme start="20261205195000 +0000" stop="20261205200000 +0000" channel="beINSPORTS3.tr">
     <title lang="en">Maç Önü</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261202055000 +0000" stop="20261202073100 +0000" channel="beINSPORTS4.tr">
-    <title lang="en">Angers - Lens</title>
+  <programme start="20261205200000 +0000" stop="20261206050000 +0000" channel="beINSPORTS3.tr">
+    <title lang="en">Brentford - Man City</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261202073100 +0000" stop="20261202091500 +0000" channel="beINSPORTS4.tr">
-    <title lang="en">PSG - Lorient</title>
+  <programme start="20261206050000 +0000" stop="20261206064500 +0000" channel="beINSPORTS3.tr">
+    <title lang="en">Man Utd - Coventry</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261202091500 +0000" stop="20261202110000 +0000" channel="beINSPORTS4.tr">
-    <title lang="en">Le Mans - Lille</title>
+  <programme start="20261206064500 +0000" stop="20261206083000 +0000" channel="beINSPORTS3.tr">
+    <title lang="en">Nott'm Forest - Brighton</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261202110000 +0000" stop="20261202124500 +0000" channel="beINSPORTS4.tr">
-    <title lang="en">Nice - Troyes</title>
+  <programme start="20261206083000 +0000" stop="20261206101500 +0000" channel="beINSPORTS3.tr">
+    <title lang="en">Brentford - Man City</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261202124500 +0000" stop="20261202143200 +0000" channel="beINSPORTS4.tr">
-    <title lang="en">Le Havre - Strasbourg</title>
+  <programme start="20261206101500 +0000" stop="20261206120000 +0000" channel="beINSPORTS3.tr">
+    <title lang="en">Chelsea - Liverpool</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261202143200 +0000" stop="20261202161500 +0000" channel="beINSPORTS4.tr">
-    <title lang="en">Auxerre - Marseille</title>
+  <programme start="20261206120000 +0000" stop="20261206135000 +0000" channel="beINSPORTS3.tr">
+    <title lang="en">Aston Villa - C. Palace</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261202161500 +0000" stop="20261202181500 +0000" channel="beINSPORTS4.tr">
-    <title lang="en">Toulouse - Rennes</title>
-    <category lang="en">Sports</category>
-  </programme>
-  <programme start="20261202181500 +0000" stop="20261202184500 +0000" channel="beINSPORTS4.tr">
-    <title lang="en">This is Paris</title>
-    <category lang="en">Sports</category>
-  </programme>
-  <programme start="20261202184500 +0000" stop="20261202192000 +0000" channel="beINSPORTS4.tr">
-    <title lang="en">Ligue 1 Show</title>
-    <category lang="en">Sports</category>
-  </programme>
-  <programme start="20261202192000 +0000" stop="20261202193000 +0000" channel="beINSPORTS4.tr">
+  <programme start="20261206135000 +0000" stop="20261206140000 +0000" channel="beINSPORTS3.tr">
     <title lang="en">Maç Önü</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261202193000 +0000" stop="20261203031500 +0000" channel="beINSPORTS4.tr">
-    <title lang="en">Man City - Leeds</title>
+  <programme start="20261206140000 +0000" stop="20261206162000 +0000" channel="beINSPORTS3.tr">
+    <title lang="en">Newcastle - Sunderland</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261203031500 +0000" stop="20261203050000 +0000" channel="beINSPORTS4.tr">
+  <programme start="20261206162000 +0000" stop="20261206163000 +0000" channel="beINSPORTS3.tr">
+    <title lang="en">Maç Önü</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261206163000 +0000" stop="20261206183000 +0000" channel="beINSPORTS3.tr">
+    <title lang="en">Tottenham - Arsenal</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261206183000 +0000" stop="20261206193900 +0000" channel="beINSPORTS3.tr">
+    <title lang="en">Premier League Maç Özetleri</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261206193900 +0000" stop="20261206194500 +0000" channel="beINSPORTS3.tr">
+    <title lang="en">Maç Önü</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261202061500 +0000" stop="20261202080000 +0000" channel="beINSPORTS4.tr">
+    <title lang="en">LIGUE 1 (26-27) 12. HAFTA LE MANS - LILLE - BANT -</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261202080000 +0000" stop="20261202094500 +0000" channel="beINSPORTS4.tr">
+    <title lang="en">LIGUE 1 (26-27) 12. HAFTA NICE - TROYES - BANT -</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261202094500 +0000" stop="20261202113200 +0000" channel="beINSPORTS4.tr">
+    <title lang="en">LIGUE 1 (26-27) 12. HAFTA LE HAVRE - STRASBOURG - BANT -</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261202113200 +0000" stop="20261202131500 +0000" channel="beINSPORTS4.tr">
+    <title lang="en">LIGUE 1 (26-27) 12. HAFTA AUXERRE - MARSEILLE - BANT -</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261202131500 +0000" stop="20261202183000 +0000" channel="beINSPORTS4.tr">
+    <title lang="en">LIGUE 1 (26-27) 12. HAFTA TOULOUSE - RENNES - BANT -</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261202183000 +0000" stop="20261202190000 +0000" channel="beINSPORTS4.tr">
+    <title lang="en">Gearing Up (2026) 09.Bölüm</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261202190000 +0000" stop="20261202204500 +0000" channel="beINSPORTS4.tr">
+    <title lang="en">LIGUE 1 (26-27) 12. HAFTA TOULOUSE - RENNES - BANT -</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261202204500 +0000" stop="20261202223000 +0000" channel="beINSPORTS4.tr">
+    <title lang="en">LIGUE 1 (26-27) 12. HAFTA LYON - MONACO - BANT -</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261202223000 +0000" stop="20261203001500 +0000" channel="beINSPORTS4.tr">
+    <title lang="en">LIGUE 1 (26-27) 12. HAFTA BREST - PARIS FC - BANT -</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261203001500 +0000" stop="20261203020000 +0000" channel="beINSPORTS4.tr">
+    <title lang="en">LIGUE 1 (26-27) 12. HAFTA ANGERS - LENS - BANT -</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261203031800 +0000" stop="20261203050000 +0000" channel="beINSPORTS4.tr">
     <title lang="en">Angers - Lens</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261203050000 +0000" stop="20261203064500 +0000" channel="beINSPORTS4.tr">
+  <programme start="20261203050000 +0000" stop="20261203064600 +0000" channel="beINSPORTS4.tr">
     <title lang="en">Le Havre - Strasbourg</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261203064500 +0000" stop="20261203083000 +0000" channel="beINSPORTS4.tr">
+  <programme start="20261203064600 +0000" stop="20261203083000 +0000" channel="beINSPORTS4.tr">
     <title lang="en">Le Mans - Lille</title>
     <category lang="en">Sports</category>
   </programme>
@@ -864,32 +984,24 @@
     <title lang="en">Auxerre - Marseille</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261203134500 +0000" stop="20261203153000 +0000" channel="beINSPORTS4.tr">
+  <programme start="20261203134500 +0000" stop="20261203153500 +0000" channel="beINSPORTS4.tr">
     <title lang="en">Toulouse - Rennes</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261203153000 +0000" stop="20261203171500 +0000" channel="beINSPORTS4.tr">
+  <programme start="20261203153500 +0000" stop="20261203172200 +0000" channel="beINSPORTS4.tr">
     <title lang="en">Lyon - Monaco</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261203171500 +0000" stop="20261203190000 +0000" channel="beINSPORTS4.tr">
-    <title lang="en">Brest - Paris FC</title>
+  <programme start="20261203172200 +0000" stop="20261203190000 +0000" channel="beINSPORTS4.tr">
+    <title lang="en">Benfica - Famalicao</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261203190000 +0000" stop="20261203193000 +0000" channel="beINSPORTS4.tr">
-    <title lang="en">Angers - Lens</title>
+  <programme start="20261203190000 +0000" stop="20261203204800 +0000" channel="beINSPORTS4.tr">
+    <title lang="en">Casa Pia - Braga</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261203193000 +0000" stop="20261203194500 +0000" channel="beINSPORTS4.tr">
-    <title lang="en">Ligue 1 Haftanın Golleri</title>
-    <category lang="en">Sports</category>
-  </programme>
-  <programme start="20261203194500 +0000" stop="20261203203000 +0000" channel="beINSPORTS4.tr">
-    <title lang="en">Portekiz Ligi Maç Özetleri</title>
-    <category lang="en">Sports</category>
-  </programme>
-  <programme start="20261203203000 +0000" stop="20261204021600 +0000" channel="beINSPORTS4.tr">
-    <title lang="en">Ligue 1 Maç Özetleri</title>
+  <programme start="20261203204800 +0000" stop="20261204021600 +0000" channel="beINSPORTS4.tr">
+    <title lang="en">Portekiz Ligi Haftanın Golleri</title>
     <category lang="en">Sports</category>
   </programme>
   <programme start="20261204021600 +0000" stop="20261204040000 +0000" channel="beINSPORTS4.tr">
@@ -1020,8 +1132,12 @@
     <title lang="en">Sporting CP - Maritimo</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261205051500 +0000" stop="20261205074500 +0000" channel="beINSPORTS4.tr">
+  <programme start="20261205051500 +0000" stop="20261205070000 +0000" channel="beINSPORTS4.tr">
     <title lang="en">Toulouse - PSG</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261205070000 +0000" stop="20261205074500 +0000" channel="beINSPORTS4.tr">
+    <title lang="en">Formula 1 Azerbaycan GP</title>
     <category lang="en">Sports</category>
   </programme>
   <programme start="20261205074500 +0000" stop="20261205090000 +0000" channel="beINSPORTS4.tr">
@@ -1068,20 +1184,92 @@
     <title lang="en">F1 Barcelona GP Geniş Özet</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261205153000 +0000" stop="20261205164500 +0000" channel="beINSPORTS4.tr">
-    <title lang="en">Formula 1 Abu Dhabi GP</title>
+  <programme start="20261205153000 +0000" stop="20261205154500 +0000" channel="beINSPORTS4.tr">
+    <title lang="en">Formula 2 İtalya Geniş Özet</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261205164500 +0000" stop="20261205180000 +0000" channel="beINSPORTS4.tr">
-    <title lang="en">Formula 2 Abu Dhabi</title>
+  <programme start="20261205154500 +0000" stop="20261205160900 +0000" channel="beINSPORTS4.tr">
+    <title lang="en">Formula 1 Hollanda</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261205180000 +0000" stop="20261205193900 +0000" channel="beINSPORTS4.tr">
-    <title lang="en">Formula 1 Abu Dhabi GP</title>
+  <programme start="20261205160900 +0000" stop="20261205161500 +0000" channel="beINSPORTS4.tr">
+    <title lang="en">Maç Önü</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261205161500 +0000" stop="20261205193900 +0000" channel="beINSPORTS4.tr">
+    <title lang="en">Lille - Auxerre</title>
     <category lang="en">Sports</category>
   </programme>
   <programme start="20261205193900 +0000" stop="20261205194500 +0000" channel="beINSPORTS4.tr">
     <title lang="en">Maç Önü</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261205194500 +0000" stop="20261206030000 +0000" channel="beINSPORTS4.tr">
+    <title lang="en">Monaco - Angers</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261206030000 +0000" stop="20261206044500 +0000" channel="beINSPORTS4.tr">
+    <title lang="en">Toulouse - PSG</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261206044500 +0000" stop="20261206063000 +0000" channel="beINSPORTS4.tr">
+    <title lang="en">Lille - Auxerre</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261206063000 +0000" stop="20261206074500 +0000" channel="beINSPORTS4.tr">
+    <title lang="en">Formula 1 Abu Dhabi GP</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261206074500 +0000" stop="20261206091000 +0000" channel="beINSPORTS4.tr">
+    <title lang="en">Formula 1 Abu Dhabi GP</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261206091000 +0000" stop="20261206091500 +0000" channel="beINSPORTS4.tr">
+    <title lang="en">Yarış Başlıyor</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261206091500 +0000" stop="20261206103000 +0000" channel="beINSPORTS4.tr">
+    <title lang="en">Formula 2 Abu Dhabi</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261206103000 +0000" stop="20261206104500 +0000" channel="beINSPORTS4.tr">
+    <title lang="en">Formula 1 Azerbaycan GP</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261206104500 +0000" stop="20261206110000 +0000" channel="beINSPORTS4.tr">
+    <title lang="en">Formula 2 Azerbaycan</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261206110000 +0000" stop="20261206111500 +0000" channel="beINSPORTS4.tr">
+    <title lang="en">F3 Barcelona Geniş Özet</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261206111500 +0000" stop="20261206113000 +0000" channel="beINSPORTS4.tr">
+    <title lang="en">F2 Belçika Sprint Yarışı</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261206113000 +0000" stop="20261206125000 +0000" channel="beINSPORTS4.tr">
+    <title lang="en">Start Line</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261206125000 +0000" stop="20261206130000 +0000" channel="beINSPORTS4.tr">
+    <title lang="en">Yarış Başlıyor</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261206130000 +0000" stop="20261206153000 +0000" channel="beINSPORTS4.tr">
+    <title lang="en">Formula 1 Abu Dhabi GP</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261206153000 +0000" stop="20261206170000 +0000" channel="beINSPORTS4.tr">
+    <title lang="en">Finish Line</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261206170000 +0000" stop="20261206171500 +0000" channel="beINSPORTS4.tr">
+    <title lang="en">Formula 1 Las Vegas GP Özet</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261206171500 +0000" stop="20261206183000 +0000" channel="beINSPORTS4.tr">
+    <title lang="en">Formula 2 Abu Dhabi</title>
     <category lang="en">Sports</category>
   </programme>
   <programme start="20261202071500 +0000" stop="20261202090000 +0000" channel="beINSPORTS5.tr">
@@ -1344,68 +1532,44 @@
     <title lang="en">beIN Sports Max 2</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261202060000 +0000" stop="20261202073000 +0000" channel="beINSPORTSHABER.tr">
-    <title lang="en">beIN Sabah</title>
+  <programme start="20261202060000 +0000" stop="20261202070000 +0000" channel="beINSPORTSHABER.tr">
+    <title lang="en">Süper Lig Maç Özetleri (26-27) 13.Hafta</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261202073000 +0000" stop="20261202080000 +0000" channel="beINSPORTSHABER.tr">
-    <title lang="en">Özel Röportaj</title>
+  <programme start="20261202070000 +0000" stop="20261202090000 +0000" channel="beINSPORTSHABER.tr">
+    <title lang="en">Gün Ortası / Canlı</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261202080000 +0000" stop="20261202090000 +0000" channel="beINSPORTSHABER.tr">
-    <title lang="en">beIN Manşet</title>
+  <programme start="20261202090000 +0000" stop="20261202104500 +0000" channel="beINSPORTSHABER.tr">
+    <title lang="en">SUPER LIG (26-27) 13. HAFTA FENERBAHCE - ERZURUMSPOR - BANT -</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261202090000 +0000" stop="20261202100000 +0000" channel="beINSPORTSHABER.tr">
-    <title lang="en">Süper Lig Maç Özetleri</title>
+  <programme start="20261202104500 +0000" stop="20261202110000 +0000" channel="beINSPORTSHABER.tr">
+    <title lang="en">Liga Portugal Haftanın Golleri (26-27) 12.Hafta</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261202100000 +0000" stop="20261202120000 +0000" channel="beINSPORTSHABER.tr">
-    <title lang="en">Gün Ortası</title>
+  <programme start="20261202110000 +0000" stop="20261202120000 +0000" channel="beINSPORTSHABER.tr">
+    <title lang="en">Süper Lig Maç Özetleri (26-27) 13.Hafta</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261202120000 +0000" stop="20261202134500 +0000" channel="beINSPORTSHABER.tr">
-    <title lang="en">Fenerbahçe - Erzurumspor FK</title>
+  <programme start="20261202120000 +0000" stop="20261202130000 +0000" channel="beINSPORTSHABER.tr">
+    <title lang="en">Haber 56 DK - Canlı</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261202134500 +0000" stop="20261202140000 +0000" channel="beINSPORTSHABER.tr">
-    <title lang="en">Portekiz Ligi Haftanın Golleri</title>
+  <programme start="20261202130000 +0000" stop="20261202140000 +0000" channel="beINSPORTSHABER.tr">
+    <title lang="en">Muhabir Masası (26-27) 17.Bölüm / Canlı</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261202140000 +0000" stop="20261202150000 +0000" channel="beINSPORTSHABER.tr">
-    <title lang="en">Süper Lig Maç Özetleri</title>
+  <programme start="20261202140000 +0000" stop="20261202183000 +0000" channel="beINSPORTSHABER.tr">
+    <title lang="en">beIN Akşam / Canlı</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261202150000 +0000" stop="20261202160000 +0000" channel="beINSPORTSHABER.tr">
-    <title lang="en">Haber</title>
+  <programme start="20261202183000 +0000" stop="20261202184500 +0000" channel="beINSPORTSHABER.tr">
+    <title lang="en">Keşfettik - 373.Bölüm / Bant</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261202160000 +0000" stop="20261202170000 +0000" channel="beINSPORTSHABER.tr">
-    <title lang="en">Muhabir Masası</title>
-    <category lang="en">Sports</category>
-  </programme>
-  <programme start="20261202170000 +0000" stop="20261202190000 +0000" channel="beINSPORTSHABER.tr">
-    <title lang="en">beIN Akşam</title>
-    <category lang="en">Sports</category>
-  </programme>
-  <programme start="20261202190000 +0000" stop="20261202191500 +0000" channel="beINSPORTSHABER.tr">
-    <title lang="en">Keşfet</title>
-    <category lang="en">Sports</category>
-  </programme>
-  <programme start="20261202191500 +0000" stop="20261202193000 +0000" channel="beINSPORTSHABER.tr">
-    <title lang="en">Premier League Golleri</title>
-    <category lang="en">Sports</category>
-  </programme>
-  <programme start="20261202193000 +0000" stop="20261202194500 +0000" channel="beINSPORTSHABER.tr">
-    <title lang="en">Özel Röportaj</title>
-    <category lang="en">Sports</category>
-  </programme>
-  <programme start="20261202194500 +0000" stop="20261202200000 +0000" channel="beINSPORTSHABER.tr">
-    <title lang="en">Premier League Haftanın Golleri</title>
-    <category lang="en">Sports</category>
-  </programme>
-  <programme start="20261202200000 +0000" stop="20261202213000 +0000" channel="beINSPORTSHABER.tr">
-    <title lang="en">Spor Gecesi</title>
+  <programme start="20261202184500 +0000" stop="20261202204500 +0000" channel="beINSPORTSHABER.tr">
+    <title lang="en">beIN Akşam / Bant</title>
     <category lang="en">Sports</category>
   </programme>
   <programme start="20261202213000 +0000" stop="20261202214600 +0000" channel="beINSPORTSHABER.tr">
@@ -1501,32 +1665,40 @@
     <title lang="en">Keşfettik - 374.Bölüm / Bant</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261203190000 +0000" stop="20261203200000 +0000" channel="beINSPORTSHABER.tr">
+  <programme start="20261203190000 +0000" stop="20261203193200 +0000" channel="beINSPORTSHABER.tr">
     <title lang="en">Keşfet</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261203200000 +0000" stop="20261203213000 +0000" channel="beINSPORTSHABER.tr">
+  <programme start="20261203193200 +0000" stop="20261203200000 +0000" channel="beINSPORTSHABER.tr">
+    <title lang="en">Ligue 1 Preview</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261203200000 +0000" stop="20261203200100 +0000" channel="beINSPORTSHABER.tr">
     <title lang="en">Spor Gecesi</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261203223000 +0000" stop="20261204003000 +0000" channel="beINSPORTSHABER.tr">
-    <title lang="en">beIN Akşam / Bant</title>
+  <programme start="20261203200100 +0000" stop="20261203213000 +0000" channel="beINSPORTSHABER.tr">
+    <title lang="en">Spor Gecesi</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261204003000 +0000" stop="20261204010000 +0000" channel="beINSPORTSHABER.tr">
-    <title lang="en">TFF 1.Lig Maç Özetleri (26-27) 16.Hafta</title>
+  <programme start="20261203213000 +0000" stop="20261203214400 +0000" channel="beINSPORTSHABER.tr">
+    <title lang="en">Keşfet</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261204010000 +0000" stop="20261204020000 +0000" channel="beINSPORTSHABER.tr">
-    <title lang="en">Süper Lig Maç Özetleri (26-27) 13.Hafta</title>
+  <programme start="20261203214400 +0000" stop="20261203234500 +0000" channel="beINSPORTSHABER.tr">
+    <title lang="en">beIN Akşam</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261204020000 +0000" stop="20261204023000 +0000" channel="beINSPORTSHABER.tr">
-    <title lang="en">Süper Lig Raporu (26-27) 13.Hafta / Bant</title>
+  <programme start="20261203234500 +0000" stop="20261204013000 +0000" channel="beINSPORTSHABER.tr">
+    <title lang="en">Keşfet</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261204023000 +0000" stop="20261204030000 +0000" channel="beINSPORTSHABER.tr">
-    <title lang="en">Taraftar (26-27) 17.Bölüm</title>
+  <programme start="20261204013000 +0000" stop="20261204033000 +0000" channel="beINSPORTSHABER.tr">
+    <title lang="en">beIN Akşam</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261204033000 +0000" stop="20261204040000 +0000" channel="beINSPORTSHABER.tr">
+    <title lang="en">Trendyol 1. Lig Maç Özetleri</title>
     <category lang="en">Sports</category>
   </programme>
   <programme start="20261204040000 +0000" stop="20261204050000 +0000" channel="beINSPORTSHABER.tr">
@@ -1541,40 +1713,36 @@
     <title lang="en">Taraftar</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261204060000 +0000" stop="20261204073000 +0000" channel="beINSPORTSHABER.tr">
+  <programme start="20261204060000 +0000" stop="20261204072900 +0000" channel="beINSPORTSHABER.tr">
     <title lang="en">beIN Sabah</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261204073000 +0000" stop="20261204074500 +0000" channel="beINSPORTSHABER.tr">
+  <programme start="20261204072900 +0000" stop="20261204073000 +0000" channel="beINSPORTSHABER.tr">
     <title lang="en">Trendyol 1. Lig Maç Özetleri</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261204074500 +0000" stop="20261204080000 +0000" channel="beINSPORTSHABER.tr">
-    <title lang="en">Coupe De France Maç Özetleri</title>
+  <programme start="20261204073000 +0000" stop="20261204080000 +0000" channel="beINSPORTSHABER.tr">
+    <title lang="en">TFF 1.Lig Maç Özetleri</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261204080000 +0000" stop="20261204083000 +0000" channel="beINSPORTSHABER.tr">
-    <title lang="en">Haber</title>
+  <programme start="20261204080000 +0000" stop="20261204090000 +0000" channel="beINSPORTSHABER.tr">
+    <title lang="en">beIN Manşet</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261204090000 +0000" stop="20261204093000 +0000" channel="beINSPORTSHABER.tr">
+  <programme start="20261204090000 +0000" stop="20261204100000 +0000" channel="beINSPORTSHABER.tr">
     <title lang="en">Süper Lig Maç Özetleri</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261204093000 +0000" stop="20261204100000 +0000" channel="beINSPORTSHABER.tr">
-    <title lang="en">Trendyol Süper Lig Maç Özetleri</title>
-    <category lang="en">Sports</category>
-  </programme>
-  <programme start="20261204100000 +0000" stop="20261204113000 +0000" channel="beINSPORTSHABER.tr">
+  <programme start="20261204100000 +0000" stop="20261204120000 +0000" channel="beINSPORTSHABER.tr">
     <title lang="en">Gün Ortası</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261204120000 +0000" stop="20261204130000 +0000" channel="beINSPORTSHABER.tr">
-    <title lang="en">Gamer</title>
+  <programme start="20261204120000 +0000" stop="20261204134500 +0000" channel="beINSPORTSHABER.tr">
+    <title lang="en">A. Çorum FK - Kocaelispor</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261204130000 +0000" stop="20261204140000 +0000" channel="beINSPORTSHABER.tr">
-    <title lang="en">Haber</title>
+  <programme start="20261204134500 +0000" stop="20261204140000 +0000" channel="beINSPORTSHABER.tr">
+    <title lang="en">Portekiz Ligi Haftanın Golleri</title>
     <category lang="en">Sports</category>
   </programme>
   <programme start="20261204140000 +0000" stop="20261204143000 +0000" channel="beINSPORTSHABER.tr">
@@ -1589,39 +1757,27 @@
     <title lang="en">Haber</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261204160000 +0000" stop="20261204163000 +0000" channel="beINSPORTSHABER.tr">
-    <title lang="en">Trendyol Süper Lig Maç Özetleri</title>
-    <category lang="en">Sports</category>
-  </programme>
-  <programme start="20261204163000 +0000" stop="20261204170000 +0000" channel="beINSPORTSHABER.tr">
-    <title lang="en">Haber</title>
+  <programme start="20261204160000 +0000" stop="20261204170000 +0000" channel="beINSPORTSHABER.tr">
+    <title lang="en">beIN Maç Zamanı</title>
     <category lang="en">Sports</category>
   </programme>
   <programme start="20261204170000 +0000" stop="20261204173000 +0000" channel="beINSPORTSHABER.tr">
     <title lang="en">This is Paris</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261204173000 +0000" stop="20261204174500 +0000" channel="beINSPORTSHABER.tr">
-    <title lang="en">Bundesliga Haftanın Golleri</title>
-    <category lang="en">Sports</category>
-  </programme>
-  <programme start="20261204174500 +0000" stop="20261204180000 +0000" channel="beINSPORTSHABER.tr">
-    <title lang="en">Bundesliga 2 Haftanın Golleri</title>
+  <programme start="20261204173000 +0000" stop="20261204180000 +0000" channel="beINSPORTSHABER.tr">
+    <title lang="en">Ligue 1 Show</title>
     <category lang="en">Sports</category>
   </programme>
   <programme start="20261204180000 +0000" stop="20261204183000 +0000" channel="beINSPORTSHABER.tr">
     <title lang="en">Ligue 1 Preview</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261204183000 +0000" stop="20261204191500 +0000" channel="beINSPORTSHABER.tr">
+  <programme start="20261204183000 +0000" stop="20261204203000 +0000" channel="beINSPORTSHABER.tr">
     <title lang="en">Skor</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261204191500 +0000" stop="20261204203000 +0000" channel="beINSPORTSHABER.tr">
-    <title lang="en">Skor</title>
-    <category lang="en">Sports</category>
-  </programme>
-  <programme start="20261204203000 +0000" stop="20261205040000 +0000" channel="beINSPORTSHABER.tr">
+  <programme start="20261204203000 +0000" stop="20261204213000 +0000" channel="beINSPORTSHABER.tr">
     <title lang="en">Spor Gecesi</title>
     <category lang="en">Sports</category>
   </programme>
@@ -1629,64 +1785,124 @@
     <title lang="en">Spor Gecesi</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261205050000 +0000" stop="20261205063000 +0000" channel="beINSPORTSHABER.tr">
-    <title lang="en">Skor</title>
+  <programme start="20261205050000 +0000" stop="20261205060000 +0000" channel="beINSPORTSHABER.tr">
+    <title lang="en">Premier League Maç Özetleri</title>
     <category lang="en">Sports</category>
   </programme>
   <programme start="20261205063000 +0000" stop="20261205070000 +0000" channel="beINSPORTSHABER.tr">
     <title lang="en">Ligue 1 Preview</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261205070000 +0000" stop="20261205080000 +0000" channel="beINSPORTSHABER.tr">
+  <programme start="20261205070000 +0000" stop="20261205071500 +0000" channel="beINSPORTSHABER.tr">
     <title lang="en">Gamer</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261205080000 +0000" stop="20261205090000 +0000" channel="beINSPORTSHABER.tr">
-    <title lang="en">beIN Haftasonu</title>
+  <programme start="20261205071500 +0000" stop="20261205080000 +0000" channel="beINSPORTSHABER.tr">
+    <title lang="en">TSBSL Maç Özetleri</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261205090000 +0000" stop="20261205095000 +0000" channel="beINSPORTSHABER.tr">
+  <programme start="20261205080000 +0000" stop="20261205083000 +0000" channel="beINSPORTSHABER.tr">
+    <title lang="en">Haber</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261205090000 +0000" stop="20261205094500 +0000" channel="beINSPORTSHABER.tr">
     <title lang="en">Premier League Preview</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261205094500 +0000" stop="20261205095000 +0000" channel="beINSPORTSHABER.tr">
+    <title lang="en">Haftanın Golleri</title>
     <category lang="en">Sports</category>
   </programme>
   <programme start="20261205095000 +0000" stop="20261205100000 +0000" channel="beINSPORTSHABER.tr">
     <title lang="en">Maç Başlıyor</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261205100000 +0000" stop="20261205120000 +0000" channel="beINSPORTSHABER.tr">
-    <title lang="en">Esenler Erokspor - Karşıyaka</title>
+  <programme start="20261205100000 +0000" stop="20261205113000 +0000" channel="beINSPORTSHABER.tr">
+    <title lang="en">Gün Ortası</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261205113000 +0000" stop="20261205120000 +0000" channel="beINSPORTSHABER.tr">
+    <title lang="en">Muhabir Masası</title>
     <category lang="en">Sports</category>
   </programme>
   <programme start="20261205120000 +0000" stop="20261205124500 +0000" channel="beINSPORTSHABER.tr">
     <title lang="en">This is Paris</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261205124500 +0000" stop="20261205130000 +0000" channel="beINSPORTSHABER.tr">
-    <title lang="en">Maç Başlıyor</title>
-    <category lang="en">Sports</category>
-  </programme>
-  <programme start="20261205130000 +0000" stop="20261205150000 +0000" channel="beINSPORTSHABER.tr">
+  <programme start="20261205130000 +0000" stop="20261205140000 +0000" channel="beINSPORTSHABER.tr">
     <title lang="en">Mardin 1969 - Sarıyer</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261205150000 +0000" stop="20261205160000 +0000" channel="beINSPORTSHABER.tr">
-    <title lang="en">beIN Maç Zamanı</title>
+  <programme start="20261205140000 +0000" stop="20261205150000 +0000" channel="beINSPORTSHABER.tr">
+    <title lang="en">Trendyol Süper Lig Maç Özetleri</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261205160000 +0000" stop="20261205170000 +0000" channel="beINSPORTSHABER.tr">
+  <programme start="20261205150000 +0000" stop="20261205153000 +0000" channel="beINSPORTSHABER.tr">
+    <title lang="en">Ana Haber</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261205153000 +0000" stop="20261205160000 +0000" channel="beINSPORTSHABER.tr">
+    <title lang="en">2. Bundesliga Maç Özetleri</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261205160000 +0000" stop="20261205161500 +0000" channel="beINSPORTSHABER.tr">
     <title lang="en">Premier League Moments</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261205161500 +0000" stop="20261205170000 +0000" channel="beINSPORTSHABER.tr">
+    <title lang="en">TSBSL Maç Özetleri</title>
     <category lang="en">Sports</category>
   </programme>
   <programme start="20261205170000 +0000" stop="20261205173000 +0000" channel="beINSPORTSHABER.tr">
     <title lang="en">GKA Kite World Tour</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261205173000 +0000" stop="20261205200000 +0000" channel="beINSPORTSHABER.tr">
+  <programme start="20261205173000 +0000" stop="20261205190000 +0000" channel="beINSPORTSHABER.tr">
     <title lang="en">Skor</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261205190000 +0000" stop="20261205200000 +0000" channel="beINSPORTSHABER.tr">
+    <title lang="en">Trendyol Süper Lig Maç Özetleri</title>
     <category lang="en">Sports</category>
   </programme>
   <programme start="20261205200000 +0000" stop="20261205203000 +0000" channel="beINSPORTSHABER.tr">
     <title lang="en">Süper Lig Maç Özetleri</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261205203000 +0000" stop="20261206040000 +0000" channel="beINSPORTSHABER.tr">
+    <title lang="en">TFF 1.Lig Maç Özetleri</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261206040000 +0000" stop="20261206043000 +0000" channel="beINSPORTSHABER.tr">
+    <title lang="en">Süper Lig Maç Özetleri</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261206043000 +0000" stop="20261206063000 +0000" channel="beINSPORTSHABER.tr">
+    <title lang="en">Skor</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261206063000 +0000" stop="20261206070000 +0000" channel="beINSPORTSHABER.tr">
+    <title lang="en">Süper Lig Maç Özetleri</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261206070000 +0000" stop="20261206080000 +0000" channel="beINSPORTSHABER.tr">
+    <title lang="en">beIN Squad</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261206080000 +0000" stop="20261206090000 +0000" channel="beINSPORTSHABER.tr">
+    <title lang="en">beIN Haftasonu</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261206090000 +0000" stop="20261206100000 +0000" channel="beINSPORTSHABER.tr">
+    <title lang="en">beIN Garaj</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261206100000 +0000" stop="20261206150000 +0000" channel="beINSPORTSHABER.tr">
+    <title lang="en">Lig Merkezi</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261206150000 +0000" stop="20261206173000 +0000" channel="beINSPORTSHABER.tr">
+    <title lang="en">beIN Maç Zamanı</title>
     <category lang="en">Sports</category>
   </programme>
   <programme start="20261202053000 +0000" stop="20261202063000 +0000" channel="TivibuSpor.tr">
@@ -1962,6 +2178,86 @@
     <category lang="en">Spor</category>
   </programme>
   <programme start="20261205193000 +0000" stop="20261205210000 +0000" channel="TivibuSpor.tr">
+    <title lang="en">Forvet Hattı</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261205210000 +0000" stop="20261205223000 +0000" channel="TivibuSpor.tr">
+    <title lang="en">Orta Nokta</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261205223000 +0000" stop="20261206000000 +0000" channel="TivibuSpor.tr">
+    <title lang="en">Forvet Hattı</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261206000000 +0000" stop="20261206014500 +0000" channel="TivibuSpor.tr">
+    <title lang="en">Shakhtar - Kryvbas</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261206014500 +0000" stop="20261206031500 +0000" channel="TivibuSpor.tr">
+    <title lang="en">Orta Nokta</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261206031500 +0000" stop="20261206044500 +0000" channel="TivibuSpor.tr">
+    <title lang="en">Forvet Hattı</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261206044500 +0000" stop="20261206050000 +0000" channel="TivibuSpor.tr">
+    <title lang="en">Nesine 2. Lig Haftanın Golleri</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261206050000 +0000" stop="20261206064500 +0000" channel="TivibuSpor.tr">
+    <title lang="en">Altach - Salzburg</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261206064500 +0000" stop="20261206081500 +0000" channel="TivibuSpor.tr">
+    <title lang="en">Forvet Hattı</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261206081500 +0000" stop="20261206100000 +0000" channel="TivibuSpor.tr">
+    <title lang="en">Orta Nokta</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261206100000 +0000" stop="20261206120000 +0000" channel="TivibuSpor.tr">
+    <title lang="en">Kütahyaspor - Akedaş Kahramanmaraş İstiklal Spor</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261206120000 +0000" stop="20261206130000 +0000" channel="TivibuSpor.tr">
+    <title lang="en">Hafta Sonu Spor</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261206130000 +0000" stop="20261206134900 +0000" channel="TivibuSpor.tr">
+    <title lang="en">Maç Anı</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261206134900 +0000" stop="20261206140500 +0000" channel="TivibuSpor.tr">
+    <title lang="en">Orta Nokta</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261206140500 +0000" stop="20261206150000 +0000" channel="TivibuSpor.tr">
+    <title lang="en">Maç Anı</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261206150000 +0000" stop="20261206160000 +0000" channel="TivibuSpor.tr">
+    <title lang="en">Orta Nokta</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261206160000 +0000" stop="20261206165000 +0000" channel="TivibuSpor.tr">
+    <title lang="en">Maç Anı</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261206165000 +0000" stop="20261206170500 +0000" channel="TivibuSpor.tr">
+    <title lang="en">Orta Nokta</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261206170500 +0000" stop="20261206180000 +0000" channel="TivibuSpor.tr">
+    <title lang="en">Maç Anı</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261206180000 +0000" stop="20261206193000 +0000" channel="TivibuSpor.tr">
+    <title lang="en">Orta Nokta</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261206193000 +0000" stop="20261206210000 +0000" channel="TivibuSpor.tr">
     <title lang="en">Forvet Hattı</title>
     <category lang="en">Spor</category>
   </programme>
@@ -2241,6 +2537,66 @@
     <title lang="en">Football Nation</title>
     <category lang="en">Spor</category>
   </programme>
+  <programme start="20261205210000 +0000" stop="20261205231500 +0000" channel="TivibuSpor1.tr">
+    <title lang="en">Türk Telekom Ankara Open</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261205231500 +0000" stop="20261206010000 +0000" channel="TivibuSpor1.tr">
+    <title lang="en">68 Aksaray Belediye Spor - Kızılkaya Tarım Şanlıurfaspor</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261206010000 +0000" stop="20261206020000 +0000" channel="TivibuSpor1.tr">
+    <title lang="en">Düzce Cam Düzcespor - Amasyaspor</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261206020000 +0000" stop="20261206024500 +0000" channel="TivibuSpor1.tr">
+    <title lang="en">Seza Çimento Elazığspor - Aliaağa Futbol</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261206024500 +0000" stop="20261206043000 +0000" channel="TivibuSpor1.tr">
+    <title lang="en">Beyoğlu Yeni Çarşı Spor- Fethiyespor</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261206043000 +0000" stop="20261206061500 +0000" channel="TivibuSpor1.tr">
+    <title lang="en">Adana Demirspor - Çorlu Spor 1947</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261206061500 +0000" stop="20261206080000 +0000" channel="TivibuSpor1.tr">
+    <title lang="en">Denizli İdmanyurdu 1959 - Balıkesirspor</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261206080000 +0000" stop="20261206100000 +0000" channel="TivibuSpor1.tr">
+    <title lang="en">Galata Spor - Karabük İdmanyurdu Spor</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261206100000 +0000" stop="20261206120000 +0000" channel="TivibuSpor1.tr">
+    <title lang="en">Fatsa Belediyespor - Gölcükspor</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261206120000 +0000" stop="20261206123000 +0000" channel="TivibuSpor1.tr">
+    <title lang="en">Nesine 3. Lig Haftanın Golleri</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261206123000 +0000" stop="20261206143000 +0000" channel="TivibuSpor1.tr">
+    <title lang="en">Sakaryaspor - Sultan Su İnegölspor</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261206143000 +0000" stop="20261206160000 +0000" channel="TivibuSpor1.tr">
+    <title lang="en">Slaying The Badger</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261206160000 +0000" stop="20261206180000 +0000" channel="TivibuSpor1.tr">
+    <title lang="en">Sturm Graz - Austira Wien</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261206180000 +0000" stop="20261206194500 +0000" channel="TivibuSpor1.tr">
+    <title lang="en">Shakhtar - Kryvbas</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261206194500 +0000" stop="20261206213000 +0000" channel="TivibuSpor1.tr">
+    <title lang="en">Kütahyaspor - Akedaş Kahramanmaraş İstiklal Spor</title>
+    <category lang="en">Spor</category>
+  </programme>
   <programme start="20261202032457 +0000" stop="20261202061622 +0000" channel="TivibuSpor2.tr">
     <title lang="ar">لم يُعلن البث — No listing published</title>
     <category lang="en">Spor</category>
@@ -2374,6 +2730,34 @@
     <category lang="en">Spor</category>
   </programme>
   <programme start="20261205170000 +0000" stop="20261205210000 +0000" channel="TivibuSpor2.tr">
+    <title lang="en">Tivibu Spor Tanıtım</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261205210000 +0000" stop="20261206020000 +0000" channel="TivibuSpor2.tr">
+    <title lang="en">Tivibu Spor Tanıtım</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261206020000 +0000" stop="20261206070000 +0000" channel="TivibuSpor2.tr">
+    <title lang="en">Tivibu Spor Tanıtım</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261206070000 +0000" stop="20261206100000 +0000" channel="TivibuSpor2.tr">
+    <title lang="en">Tivibu Spor Tanıtım</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261206100000 +0000" stop="20261206123000 +0000" channel="TivibuSpor2.tr">
+    <title lang="en">Ankara Demirspor - Serik Spor</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261206123000 +0000" stop="20261206143000 +0000" channel="TivibuSpor2.tr">
+    <title lang="en">Karşıyaka - Eskişehir</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261206143000 +0000" stop="20261206170000 +0000" channel="TivibuSpor2.tr">
+    <title lang="en">Tivibu Spor Tanıtım</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261206170000 +0000" stop="20261206210000 +0000" channel="TivibuSpor2.tr">
     <title lang="en">Tivibu Spor Tanıtım</title>
     <category lang="en">Spor</category>
   </programme>
@@ -2513,6 +2897,34 @@
     <title lang="en">Tivibu Spor Tanıtım</title>
     <category lang="en">Spor</category>
   </programme>
+  <programme start="20261205210000 +0000" stop="20261206020000 +0000" channel="TivibuSpor3.tr">
+    <title lang="en">Tivibu Spor Tanıtım</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261206020000 +0000" stop="20261206070000 +0000" channel="TivibuSpor3.tr">
+    <title lang="en">Tivibu Spor Tanıtım</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261206070000 +0000" stop="20261206100000 +0000" channel="TivibuSpor3.tr">
+    <title lang="en">Tivibu Spor Tanıtım</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261206100000 +0000" stop="20261206123000 +0000" channel="TivibuSpor3.tr">
+    <title lang="en">Eti Gübre Mazıdağı Fosfat Spor - Malatya Yeşilyurt Spor</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261206123000 +0000" stop="20261206143000 +0000" channel="TivibuSpor3.tr">
+    <title lang="en">52 Orduspor - Karacabey Belediye Spor</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261206143000 +0000" stop="20261206170000 +0000" channel="TivibuSpor3.tr">
+    <title lang="en">Tivibu Spor Tanıtım</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261206170000 +0000" stop="20261206210000 +0000" channel="TivibuSpor3.tr">
+    <title lang="en">Tivibu Spor Tanıtım</title>
+    <category lang="en">Spor</category>
+  </programme>
   <programme start="20261202032457 +0000" stop="20261202061622 +0000" channel="TivibuSpor4.tr">
     <title lang="ar">لم يُعلن البث — No listing published</title>
     <category lang="en">Spor</category>
@@ -2646,6 +3058,38 @@
     <category lang="en">Spor</category>
   </programme>
   <programme start="20261205170000 +0000" stop="20261205210000 +0000" channel="TivibuSpor4.tr">
+    <title lang="en">Tivibu Spor Tanıtım</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261205210000 +0000" stop="20261206020000 +0000" channel="TivibuSpor4.tr">
+    <title lang="en">Tivibu Spor Tanıtım</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261206020000 +0000" stop="20261206070000 +0000" channel="TivibuSpor4.tr">
+    <title lang="en">Tivibu Spor Tanıtım</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261206070000 +0000" stop="20261206100000 +0000" channel="TivibuSpor4.tr">
+    <title lang="en">Tivibu Spor Tanıtım</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261206100000 +0000" stop="20261206120000 +0000" channel="TivibuSpor4.tr">
+    <title lang="en">Güzide Gebze Spor - Aliağa Futbol</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261206120000 +0000" stop="20261206123000 +0000" channel="TivibuSpor4.tr">
+    <title lang="en">Tivibu Spor Tanıtım</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261206123000 +0000" stop="20261206143000 +0000" channel="TivibuSpor4.tr">
+    <title lang="en">Erzincan Futbol Yatırımları - MKE Ankaragücü</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261206143000 +0000" stop="20261206170000 +0000" channel="TivibuSpor4.tr">
+    <title lang="en">Tivibu Spor Tanıtım</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261206170000 +0000" stop="20261206210000 +0000" channel="TivibuSpor4.tr">
     <title lang="en">Tivibu Spor Tanıtım</title>
     <category lang="en">Spor</category>
   </programme>
@@ -4889,4 +5333,4 @@
     <desc lang="ar">beIN SPORTS VIP 5 — بث مستمر ٢٤/٧.
 هذه ليست مواعيد برامج: القناة لا تنشر جدولاً، وهذا الحقل موجود ليملأ الشبكة فقط.</desc>
   </programme>
-<programme start="20261202200000 +0000" stop="20261202210000 +0000" channel="beINSPORTS1.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261202193000 +0000" stop="20261202213000 +0000" channel="beINSPORTS2.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261203181500 +0000" stop="20261203183000 +0000" channel="beINSPORTS2.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261202201500 +0000" stop="20261202221500 +0000" channel="beINSPORTS3.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261203190800 +0000" stop="20261203191500 +0000" channel="beINSPORTS3.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261204041800 +0000" stop="20261205053821 +0000" channel="beINSPORTS5.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261202200000 +0000" stop="20261202213000 +0000" channel="beINSPORTSMAX1.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261203183000 +0000" stop="20261203200000 +0000" channel="beINSPORTSMAX1.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261204040000 +0000" stop="20261205053821 +0000" channel="beINSPORTSMAX1.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261202220000 +0000" stop="20261202221500 +0000" channel="beINSPORTSMAX2.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261203183000 +0000" stop="20261203200000 +0000" channel="beINSPORTSMAX2.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261204040000 +0000" stop="20261205053821 +0000" channel="beINSPORTSMAX2.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261203184500 +0000" stop="20261203190000 +0000" channel="beINSPORTSHABER.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261203213000 +0000" stop="20261203223000 +0000" channel="beINSPORTSHABER.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261204030000 +0000" stop="20261204040000 +0000" channel="beINSPORTSHABER.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261204083000 +0000" stop="20261204090000 +0000" channel="beINSPORTSHABER.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261204113000 +0000" stop="20261204120000 +0000" channel="beINSPORTSHABER.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme></tv>
+<programme start="20261202193000 +0000" stop="20261202210000 +0000" channel="beINSPORTS1.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261202201500 +0000" stop="20261202213000 +0000" channel="beINSPORTS2.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261203181500 +0000" stop="20261203183000 +0000" channel="beINSPORTS2.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261202210000 +0000" stop="20261202221500 +0000" channel="beINSPORTS3.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261203190800 +0000" stop="20261203191500 +0000" channel="beINSPORTS3.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261203020000 +0000" stop="20261203031800 +0000" channel="beINSPORTS4.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261204041800 +0000" stop="20261205055645 +0000" channel="beINSPORTS5.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261202200000 +0000" stop="20261202213000 +0000" channel="beINSPORTSMAX1.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261203183000 +0000" stop="20261203200000 +0000" channel="beINSPORTSMAX1.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261204040000 +0000" stop="20261205055645 +0000" channel="beINSPORTSMAX1.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261202220000 +0000" stop="20261202221500 +0000" channel="beINSPORTSMAX2.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261203183000 +0000" stop="20261203200000 +0000" channel="beINSPORTSMAX2.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261204040000 +0000" stop="20261205055645 +0000" channel="beINSPORTSMAX2.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261202204500 +0000" stop="20261202213000 +0000" channel="beINSPORTSHABER.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261203184500 +0000" stop="20261203190000 +0000" channel="beINSPORTSHABER.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261204213000 +0000" stop="20261205040000 +0000" channel="beINSPORTSHABER.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261205060000 +0000" stop="20261205063000 +0000" channel="beINSPORTSHABER.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261205083000 +0000" stop="20261205090000 +0000" channel="beINSPORTSHABER.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261205124500 +0000" stop="20261205130000 +0000" channel="beINSPORTSHABER.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme></tv>
