@@ -29,7 +29,7 @@ import java.util.Locale
  */
 object ExplainAnim {
     /** Bumped when the way animations are made gets better, so older ones are made again. */
-    const val VERSION = 10
+    const val VERSION = 11
 
     private val SYSTEM = "You are a senior FAA Gold Seal flight instructor (CFI, CFII) and ground school teacher, precise and professional, making a short whiteboard explainer for a student pilot " +
         "preparing for the FAA knowledge test. Use correct FAA and ICAO aviation terminology exactly as in the FAR/AIM, PHAK, AFH and " +
@@ -45,10 +45,9 @@ object ExplainAnim {
 like a flight-training app animation: one clear idea per scene, a moving picture, a few key numbers, easy to remember.
 The student should understand the idea and remember it — so be simple and concrete, no long talk.
 
-NARRATION ("say"): $lang, ONE or TWO short sentences per scene (under 25 words), simple words, explains why, written to be read aloud by a voice:
-write abbreviations the way pilots say them (M S L, A G L, knots, nautical miles, feet per minute, "no-tam" for NOTAM,
-"mee-tar" for METAR, "see-taff" for CTAF, "V F R", "I F R", "A T C"), headings as digits ("heading two seven zero"),
-and regulations as "fourteen C F R ninety-one point one five five".
+NARRATION ("say"): $lang, ONE or TWO short sentences per scene (under 25 words), simple words, explains why, written to be spoken naturally by a human voice:
+normal sentences with the standard abbreviations written normally (MSL, AGL, VFR, NOTAM, 14 CFR 91.155) — never spell
+letters out with spaces, never add hyphens to words, units written as words (knots, feet, nautical miles).
 ON-SCREEN words ("t", "cap", list items): short, in English, with the proper abbreviations (MSL, kt, 14 CFR 91.155).
 
 THE PICTURES. Every scene has ONE moving picture "vis" that the app animates for you. Pick the one that SHOWS the idea:
@@ -210,29 +209,13 @@ $pageText"""
     private fun estimateMs(say: String) = (say.split(Regex("\\s+")).size * 380L).coerceIn(2500L, 20000L)
 
     private val SAY = listOf(
-        Regex("\\bNOTAMs?\\b") to "no-tams", Regex("\\bMETARs?\\b") to "mee-tar", Regex("\\bTAFs?\\b") to "taff",
-        Regex("\\bCTAF\\b") to "see-taff", Regex("\\bATIS\\b") to "ay-tiss", Regex("\\bAWOS\\b") to "ay-woss",
-        Regex("\\bASOS\\b") to "ay-soss", Regex("\\bUNICOM\\b") to "you-nee-com", Regex("\\bSIGMETs?\\b") to "sig-met",
-        Regex("\\bAIRMETs?\\b") to "air-met", Regex("\\bPIREPs?\\b") to "pie-rep", Regex("\\bNOTAM\\b") to "no-tam",
-        Regex("\\bkts?\\b") to "knots", Regex("(?<=\\d)\\s?kts?\\b") to " knots", Regex("\\b(?i:nm)\\b") to "nautical miles",
-        Regex("(?<=\\d)\\s?ft\\b") to " feet", Regex("\\bfpm\\b") to "feet per minute", Regex("\\bgph\\b") to "gallons per hour",
-        Regex("(?<=\\d)\\s?lbs?\\b") to " pounds", Regex("\\bin\\.?\\s?Hg\\b") to "inches of mercury", Regex("\\bhPa\\b") to "hectopascals",
-        Regex("\\bCFR\\b") to "C F R", Regex("\\bFAR\\b") to "F A R", Regex("\\bAIM\\b") to "A I M", Regex("\\bPOH\\b") to "P O H",
-        Regex("\\bVORTAC\\b") to "vor-tack", Regex("\\bVOR\\b") to "V O R", Regex("\\bDME\\b") to "D M E", Regex("\\bNDB\\b") to "N D B",
-        Regex("\\bILS\\b") to "I L S", Regex("\\bGPS\\b") to "G P S", Regex("\\bMSL\\b") to "M S L", Regex("\\bAGL\\b") to "A G L",
-        Regex("\\bVFR\\b") to "V F R", Regex("\\bIFR\\b") to "I F R", Regex("\\bATC\\b") to "A T C", Regex("\\bNTSB\\b") to "N T S B",
-        Regex("\\bTFR\\b") to "T F R", Regex("\\bMOA\\b") to "M O A", Regex("\\bCAS\\b") to "C A S", Regex("\\bKIAS\\b") to "K I A S",
-        Regex("\\bTAS\\b") to "true airspeed", Regex("\\bIAS\\b") to "indicated airspeed", Regex("\\bGS\\b") to "groundspeed",
-        Regex("\\bWCA\\b") to "wind correction angle", Regex("\\bCG\\b") to "C G", Regex("\\bAOA\\b") to "angle of attack",
-        Regex("\\bRPM\\b") to "R P M", Regex("\\bEGT\\b") to "E G T", Regex("\\bELT\\b") to "E L T", Regex("\\bCFI\\b") to "C F I",
-        Regex("\\bV(so|s0|s1|x|y|a|fe|no|ne|le|lo|r|ref)\\b") to "V \$1",
-        Regex("\\bRwy\\b|\\bRWY\\b") to "runway", Regex("°\\s?F\\b") to " degrees Fahrenheit", Regex("°\\s?C\\b") to " degrees Celsius",
-        Regex("°") to " degrees")
+        Regex("(?<=\\d)\\s?kts?\\b") to " knots", Regex("(?<=\\d)\\s?ft\\b") to " feet", Regex("(?<=\\d)\\s?(?i:nm)\\b") to " nautical miles",
+        Regex("\\bfpm\\b") to "feet per minute", Regex("\\bgph\\b") to "gallons per hour", Regex("(?<=\\d)\\s?lbs?\\b") to " pounds",
+        Regex("\\bin\\.?\\s?Hg\\b") to "inches of mercury", Regex("\\bRwy\\b|\\bRWY\\b") to "runway",
+        Regex("°\\s?F\\b") to " degrees Fahrenheit", Regex("°\\s?C\\b") to " degrees Celsius", Regex("°") to " degrees")
     /** The narration as the voice should say it: aviation abbreviations and units read the way pilots say them. */
     fun speakable(t: String): String {
         var s = t
-        // Headings like 270° are said digit by digit.
-        s = Regex("\\b(\\d)(\\d)(\\d)°").replace(s) { m -> listOf(m.groupValues[1], m.groupValues[2], m.groupValues[3]).joinToString(" ") { if (it == "9") "niner" else it } + " degrees" }
         for ((r, w) in SAY) s = r.replace(s, w)
         return s
     }
@@ -271,25 +254,36 @@ $pageText"""
         val prefs = VaultLock.prefs(act)
         val dlg = Dialog(act, android.R.style.Theme_Black_NoTitleBar_Fullscreen)
         val box = FrameLayout(act).apply { setBackgroundColor(0xFF0E1A14.toInt()) }
-        val board = Board(act)
-        box.addView(board, FrameLayout.LayoutParams(-1, -1))
-        val subs = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(0xAA000000.toInt()) }
-        val cap = TextView(act).apply {
-            setTextColor(0xFFFFFFFF.toInt()); textSize = 16f; gravity = Gravity.CENTER
-            setPadding((16 * d).toInt(), (10 * d).toInt(), (16 * d).toInt(), (4 * d).toInt())
+        // Title, picture, then the subtitles under it — never over it — and clear of the system bars.
+        val colm = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL }
+        box.addView(colm, FrameLayout.LayoutParams(-1, -1))
+        box.setOnApplyWindowInsetsListener { v, ins ->
+            @Suppress("DEPRECATION")
+            colm.setPadding(ins.systemWindowInsetLeft, ins.systemWindowInsetTop, ins.systemWindowInsetRight, ins.systemWindowInsetBottom)
+            ins
         }
-        val arSub = TextView(act).apply {
-            setTextColor(0xFFFFD60A.toInt()); textSize = 17f; gravity = Gravity.CENTER
-            textDirection = View.TEXT_DIRECTION_RTL
-            setPadding((16 * d).toInt(), 0, (16 * d).toInt(), (10 * d).toInt())
-        }
-        subs.addView(cap); subs.addView(arSub)
-        box.addView(subs, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM))
         val title = TextView(act).apply {
             text = story.optString("title"); setTextColor(0xFFFFD60A.toInt()); textSize = 16f
-            setPadding((16 * d).toInt(), (34 * d).toInt(), (80 * d).toInt(), 0)
+            setPadding((16 * d).toInt(), (14 * d).toInt(), (16 * d).toInt(), (6 * d).toInt())
         }
-        box.addView(title, FrameLayout.LayoutParams(-1, -2, Gravity.TOP))
+        colm.addView(title, LinearLayout.LayoutParams(-1, -2))
+        val board = Board(act)
+        colm.addView(board, LinearLayout.LayoutParams(-1, 0, 1f))
+        val subs = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(0xF2000000.toInt()) }
+        val cap = TextView(act).apply {
+            setTextColor(0xFFFFFFFF.toInt()); textSize = 19f; gravity = Gravity.CENTER
+            setShadowLayer(4f, 0f, 1f, 0xFF000000.toInt())
+            setLineSpacing(0f, 1.15f)
+            setPadding((20 * d).toInt(), (12 * d).toInt(), (20 * d).toInt(), (6 * d).toInt())
+        }
+        val arSub = TextView(act).apply {
+            setTextColor(0xFFFFD60A.toInt()); textSize = 19f; gravity = Gravity.CENTER
+            textDirection = View.TEXT_DIRECTION_RTL
+            setLineSpacing(0f, 1.15f)
+            setPadding((20 * d).toInt(), 0, (20 * d).toInt(), (12 * d).toInt())
+        }
+        subs.addView(cap); subs.addView(arSub)
+        colm.addView(subs, LinearLayout.LayoutParams(-1, -2))
         val bar = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL }
         fun btn(t: String, go: () -> Unit) = TextView(act).apply {
             text = t; textSize = 19f; setTextColor(0xFFFFFFFF.toInt()); gravity = Gravity.CENTER
@@ -297,10 +291,13 @@ $pageText"""
             setOnClickListener { go() }
         }
         val bars = android.widget.HorizontalScrollView(act).apply { isHorizontalScrollBarEnabled = false; addView(bar) }
-        box.addView(bars, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.END).apply { setMargins((12 * d).toInt(), (60 * d).toInt(), (12 * d).toInt(), 0) })
+        box.addView(bars, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.END).apply { setMargins((12 * d).toInt(), (44 * d).toInt(), (12 * d).toInt(), 0) })
 
         val main = Handler(Looper.getMainLooper())
         var tts: TextToSpeech? = null
+        var playing: NeuralVoice.Playing? = null
+        var neural = prefs.getBoolean("anim_neural", true)
+        fun hush() { tts?.stop(); playing?.stop(); playing = null }
         var ready = false
         var at = -1
         var paused = false
@@ -332,13 +329,48 @@ $pageText"""
             val ar = sc.optString("ar")
             arSub.text = if (lang > 0) ar.ifEmpty { "…" } else ""
             arSub.visibility = if (lang > 0) View.VISIBLE else View.GONE
-            val say = if (lang == 2 && ar.isNotEmpty()) ar else speakable(sc.optString("say"))
+            val arabicVoice = lang == 2 && ar.isNotEmpty()
+            val plain = if (arabicVoice) ar else sc.optString("say")
+            val say = if (arabicVoice) ar else speakable(sc.optString("say"))
             val est = estimateMs(say)
             board.start(withPicture(sc), est, visOf(sc))
             board.label(sc.optString("cap"), sc.optJSONObject("strip"), i, scenes.length())
             board.theme(sc.optString("theme"))
             val t = tts
             if (!speak) return
+            // The next sentence is made while this one plays.
+            if (neural && !muted && i + 1 < scenes.length()) scenes.optJSONObject(i + 1)?.let { nx ->
+                val nAr = lang == 2 && nx.optString("ar").isNotEmpty()
+                val nt = if (nAr) nx.optString("ar") else nx.optString("say")
+                if (NeuralVoice.cached(act, nt, nAr) == null) Thread { NeuralVoice.fetch(act, nt, nAr) }.start()
+            }
+            fun afterVoice() {
+                if (g == gen && !paused) main.postDelayed({ if (g == gen && !paused) show(at + 1) }, maxOf(700L, (board.remainingMs() / speed).toLong() + 500L))
+            }
+            fun robot() {
+                if (!muted && ready && t != null && say.isNotEmpty()) { voiceFor(t, arabicVoice); t.speak(say, TextToSpeech.QUEUE_FLUSH, null, "s$i:$g") }
+                else main.postDelayed({ if (g == gen && !paused) show(i + 1) }, maxOf((est / speed).toLong() + 900L, (board.remainingMs() / speed).toLong() + 600L))
+            }
+            fun human(f: java.io.File) {
+                // The picture keeps time with the real length of the sentence.
+                board.start(withPicture(sc), NeuralVoice.durationMs(f), visOf(sc))
+                board.frozen = paused
+                playing = NeuralVoice.play(f, speed) { if (g == gen) afterVoice() }
+            }
+            if (!muted && neural && Gemini.hasKey(act) && plain.isNotBlank()) {
+                val have = NeuralVoice.cached(act, plain, arabicVoice)
+                if (have != null) { human(have); return }
+                board.frozen = true
+                Thread {
+                    val f = NeuralVoice.fetch(act, plain, arabicVoice)
+                    main.post {
+                        if (g != gen) return@post
+                        board.frozen = paused
+                        if (f != null) human(f) else robot()
+                    }
+                }.start()
+                return
+            }
             if (!muted && ready && t != null && say.isNotEmpty()) {
                 voiceFor(t, lang == 2 && ar.isNotEmpty())
                 t.speak(say, TextToSpeech.QUEUE_FLUSH, null, "s$i:$g")
@@ -368,13 +400,13 @@ $pageText"""
             show(0)
         }
         val lp = { LinearLayout.LayoutParams((44 * d).toInt(), (44 * d).toInt()).apply { marginEnd = (6 * d).toInt() } }
-        bar.addView(btn("⏮") { tts?.stop(); show(maxOf(0, at - 1)) }, lp())
+        bar.addView(btn("⏮") { hush(); show(maxOf(0, at - 1)) }, lp())
         val pp = btn("⏸") {}
         pp.setOnClickListener {
             paused = !paused
             pp.text = if (paused) "▶" else "⏸"
             board.frozen = paused
-            if (paused) { gen++; tts?.stop() } else show(at)
+            if (paused) { gen++; hush() } else show(at)
         }
         // Dragging the bar: the picture follows the finger; let go and it plays on from there.
         board.onSeek = { f, done ->
@@ -382,7 +414,7 @@ $pageText"""
             val pos = f * n
             val i = pos.toInt().coerceIn(0, n - 1)
             val within = pos - i
-            gen++; tts?.stop()
+            gen++; hush()
             if (!done) {
                 if (i != at) show(i, false)
                 board.frozen = true; board.seekFrac(within)
@@ -393,10 +425,10 @@ $pageText"""
             }
         }
         bar.addView(pp, lp())
-        bar.addView(btn("⏭") { tts?.stop(); show(at + 1) }, lp())
+        bar.addView(btn("⏭") { hush(); show(at + 1) }, lp())
         // Stop: back to the start, waiting.
         bar.addView(btn("⏹") {
-            gen++; tts?.stop(); paused = true; pp.text = "▶"
+            gen++; hush(); paused = true; pp.text = "▶"
             show(0, false); board.frozen = true
         }, lp())
         val speeds = floatArrayOf(0.75f, 1f, 1.25f, 1.5f, 2f)
@@ -408,14 +440,19 @@ $pageText"""
             speed = speeds[(k + 1) % speeds.size]
             prefs.edit().putFloat("anim_speed", speed).apply()
             board.speed = speed; sp.text = speedLabel()
-            tts?.stop(); if (!paused) show(at)
+            hush(); if (!paused) show(at)
         }
         bar.addView(sp, LinearLayout.LayoutParams((52 * d).toInt(), (44 * d).toInt()).apply { marginEnd = (6 * d).toInt() })
         val mute = btn(if (muted) "🔇" else "🔊") {}
+        mute.setOnLongClickListener {
+            neural = !neural; prefs.edit().putBoolean("anim_neural", neural).apply()
+            android.widget.Toast.makeText(act, if (neural) "Natural voice" else "Phone voice", android.widget.Toast.LENGTH_SHORT).show()
+            hush(); if (!paused) show(at); true
+        }
         mute.setOnClickListener {
             muted = !muted; prefs.edit().putBoolean("anim_mute", muted).apply()
             mute.text = if (muted) "🔇" else "🔊"
-            tts?.stop(); if (!paused) show(at)
+            hush(); if (!paused) show(at)
         }
         bar.addView(mute, lp())
         val langBtn = btn(when (lang) { 1 -> "EN+ع"; 2 -> "ع"; else -> "EN" }) {}
@@ -434,7 +471,7 @@ $pageText"""
             lang = (lang + 1) % 3; prefs.edit().putInt("anim_lang", lang).apply()
             langBtn.text = when (lang) { 1 -> "EN+ع"; 2 -> "ع"; else -> "EN" }
             android.widget.Toast.makeText(act, when (lang) { 1 -> "English voice, Arabic words"; 2 -> "صوت وكلام عربي"; else -> "English" }, android.widget.Toast.LENGTH_SHORT).show()
-            tts?.stop()
+            hush()
             if (lang > 0) needArabic { if (!paused) show(at) } else if (!paused) show(at)
         }
         bar.addView(langBtn, LinearLayout.LayoutParams((56 * d).toInt(), (44 * d).toInt()).apply { marginEnd = (6 * d).toInt() })
@@ -445,7 +482,7 @@ $pageText"""
                 .setMessage(sc?.toString(2) ?: "—").setPositiveButton("OK", null).show()
         }, lp())
         bar.addView(btn("✕") { dlg.dismiss() }, LinearLayout.LayoutParams((44 * d).toInt(), (44 * d).toInt()))
-        dlg.setOnDismissListener { gen++; tts?.stop(); tts?.shutdown(); main.removeCallbacksAndMessages(null) }
+        dlg.setOnDismissListener { gen++; hush(); tts?.shutdown(); main.removeCallbacksAndMessages(null) }
         dlg.setContentView(box)
         dlg.show()
         if (lang > 0) needArabic { }
@@ -680,9 +717,9 @@ $pageText"""
 
         override fun onDraw(c: Canvas) {
             // The board fitted 16:9 in the middle of the screen, under the title and above the caption.
-            val w0 = width.toFloat(); val h0 = height * 0.78f
+            val w0 = width.toFloat() - 16 * d; val h0 = height - 30 * d
             val bw = minOf(w0, h0 * 16f / 9f); val bh = bw * 9f / 16f
-            val ox = (w0 - bw) / 2; val oy = height * 0.11f + (h0 - bh) / 2
+            val ox = (width - bw) / 2; val oy = (h0 - bh) / 2 + 6 * d
             fun X(v: Double) = (ox + v * bw).toFloat()
             fun Y(v: Double) = (oy + v * bh).toFloat()
             val el = clock()
