@@ -445,6 +445,7 @@ class LiveActivity : BaseActivity() {
 
     private fun setFull(on: Boolean, now: Boolean = false) {
         fullStep?.let { handler.removeCallbacks(it); fullStep = null; previewBox.setBackgroundColor(0xFF000000.toInt()) }
+        browse.animate().cancel(); browse.alpha = 1f
         if (on && !now && !full && !overlay && !isTouch && browse.visibility == View.VISIBLE && previewBox.width > 0 &&
             android.os.Build.VERSION.SDK_INT >= 26) {
             val b = IntArray(2); browse.getLocationInWindow(b)
@@ -456,10 +457,13 @@ class LiveActivity : BaseActivity() {
             previewBox.background = null
             place()                                   // the picture goes full behind the list
             browse.bringToFront(); toastV.bringToFront()
-            // measured on the owner's TV from his 120 fps video (3 Dec 2026): the picture is full one frame after
-            // this; the 350 ms first waited showed the picture cut in the window for a third of a second
+            // measured frame by frame on the owner's TV (3 Dec 2026, three videos): the picture is full about 50 ms
+            // after this. Taking the list away at 50 ms was too early: the TV then kept the small picture on black
+            // for 230 ms. Holding 350 ms was too long: the picture showed cut in the window. So the list holds 70 ms,
+            // then fades over the full picture for 90 ms, and only then goes
+            browse.animate().alpha(0f).setStartDelay(70).setDuration(90).withLayer().start()
             fullStep = Runnable { setFull(true, now = true) }
-            handler.postDelayed(fullStep!!, 50)
+            handler.postDelayed(fullStep!!, 170)
             return
         }
         val t0 = android.os.SystemClock.uptimeMillis()
