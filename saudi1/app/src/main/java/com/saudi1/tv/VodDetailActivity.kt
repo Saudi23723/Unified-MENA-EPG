@@ -49,7 +49,14 @@ class VodDetailActivity : BaseActivity() {
     private lateinit var seasonV: TextView
     private lateinit var countV: TextView
     private var epGrid: androidx.leanback.widget.HorizontalGridView? = null
-    private var rowsV: androidx.leanback.widget.VerticalGridView? = null
+    private var rowsV: RecyclerView? = null
+    /** the TV's grids keep the selected card in place and pull the row back to it on every new layout (a picture
+     *  coming in, a line of text changing): with a finger the episodes went back to the first one (owner, 2 Dec 2026:
+     *  "it doesn't move to the end of the episodes, keeps going to the 1st one"). A touch screen gets plain lists. */
+    private fun select(rv: RecyclerView, p: Int) {
+        if (rv is androidx.leanback.widget.BaseGridView) { if (rv.selectedPosition != p) rv.selectedPosition = p }
+        else (rv.layoutManager as? androidx.recyclerview.widget.LinearLayoutManager)?.scrollToPositionWithOffset(p, 0)
+    }
     private val rowAdapter = RowAdapter()
     /** how long each started episode is (read once, not for every card drawn) */
     private var durs: Map<String, Long> = emptyMap()
@@ -100,7 +107,11 @@ class VodDetailActivity : BaseActivity() {
         if (series) {
             // every season its own row, one under the other (owner, 1 Dec 2026)
             seasonV = TextView(this); countV = TextView(this)
-            rowsV = androidx.leanback.widget.VerticalGridView(this).apply {
+            rowsV = if (isTouch) RecyclerView(this).apply {
+                clipToPadding = true; clipChildren = true; setPadding(0, 0, 0, dp(12))
+                layoutManager = androidx.recyclerview.widget.LinearLayoutManager(this@VodDetailActivity)
+                adapter = rowAdapter; itemAnimator = null; overScrollMode = View.OVER_SCROLL_NEVER
+            } else androidx.leanback.widget.VerticalGridView(this).apply {
                 // rows are drawn only inside this area (rows sliding past were drawn over the text above it)
                 clipToPadding = true; clipChildren = true; setPadding(0, 0, 0, dp(12))
                 windowAlignment = androidx.leanback.widget.BaseGridView.WINDOW_ALIGN_NO_EDGE
@@ -253,7 +264,7 @@ class VodDetailActivity : BaseActivity() {
         rowAdapter.notifyDataSetChanged()
         refresh()
         val t = targetIdx()
-        rowsV?.selectedPosition = rowOf(t)
+        rowsV?.let { select(it, rowOf(t)) }
         playBtn?.requestFocus()
     }
 
@@ -276,13 +287,13 @@ class VodDetailActivity : BaseActivity() {
     private fun focusEpisode(i: Int) {
         val rv = rowsV ?: return
         val r = rowOf(i); val p = i - (seasonStart.getOrNull(r) ?: 0)
-        rv.selectedPosition = r
+        select(rv, r)
         // ▼ lands on exactly the episode on the Play button (owner, 1 Dec 2026: it went to the last episode): the card
         // is focused only once it is on the screen, and it is checked
         fun go(n: Int) {
             val hg = (rv.findViewHolderForAdapterPosition(r) as? RowAdapter.H)?.grid
             if (hg == null) { if (n < 15) rv.postDelayed({ go(n + 1) }, 40); return }
-            if (hg.selectedPosition != p) hg.selectedPosition = p
+            select(hg, p)
             val v = hg.findViewHolderForAdapterPosition(p)?.itemView
             if (v != null && v.isAttachedToWindow) { v.requestFocus(); if (v.isFocused || n >= 15) return }
             if (n < 15) hg.postDelayed({ go(n + 1) }, 40)
@@ -292,7 +303,7 @@ class VodDetailActivity : BaseActivity() {
 
     /** one row per season: "Season 2" and "5 / 15" above its episodes */
     inner class RowAdapter : RecyclerView.Adapter<RowAdapter.H>() {
-        inner class H(v: View, val title: TextView, val count: TextView, val grid: androidx.leanback.widget.HorizontalGridView) : RecyclerView.ViewHolder(v)
+        inner class H(v: View, val title: TextView, val count: TextView, val grid: RecyclerView) : RecyclerView.ViewHolder(v)
         override fun getItemCount() = seasonKeys.size
         override fun onCreateViewHolder(p: ViewGroup, t: Int): H {
             val box = LinearLayout(this@VodDetailActivity).apply { orientation = LinearLayout.VERTICAL; clipChildren = false; clipToPadding = false }
@@ -302,7 +313,14 @@ class VodDetailActivity : BaseActivity() {
             head.addView(title, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)); head.addView(count)
             box.addView(head, LinearLayout.LayoutParams(dm().widthPixels - dp(88), ViewGroup.LayoutParams.WRAP_CONTENT))
             val cardW = dp(262); val cardH = cardW * 9 / 16 + dp(3) + dp(36)
-            val hg = androidx.leanback.widget.HorizontalGridView(this@VodDetailActivity).apply {
+            val hg: RecyclerView = if (isTouch) RecyclerView(this@VodDetailActivity).apply {
+                layoutManager = androidx.recyclerview.widget.LinearLayoutManager(this@VodDetailActivity, RecyclerView.HORIZONTAL, false)
+                clipToPadding = false; clipChildren = false; setPadding(dp(10), dp(13), dp(44), dp(13)); itemAnimator = null
+                overScrollMode = View.OVER_SCROLL_NEVER
+                addItemDecoration(object : RecyclerView.ItemDecoration() {
+                    override fun getItemOffsets(o: android.graphics.Rect, v: View, parent: RecyclerView, st: RecyclerView.State) { o.right = dp(16) }
+                })
+            } else androidx.leanback.widget.HorizontalGridView(this@VodDetailActivity).apply {
                 setNumRows(1); setItemSpacing(dp(16)); clipToPadding = false; clipChildren = false; setPadding(dp(10), dp(13), dp(44), dp(13))
                 windowAlignment = androidx.leanback.widget.BaseGridView.WINDOW_ALIGN_NO_EDGE
                 windowAlignmentOffsetPercent = 0f; windowAlignmentOffset = 0; itemAlignmentOffsetPercent = 0f; itemAnimator = null
@@ -492,7 +510,7 @@ class VodDetailActivity : BaseActivity() {
             rowAdapter.notifyDataSetChanged()
             refresh()
             val t = targetIdx()
-            if (had) focusEpisode(t) else rowsV?.selectedPosition = rowOf(t)
+            if (had) focusEpisode(t) else rowsV?.let { select(it, rowOf(t)) }
         } else if (!series && info != null) refresh()
     }
 }
