@@ -313,6 +313,12 @@ for f in sorted(glob.glob("xtream/*/channel_map.json")):
             t = re.sub(r"\bSPORT\b", "SPORTS", t)
             t = t.replace("(", "").replace(")", "")
             return re.sub(r"\s+", " ", t).strip()
+        # guides found for the provider's country groups by name (owner, 2 Dec 2026: "Spain, Russia, Italy, New
+        # Zealand, the sports channels above all"): stream id -> guide, matched against the owner's guide links
+        try:
+            _extra = {int(k): v for k, v in json.load(open(f"{play}/extra_epg.json", encoding="utf-8")).items()}
+        except (OSError, ValueError):
+            _extra = {}
         hcats, hstreams, hseen = [], [], set()
         for c in provider:
             if c["stream_id"] in shown_ids or c["stream_id"] in hseen:
@@ -325,7 +331,7 @@ for f in sorted(glob.glob("xtream/*/channel_map.json")):
             if not hcats or all(x["category_id"] != cid for x in hcats[-3:]):
                 if cid not in {x["category_id"] for x in hcats}:
                     hcats.append({"category_id": cid, "category_name": g, "parent_id": 0})
-            sp = split(official_fill.override(c["name"]) or c.get("epg") or official_fill.fill(c["name"], g))
+            sp = split(official_fill.override(c["name"]) or c.get("epg") or _extra.get(c["stream_id"]) or official_fill.fill(c["name"], g))
             _g = g.translate(_SMALLCAPS)
             if not sp and not xtream_order.EVENT_GROUP.search(g) and (FILLER_247.search(_g) or "24/7" in c["name"]) \
                     and not NOT_247.search(_g + " " + c["name"]):
