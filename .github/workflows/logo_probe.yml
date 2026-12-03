@@ -13,18 +13,11 @@ jobs:
       - run: |
           mkdir -p out; UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36"
           get() { curl -sL -A "$UA" -o "out/$1" -w "GET $2 %{http_code} %{content_type} %{size_download}\n" "$2"; }
-          get majestic_cinema.png https://www.lyngsat.com/logo/tv/mm/majestic_cinema.png
-          get majestic_aflam.png https://www.lyngsat.com/logo/tv/mm/majestic-aflam.png
-          for n in majestic-drama majestic-classic majestic-mosalsalat majestic_drama majestic_classic; do get $n.png https://www.lyngsat.com/logo/tv/mm/$n.png; done
-          get mayadeen_plus.png https://www.lyngsat.com/logo/tv/aa/al-mayadeen-tv-plus-lb.png
-          get saudiya_alaan.png https://i.imgur.com/sEOjApe.png
-          get mayadeen_att.png https://i.imgur.com/GtQOKeW.png
-          for t in "File:Al_Mayadeen_logo.svg" "File:Mayadeen.svg"; do
-            u=$(curl -s -A "$UA" "https://commons.wikimedia.org/w/api.php?action=query&titles=$t&prop=imageinfo&iiprop=url&iiurlwidth=400&format=json" | python3 -c "import json,sys; p=list(json.load(sys.stdin)['query']['pages'].values())[0]; print(p.get('imageinfo',[{}])[0].get('thumburl',''))")
-            echo "THUMB $t $u"; [ -n "$u" ] && get "$(echo $t | tr -dc 'A-Za-z_').png" "$u"
-          done
-          for u in https://www.lyngsat.com/tvchannels/lb/Al-Mayadeen.html https://www.lyngsat.com/tvchannels/sa/Al-Saudiya-Al-Aan.html https://www.lyngsat.com/tvchannels/lb/Al-Mayadeen-Plus.html; do
-            echo "-- $u"; curl -s -A "$UA" "$u" | grep -oiE 'src="/logo/tv/[^"]*"' | sort -u | head -20; done
+          getr() { curl -sL -A "$UA" -e "https://www.lyngsat.com/" -o "out/$1" -w "GET $2 %{http_code} %{content_type} %{size_download}\n" "$2"; }
+          getr majestic_cinema.png https://www.lyngsat.com/logo/tv/mm/majestic_cinema.png
+          getr majestic_aflam.png https://www.lyngsat.com/logo/tv/mm/majestic-aflam.png
+          getr mayadeen_plus.png https://www.lyngsat.com/logo/tv/aa/al-mayadeen-tv-plus-lb.png
+          get altkia_majestic.jpg https://www.altkia.com/wp-content/uploads/2015/04/Majestic-Cinema.jpg
           ls -la out
           # the pictures on a throwaway branch, to look at them (the artifact store is not reachable from the session)
           cd out && git init -q -b logo-probe && git add . && git -c user.name=probe -c user.email=probe@x commit -qm probe \
