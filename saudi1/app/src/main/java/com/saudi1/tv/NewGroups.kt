@@ -34,6 +34,10 @@ object NewGroups {
             JSONArray(r.body!!.string())
         }
         for (i in 0 until ca.length()) ca.optJSONObject(i)?.let { names[it.optString("category_id")] = it.optString("category_name") }
+        // the device's own new groups the viewer showed keep that by name, so they stay shown when the playlist itself
+        // carries them later under another number (see Arrange.nameOf)
+        Arrange.shownGroups.filter { it.startsWith("pv") }.mapNotNull { names[it.removePrefix("pv")] }.map { Arrange.nkey(groupName(it)) }
+            .filter { it.length >= 3 }.let { if (it.isNotEmpty()) Arrange.shownNames = Arrange.shownNames + it }
         // the channels the app does not have, by the provider's group (read as a stream: the list can be 30,000 long)
         val byCat = LinkedHashMap<String, MutableList<JSONObject>>(); val knownCats = HashMap<String, Int>(); val evCats = LinkedHashSet<String>()
         App.http.newCall(Request.Builder().url(base + "get_live_streams").build()).execute().use { r ->
