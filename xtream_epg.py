@@ -357,10 +357,19 @@ for f in sorted(glob.glob("xtream/*/channel_map.json")):
         def _base(x):
             g = _catname.get(x["category_id"], "")
             n = x["name"].translate(_SMALLCAPS).upper()
+            # the copy's country: its own prefix when it names one ("FR: RMC SPORT 2" in a mixed sports group is still
+            # French; MEO / NOS / VO are Portugal's), else the group's flag
+            _p = re.match(r"^\s*([A-Z+]{1,8})(\s+VIP)?\s*:", n)
+            _pc = {"MEO": "PT", "NOS": "PT", "VO": "PT", "UK": "GB", "M+": "ES"}.get(_p.group(1), _p.group(1)) if _p else ""
+            if re.fullmatch(r"[A-Z]{2}", _pc or ""):
+                g = _pc
             n = re.sub(r"^\s*([A-Z+]{1,8}(\s+VIP)?)\s*:\s*", "", n)
             n = re.sub(r"[ᴴᴰᴿᴬᵂʰᵉᵛᶜᵁᴸᴼᵂ⁴⁸ᴷ³⁸⁴⁰ᴾ²¹⁰⁵⁶⁷⁹ⱽᴵᴾᴳᴮᴱˢᴺᴹ()\[\]]", " ", n)
             n = re.sub(r"\b(UHD|FHD|HD|SD|LQ|4K|8K|HEVC|H265|RAW|LOW|BACKUP|BK|VIP|PLUS|3840P|1080P|720P|50FPS|60FPS|DOLBY|AUDIO|FEED)\b|\+$", " ", n)
-            return g.split("|")[0].strip() + "|" + re.sub(r"[^A-Z0-9А-Я]", "", n)
+            _f = g.split("|")[0].strip()
+            if len(_f) == 2 and all(0x1F1E6 <= ord(ch) <= 0x1F1FF for ch in _f):
+                _f = "".join(chr(ord(ch) - 0x1F1E6 + 65) for ch in _f)
+            return _f + "|" + re.sub(r"[^A-Z0-9А-Я]", "", n)
         _catname = {c2["category_id"]: c2["category_name"] for c2 in hcats}
         _fam = {}
         for x in hstreams:
