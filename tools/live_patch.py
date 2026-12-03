@@ -130,7 +130,10 @@ def main(playlist, out):
             add.setdefault(g, []).append({"stream_id": x["stream_id"], "name": clean(x["name"]),
                                           "stream_icon": x.get("stream_icon") or "", "epg_channel_id": None})
     gone = [x["stream_id"] for x in mine if str(x["stream_id"]) not in now]
-    patch = {"t": int(time.time() * 1000), "n": n, "i": i, "add": add, "gone": gone if len(gone) < len(mine) / 3 else []}
+    # nothing is taken out any more (owner, 2 Dec 2026: Shoof Max, Netflix, On Demand, Al Fajer, OSN and Alwan TV went
+    # empty and vanished: the list read here no longer carried their groups, but his provider still has them). A
+    # channel the provider really drops stays in the list; it is better than losing whole groups
+    patch = {"t": int(time.time() * 1000), "n": n, "i": i, "add": add, "gone": []}
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
     json.dump(patch, open(out, "w", encoding="utf-8"), ensure_ascii=True, separators=(",", ":"))
     # catalog of the provider's list (ids, names, groups, logos, guide ids; no login): out/<playlist>.catalog.json
