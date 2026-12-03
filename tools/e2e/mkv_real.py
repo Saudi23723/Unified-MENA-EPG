@@ -1,0 +1,46 @@
+# The real Argon episodes through our server into ios/mkv.js in a browser (Chromium), owner 2 Dec 2026: "make sure of
+# everything". Needs d.json (newest iPhone devices) from the workflow. Nothing secret is printed.
+import json, time, urllib.request, urllib.parse
+from playwright.sync_api import sync_playwright
+SITE = "https://saudi1.1saifsaudi.workers.dev"
+def get(u, hdr=None):
+    r = urllib.request.urlopen(urllib.request.Request(u, headers=hdr or {"User-Agent": "Mozilla/5.0 (iPhone) Safari/604.1"}), timeout=40)
+    return r, r.read()
+dev = None
+for d in json.load(open("d.json")):
+    _, b = get(SITE + "/api/device?code=" + d["code"] + "&model=" + d["model"]); o = json.loads(b)
+    if o.get("status") == "active" and any(p.get("name") == "argon" for p in o.get("playlists", [])): dev = (d, o); break
+d, o = dev; p = [p for p in o["playlists"] if p["name"] == "argon"][0]
+for s in (p["user"], p["pass"]): print("::add-mask::" + s)
+api = lambda a, x="": p["server"] + "/player_api.php?username=" + urllib.parse.quote(p["user"]) + "&password=" + urllib.parse.quote(p["pass"]) + "&action=" + a + x
+_, b = get(api("get_series")); ser = json.loads(b)
+hit = [s for s in ser if "عنبر الموت" in (s.get("name") or "")][0]
+_, b = get(api("get_series_info", "&series_id=%s" % hit["series_id"])); info = json.loads(b)
+eps = [e for k in sorted(info["episodes"], key=lambda x: int(x)) for e in info["episodes"][k]]
+links = []
+for e in eps[:3]:
+    link = p["server"] + "/series/" + urllib.parse.quote(p["user"]) + "/" + urllib.parse.quote(p["pass"]) + "/" + str(e["id"]) + "." + e["container_extension"]
+    links.append((e["episode_num"], SITE + "/api/px?code=" + d["code"] + "&u=" + urllib.parse.quote(link, safe="")))
+with sync_playwright() as pw:
+    br = pw.chromium.launch(args=["--autoplay-policy=no-user-gesture-required"]); pg = br.new_page()
+    errs = []; pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
+    pg.goto(SITE + "/api/ok?code=00000000")           # any page of the site: the same origin as /api/px
+    pg.evaluate("""()=>{document.body.innerHTML='<video id="v" muted playsinline controls></video>'; window.LOG=[]; window.FAIL=null;}""")
+    pg.add_script_tag(path="ios/mkv.js")
+    for num, u in links:
+        head = urllib.request.urlopen(urllib.request.Request(u, headers={"Range": "bytes=0-3"}), timeout=40).read()
+        kind = "MKV" if head[:4] == b"\x1a\x45\xdf\xa3" else "MP4/other"
+        print(f"episode {num}: the file is {kind}")
+        if kind != "MKV": continue
+        pg.evaluate("(u)=>{window.FAIL=null; window.LOG=[]; window.P=MKV.play(document.getElementById('v'), u, 0, w=>{window.FAIL=w}, m=>LOG.push(m));}", u)
+        st = lambda: pg.evaluate("""()=>{const v=document.getElementById('v');const b=[];for(let i=0;i<v.buffered.length;i++)b.push([+v.buffered.start(i).toFixed(1),+v.buffered.end(i).toFixed(1)]);
+            return {t:+v.currentTime.toFixed(1), paused:v.paused, rs:v.readyState, dur:+(v.duration||0).toFixed(1), w:v.videoWidth, h:v.videoHeight, buf:b, fail:window.FAIL, err:v.error&&v.error.code, log:LOG}}""")
+        time.sleep(15); a = st(); time.sleep(5); b2 = st()
+        print("  after 15 s:", a); print("  5 s later t =", b2["t"], "→", "PLAYING" if b2["t"] > a["t"] + 3 else "NOT PLAYING")
+        if b2["dur"] > 120:
+            pg.evaluate("document.getElementById('v').currentTime = document.getElementById('v').duration/2"); time.sleep(12); c = st(); time.sleep(4); c2 = st()
+            print("  jump to the middle:", c, "→ 4 s later t =", c2["t"], "→", "PLAYING" if c2["t"] > c["t"] + 2 else "NOT PLAYING")
+        pg.evaluate("P && P.stop()")
+    # the codecs the file says (for Safari: H.264/HEVC + AAC/AC-3/E-AC-3/MP3)
+    print("page errors:", errs)
+    br.close()

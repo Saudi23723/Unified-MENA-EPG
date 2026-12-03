@@ -1,0 +1,34 @@
+name: "MKV probe (one-off)"
+# owner, 2 Dec 2026: the Argon episodes that are MKV files, played through ios/mkv.js in a browser from our server.
+# Nothing secret is printed (codes, logins and links are masked).
+on:
+  push:
+    branches: [preview]
+    paths: [".github/workflows/mkv_probe.yml", "tools/e2e/mkv_real.py", "ios/mkv.js"]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    env:
+      CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      ACC: 6ebea2f90132db027f0713f5ca1ffa01
+    steps:
+      - uses: actions/checkout@v4
+      - name: The newest iPhone devices
+        run: |
+          API=https://api.cloudflare.com/client/v4/accounts/$ACC/workers/scripts
+          DB=$(curl -sS "$API/saudi1/settings" -H "Authorization: Bearer $CF_TOKEN" | python3 -c 'import json,sys; print([b for b in json.load(sys.stdin)["result"]["bindings"] if b["type"]=="d1"][0]["id"])')
+          KEY=$(python3 -c 'import secrets; print(secrets.token_hex(16))'); echo "::add-mask::$KEY"
+          META=$(python3 -c 'import json,sys; print(json.dumps({"main_module":"worker.js","compatibility_date":"2024-09-01","bindings":[{"type":"d1","name":"DB","id":sys.argv[1]},{"type":"secret_text","name":"KEY","text":sys.argv[2]}]}))' "$DB" "$KEY")
+          curl -sS -o /dev/null -w "upload %{http_code}\n" -X PUT "$API/saudi1-webpick" -H "Authorization: Bearer $CF_TOKEN" \
+            -F "metadata=$META;type=application/json" -F 'worker.js=@tools/e2e/web_pick.js;type=application/javascript+module;filename=worker.js'
+          curl -sS -o /dev/null -w "subdomain %{http_code}\n" -X POST "$API/saudi1-webpick/subdomain" -H "Authorization: Bearer $CF_TOKEN" -H "Content-Type: application/json" --data '{"enabled":true,"previews_enabled":false}'
+          for i in $(seq 1 24); do curl -s -H "x-key: $KEY" https://saudi1-webpick.1saifsaudi.workers.dev/ > d.json; python3 -c 'import json; json.load(open("d.json"))' 2>/dev/null && break; sleep 5; done
+          python3 -c 'import json; [print("::add-mask::"+x["code"]) for x in json.load(open("d.json"))]; [print(x["model"], x["seen"]) for x in json.load(open("d.json"))]'
+      - name: The real episodes in a browser through mkv.js
+        run: |
+          pip install -q playwright >/dev/null && python -m playwright install --with-deps chromium >/dev/null 2>&1
+          python tools/e2e/mkv_real.py
+      - name: Remove the throw-away worker
+        if: always()
+        run: |
+          curl -sS -o /dev/null -w "%{http_code}\n" -X DELETE "https://api.cloudflare.com/client/v4/accounts/$ACC/workers/scripts/saudi1-webpick?force=true" -H "Authorization: Bearer $CF_TOKEN"
