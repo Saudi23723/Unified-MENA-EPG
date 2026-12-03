@@ -431,7 +431,7 @@ class HomeActivity : BaseActivity() {
             .setSingleChoiceItems(ps.map { it.optString("name").replaceFirstChar { c -> c.uppercase() } }.toTypedArray(), cur) { d, w ->
                 d.dismiss()
                 if (w == cur) return@setSingleChoiceItems
-                Device.use(ps[w]); reload()
+                Device.use(ps[w]); reload(switching = true)
             }.show()
     }
 
@@ -443,18 +443,26 @@ class HomeActivity : BaseActivity() {
 
     private fun soon() = android.widget.Toast.makeText(this, "Coming in the next update", android.widget.Toast.LENGTH_SHORT).show()
 
-    private fun reload() {
+    /** [switching]: another playlist was just picked. It opens at once from its own copy when it has one, and the
+     *  slow steps (asking the provider for new groups, the movie and series groups) run behind it instead of before
+     *  it (owner, 2 Dec 2026: "changing playlists takes a long time") */
+    private fun reload(switching: Boolean = false) {
         status.text = "Loading…"
         lifecycleScope.launch {
+            if (switching) {
+                val n0 = withContext(Dispatchers.IO) { try { if (Api.load(cached = true)) Api.groups.firstOrNull { it.id == Api.ALL }?.channels?.size ?: 0 else 0 } catch (e: Exception) { 0 } }
+                if (n0 > 0) status.text = "Ready · $n0 channels"
+            }
             val ok = withContext(Dispatchers.IO) {
                 // the owner may have changed this device's playlist or login on the admin site
-                if (!Device.manual) Device.check()
-                Api.forceProvider = true
+                if (!switching && !Device.manual) Device.check()
+                Api.forceProvider = !switching
                 val r = try { Prefs.ready && Api.load(cached = false) } catch (e: Exception) { false }
                 // the movie and series groups too: a group the provider added comes in hidden, at the end
-                if (r) for (sr in listOf(false, true)) try { Arrange.vod(sr, Vod.cats(sr, true)) } catch (e: Exception) { }
+                if (r && !switching) for (sr in listOf(false, true)) try { Arrange.vod(sr, Vod.cats(sr, true)) } catch (e: Exception) { }
                 r
             }
+            if (ok && switching) launch(Dispatchers.IO) { for (sr in listOf(false, true)) try { Arrange.vod(sr, Vod.cats(sr, true)) } catch (e: Exception) { } }
             if (!Prefs.ready) { startActivity(Intent(this@HomeActivity, SetupActivity::class.java)); return@launch }
             val n = Api.groups.firstOrNull { it.id == Api.ALL }?.channels?.size ?: 0
             status.text = if (ok) "Updated · $n channels" else "Could not reach the server"

@@ -100,23 +100,8 @@ object Api {
 
     private fun cache(name: String) = File(App.app.filesDir, name)
 
-    /** Load the lists: from the copy on the TV when [cached] (instant start), else from the server (and save it). */
-    fun load(cached: Boolean): Boolean {
-        val cf = cache("live_categories.json"); val sf = cache("live_streams.json")
-        if (cached) {
-            if (!cf.exists() || !sf.exists()) return false
-            build(cf.inputStream(), sf.inputStream())
-            return true
-        }
-        val c = get(url("get_live_categories")).use { it.body!!.bytes() }
-        val tmp = cache("live_streams.tmp")
-        get(url("get_live_streams")).use { r -> tmp.outputStream().use { o -> r.body!!.byteStream().copyTo(o) } }
-        // a server that answers with no channels (relay / provider trouble) must not wipe the lists already on the TV
-        if (tmp.length() < 50) {
-            tmp.delete()
-            if (cf.exists() && sf.exists()) build(cf.inputStream(), sf.inputStream())
-            return false
-        }
+    /** the owner's arrangement and hidden groups of this playlist (from the repo), saved on the device */
+    private fun ownerFiles() {
         // the owner's own arrangement of this playlist's live groups: everyone's, until he changes his own (Arrange)
         try {
             val pl = Prefs.playlist
@@ -136,6 +121,30 @@ object Api {
                 Unit
             }
         } catch (e: Exception) { }
+    }
+
+    /** Load the lists: from the copy on the TV when [cached] (instant start), else from the server (and save it). */
+    fun load(cached: Boolean): Boolean {
+        val cf = cache("live_categories.json"); val sf = cache("live_streams.json")
+        if (cached) {
+            if (!cf.exists() || !sf.exists()) return false
+            build(cf.inputStream(), sf.inputStream())
+            return true
+        }
+        // the groups and the owner's arrangement are asked at the same time as the channels, not one after another
+        var cats: ByteArray? = null; var catsErr: Exception? = null
+        val catsT = Thread { try { cats = get(url("get_live_categories")).use { it.body!!.bytes() } } catch (e: Exception) { catsErr = e } }.apply { start() }
+        val extrasT = Thread { ownerFiles() }.apply { start() }
+        val tmp = cache("live_streams.tmp")
+        try { get(url("get_live_streams")).use { r -> tmp.outputStream().use { o -> r.body!!.byteStream().copyTo(o) } } }
+        finally { catsT.join(); extrasT.join() }
+        val c = cats ?: throw (catsErr ?: java.io.IOException("no groups"))
+        // a server that answers with no channels (relay / provider trouble) must not wipe the lists already on the TV
+        if (tmp.length() < 50) {
+            tmp.delete()
+            if (cf.exists() && sf.exists()) build(cf.inputStream(), sf.inputStream())
+            return false
+        }
         build(c.inputStream(), tmp.inputStream())
         cf.writeBytes(c); tmp.renameTo(sf)
         // the provider's own list, asked now and then like TiviMate: groups the app does not have come in hidden, at the end

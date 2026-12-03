@@ -53,10 +53,17 @@ object Device {
 
     /** switch to another of this device's playlists */
     fun use(p: JSONObject) {
+        // each playlist keeps its own copy of its lists (owner, 2 Dec 2026: "changing playlists takes a long time"):
+        // the one left is put aside, the one picked opens at once from its copy and is refreshed behind it
+        val dir = App.app.filesDir
+        val names = listOf("live_categories.json", "live_streams.json")
+        fun key() = Integer.toHexString((Prefs.server + "|" + Prefs.user).hashCode())
+        try { val k = key(); for (n in names) java.io.File(dir, n).let { if (it.isFile) it.copyTo(java.io.File(dir, "pl_${k}_$n"), true) } } catch (e: Exception) { }
         active = p.optString("name")
         Prefs.server = p.optString("server"); Prefs.user = p.optString("user"); Prefs.pass = p.optString("pass")
         Api.groups = emptyList()
-        java.io.File(App.app.filesDir, "live_categories.json").delete(); java.io.File(App.app.filesDir, "live_streams.json").delete()
+        for (n in names) java.io.File(dir, n).delete()
+        try { val k = key(); if (names.all { java.io.File(dir, "pl_${k}_$it").isFile }) for (n in names) java.io.File(dir, "pl_${k}_$n").copyTo(java.io.File(dir, n), true) } catch (e: Exception) { for (n in names) java.io.File(dir, n).delete() }
         Vod.clear()
     }
 
