@@ -24,11 +24,6 @@
     <display-name lang="en">Hub Premier 6</display-name>
     <icon src="https://poster.starhubgo.com/Linear_Channels2/226_1920x1080_HTV.png?w=272" />
   </channel>
-  <programme start="20261202173000 +0000" stop="20261202180000 +0000" channel="HubPremier1.sg">
-    <title lang="en">MATCH HIGHLIGHTS 26/27 MW13 Coventry City v Ipswich Town</title>
-    <desc lang="en">Each Premier League game from the 2026/27 season condensed into an individual 26-minute highlights show.</desc>
-    <category lang="en">Sport</category>
-  </programme>
   <programme start="20261202180000 +0000" stop="20261202183000 +0000" channel="HubPremier1.sg">
     <title lang="en">PL STORIES</title>
     <desc lang="en">The centrepiece of the Premier League Originals strand, PL Stories showcases the personalities who have shaped the Premier League era, and tells their stories with location interviews and high-end filming styles.</desc>
@@ -694,11 +689,6 @@
     <desc lang="en">Live match action from the latest match round of the Premier League, with insight, analysis, and reaction from our expert panel of studio guests.</desc>
     <category lang="en">Sport</category>
   </programme>
-  <programme start="20261202160000 +0000" stop="20261202175500 +0000" channel="HubPremier2.sg">
-    <title lang="en">Coventry City vs Ipswich Town (MW13)</title>
-    <desc lang="en">Premier League 2026/27 · The 35th season of the Premier League sees Arsenal defend its title against a host of teams keen for glory themselves. 20 teams are in the mix but only 1 champion will emerge ultimately.</desc>
-    <category lang="en">Sport</category>
-  </programme>
   <programme start="20261202175500 +0000" stop="20261202182500 +0000" channel="HubPremier2.sg">
     <title lang="en">Netbusters 2026/27</title>
     <desc lang="en">Relive the best action from the Premier League with this fast-paced ISO angle highlights show, featuring every game and every goal from each matchround.</desc>
@@ -970,6 +960,11 @@
     <desc lang="en">Premier League 2026/27 · The 35th season of the Premier League sees Arsenal defend its title against a host of teams keen for glory themselves. 20 teams are in the mix but only 1 champion will emerge ultimately.</desc>
     <category lang="en">Sport</category>
   </programme>
+  <programme start="20261206180000 +0000" stop="20261206200000 +0000" channel="HubPremier2.sg">
+    <title lang="en">Bournemouth vs Hull City (MW14)</title>
+    <desc lang="en">Premier League 2026/27 · The 35th season of the Premier League sees Arsenal defend its title against a host of teams keen for glory themselves. 20 teams are in the mix but only 1 champion will emerge ultimately.</desc>
+    <category lang="en">Sport</category>
+  </programme>
   <programme start="20261202160000 +0000" stop="20261202200500 +0000" channel="HubPremier3.sg">
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
@@ -1168,6 +1163,10 @@
     <category lang="en">Sport</category>
   </programme>
   <programme start="20261206171500 +0000" stop="20261206181500 +0000" channel="HubPremier4.sg">
+    <title lang="en">End of Transmission</title>
+    <category lang="en">Sport</category>
+  </programme>
+  <programme start="20261206181500 +0000" stop="20261206220000 +0000" channel="HubPremier4.sg">
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
