@@ -47,6 +47,14 @@ CC = {"us": "US", "uk": "UK", "gb": "UK", "ie": "UK", "ca": "CA", "tr": "TR", "i
 
 # (group regex or None, name regex, logo). "" = leave it to the provider. Checked before everything else.
 FIRST = [
+    # the league replay channels (owner, 2 Dec 2026: "they had the league logos"; "EPL" below matched inside
+    # "REPLAY" and gave all of them the football picture)
+    (None, r"^\s*PL\s+(REPLAY|HIGHLIGHTS)", TVLOGOS + "countries/international/beinsports/old/stacked/bein-sports-premier-league-int.png"),
+    (None, r"^\s*LALIGA\s+(REPLAY|HIGHLIGHTS)", TVLOGOS + "countries/united-kingdom/laliga-tv-uk.png"),
+    (None, r"^\s*SERIE\s*A\s+(REPLAY|HIGHLIGHTS)", "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/Serie_A_logo_2022.svg/500px-Serie_A_logo_2022.svg.png"),
+    (None, r"\bNBA:?\s+REPLAY", TVLOGOS + "countries/united-states/nba-tv-us.png"),
+    (None, r"\bNFL\s+REPLAY", TVLOGOS + "countries/united-states/nfl-network-us.png"),
+    (None, r"\bNHL\s+REPLAY", TVLOGOS + "countries/united-states/nhl-network-us.png"),
     # owner, 10 Nov 2026: the MLS group showed the provider's NBA picture, Al Arabiya a Shahid one
     (r"\bMLS\b", r".", TVLOGOS + "countries/united-states/mls-logo-us.png"),
     # S Sport 1 and 2 (owner, 2 Dec 2026: "unify the logo to the one without the white background"): one logo for both
@@ -183,7 +191,7 @@ GROUP_BRANDS = [
     (r"TENNIS", "gen/tennis.png"),
     (r"ONBOARD|FORMULA", "f1.png"),
     (r"HBO\s*MAX|^🇬🇧 \| MAX|\bMAX\s*(ᴘᴘᴠ|PPV)", "gen/max_ppv.png"),
-    (r"SOCCER|CUP GAMES|FOOTBALL|UEFA|EPL", "gen/football.png"),
+    (r"SOCCER|CUP GAMES|FOOTBALL|UEFA|\bEPL\b", "gen/football.png"),
     (r"PPV EVENT|PAY PER VIEW|LIVE EVENTS?$|^🔥", "gen/ppv.png"),
     (r"ISLAM|اسلام|إسلام|QURAN|قرآن", "quran.png"),
     (r"\bSN\s*\+|SPORTSNET|ROGERS", TVLOGOS + "countries/canada/sportsnet-ca.png"),
