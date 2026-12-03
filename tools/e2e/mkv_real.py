@@ -28,7 +28,11 @@ with sync_playwright() as pw:
     pg.evaluate("""()=>{document.body.innerHTML='<video id="v" muted playsinline controls></video>'; window.LOG=[]; window.FAIL=null;}""")
     pg.add_script_tag(path="ios/mkv.js")
     for num, u in links:
-        head = urllib.request.urlopen(urllib.request.Request(u, headers={"Range": "bytes=0-3", "User-Agent": "Mozilla/5.0 (iPhone) Safari/604.1"}), timeout=40).read()
+        try:
+            head = urllib.request.urlopen(urllib.request.Request(u, headers={"Range": "bytes=0-63", "User-Agent": "Mozilla/5.0 (iPhone) Safari/604.1"}), timeout=40).read(64)
+        except urllib.error.HTTPError as ex:
+            print(f"episode {num}: our server answered {ex.code}: {ex.read()[:200]!r} {dict(ex.headers).get('x-px-hops', '')}"); time.sleep(3); continue
+        time.sleep(2)
         kind = "MKV" if head[:4] == b"\x1a\x45\xdf\xa3" else "MP4/other"
         print(f"episode {num}: the file is {kind}")
         if kind != "MKV": continue
