@@ -998,8 +998,20 @@ class LiveActivity : BaseActivity() {
                 val p = h.bindingAdapterPosition
                 when {
                     k == KeyEvent.KEYCODE_DPAD_LEFT -> { openGroups(); true }
-                    k == KeyEvent.KEYCODE_DPAD_DOWN && p == itemCount - 1 && itemCount > 1 -> { jumpTo(channelsRv, 0); true }
+                    // the end wraps to the top only on a fresh press: a held DOWN stops at the last channel
+                    k == KeyEvent.KEYCODE_DPAD_DOWN && p == itemCount - 1 && itemCount > 1 -> { if (e.repeatCount == 0) jumpTo(channelsRv, 0); true }
                     k == KeyEvent.KEYCODE_DPAD_UP && p == 0 && itemCount > 1 && e.repeatCount == 0 -> { jumpTo(channelsRv, itemCount - 1); true }
+                    // one row at a time, always the next one (owner, 2 Dec 2026: holding DOWN sometimes jumped far back
+                    // instead of going on: the next row was not laid out yet and Android's focus search picked another)
+                    (k == KeyEvent.KEYCODE_DPAD_DOWN || k == KeyEvent.KEYCODE_DPAD_UP) && p != RecyclerView.NO_POSITION -> {
+                        val t = if (k == KeyEvent.KEYCODE_DPAD_DOWN) p + 1 else p - 1
+                        if (t in 0 until itemCount) {
+                            val v = channelsRv.findViewHolderForAdapterPosition(t)?.itemView
+                            if (v != null) v.requestFocus()
+                            else { channelsRv.scrollToPosition(t); channelsRv.post { channelsRv.findViewHolderForAdapterPosition(t)?.itemView?.requestFocus() } }
+                        }
+                        true
+                    }
                     else -> false
                 }
             }
