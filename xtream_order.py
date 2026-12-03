@@ -77,6 +77,8 @@ GROUP_LEADS = [
                             r"^DMC\b(?!.*DRAMA)", r"^DMC\s*DRAMA", r"^NILE\b", r"^SADA\s*(EL|AL)\s*BA?LA?D"]),
     (r"^UK\b.*NEWS", [r"BBC WORLD"]),
     (r"AUSTRALIA|ᴀᴜꜱᴛʀᴀʟɪᴀ", [r"\bESPN\b", r"\bFOX\b"]),  # owner: ESPN and Fox first in Australia
+    # owner, 2 Dec 2026: "make RMC channels at top of the group" (France): RMC Sport, then the other RMC channels
+    (r"FRANCE|🇫🇷", [r"^(FR:?\s*)?RMC\s*SPORT", r"^(FR:?\s*)?RMC\b"]),
     # owner, 28 Oct 2026: Canada - Sportsnet first, then TSN
     (r"CANADA\s*-\s*TSN\s*-\s*SN", [r"SPORTSNET\s*(360|EAST|ONE|ONTARIO|PACIFIC|WEST)", r"SPORTSNET", r"^TSN\s*\d|^TSN\b"]),
     # owner, 28 Oct 2026: USA Network first in its package, then TNT, TBS, truTV, LiveNOW from Fox, Fox, Weather
