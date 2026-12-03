@@ -1,6 +1,6 @@
 name: "EPG probe (one-off)"
 # owner, 2 Dec 2026: "add all Australian channels' EPG, main sources" and "the Spanish / Italian EPGs I already
-# have, and more", then "the Portuguese and Turkish, beIN TR": list what the owner's guide links carry for these countries, and what the broadcasters' own
+# have, and more", then "the Portuguese and Turkish, beIN TR", then "Germany and France": list what the owner's guide links carry for these countries, and what the broadcasters' own
 # guides answer, before any channel is matched
 on:
   push:
@@ -13,7 +13,7 @@ jobs:
     steps:
       - run: |
           mkdir -p out; UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36"
-          for n in portugal:https://iptv-epg.org/files/epg-pt.xml turkey:https://iptv-epg.org/files/epg-tr.xml; do
+          for n in germany:https://cdn.epg.guru/7dayiptv/Germany.xml.gz; do
             k=${n%%:*}; u=${n#*:}
             curl -sL -A "$UA" -m 120 -o raw_$k "$u" -w "GET $k %{http_code} %{size_download}\n"
             (gzip -t raw_$k 2>/dev/null && zcat raw_$k || cat raw_$k) > $k.xml
