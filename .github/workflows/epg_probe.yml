@@ -44,6 +44,6 @@ jobs:
                    "https://www.movistarplus.es/programacion-tv?v=json" \
                    "https://ottcache.dof6.com/movistarplus/webplayer/OTT/epg?from=$(date -u +%Y-%m-%dT00:00:00)&span=1&channel=" \
                    "https://www.rtve.es/api/programas/" ; do
-            curl -sL -A "$UA" -m 40 -o /tmp/r "$u" -w "%{http_code} %{content_type} %{size_download} $u\n"; head -c 300 /tmp/r | tr '\n' ' '; echo; done
+            curl -sL -A "$UA" -m 40 -o /tmp/r "$u" -w "%{http_code} %{content_type} %{size_download} $u\n" || true; head -c 300 /tmp/r | tr '\n' ' '; echo; done
           cd out && git init -q -b epg-probe && git add . && git -c user.name=probe -c user.email=probe@x commit -qm probe \
             && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" epg-probe
