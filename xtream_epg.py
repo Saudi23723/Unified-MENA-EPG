@@ -419,6 +419,15 @@ for f in sorted(glob.glob("xtream/*/channel_map.json")):
             _before = [x["category_id"] for x in json.load(open(f"{play}/hidden_live.json", encoding="utf-8")).get("cats", [])]
         except Exception:
             _before = []
+        # the order never moves (owner, 2 Dec 2026: "neither you nor the server moves anything, keep the order as it is"):
+        # every group ever seen keeps its place in hidden_order.json, also while the provider's list leaves it out for a
+        # while, so it comes back where it was; only a group never seen before goes to the end
+        try:
+            _mem = json.load(open(f"{play}/hidden_order.json", encoding="utf-8"))
+        except Exception:
+            _mem = []
+        _mem = _mem + [c_ for c_ in _before if c_ not in set(_mem)]
+        _before = _mem
         if _before:
             _at = {cid: i for i, cid in enumerate(_before)}
             _new = [x for x in hcats if x["category_id"] not in _at]
@@ -426,6 +435,7 @@ for f in sorted(glob.glob("xtream/*/channel_map.json")):
             if _new:
                 print(f"{name}: new hidden group(s) at the end: " + ", ".join(x["category_name"] for x in _new))
         dump({"cats": hcats, "streams": hstreams, "copies": copies}, f"{play}/hidden_live.json")
+        dump(_mem + [x["category_id"] for x in hcats if x["category_id"] not in set(_mem)], f"{play}/hidden_order.json")
         print(f"{name}: {len(hcats)} hidden groups, {len(hstreams)} channels built for SAUDI.TV")
     elif copies:
         # no provider list for this playlist (Argon): the file still carries the copies (FOX Weather 4th in USA)
