@@ -12484,12 +12484,14 @@
  {
   "stream_id": 33525,
   "name": "TRT Spor 1 HD",
-  "group": "🇹🇷 | SPOR"
+  "group": "🇹🇷 | SPOR",
+  "epg": "l:turkey/TRTSPOR.tr"
  },
  {
   "stream_id": 634994,
   "name": "TRT Sport 2 HD",
-  "group": "🇹🇷 | SPOR"
+  "group": "🇹🇷 | SPOR",
+  "epg": "l:turkey/TRTSPORYILDIZ.tr"
  },
  {
   "stream_id": 635002,
@@ -12592,27 +12594,32 @@
  {
   "stream_id": 851322,
   "name": "TABII SPORT 1",
-  "group": "🇹🇷 | SPOR"
+  "group": "🇹🇷 | SPOR",
+  "epg": "r:tabii_spor_1_10_epg/TabiiSpor1.tr"
  },
  {
   "stream_id": 851323,
   "name": "TABII SPORT 2",
-  "group": "🇹🇷 | SPOR"
+  "group": "🇹🇷 | SPOR",
+  "epg": "r:tabii_spor_1_10_epg/TabiiSpor2.tr"
  },
  {
   "stream_id": 851324,
   "name": "TABII SPORT 3",
-  "group": "🇹🇷 | SPOR"
+  "group": "🇹🇷 | SPOR",
+  "epg": "r:tabii_spor_1_10_epg/TabiiSpor3.tr"
  },
  {
   "stream_id": 851325,
   "name": "TABII SPORT 4",
-  "group": "🇹🇷 | SPOR"
+  "group": "🇹🇷 | SPOR",
+  "epg": "r:tabii_spor_1_10_epg/TabiiSpor4.tr"
  },
  {
   "stream_id": 851326,
   "name": "TABII SPORT 5",
-  "group": "🇹🇷 | SPOR"
+  "group": "🇹🇷 | SPOR",
+  "epg": "r:tabii_spor_1_10_epg/TabiiSpor5.tr"
  },
  {
   "stream_id": 851327,
@@ -12826,7 +12833,8 @@
  {
   "stream_id": 121962,
   "name": "Sinema TV Aİle 1 HD",
-  "group": "🇹🇷 | SINEMA"
+  "group": "🇹🇷 | SINEMA",
+  "epg": "l:turkey/SinemaTVAile.tr"
  },
  {
   "stream_id": 134289,
@@ -15598,32 +15606,38 @@
  {
   "stream_id": 70886,
   "name": "TV Cine Action HD",
-  "group": "🇵🇹 | PORTUGAL"
+  "group": "🇵🇹 | PORTUGAL",
+  "epg": "l:portugal/TVCineAction.pt"
  },
  {
   "stream_id": 72032,
   "name": "TV Cine Action 4K",
-  "group": "🇵🇹 | PORTUGAL"
+  "group": "🇵🇹 | PORTUGAL",
+  "epg": "l:portugal/TVCineAction.pt"
  },
  {
   "stream_id": 70884,
   "name": "TV Cine Edition HD",
-  "group": "🇵🇹 | PORTUGAL"
+  "group": "🇵🇹 | PORTUGAL",
+  "epg": "l:portugal/TVCineEdition.pt"
  },
  {
   "stream_id": 72033,
   "name": "TV Cine Edition 4K",
-  "group": "🇵🇹 | PORTUGAL"
+  "group": "🇵🇹 | PORTUGAL",
+  "epg": "l:portugal/TVCineEdition.pt"
  },
  {
   "stream_id": 70883,
   "name": "TV CINE TOP HD",
-  "group": "🇵🇹 | PORTUGAL"
+  "group": "🇵🇹 | PORTUGAL",
+  "epg": "l:portugal/TVCineTop.pt"
  },
  {
   "stream_id": 72035,
   "name": "TV Cine Top 4K",
-  "group": "🇵🇹 | PORTUGAL"
+  "group": "🇵🇹 | PORTUGAL",
+  "epg": "l:portugal/TVCineTop.pt"
  },
  {
   "stream_id": 70890,
@@ -15774,7 +15788,8 @@
  {
   "stream_id": 822276,
   "name": "CMUSIC",
-  "group": "🇵🇹 | PORTUGAL"
+  "group": "🇵🇹 | PORTUGAL",
+  "epg": "l:portugal/CMusicTV.pt"
  },
  {
   "stream_id": 71944,
