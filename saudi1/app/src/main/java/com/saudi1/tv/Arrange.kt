@@ -46,10 +46,30 @@ object Arrange {
     var shownGroups: Set<String>
         get() = if (has("gs_" + pl())) App.prefs.getStringSet("gs_" + pl(), emptySet()) ?: emptySet() else def()?.shown ?: emptySet()
         set(v) = App.prefs.edit().putStringSet("gs_" + pl(), HashSet(v)).apply()
-    fun isHidden(id: String) = id in hiddenGroups || (id in defaultHidden && id !in shownGroups)
+    /** each group's name by its number, from the last build: a hidden group the viewer showed stays shown when it
+     *  comes back under another number (owner, 2 Dec 2026: Strong's new Russian / Italian / Spanish groups, shown
+     *  while the device had found them itself, went back to hidden once the playlist carried them) */
+    @Volatile var nameOf: Map<String, String> = emptyMap()
+    private val SC = "ᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴘǫʀꜱᴛᴜᴠᴡxʏᴢ"; private val PL = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+    // the flag stays part of it ("🇬🇧 | UEFA PPV" is not "🇺🇸 | UEFA PPV"), small capitals and ᴴᴰ count as letters
+    fun nkey(n: String?): String {
+        val b = StringBuilder()
+        (n ?: "").codePoints().forEach { cp ->
+            if (cp in 0x1F1E6..0x1F1FF) b.append('a' + (cp - 0x1F1E6))
+            else { val c = String(Character.toChars(cp)); val i = if (c.length == 1) SC.indexOf(c[0]) else -1; b.append(if (i >= 0) PL[i].toString() else c) }
+        }
+        return java.text.Normalizer.normalize(b.toString(), java.text.Normalizer.Form.NFKC).replace(Regex("[^A-Za-z0-9]"), "")
+            .let { t -> t.takeWhile { it.isLowerCase() } + t.dropWhile { it.isLowerCase() }.uppercase() }
+    }
+    var shownNames: Set<String>
+        get() = App.prefs.getStringSet("gsn_" + pl(), emptySet()) ?: emptySet()
+        set(v) = App.prefs.edit().putStringSet("gsn_" + pl(), HashSet(v)).apply()
+    fun isHidden(id: String) = id in hiddenGroups ||
+        (id in defaultHidden && id !in shownGroups && nkey(nameOf[id]).let { it.length < 3 || it !in shownNames })
     fun setHidden(id: String, hide: Boolean) {
-        if (hide) { hiddenGroups = hiddenGroups + id; shownGroups = shownGroups - id }
-        else { hiddenGroups = hiddenGroups - id; if (id in defaultHidden) shownGroups = shownGroups + id }
+        val k = nkey(nameOf[id])
+        if (hide) { hiddenGroups = hiddenGroups + id; shownGroups = shownGroups - id; if (k.length >= 3) shownNames = shownNames - k }
+        else { hiddenGroups = hiddenGroups - id; if (id in defaultHidden) { shownGroups = shownGroups + id; if (k.length >= 3) shownNames = shownNames + k } }
     }
     // the viewer's own names for groups (owner, 26 Nov 2026: a keyboard with emoji for whoever wants to rename);
     // kept by group number per playlist, like the order; an adult group keeps its name (the parental lock reads it)

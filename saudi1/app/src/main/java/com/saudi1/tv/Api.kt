@@ -277,6 +277,7 @@ object Api {
         } catch (e: Exception) { }
         for (g in extras) { order.add(g); dh.add(g.id) }
         Arrange.defaultHidden = dh
+        Arrange.nameOf = map.mapValues { it.value.name }
         for ((id, cat, pos) in copies) {
             val ch = ids[id] ?: continue; val g = map[cat] ?: continue
             if (g.channels.any { it.id == id }) continue
