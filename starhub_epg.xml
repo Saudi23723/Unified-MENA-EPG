@@ -24,11 +24,6 @@
     <display-name lang="en">Hub Premier 6</display-name>
     <icon src="https://poster.starhubgo.com/Linear_Channels2/226_1920x1080_HTV.png?w=272" />
   </channel>
-  <programme start="20261202143000 +0000" stop="20261202150000 +0000" channel="HubPremier1.sg">
-    <title lang="en">MATCH HIGHLIGHTS 26/27 MW13 Coventry City v Ipswich Town</title>
-    <desc lang="en">Each Premier League game from the 2026/27 season condensed into an individual 26-minute highlights show.</desc>
-    <category lang="en">Sport</category>
-  </programme>
   <programme start="20261202150000 +0000" stop="20261202160000 +0000" channel="HubPremier1.sg">
     <title lang="en">THE CATCH-UP SHOW</title>
     <desc lang="en">The Catch-Up Show is your chance to relive the 'best bits'  from across the Premier League week with a compilation of all PLP content and programming.</desc>
@@ -1178,6 +1173,10 @@
     <category lang="en">Sport</category>
   </programme>
   <programme start="20261206143000 +0000" stop="20261206150500 +0000" channel="HubPremier4.sg">
+    <title lang="en">End of Transmission</title>
+    <category lang="en">Sport</category>
+  </programme>
+  <programme start="20261206150500 +0000" stop="20261206171500 +0000" channel="HubPremier4.sg">
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
