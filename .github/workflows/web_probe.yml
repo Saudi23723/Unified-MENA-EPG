@@ -1,0 +1,67 @@
+name: "Safari probe (one-off)"
+# owner, 2 Dec 2026: an Argon episode (عنبر الموت) shows "media error 4" in Safari. What file is it, and what does
+# our server hand Safari for it? Nothing secret is printed (codes, logins and links are masked).
+on:
+  push:
+    branches: [preview]
+    paths: [".github/workflows/web_probe.yml", "tools/e2e/web_pick.js"]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    env:
+      CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      ACC: 6ebea2f90132db027f0713f5ca1ffa01
+    steps:
+      - uses: actions/checkout@v4
+      - name: The newest iPhone devices
+        run: |
+          API=https://api.cloudflare.com/client/v4/accounts/$ACC/workers/scripts
+          DB=$(curl -sS "$API/saudi1/settings" -H "Authorization: Bearer $CF_TOKEN" | python3 -c 'import json,sys; print([b for b in json.load(sys.stdin)["result"]["bindings"] if b["type"]=="d1"][0]["id"])')
+          KEY=$(python3 -c 'import secrets; print(secrets.token_hex(16))'); echo "::add-mask::$KEY"
+          META=$(python3 -c 'import json,sys; print(json.dumps({"main_module":"worker.js","compatibility_date":"2024-09-01","bindings":[{"type":"d1","name":"DB","id":sys.argv[1]},{"type":"secret_text","name":"KEY","text":sys.argv[2]}]}))' "$DB" "$KEY")
+          curl -sS -o /dev/null -w "upload %{http_code}\n" -X PUT "$API/saudi1-webpick" -H "Authorization: Bearer $CF_TOKEN" \
+            -F "metadata=$META;type=application/json" -F 'worker.js=@tools/e2e/web_pick.js;type=application/javascript+module;filename=worker.js'
+          curl -sS -o /dev/null -w "subdomain %{http_code}\n" -X POST "$API/saudi1-webpick/subdomain" -H "Authorization: Bearer $CF_TOKEN" -H "Content-Type: application/json" --data '{"enabled":true,"previews_enabled":false}'
+          for i in $(seq 1 24); do curl -s -H "x-key: $KEY" https://saudi1-webpick.1saifsaudi.workers.dev/ > d.json; python3 -c 'import json; json.load(open("d.json"))' 2>/dev/null && break; sleep 5; done
+          python3 -c 'import json; [print("::add-mask::"+x["code"]) for x in json.load(open("d.json"))]; [print(x["model"], x["seen"]) for x in json.load(open("d.json"))]'
+      - name: The episode, through our server
+        run: |
+          python3 - <<'PY'
+          import json, urllib.request, urllib.parse, time
+          SITE = "https://saudi1.1saifsaudi.workers.dev"
+          def get(u, hdr=None, n=None):
+              r = urllib.request.urlopen(urllib.request.Request(u, headers=hdr or {"User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Safari/604.1"}), timeout=40)
+              return r, (r.read(n) if n else r.read())
+          devs = json.load(open("d.json"))
+          dev = None
+          for d in devs:
+              r, b = get(SITE + "/api/device?code=" + d["code"] + "&model=" + d["model"]); o = json.loads(b)
+              if o.get("status") == "active" and any(p.get("name") == "argon" for p in o.get("playlists", [])): dev = (d, o); break
+          if not dev: print("no active iPhone device with Argon"); raise SystemExit
+          d, o = dev; p = [p for p in o["playlists"] if p["name"] == "argon"][0]
+          for s in (p["user"], p["pass"]): print("::add-mask::" + s)
+          api = lambda a, x="": p["server"] + "/player_api.php?username=" + urllib.parse.quote(p["user"]) + "&password=" + urllib.parse.quote(p["pass"]) + "&action=" + a + x
+          _, b = get(api("get_series")); ser = json.loads(b)
+          hit = [s for s in ser if "عنبر الموت" in (s.get("name") or "")]
+          print("series found:", [(s["name"], s["series_id"]) for s in hit][:5])
+          if not hit: raise SystemExit
+          _, b = get(api("get_series_info", "&series_id=%s" % hit[0]["series_id"])); info = json.loads(b)
+          eps = [e for k in sorted(info.get("episodes", {}), key=lambda x: int(x) if str(x).isdigit() else 0) for e in info["episodes"][k]]
+          from collections import Counter
+          print("episodes:", len(eps), "file types:", Counter(e.get("container_extension") for e in eps))
+          print("first ones:", [(e.get("season"), e.get("episode_num"), e.get("container_extension")) for e in eps[:6]])
+          for e in eps[:2]:
+              link = p["server"] + "/series/" + urllib.parse.quote(p["user"]) + "/" + urllib.parse.quote(p["pass"]) + "/" + str(e["id"]) + "." + e["container_extension"]
+              u = SITE + "/api/px?code=" + d["code"] + "&u=" + urllib.parse.quote(link, safe="")
+              try:
+                  r, head = get(u, {"Range": "bytes=0-63", "User-Agent": "Mozilla/5.0 (iPhone) Safari/604.1"}, 64)
+                  sig = head[:8].hex()
+                  kind = "MKV (Matroska)" if head[:4] == b"\x1a\x45\xdf\xa3" else "MP4" if b"ftyp" in head[:12] else "TS" if head[:1] == b"G" else "other: " + head[:40].decode("latin-1", "replace")
+                  print("episode", e.get("episode_num"), "." + e["container_extension"], "| px:", r.status, r.headers.get("Content-Type"), "| first bytes", sig, "→", kind)
+              except Exception as ex:
+                  print("episode", e.get("episode_num"), "| px failed:", getattr(ex, "code", ""), str(ex)[:120])
+          PY
+      - name: Remove the throw-away worker
+        if: always()
+        run: |
+          curl -sS -o /dev/null -w "%{http_code}\n" -X DELETE "https://api.cloudflare.com/client/v4/accounts/$ACC/workers/scripts/saudi1-webpick?force=true" -H "Authorization: Bearer $CF_TOKEN"
