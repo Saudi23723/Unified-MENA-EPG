@@ -350,7 +350,16 @@ a.btn{display:block;margin-top:22px;background:#10b981;color:#04130d;font-weight
       if (!r.ok) return Response.redirect(url.origin + "/apk", 302);
       return new Response(r.body, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=120" } });
     }
-    if (p === "/apk" || p === "/apk/") return Response.redirect("https://github.com/Saudi23723/Unified-MENA-EPG/releases/download/saudi1/SAUDI1.apk", 302);
+    // the app file itself from here (owner, 2 Dec 2026: a Chromecast got "problem parsing the package" from Downloader):
+    // GitHub now sends the file from release-assets.githubusercontent.com, a host some TVs' networks / DNS do not reach,
+    // so this link no longer sends the device there: it fetches the file and hands it over itself, as an .apk
+    if (p === "/apk" || p === "/apk/" || p === "/apk/SAUDI1.apk") {
+      const r = await fetch("https://github.com/Saudi23723/Unified-MENA-EPG/releases/download/saudi1/SAUDI1.apk", { redirect: "follow" });
+      if (!r.ok) return Response.redirect("https://github.com/Saudi23723/Unified-MENA-EPG/releases/download/saudi1/SAUDI1.apk", 302);
+      const h = { "Content-Type": "application/vnd.android.package-archive", "Content-Disposition": "attachment; filename=SAUDI1.apk", "Cache-Control": "no-store" };
+      const len = r.headers.get("Content-Length"); if (len) h["Content-Length"] = len;
+      return new Response(r.body, { headers: h });
+    }
 
     // ---- the owner's admin page ----
     if (p === "/" || p === "/admin") return new Response(PAGE, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
