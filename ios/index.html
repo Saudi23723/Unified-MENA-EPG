@@ -114,6 +114,7 @@ header h1{flex:1;margin:0;font-size:20px;font-weight:700;white-space:nowrap;over
 
 <div id="toast"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.13/hls.min.js"></script>
+<script src="/tv/mkv.js"></script>
 <script>
 (function () {
   "use strict";
@@ -351,7 +352,7 @@ header h1{flex:1;margin:0;font-size:20px;font-weight:700;white-space:nowrap;over
   window.nativeEnded = function (k) { if (k) LS.del("pos_" + k); };
   function play(url, title, k, from, isLive) {
     if (NATIVE) { live = isLive; NATIVE.postMessage({ url: url, title: title, live: !!isLive, from: from || 0, key: k || "" }); return; }
-    live = isLive; key = k || ""; retry = 0;
+    live = isLive; key = k || ""; retry = 0; st.fromMs = from || 0; st.mkvTried = false; if (st.mkv) { st.mkv.stop(); st.mkv = null; }
     // every provider link is http (probe, 25 Nov 2026: all 7 relays send the player to http port 80/8080), and a page
     // opened over https may not play http video (Safari just keeps loading): so the video always comes through our server
     st.viaPx = location.protocol === "https:";
@@ -385,6 +386,24 @@ header h1{flex:1;margin:0;font-size:20px;font-weight:700;white-space:nowrap;over
     // Safari can hang on a link without any error (owner, 25 Nov 2026: "only loading"): nothing playing after 9 s counts as a failure, so the retry / our-server route start
     clearTimeout(stallT); stallT = setTimeout(function () { if (cur === "play" && st.url === raw && v.paused !== undefined && (v.readyState < 3 || v.currentTime === 0) && !v.error) fail("no data after 9 s"); }, 9000);
   }
+  // a film in a Matroska (MKV) box, often called .mp4 by the provider (Argon, 2 Dec 2026): Safari cannot open the box,
+  // so mkv.js takes the picture and the sound out of it as it plays and hands them to Safari in MP4 (nothing re-encoded)
+  function tryMkv(why) {
+    if (st.mkvTried || live || !st.url || !window.MKV || !MKV.supported() || location.protocol !== "https:") return false;
+    st.mkvTried = true; clearTimeout(stallT); msg("Opening…");
+    var via = pxBase() + "?code=" + code() + "&u=" + encodeURIComponent(st.url), raw = st.url;
+    fetch(via, { headers: { Range: "bytes=0-3" } }).then(function (r) { return r.arrayBuffer(); }).then(function (ab) {
+      if (cur !== "play" || st.url !== raw) return;
+      var b = new Uint8Array(ab);
+      if (!(b[0] === 0x1A && b[1] === 0x45 && b[2] === 0xDF && b[3] === 0xA3)) { done(why); return; }
+      if (hls) { hls.destroy(); hls = null; }
+      st.mkv = MKV.play(v, via, st.fromMs, function (w) { st.mkv = null; done("MKV: " + w); });
+      // Safari may not start by itself this long after the tap: then the ▶ on the picture starts it
+      var once = function () { v.removeEventListener("canplay", once); setTimeout(function () { if (st.mkv && v.paused) { msg("Tap ▶ to play"); v.controls = true; } }, 800); };
+      v.addEventListener("canplay", once);
+    }).catch(function () { done(why); });
+    return true;
+  }
   function fail(why) {
     // the reason is shown (owner, 25 Nov 2026: "not available" alone says nothing): HLS error, HTTP code or the video element's code
     if (!why && v.error) why = "media error " + v.error.code;
@@ -392,6 +411,11 @@ header h1{flex:1;margin:0;font-size:20px;font-weight:700;white-space:nowrap;over
     if (live && retry < 2) { retry++; msg("Reconnecting…"); setTimeout(function () { if (cur === "play") load(st.url, 0); }, 1500); return; }
     // playing it directly did not work: once, try the same link through our server
     if (!st.viaPx && st.url) { st.viaPx = true; retry = 0; msg("Trying another route…"); var f = v.currentTime > 0 ? v.currentTime * 1000 : 0; setTimeout(function () { if (cur === "play") load(st.url, live ? 0 : f); }, 300); return; }
+    if (st.mkv) { if (v.error) { st.mkv.stop(); st.mkv = null; done("MKV: media error " + v.error.code); } return; }
+    if (tryMkv(why)) return;
+    done(why);
+  }
+  function done(why) {
     // the file's own type in the message (owner, 2 Dec 2026: an Argon episode would not play): .mkv / .avi never play in Safari
     var fx = (String(st.url || "").match(/\.(\w{2,4})(?:$|\?)/) || [, ""])[1];
     // a film Safari cannot read (an MKV file, even one the provider calls .mp4: Argon, 2 Dec 2026) plays in the free
@@ -407,7 +431,7 @@ header h1{flex:1;margin:0;font-size:20px;font-weight:700;white-space:nowrap;over
   v.addEventListener("waiting", function () { if (live) msg("Loading…"); });
   v.addEventListener("timeupdate", function () { if (key && v.currentTime > 60 && Math.floor(v.currentTime) % 10 === 0) LS.set("pos_" + key, String(Math.floor(v.currentTime * 1000))); });
   v.addEventListener("ended", function () { if (key) LS.del("pos_" + key); if (key.charAt(0) === "e" && st.season && st.season[st.epIdx + 1]) { $("eps").querySelectorAll(".row")[st.epIdx + 1].click(); } });
-  function stopPlay() { clearTimeout(stallT); if (hls) { hls.destroy(); hls = null; } v.pause(); v.removeAttribute("src"); try { v.load(); } catch (e) { } msg(""); }
+  function stopPlay() { if (st.mkv) { st.mkv.stop(); st.mkv = null; } clearTimeout(stallT); if (hls) { hls.destroy(); hls = null; } v.pause(); v.removeAttribute("src"); try { v.load(); } catch (e) { } msg(""); }
   $("pback").onclick = back;
   // the bar hides after 4 s; a tap shows it again; a swipe up / down changes the channel
   function wake() { $("s-play").classList.remove("calm"); clearTimeout(calmT); calmT = setTimeout(function () { $("s-play").classList.add("calm"); }, 4000); }
