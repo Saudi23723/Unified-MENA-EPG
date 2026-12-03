@@ -37,6 +37,7 @@ class StudyBookActivity : BaseActivity() {
     override val alwaysDark = true
 
     private lateinit var web: WebView
+    private val VIDEO_URL = Regex("\\.(mp4|m4v|webm|mov|m3u8|mpd)(\\?|$)|/videos?/|vimeo|wistia|brightcove|kaltura|jwplayer|mediadelivery|bunnycdn", RegexOption.IGNORE_CASE)
     private lateinit var clipper: ClipFrame
     private lateinit var pad: LinearLayout
     /** The picture taken for the page being written, if one has been taken. */
@@ -70,6 +71,17 @@ class StudyBookActivity : BaseActivity() {
             if (unJs(r) == "closed") return@evaluateJavascript
             if (web.canGoBack()) web.goBack() else atStart()
         }
+    }
+
+    // The page rests while the book or another screen is in front of it, and is let go when the
+    // study book closes, instead of each visit leaving one more page running in memory.
+    override fun onResume() { super.onResume(); if (::web.isInitialized) web.onResume() }
+    override fun onPause() { if (::web.isInitialized) web.onPause(); super.onPause() }
+    override fun onDestroy() {
+        if (::web.isInitialized) try {
+            web.stopLoading(); (web.parent as? android.view.ViewGroup)?.removeView(web); web.destroy()
+        } catch (e: Exception) { }
+        super.onDestroy()
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -119,7 +131,7 @@ class StudyBookActivity : BaseActivity() {
             // Every video request the page makes is noted, so a player's file can be found and fetched.
             override fun shouldInterceptRequest(v: WebView?, req: android.webkit.WebResourceRequest?): android.webkit.WebResourceResponse? {
                 val u = req?.url?.toString() ?: return null
-                if (Regex("\\.(mp4|m4v|webm|mov|m3u8|mpd)(\\?|$)|/videos?/|vimeo|wistia|brightcove|kaltura|jwplayer|mediadelivery|bunnycdn", RegexOption.IGNORE_CASE).containsMatchIn(u))
+                if (VIDEO_URL.containsMatchIn(u))
                     synchronized(mediaSeen) { if (u !in mediaSeen) mediaSeen.add(u) }
                 return null
             }
@@ -127,6 +139,18 @@ class StudyBookActivity : BaseActivity() {
                 val u = req?.url?.toString() ?: return false
                 if (u.endsWith("/undefined")) return true
                 return false
+            }
+            // The page's drawing process ran out of memory or died (the bank's question list is
+            // nearly two thousand pictures). Unanswered, Android closes the whole app with it; so
+            // the screen is opened again on the page it was on.
+            override fun onRenderProcessGone(v: WebView?, detail: android.webkit.RenderProcessGoneDetail?): Boolean {
+                try { (v?.parent as? android.view.ViewGroup)?.removeView(v); v?.destroy() } catch (e: Exception) { }
+                if (!isFinishing) {
+                    Toast.makeText(this@StudyBookActivity, "The page ran out of memory — opening it again", Toast.LENGTH_SHORT).show()
+                    intent.removeExtra(EXTRA_GRAB_URL)
+                    recreate()
+                }
+                return true
             }
             override fun onPageFinished(v: WebView?, url: String?) {
                 if (!url.isNullOrEmpty()) prefs.edit().putString("study_last_url", url).apply()
@@ -974,15 +998,19 @@ class StudyBookActivity : BaseActivity() {
      * boxes. Asked to draw itself in software for the moment it takes, it hands back what is
      * really there.
      */
-    private fun pageShot(): android.graphics.Bitmap? = try {
+    private fun pageShot(): android.graphics.Bitmap? {
         val was = web.layerType
-        web.setLayerType(android.view.View.LAYER_TYPE_SOFTWARE, null)
-        val bmp = android.graphics.Bitmap.createBitmap(
-            web.width.coerceAtLeast(1), web.height.coerceAtLeast(1), android.graphics.Bitmap.Config.ARGB_8888)
-        web.draw(android.graphics.Canvas(bmp))
-        web.setLayerType(was, null)
-        bmp
-    } catch (e: Throwable) { null }
+        return try {
+            web.setLayerType(android.view.View.LAYER_TYPE_SOFTWARE, null)
+            val bmp = android.graphics.Bitmap.createBitmap(
+                web.width.coerceAtLeast(1), web.height.coerceAtLeast(1), android.graphics.Bitmap.Config.ARGB_8888)
+            web.draw(android.graphics.Canvas(bmp))
+            bmp
+        } catch (e: Throwable) { null }
+        // Always back to drawing on the graphics card: left drawing in software after a failed
+        // picture, every scroll of the page afterwards was slow.
+        finally { web.setLayerType(was, null) }
+    }
 
     /** The JavaScript that finds the figures and brings one of them, by number, into reach. */
     private fun figureJs(i: Int, action: String = "info") = """(function(idx, action){
