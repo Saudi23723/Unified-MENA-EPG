@@ -351,12 +351,16 @@ for f in sorted(glob.glob("xtream/*/channel_map.json")):
         # in the provider's country groups the main channel and the sports come first (owner, 2 Dec 2026, Strong's
         # Russian group: "these should be the first channels in the group", "and the Russia channel first too")
         _cc = {x["category_id"] for x in hcats if re.match(r"^\W+\s*\|\s*(RUSSIAN|ITALY|SPAIN|NEW ZEALAND)|^🇷🇺|^🇮🇹|^🇪🇸|^🇳🇿", x["category_name"])}
-        _sport = re.compile(r"MATCH|МАТЧ|SPORT|СПОРТ|FUTBOL|FOOTBALL|SETANTA|BOEC|KHL|EUROSPORT|DAZN|CALCIO|LALIGA|LA LIGA|DEPORT|ESPN|BOX TV|ARENA|AVTO|AUTO 24", re.I)
+        _sport = re.compile(r"SPORT|СПОРТ|FUTBOL|FOOTBALL|SETANTA|\bKHL\b|EUROSPORT|DAZN|CALCIO|LALIGA|LA LIGA|DEPORT|ESPN|BOX TV|ARENA|AVTO ?24|AUTO 24", re.I)
         def _rank(x):
+            if x["name"].lstrip().startswith("#"):          # the provider's "#### SPORT ####" lines: out of the way
+                return 4
             n = re.sub(r"^\s*[A-Z+]{1,6}\s*:\s*", "", x["name"]).upper()
-            if re.match(r"(RUSSIA|РОССИЯ)\s*(1|24|K|К)?\b(?!.*MATCH)", n) or re.match(r"^RAI\s*1\b|^LA\s*1\b|^TVNZ\s*1\b", n):
+            if re.match(r"(RUSSIA|ROSSIYA|РОССИЯ)[\s-]*(1|24)\b", n) or re.match(r"RAI\s*1\b|LA\s*1\b|TVNZ\s*1\b", n):
                 return 0
-            return 1 if _sport.search(n) else 2
+            if re.search(r"^MATCH|\bMATCH\b|МАТЧ", n) and not re.search(r"MATCH4|EUROPE", n):
+                return 1
+            return 2 if _sport.search(n) else 3
         if _cc:
             _pos = {id(x): i for i, x in enumerate(hstreams)}
             hstreams.sort(key=lambda x: (_rank(x) if x["category_id"] in _cc else 0, _pos[id(x)]))
