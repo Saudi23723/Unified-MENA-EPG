@@ -1,6 +1,6 @@
 name: "EPG probe (one-off)"
 # owner, 2 Dec 2026: "add all Australian channels' EPG, main sources" and "the Spanish / Italian EPGs I already
-# have, and more": list what the owner's guide links carry for these countries, and what the broadcasters' own
+# have, and more", then "the Portuguese and Turkish, beIN TR": list what the owner's guide links carry for these countries, and what the broadcasters' own
 # guides answer, before any channel is matched
 on:
   push:
@@ -13,7 +13,7 @@ jobs:
     steps:
       - run: |
           mkdir -p out; UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36"
-          for n in italy:https://cdn.epg.guru/7dayiptv/Italy.xml combined:https://iptv-epg.org/files/epg-rhtwyyuokk.xml iptvx:https://iptvx.one/EPG; do
+          for n in portugal:https://iptv-epg.org/files/epg-pt.xml turkey:https://iptv-epg.org/files/epg-tr.xml; do
             k=${n%%:*}; u=${n#*:}
             curl -sL -A "$UA" -m 120 -o raw_$k "$u" -w "GET $k %{http_code} %{size_download}\n"
             (gzip -t raw_$k 2>/dev/null && zcat raw_$k || cat raw_$k) > $k.xml
@@ -33,17 +33,5 @@ jobs:
           print(k,"channels with programmes:",len(cnt))
           P
           done
-          echo "== AU broadcasters"
-          D=$(date -u +%Y-%m-%d)
-          for u in "https://epg.abctv.net.au/processed/Sydney_$D.json" \
-                   "https://www.foxtel.com.au/webepg/ws/foxtel/channels?regionId=8336" \
-                   "https://www.foxtel.com.au/webepg/ws/foxtel/channels" \
-                   "https://www.sbs.com.au/guide/api/schedule?region=nsw" \
-                   "https://www.yourtv.com.au/api/guide?day=today&timezone=Australia%2FSydney&format=json&region=73" \
-                   "https://i.mjh.nz/au/Sydney/epg.xml.gz" \
-                   "https://www.movistarplus.es/programacion-tv?v=json" \
-                   "https://ottcache.dof6.com/movistarplus/webplayer/OTT/epg?from=$(date -u +%Y-%m-%dT00:00:00)&span=1&channel=" \
-                   "https://www.rtve.es/api/programas/" ; do
-            curl -sL -A "$UA" -m 40 -o /tmp/r "$u" -w "%{http_code} %{content_type} %{size_download} $u\n" || true; head -c 300 /tmp/r | tr '\n' ' '; echo; done
           cd out && git init -q -b epg-probe && git add . && git -c user.name=probe -c user.email=probe@x commit -qm probe \
             && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" epg-probe
