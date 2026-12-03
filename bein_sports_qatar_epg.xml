@@ -1333,15 +1333,6 @@
     <display-name lang="ar">الرابعة قرآن</display-name>
     <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/main/logos/alrabiaa_quran.png" />
   </channel>
-  <programme start="20261202123800 +0000" stop="20261202143700 +0000" channel="beIN4K.qa">
-    <title lang="en">F1 Qatar Grand Prix - 2026 - Main Race - FIA Formula 1 World Championship 2026</title>
-    <desc lang="en">24 Grand Prix from the Formula 1 Season are live and exclusive only on beIN.
-All Practices, Qualifiers and Races are available live with a choice of Arabic or English commentary.
-The 2026 season will consist of 6 Sprint Races within the 24 weekends.
-For the first time 11 Teams and 22 Drivers will compete to win the World Formula 1 Championships for</desc>
-    <category lang="ar">بطولة العالم للفورمولا وان</category>
-    <category lang="en">Formula One World Championship</category>
-  </programme>
   <programme start="20261202143700 +0000" stop="20261202162500 +0000" channel="beIN4K.qa">
     <title lang="en">Arsenal v Manchester City - English Premier League 2026/2027</title>
     <desc lang="en">Having lost six consecutive home league games against Manchester City between 2018 and 2023, Arsenal are unbeaten in their last three against them at the Emirates Stadium. Manchester City have won just one of their last six Premier League meetings with Arsenal, though it was in their last meeting in April.</desc>
@@ -2210,6 +2201,11 @@ Arsenal are the defending Champions.</desc>
     <desc lang="en">The T100 Triathlon World Tour Final lands in Doha/Lusail (10–13 December 2025) as the season-ending showdown that crowns the T100 World Champion. Featuring the world-class professional field, the race is contested over the T100 format (2km swim, 80km bike, 18km run) on a course set around Doha and Lusail, with the decisive pro race scheduled for 12</desc>
     <category lang="ar">ترفيه</category>
     <category lang="en">Entertainment</category>
+  </programme>
+  <programme start="20261209141500 +0000" stop="20261209163000 +0000" channel="beINSports.qa">
+    <title lang="en">Poitiers vs Royan - Alterna Volstar Volleyball French league 2026</title>
+    <category lang="ar">الكرة الطائرة</category>
+    <category lang="en">Volleyball</category>
   </programme>
   <programme start="20261202124800 +0000" stop="20261202144500 +0000" channel="beINSports1.qa">
     <title lang="en">Coventry City vs Ipswich Town - English Premier League 2026/2027 - Week 13</title>
@@ -3402,12 +3398,6 @@ Allianz Arena Stadium</desc>
     <category lang="en">Live</category>
     <category lang="en">UEFA Youth League</category>
   </programme>
-  <programme start="20261202135900 +0000" stop="20261202142800 +0000" channel="beINSports2.qa">
-    <title lang="en">La Liga Highlights 2026/2027 EP.14</title>
-    <desc lang="en">"A highlight show that include each game played on Friday, Saturday and Sunday.LALIGA includes special video presentations of the best goal, the best save and the best player of the day."</desc>
-    <category lang="ar">الدوري الإسباني لكرة القدم</category>
-    <category lang="en">Spanish League - Primera División</category>
-  </programme>
   <programme start="20261202142800 +0000" stop="20261202161700 +0000" channel="beINSports2.qa">
     <title lang="en">Yanga (TAN) vs MC Alger (ALG) - CAF Champions League 2026/27 MD1</title>
     <desc lang="en">Live and exclusive on beIN, the 2026–27 CAF Champions League is Africa's premier football club tournament. Mamelodi Sundowns, from South Africa, are the defending champions.</desc>
@@ -4194,12 +4184,6 @@ Villa Park Stadium</desc>
     <desc lang="en">beIN Champions is a look through the best of the action and the unusual stories and stats and facts from the UEFA Champions League.</desc>
     <category lang="ar">دوري أبطال أوروبا لكرة القدم</category>
     <category lang="en">UEFA Champions League</category>
-  </programme>
-  <programme start="20261202121500 +0000" stop="20261202141500 +0000" channel="beINSports3.qa">
-    <title lang="en">Elche vs Atletico Madrid - Spanish LaLiga 2026/2027 - Week 14</title>
-    <desc lang="en">Elche have won their last two home games against Atlético de Madrid in LaLiga, and only in March 1965  have they recorded three consecutive home victories against them in the competition. Atlético de Madrid have failed to win any of their last three LaLiga games against Elche ; only against Barcelona  do they have a longer current winless run in th</desc>
-    <category lang="ar">الدوري الإسباني لكرة القدم</category>
-    <category lang="en">Spanish League - Primera División</category>
   </programme>
   <programme start="20261202141500 +0000" stop="20261202160000 +0000" channel="beINSports3.qa">
     <title lang="en">Espanyol vs Getafe - Spanish LaLiga 2026/2027 - Week 14</title>
@@ -5690,12 +5674,6 @@ Arkadag Stadium Stadium</desc>
     <category lang="en">Live</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20261202121500 +0000" stop="20261202141500 +0000" channel="beINSports5.qa">
-    <title lang="en">Brest vs Paris FC - French Ligue 1 2026/2027 - Week 12</title>
-    <desc lang="en">All 306 matches from the Ligue 1 2026 – 2027 season are live and exclusive only on beIN SPORTS. Paris Saint-Germain are the defending Champions having secured their historic 14th top-flight title last season.</desc>
-    <category lang="ar">الدوري الفرنسي</category>
-    <category lang="en">French League - Ligue 1</category>
-  </programme>
   <programme start="20261202141500 +0000" stop="20261202161500 +0000" channel="beINSports5.qa">
     <title lang="en">Johor Darul Ta'zim vs Daejeon Hana Citizen - AFC Champions League Elite 2026/2027 - MD 6</title>
     <desc lang="en">Johor Darul Ta'zim vs Daejeon Hana Citizen
@@ -6320,19 +6298,6 @@ Hisor Central Stadium Stadium</desc>
     <category lang="en">Live</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20261202120500 +0000" stop="20261202143000 +0000" channel="beINSports6.qa">
-    <title lang="en">Port vs Kashima Antlers - AFC Champions League Elite 2026/2027 - MD 6 ‎• Live 🔵‎</title>
-    <desc lang="en">Port vs Kashima Antlers
-At 2-12-2026, MECCA 15:15, GMT 12:15
-AFC Champions League Elite
-Season 2026/2027
-Qualifier Round
-Group East
-True BG Stadium Stadium</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Live</category>
-    <category lang="en">Sports General</category>
-  </programme>
   <programme start="20261202143000 +0000" stop="20261202161500 +0000" channel="beINSports6.qa">
     <title lang="en">Salzburg vs Ararat-Armenia - UEFA Europa League 2026/2027 - MD 5</title>
     <desc lang="en">This is Celta de Vigo’s first major European game against English opponents since the 2016-17 UEFA Europa League semi-final second leg against Man Utd, a 1-1 draw. They’re winless in five against English teams  since a 1-0 win over Liverpool in December 1998. Bournemouth have already won 2-1 at Real Sociedad earlier this season in the UEFA Europa L</desc>
@@ -6776,12 +6741,6 @@ Stadio Olimpico Stadium</desc>
     <category lang="ar">دوري أبطال أوروبا لكرة القدم</category>
     <category lang="en">Live</category>
     <category lang="en">UEFA Champions League</category>
-  </programme>
-  <programme start="20261202121300 +0000" stop="20261202141700 +0000" channel="beINSports7.qa">
-    <title lang="en">Premier Padel - Mexico Major 2026 - Final - Martina Calvo Santamaria (ESP) Claudia Fernandez Sanchez</title>
-    <desc lang="en">The Premier Padel 2026 Calendar features a total of 26 tournaments, spread across 18 different countries, bringing the very best padel in the world to iconic cities such as Barcelona, Paris, Doha, London, Miami and Buenos Aires.</desc>
-    <category lang="ar">باديل</category>
-    <category lang="en">Padel</category>
   </programme>
   <programme start="20261202141700 +0000" stop="20261202163000 +0000" channel="beINSports7.qa">
     <title lang="en">Premier Padel - Mexico Major 2026 - Final - Agustin Tapia (ARG) Arturo Coello (ESP) vs Inigo Jofre (</title>
@@ -8574,12 +8533,6 @@ Diego Armando Maradona Stadium</desc>
     <category lang="ar">الفروسية</category>
     <category lang="en">Equestrian</category>
   </programme>
-  <programme start="20261202140000 +0000" stop="20261202143000 +0000" channel="beINSportsEn1.qa">
-    <title lang="en">EN This is Paris 2026/27 | E13</title>
-    <desc lang="en">A weekly Magazine that provides unique access inside the Paris Saint Germain world.</desc>
-    <category lang="ar">مسلسلات</category>
-    <category lang="en">Series</category>
-  </programme>
   <programme start="20261202143000 +0000" stop="20261202150000 +0000" channel="beINSportsEn1.qa">
     <title lang="en">Deportivo La Coruna vs Barcelona  - Spanish LaLiga 2026/2027 - Week 14</title>
     <desc lang="en">The Spanish 2026–27 La Liga season is live and exclusive only on beIN SPORTS. All 380 matches across 38 matchdays are available with a choice of Arabic and English commentary.
@@ -9833,25 +9786,6 @@ San Mamés Stadium</desc>
     <category lang="ar">دوري أبطال أوروبا للشباب</category>
     <category lang="en">Live</category>
     <category lang="en">UEFA Youth League</category>
-  </programme>
-  <programme start="20261202120500 +0000" stop="20261202141500 +0000" channel="beINSportsEn2.qa">
-    <title lang="en">Port vs Kashima Antlers - AFC Champions League Elite 2026/2027 - MD 6 ‎• Live 🔵‎</title>
-    <desc lang="en">Port vs Kashima Antlers
-At 2-12-2026, MECCA 15:15, GMT 12:15
-AFC Champions League Elite
-Season 2026/2027
-Qualifier Round
-Group East
-True BG Stadium Stadium</desc>
-    <category lang="ar">ترفيه</category>
-    <category lang="en">Live</category>
-    <category lang="en">Entertainment</category>
-  </programme>
-  <programme start="20261202141500 +0000" stop="20261202143000 +0000" channel="beINSportsEn2.qa">
-    <title lang="en">Arsenal vs Manchester City - English Premier League 2026/2027 - Week 12</title>
-    <desc lang="en">Having lost six consecutive home league games against Manchester City between 2018 and 2023, Arsenal are unbeaten in their last three against them at the Emirates Stadium. Manchester City have won just one of their last six Premier League meetings with Arsenal, though it was in their last meeting in April.</desc>
-    <category lang="ar">الدوري الإنجليزي الممتاز</category>
-    <category lang="en">English Premier League</category>
   </programme>
   <programme start="20261202143000 +0000" stop="20261202164500 +0000" channel="beINSportsEn2.qa">
     <title lang="en">F1 Qatar Grand Prix - 2026 -Main Race</title>
@@ -12831,13 +12765,6 @@ Estadio de la Cerámica Stadium</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20261202140000 +0000" stop="20261202143000 +0000" channel="beINSportsNews.qa">
-    <title lang="en">News Bulletin ‎• Live 🔵‎</title>
-    <desc lang="en">Latest news from the beIn SPORTS News room, previewing and reviewing developments and scores with contribution from around the world from beIN's reporters.</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Live</category>
-    <category lang="en">Sports General</category>
-  </programme>
   <programme start="20261202143000 +0000" stop="20261202144500 +0000" channel="beINSportsNews.qa">
     <title lang="en">The summary 1 - 2/12/26</title>
     <desc lang="en">'"Daily Highlights" is a brief highlight of the previous days action. A look at the goals and talking points that have taken place in the world of sport.</desc>
@@ -14501,6 +14428,12 @@ Estadio de la Cerámica Stadium</desc>
     <desc lang="en">Latest news from the beIn SPORTS News room, previewing and reviewing developments and scores with contribution from around the world from beIN's reporters.</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Live</category>
+    <category lang="en">Sports General</category>
+  </programme>
+  <programme start="20261209143000 +0000" stop="20261209150000 +0000" channel="beINSportsNews.qa">
+    <title lang="en">The summary 1 - 9/12/26</title>
+    <desc lang="en">'"Daily Highlights" is a brief highlight of the previous days action. A look at the goals and talking points that have taken place in the world of sport.</desc>
+    <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
   <programme start="20261202140000 +0000" stop="20261202150000 +0000" channel="beINSportsXtra1.qa">
