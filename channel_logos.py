@@ -74,6 +74,14 @@ FIRST = [
     (r"LEBANON|^LB", r"^((LBN|LEB)\s*\|\s*)?ONE\b", ""),
     (r"LEBANON|^LB", r"\bMTV\b", LB + "mtv-lebanon-lb.png"),
     (None, r"^(LBN|LEB)\s*\|\s*MTV\b", LB + "mtv-lebanon-lb.png"),
+    # owner, 2 Dec 2026: "Majestic and Al Mayadeen, plus, have their own original logo"; "Saudi Alaan = Saudi Now".
+    # Al Mayadeen and Al Saudiya Alaan: the logos their own guide entries carry; Majestic and Al Mayadeen Plus: the
+    # channels' own marks (LyngSat's copies, kept in logos/ because LyngSat does not serve them to other sites)
+    (None, r"MA[YI]A?DEEN\s*(TV\s*)?(PLUS|\+)|الميادين\s*(بلس|\+)", "REPO:al_mayadeen_plus.png"),
+    (None, r"MA[YI]A?DEEN|الميادين", "https://i.imgur.com/GtQOKeW.png"),
+    (None, r"SAUDI(Y?A)?\s*AL[\s-]*AAN|SAUDI\s*NOW|السعودية\s*الآن", "https://i.imgur.com/sEOjApe.png"),
+    (None, r"MAJESTIC\s*AFLAM|ماجستيك\s*أفلام", "REPO:majestic_aflam.png"),
+    (None, r"MAJESTIC|ماجستيك", "REPO:majestic_cinema.png"),
     # owner's photos, 27 Oct 2026
     (None, r"FAJE?R", "https://i.imgur.com/1xERxmB.png"),
     (None, r"^((AR|[A-Z0-9]{1,4})\s*:\s*)?(AL\s*)?ARABY\s*2\b", "https://i.imgur.com/YMqWEe4.png"),
