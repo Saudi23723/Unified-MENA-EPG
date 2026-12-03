@@ -365,10 +365,7 @@ class LiveActivity : BaseActivity() {
     private val backHold = Runnable {
         if (!backDown || full || isFinishing) return@Runnable
         backDown = false; backHeld = true
-        // the groups panel only goes away: closeGroups() also rebuilt the whole channel list and both adapters and moved
-        // the focus into the list, in the same frames as the picture growing — the pause after holding Back in the
-        // groups (owner, 2 Dec 2026). The list already shows this group; coming back from full screen focuses it again.
-        if (groupsPanel.visibility == View.VISIBLE) { groupsPanel.animate().cancel(); groupsPanel.visibility = View.GONE }
+        if (groupsPanel.visibility == View.VISIBLE) { groupsPanel.animate().cancel(); closeGroups() }
         setFull(true)
     }
     private var zapAt = 0L
@@ -440,61 +437,17 @@ class LiveActivity : BaseActivity() {
         browse.background = ColorDrawable(getColor(R.color.bg))
         rightCol.visibility = View.VISIBLE
         channelCol.background = null
-        // to full screen (owner, 2 Dec 2026: a small picture on a black screen, then "why the black screen"): the TV's
-        // video layer takes about a quarter of a second to follow the new size, and whatever covers that moment shows.
-        // So the list stays on top for that moment with a window cut where the preview is: through it the video, still
-        // at its small place, goes on playing exactly as before; then the list goes and the picture is already full
-        // size under it. Nothing black, nothing frozen, no second image.
-        handler.removeCallbacks(reveal)
+        browse.visibility = if (on) View.INVISIBLE else View.VISIBLE
         fullClock.visibility = if (on && App.prefs.getBoolean("clock", true)) View.VISIBLE else View.GONE
-        if (on) {
-            val r = android.graphics.Rect(); val a = IntArray(2); val b = IntArray(2)
-            previewBox.getLocationInWindow(a); browse.getLocationInWindow(b)
-            r.set(a[0] - b[0], a[1] - b[1], a[0] - b[0] + previewBox.width, a[1] - b[1] + previewBox.height)
-            browse.visibility = View.VISIBLE
-            browse.background = WindowBg(getColor(R.color.bg), r)
-            previewBox.background = null
-            place()
-            browse.bringToFront()
-            banner.visibility = View.GONE
-            handler.postDelayed(reveal, 300)
-        } else {
-            browse.visibility = View.VISIBLE
-            previewBox.setBackgroundColor(0xFF000000.toInt())
-            place()
+        place()
+        if (on) showBanner() else {
             banner.visibility = View.GONE
             focusChannel(playing)
-            playerView.bringToFront()
         }
+        playerView.bringToFront()
+        if (on) { banner.bringToFront(); fullClock.bringToFront() }
         toastV.bringToFront()
         applyDim()
-    }
-
-    /** the end of the switch to full screen: the list goes, the picture (full size by now) comes to the front */
-    private val reveal = Runnable {
-        if (!full || isFinishing) return@Runnable
-        browse.background = ColorDrawable(getColor(R.color.bg))
-        previewBox.setBackgroundColor(0xFF000000.toInt())
-        if (!overlay) browse.visibility = View.INVISIBLE
-        playerView.bringToFront()
-        showBanner()
-        banner.bringToFront(); fullClock.bringToFront(); toastV.bringToFront()
-        applyDim()
-    }
-
-    /** the list's background with a see-through window (the preview's place) */
-    private class WindowBg(color: Int, private val hole: android.graphics.Rect) : android.graphics.drawable.Drawable() {
-        private val paint = android.graphics.Paint().apply { this.color = color }
-        private val path = android.graphics.Path().apply { fillType = android.graphics.Path.FillType.EVEN_ODD }
-        override fun draw(c: android.graphics.Canvas) {
-            path.reset(); path.fillType = android.graphics.Path.FillType.EVEN_ODD
-            path.addRect(android.graphics.RectF(bounds), android.graphics.Path.Direction.CW)
-            path.addRect(android.graphics.RectF(hole), android.graphics.Path.Direction.CW)
-            c.drawPath(path, paint)
-        }
-        override fun setAlpha(a: Int) { paint.alpha = a }
-        override fun setColorFilter(cf: android.graphics.ColorFilter?) { paint.colorFilter = cf }
-        @Deprecated("Deprecated in Java") override fun getOpacity() = android.graphics.PixelFormat.TRANSLUCENT
     }
 
     /** OK in full screen: the channel list over the picture, the picture keeps playing (like TiviMate) */

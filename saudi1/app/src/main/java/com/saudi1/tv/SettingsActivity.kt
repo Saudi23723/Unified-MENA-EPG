@@ -58,10 +58,7 @@ class SettingsActivity : BaseActivity() {
             else { Downloads.enabled = true; build() }
         }
         row("Arrange groups and channels", if (Arrange.any) "Your own order · ${Arrange.hiddenGroups.size} groups and ${Arrange.hiddenChannels.size} channels hidden" else "Live TV, Movies and Series: move or hide groups, hide channels") { startActivity(android.content.Intent(this, ArrangeActivity::class.java)) }
-        // themes shown by their colours (owner, 1 Dec 2026): a small picture of Home in each theme, no names
-        row("Theme", "") { themePicker() }
-        (list.getChildAt(list.childCount - 1) as LinearLayout).addView(themeMini(Theme.now, 96f, 46f),
-            LinearLayout.LayoutParams((96 * d).toInt(), (46 * d).toInt()).apply { marginStart = (12 * d).toInt() })
+        // no Theme row (owner, 2 Dec 2026: "remove all themes, keep only the default one")
 
         section("Picture")
         val sizes = arrayOf("Fit", "Stretch", "Zoom"); val modes = intArrayOf(0, 3, 4)  // AspectRatioFrameLayout modes
