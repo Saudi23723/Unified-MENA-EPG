@@ -59,10 +59,10 @@ object NewGroups {
         if (byCat.isEmpty() && knownCats.isEmpty()) return false        // an empty answer is trouble, not "nothing new"
         // the provider's groups that hold our event / PPV channels: their names are asked again every 10 minutes
         App.prefs.edit().putString("ng_ev_" + pl(), JSONArray(evCats.toList()).toString()).apply()
-        // a provider group the app already shows most of is not new (the owner picked from it). One it shows only a
-        // few of IS new: Strong's ESPN World takes Sky ESPN 1 and 2 from the provider's New Zealand group, and that
-        // whole group never came in (owner, 2 Dec 2026: "the provider added New Zealand, it is not on my TV")
-        val fresh = byCat.filter { (c, l) -> (knownCats[c] ?: 0) * 3 < l.size && !ADULT.containsMatchIn(names[c] ?: "") }
+        // every provider group with channels the app does not have comes in hidden, with those channels (owner, 2 Dec
+        // 2026: "add all categories but keep them hidden"; Strong's Spain, Italy, New Zealand and Australia never came
+        // in because the app already showed a few of their channels elsewhere)
+        val fresh = byCat.filter { (c, _) -> !ADULT.containsMatchIn(names[c] ?: "") }
         // the groups keep the places they had; one the provider adds goes to the end
         val ok = "ng_o_" + pl()
         val before = try { JSONArray(App.prefs.getString(ok, "[]")).let { a -> (0 until a.length()).map { a.getString(it) } } } catch (e: Exception) { emptyList() }
