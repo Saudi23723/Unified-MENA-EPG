@@ -109,6 +109,7 @@ header h1{flex:1;margin:0;font-size:20px;font-weight:700;white-space:nowrap;over
   <div id="bar"><button class="ib" id="pback" style="background:#0009">‹</button><div class="tt"><b id="pt"></b><small id="ps"></small></div><a class="ib hide" id="dl" style="background:#0009;color:#fff;text-decoration:none" title="Download">⬇</a></div>
   <div id="zap"><button class="ib" id="up">▲</button><button class="ib" id="down">▼</button></div>
   <div id="msg" class="hide"></div>
+  <a id="vlc" class="hide" style="position:absolute;left:50%;top:calc(50% + 78px);transform:translateX(-50%);background:#f80;color:#000;font-weight:700;padding:12px 22px;border-radius:24px;text-decoration:none">▶ Open in VLC</a>
 </section>
 
 <div id="toast"></div>
@@ -342,7 +343,7 @@ header h1{flex:1;margin:0;font-size:20px;font-weight:700;white-space:nowrap;over
 
   // ---------- the player: Safari plays HLS itself; other browsers use hls.js ----------
   var v = $("v"), stallT = 0, hls = null, live = false, key = "", calmT = 0, retry = 0;
-  function msg(t) { $("msg").textContent = t; $("msg").classList.toggle("hide", !t); }
+  function msg(t) { $("msg").textContent = t; $("msg").classList.toggle("hide", !t); if (!t && $("vlc")) $("vlc").classList.add("hide"); }
   // inside the iPhone app (iphone/): the phone's own player plays the provider's http link directly (owner, 25 Nov 2026)
   var NATIVE = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.play;
   window.nativeFail = function (why) { toast((live ? "This channel is not available right now" : "This video cannot play") + " (" + why + ")"); };
@@ -393,7 +394,13 @@ header h1{flex:1;margin:0;font-size:20px;font-weight:700;white-space:nowrap;over
     if (!st.viaPx && st.url) { st.viaPx = true; retry = 0; msg("Trying another route…"); var f = v.currentTime > 0 ? v.currentTime * 1000 : 0; setTimeout(function () { if (cur === "play") load(st.url, live ? 0 : f); }, 300); return; }
     // the file's own type in the message (owner, 2 Dec 2026: an Argon episode would not play): .mkv / .avi never play in Safari
     var fx = (String(st.url || "").match(/\.(\w{2,4})(?:$|\?)/) || [, ""])[1];
-    msg((live ? "This channel is not available right now" : "This video cannot play on iPhone / iPad (its format is not supported by Safari)") + (why ? "\n(" + why + (fx && !live ? " · ." + fx : "") + ")" : ""));
+    // a film Safari cannot read (an MKV file, even one the provider calls .mp4: Argon, 2 Dec 2026) plays in the free
+    // VLC app: the same link through our server, handed to VLC
+    if (!live && st.url && location.protocol === "https:") {
+      var via = pxBase() + "?code=" + code() + "&u=" + encodeURIComponent(st.url);
+      var a = $("vlc"); a.href = "vlc-x-callback://x-callback-url/stream?url=" + encodeURIComponent(via); a.classList.remove("hide");
+    }
+    msg((live ? "This channel is not available right now" : "This video cannot play on iPhone / iPad (its format is not supported by Safari).\nIt plays in the free VLC app") + (why ? "\n(" + why + (fx && !live ? " · ." + fx : "") + ")" : ""));
   }
   v.addEventListener("error", function () { fail(); });
   v.addEventListener("playing", function () { clearTimeout(stallT); msg(""); retry = 0; });
