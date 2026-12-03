@@ -319,7 +319,7 @@ for f in sorted(glob.glob("xtream/*/channel_map.json")):
             _extra = {int(k): v for k, v in json.load(open(f"{play}/extra_epg.json", encoding="utf-8")).items()}
         except (OSError, ValueError):
             _extra = {}
-        hcats, hstreams, hseen = [], [], set()
+        hcats, hstreams, hseen, _hsp = [], [], set(), {}
         for c in provider:
             if c["stream_id"] in shown_ids or c["stream_id"] in hseen:
                 continue
@@ -351,9 +351,37 @@ for f in sorted(glob.glob("xtream/*/channel_map.json")):
                 icon = TOD_LOGO if not str(c.get("name", "")).startswith("#") else (c.get("icon") or TOD_LOGO)
             hstreams.append({"num": len(streams) + len(hstreams) + 1, "name": tod_name(c["name"], g), "stream_type": "live", "stream_id": c["stream_id"],
                              "stream_icon": icon, "epg_channel_id": sp[1] if sp else None, "category_id": cid})
+            _hsp[c["stream_id"]] = sp
+        # every copy of one channel (RAW, HD, HEVC, 4K, VIP:, FR:...) takes the same guide, the one most of its copies
+        # found, the repository's own guides first (owner, 2 Dec 2026: "RMC SPORT 1, all of them must get the guide of 1")
+        def _base(x):
+            g = _catname.get(x["category_id"], "")
+            n = x["name"].translate(_SMALLCAPS).upper()
+            n = re.sub(r"^\s*([A-Z+]{1,8}(\s+VIP)?)\s*:\s*", "", n)
+            n = re.sub(r"[ᴴᴰᴿᴬᵂʰᵉᵛᶜᵁᴸᴼᵂ⁴⁸ᴷ³⁸⁴⁰ᴾ²¹⁰⁵⁶⁷⁹ⱽᴵᴾᴳᴮᴱˢᴺᴹ()\[\]]", " ", n)
+            n = re.sub(r"\b(UHD|FHD|HD|SD|LQ|4K|8K|HEVC|H265|RAW|LOW|BACKUP|BK|VIP|PLUS|3840P|1080P|720P|50FPS|60FPS|DOLBY|AUDIO|FEED)\b|\+$", " ", n)
+            return g.split("|")[0].strip() + "|" + re.sub(r"[^A-Z0-9А-Я]", "", n)
+        _catname = {c2["category_id"]: c2["category_name"] for c2 in hcats}
+        _fam = {}
+        for x in hstreams:
+            if not x["name"].lstrip().startswith("#"):
+                _fam.setdefault(_base(x), []).append(x)
+        for _xs in _fam.values():
+            _got = [_hsp.get(x["stream_id"]) for x in _xs if _hsp.get(x["stream_id"])]
+            if not _got:
+                continue
+            _cnt = {}
+            for _sp in _got:
+                _cnt[_sp] = _cnt.get(_sp, 0) + 1
+            _best = max(_cnt, key=lambda k: (k[0] == "r", _cnt[k], k[0] == "a"))
+            for x in _xs:
+                _hsp[x["stream_id"]] = _best
+                x["epg_channel_id"] = _best[1]
+        for x in hstreams:
+            sp = _hsp.get(x["stream_id"])
             if sp:
                 want[sp[0]].add(sp[1])
-                mp.setdefault(str(c["stream_id"] % 256), {})[str(c["stream_id"])] = f"{sp[0]}/{safe(sp[1])}"
+                mp.setdefault(str(x["stream_id"] % 256), {})[str(x["stream_id"])] = f"{sp[0]}/{safe(sp[1])}"
         # in the provider's country groups the main channel and the sports come first (owner, 2 Dec 2026, Strong's
         # Russian group: "these should be the first channels in the group", "and the Russia channel first too")
         _cc = {x["category_id"] for x in hcats if re.match(r"^\W+\s*\|\s*(RUSSIAN|ITALY|SPAIN|NEW ZEALAND)|^🇷🇺|^🇮🇹|^🇪🇸|^🇳🇿|^🇫🇷|^🇩🇪", x["category_name"])}
