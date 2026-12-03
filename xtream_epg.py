@@ -356,8 +356,11 @@ for f in sorted(glob.glob("xtream/*/channel_map.json")):
             if x["name"].lstrip().startswith("#"):          # the provider's "#### SPORT ####" lines: out of the way
                 return 4
             n = re.sub(r"^\s*[A-Z+]{1,6}\s*:\s*", "", x["name"]).upper()
-            # France: the RMC channels at the top (owner, 2 Dec 2026: "make RMC channels at top of the group")
-            if re.match(r"(RUSSIA|ROSSIYA|РОССИЯ)[\s-]*(1|24)\b", n) or re.match(r"RAI\s*1\b|LA\s*1\b|TVNZ\s*1\b|RMC\b", n):
+            # France: RMC Sport 1 to 4 at the very top, in that order (owner, 2 Dec 2026: "only the main ones, the first 4")
+            _m = re.match(r"RMC\s*SPORTS?\s*([1-4])\b", n)
+            if _m:
+                return -1 + int(_m.group(1)) / 10
+            if re.match(r"(RUSSIA|ROSSIYA|РОССИЯ)[\s-]*(1|24)\b", n) or re.match(r"RAI\s*1\b|LA\s*1\b|TVNZ\s*1\b", n):
                 return 0
             if re.search(r"^MATCH|\bMATCH\b|МАТЧ", n) and not re.search(r"MATCH4|EUROPE", n):
                 return 1
