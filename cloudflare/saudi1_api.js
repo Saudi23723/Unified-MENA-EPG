@@ -153,6 +153,18 @@ export default {
     }
 
     // GET /api/device?code=12345678&model=Chromecast  -> {status:"pending"} | {status:"active", server, user, pass, name, expires}
+    if (p === "/api/device" && url.searchParams.get("web") === "1") {
+      // the iPhone / Safari web app (owner, 2 Dec 2026: "activation in Safari should be once, not a new code every
+      // time"): Safari may empty a page's own storage, so the device code is also kept in a cookie set by this site
+      // itself (a site's own cookie stays a year); the page reads it back when its storage comes back empty
+      const code = (url.searchParams.get("code") || "").replace(/\D/g, "");
+      const u = new URL(req.url); u.searchParams.delete("web");
+      const r = await this.fetch(new Request(u.toString(), req), env);
+      if (code.length !== 8) return r;
+      const out = new Response(r.body, r);
+      out.headers.append("Set-Cookie", `sdc=${code}; Max-Age=34560000; Path=/; Secure; SameSite=Lax`);
+      return out;
+    }
     if (p === "/api/device") {
       const code = (url.searchParams.get("code") || "").replace(/\D/g, "");
       if (code.length !== 8) return json({ status: "bad code" }, 400);
