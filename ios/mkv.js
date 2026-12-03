@@ -471,7 +471,9 @@
         // a read from before a jump: it no longer counts (and must not free the reading going on now)
         if (e === "old" || mine !== gen || stopped) return;
         fetching = false;
-        if (++fails <= 3) setTimeout(next, 1000 * fails); else fail(String(e));
+        // the provider sometimes refuses one request ("proxy token missing", 400; seen on Argon 2 Dec 2026) and takes
+        // the next: up to 8 tries, the picture keeps playing from what is already in
+        if (++fails <= 8) setTimeout(next, 700 * fails); else fail(String(e));
       });
     }
 
@@ -503,7 +505,17 @@
       pump();
     }
     dem.onFrame = function (t, ptsNs, key, data) {
-      if (!mux) return;
+      if (!mux || again) return;
+      if (guess && t.type === 1 && key) {
+        var at = (ptsNs + G) / 1e9;
+        if (at > guess.sec + 1 && guess.tries < 6 && guess.off > mkv.segStart) {
+          var dur = mkv.durationTc * mkv.scale / 1e9 || 1;
+          guess.tries++; guess.off = Math.max(mkv.segStart, guess.off - Math.max(2 * CHUNK, Math.floor(size * (at - guess.sec) / dur * 1.3)));
+          // (after this piece of the file has been read through: the reader is in the middle of it now)
+          var g = guess; again = true; setTimeout(function () { again = false; if (!stopped) { jump(g.sec, g.off); guess = g; } }, 0); return;
+        }
+        guess = null;
+      }
       if (t.type === 1) { mux.video(ptsNs, key, data); if (!opened && ++vSeen > 60) open(); }
       else if (t === mux.a) {
         if (t.needHeader) {
@@ -528,13 +540,21 @@
     }
 
     // jumping: where in the file a time is (the Cues, else a guess by size), then read on from the Cluster found
-    function jump(sec) {
+    // without Cues the place is a guess by size; when the first picture found is after the time asked, it reads again
+    // from earlier (up to 6 times)
+    var guess = null, again = false;
+    function jump(sec, offIn) {
       if (!mkv) return;
       var tc = (sec - G / 1e9) * 1e9 / mkv.scale, off = -1;
-      if (mkv.cues && mkv.cues.length) { for (var k = 0; k < mkv.cues.length; k++) if (mkv.cues[k].t <= tc) off = mkv.segStart + mkv.cues[k].pos; else break; }
-      if (off < 0) {
-        var dur = mkv.durationTc || 0;
-        off = size > 0 && dur > 0 ? Math.max(mkv.segStart, Math.floor(size * Math.min(0.999, tc / dur)) - CHUNK) : mkv.segStart;
+      if (offIn !== undefined) off = offIn;
+      else {
+        guess = null;
+        if (mkv.cues && mkv.cues.length) { for (var k = 0; k < mkv.cues.length; k++) if (mkv.cues[k].t <= tc) off = mkv.segStart + mkv.cues[k].pos; else break; }
+        if (off < 0) {
+          var dur = mkv.durationTc || 0;
+          off = size > 0 && dur > 0 ? Math.max(mkv.segStart, Math.floor(size * Math.min(0.999, tc / dur)) - CHUNK) : mkv.segStart;
+          guess = { sec: sec, off: off, tries: 0 };
+        }
       }
       gen++; fetching = false; ended = false; pos = off; qV.length = 0; qA.length = 0;
       dem.reset(off); mux.reanchor();
@@ -556,12 +576,14 @@
       origReady(m);
       if (!cuesTried && !m.cues && m.cuesPos >= 0 && m.segStart >= 0) {
         cuesTried = true;
-        var at = m.segStart + m.cuesPos;
-        fetch(url, { headers: { Range: "bytes=" + at + "-" + (at + (4 << 20) - 1) } }).then(function (r) { return r.arrayBuffer(); }).then(function (ab) {
-          var b = new Uint8Array(ab), id = vint(b, 0, b.length, true); if (!id || id.v !== ID.Cues) return;
-          var sz = vint(b, id.n, b.length); if (!sz || id.n + sz.n + sz.v > b.length) return;
-          parseCues(b, id.n + sz.n, sz.v, m); log("cues " + m.cues.length);
-        }).catch(function () {});
+        var at = m.segStart + m.cuesPos, tries = 0;
+        (function readCues() {
+          fetch(url, { headers: { Range: "bytes=" + at + "-" + (at + (4 << 20) - 1) } }).then(function (r) { if (!r.ok) throw r.status; return r.arrayBuffer(); }).then(function (ab) {
+            var b = new Uint8Array(ab), id = vint(b, 0, b.length, true); if (!id || id.v !== ID.Cues) return;
+            var sz = vint(b, id.n, b.length); if (!sz || id.n + sz.n + sz.v > b.length) return;
+            parseCues(b, id.n + sz.n, sz.v, m); log("cues " + m.cues.length);
+          }).catch(function () { if (!stopped && ++tries < 4) setTimeout(readCues, 1500 * tries); });
+        })();
       }
     };
 
