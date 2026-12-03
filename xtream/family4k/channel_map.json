@@ -13139,12 +13139,14 @@
  {
   "stream_id": 70563,
   "name": "M6 HD",
-  "group": "🇫🇷 | FRANCE"
+  "group": "🇫🇷 | FRANCE",
+  "epg": "a:Playlist.FR1M6fr"
  },
  {
   "stream_id": 300622,
   "name": "M6 FHD",
-  "group": "🇫🇷 | FRANCE"
+  "group": "🇫🇷 | FRANCE",
+  "epg": "a:Playlist.FR1M6fr"
  },
  {
   "stream_id": 163268,
@@ -13273,12 +13275,14 @@
  {
   "stream_id": 300625,
   "name": "W9 HD",
-  "group": "🇫🇷 | FRANCE"
+  "group": "🇫🇷 | FRANCE",
+  "epg": "a:Playlist.FR1W9fr"
  },
  {
   "stream_id": 70569,
   "name": "W9 FHD",
-  "group": "🇫🇷 | FRANCE"
+  "group": "🇫🇷 | FRANCE",
+  "epg": "a:Playlist.FR1W9fr"
  },
  {
   "stream_id": 70562,
@@ -13446,7 +13450,8 @@
  {
   "stream_id": 654030,
   "name": "Ushuaia HD+",
-  "group": "🇫🇷 | FRANCE"
+  "group": "🇫🇷 | FRANCE",
+  "epg": "a:Playlist.FR1UshuaiaTVfr"
  },
  {
   "stream_id": 654032,
@@ -14323,7 +14328,7 @@
   "stream_id": 70680,
   "name": "BeIN Sports Max 8 HD",
   "group": "🇫🇷 | FRANCE ꜱᴘᴏʀᴛ",
-  "epg": ""
+  "epg": "l:combined/beINSPORTSMAX8.fr"
  },
  {
   "stream_id": 70681,
@@ -14334,7 +14339,8 @@
  {
   "stream_id": 70682,
   "name": "BeIN Sports Max 10 HD",
-  "group": "🇫🇷 | FRANCE ꜱᴘᴏʀᴛ"
+  "group": "🇫🇷 | FRANCE ꜱᴘᴏʀᴛ",
+  "epg": "l:combined/beINSPORTSMAX10.fr"
  },
  {
   "stream_id": 923561,
@@ -14474,12 +14480,14 @@
  {
   "stream_id": 922095,
   "name": "Canal+ Live 8",
-  "group": "🇫🇷 | FRANCE ꜱᴘᴏʀᴛ"
+  "group": "🇫🇷 | FRANCE ꜱᴘᴏʀᴛ",
+  "epg": "l:combined/CANAL+LIVE8.fr"
  },
  {
   "stream_id": 922096,
   "name": "Canal+ Live 9",
-  "group": "🇫🇷 | FRANCE ꜱᴘᴏʀᴛ"
+  "group": "🇫🇷 | FRANCE ꜱᴘᴏʀᴛ",
+  "epg": "l:combined/CANAL+LIVE9.fr"
  },
  {
   "stream_id": 70564,
@@ -14617,17 +14625,20 @@
  {
   "stream_id": 70618,
   "name": "Paramount Channel HD",
-  "group": "🇫🇷 | FRANCE ᴄɪɴᴇᴍᴀ"
+  "group": "🇫🇷 | FRANCE ᴄɪɴᴇᴍᴀ",
+  "epg": "l:combined/ParamountChannel.fr"
  },
  {
   "stream_id": 654040,
   "name": "Paramount Channel FHD",
-  "group": "🇫🇷 | FRANCE ᴄɪɴᴇᴍᴀ"
+  "group": "🇫🇷 | FRANCE ᴄɪɴᴇᴍᴀ",
+  "epg": "l:combined/ParamountChannel.fr"
  },
  {
   "stream_id": 70617,
   "name": "Paramount Decale HD",
-  "group": "🇫🇷 | FRANCE ᴄɪɴᴇᴍᴀ"
+  "group": "🇫🇷 | FRANCE ᴄɪɴᴇᴍᴀ",
+  "epg": "l:combined/ParamountChannelDecale.fr"
  },
  {
   "stream_id": 70643,
@@ -14723,7 +14734,8 @@
  {
   "stream_id": 245212,
   "name": "J-ONE HD",
-  "group": "🇫🇷 | FRANCE ᴋɪᴅꜱ"
+  "group": "🇫🇷 | FRANCE ᴋɪᴅꜱ",
+  "epg": "l:combined/J-One.fr"
  },
  {
   "stream_id": 70658,
@@ -14828,7 +14840,8 @@
  {
   "stream_id": 70647,
   "name": "Baby TV",
-  "group": "🇫🇷 | FRANCE ᴋɪᴅꜱ"
+  "group": "🇫🇷 | FRANCE ᴋɪᴅꜱ",
+  "epg": "l:combined/BabyTV.fr"
  },
  {
   "stream_id": 654115,

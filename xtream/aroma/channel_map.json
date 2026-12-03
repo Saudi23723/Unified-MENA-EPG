@@ -10893,7 +10893,8 @@
  {
   "stream_id": 437967,
   "name": "W9 HEVC",
-  "group": "🇫🇷 | FRANCE"
+  "group": "🇫🇷 | FRANCE",
+  "epg": "a:Playlist.FR1W9fr"
  },
  {
   "stream_id": 437968,
@@ -11089,7 +11090,8 @@
  {
   "stream_id": 438000,
   "name": "M6 HEVC",
-  "group": "🇫🇷 | FRANCE"
+  "group": "🇫🇷 | FRANCE",
+  "epg": "a:Playlist.FR1M6fr"
  },
  {
   "stream_id": 438001,
@@ -11112,7 +11114,8 @@
  {
   "stream_id": 438004,
   "name": "PARAMOUNT CHANNEL HEVC",
-  "group": "🇫🇷 | FRANCE"
+  "group": "🇫🇷 | FRANCE",
+  "epg": "l:combined/ParamountChannel.fr"
  },
  {
   "stream_id": 438005,
@@ -11369,12 +11372,14 @@
  {
   "stream_id": 438049,
   "name": "M6 4K",
-  "group": "🇫🇷 | FRANCE"
+  "group": "🇫🇷 | FRANCE",
+  "epg": "a:Playlist.FR1M6fr"
  },
  {
   "stream_id": 438050,
   "name": "M6 HD",
-  "group": "🇫🇷 | FRANCE"
+  "group": "🇫🇷 | FRANCE",
+  "epg": "a:Playlist.FR1M6fr"
  },
  {
   "stream_id": 438051,
@@ -11391,12 +11396,14 @@
  {
   "stream_id": 438053,
   "name": "W9 4K",
-  "group": "🇫🇷 | FRANCE"
+  "group": "🇫🇷 | FRANCE",
+  "epg": "a:Playlist.FR1W9fr"
  },
  {
   "stream_id": 438054,
   "name": "W9 HD",
-  "group": "🇫🇷 | FRANCE"
+  "group": "🇫🇷 | FRANCE",
+  "epg": "a:Playlist.FR1W9fr"
  },
  {
   "stream_id": 438055,
@@ -11521,7 +11528,8 @@
  {
   "stream_id": 438075,
   "name": "PARAMOUNT CHANNEL HD",
-  "group": "🇫🇷 | FRANCE"
+  "group": "🇫🇷 | FRANCE",
+  "epg": "l:combined/ParamountChannel.fr"
  },
  {
   "stream_id": 438076,
@@ -12103,77 +12111,92 @@
  {
   "stream_id": 438175,
   "name": "BEIN SPORTS FR 1 4K",
-  "group": "🇫🇷 | FRANCE"
+  "group": "🇫🇷 | FRANCE",
+  "epg": "a:Playlist.FR1beINSPORTS1fr"
  },
  {
   "stream_id": 438176,
   "name": "BEIN SPORTS FR 1 FHD",
-  "group": "🇫🇷 | FRANCE"
+  "group": "🇫🇷 | FRANCE",
+  "epg": "a:Playlist.FR1beINSPORTS1fr"
  },
  {
   "stream_id": 438177,
   "name": "BEIN SPORTS FR 1 HD",
-  "group": "🇫🇷 | FRANCE"
+  "group": "🇫🇷 | FRANCE",
+  "epg": "a:Playlist.FR1beINSPORTS1fr"
  },
  {
   "stream_id": 438178,
   "name": "BEIN SPORTS FR 1 UHD",
-  "group": "🇫🇷 | FRANCE"
+  "group": "🇫🇷 | FRANCE",
+  "epg": "a:Playlist.FR1beINSPORTS1fr"
  },
  {
   "stream_id": 438179,
   "name": "BEIN SPORTS FR 1 SD",
-  "group": "🇫🇷 | FRANCE"
+  "group": "🇫🇷 | FRANCE",
+  "epg": "a:Playlist.FR1beINSPORTS1fr"
  },
  {
   "stream_id": 438180,
   "name": "BEIN SPORTS FR 2 4K",
-  "group": "🇫🇷 | FRANCE"
+  "group": "🇫🇷 | FRANCE",
+  "epg": "a:Playlist.FR1beINSPORTS2fr"
  },
  {
   "stream_id": 438181,
   "name": "BEIN SPORTS FR 2 FHD",
-  "group": "🇫🇷 | FRANCE"
+  "group": "🇫🇷 | FRANCE",
+  "epg": "a:Playlist.FR1beINSPORTS2fr"
  },
  {
   "stream_id": 438182,
   "name": "BEIN SPORTS FR 2 HD",
-  "group": "🇫🇷 | FRANCE"
+  "group": "🇫🇷 | FRANCE",
+  "epg": "a:Playlist.FR1beINSPORTS2fr"
  },
  {
   "stream_id": 438183,
   "name": "BEIN SPORTS FR 2 UHD",
-  "group": "🇫🇷 | FRANCE"
+  "group": "🇫🇷 | FRANCE",
+  "epg": "a:Playlist.FR1beINSPORTS2fr"
  },
  {
   "stream_id": 438184,
   "name": "BEIN SPORTS FR 2 SD",
-  "group": "🇫🇷 | FRANCE"
+  "group": "🇫🇷 | FRANCE",
+  "epg": "a:Playlist.FR1beINSPORTS2fr"
  },
  {
   "stream_id": 438185,
   "name": "BEIN SPORTS FR 3 4K",
-  "group": "🇫🇷 | FRANCE"
+  "group": "🇫🇷 | FRANCE",
+  "epg": "a:Playlist.FR1beINSPORTS3fr"
  },
  {
   "stream_id": 438186,
   "name": "BEIN SPORTS FR 3 FHD",
-  "group": "🇫🇷 | FRANCE"
+  "group": "🇫🇷 | FRANCE",
+  "epg": "a:Playlist.FR1beINSPORTS3fr"
  },
  {
   "stream_id": 438187,
   "name": "BEIN SPORTS FR 3 HD",
-  "group": "🇫🇷 | FRANCE"
+  "group": "🇫🇷 | FRANCE",
+  "epg": "a:Playlist.FR1beINSPORTS3fr"
  },
  {
   "stream_id": 438188,
   "name": "BEIN SPORTS FR 3 UHD",
-  "group": "🇫🇷 | FRANCE"
+  "group": "🇫🇷 | FRANCE",
+  "epg": "a:Playlist.FR1beINSPORTS3fr"
  },
  {
   "stream_id": 438189,
   "name": "BEIN SPORTS FR 3 SD",
-  "group": "🇫🇷 | FRANCE"
+  "group": "🇫🇷 | FRANCE",
+  "epg": "a:Playlist.FR1beINSPORTS3fr"
  },
  {
   "stream_id": 438190,
@@ -12257,19 +12280,19 @@
   "stream_id": 438203,
   "name": "BEIN SPORTS MAX 8 4K",
   "group": "🇫🇷 | FRANCE",
-  "epg": ""
+  "epg": "l:combined/beINSPORTSMAX8.fr"
  },
  {
   "stream_id": 438204,
   "name": "BEIN SPORTS MAX 8 HD",
   "group": "🇫🇷 | FRANCE",
-  "epg": ""
+  "epg": "l:combined/beINSPORTSMAX8.fr"
  },
  {
   "stream_id": 438205,
   "name": "BEIN SPORTS MAX 8 SD",
   "group": "🇫🇷 | FRANCE",
-  "epg": ""
+  "epg": "l:combined/beINSPORTSMAX8.fr"
  },
  {
   "stream_id": 438206,
@@ -12292,17 +12315,20 @@
  {
   "stream_id": 438209,
   "name": "BEIN SPORTS MAX 10 4K",
-  "group": "🇫🇷 | FRANCE"
+  "group": "🇫🇷 | FRANCE",
+  "epg": "l:combined/beINSPORTSMAX10.fr"
  },
  {
   "stream_id": 438210,
   "name": "BEIN SPORTS MAX 10 HD",
-  "group": "🇫🇷 | FRANCE"
+  "group": "🇫🇷 | FRANCE",
+  "epg": "l:combined/beINSPORTSMAX10.fr"
  },
  {
   "stream_id": 438211,
   "name": "BEIN SPORTS MAX 10 SD",
-  "group": "🇫🇷 | FRANCE"
+  "group": "🇫🇷 | FRANCE",
+  "epg": "l:combined/beINSPORTSMAX10.fr"
  },
  {
   "stream_id": 438212,
@@ -12312,17 +12338,20 @@
  {
   "stream_id": 438213,
   "name": "BEIN SPORTS FR 1 HD.",
-  "group": "🇫🇷 | FRANCE"
+  "group": "🇫🇷 | FRANCE",
+  "epg": "a:Playlist.FR1beINSPORTS1fr"
  },
  {
   "stream_id": 438214,
   "name": "BEIN SPORTS FR 2 HD.",
-  "group": "🇫🇷 | FRANCE"
+  "group": "🇫🇷 | FRANCE",
+  "epg": "a:Playlist.FR1beINSPORTS2fr"
  },
  {
   "stream_id": 438215,
   "name": "BEIN SPORTS FR 3 HD.",
-  "group": "🇫🇷 | FRANCE"
+  "group": "🇫🇷 | FRANCE",
+  "epg": "a:Playlist.FR1beINSPORTS3fr"
  },
  {
   "stream_id": 438216,
@@ -12374,7 +12403,8 @@
  {
   "stream_id": 438225,
   "name": "RMC SPORT 1 HD+",
-  "group": "🇫🇷 | FRANCE"
+  "group": "🇫🇷 | FRANCE",
+  "epg": "a:Playlist.FR1RMCSport1fr"
  },
  {
   "stream_id": 438226,
@@ -12409,7 +12439,8 @@
  {
   "stream_id": 438231,
   "name": "RMC SPORT 2 HD+",
-  "group": "🇫🇷 | FRANCE"
+  "group": "🇫🇷 | FRANCE",
+  "epg": "l:combined/RMCSport2.fr"
  },
  {
   "stream_id": 438232,
