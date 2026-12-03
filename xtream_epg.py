@@ -335,7 +335,9 @@ for f in sorted(glob.glob("xtream/*/channel_map.json")):
             if not hcats or all(x["category_id"] != cid for x in hcats[-3:]):
                 if cid not in {x["category_id"] for x in hcats}:
                     hcats.append({"category_id": cid, "category_name": g, "parent_id": 0})
-            sp = split(official_fill.override(c["name"]) or c.get("epg") or _extra.get(c["stream_id"]) or official_fill.fill(c["name"], g))
+            # the guide matched by name to the country's own guide wins over the export's id (owner, 2 Dec 2026: Strong's
+            # "SPORT TV 1" had the export's "SPORT.TV1.HD.pt", a guide nobody publishes: "No guide")
+            sp = split(official_fill.override(c["name"]) or _extra.get(c["stream_id"]) or c.get("epg") or official_fill.fill(c["name"], g))
             _g = g.translate(_SMALLCAPS)
             if not sp and not xtream_order.EVENT_GROUP.search(g) and (FILLER_247.search(_g) or "24/7" in c["name"]) \
                     and not NOT_247.search(_g + " " + c["name"]):

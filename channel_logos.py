@@ -40,6 +40,7 @@ TVLOGOS = _IDX.get("base", "")  # picture links only; nothing is downloaded at b
 REPO = _IDX.get("repo_base", "")
 LB = TVLOGOS + "countries/lebanon/"
 US = TVLOGOS + "countries/united-states/"
+NZ = TVLOGOS + "countries/new-zealand/"
 
 ARAB = {"ae", "sa", "eg", "qa", "kw", "lb", "jo", "ps", "iq", "ma", "dz", "tn", "ly", "sy", "om", "bh", "ye", "sd", "mr"}
 CC = {"us": "US", "uk": "UK", "gb": "UK", "ie": "UK", "ca": "CA", "tr": "TR", "it": "IT", "fr": "FR", "pt": "PT",
@@ -90,6 +91,20 @@ FIRST = [
     (None, r"SAUDI(Y?A)?\s*AL[\s-]*AAN|SAUDI\s*NOW|السعودية\s*الآن", "https://i.imgur.com/sEOjApe.png"),
     (None, r"MAJESTIC\s*AFLAM|ماجستيك\s*أفلام", "REPO:majestic_aflam.png"),
     (None, r"MAJESTIC|ماجستيك", "REPO:majestic_cinema.png"),
+    # New Zealand (owner, 2 Dec 2026, Strong's new NZ groups: "put its real logos"): the tv-logos collection's own
+    # New Zealand marks, by channel
+] + [(r"^\W*\s*\|?\s*(NZ|NEW ZEALAND|SKY SPORT)|🇳🇿", rx, NZ + f) for rx, f in [
+    (r"POP\s*-?\s*UP\s*1\b", "sky-sport-pop-up-1-nz.png"), (r"POP\s*-?\s*UP\s*2\b", "sky-sport-pop-up-2-nz.png"),
+    (r"POP\s*-?\s*UP\s*3\b", "sky-sport-pop-up-3-nz.png"), (r"SKY\s*SPORTS?\s*(NZ\s*)?SELECT|SKY\s*SPORTS?\s*10\s*SELECT", "sky-sport-select-nz.png"),
+    ] + [(r"SKY\s*SPORTS?\s*(NZ\s*)?%d\b" % i, "sky-sport-%d-nz.png" % i) for i in range(1, 10)] + [
+    (r"SKY\s*SPORTS?\s*(NZ\s*)?(PL|PREMIER\s*LEAGUE)|SKY\s*SPORTS?\s*NOW|SKY\s*SPORTS?\s*NZ\b", "sky-sport-nz.png"),
+    (r"SPARK\s*SPORT", "spark-sport-nz.png"), (r"\bTVNZ\s*1\b", "tvnz-1-nz.png"), (r"\bTVNZ\s*2\b", "tvnz-2-nz.png"),
+    (r"\bTVNZ\s*DUKE\b|\bDUKE\b", "tvnz-duke-nz.png"), (r"\bTHREE\b", "three-nz.png"), (r"\bPRIME\b", "prime-nz.png"),
+    (r"\bEDEN\b", "eden-nz.png"), (r"\bRUSH\b", "rush-nz.png"), (r"\bBRAVO\b", "bravo-nz.png"), (r"\bEDGE\b", "edge-nz.png"),
+    (r"SKY\s*NEWS", "sky-news-nz.png"), (r"SKY\s*5\b", "sky-5-nz.png"), (r"SKY\s*BOX\s*OFFICE", "sky-box-office-nz.png"),
+    (r"MAORI|MĀORI", "maori-television-nz.png"), (r"PARLIAMENT", "parliament-tv-nz.png"), (r"\bJONES\b", "jones-nz.png"),
+    (r"\bTVSN\b", "tvsn-nz.png"), (r"TRACKSIDE\s*1\b", "trackside-1-nz.png"), (r"TRACKSIDE\s*2\b", "trackside-2-nz.png"),
+]] + [
     # owner's photos, 27 Oct 2026
     (None, r"FAJE?R", "https://i.imgur.com/1xERxmB.png"),
     (None, r"^((AR|[A-Z0-9]{1,4})\s*:\s*)?(AL\s*)?ARABY\s*2\b", "https://i.imgur.com/YMqWEe4.png"),
@@ -347,7 +362,7 @@ class Logos:
                 # one brand logo on many channels of a package (Majestic's 8): the app takes a picture shared by
                 # three or more channels for a stand-in and shows the name tile; a mark of the channel after "#"
                 # (never sent to the server) keeps each one its own
-                if url in SHARED_BRAND:
+                if url in SHARED_BRAND or url.startswith(NZ):
                     u += "#" + re.sub(r"[^a-z0-9]+", "-", up.lower()).strip("-")[:40]
                 return u
         if epg_src in ("u", "a") and epg_id and self.by_id[epg_src].get(epg_id):
