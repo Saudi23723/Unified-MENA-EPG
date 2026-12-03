@@ -106,8 +106,8 @@ Use a DIFFERENT picture in most scenes. Each "cap" is at most 6 words. Each scen
 (easy for a Levantine speaker) with aviation terms kept in English letters. "say" explains like an instructor talking over the animation — it must not repeat the question or the choices word for word.
 Speak like a professional instructor: correct FAA terms every time (never loose words — say "angle of attack", not "tilt"),
 name the reference when there is one (14 CFR part, AIM chapter, PHAK chapter, ACS task).
-Also give "terms": the 3 to 6 key aviation words of this topic, each {"en":"…","ar":"…","def":"one-line English definition","def_ar":"تعريف بسطر واحد"},
-with the Arabic aviation term as used in Arab aviation academies.
+Also give "terms": the 3 to 5 key aviation words of this topic, each {"en":"…","ar":"…"} with the Arabic aviation term.
+Keep the whole reply compact, valid JSON (no comments, no trailing commas, escape any quote inside a string).
 Get the facts right; if the book's explanation is given, follow it.
 
 Format: {"title":"...","terms":[...],"scenes":[{"cap":"short step label","say":"narration","ar":"الشرح بالعربي","strip":{"LBL":"value"},"vis":{...},"draw":[...]}]}
@@ -122,20 +122,67 @@ $pageText"""
         if (raw.isNullOrBlank()) return null
         val a = raw.indexOf('{'); val b = raw.lastIndexOf('}')
         if (a < 0 || b <= a) return null
-        return try {
+        try {
             val o = JSONObject(raw.substring(a, b + 1))
-            if ((o.optJSONArray("scenes")?.length() ?: 0) == 0) null else o
-        } catch (e: Exception) { null }
+            if ((o.optJSONArray("scenes")?.length() ?: 0) > 0) return o
+        } catch (e: Exception) { }
+        return salvage(raw)
     }
+
+    /** Every complete {...} inside [t] from [from], in order, read even when the whole text is cut off or broken. */
+    private fun objects(t: String, from: Int): List<JSONObject> {
+        val out = ArrayList<JSONObject>()
+        var depth = 0; var start = -1; var inStr = false; var esc = false
+        var i = from
+        while (i < t.length) {
+            val ch = t[i]
+            if (inStr) { if (esc) esc = false else if (ch == '\\') esc = true else if (ch == '"') inStr = false }
+            else when (ch) {
+                '"' -> inStr = true
+                '{' -> { if (depth == 0) start = i; depth++ }
+                '}' -> { depth--; if (depth == 0 && start >= 0) { try { out.add(JSONObject(t.substring(start, i + 1))) } catch (e: Exception) { }; start = -1 } }
+                ']' -> if (depth == 0) return out
+            }
+            i++
+        }
+        return out
+    }
+
+    /** A reply that was cut short or has a slip in it: the scenes that came through whole are kept. */
+    private fun salvage(raw: String): JSONObject? {
+        val si = raw.indexOf("\"scenes\"").takeIf { it >= 0 } ?: return null
+        val arr = raw.indexOf('[', si).takeIf { it >= 0 } ?: return null
+        val scenes = objects(raw, arr + 1).filter { it.has("say") || it.has("vis") }
+        if (scenes.isEmpty()) return null
+        val o = JSONObject().put("scenes", JSONArray(scenes))
+        Regex("\"title\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"").find(raw)?.let { o.put("title", it.groupValues[1]) }
+        val ti = raw.indexOf("\"terms\"")
+        if (ti >= 0) raw.indexOf('[', ti).takeIf { it >= 0 && (it < si || ti > si) }?.let { o.put("terms", JSONArray(objects(raw, it + 1))) }
+        return o
+    }
+
+    /** Why the last animation could not be made, to show the student. */
+    @Volatile var lastProblem = ""
 
     /** Makes the story for a page in the background; [done] gets it (or null) on the main thread. */
     fun make(ctx: Context, pageText: String, done: (JSONObject?) -> Unit) {
         val main = Handler(Looper.getMainLooper())
         if (!Gemini.hasKey(ctx)) { done(null); return }
         Thread {
-            val ans = try { Gemini.chat(ctx, listOf(Gemini.Turn(true, prompt(ctx, pageText))), deep = true, system = system()) { } } catch (e: Exception) { null }
-            val story = parse(ans?.text)?.apply { put("v", VERSION) }
-            AvGlossary.learn(ctx, story?.optJSONArray("terms"))
+            var ans = try { Gemini.chat(ctx, listOf(Gemini.Turn(true, prompt(ctx, pageText))), deep = true, system = system()) { } } catch (e: Exception) { null }
+            var story = parse(ans?.text)
+            if (story == null) {
+                // Once more, the quick way, before giving up.
+                ans = try { Gemini.chat(ctx, listOf(Gemini.Turn(true, prompt(ctx, pageText))), system = system()) { } } catch (e: Exception) { null }
+                story = parse(ans?.text)
+            }
+            story?.put("v", VERSION)
+            lastProblem = when {
+                story != null -> ""
+                ans?.text.isNullOrBlank() -> "No answer from the assistant: " + (ans?.problem ?: "no connection")
+                else -> "The assistant's answer could not be read"
+            }
+            try { AvGlossary.learn(ctx, story?.optJSONArray("terms")) } catch (e: Exception) { }
             main.post { done(story) }
         }.start()
     }
@@ -391,11 +438,6 @@ $pageText"""
             if (lang > 0) needArabic { if (!paused) show(at) } else if (!paused) show(at)
         }
         bar.addView(langBtn, LinearLayout.LayoutParams((56 * d).toInt(), (44 * d).toInt()).apply { marginEnd = (6 * d).toInt() })
-        bar.addView(btn("📖") {
-            // This explainer's key words, English and Arabic; from there, the whole dictionary.
-            val terms = story.optJSONArray("terms")
-            if (terms != null && terms.length() > 0) AvGlossary.show(act, terms, "📖 Key terms · المصطلحات") else AvGlossary.show(act)
-        }, lp())
         bar.addView(btn("🔍") {
             // What the assistant sent for this scene, to see why a drawing is missing.
             val sc = scenes.optJSONObject(maxOf(0, at))

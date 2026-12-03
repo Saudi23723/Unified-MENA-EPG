@@ -848,19 +848,15 @@ class StudyBookReaderActivity : BaseActivity() {
             if (!animOld(p)) p.optJSONObject("anim")?.let { ExplainAnim.play(this, it) { save() }; return@chip }
             if (!Gemini.hasKey(this)) { AiKey.ask(this); return@chip }
             Toast.makeText(this, "🎬 Making the animation… (about 20 s)", Toast.LENGTH_LONG).show()
-            makeAnim(p) { st -> if (st != null) ExplainAnim.play(this, st) { save() } else Toast.makeText(this, "The assistant could not make it — try again", Toast.LENGTH_LONG).show() }
+            makeAnim(p) { st -> if (st != null) ExplainAnim.play(this, st) { save() } else Toast.makeText(this, "Could not make it: ${ExplainAnim.lastProblem.ifEmpty { "try again" }}", Toast.LENGTH_LONG).show() }
         }.apply {
             // Held: make it again from scratch.
             setOnLongClickListener {
                 if (!Gemini.hasKey(this@StudyBookReaderActivity)) { AiKey.ask(this@StudyBookReaderActivity); return@setOnLongClickListener true }
                 Toast.makeText(this@StudyBookReaderActivity, "🎬 Making a new animation… (about 20 s)", Toast.LENGTH_LONG).show()
-                makeAnim(p) { st -> if (st != null) ExplainAnim.play(this@StudyBookReaderActivity, st) { save() } else Toast.makeText(this@StudyBookReaderActivity, "The assistant could not make it — try again", Toast.LENGTH_LONG).show() }
+                makeAnim(p) { st -> if (st != null) ExplainAnim.play(this@StudyBookReaderActivity, st) { save() } else Toast.makeText(this@StudyBookReaderActivity, "Could not make it: ${ExplainAnim.lastProblem.ifEmpty { "try again" }}", Toast.LENGTH_LONG).show() }
                 true
             }
-        }, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(6) })
-        row.addView(chip("📖 Dictionary · قاموس", 0xFF2A3B4D.toInt()) {
-            val terms = p.optJSONObject("anim")?.optJSONArray("terms")
-            if (terms != null && terms.length() > 0) AvGlossary.show(this, terms, "📖 Key terms · المصطلحات") else AvGlossary.show(this)
         }, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(6) })
         row.addView(chip("💬 Ask more", 0xFF2A3B4D.toInt()) {
             AiChatActivity.open(this, null, pageText(p), p.optString("t", "Study Book"), 0)
