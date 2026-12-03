@@ -156,9 +156,10 @@ object Api {
         // Reload (owner, 30 Nov 2026: "instantly, as soon as the customer reloads, the new ones show in hidden"): the
         // provider is asked right now, and Reload waits for it, instead of the every-6-hours check behind the screen
         val now = forceProvider; forceProvider = false
+        if (now && probe == null) Health.report("groups", "GROUPS: no channel to find the provider with")
         if (probe != null && now) {
             try { if (NewGroups.check(known, probe, events.keys, force = true) || NewGroups.names(events)) build(cf.inputStream(), sf.inputStream()) }
-            catch (e: Exception) { android.util.Log.w("SAUDI", "new groups: $e") }
+            catch (e: Exception) { android.util.Log.w("SAUDI", "new groups: $e"); Health.report("groups", "GROUPS error: $e") }
         } else if (probe != null) Thread {
             try {
                 val a = NewGroups.check(known, probe, events.keys)
