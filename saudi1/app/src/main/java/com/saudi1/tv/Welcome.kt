@@ -43,16 +43,8 @@ object Welcome {
         // phones and tablets: the words made smaller to fit the screen (a TV is 960 dp wide)
         val k = (w / d / 960f).coerceIn(0.55f, 1f)
 
-        // the welcome in the Home theme's own colours (owner, 2 Dec 2026: "like the theme when it changes"): its
-        // background, its two glows, its accent for the name, the logo, the line and "ready", its band across the top.
-        // The default theme stays exactly as it was (green and blue).
-        val t = Theme.now
-        val themed = t.key != "default"
-        val accent = if (themed) t.accent else 0xFF10B981.toInt()
-        val accentText = if (themed) t.accent else 0xFF34D399.toInt()
         val stage = FrameLayout(a).apply {
-            if (themed) background = Theme.background(t) else setBackgroundColor(0xFF04060B.toInt())
-            isFocusable = true; isFocusableInTouchMode = true; isClickable = true
+            setBackgroundColor(0xFF04060B.toInt()); isFocusable = true; isFocusableInTouchMode = true; isClickable = true
         }
         // two soft glows, green and blue, breathing slowly behind the words
         fun glow(c: Int, size: Float, gx: Int, gy: Int) = View(a).apply {
@@ -63,18 +55,14 @@ object Welcome {
             alpha = 0f
             stage.addView(this, FrameLayout.LayoutParams(size.toInt(), size.toInt(), Gravity.NO_GRAVITY).apply { leftMargin = gx; topMargin = gy })
         }
-        // a theme's glow colours a little stronger here than on Home, where tiles sit on top of them
-        fun stronger(c: Int, alpha: Int) = (c and 0x00FFFFFF) or (alpha shl 24)
-        val g1 = glow(if (themed) stronger(t.glow1, 0x55) else 0x6610B981, w * 0.75f, (-w * 0.12f).toInt(), (-w * 0.18f).toInt())
-        val g2 = glow(if (themed) stronger(t.glow2, 0x44) else 0x553B82F6, w * 0.65f, (w * 0.45f).toInt(), (w * 0.05f).toInt())
-        Theme.band(a, t)?.let { stage.addView(it, FrameLayout.LayoutParams(-1, dp(5f), Gravity.TOP)) }
+        val g1 = glow(0x6610B981, w * 0.75f, (-w * 0.12f).toInt(), (-w * 0.18f).toInt())
+        val g2 = glow(0x553B82F6, w * 0.65f, (w * 0.45f).toInt(), (w * 0.05f).toInt())
 
         val col = LinearLayout(a).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; setPadding(dp(16f), 0, dp(16f), 0) }
         stage.addView(col, FrameLayout.LayoutParams(-1, -2, Gravity.CENTER))
 
         val logo = TextView(a).apply {
-            // as on Home: USA and Jordan colour only the dot
-            text = SpannableString("SAUDI.TV").apply { setSpan(ForegroundColorSpan(accent), 5, if (t.key == "usa" || t.key == "jordan") 6 else 8, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE) }
+            text = SpannableString("SAUDI.TV").apply { setSpan(ForegroundColorSpan(0xFF10B981.toInt()), 5, 8, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE) }
             textSize = 30f * k; setTextColor(0xFFFFFFFF.toInt()); typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
             letterSpacing = 0.6f; alpha = 0f; gravity = Gravity.CENTER
         }
@@ -90,7 +78,7 @@ object Welcome {
         val first = !App.prefs.getBoolean("welcomed", false)
         val head = if (who == null) "Welcome" else "Welcome $who"
         val name = TextView(a).apply {
-            text = SpannableString(head).apply { if (who != null) setSpan(ForegroundColorSpan(accentText), head.length - who.length, head.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE) }
+            text = SpannableString(head).apply { if (who != null) setSpan(ForegroundColorSpan(0xFF34D399.toInt()), head.length - who.length, head.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE) }
             textSize = 56f * k; setTextColor(0xFFFFFFFF.toInt()); typeface = Typeface.create("sans-serif-light", Typeface.NORMAL)
             alpha = 0f; translationY = dp(28f).toFloat(); gravity = Gravity.CENTER
         }
@@ -114,14 +102,14 @@ object Welcome {
 
         // a fine line along the bottom fills while the welcome is on
         val bar = View(a).apply {
-            background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(accent and 0x00FFFFFF, accent or (0xFF shl 24), accent and 0x00FFFFFF))
+            background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(0x0010B981, 0xFF10B981.toInt(), 0x0010B981))
             alpha = 0.95f
         }
         stage.addView(bar, FrameLayout.LayoutParams((w * 0.3f).toInt(), dp(3f), Gravity.BOTTOM))
         val hint = TextView(a).apply {
             text = if (a.isTouch) "Tap to start" else "Press OK to start"; textSize = 16f; letterSpacing = 0.12f; setTextColor(0xFFFFFFFF.toInt()); alpha = 0f
             typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
-            background = GradientDrawable().apply { cornerRadius = dp(24f).toFloat(); setStroke(dp(1.5f), if (themed) (accent and 0x00FFFFFF) or 0x99000000.toInt() else 0x66FFFFFF) }
+            background = GradientDrawable().apply { cornerRadius = dp(24f).toFloat(); setStroke(dp(1.5f), 0x66FFFFFF) }
             setPadding(dp(26f), dp(10f), dp(26f), dp(10f))
         }
         stage.addView(hint, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = dp(48f) })
@@ -174,7 +162,7 @@ object Welcome {
                     stage.postDelayed(this, 450)
                 } else {
                     info.animate().alpha(0f).setDuration(220).withEndAction {
-                        info.text = "✓  Your entertainment is ready"; info.setTextColor(accentText)
+                        info.text = "✓  Your entertainment is ready"; info.setTextColor(0xFF34D399.toInt())
                         info.animate().alpha(1f).setDuration(380).start()
                     }.start()
                     bar.animate().cancel(); anims.forEach { if (it is ObjectAnimator && it.target === bar) it.cancel() }
