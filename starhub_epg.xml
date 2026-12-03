@@ -24,11 +24,6 @@
     <display-name lang="en">Hub Premier 6</display-name>
     <icon src="https://poster.starhubgo.com/Linear_Channels2/226_1920x1080_HTV.png?w=272" />
   </channel>
-  <programme start="20261202221500 +0000" stop="20261202230000 +0000" channel="HubPremier1.sg">
-    <title lang="en">PREMIER LEAGUE LIVE</title>
-    <desc lang="en">Highlight match action from the Premier League's 2026/27 season.</desc>
-    <category lang="en">Sport</category>
-  </programme>
   <programme start="20261202230000 +0000" stop="20261202233000 +0000" channel="HubPremier1.sg">
     <title lang="en">PL STORIES</title>
     <desc lang="en">The centrepiece of the Premier League Originals strand, PL Stories showcases the personalities who have shaped the Premier League era, and tells their stories with location interviews and high-end filming styles.</desc>
@@ -699,6 +694,11 @@
     <desc lang="en">An extensive recap of Matchweek 14, showcasing the thrills, spills and major talking points from each Premier League fixture.</desc>
     <category lang="en">Sport</category>
   </programme>
+  <programme start="20261206230000 +0000" stop="20261206233000 +0000" channel="HubPremier1.sg">
+    <title lang="en">MATCH HIGHLIGHTS 26/27 MW14 Newcastle United v Sunderland</title>
+    <desc lang="en">Each Premier League game from the 2026/27 season condensed into an individual 26-minute highlights show.</desc>
+    <category lang="en">Sport</category>
+  </programme>
   <programme start="20261202220000 +0000" stop="20261203020000 +0000" channel="HubPremier2.sg">
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
@@ -971,6 +971,11 @@
     <desc lang="en">Extended sit-downs and more informal ‘out and about’ interviews with the Premier League’s biggest stars, providing players with a platform to tell their story in their own words.</desc>
     <category lang="en">Sport</category>
   </programme>
+  <programme start="20261206230000 +0000" stop="20261207010000 +0000" channel="HubPremier2.sg">
+    <title lang="en">Newcastle United vs Sunderland (MW14)</title>
+    <desc lang="en">Premier League 2026/27 · The 35th season of the Premier League sees Arsenal defend its title against a host of teams keen for glory themselves. 20 teams are in the mix but only 1 champion will emerge ultimately.</desc>
+    <category lang="en">Sport</category>
+  </programme>
   <programme start="20261202221500 +0000" stop="20261203040000 +0000" channel="HubPremier3.sg">
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
@@ -1163,6 +1168,10 @@
     <category lang="en">Sport</category>
   </programme>
   <programme start="20261206220000 +0000" stop="20261206230000 +0000" channel="HubPremier4.sg">
+    <title lang="en">End of Transmission</title>
+    <category lang="en">Sport</category>
+  </programme>
+  <programme start="20261206230000 +0000" stop="20261207010000 +0000" channel="HubPremier4.sg">
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
