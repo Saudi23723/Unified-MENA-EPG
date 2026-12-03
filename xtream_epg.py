@@ -324,6 +324,10 @@ for f in sorted(glob.glob("xtream/*/channel_map.json")):
             if c["stream_id"] in shown_ids or c["stream_id"] in hseen:
                 continue
             hseen.add(c["stream_id"])
+            # every RMC channel of the provider's France groups in one group of its own (owner, 2 Dec 2026: "better to
+            # put all RMC in a separate group"); RMC Sport 1-4 first in it (_rank below)
+            if re.match(r"^\s*FR\s*\|", c.get("group") or "") and re.search(r"\bRMC\b", c["name"], re.I):
+                c = dict(c, group="FR| RMC")
             g = hname(c.get("group") or "Other")
             # the group's number stays the one it had before its name was tidied (owner, 11 Nov 2026: a group he had
             # shown again, "DREAM 4K MOVIS", went hidden when its name was corrected: the app keeps shown groups by number)
