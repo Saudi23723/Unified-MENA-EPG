@@ -21,8 +21,12 @@ links = []
 for e in eps[:5]:
     link = p["server"] + "/series/" + urllib.parse.quote(p["user"]) + "/" + urllib.parse.quote(p["pass"]) + "/" + str(e["id"]) + "." + e["container_extension"]
     links.append((e["episode_num"], SITE + "/api/px?code=" + d["code"] + "&u=" + urllib.parse.quote(link, safe="")))
+import sys
+ENGINE = sys.argv[1] if len(sys.argv) > 1 else "chromium"
+DIAG_DONE = ENGINE != "chromium"
 with sync_playwright() as pw:
-    br = pw.chromium.launch(args=["--autoplay-policy=no-user-gesture-required"]); pg = br.new_page()
+    br = (pw.chromium.launch(args=["--autoplay-policy=no-user-gesture-required"]) if ENGINE == "chromium" else pw.webkit.launch()); pg = br.new_page()
+    print("ENGINE", ENGINE, pg.evaluate("""()=>({mms: typeof window.ManagedMediaSource, ms: typeof window.MediaSource, avc: !!(window.ManagedMediaSource||window.MediaSource) && (window.ManagedMediaSource||window.MediaSource).isTypeSupported('video/mp4; codecs="avc1.64001f"'), aac: !!(window.ManagedMediaSource||window.MediaSource) && (window.ManagedMediaSource||window.MediaSource).isTypeSupported('audio/mp4; codecs="mp4a.40.2"')})"""))
     errs = []; pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
     pg.goto(SITE + "/api/ok?code=00000000")           # any page of the site: the same origin as /api/px
     pg.evaluate("""()=>{document.body.innerHTML='<video id="v" muted playsinline controls></video>'; window.LOG=[]; window.FAIL=null;}""")
@@ -37,9 +41,12 @@ with sync_playwright() as pw:
         print(f"episode {num}: the file is {kind}")
         if kind != "MKV": continue
         # the file's first 12 MB, looked at by mkv.js offline (tools/e2e/mkv_diag.cjs); the bytes stay on the runner
-        hb = urllib.request.urlopen(urllib.request.Request(u, headers={"Range": "bytes=0-12582911", "User-Agent": "Mozilla/5.0 (iPhone) Safari/604.1"}), timeout=120).read()
-        open("/tmp/head.mkv", "wb").write(hb)
-        import subprocess; print(subprocess.run(["node", "tools/e2e/mkv_diag.cjs", "/tmp/head.mkv"], capture_output=True, text=True).stdout[:4000])
+        if not DIAG_DONE:
+            try:
+                hb = b"".join(urllib.request.urlopen(urllib.request.Request(u, headers={"Range": "bytes=%d-%d" % (k, k + 1048575), "User-Agent": "Mozilla/5.0 (iPhone) Safari/604.1"}), timeout=60).read() for k in range(0, 8 << 20, 1 << 20))
+                open("/tmp/head.mkv", "wb").write(hb)
+                import subprocess; print(subprocess.run(["node", "tools/e2e/mkv_diag.cjs", "/tmp/head.mkv"], capture_output=True, text=True).stdout[:3000]); DIAG_DONE = True
+            except Exception as ex: print("  (diag read failed:", str(ex)[:80], ")")
         pg.evaluate("(u)=>{window.FAIL=null; window.LOG=[]; window.P=MKV.play(document.getElementById('v'), u, 0, w=>{window.FAIL=w}, m=>LOG.push(m));}", u)
         st = lambda: pg.evaluate("""()=>{const v=document.getElementById('v');const b=[];for(let i=0;i<v.buffered.length;i++)b.push([+v.buffered.start(i).toFixed(1),+v.buffered.end(i).toFixed(1)]);
             return {t:+v.currentTime.toFixed(1), paused:v.paused, rs:v.readyState, dur:+(v.duration||0).toFixed(1), w:v.videoWidth, h:v.videoHeight, buf:b, fail:window.FAIL, err:v.error&&v.error.code, log:LOG}}""")

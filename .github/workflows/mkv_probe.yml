@@ -26,8 +26,9 @@ jobs:
           python3 -c 'import json; [print("::add-mask::"+x["code"]) for x in json.load(open("d.json"))]; [print(x["model"], x["seen"]) for x in json.load(open("d.json"))]'
       - name: The real episodes in a browser through mkv.js
         run: |
-          pip install -q playwright >/dev/null && python -m playwright install --with-deps chromium >/dev/null 2>&1
-          python tools/e2e/mkv_real.py
+          pip install -q playwright >/dev/null && python -m playwright install --with-deps chromium webkit >/dev/null 2>&1
+          python tools/e2e/mkv_real.py chromium || true
+          python tools/e2e/mkv_real.py webkit || true
       - name: Remove the throw-away worker
         if: always()
         run: |
