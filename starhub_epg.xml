@@ -24,11 +24,6 @@
     <display-name lang="en">Hub Premier 6</display-name>
     <icon src="https://poster.starhubgo.com/Linear_Channels2/226_1920x1080_HTV.png?w=272" />
   </channel>
-  <programme start="20261203195000 +0000" stop="20261203220000 +0000" channel="HubPremier1.sg">
-    <title lang="en">Tottenham Hotspur v Fulham (MW13)</title>
-    <desc lang="en">Fulham have won four of their last five Premier League games against Spurs (D1), more than they had in their previous 26 (W3 D6 L17).</desc>
-    <category lang="en">Sport</category>
-  </programme>
   <programme start="20261203220000 +0000" stop="20261203230000 +0000" channel="HubPremier1.sg">
     <title lang="en">PREMIER LEAGUE LIVE</title>
     <desc lang="en">Highlight match action from the Premier League's 2026/27 season.</desc>
@@ -684,9 +679,9 @@
     <desc lang="en">An extensive recap of Matchweek 14, showcasing the thrills, spills and major talking points from each Premier League fixture.</desc>
     <category lang="en">Sport</category>
   </programme>
-  <programme start="20261203200000 +0000" stop="20261203220000 +0000" channel="HubPremier2.sg">
-    <title lang="en">Aston Villa vs Everton (MW13)</title>
-    <desc lang="en">Premier League 2026/27 · Aston Villa lost 1-0 against Everton in their last meeting in January, ending a 13-game unbeaten run against them in the Premier League (W9 D4).</desc>
+  <programme start="20261207220000 +0000" stop="20261207230000 +0000" channel="HubPremier1.sg">
+    <title lang="en">GENERATION xG - MON 07 DEC</title>
+    <desc lang="en">A deep dive into the tactical trends and statistical insights of modern football, with input from players, managers and data experts.</desc>
     <category lang="en">Sport</category>
   </programme>
   <programme start="20261203220000 +0000" stop="20261204000000 +0000" channel="HubPremier2.sg">
@@ -966,7 +961,7 @@
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
-  <programme start="20261203160000 +0000" stop="20261203220000 +0000" channel="HubPremier3.sg">
+  <programme start="20261207220000 +0000" stop="20261208040000 +0000" channel="HubPremier2.sg">
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
@@ -1044,7 +1039,7 @@
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
-  <programme start="20261203160000 +0000" stop="20261203220000 +0000" channel="HubPremier4.sg">
+  <programme start="20261207220000 +0000" stop="20261208040000 +0000" channel="HubPremier3.sg">
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
@@ -1185,10 +1180,6 @@
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
-  <programme start="20261203160000 +0000" stop="20261203220000 +0000" channel="HubPremier5.sg">
-    <title lang="en">End of Transmission</title>
-    <category lang="en">Sport</category>
-  </programme>
   <programme start="20261203220000 +0000" stop="20261204040000 +0000" channel="HubPremier5.sg">
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
@@ -1258,7 +1249,7 @@
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
-  <programme start="20261203160000 +0000" stop="20261203220000 +0000" channel="HubPremier6.sg">
+  <programme start="20261207220000 +0000" stop="20261208040000 +0000" channel="HubPremier5.sg">
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
@@ -1323,6 +1314,10 @@
     <category lang="en">Sport</category>
   </programme>
   <programme start="20261207160000 +0000" stop="20261207220000 +0000" channel="HubPremier6.sg">
+    <title lang="en">End of Transmission</title>
+    <category lang="en">Sport</category>
+  </programme>
+  <programme start="20261207220000 +0000" stop="20261208040000 +0000" channel="HubPremier6.sg">
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
