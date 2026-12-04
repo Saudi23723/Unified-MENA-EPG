@@ -166,7 +166,7 @@ class PlayerActivity : BaseActivity() {
         url = nextUrls.removeAt(0); title = nextTitles.removeAt(0); key = nextKeys.removeAt(0)
         view.setShowNextButton(nextUrls.isNotEmpty()); view.findViewById<View>(R.id.tm_next)?.alpha = if (nextUrls.isNotEmpty()) 1f else 0.35f
         load(url, Resume.get(key))
-        creditsAsked = false; hideSkip()
+        creditsAsked = false; nextOff = false; hideSkip()
         android.widget.Toast.makeText(this, title, android.widget.Toast.LENGTH_SHORT).show()
     }
 
@@ -216,6 +216,8 @@ class PlayerActivity : BaseActivity() {
     /** the season, from the title ("… S2 E5"): each season of a series learns its own intro and credits */
     private val season get() = Regex("(?i)\\bS(\\d{1,2})\\s*E\\d").find(title)?.groupValues?.get(1)?.toInt() ?: 0
     private var skipBtn: TextView? = null
+    private var skipIsNext = false          // the button on screen is "Next episode", not "Skip intro"
+    private var nextOff = false             // Back took "Next episode" away for this episode
     private var creditsAsked = false
 
     private fun marks(): org.json.JSONObject = try { org.json.JSONObject(App.prefs.getString("skip_${sid}_$season", "{}") ?: "{}") } catch (e: Exception) { org.json.JSONObject() }
@@ -227,7 +229,7 @@ class PlayerActivity : BaseActivity() {
         val jump = to - from
         if (from > 8 * 60_000L || jump < 20_000L || jump > 4 * 60_000L) return
         // pressing "Skip intro" itself teaches nothing new
-        if (skipBtn != null) return
+        if (skipBtn != null && !skipIsNext) return
         saveMarks(confirm(marks(), "is", "ie", from, to, 8_000L))
     }
 
@@ -261,7 +263,12 @@ class PlayerActivity : BaseActivity() {
         val m = marks()
         val st = m.optLong("is", -1); val en = m.optLong("ie", -1)
         // the intro: the button from 3 s before it starts until 3 s before it ends
-        if (st >= 0 && en > st && pos in (st - 3000).coerceAtLeast(0)..(en - 3000)) showSkip(en) else hideSkip()
+        // the last two minutes of an episode: "Next episode" as a choice (owner, 3 Dec 2026). Nothing starts by itself:
+        // OK goes to the next episode, Back takes the button away and the episode plays to its end
+        val nearEnd = dur > 0 && nextUrls.isNotEmpty() && nextBox == null && !nextOff && pos >= dur - 119_000L && pos < dur - 1500L
+        if (st >= 0 && en > st && pos in (st - 3000).coerceAtLeast(0)..(en - 3000)) { if (skipIsNext) hideSkip(); showSkip(en) }
+        else if (nearEnd) { if (!skipIsNext) hideSkip(); showSkip(-1) }
+        else hideSkip()
         // the credits: the next episode is offered when they begin
         val cr = m.optLong("cr", -1)
         if (cr > 0 && dur > 0 && !creditsAsked && nextUrls.isNotEmpty() && nextBox == null && player.isPlaying && pos >= dur - cr) {
@@ -272,20 +279,21 @@ class PlayerActivity : BaseActivity() {
     private fun showSkip(to: Long) {
         if (skipBtn != null || nextBox != null || menus.isNotEmpty()) return
         val b = TextView(this).apply {
-            text = "⏭  Skip intro"; textSize = 18f; isFocusable = true; isClickable = true; gravity = Gravity.CENTER
+            text = if (to < 0) "⏭  Next episode" else "⏭  Skip intro"; textSize = 18f; isFocusable = true; isClickable = true; gravity = Gravity.CENTER
             setTypeface(typeface, android.graphics.Typeface.BOLD)
             setBackgroundResource(R.drawable.tile_bg); setTextColor(getColorStateList(R.color.on_focus))
             setPadding((26 * d).toInt(), (14 * d).toInt(), (26 * d).toInt(), (14 * d).toInt())
-            setOnClickListener { player.seekTo(to); hideSkip() }
+            // going on from this button teaches no credits mark (creditsAsked): the choice stays a choice
+            setOnClickListener { if (to < 0) { creditsAsked = true; playNext() } else { player.seekTo(to); hideSkip() } }
         }
         (window.decorView as ViewGroup).addView(b, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.END).apply {
             setMargins(0, 0, (48 * d).toInt(), (110 * d).toInt())
         })
-        skipBtn = b
+        skipBtn = b; skipIsNext = to < 0
         b.requestFocus()
     }
 
-    private fun hideSkip() { skipBtn?.let { (window.decorView as ViewGroup).removeView(it) }; skipBtn = null }
+    private fun hideSkip() { skipBtn?.let { (window.decorView as ViewGroup).removeView(it) }; skipBtn = null; skipIsNext = false }
 
     private fun closeNext() {
         nextJob?.cancel(); nextBox?.let { (window.decorView as ViewGroup).removeView(it) }; nextBox = null
@@ -326,6 +334,10 @@ class PlayerActivity : BaseActivity() {
                 return true
             }
             return super.dispatchKeyEvent(e)
+        }
+        // Back with "Next episode" showing: the button goes, the episode plays on
+        if (e.keyCode == KeyEvent.KEYCODE_BACK && skipIsNext && skipBtn != null && nextBox == null && !overlayOpen) {
+            if (e.action == KeyEvent.ACTION_UP) { nextOff = true; hideSkip() }; return true
         }
         // Back with the bar (seek bar, buttons) showing: only the bar goes, the picture stays (owner, 17 Nov 2026)
         if (e.keyCode == KeyEvent.KEYCODE_BACK && nextBox == null && !overlayOpen && view.isControllerFullyVisible) {

@@ -329,7 +329,7 @@ object Resume {
 
     fun set(key: String, pos: Long, dur: Long, title: String, poster: String, url: String, next: JSONArray? = null, sid: Int = 0) {
         val e = App.prefs.edit()
-        if (dur > 0 && pos > dur - 90_000) {   // finished: off the list, and the next episode takes its place (owner, 17 Nov 2026)
+        if (dur > 0 && pos > dur - 120_000) {   // finished: off the list, and the next episode takes its place (owner, 17 Nov 2026; the last two minutes always count as watched, 3 Dec 2026)
             e.remove(pk(key)).remove("pos_$key").putBoolean(dk(key), true); e.apply(); drop(key)
             // one place per series, always the newest (owner, 1 Dec 2026: "it keeps the episode before, not the one
             // after"): whatever this series had in the list goes, finished or not
