@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-04T23:22:46.245Z",
+  "updated_at": "2026-12-04T23:29:06.170Z",
   "source": "Open-Meteo",
   "cities": [
     {
@@ -71,7 +71,7 @@
       "today_min": 8.4,
       "sunrise": "07:21",
       "sunset": "17:31",
-      "uv": 2
+      "uv": 3
     },
     {
       "city": "العقبة",
@@ -192,14 +192,14 @@
           "code": 3,
           "max": 27.7,
           "min": 21.1,
-          "rain": 10
+          "rain": 8
         },
         {
           "date": "2026-12-10",
           "code": 3,
           "max": 24.6,
           "min": 20.7,
-          "rain": 2
+          "rain": 0
         },
         {
           "date": "2026-12-11",
@@ -291,14 +291,14 @@
       "country": "بريطانيا",
       "latitude": 51.5074,
       "longitude": -0.1278,
-      "temperature_c": 11.3,
-      "humidity": 88,
+      "temperature_c": 11.1,
+      "humidity": 89,
       "wind_speed": 5.0,
       "rain_chance": 0,
       "condition": "غائم",
       "weather_code": 3,
       "observed_at": "2026-12-04T23:15",
-      "feels_c": 10.4,
+      "feels_c": 10.3,
       "utc_offset": 0,
       "days": [
         {
@@ -306,13 +306,13 @@
           "code": 51,
           "max": 11.9,
           "min": 10.7,
-          "rain": 24
+          "rain": 35
         },
         {
           "date": "2026-12-05",
           "code": 3,
-          "max": 11.0,
-          "min": 9.0,
+          "max": 11.1,
+          "min": 8.8,
           "rain": 0
         },
         {
@@ -320,35 +320,35 @@
           "code": 3,
           "max": 10.7,
           "min": 7.5,
-          "rain": 0
+          "rain": 2
         },
         {
           "date": "2026-12-07",
           "code": 3,
           "max": 6.8,
           "min": 4.6,
-          "rain": 2
+          "rain": 0
         },
         {
           "date": "2026-12-08",
           "code": 3,
           "max": 9.0,
           "min": 4.6,
-          "rain": 11
+          "rain": 18
         },
         {
           "date": "2026-12-09",
           "code": 3,
           "max": 11.9,
           "min": 8.6,
-          "rain": 16
+          "rain": 18
         },
         {
           "date": "2026-12-10",
           "code": 61,
           "max": 12.5,
           "min": 9.0,
-          "rain": 28
+          "rain": 38
         }
       ],
       "today_max": 11.9,
@@ -362,10 +362,10 @@
       "country": "بريطانيا",
       "latitude": 53.4808,
       "longitude": -2.2426,
-      "temperature_c": 9.8,
+      "temperature_c": 9.7,
       "humidity": 86,
-      "wind_speed": 7.2,
-      "rain_chance": 0,
+      "wind_speed": 6.5,
+      "rain_chance": 1,
       "condition": "غائم",
       "weather_code": 3,
       "observed_at": "2026-12-04T23:15",
@@ -384,14 +384,14 @@
           "code": 53,
           "max": 11.6,
           "min": 9.6,
-          "rain": 21
+          "rain": 31
         },
         {
           "date": "2026-12-06",
           "code": 3,
           "max": 10.4,
           "min": 7.7,
-          "rain": 25
+          "rain": 33
         },
         {
           "date": "2026-12-07",
@@ -405,21 +405,21 @@
           "code": 51,
           "max": 9.6,
           "min": 5.0,
-          "rain": 22
+          "rain": 52
         },
         {
           "date": "2026-12-09",
           "code": 61,
           "max": 11.5,
           "min": 9.0,
-          "rain": 36
+          "rain": 51
         },
         {
           "date": "2026-12-10",
           "code": 61,
           "max": 11.6,
           "min": 7.1,
-          "rain": 48
+          "rain": 57
         }
       ],
       "today_max": 10.1,
@@ -480,7 +480,7 @@
         },
         {
           "date": "2026-12-09",
-          "code": 1,
+          "code": 3,
           "max": 10.6,
           "min": 5.9,
           "rain": 4
@@ -608,14 +608,14 @@
         },
         {
           "date": "2026-12-07",
-          "code": 0,
+          "code": 3,
           "max": 7.4,
           "min": 2.2,
           "rain": 70
         },
         {
           "date": "2026-12-08",
-          "code": 0,
+          "code": 3,
           "max": 8.3,
           "min": 2.8,
           "rain": 0
@@ -639,7 +639,7 @@
       "today_min": 8.4,
       "sunrise": "07:01",
       "sunset": "16:19",
-      "uv": 1
+      "uv": 0
     },
     {
       "city": "لاس فيغاس",
@@ -679,7 +679,7 @@
         },
         {
           "date": "2026-12-07",
-          "code": 2,
+          "code": 0,
           "max": 14.0,
           "min": 8.9,
           "rain": 0
@@ -710,7 +710,7 @@
       "today_min": 4.7,
       "sunrise": "06:35",
       "sunset": "16:25",
-      "uv": 3
+      "uv": 4
     },
     {
       "city": "دالاس",
@@ -821,7 +821,7 @@
         },
         {
           "date": "2026-12-07",
-          "code": 0,
+          "code": 2,
           "max": 15.0,
           "min": 9.4,
           "rain": 0
