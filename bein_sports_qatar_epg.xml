@@ -1441,12 +1441,6 @@
     <display-name lang="ar">الرابعة قرآن</display-name>
     <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/main/logos/alrabiaa_quran.png" />
   </channel>
-  <programme start="20261203080000 +0000" stop="20261203100100 +0000" channel="beIN4K.qa">
-    <title lang="en">Everton v Liverpool - English Premier League 2026/2027</title>
-    <desc lang="en">Everton have won just two of their last 31 Premier League games against Liverpool, beating them 2-0 at Anfield in February 2021 and 2-0 at Goodison Park in April 2024. Liverpool have lost just one of their last 15 Premier League away games against Everton, with 10 of their last 14 visits finishing level.</desc>
-    <category lang="ar">الدوري الإنجليزي الممتاز</category>
-    <category lang="en">English Premier League</category>
-  </programme>
   <programme start="20261203100100 +0000" stop="20261203120000 +0000" channel="beIN4K.qa">
     <title lang="en">F1 Qatar Grand Prix - 2026 - Main Race - FIA Formula 1 World Championship 2026</title>
     <desc lang="en">24 Grand Prix from the Formula 1 Season are live and exclusive only on beIN.
@@ -1816,12 +1810,6 @@ The 2026–27 season consists of 33 weekend and five midweek rounds of matches.
 Arsenal are the defending Champions.</desc>
     <category lang="ar">الدوري الإنجليزي الممتاز</category>
     <category lang="en">English Premier League</category>
-  </programme>
-  <programme start="20261203093500 +0000" stop="20261203100000 +0000" channel="beINSports.qa">
-    <title lang="en">NBA Action 2026/2027</title>
-    <desc lang="en">NBA ACTION keeps pace with the competition on the court while offering viewers an inside look at teams and players from around the League, including several popular weekly segments</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Sports General</category>
   </programme>
   <programme start="20261203100000 +0000" stop="20261203103000 +0000" channel="beINSports.qa">
     <title lang="en">ATP Tour - Magazine 2026</title>
@@ -2241,6 +2229,12 @@ Arsenal are the defending Champions.</desc>
     <title lang="en">Poitiers vs Royan - Alterna Volstar Volleyball French league 2026</title>
     <category lang="ar">الكرة الطائرة</category>
     <category lang="en">Volleyball</category>
+  </programme>
+  <programme start="20261210100000 +0000" stop="20261210103000 +0000" channel="beINSports.qa">
+    <title lang="en">NBA Action 2026/2027</title>
+    <desc lang="en">NBA ACTION keeps pace with the competition on the court while offering viewers an inside look at teams and players from around the League, including several popular weekly segments</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
   </programme>
   <programme start="20261203084600 +0000" stop="20261203114100 +0000" channel="beINSports1.qa">
     <title lang="en">Barcelona vs Atlético de Madrid - Spanish LaLiga 2026/2027</title>
@@ -3206,15 +3200,6 @@ Amman International Stadium Stadium</desc>
     <category lang="ar">دوري أبطال أوروبا لكرة القدم</category>
     <category lang="en">UEFA Champions League</category>
   </programme>
-  <programme start="20261203080200 +0000" stop="20261203095000 +0000" channel="beINSports2.qa">
-    <title lang="en">Iberia Tbilisi vs Getafe - UEFA Conference League  2026/2027 - MD 4</title>
-    <desc lang="en">Heart of Midlothian vs Monaco
-UEFA Conference League
-Season 2026/2027
-Tynecastle Park Stadium</desc>
-    <category lang="ar">الدوري الأوروبي</category>
-    <category lang="en">UEFA Europa League</category>
-  </programme>
   <programme start="20261203095000 +0000" stop="20261203120500 +0000" channel="beINSports2.qa">
     <title lang="en">Machida Zelvia vs Tampines Rovers - AFC Champions League Two 2026/2027 - MD 6 ‎• Live 🔵‎</title>
     <desc lang="en">Machida Zelvia vs Tampines Rovers
@@ -3890,17 +3875,6 @@ Victory for PSG will see them win their sixth trophy of the year, Flameng</desc>
     <category lang="ar">دوري أبطال أفريقيا</category>
     <category lang="en">CAF Champions league</category>
   </programme>
-  <programme start="20261203075500 +0000" stop="20261203095000 +0000" channel="beINSports3.qa">
-    <title lang="en">Seoul vs Melbourne Victory - AFC Champions League Two 2026/2027 - MD 6</title>
-    <desc lang="en">Seoul vs Melbourne Victory
-AFC Champions League Two
-Season 2026/2027
-Qualifier Round
-Group E
-Seoul World Cup Stadium Stadium</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Sports General</category>
-  </programme>
   <programme start="20261203095000 +0000" stop="20261203121500 +0000" channel="beINSports3.qa">
     <title lang="en">Shanghai Shenhua vs Svay Rieng - AFC Champions League Two 2026/2027 - MD 6 ‎• Live 🔵‎</title>
     <desc lang="en">Shanghai Shenhua vs Svay Rieng
@@ -4490,9 +4464,9 @@ Ahmad bin Ali Stadium Stadium</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20261203092300 +0000" stop="20261203095000 +0000" channel="beINSports4.qa">
-    <title lang="en">UEFA UCL  Magazine 2026/2027 -MD5 Review</title>
-    <desc lang="en">Highlights from the latest Round of UEFA Champions League fixtures.</desc>
+  <programme start="20261210100000 +0000" stop="20261210120000 +0000" channel="beINSports3.qa">
+    <title lang="en">Liverpool vs Porto - UEFA Champions League MD6</title>
+    <desc lang="en">Liverpool are unbeaten in their 10 games against Porto, winning seven of them. They are the opponent the Reds have faced the most times in major European competition without ever losing, while the seven wins are their joint-most against an opponent. Porto have only won one of their 26 away games against English teams in major European competition,</desc>
     <category lang="ar">دوري أبطال أوروبا لكرة القدم</category>
     <category lang="en">UEFA Champions League</category>
   </programme>
@@ -5090,12 +5064,6 @@ Arkadag Stadium Stadium</desc>
     <desc lang="en">PSV have never beaten Atlético Madrid in seven previous attempts in major European competition  – it’s the most they have ever faced a team without winning, while they have only lost more games against Bayern Munich. Atlético Madrid have only faced Celtic  more often in major European competition without losing than PSV, while against no side have</desc>
     <category lang="ar">دوري أبطال أوروبا لكرة القدم</category>
     <category lang="en">UEFA Champions League</category>
-  </programme>
-  <programme start="20261203091500 +0000" stop="20261203095000 +0000" channel="beINSports5.qa">
-    <title lang="en">The Big Interview 2026-2027</title>
-    <desc lang="en">While Coventry City have waited 25 years for their return to the top-flight, it’s been a lifetime’s work for Sky Blues striker Brandon Thomas-Asante. Having toiled hard in the lower leagues for a number of years, the Ghana international made his World Cup debut this summer and can now look forward to a first Premier League appearance at the home of</desc>
-    <category lang="ar">الدوري الإنجليزي الممتاز</category>
-    <category lang="en">English Premier League</category>
   </programme>
   <programme start="20261203095000 +0000" stop="20261203121500 +0000" channel="beINSports5.qa">
     <title lang="en">Adelaide United vs BG Pathum United - AFC Champions League Two 2026/2027 - MD 6 ‎• Live 🔵‎</title>
@@ -6362,12 +6330,6 @@ Bahrain National Stadium Stadium</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20261203080000 +0000" stop="20261203100000 +0000" channel="beINSports7.qa">
-    <title lang="en">CUPRA FIP Finals - Spain 2026 - Jimena Velasco Postiguillo Esp Raquel Eugenio Barrera Esp vs  Ana Do ‎• Live 🔵‎</title>
-    <category lang="ar">باديل</category>
-    <category lang="en">Live</category>
-    <category lang="en">Padel</category>
-  </programme>
   <programme start="20261203100000 +0000" stop="20261203120000 +0000" channel="beINSports7.qa">
     <title lang="en">CUPRA FIP Finals - Spain 2026 - Javier Barahona Esp Ignacio Piotto Albornoz Arg vs  Clement Geens Be ‎• Live 🔵‎</title>
     <category lang="ar">باديل</category>
@@ -6922,11 +6884,10 @@ Al Nahyan Stadium Stadium</desc>
     <category lang="ar">باديل</category>
     <category lang="en">Padel</category>
   </programme>
-  <programme start="20261203071000 +0000" stop="20261203094500 +0000" channel="beINSports8.qa">
-    <title lang="en">Seattle Seahawks @ San Francisco 49ers  - NFL -National Footbal League  - 2026/27</title>
-    <desc lang="en">The National Football League (NFL) is composed of 32 teams and it is divided equally between the American Football Conference (AFC) and the National Football Conference (NFC). The NFL season culminates in the Super Bowl which is played in early February between the winners of the AFC and NFC championship games.</desc>
-    <category lang="ar">دوري كرة القدم الأمريكية</category>
-    <category lang="en">NFL- National Football League</category>
+  <programme start="20261210095000 +0000" stop="20261210120000 +0000" channel="beINSports7.qa">
+    <title lang="en">CUPRA FIP Finals - Spain 2026 - Final 2</title>
+    <category lang="ar">باديل</category>
+    <category lang="en">Padel</category>
   </programme>
   <programme start="20261203094500 +0000" stop="20261203113000 +0000" channel="beINSports8.qa">
     <title lang="en">New York vs Chicago - NBA Season - 2026</title>
@@ -8168,6 +8129,12 @@ Sultan Qaboos Sports Complex Stadium</desc>
     <category lang="ar">الفروسية</category>
     <category lang="en">Equestrian</category>
   </programme>
+  <programme start="20261210100000 +0000" stop="20261210110000 +0000" channel="beINSports9.qa">
+    <title lang="en">Longines Global Champions Tour - Mexico City Jumping - GCL R2 – Competition Team</title>
+    <desc lang="en">Held at Campo Marte in Mexico City, featuring CSI5* show jumping with fences up to 1.60m. The program includes the Global Champions League team competition and the Grand Prix, where riders earn ranking points toward the season standings. Competition takes place at altitude, impacting horse performance and pace.</desc>
+    <category lang="ar">الفروسية</category>
+    <category lang="en">Equestrian</category>
+  </programme>
   <programme start="20261203085300 +0000" stop="20261203113500 +0000" channel="beINSportsEn1.qa">
     <title lang="en">Real Sociedad vs Real Madrid - Spanish LaLiga 2026/2027 - Week 23</title>
     <desc lang="en">Real Sociedad have lost their last seven LaLiga matches against Real Madrid. They have not lost eight consecutive games against the same opponent in the competition since February 1970, during their longest-ever top-flight losing run against a single side — 13 defeats, also against Real Madrid. Real Madrid have won their last three away LaLiga game</desc>
@@ -9207,11 +9174,11 @@ Barcelona are the two-time defending champions, having won their 29th title last
     <category lang="ar">دوري أبطال أوروبا لكرة القدم</category>
     <category lang="en">UEFA Champions League</category>
   </programme>
-  <programme start="20261203080000 +0000" stop="20261203100000 +0000" channel="beINSportsEn2.qa">
-    <title lang="en">CUPRA FIP Finals - Spain 2026 - Jimena Velasco Postiguillo Esp Raquel Eugenio Barrera Esp vs  Ana Do ‎• Live 🔵‎</title>
-    <category lang="ar">باديل</category>
-    <category lang="en">Live</category>
-    <category lang="en">Padel</category>
+  <programme start="20261210094500 +0000" stop="20261210123000 +0000" channel="beINSportsEn1.qa">
+    <title lang="en">Arsenal vs Real Madrid - UEFA Champions League MD6</title>
+    <desc lang="en">Arsenal are unbeaten across their four meetings with Real Madrid, winning three of them. They are the side that Real Madrid have faced most often in European competition without ever winning. Arsenal could become just the second team to go unbeaten through their first five European Cup/UEFA Champions League games against Real Madrid, after Lyon bet</desc>
+    <category lang="ar">دوري أبطال أوروبا لكرة القدم</category>
+    <category lang="en">UEFA Champions League</category>
   </programme>
   <programme start="20261203100000 +0000" stop="20261203120000 +0000" channel="beINSportsEn2.qa">
     <title lang="en">CUPRA FIP Finals - Spain 2026 - Javier Barahona Esp Ignacio Piotto Albornoz Arg vs  Clement Geens Be ‎• Live 🔵‎</title>
@@ -9982,12 +9949,6 @@ Covering everything from prototypes to endurance racing, karting to airplanes an
     <desc lang="en">EFL - English Football League  SkyBet - League One 2026/2027</desc>
     <category lang="ar">الدوري الإنجليزي الدرجة الثانية</category>
     <category lang="en">English League - League One</category>
-  </programme>
-  <programme start="20261203080000 +0000" stop="20261203094500 +0000" channel="beINSportsFr1.qa">
-    <title lang="en">Minnesota Lynx Timberwolves vs Portland Blazers - NBA - BASKETBALL 2026-2027</title>
-    <desc lang="en">Sport.</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Sports General</category>
   </programme>
   <programme start="20261203094500 +0000" stop="20261203114500 +0000" channel="beINSportsFr1.qa">
     <title lang="en">Charlotte Hornets vs Boston College Celtics - NBA - BASKETBALL 2026-2027</title>
@@ -12233,12 +12194,6 @@ Covering everything from prototypes to endurance racing, karting to airplanes an
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20261203090000 +0000" stop="20261203100000 +0000" channel="beINSportsNews.qa">
-    <title lang="en">Al Hassad</title>
-    <desc lang="en">Al Hassad is a nighltly studio from beIN Sports News that looks at the stories that have made the headlines in the world of sport and those stories that will be making the headlines tomorrow morning.</desc>
-    <category lang="ar">الأخبار الرياضية</category>
-    <category lang="en">Sports News</category>
-  </programme>
   <programme start="20261203100000 +0000" stop="20261203103000 +0000" channel="beINSportsNews.qa">
     <title lang="en">News Bulletin</title>
     <desc lang="en">Latest news from the beIn SPORTS News room, previewing and reviewing developments and scores with contribution from around the world from beIN's reporters.</desc>
@@ -13883,11 +13838,11 @@ Covering everything from prototypes to endurance racing, karting to airplanes an
     <category lang="ar">الأخبار الرياضية</category>
     <category lang="en">Sports News</category>
   </programme>
-  <programme start="20261203090000 +0000" stop="20261203100000 +0000" channel="beINSportsXtra1.qa">
-    <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - December - 2026</title>
-    <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Sports General</category>
+  <programme start="20261210100000 +0000" stop="20261210110000 +0000" channel="beINSportsNews.qa">
+    <title lang="en">Al Hassad</title>
+    <desc lang="en">Al Hassad is a nighltly studio from beIN Sports News that looks at the stories that have made the headlines in the world of sport and those stories that will be making the headlines tomorrow morning.</desc>
+    <category lang="ar">الأخبار الرياضية</category>
+    <category lang="en">Sports News</category>
   </programme>
   <programme start="20261203100000 +0000" stop="20261203110000 +0000" channel="beINSportsXtra1.qa">
     <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - December - 2026</title>
@@ -14847,7 +14802,7 @@ Covering everything from prototypes to endurance racing, karting to airplanes an
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20261203090000 +0000" stop="20261203100000 +0000" channel="beINSportsXtra2.qa">
+  <programme start="20261210100000 +0000" stop="20261210110000 +0000" channel="beINSportsXtra1.qa">
     <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - December - 2026</title>
     <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
     <category lang="ar">الرياضة العام</category>
@@ -15827,7 +15782,7 @@ Covering everything from prototypes to endurance racing, karting to airplanes an
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20261203090000 +0000" stop="20261203100000 +0000" channel="beINSportsXtra3.qa">
+  <programme start="20261210100000 +0000" stop="20261210110000 +0000" channel="beINSportsXtra2.qa">
     <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - December - 2026</title>
     <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
     <category lang="ar">الرياضة العام</category>
@@ -16812,7 +16767,7 @@ Covering everything from prototypes to endurance racing, karting to airplanes an
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20261203090000 +0000" stop="20261203100000 +0000" channel="beINSportsXtra4.qa">
+  <programme start="20261210100000 +0000" stop="20261210110000 +0000" channel="beINSportsXtra3.qa">
     <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - December - 2026</title>
     <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
     <category lang="ar">الرياضة العام</category>
@@ -17826,7 +17781,7 @@ Covering everything from prototypes to endurance racing, karting to airplanes an
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20261203090000 +0000" stop="20261203100000 +0000" channel="beINSportsXtra5.qa">
+  <programme start="20261210100000 +0000" stop="20261210110000 +0000" channel="beINSportsXtra4.qa">
     <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - December - 2026</title>
     <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
     <category lang="ar">الرياضة العام</category>
@@ -18840,7 +18795,7 @@ Covering everything from prototypes to endurance racing, karting to airplanes an
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20261203090000 +0000" stop="20261203100000 +0000" channel="beINSportsXtra6.qa">
+  <programme start="20261210100000 +0000" stop="20261210110000 +0000" channel="beINSportsXtra5.qa">
     <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - December - 2026</title>
     <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
     <category lang="ar">الرياضة العام</category>
@@ -19854,7 +19809,7 @@ Covering everything from prototypes to endurance racing, karting to airplanes an
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20261203090000 +0000" stop="20261203100000 +0000" channel="beINSportsXtra7.qa">
+  <programme start="20261210100000 +0000" stop="20261210110000 +0000" channel="beINSportsXtra6.qa">
     <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - December - 2026</title>
     <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
     <category lang="ar">الرياضة العام</category>
@@ -20868,7 +20823,7 @@ Covering everything from prototypes to endurance racing, karting to airplanes an
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20261203090000 +0000" stop="20261203100000 +0000" channel="beINSportsXtra8.qa">
+  <programme start="20261210100000 +0000" stop="20261210110000 +0000" channel="beINSportsXtra7.qa">
     <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - December - 2026</title>
     <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
     <category lang="ar">الرياضة العام</category>
@@ -21882,7 +21837,7 @@ Covering everything from prototypes to endurance racing, karting to airplanes an
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20261203090000 +0000" stop="20261203100000 +0000" channel="beINSportsXtra9.qa">
+  <programme start="20261210100000 +0000" stop="20261210110000 +0000" channel="beINSportsXtra8.qa">
     <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - December - 2026</title>
     <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
     <category lang="ar">الرياضة العام</category>
@@ -22891,6 +22846,12 @@ Covering everything from prototypes to endurance racing, karting to airplanes an
     <category lang="en">Sports General</category>
   </programme>
   <programme start="20261210090000 +0000" stop="20261210100000 +0000" channel="beINSportsXtra9.qa">
+    <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - December - 2026</title>
+    <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
+  <programme start="20261210100000 +0000" stop="20261210110000 +0000" channel="beINSportsXtra9.qa">
     <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - December - 2026</title>
     <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
     <category lang="ar">الرياضة العام</category>
