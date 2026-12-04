@@ -24,11 +24,6 @@
     <display-name lang="en">Hub Premier 6</display-name>
     <icon src="https://poster.starhubgo.com/Linear_Channels2/226_1920x1080_HTV.png?w=272" />
   </channel>
-  <programme start="20261203153000 +0000" stop="20261203160000 +0000" channel="HubPremier1.sg">
-    <title lang="en">MATCH HIGHLIGHTS 26/27 MW13 Chelsea v Crystal Palace</title>
-    <desc lang="en">Each Premier League game from the 2026/27 season condensed into an individual 26-minute highlights show.</desc>
-    <category lang="en">Sport</category>
-  </programme>
   <programme start="20261203160000 +0000" stop="20261203163000 +0000" channel="HubPremier1.sg">
     <title lang="en">MATCH HIGHLIGHTS 26/27 MW13 Hull City v Nottingham Forest</title>
     <desc lang="en">Each Premier League game from the 2026/27 season condensed into an individual 26-minute highlights show.</desc>
@@ -689,9 +684,9 @@
     <desc lang="en">Each Premier League game from the 2026/27 season condensed into an individual 26-minute highlights show.</desc>
     <category lang="en">Sport</category>
   </programme>
-  <programme start="20261203140000 +0000" stop="20261203160000 +0000" channel="HubPremier2.sg">
-    <title lang="en">Brentford vs Arsenal (MW13)</title>
-    <desc lang="en">Premier League 2026/27 · Brentford are winless in their last 10 meetings with Arsenal in all competitions (D3 L7), since a 2-0 win in their first ever Premier League match in August 2021.</desc>
+  <programme start="20261207160000 +0000" stop="20261207170000 +0000" channel="HubPremier1.sg">
+    <title lang="en">THE WEEKEND WRAP - SUN 06 DEC</title>
+    <desc lang="en">The Weekend Wrap features insightful debate and expert analysis from the Premier League Live pundits around the weekend's fixtures.</desc>
     <category lang="en">Sport</category>
   </programme>
   <programme start="20261203160000 +0000" stop="20261203180000 +0000" channel="HubPremier2.sg">
@@ -977,8 +972,9 @@
     <desc lang="en">Premier League 2026/27 · The 35th season of the Premier League sees Arsenal defend its title against a host of teams keen for glory themselves. 20 teams are in the mix but only 1 champion will emerge ultimately.</desc>
     <category lang="en">Sport</category>
   </programme>
-  <programme start="20261203100000 +0000" stop="20261203160000 +0000" channel="HubPremier3.sg">
-    <title lang="en">End of Transmission</title>
+  <programme start="20261207160000 +0000" stop="20261207180000 +0000" channel="HubPremier2.sg">
+    <title lang="en">Everton vs Fulham (MW14)</title>
+    <desc lang="en">Premier League 2026/27 · The 35th season of the Premier League sees Arsenal defend its title against a host of teams keen for glory themselves. 20 teams are in the mix but only 1 champion will emerge ultimately.</desc>
     <category lang="en">Sport</category>
   </programme>
   <programme start="20261203160000 +0000" stop="20261203220000 +0000" channel="HubPremier3.sg">
@@ -1055,7 +1051,7 @@
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
-  <programme start="20261203100000 +0000" stop="20261203160000 +0000" channel="HubPremier4.sg">
+  <programme start="20261207160000 +0000" stop="20261207220000 +0000" channel="HubPremier3.sg">
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
@@ -1184,7 +1180,7 @@
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
-  <programme start="20261203100000 +0000" stop="20261203160000 +0000" channel="HubPremier5.sg">
+  <programme start="20261207160000 +0000" stop="20261207183000 +0000" channel="HubPremier4.sg">
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
@@ -1257,7 +1253,7 @@
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
-  <programme start="20261203100000 +0000" stop="20261203160000 +0000" channel="HubPremier6.sg">
+  <programme start="20261207160000 +0000" stop="20261207220000 +0000" channel="HubPremier5.sg">
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
@@ -1322,6 +1318,10 @@
     <category lang="en">Sport</category>
   </programme>
   <programme start="20261207100000 +0000" stop="20261207160000 +0000" channel="HubPremier6.sg">
+    <title lang="en">End of Transmission</title>
+    <category lang="en">Sport</category>
+  </programme>
+  <programme start="20261207160000 +0000" stop="20261207220000 +0000" channel="HubPremier6.sg">
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
