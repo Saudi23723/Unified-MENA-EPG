@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-04T19:06:09.358Z",
+  "updated_at": "2026-12-04T19:14:09.888Z",
   "source": "Open-Meteo",
   "cities": [
     {
@@ -149,68 +149,68 @@
       "country": "الإمارات",
       "latitude": 24.4539,
       "longitude": 54.3773,
-      "temperature_c": 24.2,
-      "humidity": 67,
-      "wind_speed": 18.9,
+      "temperature_c": 24.5,
+      "humidity": 66,
+      "wind_speed": 19.7,
       "rain_chance": 0,
       "condition": "صافٍ غالباً",
       "weather_code": 1,
       "observed_at": "2026-12-04T23:00",
-      "feels_c": 24.2,
+      "feels_c": 24.4,
       "utc_offset": 14400,
       "days": [
         {
           "date": "2026-12-04",
           "code": 53,
           "max": 27.2,
-          "min": 24.0,
+          "min": 24.3,
           "rain": 80
         },
         {
           "date": "2026-12-05",
-          "code": 3,
-          "max": 26.1,
+          "code": 2,
+          "max": 26.2,
           "min": 22.3,
           "rain": 0
         },
         {
           "date": "2026-12-06",
-          "code": 1,
+          "code": 45,
           "max": 26.6,
-          "min": 21.4,
+          "min": 20.6,
           "rain": 0
         },
         {
           "date": "2026-12-07",
           "code": 45,
-          "max": 27.2,
+          "max": 27.6,
           "min": 20.8,
           "rain": 0
         },
         {
           "date": "2026-12-08",
           "code": 45,
-          "max": 27.8,
+          "max": 28.5,
           "min": 20.4,
           "rain": 0
         },
         {
           "date": "2026-12-09",
           "code": 3,
-          "max": 27.8,
-          "min": 21.0,
+          "max": 27.7,
+          "min": 21.1,
           "rain": 10
         },
         {
           "date": "2026-12-10",
           "code": 3,
-          "max": 24.1,
-          "min": 20.5,
+          "max": 24.6,
+          "min": 20.7,
           "rain": 2
         }
       ],
       "today_max": 27.2,
-      "today_min": 24.0,
+      "today_min": 24.3,
       "sunrise": "06:51",
       "sunset": "17:33",
       "uv": 5
