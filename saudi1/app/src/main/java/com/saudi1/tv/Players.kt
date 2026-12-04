@@ -14,14 +14,22 @@ import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
  *  (AC3, E-AC3, MP2, DTS...) when the TV has none, so channels with that sound are not silent. */
 object Players {
     fun make(ctx: Context, live: Boolean, seekMs: Long = 10_000, audioFocus: Boolean = true, maxHd: Boolean = false,
-             offAir: Boolean = false, noEffects: Boolean = false): ExoPlayer {
+             offAir: Boolean = false, noEffects: Boolean = false,
+             listen: androidx.media3.exoplayer.audio.TeeAudioProcessor.AudioBufferSink? = null): ExoPlayer {
         // the picture decoder: the TV's chip (Hardware, fast, the default) or the software one, chosen in the player
         // (Options › Decoder) for a channel or film the chip shows badly; the other one stays as the fallback
         val selector = androidx.media3.exoplayer.mediacodec.MediaCodecSelector { mime, secure, tunneling ->
             val list = androidx.media3.exoplayer.mediacodec.MediaCodecUtil.getDecoderInfos(mime, secure, tunneling)
             if (mime.startsWith("video/") && softwareVideo) list.sortedBy { it.hardwareAccelerated } else list
         }
-        val renderers = DefaultRenderersFactory(ctx)
+        // listen (episodes of a series only, IntroPrint): the same sound output as always, with a listener that is
+        // handed a read-only look at the sound on its way to the speakers; every other player is made as before
+        val renderers = (if (listen == null) DefaultRenderersFactory(ctx) else object : DefaultRenderersFactory(ctx) {
+            override fun buildAudioSink(context: Context, enableFloatOutput: Boolean, enableAudioTrackPlaybackParams: Boolean): androidx.media3.exoplayer.audio.AudioSink? =
+                androidx.media3.exoplayer.audio.DefaultAudioSink.Builder(context)
+                    .setEnableFloatOutput(enableFloatOutput).setEnableAudioTrackPlaybackParams(enableAudioTrackPlaybackParams)
+                    .setAudioProcessors(arrayOf(androidx.media3.exoplayer.audio.TeeAudioProcessor(listen))).build()
+        })
             .setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON)
             .setEnableDecoderFallback(true)
             .setMediaCodecSelector(selector)
