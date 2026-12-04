@@ -24,11 +24,6 @@
     <display-name lang="en">Hub Premier 6</display-name>
     <icon src="https://poster.starhubgo.com/Linear_Channels2/226_1920x1080_HTV.png?w=272" />
   </channel>
-  <programme start="20261203180000 +0000" stop="20261203183000 +0000" channel="HubPremier1.sg">
-    <title lang="en">MATCH HIGHLIGHTS 26/27 MW13 Aston Villa v Everton</title>
-    <desc lang="en">Each Premier League game from the 2026/27 season condensed into an individual 26-minute highlights show.</desc>
-    <category lang="en">Sport</category>
-  </programme>
   <programme start="20261203183000 +0000" stop="20261203190000 +0000" channel="HubPremier1.sg">
     <title lang="en">PL STORIES</title>
     <desc lang="en">Park Ji-sung reflects on his early years in Japan, the move to Europe that took him to PSV Eindhoven and how he earned his chance at Manchester United. He takes us inside the United dressing room and tells the story of his unlikely friendship with Patrice</desc>
@@ -679,6 +674,11 @@
     <desc lang="en">Each Premier League game from the 2026/27 season condensed into an individual 26-minute highlights show.</desc>
     <category lang="en">Sport</category>
   </programme>
+  <programme start="20261207183000 +0000" stop="20261207190000 +0000" channel="HubPremier1.sg">
+    <title lang="en">NETBUSTERS - MW14</title>
+    <desc lang="en">A fast-paced music and commentary driven ISO angle highlights show featuring every game and every goal from each match round.</desc>
+    <category lang="en">Sport</category>
+  </programme>
   <programme start="20261203180000 +0000" stop="20261203200000 +0000" channel="HubPremier2.sg">
     <title lang="en">Hull City vs Nottingham Forest (MW13)</title>
     <desc lang="en">Premier League 2026/27 · Hull have won just two of their last nine league games against Nottingham Forest (D2 L5), most recently drawing 1-1 in May 2022. This is the first ever top-flight meeting between the sides.</desc>
@@ -1170,6 +1170,10 @@
     <category lang="en">Sport</category>
   </programme>
   <programme start="20261207160000 +0000" stop="20261207183000 +0000" channel="HubPremier4.sg">
+    <title lang="en">End of Transmission</title>
+    <category lang="en">Sport</category>
+  </programme>
+  <programme start="20261207183000 +0000" stop="20261207192000 +0000" channel="HubPremier4.sg">
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
