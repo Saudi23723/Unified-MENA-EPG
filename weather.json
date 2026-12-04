@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-04T14:01:15.170Z",
+  "updated_at": "2026-12-04T14:11:26.346Z",
   "source": "Open-Meteo",
   "cities": [
     {
@@ -434,7 +434,7 @@
       "latitude": 40.7128,
       "longitude": -74.006,
       "temperature_c": 10.0,
-      "humidity": 83,
+      "humidity": 84,
       "wind_speed": 8.1,
       "rain_chance": 0,
       "condition": "غائم",
@@ -445,23 +445,23 @@
       "days": [
         {
           "date": "2026-12-04",
-          "code": 51,
+          "code": 53,
           "max": 14.8,
           "min": 6.6,
           "rain": 55
         },
         {
           "date": "2026-12-05",
-          "code": 65,
-          "max": 17.2,
-          "min": 7.4,
+          "code": 63,
+          "max": 17.0,
+          "min": 6.6,
           "rain": 87
         },
         {
           "date": "2026-12-06",
           "code": 53,
           "max": 12.1,
-          "min": 7.9,
+          "min": 3.3,
           "rain": 64
         },
         {
@@ -505,26 +505,26 @@
       "latitude": 34.0522,
       "longitude": -118.2437,
       "temperature_c": 11.9,
-      "humidity": 39,
+      "humidity": 41,
       "wind_speed": 12.4,
       "rain_chance": 0,
       "condition": "صافٍ",
       "weather_code": 0,
       "observed_at": "2026-12-04T06:00",
-      "feels_c": 7.7,
+      "feels_c": 7.8,
       "utc_offset": -28800,
       "days": [
         {
           "date": "2026-12-04",
           "code": 2,
           "max": 18.0,
-          "min": 10.0,
+          "min": 9.8,
           "rain": 1
         },
         {
           "date": "2026-12-05",
           "code": 3,
-          "max": 18.8,
+          "max": 18.7,
           "min": 7.4,
           "rain": 0
         },
@@ -532,7 +532,7 @@
           "date": "2026-12-06",
           "code": 3,
           "max": 19.5,
-          "min": 13.6,
+          "min": 9.6,
           "rain": 6
         },
         {
@@ -565,7 +565,7 @@
         }
       ],
       "today_max": 18.0,
-      "today_min": 10.0,
+      "today_min": 9.8,
       "sunrise": "06:43",
       "sunset": "16:43",
       "uv": 4
@@ -576,13 +576,13 @@
       "latitude": 41.8781,
       "longitude": -87.6298,
       "temperature_c": 8.9,
-      "humidity": 98,
+      "humidity": 97,
       "wind_speed": 18.9,
       "rain_chance": 81,
       "condition": "مطر خفيف",
       "weather_code": 61,
       "observed_at": "2026-12-04T08:00",
-      "feels_c": 5.8,
+      "feels_c": 5.7,
       "utc_offset": -21600,
       "days": [
         {
@@ -594,15 +594,15 @@
         },
         {
           "date": "2026-12-05",
-          "code": 45,
-          "max": 12.6,
-          "min": 9.1,
+          "code": 3,
+          "max": 12.1,
+          "min": 9.3,
           "rain": 6
         },
         {
           "date": "2026-12-06",
           "code": 63,
-          "max": 9.4,
+          "max": 9.5,
           "min": 6.0,
           "rain": 98
         },
@@ -647,34 +647,34 @@
       "latitude": 36.1699,
       "longitude": -115.1398,
       "temperature_c": 9.0,
-      "humidity": 66,
+      "humidity": 69,
       "wind_speed": 15.3,
       "rain_chance": 1,
-      "condition": "صافٍ",
-      "weather_code": 0,
+      "condition": "صافٍ غالباً",
+      "weather_code": 1,
       "observed_at": "2026-12-04T06:00",
-      "feels_c": 5.2,
+      "feels_c": 5.3,
       "utc_offset": -28800,
       "days": [
         {
           "date": "2026-12-04",
           "code": 3,
           "max": 14.1,
-          "min": 5.3,
+          "min": 5.4,
           "rain": 12
         },
         {
           "date": "2026-12-05",
-          "code": 1,
-          "max": 14.3,
-          "min": 4.2,
+          "code": 3,
+          "max": 14.5,
+          "min": 4.7,
           "rain": 2
         },
         {
           "date": "2026-12-06",
           "code": 3,
           "max": 12.6,
-          "min": 9.3,
+          "min": 5.3,
           "rain": 0
         },
         {
@@ -707,7 +707,7 @@
         }
       ],
       "today_max": 14.1,
-      "today_min": 5.3,
+      "today_min": 5.4,
       "sunrise": "06:35",
       "sunset": "16:25",
       "uv": 3
@@ -718,13 +718,13 @@
       "latitude": 32.7767,
       "longitude": -96.797,
       "temperature_c": 11.9,
-      "humidity": 93,
+      "humidity": 94,
       "wind_speed": 3.1,
       "rain_chance": 0,
       "condition": "صافٍ",
       "weather_code": 0,
       "observed_at": "2026-12-04T08:00",
-      "feels_c": 11.6,
+      "feels_c": 11.7,
       "utc_offset": -21600,
       "days": [
         {
@@ -736,15 +736,15 @@
         },
         {
           "date": "2026-12-05",
-          "code": 81,
-          "max": 21.7,
-          "min": 13.4,
+          "code": 82,
+          "max": 23.9,
+          "min": 14.1,
           "rain": 90
         },
         {
           "date": "2026-12-06",
-          "code": 95,
-          "max": 21.8,
+          "code": 61,
+          "max": 21.0,
           "min": 13.3,
           "rain": 90
         },
@@ -789,13 +789,13 @@
       "latitude": 37.7749,
       "longitude": -122.4194,
       "temperature_c": 8.2,
-      "humidity": 77,
+      "humidity": 75,
       "wind_speed": 10.2,
       "rain_chance": 11,
-      "condition": "غائم جزئياً",
-      "weather_code": 2,
+      "condition": "صافٍ غالباً",
+      "weather_code": 1,
       "observed_at": "2026-12-04T06:00",
-      "feels_c": 5.4,
+      "feels_c": 5.3,
       "utc_offset": -28800,
       "days": [
         {
@@ -808,7 +808,7 @@
         {
           "date": "2026-12-05",
           "code": 3,
-          "max": 14.3,
+          "max": 15.1,
           "min": 7.6,
           "rain": 1
         },
@@ -816,7 +816,7 @@
           "date": "2026-12-06",
           "code": 3,
           "max": 13.7,
-          "min": 10.6,
+          "min": 10.2,
           "rain": 13
         },
         {
