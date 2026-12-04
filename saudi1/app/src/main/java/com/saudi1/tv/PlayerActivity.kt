@@ -77,7 +77,17 @@ class PlayerActivity : BaseActivity() {
             }
             topBar.animate().alpha(if (v == View.VISIBLE) 1f else 0f).setDuration(180).start()
         })
-        player = Players.make(this, live = false)
+        // a series: its sound is listened to for the intro (IntroPrint); a film: the player as always
+        player = if (sid != 0) Players.make(this, live = false, listen = object : androidx.media3.exoplayer.audio.TeeAudioProcessor.AudioBufferSink {
+            private val main = android.os.Handler(android.os.Looper.getMainLooper())
+            override fun flush(sampleRateHz: Int, channelCount: Int, encoding: Int) {
+                try {
+                    val s = introPrint.flush(sampleRateHz, channelCount, encoding == C.ENCODING_PCM_16BIT)
+                    main.post { try { introPrint.setBase(s, player.currentPosition) } catch (e: Throwable) {} }
+                } catch (e: Throwable) {}
+            }
+            override fun handleBuffer(buffer: java.nio.ByteBuffer) { try { introPrint.feed(buffer) } catch (e: Throwable) {} }
+        }) else Players.make(this, live = false)
         view.player = player
         view.setShowNextButton(nextUrls.isNotEmpty()); view.setShowPreviousButton(false)
         // the Pause bar shows Pause and the options arrow only; it appears and goes without sliding (the sliding moved
@@ -92,6 +102,7 @@ class PlayerActivity : BaseActivity() {
         view.findViewById<View>(R.id.tm_next)?.apply { alpha = if (nextUrls.isNotEmpty()) 1f else 0.35f; setOnClickListener { if (nextUrls.isNotEmpty()) playNext() } }
         // the picture: TiviMate's display modes (owner, 15 Nov 2026), for this title or for all movies and shows
         applyMode()
+        printBegin()
         load(url, intent.getLongExtra("from", Resume.get(key)))
         player.addListener(object : Player.Listener {
             override fun onPlayerError(error: PlaybackException) {
@@ -164,6 +175,7 @@ class PlayerActivity : BaseActivity() {
         if (nextUrls.isEmpty()) { finish(); return }
         save()
         url = nextUrls.removeAt(0); title = nextTitles.removeAt(0); key = nextKeys.removeAt(0)
+        printBegin()
         view.setShowNextButton(nextUrls.isNotEmpty()); view.findViewById<View>(R.id.tm_next)?.alpha = if (nextUrls.isNotEmpty()) 1f else 0.35f
         load(url, Resume.get(key))
         creditsAsked = false; nextOff = false; hideSkip()
@@ -220,6 +232,12 @@ class PlayerActivity : BaseActivity() {
     private var nextOff = false             // Back took "Next episode" away for this episode
     private var creditsAsked = false
 
+    // Skip intro by sound (owner, 3 Dec 2026): the season's intro is found by itself from the sound that two episodes
+    // share, and recognised in the next ones wherever it sits (IntroPrint). The marks learnt from the viewer's own
+    // jumps (below) stay as they were, for when the sound has told nothing.
+    private val introPrint = IntroPrint()
+    private fun printBegin() { try { introPrint.begin(if (sid != 0) java.io.File(filesDir, "intro") else null, sid, season, key) } catch (e: Throwable) {} }
+
     private fun marks(): org.json.JSONObject = try { org.json.JSONObject(App.prefs.getString("skip_${sid}_$season", "{}") ?: "{}") } catch (e: Exception) { org.json.JSONObject() }
     private fun saveMarks(o: org.json.JSONObject) { if (sid != 0) { App.prefs.edit().putString("skip_${sid}_$season", o.toString()).apply(); Backup.syncSoon() } }
 
@@ -261,7 +279,9 @@ class PlayerActivity : BaseActivity() {
         if (sid == 0 || !::player.isInitialized) return
         val pos = player.currentPosition; val dur = player.duration
         val m = marks()
-        val st = m.optLong("is", -1); val en = m.optLong("ie", -1)
+        var st = m.optLong("is", -1); var en = m.optLong("ie", -1)
+        // the intro heard in this episode comes before the learnt mark
+        try { introPrint.detect(); if (introPrint.start() >= 0 && introPrint.end() > introPrint.start()) { st = introPrint.start(); en = introPrint.end() } } catch (e: Throwable) {}
         // the intro: the button from 3 s before it starts until 3 s before it ends
         // the last two minutes of an episode: "Next episode" as a choice (owner, 3 Dec 2026). Nothing starts by itself:
         // OK goes to the next episode, Back takes the button away and the episode plays to its end
@@ -515,7 +535,7 @@ class PlayerActivity : BaseActivity() {
         else { Pip.left(this); if (!lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)) { save(); finish() } }
     }
     private val inPip get() = android.os.Build.VERSION.SDK_INT >= 24 && isInPictureInPictureMode
-    override fun onPause() { super.onPause(); save(); if (!inPip) player.pause() }
+    override fun onPause() { super.onPause(); save(); introPrint.checkpoint(false); if (!inPip) player.pause() }
     // the small window closed: stopped (while it is open the screen is only paused, not stopped)
     override fun onStop() { super.onStop(); player.pause() }
 
@@ -524,5 +544,5 @@ class PlayerActivity : BaseActivity() {
         if (!player.isPlaying && player.playbackState != androidx.media3.common.Player.STATE_BUFFERING) return
         Device.now(when { key.startsWith("e") -> "series"; key.startsWith("m") -> "movie"; key.startsWith("r") -> "recording"; else -> "video" }, title)
     }
-    override fun onDestroy() { super.onDestroy(); player.release() }
+    override fun onDestroy() { super.onDestroy(); introPrint.checkpoint(true); player.release() }
 }
