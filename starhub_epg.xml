@@ -24,11 +24,6 @@
     <display-name lang="en">Hub Premier 6</display-name>
     <icon src="https://poster.starhubgo.com/Linear_Channels2/226_1920x1080_HTV.png?w=272" />
   </channel>
-  <programme start="20261203000000 +0000" stop="20261203010000 +0000" channel="HubPremier1.sg">
-    <title lang="en">THE CATCH-UP SHOW</title>
-    <desc lang="en">The Catch-Up Show is your chance to relive the 'best bits'  from across the Premier League week with a compilation of all PLP content and programming.</desc>
-    <category lang="en">Sport</category>
-  </programme>
   <programme start="20261203010000 +0000" stop="20261203013000 +0000" channel="HubPremier1.sg">
     <title lang="en">PL STORIES</title>
     <desc lang="en">Once the last line of defence, today's goalkeeper is expected to be so much more. From sweeper-keepers to playing out under pressure, we explore the innovations, characters and changing demands that have revolutionised one of football's most fascinating p</desc>
@@ -981,6 +976,11 @@
     <desc lang="en">Premier League 2026/27 · The 35th season of the Premier League sees Arsenal defend its title against a host of teams keen for glory themselves. 20 teams are in the mix but only 1 champion will emerge ultimately.</desc>
     <category lang="en">Sport</category>
   </programme>
+  <programme start="20261207010000 +0000" stop="20261207030000 +0000" channel="HubPremier2.sg">
+    <title lang="en">Tottenham Hotspur vs Arsenal (MW14)</title>
+    <desc lang="en">Premier League 2026/27 · The 35th season of the Premier League sees Arsenal defend its title against a host of teams keen for glory themselves. 20 teams are in the mix but only 1 champion will emerge ultimately.</desc>
+    <category lang="en">Sport</category>
+  </programme>
   <programme start="20261202221500 +0000" stop="20261203040000 +0000" channel="HubPremier3.sg">
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
@@ -1177,6 +1177,10 @@
     <category lang="en">Sport</category>
   </programme>
   <programme start="20261206230000 +0000" stop="20261207010000 +0000" channel="HubPremier4.sg">
+    <title lang="en">End of Transmission</title>
+    <category lang="en">Sport</category>
+  </programme>
+  <programme start="20261207010000 +0000" stop="20261207030000 +0000" channel="HubPremier4.sg">
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
