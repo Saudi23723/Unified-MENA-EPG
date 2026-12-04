@@ -24,11 +24,6 @@
     <display-name lang="en">Hub Premier 6</display-name>
     <icon src="https://poster.starhubgo.com/Linear_Channels2/226_1920x1080_HTV.png?w=272" />
   </channel>
-  <programme start="20261203060000 +0000" stop="20261203070000 +0000" channel="HubPremier1.sg">
-    <title lang="en">THE CATCH-UP SHOW</title>
-    <desc lang="en">The Catch-Up Show is your chance to relive the 'best bits'  from across the Premier League week with a compilation of all PLP content and programming.</desc>
-    <category lang="en">Sport</category>
-  </programme>
   <programme start="20261203070000 +0000" stop="20261203073000 +0000" channel="HubPremier1.sg">
     <title lang="en">PL STORIES</title>
     <desc lang="en">Ahead of the World Cup, we revisit the rise of current USA manager Mauricio Pochettino's unforgettable Tottenham Hotspur side; the team that transformed Spurs from top-four hopefuls into genuine challengers at home and in Europe. Playing fearless, high-in</desc>
@@ -699,6 +694,11 @@
     <desc lang="en">Each Premier League game from the 2026/27 season condensed into an individual 26-minute highlights show.</desc>
     <category lang="en">Sport</category>
   </programme>
+  <programme start="20261207070000 +0000" stop="20261207073000 +0000" channel="HubPremier1.sg">
+    <title lang="en">MATCH HIGHLIGHTS 26/27 MW14 Leeds United v Ipswich Town</title>
+    <desc lang="en">Each Premier League game from the 2026/27 season condensed into an individual 26-minute highlights show.</desc>
+    <category lang="en">Sport</category>
+  </programme>
   <programme start="20261203060000 +0000" stop="20261203080000 +0000" channel="HubPremier2.sg">
     <title lang="en">Aston Villa vs Everton (MW13)</title>
     <desc lang="en">Premier League 2026/27 · The 35th season of the Premier League sees Arsenal defend its title against a host of teams keen for glory themselves. 20 teams are in the mix but only 1 champion will emerge ultimately.</desc>
@@ -974,6 +974,11 @@
   </programme>
   <programme start="20261207050000 +0000" stop="20261207070000 +0000" channel="HubPremier2.sg">
     <title lang="en">Brentford vs Manchester City (MW14)</title>
+    <desc lang="en">Premier League 2026/27 · The 35th season of the Premier League sees Arsenal defend its title against a host of teams keen for glory themselves. 20 teams are in the mix but only 1 champion will emerge ultimately.</desc>
+    <category lang="en">Sport</category>
+  </programme>
+  <programme start="20261207070000 +0000" stop="20261207090000 +0000" channel="HubPremier2.sg">
+    <title lang="en">Aston Villa vs Crystal Palace (MW14)</title>
     <desc lang="en">Premier League 2026/27 · The 35th season of the Premier League sees Arsenal defend its title against a host of teams keen for glory themselves. 20 teams are in the mix but only 1 champion will emerge ultimately.</desc>
     <category lang="en">Sport</category>
   </programme>
