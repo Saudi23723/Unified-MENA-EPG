@@ -24,11 +24,6 @@
     <display-name lang="en">Hub Premier 6</display-name>
     <icon src="https://poster.starhubgo.com/Linear_Channels2/226_1920x1080_HTV.png?w=272" />
   </channel>
-  <programme start="20261203083000 +0000" stop="20261203090000 +0000" channel="HubPremier1.sg">
-    <title lang="en">MATCH HIGHLIGHTS 26/27 MW13 Manchester City v Leeds United</title>
-    <desc lang="en">Each Premier League game from the 2026/27 season condensed into an individual 26-minute highlights show.</desc>
-    <category lang="en">Sport</category>
-  </programme>
   <programme start="20261203090000 +0000" stop="20261203093000 +0000" channel="HubPremier1.sg">
     <title lang="en">MATCH HIGHLIGHTS 26/27 MW13 Chelsea v Crystal Palace</title>
     <desc lang="en">Each Premier League game from the 2026/27 season condensed into an individual 26-minute highlights show.</desc>
@@ -699,6 +694,11 @@
     <desc lang="en">Each Premier League game from the 2026/27 season condensed into an individual 26-minute highlights show.</desc>
     <category lang="en">Sport</category>
   </programme>
+  <programme start="20261207090000 +0000" stop="20261207100000 +0000" channel="HubPremier1.sg">
+    <title lang="en">THE WEEKEND WRAP - SUN 06 DEC</title>
+    <desc lang="en">The Weekend Wrap features insightful debate and expert analysis from the Premier League Live pundits around the weekend's fixtures.</desc>
+    <category lang="en">Sport</category>
+  </programme>
   <programme start="20261203080000 +0000" stop="20261203100000 +0000" channel="HubPremier2.sg">
     <title lang="en">Liverpool vs Sunderland (MW13)</title>
     <desc lang="en">Premier League 2026/27 · Liverpool are unbeaten in their last 19 home league games against Sunderland (W9 D10) since a 1-0 loss in October 1983.</desc>
@@ -974,6 +974,11 @@
   </programme>
   <programme start="20261207070000 +0000" stop="20261207090000 +0000" channel="HubPremier2.sg">
     <title lang="en">Aston Villa vs Crystal Palace (MW14)</title>
+    <desc lang="en">Premier League 2026/27 · The 35th season of the Premier League sees Arsenal defend its title against a host of teams keen for glory themselves. 20 teams are in the mix but only 1 champion will emerge ultimately.</desc>
+    <category lang="en">Sport</category>
+  </programme>
+  <programme start="20261207090000 +0000" stop="20261207110000 +0000" channel="HubPremier2.sg">
+    <title lang="en">Manchester United vs Coventry City (MW14)</title>
     <desc lang="en">Premier League 2026/27 · The 35th season of the Premier League sees Arsenal defend its title against a host of teams keen for glory themselves. 20 teams are in the mix but only 1 champion will emerge ultimately.</desc>
     <category lang="en">Sport</category>
   </programme>
