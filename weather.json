@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-04T21:03:26.496Z",
+  "updated_at": "2026-12-04T21:11:09.519Z",
   "source": "Open-Meteo",
   "cities": [
     {
@@ -291,28 +291,28 @@
       "country": "بريطانيا",
       "latitude": 51.5074,
       "longitude": -0.1278,
-      "temperature_c": 11.1,
-      "humidity": 90,
-      "wind_speed": 4.3,
+      "temperature_c": 11.3,
+      "humidity": 89,
+      "wind_speed": 6.1,
       "rain_chance": 0,
       "condition": "غائم",
       "weather_code": 3,
       "observed_at": "2026-12-04T21:00",
-      "feels_c": 10.4,
+      "feels_c": 10.3,
       "utc_offset": 0,
       "days": [
         {
           "date": "2026-12-04",
           "code": 51,
-          "max": 11.7,
-          "min": 10.6,
+          "max": 11.8,
+          "min": 10.7,
           "rain": 24
         },
         {
           "date": "2026-12-05",
           "code": 3,
-          "max": 11.0,
-          "min": 8.7,
+          "max": 10.9,
+          "min": 8.8,
           "rain": 0
         },
         {
@@ -351,8 +351,8 @@
           "rain": 28
         }
       ],
-      "today_max": 11.7,
-      "today_min": 10.6,
+      "today_max": 11.8,
+      "today_min": 10.7,
       "sunrise": "07:47",
       "sunset": "15:53",
       "uv": 0
@@ -363,13 +363,13 @@
       "latitude": 53.4808,
       "longitude": -2.2426,
       "temperature_c": 9.6,
-      "humidity": 87,
-      "wind_speed": 6.5,
+      "humidity": 86,
+      "wind_speed": 6.8,
       "rain_chance": 0,
       "condition": "غائم",
       "weather_code": 3,
       "observed_at": "2026-12-04T21:00",
-      "feels_c": 8.0,
+      "feels_c": 7.9,
       "utc_offset": 0,
       "days": [
         {
@@ -382,13 +382,13 @@
         {
           "date": "2026-12-05",
           "code": 51,
-          "max": 11.2,
-          "min": 9.4,
+          "max": 11.5,
+          "min": 9.2,
           "rain": 21
         },
         {
           "date": "2026-12-06",
-          "code": 3,
+          "code": 51,
           "max": 10.3,
           "min": 6.6,
           "rain": 25
