@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-05T20:03:43.376Z",
+  "updated_at": "2026-12-05T20:09:38.965Z",
   "source": "Open-Meteo",
   "cities": [
     {
@@ -291,28 +291,28 @@
       "country": "بريطانيا",
       "latitude": 51.5074,
       "longitude": -0.1278,
-      "temperature_c": 9.3,
+      "temperature_c": 9.1,
       "humidity": 82,
-      "wind_speed": 5.0,
+      "wind_speed": 5.8,
       "rain_chance": 0,
       "condition": "غائم",
       "weather_code": 3,
       "observed_at": "2026-12-05T20:00",
-      "feels_c": 7.7,
+      "feels_c": 7.3,
       "utc_offset": 0,
       "days": [
         {
           "date": "2026-12-05",
           "code": 3,
           "max": 10.3,
-          "min": 9.1,
+          "min": 9.0,
           "rain": 0
         },
         {
           "date": "2026-12-06",
           "code": 3,
           "max": 10.2,
-          "min": 9.2,
+          "min": 9.0,
           "rain": 0
         },
         {
@@ -352,7 +352,7 @@
         }
       ],
       "today_max": 10.3,
-      "today_min": 9.1,
+      "today_min": 9.0,
       "sunrise": "07:49",
       "sunset": "15:52",
       "uv": 0
@@ -364,18 +364,18 @@
       "longitude": -2.2426,
       "temperature_c": 10.2,
       "humidity": 90,
-      "wind_speed": 2.9,
+      "wind_speed": 2.2,
       "rain_chance": 21,
       "condition": "غائم",
       "weather_code": 3,
       "observed_at": "2026-12-05T20:00",
-      "feels_c": 9.4,
+      "feels_c": 9.6,
       "utc_offset": 0,
       "days": [
         {
           "date": "2026-12-05",
-          "code": 51,
-          "max": 11.3,
+          "code": 3,
+          "max": 11.4,
           "min": 9.5,
           "rain": 30
         },
@@ -383,7 +383,7 @@
           "date": "2026-12-06",
           "code": 51,
           "max": 10.3,
-          "min": 9.2,
+          "min": 9.1,
           "rain": 29
         },
         {
@@ -422,7 +422,7 @@
           "rain": 14
         }
       ],
-      "today_max": 11.3,
+      "today_max": 11.4,
       "today_min": 9.5,
       "sunrise": "08:07",
       "sunset": "15:51",
