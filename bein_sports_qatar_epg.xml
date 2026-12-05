@@ -1441,12 +1441,6 @@
     <display-name lang="ar">الرابعة قرآن</display-name>
     <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/main/logos/alrabiaa_quran.png" />
   </channel>
-  <programme start="20261204015300 +0000" stop="20261204034000 +0000" channel="beIN4K.qa">
-    <title lang="en">Arsenal v Manchester City - English Premier League 2026/2027</title>
-    <desc lang="en">Having lost six consecutive home league games against Manchester City between 2018 and 2023, Arsenal are unbeaten in their last three against them at the Emirates Stadium. Manchester City have won just one of their last six Premier League meetings with Arsenal, though it was in their last meeting in April.</desc>
-    <category lang="ar">الدوري الإنجليزي الممتاز</category>
-    <category lang="en">English Premier League</category>
-  </programme>
   <programme start="20261204034000 +0000" stop="20261204053800 +0000" channel="beIN4K.qa">
     <title lang="en">F1 Qatar Grand Prix - 2026 - Main Race - FIA Formula 1 World Championship 2026</title>
     <desc lang="en">24 Grand Prix from the Formula 1 Season are live and exclusive only on beIN.
@@ -1751,13 +1745,6 @@ The 2026–27 season consists of 33 weekend and five midweek rounds of matches.
 Arsenal are the defending Champions.</desc>
     <category lang="ar">الدوري الإنجليزي الممتاز</category>
     <category lang="en">English Premier League</category>
-  </programme>
-  <programme start="20261204010000 +0000" stop="20261204040000 +0000" channel="beINSports.qa">
-    <title lang="en">elephant 100 - R7 - Athletics UTMB World Series 2026 - Hoka Chiang Mai Thailand ‎• Live 🔵‎</title>
-    <desc lang="en">The ultramarathon series features hundreds of participants from 90 countries, with the Asia-Pacific leg set to take place across the high mountains and tropical forests of Thailand.</desc>
-    <category lang="ar">ماراثون</category>
-    <category lang="en">Live</category>
-    <category lang="en">Marathon</category>
   </programme>
   <programme start="20261204040000 +0000" stop="20261204054500 +0000" channel="beINSports.qa">
     <title lang="en">Saudi Arabia vs South Korea - FIBA Asian Qualifiers - 2027</title>
@@ -3188,6 +3175,12 @@ Papara Park Stadium</desc>
     <category lang="ar">دوري أبطال أوروبا لكرة القدم</category>
     <category lang="en">UEFA Champions League</category>
   </programme>
+  <programme start="20261211040000 +0000" stop="20261211043000 +0000" channel="beINSports1.qa">
+    <title lang="en">Aston Villa vs Paris Saint-Germain - UEFA Champions League MD6</title>
+    <desc lang="en">This will be the fourth meeting between Aston Villa and Paris Saint-Germain since the start of 2025. Two of the previous three were won by the French side, although Aston Villa did win their only meeting at Villa Park. Paris Saint-Germain have already beaten Aston Villa this season, winning 2-1 in the UEFA Super Cup final in August. The French side</desc>
+    <category lang="ar">دوري أبطال أوروبا لكرة القدم</category>
+    <category lang="en">UEFA Champions League</category>
+  </programme>
   <programme start="20261204031500 +0000" stop="20261204050500 +0000" channel="beINSports2.qa">
     <title lang="en">Ajax vs Thun - UEFA Conference League  2026/2027 - MD 4</title>
     <desc lang="en">Egnatia Rrogozhinë vs Lincoln Red Imps
@@ -3851,16 +3844,11 @@ Victory for PSG will see them win their sixth trophy of the year, Flameng</desc>
     <category lang="ar">الدوري الإنجليزي الممتاز</category>
     <category lang="en">English Premier League</category>
   </programme>
-  <programme start="20261204020000 +0000" stop="20261204040000 +0000" channel="beINSports3.qa">
-    <title lang="en">Seoul vs Melbourne Victory - AFC Champions League Two 2026/2027 - MD 6</title>
-    <desc lang="en">Seoul vs Melbourne Victory
-AFC Champions League Two
-Season 2026/2027
-Qualifier Round
-Group E
-Seoul World Cup Stadium Stadium</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Sports General</category>
+  <programme start="20261211040000 +0000" stop="20261211054500 +0000" channel="beINSports2.qa">
+    <title lang="en">Black Bulls vs USM Alger - CAF Confederations Cup 2026/27 MD2</title>
+    <desc lang="en">Live and exclusive only on beIN, the 2026–27 CAF Confederation Cup is Africa's secondary club football tournament. Algerian club USM Alger are the reigning CAF Confederation Cup champions.</desc>
+    <category lang="ar">كرة قدم</category>
+    <category lang="en">Football</category>
   </programme>
   <programme start="20261204040000 +0000" stop="20261204060000 +0000" channel="beINSports3.qa">
     <title lang="en">Shanghai Shenhua vs Svay Rieng - AFC Champions League Two 2026/2027 - MD 6</title>
@@ -4421,6 +4409,12 @@ American Express Stadium Stadium</desc>
   <programme start="20261211020000 +0000" stop="20261211040000 +0000" channel="beINSports3.qa">
     <title lang="en">Esteghlal vs Neftchi - AFC Champions League Elite 2026/2027 - MD 6</title>
     <desc lang="en">This will be the first fixture played between Esteghlal and Neftchi in the AFC Champions League Elite; Esteghlal are winless in each of their last three games against teams from Uzbekistan  while Neftchi are yet to win a game against teams from Iran in this competition. Esteghlal have won their last two games at neutral venues in the AFC Champions</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
+  <programme start="20261211040000 +0000" stop="20261211060000 +0000" channel="beINSports3.qa">
+    <title lang="en">Al Gharafa vs Al Nassr - AFC Champions League Elite 2026/2027 - MD 6</title>
+    <desc lang="en">Al-Nassr won the sole game played between the two sides in the AFC Champions League Elite ; Al Gharafa are winless in their last 19 games against teams from Saudi Arabia in this competition, including losing in each of their last nine games, while Al-Nassr have won seven out of their last eight games against teams from Qatar in this competition, wi</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
@@ -5671,12 +5665,6 @@ Hisor Central Stadium Stadium</desc>
     <desc lang="en">Slovan Bratislava have never faced a Ukrainian opponent in European competition, nor have Shakhtar Donetsk faced a Slovakian team previously. This will be just the second European Cup/UEFA Champions League fixture between Slovakian and Ukrainian sides, after a pair of last 16 meetings between Spartak Trnava and Zorya Luhansk in 1973-74.</desc>
     <category lang="ar">دوري أبطال أوروبا لكرة القدم</category>
     <category lang="en">UEFA Champions League</category>
-  </programme>
-  <programme start="20261204021500 +0000" stop="20261204040000 +0000" channel="beINSports6.qa">
-    <title lang="en">Manchester City vs Leeds United - English Premier League 2026/2027 - Week 13</title>
-    <desc lang="en">Manchester City have won their last six Premier League games against Leeds by an aggregate score of 20-4. Leeds have lost their last six league games against Man City. Only against Arsenal  and Derby County  have they had longer losing runs.</desc>
-    <category lang="ar">الدوري الإنجليزي الممتاز</category>
-    <category lang="en">English Premier League</category>
   </programme>
   <programme start="20261204040000 +0000" stop="20261204054500 +0000" channel="beINSports6.qa">
     <title lang="en">Sunderland vs Jagiellonia  - UEFA Europa League 2026/2027 - MD 5</title>
@@ -8078,11 +8066,11 @@ Daio Wasabi Stayen Stadium Stadium</desc>
     <category lang="ar">الفروسية</category>
     <category lang="en">Equestrian</category>
   </programme>
-  <programme start="20261204033000 +0000" stop="20261204040000 +0000" channel="beINSportsEn1.qa">
-    <title lang="en">Palmeiras (Brazil) vs Estudiantes (Argentina) - Copa Libertadores 2026 - Final</title>
-    <desc lang="en">The 2026 Copa Libertadores is the highest level of competition in South American club football. The competition began on 3 February and is scheduled to end on 28 November 2026, with the final to be played in Montevideo, Uruguay. Flamengo are the defending champions.</desc>
-    <category lang="ar">كأس ليبرتادوريس</category>
-    <category lang="en">Copa Libertadores</category>
+  <programme start="20261211034000 +0000" stop="20261211044500 +0000" channel="beINSports9.qa">
+    <title lang="en">Longines Global Champions Tour - Cannes  Jumping - Round 2 Competition Team</title>
+    <desc lang="en">The Longines Global Champions Tour 2026 is a premier international show jumping series featuring the world’s top horse-and-rider combinations. The season spans 17 stages across four continents, with riders competing for individual championship points at each Grand Prix. The tour also features the Global Champions League, bringing elite teams togeth</desc>
+    <category lang="ar">الفروسية</category>
+    <category lang="en">Equestrian</category>
   </programme>
   <programme start="20261204040000 +0000" stop="20261204043000 +0000" channel="beINSportsEn1.qa">
     <title lang="en">EN EPL Stories 2026/27 | E27</title>
@@ -9137,6 +9125,12 @@ Barcelona are the two-time defending champions, having won their 29th title last
   <programme start="20261211033000 +0000" stop="20261211040000 +0000" channel="beINSportsEn1.qa">
     <title lang="en">Bayern München vs Slavia Praha - UEFA Champions League MD6</title>
     <desc lang="en">Since drawing their first UEFA Champions League game against a Czech side, Bayern München have won all five in the competition by an aggregate score of 16-2. Slavia Praha have lost 10 of their 12 away games against German teams in major European competition, while failing to score a goal in eight of those 12 trips.</desc>
+    <category lang="ar">دوري أبطال أوروبا لكرة القدم</category>
+    <category lang="en">UEFA Champions League</category>
+  </programme>
+  <programme start="20261211040000 +0000" stop="20261211043000 +0000" channel="beINSportsEn1.qa">
+    <title lang="en">Barcelona vs Manchester City - UEFA Champions League MD6</title>
+    <desc lang="en">This will be the first European meeting between Barcelona and Manchester City since November 2016, won by the Citizens at the Etihad Stadium. Prior to this, Barcelona had won all five of their games against Manchester City in the UEFA Champions League. Manchester City have lost 83% of their UEFA Champions League games against Barcelona ; this is th</desc>
     <category lang="ar">دوري أبطال أوروبا لكرة القدم</category>
     <category lang="en">UEFA Champions League</category>
   </programme>
@@ -12455,12 +12449,6 @@ Covering everything from prototypes to endurance racing, karting to airplanes an
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20261204030000 +0000" stop="20261204040000 +0000" channel="beINSportsNews.qa">
-    <title lang="en">Al Hassad</title>
-    <desc lang="en">Al Hassad is a nighltly studio from beIN Sports News that looks at the stories that have made the headlines in the world of sport and those stories that will be making the headlines tomorrow morning.</desc>
-    <category lang="ar">الأخبار الرياضية</category>
-    <category lang="en">Sports News</category>
-  </programme>
   <programme start="20261204040000 +0000" stop="20261204043000 +0000" channel="beINSportsNews.qa">
     <title lang="en">News Bulletin</title>
     <desc lang="en">Latest news from the beIn SPORTS News room, previewing and reviewing developments and scores with contribution from around the world from beIN's reporters.</desc>
@@ -14079,9 +14067,9 @@ Covering everything from prototypes to endurance racing, karting to airplanes an
     <category lang="ar">الأخبار الرياضية</category>
     <category lang="en">Sports News</category>
   </programme>
-  <programme start="20261204030000 +0000" stop="20261204040000 +0000" channel="beINSportsXtra1.qa">
-    <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - December - 2026</title>
-    <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
+  <programme start="20261211040000 +0000" stop="20261211050000 +0000" channel="beINSportsNews.qa">
+    <title lang="en">News Bulletin</title>
+    <desc lang="en">Latest news from the beIn SPORTS News room, previewing and reviewing developments and scores with contribution from around the world from beIN's reporters.</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
@@ -15081,7 +15069,7 @@ Covering everything from prototypes to endurance racing, karting to airplanes an
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20261204030000 +0000" stop="20261204040000 +0000" channel="beINSportsXtra2.qa">
+  <programme start="20261211040000 +0000" stop="20261211050000 +0000" channel="beINSportsXtra1.qa">
     <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - December - 2026</title>
     <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
     <category lang="ar">الرياضة العام</category>
@@ -16099,7 +16087,7 @@ Covering everything from prototypes to endurance racing, karting to airplanes an
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20261204030000 +0000" stop="20261204040000 +0000" channel="beINSportsXtra3.qa">
+  <programme start="20261211040000 +0000" stop="20261211050000 +0000" channel="beINSportsXtra2.qa">
     <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - December - 2026</title>
     <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
     <category lang="ar">الرياضة العام</category>
@@ -17104,7 +17092,7 @@ Covering everything from prototypes to endurance racing, karting to airplanes an
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20261204030000 +0000" stop="20261204040000 +0000" channel="beINSportsXtra4.qa">
+  <programme start="20261211040000 +0000" stop="20261211050000 +0000" channel="beINSportsXtra3.qa">
     <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - December - 2026</title>
     <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
     <category lang="ar">الرياضة العام</category>
@@ -18122,7 +18110,7 @@ The reigning champions are Crystal Palace. The Final will be played at Beşikta�
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20261204030000 +0000" stop="20261204040000 +0000" channel="beINSportsXtra5.qa">
+  <programme start="20261211040000 +0000" stop="20261211050000 +0000" channel="beINSportsXtra4.qa">
     <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - December - 2026</title>
     <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
     <category lang="ar">الرياضة العام</category>
@@ -19139,7 +19127,7 @@ The reigning champions are Crystal Palace. The Final will be played at Beşikta�
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20261204030000 +0000" stop="20261204040000 +0000" channel="beINSportsXtra6.qa">
+  <programme start="20261211040000 +0000" stop="20261211050000 +0000" channel="beINSportsXtra5.qa">
     <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - December - 2026</title>
     <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
     <category lang="ar">الرياضة العام</category>
@@ -20157,7 +20145,7 @@ The reigning champions are Crystal Palace. The Final will be played at Beşikta�
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20261204030000 +0000" stop="20261204040000 +0000" channel="beINSportsXtra7.qa">
+  <programme start="20261211040000 +0000" stop="20261211050000 +0000" channel="beINSportsXtra6.qa">
     <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - December - 2026</title>
     <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
     <category lang="ar">الرياضة العام</category>
@@ -21162,7 +21150,7 @@ The reigning champions are Crystal Palace. The Final will be played at Beşikta�
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20261204030000 +0000" stop="20261204040000 +0000" channel="beINSportsXtra8.qa">
+  <programme start="20261211040000 +0000" stop="20261211050000 +0000" channel="beINSportsXtra7.qa">
     <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - December - 2026</title>
     <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
     <category lang="ar">الرياضة العام</category>
@@ -22176,7 +22164,7 @@ The reigning champions are Crystal Palace. The Final will be played at Beşikta�
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20261204030000 +0000" stop="20261204040000 +0000" channel="beINSportsXtra9.qa">
+  <programme start="20261211040000 +0000" stop="20261211050000 +0000" channel="beINSportsXtra8.qa">
     <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - December - 2026</title>
     <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
     <category lang="ar">الرياضة العام</category>
@@ -23185,6 +23173,12 @@ The reigning champions are Crystal Palace. The Final will be played at Beşikta�
     <category lang="en">Sports General</category>
   </programme>
   <programme start="20261211030000 +0000" stop="20261211040000 +0000" channel="beINSportsXtra9.qa">
+    <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - December - 2026</title>
+    <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
+  <programme start="20261211040000 +0000" stop="20261211050000 +0000" channel="beINSportsXtra9.qa">
     <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - December - 2026</title>
     <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
     <category lang="ar">الرياضة العام</category>
