@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-05T03:20:30.354Z",
+  "updated_at": "2026-12-05T03:26:01.214Z",
   "source": "Open-Meteo",
   "cities": [
     {
@@ -10,7 +10,7 @@
       "temperature_c": 9.0,
       "humidity": 89,
       "wind_speed": 14.2,
-      "rain_chance": 18,
+      "rain_chance": 25,
       "condition": "غائم",
       "weather_code": 3,
       "observed_at": "2026-12-05T06:15",
@@ -29,35 +29,35 @@
           "code": 61,
           "max": 10.5,
           "min": 8.1,
-          "rain": 81
+          "rain": 88
         },
         {
           "date": "2026-12-07",
           "code": 61,
           "max": 8.8,
           "min": 6.7,
-          "rain": 93
+          "rain": 85
         },
         {
           "date": "2026-12-08",
           "code": 3,
           "max": 7.6,
           "min": 4.4,
-          "rain": 41
+          "rain": 48
         },
         {
           "date": "2026-12-09",
           "code": 61,
           "max": 8.6,
           "min": 4.3,
-          "rain": 17
+          "rain": 18
         },
         {
           "date": "2026-12-10",
           "code": 2,
           "max": 10.8,
           "min": 5.7,
-          "rain": 16
+          "rain": 15
         },
         {
           "date": "2026-12-11",
@@ -107,14 +107,14 @@
           "code": 3,
           "max": 20.3,
           "min": 13.4,
-          "rain": 5
+          "rain": 10
         },
         {
           "date": "2026-12-08",
           "code": 2,
           "max": 17.2,
           "min": 12.6,
-          "rain": 5
+          "rain": 3
         },
         {
           "date": "2026-12-09",
@@ -256,21 +256,21 @@
           "code": 0,
           "max": 27.3,
           "min": 22.6,
-          "rain": 3
+          "rain": 0
         },
         {
           "date": "2026-12-09",
           "code": 2,
           "max": 26.4,
           "min": 23.4,
-          "rain": 6
+          "rain": 10
         },
         {
           "date": "2026-12-10",
           "code": 3,
           "max": 24.3,
           "min": 20.5,
-          "rain": 3
+          "rain": 0
         },
         {
           "date": "2026-12-11",
