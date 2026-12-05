@@ -5,18 +5,6 @@
     <display-name lang="ar">الفورمولا 1</display-name>
     <display-name lang="en">Formula 1</display-name>
   </channel>
-  <programme start="20261204130000 +0000" stop="20261204140000 +0000" channel="Formula1">
-    <title lang="en">🏎️ FP2 · Abu Dhabi Grand Prix</title>
-    <desc lang="ar">Abu Dhabi Grand Prix
-بتوقيتك
-
-FP1 — الجمعة 01:30
-FP2 — الجمعة 05:00
-FP3 — السبت 02:30
-QUALI — السبت 06:00
-RACE — الأحد 05:00</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/f1_0.png" />
-  </programme>
   <programme start="20261204140000 +0000" stop="20261205103000 +0000" channel="Formula1">
     <title lang="en">🏁 Abu Dhabi Grand Prix</title>
     <desc lang="ar">Abu Dhabi Grand Prix
@@ -54,7 +42,7 @@ RACE — الأحد 05:00</desc>
     <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/f1_0.png" />
   </programme>
   <programme start="20261205140000 +0000" stop="20261205150000 +0000" channel="Formula1">
-    <title lang="en">🏎️ QUALI · Abu Dhabi Grand Prix</title>
+    <title lang="en">🏎️ QUALI · Abu Dhabi Grand Prix • Live 🟢</title>
     <desc lang="ar">Abu Dhabi Grand Prix
 بتوقيتك
 
@@ -63,6 +51,7 @@ FP2 — الجمعة 05:00
 FP3 — السبت 02:30
 QUALI — السبت 06:00
 RACE — الأحد 05:00</desc>
+    <category lang="en">Live</category>
     <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/f1_0.png" />
   </programme>
   <programme start="20261205150000 +0000" stop="20261206130000 +0000" channel="Formula1">
@@ -89,4 +78,4 @@ QUALI — السبت 06:00
 RACE — الأحد 05:00</desc>
     <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/f1_0.png" />
   </programme>
-<programme start="20261206150000 +0000" stop="20261207135318 +0000" channel="Formula1"><title lang="ar">لم يُعلن البث — No listing published</title></programme></tv>
+<programme start="20261206150000 +0000" stop="20261207140026 +0000" channel="Formula1"><title lang="ar">لم يُعلن البث — No listing published</title></programme></tv>
