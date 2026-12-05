@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-05T20:21:22.972Z",
+  "updated_at": "2026-12-05T20:27:21.930Z",
   "source": "Open-Meteo",
   "cities": [
     {
@@ -291,20 +291,20 @@
       "country": "بريطانيا",
       "latitude": 51.5074,
       "longitude": -0.1278,
-      "temperature_c": 9.1,
+      "temperature_c": 9.0,
       "humidity": 85,
-      "wind_speed": 5.4,
+      "wind_speed": 5.8,
       "rain_chance": 0,
       "condition": "غائم",
       "weather_code": 3,
       "observed_at": "2026-12-05T20:15",
-      "feels_c": 7.5,
+      "feels_c": 7.4,
       "utc_offset": 0,
       "days": [
         {
           "date": "2026-12-05",
           "code": 3,
-          "max": 10.3,
+          "max": 10.4,
           "min": 9.0,
           "rain": 0
         },
@@ -351,7 +351,7 @@
           "rain": 14
         }
       ],
-      "today_max": 10.3,
+      "today_max": 10.4,
       "today_min": 9.0,
       "sunrise": "07:49",
       "sunset": "15:52",
@@ -362,27 +362,27 @@
       "country": "بريطانيا",
       "latitude": 53.4808,
       "longitude": -2.2426,
-      "temperature_c": 10.2,
+      "temperature_c": 10.5,
       "humidity": 90,
-      "wind_speed": 2.2,
+      "wind_speed": 1.8,
       "rain_chance": 21,
       "condition": "غائم",
       "weather_code": 3,
       "observed_at": "2026-12-05T20:15",
-      "feels_c": 9.6,
+      "feels_c": 9.9,
       "utc_offset": 0,
       "days": [
         {
           "date": "2026-12-05",
           "code": 3,
-          "max": 11.4,
+          "max": 11.5,
           "min": 9.5,
           "rain": 30
         },
         {
           "date": "2026-12-06",
           "code": 51,
-          "max": 10.2,
+          "max": 10.4,
           "min": 9.0,
           "rain": 29
         },
@@ -422,7 +422,7 @@
           "rain": 14
         }
       ],
-      "today_max": 11.4,
+      "today_max": 11.5,
       "today_min": 9.5,
       "sunrise": "08:07",
       "sunset": "15:51",
@@ -511,7 +511,7 @@
       "condition": "صافٍ",
       "weather_code": 0,
       "observed_at": "2026-12-05T12:15",
-      "feels_c": 15.5,
+      "feels_c": 15.4,
       "utc_offset": -28800,
       "days": [
         {
