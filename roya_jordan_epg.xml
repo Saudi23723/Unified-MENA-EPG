@@ -19035,14 +19035,6 @@ https://forms.gle/6vzdExVTQZZwpqNb7</desc>
     <title lang="ar">نشرة الأخبار الليلية</title>
     <category lang="ar">أخبار</category>
   </programme>
-  <programme start="20261204233000 +0000" stop="20261205000000 +0000" channel="AlJazeera.qa">
-    <title lang="en">Beyond Authority</title>
-    <category lang="ar">أخبار</category>
-  </programme>
-  <programme start="20261205000000 +0000" stop="20261205000500 +0000" channel="AlJazeera.qa">
-    <title lang="ar">نشرة الأخبار</title>
-    <category lang="ar">أخبار</category>
-  </programme>
   <programme start="20261205000500 +0000" stop="20261205010000 +0000" channel="AlJazeera.qa">
     <title lang="en">Pleading</title>
     <category lang="ar">أخبار</category>
@@ -24391,10 +24383,6 @@ https://forms.gle/6vzdExVTQZZwpqNb7</desc>
     <desc lang="ar">الطواريد — بث مستمر ٢٤/٧.
 هذه ليست مواعيد برامج: القناة لا تنشر جدولاً، وهذا الحقل موجود ليملأ الشبكة فقط.</desc>
   </programme>
-  <programme start="20261205113000 +0000" stop="20261205120000 +0000" channel="JordanTV.jo">
-    <title lang="en">Leadership Journey</title>
-    <desc lang="en">Debate The key achievements of His Majesty King Abdullah II over the past twenty-five years are highlighted, shedding light on the major developments across various fields witnessed in the country under his leadership.</desc>
-  </programme>
   <programme start="20261205120000 +0000" stop="20261205124500 +0000" channel="JordanTV.jo">
     <title lang="en">Tracks</title>
     <desc lang="en">Following all the updates on the social, political, and economic aspects that form the pillars of the country. Abdul Karim Al Omari, Muhannad Mobaideen.</desc>
@@ -24479,8 +24467,13 @@ https://forms.gle/6vzdExVTQZZwpqNb7</desc>
     <title lang="en">Leadership Journey</title>
     <desc lang="en">Debate The key achievements of His Majesty King Abdullah II over the past twenty-five years are highlighted, shedding light on the major developments across various fields witnessed in the country under his leadership.</desc>
   </programme>
-  <programme start="20261205220000 +0000" stop="20261205230000 +0000" channel="JordanTV.jo">
-    <title lang="ar">صقار</title>
+  <programme start="20261205220000 +0000" stop="20261205225000 +0000" channel="JordanTV.jo">
+    <title lang="en">Tracks</title>
+    <desc lang="en">Following all the updates on the social, political, and economic aspects that form the pillars of the country. Abdul Karim Al Omari, Muhannad Mobaideen.</desc>
+  </programme>
+  <programme start="20261205225000 +0000" stop="20261205230000 +0000" channel="JordanTV.jo">
+    <title lang="en">Sura Ma' Sura</title>
+    <desc lang="en">Through a blend of comedy and drama, everyday life unfolds, revealing social behaviors and challenges in a bold, authentic portrayal with short, connected, separate episodes. Yousef Alamouri, Alaa Rababah, Hussein Tubaisht, Tala Al Helw, Mamhoud Youssif, Nasser Abu Pasha, Anji Lakoud, Rawan Thalji, Mohamed Sobeh, Hussein Tabishat, Husain Tobaishat, Husain Tobaishat.</desc>
   </programme>
   <programme start="20261205230000 +0000" stop="20261206000000 +0000" channel="JordanTV.jo">
     <title lang="ar">نشامى الوطن</title>
@@ -24925,10 +24918,6 @@ https://forms.gle/6vzdExVTQZZwpqNb7</desc>
   <programme start="20261208200000 +0000" stop="20261208210000 +0000" channel="JordanTV.jo">
     <title lang="en">Eyes On Jerusalem</title>
     <desc lang="en">Investigation Debates and reports about the current situation in Quods. Jarer Marqa.</desc>
-  </programme>
-  <programme start="20261205220000 +0000" stop="20261205230000 +0000" channel="AmmanTV.jo">
-    <title lang="en">The Best Thing</title>
-    <desc lang="ar">قناة عمّان — The Best Thing</desc>
   </programme>
   <programme start="20261205230000 +0000" stop="20261206000000 +0000" channel="AmmanTV.jo">
     <title lang="ar">صحتين وهنا</title>
@@ -25721,100 +25710,6 @@ https://forms.gle/6vzdExVTQZZwpqNb7</desc>
   <programme start="20261213020500 +0000" stop="20261213030000 +0000" channel="AlMamlaka.jo">
     <title lang="ar">إعادة أخبار الأسبوع</title>
     <desc lang="ar">قناة المملكة — إعادة أخبار الأسبوع</desc>
-  </programme>
-  <programme start="20261204050000 +0000" stop="20261204053000 +0000" channel="AlMashhad.ae">
-    <title lang="ar">المشهد تاغ</title>
-  </programme>
-  <programme start="20261204053000 +0000" stop="20261204060000 +0000" channel="AlMashhad.ae">
-    <title lang="ar">ضيوف المشهد</title>
-  </programme>
-  <programme start="20261204060000 +0000" stop="20261204070000 +0000" channel="AlMashhad.ae">
-    <title lang="ar">استوديو العرب</title>
-  </programme>
-  <programme start="20261204070000 +0000" stop="20261204080000 +0000" channel="AlMashhad.ae">
-    <title lang="ar">المشهد الليلة</title>
-    <desc lang="ar">ساعة من الوقت مخصّصة لمناقشة أحداث اليوم كافة، من وجهات نظرمختلفة يتم مناقشتها مع ضيوف من جميع أنحاء العالم.</desc>
-  </programme>
-  <programme start="20261204080000 +0000" stop="20261204083000 +0000" channel="AlMashhad.ae">
-    <title lang="ar">نشرة أخبار</title>
-    <desc lang="ar">نشرة أخبار شاملة يتخللها جولة على إبرز عواصم العالم من خلال شبكة مراسلينا فيها</desc>
-  </programme>
-  <programme start="20261204083000 +0000" stop="20261204090000 +0000" channel="AlMashhad.ae">
-    <title lang="ar">بالتوفيق</title>
-  </programme>
-  <programme start="20261204090000 +0000" stop="20261204093000 +0000" channel="AlMashhad.ae">
-    <title lang="ar">بزنس نيوز</title>
-  </programme>
-  <programme start="20261204093000 +0000" stop="20261204100000 +0000" channel="AlMashhad.ae">
-    <title lang="ar">توتر عالي</title>
-  </programme>
-  <programme start="20261204100000 +0000" stop="20261204103000 +0000" channel="AlMashhad.ae">
-    <title lang="ar">نشرة أخبار</title>
-    <desc lang="ar">نشرة أخبار شاملة يتخللها جولة على إبرز عواصم العالم من خلال شبكة مراسلينا فيها</desc>
-  </programme>
-  <programme start="20261204103000 +0000" stop="20261204110000 +0000" channel="AlMashhad.ae">
-    <title lang="ar">شخصية الأسبوع</title>
-  </programme>
-  <programme start="20261204110000 +0000" stop="20261204120000 +0000" channel="AlMashhad.ae">
-    <title lang="ar">استوديو العرب</title>
-  </programme>
-  <programme start="20261204120000 +0000" stop="20261204124500 +0000" channel="AlMashhad.ae">
-    <title lang="ar">المشهد اليوم</title>
-    <desc lang="ar">أهم الملفات السياسية، الاقتصادية والانسانية حول العالم نرصدها خلال ساعة إخبارية</desc>
-  </programme>
-  <programme start="20261204124500 +0000" stop="20261204130000 +0000" channel="AlMashhad.ae">
-    <title lang="ar">اقتصاد الكوكب برو</title>
-    <desc lang="ar">برنامج يقدّم الاقتصاد بنكهة خاصّة، وأسلوب يبسّط لغة الأرقام، ويشرّح المادّة الاقتصاديّة، لتكون في متناول الجميع.</desc>
-  </programme>
-  <programme start="20261204130000 +0000" stop="20261204134500 +0000" channel="AlMashhad.ae">
-    <title lang="ar">دردتشات</title>
-  </programme>
-  <programme start="20261204134500 +0000" stop="20261204140000 +0000" channel="AlMashhad.ae">
-    <title lang="ar">المشهد في دقائق</title>
-  </programme>
-  <programme start="20261204140000 +0000" stop="20261204150000 +0000" channel="AlMashhad.ae">
-    <title lang="ar">بودكاست- ملعبنا</title>
-  </programme>
-  <programme start="20261204150000 +0000" stop="20261204160000 +0000" channel="AlMashhad.ae">
-    <title lang="ar">استراتيجيا</title>
-  </programme>
-  <programme start="20261204160000 +0000" stop="20261204170000 +0000" channel="AlMashhad.ae">
-    <title lang="ar">نشرة أخبار 60 دقيقة</title>
-    <desc lang="ar">نشرة أخبار يومية شاملة تلخص أبرز التطورات والمستجدات حول العالم</desc>
-  </programme>
-  <programme start="20261204170000 +0000" stop="20261204173000 +0000" channel="AlMashhad.ae">
-    <title lang="ar">المشهد تاغ</title>
-  </programme>
-  <programme start="20261204173000 +0000" stop="20261204180000 +0000" channel="AlMashhad.ae">
-    <title lang="ar">ضيوف المشهد</title>
-  </programme>
-  <programme start="20261204180000 +0000" stop="20261204190000 +0000" channel="AlMashhad.ae">
-    <title lang="ar">استوديو العرب</title>
-  </programme>
-  <programme start="20261204190000 +0000" stop="20261204195500 +0000" channel="AlMashhad.ae">
-    <title lang="ar">المشهد الليلة</title>
-    <desc lang="ar">ساعة من الوقت مخصّصة لمناقشة أحداث اليوم كافة، من وجهات نظرمختلفة يتم مناقشتها مع ضيوف من جميع أنحاء العالم.</desc>
-  </programme>
-  <programme start="20261204195500 +0000" stop="20261204200000 +0000" channel="AlMashhad.ae">
-    <title lang="ar">المشهد في دقائق</title>
-  </programme>
-  <programme start="20261204200000 +0000" stop="20261204210000 +0000" channel="AlMashhad.ae">
-    <title lang="ar">مغرب ستارز</title>
-  </programme>
-  <programme start="20261204210000 +0000" stop="20261204214500 +0000" channel="AlMashhad.ae">
-    <title lang="ar">دردتشات</title>
-  </programme>
-  <programme start="20261204214500 +0000" stop="20261204220000 +0000" channel="AlMashhad.ae">
-    <title lang="ar">الإنسان 2.0... صناعة الكائن الرقمي وثائقي</title>
-  </programme>
-  <programme start="20261204220000 +0000" stop="20261204230000 +0000" channel="AlMashhad.ae">
-    <title lang="ar">استراتيجيا</title>
-  </programme>
-  <programme start="20261204230000 +0000" stop="20261204233000 +0000" channel="AlMashhad.ae">
-    <title lang="ar">المشهد تاغ</title>
-  </programme>
-  <programme start="20261204233000 +0000" stop="20261205000000 +0000" channel="AlMashhad.ae">
-    <title lang="ar">ضيوف المشهد</title>
   </programme>
   <programme start="20261205000000 +0000" stop="20261205010000 +0000" channel="AlMashhad.ae">
     <title lang="ar">استوديو العرب</title>
@@ -26611,9 +26506,109 @@ https://forms.gle/6vzdExVTQZZwpqNb7</desc>
   <programme start="20261211233000 +0000" stop="20261212000000 +0000" channel="AlMashhad.ae">
     <title lang="ar">ضيوف المشهد</title>
   </programme>
-  <programme start="20261204000000 +0000" stop="20261205000000 +0000" channel="PalestineTV.ps">
-    <title lang="en">24/7 Program</title>
-    <desc lang="ar">Palestine TV — تلفزيون فلسطين</desc>
+  <programme start="20261212000000 +0000" stop="20261212010000 +0000" channel="AlMashhad.ae">
+    <title lang="ar">استوديو العرب</title>
+  </programme>
+  <programme start="20261212010000 +0000" stop="20261212020000 +0000" channel="AlMashhad.ae">
+    <title lang="ar">المشهد الليلة</title>
+    <desc lang="ar">ساعة من الوقت مخصّصة لمناقشة أحداث اليوم كافة، من وجهات نظرمختلفة يتم مناقشتها مع ضيوف من جميع أنحاء العالم.</desc>
+  </programme>
+  <programme start="20261212020000 +0000" stop="20261212030000 +0000" channel="AlMashhad.ae">
+    <title lang="ar">مغرب ستارز</title>
+  </programme>
+  <programme start="20261212030000 +0000" stop="20261212034500 +0000" channel="AlMashhad.ae">
+    <title lang="ar">دردتشات</title>
+  </programme>
+  <programme start="20261212034500 +0000" stop="20261212040000 +0000" channel="AlMashhad.ae">
+    <title lang="ar">الإنسان 2.0... صناعة الكائن الرقمي وثائقي</title>
+  </programme>
+  <programme start="20261212040000 +0000" stop="20261212050000 +0000" channel="AlMashhad.ae">
+    <title lang="ar">استراتيجيا</title>
+  </programme>
+  <programme start="20261212050000 +0000" stop="20261212053000 +0000" channel="AlMashhad.ae">
+    <title lang="ar">المشهد تاغ</title>
+  </programme>
+  <programme start="20261212053000 +0000" stop="20261212060000 +0000" channel="AlMashhad.ae">
+    <title lang="ar">بالتوفيق</title>
+  </programme>
+  <programme start="20261212060000 +0000" stop="20261212070000 +0000" channel="AlMashhad.ae">
+    <title lang="ar">استوديو العرب</title>
+  </programme>
+  <programme start="20261212070000 +0000" stop="20261212080000 +0000" channel="AlMashhad.ae">
+    <title lang="ar">المشهد الليلة</title>
+    <desc lang="ar">ساعة من الوقت مخصّصة لمناقشة أحداث اليوم كافة، من وجهات نظرمختلفة يتم مناقشتها مع ضيوف من جميع أنحاء العالم.</desc>
+  </programme>
+  <programme start="20261212080000 +0000" stop="20261212083000 +0000" channel="AlMashhad.ae">
+    <title lang="ar">نشرة أخبار</title>
+    <desc lang="ar">نشرة أخبار شاملة يتخللها جولة على إبرز عواصم العالم من خلال شبكة مراسلينا فيها</desc>
+  </programme>
+  <programme start="20261212083000 +0000" stop="20261212090000 +0000" channel="AlMashhad.ae">
+    <title lang="ar">أنا غير</title>
+  </programme>
+  <programme start="20261212090000 +0000" stop="20261212091500 +0000" channel="AlMashhad.ae">
+    <title lang="ar">بزنس نيوز</title>
+  </programme>
+  <programme start="20261212091500 +0000" stop="20261212093000 +0000" channel="AlMashhad.ae">
+    <title lang="ar">الإنسان 2.0... صناعة الكائن الرقمي وثائقي</title>
+  </programme>
+  <programme start="20261212093000 +0000" stop="20261212100000 +0000" channel="AlMashhad.ae">
+    <title lang="ar">توتر عالي</title>
+  </programme>
+  <programme start="20261212100000 +0000" stop="20261212103000 +0000" channel="AlMashhad.ae">
+    <title lang="ar">نشرة أخبار</title>
+    <desc lang="ar">نشرة أخبار شاملة يتخللها جولة على إبرز عواصم العالم من خلال شبكة مراسلينا فيها</desc>
+  </programme>
+  <programme start="20261212103000 +0000" stop="20261212110000 +0000" channel="AlMashhad.ae">
+    <title lang="ar">ضيوف المشهد</title>
+  </programme>
+  <programme start="20261212110000 +0000" stop="20261212120000 +0000" channel="AlMashhad.ae">
+    <title lang="ar">استوديو العرب</title>
+  </programme>
+  <programme start="20261212120000 +0000" stop="20261212124500 +0000" channel="AlMashhad.ae">
+    <title lang="ar">المشهد اليوم</title>
+    <desc lang="ar">أهم الملفات السياسية، الاقتصادية والانسانية حول العالم نرصدها خلال ساعة إخبارية</desc>
+  </programme>
+  <programme start="20261212124500 +0000" stop="20261212134500 +0000" channel="AlMashhad.ae">
+    <title lang="ar">بودكاست- ملعبنا</title>
+  </programme>
+  <programme start="20261212134500 +0000" stop="20261212140000 +0000" channel="AlMashhad.ae">
+    <title lang="ar">المشهد في دقائق</title>
+  </programme>
+  <programme start="20261212140000 +0000" stop="20261212150000 +0000" channel="AlMashhad.ae">
+    <title lang="ar">مغرب ستارز</title>
+  </programme>
+  <programme start="20261212150000 +0000" stop="20261212160000 +0000" channel="AlMashhad.ae">
+    <title lang="ar">خمسون دقيقة</title>
+  </programme>
+  <programme start="20261212160000 +0000" stop="20261212170000 +0000" channel="AlMashhad.ae">
+    <title lang="ar">نشرة أخبار 60 دقيقة</title>
+    <desc lang="ar">نشرة أخبار يومية شاملة تلخص أبرز التطورات والمستجدات حول العالم</desc>
+  </programme>
+  <programme start="20261212170000 +0000" stop="20261212190000 +0000" channel="AlMashhad.ae">
+    <title lang="ar">في الواجهة</title>
+  </programme>
+  <programme start="20261212190000 +0000" stop="20261212195500 +0000" channel="AlMashhad.ae">
+    <title lang="ar">المشهد الليلة</title>
+    <desc lang="ar">ساعة من الوقت مخصّصة لمناقشة أحداث اليوم كافة، من وجهات نظرمختلفة يتم مناقشتها مع ضيوف من جميع أنحاء العالم.</desc>
+  </programme>
+  <programme start="20261212195500 +0000" stop="20261212200000 +0000" channel="AlMashhad.ae">
+    <title lang="ar">المشهد في دقائق</title>
+  </programme>
+  <programme start="20261212200000 +0000" stop="20261212210000 +0000" channel="AlMashhad.ae">
+    <title lang="ar">بودكاست: منا وفينا م3</title>
+    <desc lang="ar">بودكاست من تقديم الإعلاميّة السوريّة هبة حيدري تستضيف هبة عددًا من مشاهير الوطن العربيّ للحديث أكثر عن حياتهم الشخصيّة وتجاربهم المهنيّة، ولتسليط الضّوء على قصص لا تعرفونها عن هذه الوجوه المعروفة.</desc>
+  </programme>
+  <programme start="20261212210000 +0000" stop="20261212220000 +0000" channel="AlMashhad.ae">
+    <title lang="ar">مغرب ستارز</title>
+  </programme>
+  <programme start="20261212220000 +0000" stop="20261212223000 +0000" channel="AlMashhad.ae">
+    <title lang="ar">توتر عالي</title>
+  </programme>
+  <programme start="20261212223000 +0000" stop="20261212230000 +0000" channel="AlMashhad.ae">
+    <title lang="ar">ضيوف المشهد</title>
+  </programme>
+  <programme start="20261212230000 +0000" stop="20261213010000 +0000" channel="AlMashhad.ae">
+    <title lang="ar">في الواجهة</title>
   </programme>
   <programme start="20261205000000 +0000" stop="20261206000000 +0000" channel="PalestineTV.ps">
     <title lang="en">24/7 Program</title>
@@ -26643,9 +26638,9 @@ https://forms.gle/6vzdExVTQZZwpqNb7</desc>
     <title lang="en">24/7 Program</title>
     <desc lang="ar">Palestine TV — تلفزيون فلسطين</desc>
   </programme>
-  <programme start="20261204000000 +0000" stop="20261205000000 +0000" channel="PalestineMubashir.ps">
+  <programme start="20261212000000 +0000" stop="20261213000000 +0000" channel="PalestineTV.ps">
     <title lang="en">24/7 Program</title>
-    <desc lang="ar">Palestine Mubashir [ Live ] — فلسطين مباشر</desc>
+    <desc lang="ar">Palestine TV — تلفزيون فلسطين</desc>
   </programme>
   <programme start="20261205000000 +0000" stop="20261206000000 +0000" channel="PalestineMubashir.ps">
     <title lang="en">24/7 Program</title>
@@ -26675,9 +26670,9 @@ https://forms.gle/6vzdExVTQZZwpqNb7</desc>
     <title lang="en">24/7 Program</title>
     <desc lang="ar">Palestine Mubashir [ Live ] — فلسطين مباشر</desc>
   </programme>
-  <programme start="20261204000000 +0000" stop="20261205000000 +0000" channel="PalestineAlYawm.ps">
+  <programme start="20261212000000 +0000" stop="20261213000000 +0000" channel="PalestineMubashir.ps">
     <title lang="en">24/7 Program</title>
-    <desc lang="ar">Palestine Al Yawm — فلسطين اليوم</desc>
+    <desc lang="ar">Palestine Mubashir [ Live ] — فلسطين مباشر</desc>
   </programme>
   <programme start="20261205000000 +0000" stop="20261206000000 +0000" channel="PalestineAlYawm.ps">
     <title lang="en">24/7 Program</title>
@@ -26707,9 +26702,9 @@ https://forms.gle/6vzdExVTQZZwpqNb7</desc>
     <title lang="en">24/7 Program</title>
     <desc lang="ar">Palestine Al Yawm — فلسطين اليوم</desc>
   </programme>
-  <programme start="20261204000000 +0000" stop="20261205000000 +0000" channel="PalestineSport.ps">
+  <programme start="20261212000000 +0000" stop="20261213000000 +0000" channel="PalestineAlYawm.ps">
     <title lang="en">24/7 Program</title>
-    <desc lang="ar">Palestine Sport — فلسطين الرياضية</desc>
+    <desc lang="ar">Palestine Al Yawm — فلسطين اليوم</desc>
   </programme>
   <programme start="20261205000000 +0000" stop="20261206000000 +0000" channel="PalestineSport.ps">
     <title lang="en">24/7 Program</title>
@@ -26739,9 +26734,9 @@ https://forms.gle/6vzdExVTQZZwpqNb7</desc>
     <title lang="en">24/7 Program</title>
     <desc lang="ar">Palestine Sport — فلسطين الرياضية</desc>
   </programme>
-  <programme start="20261204000000 +0000" stop="20261205000000 +0000" channel="FalastiniTV.ps">
+  <programme start="20261212000000 +0000" stop="20261213000000 +0000" channel="PalestineSport.ps">
     <title lang="en">24/7 Program</title>
-    <desc lang="ar">Falastini TV — تلفزيون فلسطيني</desc>
+    <desc lang="ar">Palestine Sport — فلسطين الرياضية</desc>
   </programme>
   <programme start="20261205000000 +0000" stop="20261206000000 +0000" channel="FalastiniTV.ps">
     <title lang="en">24/7 Program</title>
@@ -26771,9 +26766,9 @@ https://forms.gle/6vzdExVTQZZwpqNb7</desc>
     <title lang="en">24/7 Program</title>
     <desc lang="ar">Falastini TV — تلفزيون فلسطيني</desc>
   </programme>
-  <programme start="20261204000000 +0000" stop="20261205000000 +0000" channel="AlKofiya.ps">
+  <programme start="20261212000000 +0000" stop="20261213000000 +0000" channel="FalastiniTV.ps">
     <title lang="en">24/7 Program</title>
-    <desc lang="ar">Al Kofiya — الكوفية</desc>
+    <desc lang="ar">Falastini TV — تلفزيون فلسطيني</desc>
   </programme>
   <programme start="20261205000000 +0000" stop="20261206000000 +0000" channel="AlKofiya.ps">
     <title lang="en">24/7 Program</title>
@@ -26803,9 +26798,9 @@ https://forms.gle/6vzdExVTQZZwpqNb7</desc>
     <title lang="en">24/7 Program</title>
     <desc lang="ar">Al Kofiya — الكوفية</desc>
   </programme>
-  <programme start="20261204000000 +0000" stop="20261205000000 +0000" channel="AlQudsToday.ps">
+  <programme start="20261212000000 +0000" stop="20261213000000 +0000" channel="AlKofiya.ps">
     <title lang="en">24/7 Program</title>
-    <desc lang="ar">Al Quds Today — القدس اليوم</desc>
+    <desc lang="ar">Al Kofiya — الكوفية</desc>
   </programme>
   <programme start="20261205000000 +0000" stop="20261206000000 +0000" channel="AlQudsToday.ps">
     <title lang="en">24/7 Program</title>
@@ -26835,9 +26830,9 @@ https://forms.gle/6vzdExVTQZZwpqNb7</desc>
     <title lang="en">24/7 Program</title>
     <desc lang="ar">Al Quds Today — القدس اليوم</desc>
   </programme>
-  <programme start="20261204000000 +0000" stop="20261205000000 +0000" channel="HalaTV.ps">
+  <programme start="20261212000000 +0000" stop="20261213000000 +0000" channel="AlQudsToday.ps">
     <title lang="en">24/7 Program</title>
-    <desc lang="ar">Hala TV — هلا</desc>
+    <desc lang="ar">Al Quds Today — القدس اليوم</desc>
   </programme>
   <programme start="20261205000000 +0000" stop="20261206000000 +0000" channel="HalaTV.ps">
     <title lang="en">24/7 Program</title>
@@ -26867,8 +26862,9 @@ https://forms.gle/6vzdExVTQZZwpqNb7</desc>
     <title lang="en">24/7 Program</title>
     <desc lang="ar">Hala TV — هلا</desc>
   </programme>
-  <programme start="20261205113000 +0000" stop="20261205120000 +0000" channel="RoyaPH.beIN_SPORTS_3_Asia">
-    <title lang="en">Inside Sailing 2026: December</title>
+  <programme start="20261212000000 +0000" stop="20261213000000 +0000" channel="HalaTV.ps">
+    <title lang="en">24/7 Program</title>
+    <desc lang="ar">Hala TV — هلا</desc>
   </programme>
   <programme start="20261205120000 +0000" stop="20261205123000 +0000" channel="RoyaPH.beIN_SPORTS_3_Asia">
     <title lang="en">MUTV Treble 20: EVE Vs MUN</title>
@@ -27080,10 +27076,6 @@ https://forms.gle/6vzdExVTQZZwpqNb7</desc>
   <programme start="20261208160000 +0000" stop="20261208173000 +0000" channel="RoyaPH.beIN_SPORTS_3_Asia">
     <title lang="en">MUTV Specials: Eric Harrison</title>
   </programme>
-  <programme start="20261204230000 +0000" stop="20261205000000 +0000" channel="MBC 1">
-    <title lang="ar">مسابقة الكوميديا — الحلقة 2</title>
-    <desc lang="ar">برنامج مسابقات كوميدي تنظمه هيئة المسرح والفنون الأدائية، يتنافس فيه المشتركون للوصول إلى المراكز الثلاثة الأولى على مستوى المملكة.</desc>
-  </programme>
   <programme start="20261205000000 +0000" stop="20261205013000 +0000" channel="MBC 1">
     <title lang="ar">زمن البودكاست الكبير — الحلقة 26</title>
     <desc lang="ar">يستضيف مشاهير ونجوم خلال زيارتهم موسم الرياض، ليشاركوا تجاربهم وأفكارهم حول عدة جوانب بطريقة خفيفة ومسلية ويسلط الضوء على أبرز التحديات والإنجازات التي واجهوها في مسيرتهم وكيف تغلبوا عليها، وليبوحوا عن انطباعهم حول زيارتهم للمملكة وموسم الرياض. أصالة وعمرو أديب، وغيرهما من نجوم الوطن العربي.</desc>
@@ -27274,9 +27266,8 @@ https://forms.gle/6vzdExVTQZZwpqNb7</desc>
   <programme start="20261207224257 +0000" stop="20261207231218 +0000" channel="MBC 1">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-  <programme start="20261204223000 +0000" stop="20261205000100 +0000" channel="MBC 2">
-    <title lang="ar">جنز أكيمبو</title>
-    <desc lang="ar">يصارع شاب يطور ألعاب فيديو للبقاء على قيد الحياة، بعد تورطه مع منصة غير قانونية تبث لجمهورها المتعصب لعبة الموت التي تحدث في شوارع المدينة.</desc>
+  <programme start="20261207231218 +0000" stop="20261207234557 +0000" channel="MBC 1">
+    <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
   <programme start="20261205000100 +0000" stop="20261205003000 +0000" channel="MBC 2">
     <title lang="ar">سيليبريتي سكوب — الحلقة 49</title>
@@ -27456,9 +27447,8 @@ https://forms.gle/6vzdExVTQZZwpqNb7</desc>
   <programme start="20261207224257 +0000" stop="20261207231218 +0000" channel="MBC 2">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-  <programme start="20261204233000 +0000" stop="20261205000000 +0000" channel="MBC 3">
-    <title lang="ar">سبايس نوفا — الحلقة 19</title>
-    <desc lang="ar">تنطلق عائلة من رائدي الفضاء نوفا في رحلة لإيجاد المركبة الفضائية الغامضة التي هربت منهم، وفهم المادة العجيبة المستخدمة لتزويدها بالطاقة.</desc>
+  <programme start="20261207231218 +0000" stop="20261207234557 +0000" channel="MBC 2">
+    <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
   <programme start="20261205000000 +0000" stop="20261205001500 +0000" channel="MBC 3">
     <title lang="ar">جريسو — الحلقة 7</title>
@@ -28038,9 +28028,8 @@ https://forms.gle/6vzdExVTQZZwpqNb7</desc>
   <programme start="20261207224257 +0000" stop="20261207231218 +0000" channel="MBC 3">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-  <programme start="20261204223500 +0000" stop="20261204234400 +0000" channel="MBC 4">
-    <title lang="ar">ماي بايس، ماي بوس — الحلقة 5</title>
-    <desc lang="ar">تبدأ دا ريوم وظيفة أحلامها في شركة أزياء نجمها المفضل لي تشان. لكن على طريق الحلم وتحت أنظار النجم، تصطدم بمواجهة مع رئيس الشركة الحازم ها جي.</desc>
+  <programme start="20261207231218 +0000" stop="20261207234557 +0000" channel="MBC 3">
+    <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
   <programme start="20261204234400 +0000" stop="20261205001500 +0000" channel="MBC 4">
     <title lang="ar">المتوحش — الحلقة 131</title>
@@ -28328,6 +28317,9 @@ https://forms.gle/6vzdExVTQZZwpqNb7</desc>
   <programme start="20261207224257 +0000" stop="20261207231218 +0000" channel="MBC 4">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
+  <programme start="20261207231218 +0000" stop="20261207234557 +0000" channel="MBC 4">
+    <title lang="ar">لم يُعلن البث — No listing published</title>
+  </programme>
   <programme start="20261205034500 +0000" stop="20261205041500 +0000" channel="MBC 5">
     <title lang="ar">برنامج جوابك ذهب موسم 2</title>
   </programme>
@@ -28516,6 +28508,9 @@ https://forms.gle/6vzdExVTQZZwpqNb7</desc>
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
   <programme start="20261207224257 +0000" stop="20261207231218 +0000" channel="MBC 5">
+    <title lang="ar">لم يُعلن البث — No listing published</title>
+  </programme>
+  <programme start="20261207231218 +0000" stop="20261207234557 +0000" channel="MBC 5">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
   <programme start="20261204233500 +0000" stop="20261205003000 +0000" channel="MBC Action">
@@ -28752,9 +28747,8 @@ https://forms.gle/6vzdExVTQZZwpqNb7</desc>
   <programme start="20261207224257 +0000" stop="20261207231218 +0000" channel="MBC Action">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-  <programme start="20261204213000 +0000" stop="20261204234500 +0000" channel="MBC Bollywood">
-    <title lang="ar">كوماندو 2</title>
-    <desc lang="ar">فريق من العمليات الخاصة يجتمعون من أجل القضاء على أوكار مهربي الأموال خارج الهند في مهمة محفوفة بالكثير من المخاطر.</desc>
+  <programme start="20261207231218 +0000" stop="20261207234557 +0000" channel="MBC Action">
+    <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
   <programme start="20261204234500 +0000" stop="20261205003500 +0000" channel="MBC Bollywood">
     <title lang="ar">سر الحنين — الحلقة 200</title>
@@ -28958,9 +28952,8 @@ https://forms.gle/6vzdExVTQZZwpqNb7</desc>
   <programme start="20261207224257 +0000" stop="20261207231218 +0000" channel="MBC Bollywood">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-  <programme start="20261204230000 +0000" stop="20261205000000 +0000" channel="MBC Drama">
-    <title lang="ar">لا موسيقى في الأحمدي — الحلقة 21</title>
-    <desc lang="ar">بعد أن زوّجه والده عضيبان زواجاً تقليدياً لابنة عمه، يهوي قلب حمد نحو امرأة أخرى من عائلة متحررة ويصر على الزواج منها ... لكن الحياة لن تكون وردية كما كان يتصور.</desc>
+  <programme start="20261207231218 +0000" stop="20261207234557 +0000" channel="MBC Bollywood">
+    <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
   <programme start="20261205000000 +0000" stop="20261205010000 +0000" channel="MBC Drama">
     <title lang="ar">الحفرة — الحلقة 358</title>
@@ -29172,9 +29165,8 @@ https://forms.gle/6vzdExVTQZZwpqNb7</desc>
   <programme start="20261207224257 +0000" stop="20261207231218 +0000" channel="MBC Drama">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-  <programme start="20261204223600 +0000" stop="20261204234500 +0000" channel="MBC+ Drama">
-    <title lang="ar">شجر الحور — الحلقة 73</title>
-    <desc lang="ar">بعد أن يفارق والدهن الحياة، تجد ثلاث شقيقات أنفسهن في صراع من أجل البقاء وسط مجتمع ريفي يسوده الذكور.</desc>
+  <programme start="20261207231218 +0000" stop="20261207234557 +0000" channel="MBC Drama">
+    <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
   <programme start="20261204234500 +0000" stop="20261205003400 +0000" channel="MBC+ Drama">
     <title lang="ar">سرايا عابدين — الحلقة 3</title>
@@ -29434,9 +29426,8 @@ https://forms.gle/6vzdExVTQZZwpqNb7</desc>
   <programme start="20261207224257 +0000" stop="20261207231218 +0000" channel="MBC+ Drama">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-  <programme start="20261204223000 +0000" stop="20261205000000 +0000" channel="MBC Masr">
-    <title lang="ar">اللعيب مع مهيب — الحلقة 121</title>
-    <desc lang="ar">يسلط البرنامج الضوء على نجوم الكرة المصرية، ويجول بنا في كواليس عالمهم ليقدم لنا تفاصيل عن حياتهم تذاع لأول مرة. ومن خلال كاميراتنا التي ترافقهم داخل منازلهم أو أثناء التدريبات، نتعرف على قصصهم وأسرارهم وحياتهم الرياضية والشخصية أيضاً.</desc>
+  <programme start="20261207231218 +0000" stop="20261207234557 +0000" channel="MBC+ Drama">
+    <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
   <programme start="20261205000000 +0000" stop="20261205013000 +0000" channel="MBC Masr">
     <title lang="ar">مسرح مصر — الحلقة 20</title>
@@ -29662,6 +29653,9 @@ https://forms.gle/6vzdExVTQZZwpqNb7</desc>
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
   <programme start="20261207224257 +0000" stop="20261207231218 +0000" channel="MBC Masr">
+    <title lang="ar">لم يُعلن البث — No listing published</title>
+  </programme>
+  <programme start="20261207231218 +0000" stop="20261207234557 +0000" channel="MBC Masr">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
   <programme start="20261204234300 +0000" stop="20261205004500 +0000" channel="MBC Masr 2">
@@ -29904,6 +29898,9 @@ https://forms.gle/6vzdExVTQZZwpqNb7</desc>
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
   <programme start="20261207224257 +0000" stop="20261207231218 +0000" channel="MBC Masr 2">
+    <title lang="ar">لم يُعلن البث — No listing published</title>
+  </programme>
+  <programme start="20261207231218 +0000" stop="20261207234557 +0000" channel="MBC Masr 2">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
   <programme start="20261205000000 +0000" stop="20261205001500 +0000" channel="MBC Masr Drama">
@@ -30388,9 +30385,8 @@ https://forms.gle/6vzdExVTQZZwpqNb7</desc>
   <programme start="20261207224257 +0000" stop="20261207231218 +0000" channel="MBC Iraq">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-  <programme start="20261204213000 +0000" stop="20261205000000 +0000" channel="MBC Max">
-    <title lang="ar">برووف أوف لايف</title>
-    <desc lang="ar">دراما رومانسية بطولة راسل كرو وميغ رايان. مهندس أمريكي يعمل في أمريكا الجنوبية يتعرض للاختطاف.. تسارع زوجته لتختار رجل تحرّي خاص لمساعدتها في البحث عنه وإطلاقه.. لكن شيئاً ما لم يكن في الحسبان يحدث لهما.. فتجد الرجل يُعجب بها وينسى ما جاء من أجله!</desc>
+  <programme start="20261207231218 +0000" stop="20261207234557 +0000" channel="MBC Iraq">
+    <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
   <programme start="20261205000000 +0000" stop="20261205020000 +0000" channel="MBC Max">
     <title lang="ar">لاست لووكس</title>
@@ -30552,6 +30548,9 @@ https://forms.gle/6vzdExVTQZZwpqNb7</desc>
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
   <programme start="20261207224257 +0000" stop="20261207231218 +0000" channel="MBC Max">
+    <title lang="ar">لم يُعلن البث — No listing published</title>
+  </programme>
+  <programme start="20261207231218 +0000" stop="20261207234557 +0000" channel="MBC Max">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
   <programme start="20261204234200 +0000" stop="20261205002900 +0000" channel="MBC Variety">
@@ -30804,9 +30803,8 @@ https://forms.gle/6vzdExVTQZZwpqNb7</desc>
   <programme start="20261207224257 +0000" stop="20261207231218 +0000" channel="MBC Variety">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-  <programme start="20261204230000 +0000" stop="20261205000000 +0000" channel="Wanasah">
-    <title lang="ar">وناسة</title>
-    <desc lang="ar">وناسة، قناة جمهور الشباب العربي الخليجي، تبث الڤيديو كليب والأغاني والحفلات والبرامج الموسيقية الترفيهية بدون توقف على مدار الساعة.</desc>
+  <programme start="20261207231218 +0000" stop="20261207234557 +0000" channel="MBC Variety">
+    <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
   <programme start="20261205000000 +0000" stop="20261205010000 +0000" channel="Wanasah">
     <title lang="ar">وناسة</title>
@@ -31012,6 +31010,9 @@ https://forms.gle/6vzdExVTQZZwpqNb7</desc>
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
   <programme start="20261207224257 +0000" stop="20261207231218 +0000" channel="Wanasah">
+    <title lang="ar">لم يُعلن البث — No listing published</title>
+  </programme>
+  <programme start="20261207231218 +0000" stop="20261207234557 +0000" channel="Wanasah">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
   <programme start="20261205035000 +0000" stop="20261205044000 +0000" channel="OSNOne.osn">
@@ -31314,6 +31315,9 @@ https://forms.gle/6vzdExVTQZZwpqNb7</desc>
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
   <programme start="20261207224257 +0000" stop="20261207231218 +0000" channel="OSNOne.osn">
+    <title lang="ar">لم يُعلن البث — No listing published</title>
+  </programme>
+  <programme start="20261207231218 +0000" stop="20261207234557 +0000" channel="OSNOne.osn">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
   <programme start="20261205035500 +0000" stop="20261205042500 +0000" channel="OSNShowcase.osn">
@@ -31658,7 +31662,7 @@ https://forms.gle/6vzdExVTQZZwpqNb7</desc>
   <programme start="20261207224257 +0000" stop="20261207231218 +0000" channel="OSNShowcase.osn">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-  <programme start="20261204231358 +0000" stop="20261204235103 +0000" channel="OSNNow.osn">
+  <programme start="20261207231218 +0000" stop="20261207234557 +0000" channel="OSNShowcase.osn">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
   <programme start="20261204235103 +0000" stop="20261205001153 +0000" channel="OSNNow.osn">
@@ -32100,6 +32104,9 @@ https://forms.gle/6vzdExVTQZZwpqNb7</desc>
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
   <programme start="20261207224257 +0000" stop="20261207231218 +0000" channel="OSNNow.osn">
+    <title lang="ar">لم يُعلن البث — No listing published</title>
+  </programme>
+  <programme start="20261207231218 +0000" stop="20261207234557 +0000" channel="OSNNow.osn">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
   <programme start="20261205035200 +0000" stop="20261205041700 +0000" channel="OSNComedy.osn">
@@ -32616,6 +32623,9 @@ https://forms.gle/6vzdExVTQZZwpqNb7</desc>
   <programme start="20261207224257 +0000" stop="20261207231218 +0000" channel="OSNComedy.osn">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
+  <programme start="20261207231218 +0000" stop="20261207234557 +0000" channel="OSNComedy.osn">
+    <title lang="ar">لم يُعلن البث — No listing published</title>
+  </programme>
   <programme start="20261205031500 +0000" stop="20261205040000 +0000" channel="OSNCrime.osn">
     <title lang="en">The Mentalist S3</title>
     <desc lang="en">Jane's last encounter with Red John leaves him skeptical about continuing to work for the CBI as the search for Kristina Frye continues, making everyone fear that she is dead.</desc>
@@ -32938,7 +32948,7 @@ https://forms.gle/6vzdExVTQZZwpqNb7</desc>
   <programme start="20261207224257 +0000" stop="20261207231218 +0000" channel="OSNCrime.osn">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-  <programme start="20261204231358 +0000" stop="20261204235103 +0000" channel="OSNKids.osn">
+  <programme start="20261207231218 +0000" stop="20261207234557 +0000" channel="OSNCrime.osn">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
   <programme start="20261204235103 +0000" stop="20261205001153 +0000" channel="OSNKids.osn">
@@ -33382,6 +33392,9 @@ https://forms.gle/6vzdExVTQZZwpqNb7</desc>
   <programme start="20261207224257 +0000" stop="20261207231218 +0000" channel="OSNKids.osn">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
+  <programme start="20261207231218 +0000" stop="20261207234557 +0000" channel="OSNKids.osn">
+    <title lang="ar">لم يُعلن البث — No listing published</title>
+  </programme>
   <programme start="20261205012500 +0000" stop="20261205031500 +0000" channel="OSNMoviesPremiere.osn">
     <title lang="en">Mortal Kombat</title>
     <desc lang="ar">تدور أحداث الفيلم في قالب من التشويق واﻹثارة حول بطل شاب يتورط في معركة طاحنة متعددة الأبعاد؛ فيبدأ في إدراك إمكانياته الحقيقية من خلال خوضه هذه التجربة.</desc>
@@ -33584,6 +33597,9 @@ https://forms.gle/6vzdExVTQZZwpqNb7</desc>
   <programme start="20261207224257 +0000" stop="20261207231218 +0000" channel="OSNMoviesPremiere.osn">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
+  <programme start="20261207231218 +0000" stop="20261207234557 +0000" channel="OSNMoviesPremiere.osn">
+    <title lang="ar">لم يُعلن البث — No listing published</title>
+  </programme>
   <programme start="20261205015000 +0000" stop="20261205041500 +0000" channel="OSNMoviesHollywood.osn">
     <title lang="en">King Richard</title>
     <desc lang="en">Based on a true story; a look into the rise of tennis stars Venus and Serena Williams, after many years of training under their father, Richard Williams.</desc>
@@ -33764,6 +33780,9 @@ https://forms.gle/6vzdExVTQZZwpqNb7</desc>
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
   <programme start="20261207224257 +0000" stop="20261207231218 +0000" channel="OSNMoviesHollywood.osn">
+    <title lang="ar">لم يُعلن البث — No listing published</title>
+  </programme>
+  <programme start="20261207231218 +0000" stop="20261207234557 +0000" channel="OSNMoviesHollywood.osn">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
   <programme start="20261205035500 +0000" stop="20261205054000 +0000" channel="OSNMoviesAction.osn">
@@ -33948,7 +33967,7 @@ https://forms.gle/6vzdExVTQZZwpqNb7</desc>
   <programme start="20261207224257 +0000" stop="20261207231218 +0000" channel="OSNMoviesAction.osn">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-  <programme start="20261204231358 +0000" stop="20261204235103 +0000" channel="OSNMoviesComedy.osn">
+  <programme start="20261207231218 +0000" stop="20261207234557 +0000" channel="OSNMoviesAction.osn">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
   <programme start="20261204235103 +0000" stop="20261205001153 +0000" channel="OSNMoviesComedy.osn">
@@ -34392,6 +34411,9 @@ https://forms.gle/6vzdExVTQZZwpqNb7</desc>
   <programme start="20261207224257 +0000" stop="20261207231218 +0000" channel="OSNMoviesComedy.osn">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
+  <programme start="20261207231218 +0000" stop="20261207234557 +0000" channel="OSNMoviesComedy.osn">
+    <title lang="ar">لم يُعلن البث — No listing published</title>
+  </programme>
   <programme start="20261205035500 +0000" stop="20261205060500 +0000" channel="OSNMoviesFamily.osn">
     <title lang="en">Fantastic Beasts and Where to Find Them</title>
     <desc lang="en">Seventy years before Harry Potter enters the world of Hogwarts, writer Newt Scamander attends a meeting held in New York City to discuss the emergence of fantastic beats that threaten the world of magicians and commoners alike. But Newt sees something other than danger and threat in those creatures.</desc>
@@ -34802,6 +34824,9 @@ https://forms.gle/6vzdExVTQZZwpqNb7</desc>
   <programme start="20261207224257 +0000" stop="20261207231218 +0000" channel="OSNMoviesFamily.osn">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
+  <programme start="20261207231218 +0000" stop="20261207234557 +0000" channel="OSNMoviesFamily.osn">
+    <title lang="ar">لم يُعلن البث — No listing published</title>
+  </programme>
   <programme start="20261205001000 +0000" stop="20261205020500 +0000" channel="OSNYaHala.osn">
     <title lang="ar">العميل صفر</title>
     <desc lang="ar">صفر عبداللطيف شداد الهمم (أكرم حسني)، فرد أمن فى شركة الرضا للحراسة والنظافة، يقوم بتأمين متحف أمين زهدي للفنون ليلاً، مع زميله المستجد حمامصي الحمصاني السكري (أوتاكا)، وكان صفر على علاقة عاطفية بزميلته شروق (أسماء أبو اليزيد)، التى تقوم بتأمين رواد السينما، وقد فشل صفر ، خريج الزراعة، فى الزواج من محبوبته شروق، التى خطبها منذ ٩ سنوات، وقد أسماه والده صفر، بطريق الخطأ، عندما أخطأ موظف السجل المدني، وكتب فى السجلات صفر بدلاً من صقر. كان صفر يتمتع بقدر كبير من الغباء، ويحلم بأن يصبح عميل مهم مثل جمس بوند، رغم إفتقاره لكل مقومات الشخصية، فقد سبق له أن قام بتسخين رغيفين من الخبز فوق البوتاجاز، فأحدث حريقاً قضي على المنزل وبداخله المسكينة والدته، وعندما قام بتأمين مسرح، تم إغتصاب الراقصة، وعندما تم تكليفه بتأمين فرع بنك، تم سرقة ١٠ مليون جنيه من البنك، وأثناء حراسته للمتحف ليلاً، هجمت فتاتين على المتحف وسرقن بعض اللوحات والتماثيل، وعندما قاومهم بغباء شديد، كانت الخسائر أكثر، بالإضافة لمصرع زميله حمامصي، فقرر مدير الشركة رضا نور الدين (إسماعيل فرغلي)، تحويل صفر لقسم النظافة، وتصادف حضور إحسان الوكيلي (أيمن الشيوي)، مدير مكتب الدوقة الإنجليزية، حورية سراج الدين (فيدرا)، التى ستأتي لمصر ومعها إبنتها لي لي (فاطمه النبوي)، ويطلب تأمينهم منذ لحظة الوصول لمطار القاهرة، وبعد إنصراف إحسان، إعترض صفر على إقصاءه من الحراسة، وعندما أصيب المدير رضا، بأزمة قلبية حادة، بسبب إنهاء إدارة المتحف التعاقد مع شركته، وأثناء نقله للمستشفي، تظاهر صفر بأنه يستمع لتعليمات المدير رضا، وأنه كلفه بإدارة الشركة أثناء غيابه للعلاج. قام صفر بزيارة إحسان الوكيل، وإدعي أنه المكلف بحراسة الدوقة، وتلقي مبلغاً كبيراً تحت الحساب، وقام بتكوين فريق عمل مكون من صبي العالمه النونو (مصطفي غريب) وخطيبته شروق، التى أتت بمدربها فى التايكوندو، كاظم (أيمن طعيمه)، لإتقانه اللغة الإنجليزية. كان إحسان متآمراً ضد الدوقة، وعلى إتفاق مع رجل العصابات الدقاق (منذر رياحنه)، لسرقة العقد الأثري الذى تحتفظ به الدوقة فى أحد البنوك، وقد حضرت لمصر، بناء على إتصال من أختها التوأم شويكار (فيدرا)، المريضة بأحد المستشفيات، لذلك رحب إحسان بغباء صفر المتناهي، ليتيسر لهما سرقة العقد من الدوقة، بعد إخراجه من البنك. ولأن الدوقة فى زيارة سرية، لعدم لفت الإنتباه، ولأن صفر يجهل شكلها، فقد قام بالترحيب بأحد السائحات ومعها طفلتها، ظاناً أنهن المطلوبات، فقام الدقاق وعصابته بخطف السائحة وإبنتها، ونجت الدوقة الحقيقية وإبنتها، وفى الفندق وأثناء إعجاب الدوقة ببراعة صفر، قام الأخير بعتاب إحسان، لأن ثلاجة حجرته فارغة، ظن إحسان أن صفر، كشف ملعوبه مع الدقاق، وعندما حاول طعن صفر من الخلف، أثناء وقوفه فى البلكون، تحرك صفر عفوياً، فسقط إحسان من الدور الرابع، ليلقي مصرعه. ومن خلال عدة مغامرات مابين عصابة الدقاق، وفريق عمل صفر، تمكن الدقاق من خطف الدوقة وإبنتها، وطلب منهم العقد، وإستطاع فريق صفر إنقاذ الإبنة لي لي، وظلت الدوقة الأم فى حوزة الدقاق، وشعر صفر بالفشل الذريع، ولكن من خلال تليفون إحسان، الذى سرقه النونو، بعد مصرع إحسان، علم صفر العلاقة مابين إحسان والدقاق، ورسم خطة للإيقاع بالدقاق، وقام بإحضار العقد من البنك، بمساعدة لي لي، واستبداله بآخر مزيف، والقبض على شويكار توأم الدوقة، لإشتراكها فى المؤامرة مع الدقاق، ضد توأمتها الدوقة حورية، وتمكن من استرداد الدوقة حورية من الدقاق، مقابل العقد المزيف، وسلم الدقاق وعصابته للشرطة، غير أن الدوقة حورية طلبت مقابلة توأمها شويكار على إنفراد، ويبدو أن شويكار إستطاعت التغلب على حورية، وتقمصت شخصيتها، وإكتشف صفر ذلك، عندما لاحظ أن الدوقة تدخن السجائر وهى مصابة بالربو. تزوج صفر من معشوقته شروق، بينما حاول النونو التقرب للدوقة الإبنة لي لي، وإحتفل الجميع بالزفاف، الذى رقصت فيه الراقصة ستهم (دينا). (العميل صفر)</desc>
@@ -35040,7 +35065,7 @@ https://forms.gle/6vzdExVTQZZwpqNb7</desc>
   <programme start="20261207224257 +0000" stop="20261207231218 +0000" channel="OSNYaHala.osn">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-  <programme start="20261204231358 +0000" stop="20261204235103 +0000" channel="OSNYaHalaAflam.osn">
+  <programme start="20261207231218 +0000" stop="20261207234557 +0000" channel="OSNYaHala.osn">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
   <programme start="20261204235103 +0000" stop="20261205001153 +0000" channel="OSNYaHalaAflam.osn">
@@ -35484,6 +35509,9 @@ https://forms.gle/6vzdExVTQZZwpqNb7</desc>
   <programme start="20261207224257 +0000" stop="20261207231218 +0000" channel="OSNYaHalaAflam.osn">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
+  <programme start="20261207231218 +0000" stop="20261207234557 +0000" channel="OSNYaHalaAflam.osn">
+    <title lang="ar">لم يُعلن البث — No listing published</title>
+  </programme>
   <programme start="20261205035500 +0000" stop="20261205044000 +0000" channel="OSNYaHalaBilArabi.osn">
     <title lang="en">Forbidden Apple S5</title>
     <desc lang="en">When Yildiz learns of Çagatay's infidelity with Kumru, she faces a brief crisis before returning her attention to her job. After that, she makes the decision to exact revenge and sets off a chain of lies and plots involving everyone involved.</desc>
@@ -35798,7 +35826,7 @@ https://forms.gle/6vzdExVTQZZwpqNb7</desc>
   <programme start="20261207224257 +0000" stop="20261207231218 +0000" channel="OSNYaHalaBilArabi.osn">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-  <programme start="20261204231358 +0000" stop="20261204235103 +0000" channel="OSNNickJr.osn">
+  <programme start="20261207231218 +0000" stop="20261207234557 +0000" channel="OSNYaHalaBilArabi.osn">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
   <programme start="20261204235103 +0000" stop="20261205001153 +0000" channel="OSNNickJr.osn">
@@ -36242,6 +36270,9 @@ https://forms.gle/6vzdExVTQZZwpqNb7</desc>
   <programme start="20261207224257 +0000" stop="20261207231218 +0000" channel="OSNNickJr.osn">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
+  <programme start="20261207231218 +0000" stop="20261207234557 +0000" channel="OSNNickJr.osn">
+    <title lang="ar">لم يُعلن البث — No listing published</title>
+  </programme>
   <programme start="20261204230000 +0000" stop="20261205010000 +0000" channel="OSNDiscoveryID.osn">
     <title lang="ar">توكسيك: وات هابند إن ذا هايت هاوس؟:الحلقة 1</title>
     <desc lang="ar">بدت عائلة هايت مثالية أمام الجميع، لكن خلف الأبواب المغلقة عاشت تاوشا وأطفالها سنوات من السيطرة والإساءة. يكشف التحقيق إشارات التحذير التي تصاعدت حين قررت استعادة حريتها.</desc>
@@ -36446,6 +36477,9 @@ https://forms.gle/6vzdExVTQZZwpqNb7</desc>
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
   <programme start="20261207224257 +0000" stop="20261207231218 +0000" channel="OSNDiscoveryID.osn">
+    <title lang="ar">لم يُعلن البث — No listing published</title>
+  </programme>
+  <programme start="20261207231218 +0000" stop="20261207234557 +0000" channel="OSNDiscoveryID.osn">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
   <programme start="20261204232500 +0000" stop="20261205002000 +0000" channel="OSNFatafeat.osn">
@@ -36694,9 +36728,8 @@ https://forms.gle/6vzdExVTQZZwpqNb7</desc>
   <programme start="20261207224257 +0000" stop="20261207231218 +0000" channel="OSNFatafeat.osn">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-  <programme start="20261204230000 +0000" stop="20261204234500 +0000" channel="OSNAnimalPlanet.osn">
-    <title lang="en">Surviving Joe Exotic</title>
-    <desc lang="en">Joe Exotic gives one of his last interviews before his arrest. Ex-employees reveal the truth about his infamous G.W. Zoo and there’s a look at the rescue of some of its big cats.</desc>
+  <programme start="20261207231218 +0000" stop="20261207234557 +0000" channel="OSNFatafeat.osn">
+    <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
   <programme start="20261204234500 +0000" stop="20261205003000 +0000" channel="OSNAnimalPlanet.osn">
     <title lang="en">Guardians Of The Glades:Land Of Monsters</title>
@@ -36934,6 +36967,9 @@ https://forms.gle/6vzdExVTQZZwpqNb7</desc>
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
   <programme start="20261207224257 +0000" stop="20261207231218 +0000" channel="OSNAnimalPlanet.osn">
+    <title lang="ar">لم يُعلن البث — No listing published</title>
+  </programme>
+  <programme start="20261207231218 +0000" stop="20261207234557 +0000" channel="OSNAnimalPlanet.osn">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
   <programme start="20261204233000 +0000" stop="20261205001500 +0000" channel="OSNTLC.osn">
@@ -37178,7 +37214,10 @@ https://forms.gle/6vzdExVTQZZwpqNb7</desc>
   <programme start="20261207224257 +0000" stop="20261207231218 +0000" channel="OSNTLC.osn">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
-  <programme start="20261204234500 +0000" stop="20261205003000 +0000" channel="AbuDhabiTV.ae">
+  <programme start="20261207231218 +0000" stop="20261207234557 +0000" channel="OSNTLC.osn">
+    <title lang="ar">لم يُعلن البث — No listing published</title>
+  </programme>
+  <programme start="20261205001000 +0000" stop="20261205003000 +0000" channel="AbuDhabiTV.ae">
     <title lang="en">Fahd Al-Batal</title>
     <desc lang="en">A childhood trauma transforms Fahd into a captive of an unwavering desire to reverse the injustice that befell him and his sister when his uncle committed a crime out of greed and sibling rivalry.</desc>
   </programme>
@@ -37626,11 +37665,7 @@ https://forms.gle/6vzdExVTQZZwpqNb7</desc>
     <title lang="en">Fahd Al-Batal</title>
     <desc lang="en">A childhood trauma transforms Fahd into a captive of an unwavering desire to reverse the injustice that befell him and his sister when his uncle committed a crime out of greed and sibling rivalry.</desc>
   </programme>
-  <programme start="20261204234500 +0000" stop="20261205000000 +0000" channel="AlEmaratTV.ae">
-    <title lang="en">Matar Sayf</title>
-    <desc lang="en">Countless stories told of struggling women unfold Noura's chapter that is no different pattern as she suffers in her maiden and married life alike for seeking a decent life for her children &amp; herself.</desc>
-  </programme>
-  <programme start="20261205000000 +0000" stop="20261205010000 +0000" channel="AlEmaratTV.ae">
+  <programme start="20261205001000 +0000" stop="20261205010000 +0000" channel="AlEmaratTV.ae">
     <title lang="en">Sabah Al-Emarat</title>
     <desc lang="en">A vivacious morning round of infotainment geared towards a plethora of topics, feature segments, news, reports and updates that are all crafted within a light popular and multiple demographic appeal.</desc>
   </programme>
@@ -38098,7 +38133,11 @@ https://forms.gle/6vzdExVTQZZwpqNb7</desc>
     <title lang="en">Matar Sayf</title>
     <desc lang="en">Countless stories told of struggling women unfold Noura's chapter that is no different pattern as she suffers in her maiden and married life alike for seeking a decent life for her children &amp; herself.</desc>
   </programme>
-  <programme start="20261204234500 +0000" stop="20261205003000 +0000" channel="NatGeoAbuDhabi.ae">
+  <programme start="20261209000000 +0000" stop="20261209010000 +0000" channel="AlEmaratTV.ae">
+    <title lang="en">Sabah Al-Emarat</title>
+    <desc lang="en">A vivacious morning round of infotainment geared towards a plethora of topics, feature segments, news, reports and updates that are all crafted within a light popular and multiple demographic appeal.</desc>
+  </programme>
+  <programme start="20261205001000 +0000" stop="20261205003000 +0000" channel="NatGeoAbuDhabi.ae">
     <title lang="en">Africa: Earth's Wild Home</title>
     <desc lang="en">Africa: Earth's Wild Home 1</desc>
   </programme>
@@ -38198,12 +38237,7 @@ https://forms.gle/6vzdExVTQZZwpqNb7</desc>
     <title lang="en">Journey Across Jungles: The China-Laos Railway</title>
     <desc lang="en">Journey Across Jungles: The China-Laos Railway 1</desc>
   </programme>
-  <programme start="20261204234500 +0000" stop="20261204234700 +0000" channel="SharjahTV.ae">
-    <title lang="ar">النويلاتي</title>
-    <title lang="en">Al Nweelati</title>
-    <desc lang="ar">‫‫بعد خروجه من السجن، يعود غواص للبحث عن الكنز المفقود والانتقام من الاشخاص الذين دمروا حياته وخانوه، مما يقلب الأمور رأسا على عقب ويقود للعديد من المواقف غير المتوقعة.‬‬</desc>
-  </programme>
-  <programme start="20261204234700 +0000" stop="20261205013200 +0000" channel="SharjahTV.ae">
+  <programme start="20261205001000 +0000" stop="20261205013200 +0000" channel="SharjahTV.ae">
     <title lang="ar">القرآن الكريم</title>
     <title lang="en">Al Quran Al Kareem</title>
     <desc lang="ar">‫‫ويقوم العديد من القراء المعروفين عددا من آيات القرآن الكريم مع مراعاة وأحكام التلاوة التجويد الصحيحة.‬‬</desc>
@@ -38923,17 +38957,7 @@ https://forms.gle/6vzdExVTQZZwpqNb7</desc>
     <title lang="en">Al Quran Al Kareem</title>
     <desc lang="ar">‫‫ويقوم العديد من القراء المعروفين عددا من آيات القرآن الكريم مع مراعاة وأحكام التلاوة التجويد الصحيحة.‬‬</desc>
   </programme>
-  <programme start="20261204234500 +0000" stop="20261204235300 +0000" channel="SharqiyaKalba.ae">
-    <title lang="ar">كل يوم سفرة</title>
-    <title lang="en">Kol Yawm Sofrah</title>
-    <desc lang="ar">‫‫يقوم طاه بإعداد مجموعة متنوعة من الأطباق الشهية من مطابخ من حول العالم، ويعرض الخطوات والمكونات المستخدمة بالتفصيل.‬‬</desc>
-  </programme>
-  <programme start="20261204235300 +0000" stop="20261205000900 +0000" channel="SharqiyaKalba.ae">
-    <title lang="ar">قرآن كريم</title>
-    <title lang="en">Qur'an Kareem</title>
-    <desc lang="ar">‫‫تقوم مجموعة من قراء القرآن الكريم البارزين من مختلف الدول حول العالم بتلاوة عدد من آيات من القرآن الكريم.‬‬</desc>
-  </programme>
-  <programme start="20261205000900 +0000" stop="20261205003100 +0000" channel="SharqiyaKalba.ae">
+  <programme start="20261205001000 +0000" stop="20261205003100 +0000" channel="SharqiyaKalba.ae">
     <title lang="ar">تلاوات قرآنية</title>
     <title lang="en">Telawat Quraaneyah</title>
     <desc lang="ar">‫‫يتلو العديد من المؤمنين مجموعة مختارة من آيات القرآن الكريم لمساعدة المسلمين من مختلف الفئات العمرية على تقوية إيمانهم.‬‬</desc>
@@ -39828,12 +39852,12 @@ https://forms.gle/6vzdExVTQZZwpqNb7</desc>
     <title lang="en">Qur'an Kareem</title>
     <desc lang="ar">‫‫تقوم مجموعة من قراء القرآن الكريم البارزين من مختلف الدول حول العالم بتلاوة عدد من آيات من القرآن الكريم.‬‬</desc>
   </programme>
-  <programme start="20261204234500 +0000" stop="20261205000000 +0000" channel="RotanaClassic.sa">
-    <title lang="ar">أغاني من حفلات قديمة</title>
-    <title lang="en">Aghani Men Haflat Qadeemah</title>
-    <desc lang="ar">‫‫مجموعة شاملة ومتنوعة من أفضل الأغاني التي تم تلحينها وغنائها من قبل فنانين وفرق بارزين، يتم عرضها بشكل متتالي.‬‬</desc>
+  <programme start="20261209000700 +0000" stop="20261209001500 +0000" channel="SharqiyaKalba.ae">
+    <title lang="ar">من السوق</title>
+    <title lang="en">Men Al Sooq</title>
+    <desc lang="ar">‫‫يدعو المضيف النساء اللواتي يمتلكن مشاريع صغيرة للتحدث عن مهاراتهن وحرفهن ومنتجاتهن الفريدة في المنطقة الشرقية من الإمارات العربية المتحدة.‬‬</desc>
   </programme>
-  <programme start="20261205000000 +0000" stop="20261205010000 +0000" channel="RotanaClassic.sa">
+  <programme start="20261205001000 +0000" stop="20261205010000 +0000" channel="RotanaClassic.sa">
     <title lang="ar">حفلة أم كلثوم</title>
     <title lang="en">Haflat Umm Kulthum</title>
     <desc lang="ar">‫‫تؤدي المغنية المصرية الشهيرة أم كلثوم عددا من أغانيها الطربية على المسرح وتسحر الجمهور ضمن حفل غنائي.‬‬</desc>
@@ -40178,7 +40202,12 @@ https://forms.gle/6vzdExVTQZZwpqNb7</desc>
     <title lang="en">Aghani Men Haflat Qadeemah</title>
     <desc lang="ar">‫‫مجموعة شاملة ومتنوعة من أفضل الأغاني التي تم تلحينها وغنائها من قبل فنانين وفرق بارزين، يتم عرضها بشكل متتالي.‬‬</desc>
   </programme>
-  <programme start="20261204234500 +0000" stop="20261205030000 +0000" channel="RotanaComedy.sa">
+  <programme start="20261209000000 +0000" stop="20261209010000 +0000" channel="RotanaClassic.sa">
+    <title lang="ar">حفلة أم كلثوم</title>
+    <title lang="en">Haflat Umm Kulthum</title>
+    <desc lang="ar">‫‫تؤدي المغنية المصرية الشهيرة أم كلثوم عددا من أغانيها الطربية على المسرح وتسحر الجمهور ضمن حفل غنائي.‬‬</desc>
+  </programme>
+  <programme start="20261205001000 +0000" stop="20261205030000 +0000" channel="RotanaComedy.sa">
     <title lang="ar">ريا وسكينة</title>
     <title lang="en">Rayah Wa Skeenah</title>
     <desc lang="ar">‫‫تقوم الشقيقتان المحرومتان من الثراء، ريا وسكينة باختطاف، وقتل وسرقة مجوهرات النساء ومقتنياتهن الشخصية.‬‬</desc>
@@ -40413,12 +40442,7 @@ https://forms.gle/6vzdExVTQZZwpqNb7</desc>
     <title lang="en">El Bahr Beyedhak Leih</title>
     <desc lang="ar">‫‫يعيش الموظف البسيط حسين حياة مملة، فيقرر الهروب من واقعه عن طريق ترك منزله والتجول في الشوارع، إذ يلتقي بالمطربة نعيمة ويقع في غرامها.‬‬</desc>
   </programme>
-  <programme start="20261204234500 +0000" stop="20261205000000 +0000" channel="RotanaDrama.sa">
-    <title lang="ar">بـ١٠٠ راجل</title>
-    <title lang="en">Bi 100 Ragel</title>
-    <desc lang="ar">‫م1 ، ح5 : ‫بعد وفاة زوجها، تواجه امرأة العديد من التحديات والمصاعب. تبدأ العمل كسائقة حافلة صغيرة، الأمر الذي يثير مواقف غير متوقعة.‬‬</desc>
-  </programme>
-  <programme start="20261205000000 +0000" stop="20261205010000 +0000" channel="RotanaDrama.sa">
+  <programme start="20261205001000 +0000" stop="20261205010000 +0000" channel="RotanaDrama.sa">
     <title lang="ar">للمعاريس فقط</title>
     <title lang="en">Lil Ma'arees Faqat</title>
     <desc lang="ar">‫م1 ، ح19 : ‫يواجه متزوجون حديثا العديد من التحديات والمشاكل الزوجية، والتي تنجم عن اختلافاتهم وأسلوب الحياة الجديد الذي يحاولون التأقلم معه.‬‬</desc>
@@ -40898,12 +40922,12 @@ https://forms.gle/6vzdExVTQZZwpqNb7</desc>
     <title lang="en">Bi 100 Ragel</title>
     <desc lang="ar">‫م1 ، ح9 : ‫بعد وفاة زوجها، تواجه امرأة العديد من التحديات والمصاعب. تبدأ العمل كسائقة حافلة صغيرة، الأمر الذي يثير مواقف غير متوقعة.‬‬</desc>
   </programme>
-  <programme start="20261204234500 +0000" stop="20261205000000 +0000" channel="RotanaKhaleejiah.sa">
-    <title lang="ar">واحة الأعرابي</title>
-    <title lang="en">Wahet Al A'raabi</title>
-    <desc lang="ar">‫م1 ، ح8 : ‫يواجه عرب تحديات وتمييزا عنصريا في ظل الحكم العثماني، ما يشعل سلسلة من الاشتباكات العنيفة يقاومون فيها المحتلين.‬‬</desc>
+  <programme start="20261209000000 +0000" stop="20261209010000 +0000" channel="RotanaDrama.sa">
+    <title lang="ar">للمعاريس فقط</title>
+    <title lang="en">Lil Ma'arees Faqat</title>
+    <desc lang="ar">‫م1 ، ح23 : ‫يواجه متزوجون حديثا العديد من التحديات والمشاكل الزوجية، والتي تنجم عن اختلافاتهم وأسلوب الحياة الجديد الذي يحاولون التأقلم معه.‬‬</desc>
   </programme>
-  <programme start="20261205000000 +0000" stop="20261205013000 +0000" channel="RotanaKhaleejiah.sa">
+  <programme start="20261205001000 +0000" stop="20261205013000 +0000" channel="RotanaKhaleejiah.sa">
     <title lang="ar">روتانا سبورت مع وليد</title>
     <title lang="en">Rotana Sport Ma' Waleed</title>
     <desc lang="ar">‫م1 ، ح115 : ‫يدعو الصحفي الرياضي وليد الفراج نخبة من الخبراء الرياضين البارزين لمناقشة آخر الأخبار والإنجازات في عالم كرة القدم السعودي.‬‬</desc>
@@ -41413,7 +41437,12 @@ https://forms.gle/6vzdExVTQZZwpqNb7</desc>
     <title lang="en">Wahet Al A'raabi</title>
     <desc lang="ar">‫م1 ، ح16 : ‫يواجه عرب تحديات وتمييزا عنصريا في ظل الحكم العثماني، ما يشعل سلسلة من الاشتباكات العنيفة يقاومون فيها المحتلين.‬‬</desc>
   </programme>
-  <programme start="20261204234500 +0000" stop="20261205010000 +0000" channel="RotanaCinemaKSA.sa">
+  <programme start="20261209000000 +0000" stop="20261209013000 +0000" channel="RotanaKhaleejiah.sa">
+    <title lang="ar">روتانا سبورت مع وليد</title>
+    <title lang="en">Rotana Sport Ma' Waleed</title>
+    <desc lang="ar">‫‫يدعو الصحفي الرياضي وليد الفراج نخبة من الخبراء الرياضين البارزين لمناقشة آخر الأخبار والإنجازات في عالم كرة القدم السعودي.‬‬</desc>
+  </programme>
+  <programme start="20261205001000 +0000" stop="20261205010000 +0000" channel="RotanaCinemaKSA.sa">
     <title lang="ar">إحترس من الخط</title>
     <title lang="en">Ehtares Min Al Khot</title>
     <desc lang="ar">‫‫يعمل الرجل البسيط خصوصي لدى قريبته نبيلة. يقع خصوصي فريسة لخطة شريرة، إذ يستغل أحد زملائه حبه لنبيلة ويلفق له قضية اختلاس.‬‬</desc>
@@ -41678,7 +41707,7 @@ https://forms.gle/6vzdExVTQZZwpqNb7</desc>
     <title lang="en">Al Hanakeesh</title>
     <desc lang="ar">‫‫يقوم سارق بدفن مسروقاته في قلعة قبل أن تطاله يد الشرطة. يوجه السارق نصيحة لولده تنطوي على خداع الخادمة كي يتمكن من استرداد كنزه الدفين.‬‬</desc>
   </programme>
-  <programme start="20261204234500 +0000" stop="20261205010000 +0000" channel="RotanaCinemaEgypt.sa">
+  <programme start="20261205001000 +0000" stop="20261205010000 +0000" channel="RotanaCinemaEgypt.sa">
     <title lang="ar">الكيت كات</title>
     <title lang="en">Al Kit Kat</title>
     <desc lang="ar">‫‫يخسر الشيخ حسني الكفيف زوجته وعمله بسبب فقدانه لبصره، ولكنه لا يتخلى عن تفاؤله في الحياة. يلجأ إلى تعاطي المخدرات أثناء محاولته البحث عن شغفه في الموسيقى، لكي يتغلب على حياته البائسة.‬‬</desc>
@@ -41943,17 +41972,7 @@ https://forms.gle/6vzdExVTQZZwpqNb7</desc>
     <title lang="en">Balagh Le Al Ra'i Al A'am</title>
     <desc lang="en">‫‬</desc>
   </programme>
-  <programme start="20261204234500 +0000" stop="20261205000000 +0000" channel="Saudi1.sa">
-    <title lang="ar">شجعان</title>
-    <title lang="en">Shoj'an</title>
-    <desc lang="ar">‫‫يتحدث أفراد من المملكة العربية السعودية يعملون في مهن صعبة وخطيرة في مختلف المجالات عن وظائفهم وما يخوضونه من تجارب.‬‬</desc>
-  </programme>
-  <programme start="20261205000000 +0000" stop="20261205000500 +0000" channel="Saudi1.sa">
-    <title lang="ar">موجز الاخبار</title>
-    <title lang="en">Mojaz Al Akhbar</title>
-    <desc lang="ar">‫‫يسلط فريق التقديم الضوء على آخر وأهم الأخبار والتطورات والأحداث الاقتصادية التي تحدث في جميع أنحاء العالم.‬‬</desc>
-  </programme>
-  <programme start="20261205000500 +0000" stop="20261205010000 +0000" channel="Saudi1.sa">
+  <programme start="20261205001000 +0000" stop="20261205010000 +0000" channel="Saudi1.sa">
     <title lang="ar">الزافر</title>
     <title lang="en">Al Zafer</title>
     <desc lang="ar">‫‫تواجه شخصيات العديد من القضايا الاجتماعية في حياتها اليومية، مما يؤدي بها إلى الوقوع في صراعات وعقبات مختلفة.‬‬</desc>
@@ -42678,12 +42697,17 @@ https://forms.gle/6vzdExVTQZZwpqNb7</desc>
     <title lang="en">Al Share' Al Saudi</title>
     <desc lang="ar">‫‫يتحدث المضيف عن ثلة من المواضيع التي تخص كل مواطن سعودي، كما يرصد نبض البلاد بأعين سكانها المحليين، وذلك بهدف الإتيان بمقترحات حديثة.‬‬</desc>
   </programme>
-  <programme start="20261204234500 +0000" stop="20261205000000 +0000" channel="LBCSat.lb">
-    <title lang="ar">المحافظة ١٥</title>
-    <title lang="en">Al Mohafadhah 15</title>
-    <desc lang="ar">‫م1 ، ح5 : ‫يواجه مواطنون سوريون ولبنانيون العديد من القضايا والتحديات الاجتماعية في حياتهم اليومية، وهم يحاولون التغلب على العقبات التي تضعها الحياة في طريقهم.‬‬</desc>
+  <programme start="20261209000000 +0000" stop="20261209000500 +0000" channel="Saudi1.sa">
+    <title lang="ar">موجز الاخبار</title>
+    <title lang="en">Mojaz Al Akhbar</title>
+    <desc lang="ar">‫‫يسلط فريق التقديم الضوء على آخر وأهم الأخبار والتطورات والأحداث الاقتصادية التي تحدث في جميع أنحاء العالم.‬‬</desc>
   </programme>
-  <programme start="20261205000000 +0000" stop="20261205010000 +0000" channel="LBCSat.lb">
+  <programme start="20261209000500 +0000" stop="20261209010000 +0000" channel="Saudi1.sa">
+    <title lang="ar">الزافر</title>
+    <title lang="en">Al Zafer</title>
+    <desc lang="ar">‫‫تواجه شخصيات العديد من القضايا الاجتماعية في حياتها اليومية، مما يؤدي بها إلى الوقوع في صراعات وعقبات مختلفة.‬‬</desc>
+  </programme>
+  <programme start="20261205001000 +0000" stop="20261205010000 +0000" channel="LBCSat.lb">
     <title lang="ar">كونسرت</title>
     <title lang="en">Concert</title>
     <desc lang="ar">‫‫يعتلي العديد من المغنين البارزين المسرح لأداء أكثر أغانيهم شعبية بهدف الترفيه عن الجمهور في مختلف أنحاء العالم.‬‬</desc>
@@ -43078,7 +43102,12 @@ https://forms.gle/6vzdExVTQZZwpqNb7</desc>
     <title lang="en">Al Mohafadhah 15</title>
     <desc lang="ar">‫م1 ، ح9 : ‫يواجه مواطنون سوريون ولبنانيون العديد من القضايا والتحديات الاجتماعية في حياتهم اليومية، وهم يحاولون التغلب على العقبات التي تضعها الحياة في طريقهم.‬‬</desc>
   </programme>
-  <programme start="20261204234500 +0000" stop="20261205003000 +0000" channel="KanalDDrama.tr">
+  <programme start="20261209000000 +0000" stop="20261209010000 +0000" channel="LBCSat.lb">
+    <title lang="ar">كونسرت</title>
+    <title lang="en">Concert</title>
+    <desc lang="ar">‫‫يعتلي العديد من المغنين البارزين المسرح لأداء أكثر أغانيهم شعبية بهدف الترفيه عن الجمهور في مختلف أنحاء العالم.‬‬</desc>
+  </programme>
+  <programme start="20261205001000 +0000" stop="20261205003000 +0000" channel="KanalDDrama.tr">
     <title lang="ar">فاطمة</title>
     <title lang="en">Fatemah</title>
     <desc lang="ar">‫م1 ، ح158 : ‫لشغفها بالفن والموسيقى، تتعلم فاطمة العزف على الكمان بالرغم من نشأتها في بيئة محافظة لا تحث التعبير عن الذات.‬‬</desc>
@@ -43563,7 +43592,7 @@ https://forms.gle/6vzdExVTQZZwpqNb7</desc>
     <title lang="en">Fatemah</title>
     <desc lang="ar">‫م1 ، ح160 : ‫لشغفها بالفن والموسيقى، تتعلم فاطمة العزف على الكمان بالرغم من نشأتها في بيئة محافظة لا تحث التعبير عن الذات.‬‬</desc>
   </programme>
-  <programme start="20261204234500 +0000" stop="20261205004000 +0000" channel="ZeeAlwan.ae">
+  <programme start="20261205001000 +0000" stop="20261205004000 +0000" channel="ZeeAlwan.ae">
     <title lang="en">Al Khaenah Aljamilah</title>
     <desc lang="en">Zee Alwan a general entertainment channel, targeting Arabs across the Middle East and North Africa. Featuring an unparalleled selection of top-tier Indian drama, meticulously dubbed in Arabic.</desc>
   </programme>
@@ -43983,7 +44012,7 @@ https://forms.gle/6vzdExVTQZZwpqNb7</desc>
     <title lang="en">Makanak fel Qalb Hwa Alqalb Kolo S8</title>
     <desc lang="en">Zee Alwan a general entertainment channel, targeting Arabs across the Middle East and North Africa. Featuring an unparalleled selection of top-tier Indian drama, meticulously dubbed in Arabic.</desc>
   </programme>
-  <programme start="20261204234500 +0000" stop="20261205021500 +0000" channel="ZeeAflam.ae">
+  <programme start="20261205001000 +0000" stop="20261205021500 +0000" channel="ZeeAflam.ae">
     <title lang="en">Raksha Bandhan</title>
     <desc lang="en">Akshay Kumar, Bhumi Pednekar, Sadia and others</desc>
   </programme>
@@ -44130,11 +44159,6 @@ https://forms.gle/6vzdExVTQZZwpqNb7</desc>
   <programme start="20261208234500 +0000" stop="20261209021500 +0000" channel="ZeeAflam.ae">
     <title lang="en">Blank</title>
     <desc lang="en">Karan Kapadia , Sunny Deol</desc>
-  </programme>
-  <programme start="20261204234500 +0000" stop="20261205001000 +0000" channel="MBCPluseLife.ae">
-    <title lang="ar">القضاء</title>
-    <title lang="en">Al Qadha'</title>
-    <desc lang="ar">‫م1 ، ح178 : ‫تتقاطع حياة مدع عام ومحامية في قضية قتل. على الثنائي العمل معا لتعقب القاتل، إلى أن يصلا إلى نقطة تحول لا رجعة فيها في حياتهما.‬‬</desc>
   </programme>
   <programme start="20261205001000 +0000" stop="20261205003500 +0000" channel="MBCPluseLife.ae">
     <title lang="ar">القضاء</title>
@@ -44651,7 +44675,7 @@ https://forms.gle/6vzdExVTQZZwpqNb7</desc>
     <title lang="en">Kayd Al Hareem</title>
     <desc lang="ar">‫م1 ، ح11 : ‫بعد وفاة رجل في الستينيات من عمره، تحاول زوجة ابنه إقناع أرملته ببيع سيارة ورثتها، وذلك كي تتمكن هي من الحصول على مبلغ مالي من مشتر ثري، مما يشعل فتيل نزاع عائلي.‬‬</desc>
   </programme>
-  <programme start="20261204234500 +0000" stop="20261205003000 +0000" channel="AlWoustaAlDhaid.ae">
+  <programme start="20261205001000 +0000" stop="20261205003000 +0000" channel="AlWoustaAlDhaid.ae">
     <title lang="ar">جلوة راكان</title>
     <title lang="en">Jalwat Rakan</title>
     <desc lang="ar">‫م1 ، ح2 : ‫يقتل والدا راكان أمامه وهو طفل صغير، فيقرر الانتقام لهما تبعا لنظام الجلوة العشائرية، ويواجه العديد من التحديات بسبب هذا القرار.‬‬</desc>
@@ -45276,12 +45300,7 @@ https://forms.gle/6vzdExVTQZZwpqNb7</desc>
     <title lang="en">Yawmiyat Al-Wousta</title>
     <desc lang="ar">‫‫يقوم فريق التقديم بدعوة شخصيات من المنطقة الوسطى في دولة الإمارات العربية المتحدة لمناقشة مجموعة من المواضيع والقضايا، ويسلط الضوء على ثقافة المنطقة.‬‬</desc>
   </programme>
-  <programme start="20261204234500 +0000" stop="20261205000000 +0000" channel="AlHadath.ae">
-    <title lang="ar">أخبار الحدث</title>
-    <title lang="en">Al Hadath News</title>
-    <desc lang="ar">كُن في طليعة متابعي أهم القصص، الأخبار العاجلة، والشؤون الراهنة وكل ما ينبغي معرفته في المنطقة العربية وحول العالم.</desc>
-  </programme>
-  <programme start="20261205000000 +0000" stop="20261205003000 +0000" channel="AlHadath.ae">
+  <programme start="20261205001000 +0000" stop="20261205003000 +0000" channel="AlHadath.ae">
     <title lang="ar">أخبار الحدث</title>
     <title lang="en">Al Hadath News</title>
     <desc lang="ar">كُن في طليعة متابعي أهم القصص، الأخبار العاجلة، والشؤون الراهنة وكل ما ينبغي معرفته في المنطقة العربية وحول العالم.</desc>
@@ -45901,12 +45920,12 @@ https://forms.gle/6vzdExVTQZZwpqNb7</desc>
     <title lang="en">Al Hadath News</title>
     <desc lang="ar">كُن في طليعة متابعي أهم القصص، الأخبار العاجلة، والشؤون الراهنة وكل ما ينبغي معرفته في المنطقة العربية وحول العالم.</desc>
   </programme>
-  <programme start="20261204234500 +0000" stop="20261205000000 +0000" channel="AlArabiyaBusiness.ae">
-    <title lang="ar">العربية Business</title>
-    <title lang="en">Al Arabiya Business</title>
-    <desc lang="ar">تقدم لكم القناة آخر أخبار المال والأعمال من جميع أنحاء العالم.</desc>
+  <programme start="20261209000000 +0000" stop="20261209003000 +0000" channel="AlHadath.ae">
+    <title lang="ar">أخبار الحدث</title>
+    <title lang="en">Al Hadath News</title>
+    <desc lang="ar">كُن في طليعة متابعي أهم القصص، الأخبار العاجلة، والشؤون الراهنة وكل ما ينبغي معرفته في المنطقة العربية وحول العالم.</desc>
   </programme>
-  <programme start="20261205000000 +0000" stop="20261205010000 +0000" channel="AlArabiyaBusiness.ae">
+  <programme start="20261205001000 +0000" stop="20261205010000 +0000" channel="AlArabiyaBusiness.ae">
     <title lang="ar">العربية Business</title>
     <title lang="en">Al Arabiya Business</title>
     <desc lang="ar">تقدم لكم القناة آخر أخبار المال والأعمال من جميع أنحاء العالم.</desc>
@@ -46391,12 +46410,12 @@ https://forms.gle/6vzdExVTQZZwpqNb7</desc>
     <title lang="en">Al Arabiya Business</title>
     <desc lang="ar">تقدم لكم القناة آخر أخبار المال والأعمال من جميع أنحاء العالم.</desc>
   </programme>
-  <programme start="20261204234500 +0000" stop="20261205000000 +0000" channel="CNBCArabiya.ae">
-    <title lang="ar">تحت الضوء</title>
-    <title lang="en">Under Llight</title>
-    <desc lang="ar">‫‫يقوم المضيف بتسليط الضوء على أحدث الأخبار والتطورات والمستجدات المالية من أنحاء العالم، أثناء تفاعله مع مختلف الخبراء.‬‬</desc>
+  <programme start="20261209000000 +0000" stop="20261209010000 +0000" channel="AlArabiyaBusiness.ae">
+    <title lang="ar">العربية Business</title>
+    <title lang="en">Al Arabiya Business</title>
+    <desc lang="ar">تقدم لكم القناة آخر أخبار المال والأعمال من جميع أنحاء العالم.</desc>
   </programme>
-  <programme start="20261205000000 +0000" stop="20261205003000 +0000" channel="CNBCArabiya.ae">
+  <programme start="20261205001000 +0000" stop="20261205003000 +0000" channel="CNBCArabiya.ae">
     <title lang="ar">عين على قطر</title>
     <title lang="en">A'yn Ala Qatar</title>
     <desc lang="ar">‫‫يقوم المضيف بتقديم وتحليل آخر أخبار ومستجدات الاقتصاد والمال والأعمال في قطر، ويحاور مختلف الخبراء والشخصيات.‬‬</desc>
@@ -47205,7 +47224,12 @@ https://forms.gle/6vzdExVTQZZwpqNb7</desc>
     <title lang="en">Borsaat Al A'alam</title>
     <desc lang="ar">‫‫يدعو المضيف عددا من الخبراء من أجل الحديث عن خبراتهم وتحليلاتهم لآخر الأخبار والتطورات في عالم الأموال والاقتصاد.‬‬</desc>
   </programme>
-  <programme start="20261204234500 +0000" stop="20261205003000 +0000" channel="Spacetoon.ae">
+  <programme start="20261209000000 +0000" stop="20261209010000 +0000" channel="CNBCArabiya.ae">
+    <title lang="ar">كلام أسواق</title>
+    <title lang="en">Kalam Aswaq</title>
+    <desc lang="ar">‫‫يعرض عدد من المحللين والخبراء الماليين تحليلاتهم المفصلة، كما ويناقشون آخر الأخبار والتطورات في السوق.‬‬</desc>
+  </programme>
+  <programme start="20261205001000 +0000" stop="20261205003000 +0000" channel="Spacetoon.ae">
     <title lang="ar">مالوري تاورز</title>
     <title lang="en">Malory Towers</title>
     <desc lang="ar">‫م4 ، ح4 : ‫استنادا إلى الكتب التي ألفتها الكاتبة إنيد بليتون، تدور أحداث المسلسل في بريطانيا في فترة ما بعد الحرب العالمية الثانية، ويتتبع كذلك مغامرات داريل ريفرز البالغة من العمر ١٢ عاما.‬‬</desc>
@@ -48505,7 +48529,12 @@ https://forms.gle/6vzdExVTQZZwpqNb7</desc>
     <title lang="en">Sho'lat Recca</title>
     <desc lang="ar">‫م1 ، ح11 : ‫يمتلك الفتى المراهق ريكا قوة تمكنه من التحكم بستة تنانين، ويواجه العديد من التحديات ليتعلم كيفية استخدام قواه.‬‬</desc>
   </programme>
-  <programme start="20261204234500 +0000" stop="20261205001500 +0000" channel="2MMonde.ma">
+  <programme start="20261209000000 +0000" stop="20261209003000 +0000" channel="Spacetoon.ae">
+    <title lang="ar">الملاذ الأخير</title>
+    <title lang="en">Last Exile</title>
+    <desc lang="ar">‫م1 ، ح15 : ‫يطير طيار وملاح باستخدام طائرتهما ويعملان في إيصال البريد الجوي، لكن حياتهما تتغير عندما يكلفان بتوصيل الفتاة اليافعة أليس إلى سفينة حربية غامضة.‬‬</desc>
+  </programme>
+  <programme start="20261205001000 +0000" stop="20261205001500 +0000" channel="2MMonde.ma">
     <title lang="ar">حياة أخرى</title>
     <title lang="en">Hayat Okhra</title>
     <desc lang="ar">‫‫تواجه مجموعة من السيدات المتزوجات العديد من المواقف مع أزواجهن، الأمر الذي يقلب حياتهن رأسا على عقب ويغير نظرتهن لمفهوم الحب.‬‬</desc>
@@ -49395,10 +49424,6 @@ https://forms.gle/6vzdExVTQZZwpqNb7</desc>
     <title lang="en">Ma' Al Nas</title>
     <desc lang="ar">‫‫تستضيف المضيفة شخصيات بارزة من المجتمع المغربي لتسليط الضوء على إنجازاتهم والتحدث عن الصعوبات التي واجهوها.‬‬</desc>
   </programme>
-  <programme start="20261204000000 +0000" stop="20261205000000 +0000" channel="Playlist.Guide.LiveEventOnly">
-    <title lang="en">LIVE EVENT ONLY</title>
-    <desc lang="en">LIVE EVENT ONLY</desc>
-  </programme>
   <programme start="20261205000000 +0000" stop="20261206000000 +0000" channel="Playlist.Guide.LiveEventOnly">
     <title lang="en">LIVE EVENT ONLY</title>
     <desc lang="en">LIVE EVENT ONLY</desc>
@@ -49427,9 +49452,9 @@ https://forms.gle/6vzdExVTQZZwpqNb7</desc>
     <title lang="en">LIVE EVENT ONLY</title>
     <desc lang="en">LIVE EVENT ONLY</desc>
   </programme>
-  <programme start="20261204000000 +0000" stop="20261205000000 +0000" channel="Playlist.Guide.News247">
-    <title lang="en">NEWS 24/7 📰</title>
-    <desc lang="en">NEWS 24/7 📰</desc>
+  <programme start="20261212000000 +0000" stop="20261213000000 +0000" channel="Playlist.Guide.LiveEventOnly">
+    <title lang="en">LIVE EVENT ONLY</title>
+    <desc lang="en">LIVE EVENT ONLY</desc>
   </programme>
   <programme start="20261205000000 +0000" stop="20261206000000 +0000" channel="Playlist.Guide.News247">
     <title lang="en">NEWS 24/7 📰</title>
@@ -49459,9 +49484,9 @@ https://forms.gle/6vzdExVTQZZwpqNb7</desc>
     <title lang="en">NEWS 24/7 📰</title>
     <desc lang="en">NEWS 24/7 📰</desc>
   </programme>
-  <programme start="20261204000000 +0000" stop="20261205000000 +0000" channel="Playlist.Guide.Hydra">
-    <title lang="ar">أفلام هيدرا 24/7</title>
-    <desc lang="ar">أفلام هيدرا 24/7</desc>
+  <programme start="20261212000000 +0000" stop="20261213000000 +0000" channel="Playlist.Guide.News247">
+    <title lang="en">NEWS 24/7 📰</title>
+    <desc lang="en">NEWS 24/7 📰</desc>
   </programme>
   <programme start="20261205000000 +0000" stop="20261206000000 +0000" channel="Playlist.Guide.Hydra">
     <title lang="ar">أفلام هيدرا 24/7</title>
@@ -49491,9 +49516,9 @@ https://forms.gle/6vzdExVTQZZwpqNb7</desc>
     <title lang="ar">أفلام هيدرا 24/7</title>
     <desc lang="ar">أفلام هيدرا 24/7</desc>
   </programme>
-  <programme start="20261204000000 +0000" stop="20261205000000 +0000" channel="Playlist.Guide.STCTVShababAlBomb">
-    <title lang="ar">شباب البومب 24/7</title>
-    <desc lang="ar">شباب البومب 24/7</desc>
+  <programme start="20261212000000 +0000" stop="20261213000000 +0000" channel="Playlist.Guide.Hydra">
+    <title lang="ar">أفلام هيدرا 24/7</title>
+    <desc lang="ar">أفلام هيدرا 24/7</desc>
   </programme>
   <programme start="20261205000000 +0000" stop="20261206000000 +0000" channel="Playlist.Guide.STCTVShababAlBomb">
     <title lang="ar">شباب البومب 24/7</title>
@@ -49523,4 +49548,8 @@ https://forms.gle/6vzdExVTQZZwpqNb7</desc>
     <title lang="ar">شباب البومب 24/7</title>
     <desc lang="ar">شباب البومب 24/7</desc>
   </programme>
-<programme start="20261206210000 +0000" stop="20261207234557 +0000" channel="Roya_RoyaTV"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261206210000 +0000" stop="20261207234557 +0000" channel="Roya_RoyaNews"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261206210000 +0000" stop="20261207234557 +0000" channel="Roya_RoyaSport"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207205041 +0000" stop="20261207210000 +0000" channel="Roya_RoyaComedy"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261206205614 +0000" stop="20261206210000 +0000" channel="Roya_RoyaKitchen"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207205956 +0000" stop="20261207234557 +0000" channel="Roya_RoyaKitchen"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207210000 +0000" stop="20261207234557 +0000" channel="Roya_RoyaKids"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207210000 +0000" stop="20261207234557 +0000" channel="Roya_Ch41"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261206210000 +0000" stop="20261207234557 +0000" channel="Roya_Ch34"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207210000 +0000" stop="20261207234557 +0000" channel="Roya_Ch35"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261206210000 +0000" stop="20261207234557 +0000" channel="Roya_Ch16"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261206210000 +0000" stop="20261207234557 +0000" channel="Roya_Ch8"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261206210000 +0000" stop="20261207234557 +0000" channel="Roya_Ch26"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261206210000 +0000" stop="20261207234557 +0000" channel="Roya_Ch37"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261206210000 +0000" stop="20261207234557 +0000" channel="Roya_Ch30"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261206205939 +0000" stop="20261207234557 +0000" channel="Roya_Ch28"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261206210000 +0000" stop="20261207234557 +0000" channel="Roya_Ch31"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261206210000 +0000" stop="20261207234557 +0000" channel="Roya_Ch32"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207194557 +0000" stop="20261207234557 +0000" channel="Roya_Ch10"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261206210000 +0000" stop="20261207234557 +0000" channel="Roya_Ch33"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261206205847 +0000" stop="20261207234557 +0000" channel="Roya_Ch36"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207210000 +0000" stop="20261207234557 +0000" channel="Roya_Ch22"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207210000 +0000" stop="20261207234557 +0000" channel="Roya_Documentaries"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261206210000 +0000" stop="20261207234557 +0000" channel="AmmanTV.jo"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261212000000 +0000" stop="20261212010500 +0000" channel="AlMamlaka.jo"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207231218 +0000" stop="20261207234557 +0000" channel="MBC 1"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207231218 +0000" stop="20261207234557 +0000" channel="MBC 2"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207231218 +0000" stop="20261207234557 +0000" channel="MBC 3"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207231218 +0000" stop="20261207234557 +0000" channel="MBC 4"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207231218 +0000" stop="20261207234557 +0000" channel="MBC 5"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207231218 +0000" stop="20261207234557 +0000" channel="MBC Action"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207231218 +0000" stop="20261207234557 +0000" channel="MBC Bollywood"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207231218 +0000" stop="20261207234557 +0000" channel="MBC Drama"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207231218 +0000" stop="20261207234557 +0000" channel="MBC+ Drama"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207231218 +0000" stop="20261207234557 +0000" channel="MBC Masr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207231218 +0000" stop="20261207234557 +0000" channel="MBC Masr 2"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261205004900 +0000" stop="20261205010000 +0000" channel="MBC Masr Drama"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261205013900 +0000" stop="20261205014500 +0000" channel="MBC Masr Drama"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261205021900 +0000" stop="20261205023000 +0000" channel="MBC Masr Drama"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261205030100 +0000" stop="20261205031500 +0000" channel="MBC Masr Drama"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261205035000 +0000" stop="20261205040000 +0000" channel="MBC Masr Drama"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261205044200 +0000" stop="20261205050000 +0000" channel="MBC Masr Drama"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261206053900 +0000" stop="20261207234557 +0000" channel="MBC Masr Drama"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207231218 +0000" stop="20261207234557 +0000" channel="MBC Iraq"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207231218 +0000" stop="20261207234557 +0000" channel="MBC Max"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207231218 +0000" stop="20261207234557 +0000" channel="MBC Variety"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207231218 +0000" stop="20261207234557 +0000" channel="Wanasah"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207231218 +0000" stop="20261207234557 +0000" channel="OSNOne.osn"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207231218 +0000" stop="20261207234557 +0000" channel="OSNShowcase.osn"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207231218 +0000" stop="20261207234557 +0000" channel="OSNNow.osn"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207231218 +0000" stop="20261207234557 +0000" channel="OSNComedy.osn"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207231218 +0000" stop="20261207234557 +0000" channel="OSNCrime.osn"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207231218 +0000" stop="20261207234557 +0000" channel="OSNKids.osn"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207231218 +0000" stop="20261207234557 +0000" channel="OSNMoviesPremiere.osn"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207231218 +0000" stop="20261207234557 +0000" channel="OSNMoviesHollywood.osn"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207231218 +0000" stop="20261207234557 +0000" channel="OSNMoviesAction.osn"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207231218 +0000" stop="20261207234557 +0000" channel="OSNMoviesComedy.osn"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207231218 +0000" stop="20261207234557 +0000" channel="OSNMoviesFamily.osn"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207231218 +0000" stop="20261207234557 +0000" channel="OSNYaHala.osn"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207231218 +0000" stop="20261207234557 +0000" channel="OSNYaHalaAflam.osn"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207231218 +0000" stop="20261207234557 +0000" channel="OSNYaHalaBilArabi.osn"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207231218 +0000" stop="20261207234557 +0000" channel="OSNNickJr.osn"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207231218 +0000" stop="20261207234557 +0000" channel="OSNDiscoveryID.osn"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207231218 +0000" stop="20261207234557 +0000" channel="OSNFatafeat.osn"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207231218 +0000" stop="20261207234557 +0000" channel="OSNAnimalPlanet.osn"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207231218 +0000" stop="20261207234557 +0000" channel="OSNTLC.osn"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261205190000 +0000" stop="20261207234557 +0000" channel="NatGeoAbuDhabi.ae"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261208010000 +0000" stop="20261208073000 +0000" channel="AlWoustaAlDhaid.ae"><title lang="ar">لم يُعلن البث — No listing published</title></programme></tv>
+  <programme start="20261212000000 +0000" stop="20261213000000 +0000" channel="Playlist.Guide.STCTVShababAlBomb">
+    <title lang="ar">شباب البومب 24/7</title>
+    <desc lang="ar">شباب البومب 24/7</desc>
+  </programme>
+<programme start="20261206210000 +0000" stop="20261208001236 +0000" channel="Roya_RoyaTV"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261206210000 +0000" stop="20261208001236 +0000" channel="Roya_RoyaNews"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261206210000 +0000" stop="20261208001236 +0000" channel="Roya_RoyaSport"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207205041 +0000" stop="20261207210000 +0000" channel="Roya_RoyaComedy"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261206205614 +0000" stop="20261206210000 +0000" channel="Roya_RoyaKitchen"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207205956 +0000" stop="20261208001236 +0000" channel="Roya_RoyaKitchen"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207210000 +0000" stop="20261208001236 +0000" channel="Roya_RoyaKids"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207210000 +0000" stop="20261208001236 +0000" channel="Roya_Ch41"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261206210000 +0000" stop="20261208001236 +0000" channel="Roya_Ch34"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207210000 +0000" stop="20261208001236 +0000" channel="Roya_Ch35"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261206210000 +0000" stop="20261208001236 +0000" channel="Roya_Ch16"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261206210000 +0000" stop="20261208001236 +0000" channel="Roya_Ch8"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261206210000 +0000" stop="20261208001236 +0000" channel="Roya_Ch26"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261206210000 +0000" stop="20261208001236 +0000" channel="Roya_Ch37"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261206210000 +0000" stop="20261208001236 +0000" channel="Roya_Ch30"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261206205939 +0000" stop="20261208001236 +0000" channel="Roya_Ch28"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261206210000 +0000" stop="20261208001236 +0000" channel="Roya_Ch31"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261206210000 +0000" stop="20261208001236 +0000" channel="Roya_Ch32"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207194557 +0000" stop="20261208001236 +0000" channel="Roya_Ch10"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261206210000 +0000" stop="20261208001236 +0000" channel="Roya_Ch33"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261206205847 +0000" stop="20261208001236 +0000" channel="Roya_Ch36"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207210000 +0000" stop="20261208001236 +0000" channel="Roya_Ch22"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207210000 +0000" stop="20261208001236 +0000" channel="Roya_Documentaries"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261206210000 +0000" stop="20261208001236 +0000" channel="AmmanTV.jo"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261212000000 +0000" stop="20261212010500 +0000" channel="AlMamlaka.jo"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207234557 +0000" stop="20261208001236 +0000" channel="MBC 1"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207234557 +0000" stop="20261208001236 +0000" channel="MBC 2"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207234557 +0000" stop="20261208001236 +0000" channel="MBC 3"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207234557 +0000" stop="20261208001236 +0000" channel="MBC 4"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207234557 +0000" stop="20261208001236 +0000" channel="MBC 5"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207234557 +0000" stop="20261208001236 +0000" channel="MBC Action"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207234557 +0000" stop="20261208001236 +0000" channel="MBC Bollywood"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207234557 +0000" stop="20261208001236 +0000" channel="MBC Drama"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207234557 +0000" stop="20261208001236 +0000" channel="MBC+ Drama"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207234557 +0000" stop="20261208001236 +0000" channel="MBC Masr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207234557 +0000" stop="20261208001236 +0000" channel="MBC Masr 2"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261205004900 +0000" stop="20261205010000 +0000" channel="MBC Masr Drama"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261205013900 +0000" stop="20261205014500 +0000" channel="MBC Masr Drama"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261205021900 +0000" stop="20261205023000 +0000" channel="MBC Masr Drama"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261205030100 +0000" stop="20261205031500 +0000" channel="MBC Masr Drama"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261205035000 +0000" stop="20261205040000 +0000" channel="MBC Masr Drama"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261205044200 +0000" stop="20261205050000 +0000" channel="MBC Masr Drama"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261206053900 +0000" stop="20261208001236 +0000" channel="MBC Masr Drama"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207234557 +0000" stop="20261208001236 +0000" channel="MBC Iraq"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207234557 +0000" stop="20261208001236 +0000" channel="MBC Max"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207234557 +0000" stop="20261208001236 +0000" channel="MBC Variety"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207234557 +0000" stop="20261208001236 +0000" channel="Wanasah"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207234557 +0000" stop="20261208001236 +0000" channel="OSNOne.osn"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207234557 +0000" stop="20261208001236 +0000" channel="OSNShowcase.osn"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207234557 +0000" stop="20261208001236 +0000" channel="OSNNow.osn"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207234557 +0000" stop="20261208001236 +0000" channel="OSNComedy.osn"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207234557 +0000" stop="20261208001236 +0000" channel="OSNCrime.osn"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207234557 +0000" stop="20261208001236 +0000" channel="OSNKids.osn"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207234557 +0000" stop="20261208001236 +0000" channel="OSNMoviesPremiere.osn"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207234557 +0000" stop="20261208001236 +0000" channel="OSNMoviesHollywood.osn"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207234557 +0000" stop="20261208001236 +0000" channel="OSNMoviesAction.osn"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207234557 +0000" stop="20261208001236 +0000" channel="OSNMoviesComedy.osn"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207234557 +0000" stop="20261208001236 +0000" channel="OSNMoviesFamily.osn"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207234557 +0000" stop="20261208001236 +0000" channel="OSNYaHala.osn"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207234557 +0000" stop="20261208001236 +0000" channel="OSNYaHalaAflam.osn"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207234557 +0000" stop="20261208001236 +0000" channel="OSNYaHalaBilArabi.osn"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207234557 +0000" stop="20261208001236 +0000" channel="OSNNickJr.osn"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207234557 +0000" stop="20261208001236 +0000" channel="OSNDiscoveryID.osn"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207234557 +0000" stop="20261208001236 +0000" channel="OSNFatafeat.osn"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207234557 +0000" stop="20261208001236 +0000" channel="OSNAnimalPlanet.osn"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261207234557 +0000" stop="20261208001236 +0000" channel="OSNTLC.osn"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261205190000 +0000" stop="20261208001236 +0000" channel="NatGeoAbuDhabi.ae"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261208010000 +0000" stop="20261208073000 +0000" channel="AlWoustaAlDhaid.ae"><title lang="ar">لم يُعلن البث — No listing published</title></programme></tv>
