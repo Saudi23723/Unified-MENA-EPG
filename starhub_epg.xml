@@ -24,6 +24,16 @@
     <display-name lang="en">Hub Premier 6</display-name>
     <icon src="https://poster.starhubgo.com/Linear_Channels2/226_1920x1080_HTV.png?w=272" />
   </channel>
+  <programme start="20261206220000 +0000" stop="20261206230000 +0000" channel="HubPremier1.sg">
+    <title lang="en">REVIEW - MW14</title>
+    <desc lang="en">An extensive recap of Matchweek 14, showcasing the thrills, spills and major talking points from each Premier League fixture.</desc>
+    <category lang="en">Sport</category>
+  </programme>
+  <programme start="20261206230000 +0000" stop="20261206233000 +0000" channel="HubPremier1.sg">
+    <title lang="en">MATCH HIGHLIGHTS 26/27 MW14 Newcastle United v Sunderland</title>
+    <desc lang="en">Each Premier League game from the 2026/27 season condensed into an individual 26-minute highlights show.</desc>
+    <category lang="en">Sport</category>
+  </programme>
   <programme start="20261206233000 +0000" stop="20261207000000 +0000" channel="HubPremier1.sg">
     <title lang="en">MATCH HIGHLIGHTS 26/27 MW14 Everton v Fulham</title>
     <desc lang="en">Each Premier League game from the 2026/27 season condensed into an individual 26-minute highlights show.</desc>
@@ -689,9 +699,9 @@
     <desc lang="en">Marc Guehi arrived at Manchester City as an FA Cup winner with Crystal Palace before winning the same trophy with his new club 12 months later. The centre-back sits down with The Big Interview to talk about becoming a key figure in Enzo Maresca's team, as</desc>
     <category lang="en">Sport</category>
   </programme>
-  <programme start="20261210230000 +0000" stop="20261211010000 +0000" channel="HubPremier1.sg">
-    <title lang="en">CLASSIC MATCH</title>
-    <desc lang="en">MCI v CHE · We delve into the Premier League archive to bring you a Classic Match from the 2018/2019 season.</desc>
+  <programme start="20261206223000 +0000" stop="20261206230000 +0000" channel="HubPremier2.sg">
+    <title lang="en">The Big Interview 2026/27</title>
+    <desc lang="en">A lifelong Fulham supporter who rose through the club’s academy to become a Premier League star, Josh King recently earned his first senior England call-up aged just 19. One of the country's most exciting young talents explains how being spotted in a South-West London park set him on a path that would one day see him become a first-team regular at Craven Cottage.</desc>
     <category lang="en">Sport</category>
   </programme>
   <programme start="20261206230000 +0000" stop="20261207010000 +0000" channel="HubPremier2.sg">
@@ -870,6 +880,10 @@
     <category lang="en">Sport</category>
   </programme>
   <programme start="20261210220000 +0000" stop="20261211040000 +0000" channel="HubPremier3.sg">
+    <title lang="en">End of Transmission</title>
+    <category lang="en">Sport</category>
+  </programme>
+  <programme start="20261206220000 +0000" stop="20261206230000 +0000" channel="HubPremier4.sg">
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
