@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-07T20:36:11.409Z",
+  "updated_at": "2026-12-07T20:42:02.551Z",
   "source": "Open-Meteo",
   "cities": [
     {
@@ -291,14 +291,14 @@
       "country": "بريطانيا",
       "latitude": 51.5074,
       "longitude": -0.1278,
-      "temperature_c": 8.0,
-      "humidity": 76,
-      "wind_speed": 4.0,
+      "temperature_c": 7.8,
+      "humidity": 75,
+      "wind_speed": 2.9,
       "rain_chance": 0,
       "condition": "غائم",
       "weather_code": 3,
       "observed_at": "2026-12-07T20:30",
-      "feels_c": 6.1,
+      "feels_c": 5.9,
       "utc_offset": 0,
       "days": [
         {
@@ -310,16 +310,16 @@
         },
         {
           "date": "2026-12-08",
-          "code": 53,
-          "max": 9.7,
-          "min": 7.1,
+          "code": 55,
+          "max": 9.6,
+          "min": 6.6,
           "rain": 24
         },
         {
           "date": "2026-12-09",
-          "code": 3,
-          "max": 12.6,
-          "min": 9.7,
+          "code": 51,
+          "max": 12.2,
+          "min": 9.6,
           "rain": 15
         },
         {
@@ -363,8 +363,8 @@
       "latitude": 53.4808,
       "longitude": -2.2426,
       "temperature_c": 7.3,
-      "humidity": 83,
-      "wind_speed": 4.0,
+      "humidity": 82,
+      "wind_speed": 3.6,
       "rain_chance": 0,
       "condition": "غائم",
       "weather_code": 3,
@@ -376,21 +376,21 @@
           "date": "2026-12-07",
           "code": 3,
           "max": 10.1,
-          "min": 7.1,
+          "min": 7.2,
           "rain": 2
         },
         {
           "date": "2026-12-08",
-          "code": 53,
-          "max": 10.7,
-          "min": 7.0,
+          "code": 51,
+          "max": 10.9,
+          "min": 7.1,
           "rain": 51
         },
         {
           "date": "2026-12-09",
           "code": 53,
-          "max": 11.2,
-          "min": 8.8,
+          "max": 11.5,
+          "min": 9.1,
           "rain": 53
         },
         {
@@ -423,7 +423,7 @@
         }
       ],
       "today_max": 10.1,
-      "today_min": 7.1,
+      "today_min": 7.2,
       "sunrise": "08:10",
       "sunset": "15:50",
       "uv": 0
