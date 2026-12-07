@@ -1,0 +1,602 @@
+package com.saudi1.tv
+
+import android.annotation.SuppressLint
+import android.content.Intent
+import android.os.Bundle
+import android.view.KeyEvent
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.EditText
+import android.widget.ImageView
+import android.widget.ProgressBar
+import android.widget.TextView
+import androidx.appcompat.app.AlertDialog
+import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.GridLayoutManager
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import coil.load
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+/** Movies or Series: groups on the left, posters on the right (one group loaded at a time: fast, little memory). */
+@SuppressLint("NotifyDataSetChanged", "SetTextI18n")
+class VodActivity : BaseActivity() {
+    private var series = false
+    private var cats: List<VodCat> = emptyList()
+    private var items: List<VodItem> = emptyList()
+    private var current = ""
+    private var loadJob: Job? = null
+    private lateinit var catsRv: RecyclerView
+    // the TV grid (remote: one row at a time, the focused row stays at the same height); on a phone or tablet a
+    // plain touch grid: the TV grid lays each column out on its own while a finger scrolls, so the posters slid
+    // apart and left gaps (owner, 18 Nov 2026: "I move everything with my finger")
+    private lateinit var grid: RecyclerView
+    private val tvGrid get() = grid as? androidx.leanback.widget.VerticalGridView
+    private val catAdapter = CatAdapter()
+    private val gridAdapter = GridAdapter()
+
+    companion object { const val RESUME = "__resume"; const val SEARCH = "__search"; const val FAV = "__fav"; const val DL = "__dl"; const val COLS = 4 }
+
+    /** newest added by the provider first (like the provider's "last modified"), or A–Z, or by rating */
+    private val sortNames = arrayOf("Latest added", "A – Z", "Top rated")
+    private var sort: Int
+        get() = App.prefs.getInt("vod_sort", 0)
+        set(v) = App.prefs.edit().putInt("vod_sort", v).apply()
+
+    private fun sorted(l: List<VodItem>): List<VodItem> = when (sort) {
+        0 -> if (l.any { it.added > 0 }) l.sortedByDescending { it.added } else l
+        1 -> l.sortedBy { it.name.lowercase() }
+        else -> l.sortedByDescending { it.rating.toDoubleOrNull() ?: 0.0 }
+    }
+
+    private fun sortDialog() {
+        AlertDialog.Builder(this).setTitle("Sort").setSingleChoiceItems(sortNames, sort) { d, w ->
+            sort = w; d.dismiss(); findViewById<TextView>(R.id.vodSort).text = "⇅  " + sortNames[w]
+            if (current != RESUME && current != SEARCH) cats.firstOrNull { it.id == current }?.let { open(it) }
+        }.show()
+    }
+
+    private fun favKey() = VodFav.key(series)
+    private fun favs(): List<org.json.JSONObject> = try {
+        val a = org.json.JSONArray(App.prefs.getString(favKey(), "[]")); (0 until a.length()).map { a.getJSONObject(it) }
+    } catch (e: Exception) { emptyList() }
+    // read once, not for every poster drawn (reading the saved lists for each poster made the lists slow)
+    private var favIds = HashSet<Int>()
+    private var resumeOf = HashMap<String, LongArray>()
+    private fun refreshMarks() {
+        favIds = favs().mapTo(HashSet()) { it.optInt("id") }
+        val m = HashMap<String, LongArray>()
+        for (r in Resume.list()) m[r.optString("k")] = longArrayOf(r.optLong("pos"), r.optLong("dur"))
+        resumeOf = m
+    }
+    private fun isFav(id: Int) = id in favIds
+    private fun toggleFav(it: VodItem) {
+        val l = favs().toMutableList()
+        val on = l.none { f -> f.optInt("id") == it.id }
+        if (on) l.add(0, org.json.JSONObject().put("id", it.id).put("n", it.name).put("p", it.poster).put("e", it.ext).put("r", it.rating))
+        else l.removeAll { f -> f.optInt("id") == it.id }
+        App.prefs.edit().putString(favKey(), org.json.JSONArray(l).toString()).apply()
+        refreshMarks()
+        android.widget.Toast.makeText(this, if (on) "★ Added to Favorites" else "Removed from Favorites", android.widget.Toast.LENGTH_SHORT).show()
+        if (current == FAV) open(cats.first { c -> c.id == FAV }) else gridAdapter.notifyItemChanged(items.indexOf(it))
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_vod)
+        series = intent.getBooleanExtra("series", false)
+        findViewById<TextView>(R.id.title).text = if (series) "Series" else "Movies"
+        catsRv = findViewById(R.id.cats); grid = findViewById(R.id.grid)
+        // the screen paints its own background: the window's one under it was a whole extra screen to draw each frame
+        window.setBackgroundDrawable(null)
+        heroSetup()
+        if (isTouch) {
+            val old = grid; val parent = old.parent as ViewGroup; val i = parent.indexOfChild(old)
+            grid = RecyclerView(this).apply {
+                id = R.id.grid; layoutParams = old.layoutParams; clipToPadding = false
+                setPadding(old.paddingLeft, old.paddingTop, old.paddingRight, old.paddingBottom)
+                layoutManager = androidx.recyclerview.widget.GridLayoutManager(this@VodActivity, COLS)
+                overScrollMode = View.OVER_SCROLL_NEVER
+            }
+            parent.removeViewAt(i); parent.addView(grid, i)
+        }
+        // smooth ▲▼: the rows just off screen are always laid out, so the focus moves one row and the list glides
+        // there (no jump to a far position); no change animations that make the focus hop while a list updates
+        catsRv.layoutManager = object : LinearLayoutManager(this) {
+            override fun calculateExtraLayoutSpace(st: RecyclerView.State, extra: IntArray) { val h = height; extra[0] = h / 2; extra[1] = h / 2 }
+        }
+        catsRv.adapter = catAdapter; catsRv.itemAnimator = null
+        // Google TV's own grid: ▲▼ move the focus one row and the list glides so the focused row stays in view
+        // at the same height; held keys move steadily (no jumps, no stalls)
+        tvGrid?.apply {
+            setNumColumns(COLS)
+            // the focused row stays at the top of the posters, under the big title (TiviMate)
+            windowAlignment = androidx.leanback.widget.BaseGridView.WINDOW_ALIGN_NO_EDGE
+            windowAlignmentOffsetPercent = 0f; windowAlignmentOffset = (4 * resources.displayMetrics.density).toInt()
+            itemAlignmentOffsetPercent = 0f
+            focusScrollStrategy = androidx.leanback.widget.BaseGridView.FOCUS_SCROLL_ALIGNED
+        }
+        grid.adapter = gridAdapter; grid.itemAnimator = null
+        // the focused poster grows a little: nothing around it cuts it off
+        // the posters are drawn only inside their own area: drawn outside it, rows leaving the screen showed over the big
+        // title (the "ghost" posters, owner 1 Dec 2026); the top padding leaves room for the focused one to grow
+        grid.clipChildren = true; grid.clipToPadding = false; grid.overScrollMode = View.OVER_SCROLL_NEVER
+        grid.setPadding(grid.paddingLeft, (12 * resources.displayMetrics.density).toInt(), grid.paddingRight, grid.paddingBottom)
+        findViewById<TextView>(R.id.vodSort).apply {
+            setTextColor(getColorStateList(R.color.tm_text)); setOnClickListener { sortDialog() }; text = "⇅  " + sortNames[sort]
+            // ▼ from the sort button goes straight back to the posters (it stayed up there before)
+            setOnKeyListener { _, k, e ->
+                if (e.action == KeyEvent.ACTION_DOWN && k == KeyEvent.KEYCODE_DPAD_DOWN && items.isNotEmpty()) {
+                    val pos = sortCol.coerceAtMost(items.size - 1)
+                    grid.scrollToPosition(0); grid.post { grid.layoutManager?.findViewByPosition(pos)?.requestFocus() ?: moveTo(pos) }; true
+                } else if (e.action == KeyEvent.ACTION_DOWN && k == KeyEvent.KEYCODE_DPAD_LEFT) { focusCats(); true } else false
+            }
+        }
+        grid.setItemViewCacheSize(COLS * 4)
+        // posters that leave the screen are kept ready (not built again) while the rows move
+        grid.recycledViewPool.setMaxRecycledViews(0, COLS * 8); grid.setHasFixedSize(true)
+        refreshMarks()
+        val fixed = listOf(VodCat(SEARCH, "🔍  Search"), VodCat(RESUME, "▶  Continue watching"), VodCat(FAV, "★  Favorites"), VodCat(DL, "⬇  Downloads"))
+        // the screen is there at once: Continue watching first, the groups from the device, the provider asked behind it
+        cats = fixed; catAdapter.notifyDataSetChanged()
+        // where the screen opens (owner, 27 Nov 2026): Favorites when there are any, else Continue watching when there
+        // is something to go on with, else the first group (as soon as the groups are there)
+        val hasResume = Resume.list().any { it.optString("k").startsWith(if (series) "e" else "m") }
+        val startAt = if (favs().isNotEmpty()) 2 else if (hasResume) 1 else 1
+        open(cats[startAt])
+        catsRv.post { catsRv.findViewHolderForAdapterPosition(startAt)?.itemView?.requestFocus() }
+        lifecycleScope.launch {
+            val c = withContext(Dispatchers.IO) { try { Vod.cats(series) } catch (e: Exception) { null } }
+            if (c == null) { android.widget.Toast.makeText(this@VodActivity, "Could not load the groups", android.widget.Toast.LENGTH_LONG).show(); return@launch }
+            cats = fixed + Arrange.vod(series, c)
+            catAdapter.notifyItemRangeInserted(4, cats.size - 4)
+            // no favorites and nothing to continue: the first group
+            if (items.isEmpty() && current == RESUME && c.isNotEmpty()) {
+                val first = 4
+                open(cats[first])
+                (catsRv.layoutManager as LinearLayoutManager).scrollToPositionWithOffset(first, 120)
+                catsRv.post { catsRv.findViewHolderForAdapterPosition(first)?.itemView?.requestFocus() }
+            }
+            // the groups themselves checked with the provider now and then
+            if (Vod.catsAge(series) > 3 * 3600_000L) {
+                val n = withContext(Dispatchers.IO) { try { Vod.cats(series, true) } catch (e: Exception) { null } }
+                if (n != null && n.isNotEmpty() && (n.size != c.size || n.indices.any { n[it].id != c[it].id || n[it].name != c[it].name })) {
+                    val focused = catsRv.focusedChild?.let { catsRv.getChildAdapterPosition(it) } ?: -1
+                    cats = fixed + Arrange.vod(series, n); catAdapter.notifyDataSetChanged()
+                    if (focused >= 0) catsRv.post { catsRv.findViewHolderForAdapterPosition(focused.coerceAtMost(cats.size - 1))?.itemView?.requestFocus() }
+                }
+            }
+            // the whole catalogue read once behind the screen: every group then opens at once, and Favorites know the newest episode
+            if (Vod.needsWarm(series)) {
+                withContext(Dispatchers.IO) { try { Vod.all(series) } catch (e: Exception) { } }
+                if (current == FAV && series && grid.focusedChild == null) open(cats.first { it.id == FAV })
+            }
+            // the favourite series' newest episodes are checked as soon as Series opens, behind the screen, so that by
+            // the time Favorites is opened it is already newest first (owner, 21 Nov 2026: "الاجدد دائما بالاول")
+            if (series && current != FAV) {
+                val stale = favs().map { it.optInt("id") }.filter { it > 0 && !Vod.latestEpisodeFresh(it) }
+                if (stale.isNotEmpty()) withContext(Dispatchers.IO) { for (id in stale) try { Vod.latestEpisodeAt(id) } catch (e: Exception) { } }
+            }
+        }
+    }
+
+    private var lastPos = -1
+    private var sortCol = 0
+
+    // ---- the big title at the top (TiviMate style): the focused movie or series, its picture fading in on the right ----
+    private lateinit var heroArt: ImageView
+    private lateinit var heroTitle: TextView
+    private lateinit var heroRating: TextView
+    private lateinit var heroLine: TextView
+    private lateinit var heroCast: TextView
+    private lateinit var heroPlot: TextView
+    private var heroItem: VodItem? = null
+    private var heroArtUrl = ""
+    private val heroHandler = android.os.Handler(android.os.Looper.getMainLooper())
+    private val heroRun = Runnable { heroLoad() }
+
+    private fun heroSetup() {
+        heroArt = findViewById(R.id.heroArt); heroTitle = findViewById(R.id.heroTitle); heroRating = findViewById(R.id.heroRating)
+        heroLine = findViewById(R.id.heroLine); heroCast = findViewById(R.id.heroCast); heroPlot = findViewById(R.id.heroPlot)
+        val dm = resources.displayMetrics
+        val w = (dm.widthPixels * 0.70f).toInt(); val h = (dm.heightPixels * 0.62f).toInt()
+        val bg = getColor(R.color.bg)
+        val clear = bg and 0x00FFFFFF
+        for (id in intArrayOf(R.id.heroArt, R.id.heroFadeL, R.id.heroFadeB)) findViewById<View>(id).layoutParams.apply { width = w; height = h }
+        // the fades are painted into the picture now (EdgeFade): the two see-through layers are not drawn at all
+        findViewById<View>(R.id.heroFadeL).visibility = View.GONE; findViewById<View>(R.id.heroFadeB).visibility = View.GONE
+        heroArt.alpha = 1f
+        findViewById<View>(R.id.heroFadeL).background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
+            intArrayOf(bg, (bg and 0x00FFFFFF) or 0xB0000000.toInt(), clear, clear))
+        findViewById<View>(R.id.heroFadeB).background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(clear, clear, (bg and 0x00FFFFFF) or 0x99000000.toInt(), bg))
+        findViewById<View>(R.id.heroBox).layoutParams.height = (dm.heightPixels * 0.36f).toInt()
+    }
+
+    private fun hero(it: VodItem?) {
+        if (it == null) {
+            heroItem = null; heroTitle.text = ""; heroRating.visibility = View.GONE; heroLine.text = ""; heroCast.text = ""; heroPlot.text = ""
+            heroArt.setImageDrawable(null); heroArtUrl = ""; return
+        }
+        if (heroItem?.id == it.id) return
+        heroItem = it
+        heroHandler.removeCallbacks(heroRun); heroJob?.cancel()
+        // nothing at all is done while the remote moves: the top changes once the focus rests (a picture decoded and
+        // faded in at every step was the lag, owner 1 Dec 2026)
+        heroHandler.postDelayed(heroRun, if (VodInfo.heroPeek(series, it.id) != null) 140 else 200)
+    }
+
+    private fun heroShow(it: VodItem, h: VodInfo.Hero?) {
+        heroTitle.text = Vod.shown(it.name)
+        val r = VodInfo.rating(it.rating.ifEmpty { h?.rating ?: "" })
+        heroRating.text = r; heroRating.visibility = if (r.isEmpty()) View.GONE else View.VISIBLE
+        heroLine.text = h?.line?.ifEmpty { null } ?: it.year
+        heroCast.text = h?.cast?.let { c -> if (c.startsWith("Cast:")) android.text.SpannableString(c).apply {
+            setSpan(android.text.style.ForegroundColorSpan(0xFFB4BCCB.toInt()), 0, 5, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE) } else c } ?: ""
+        heroPlot.text = h?.plot ?: ""
+        // the picture: the wide one when known, the poster at once otherwise (never an empty corner)
+        val art = h?.art?.ifEmpty { null } ?: it.poster
+        if (art.isNotEmpty() && art != heroArtUrl) { heroArtUrl = art; heroArt.load(art) { crossfade(180); size(960, 540); transformations(EdgeFade(getColor(R.color.bg))) } }
+    }
+
+    private var heroJob: kotlinx.coroutines.Job? = null
+    private fun heroLoad() {
+        val it = heroItem ?: return
+        perf?.note("top")
+        val known = VodInfo.heroPeek(series, it.id)
+        heroShow(it, known)
+        heroJob?.cancel()
+        heroJob = lifecycleScope.launch {
+            if (known == null) {
+                val h = VodInfo.hero(series, it.id, it.poster)
+                if (heroItem?.id != it.id) return@launch
+                if (h != null) heroShow(it, h)
+            }
+            // the whole details too (episodes...), so opening it shows everything at once (owner: "lag while loading")
+            kotlinx.coroutines.delay(150)
+            if (heroItem?.id == it.id) try {
+                val j = VodInfo.peek(series, it.id) ?: VodInfo.get(series, it.id)
+                if (series && j != null && heroItem?.id == it.id) {
+                    val se = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { VodInfo.episodes(it.id, j) }
+                    // the episode pictures of the season it opens on (owner, 1 Dec 2026: they took 2 s to show): fetched
+                    // now, at the very size the episode cards ask for, so the page finds them in memory
+                    val sid = it.id
+                    val lastKey = Resume.list().firstOrNull { r -> r.optInt("s") == sid }?.optString("k")
+                    val season = se.entries.firstOrNull { (_, l) -> l.any { e -> "e${e.id}" == lastKey } }?.key ?: se.keys.firstOrNull()
+                    val list = se[season] ?: emptyList()
+                    val at = list.indexOfFirst { e -> "e${e.id}" == lastKey }.coerceAtLeast(0)
+                    val art = VodInfo.backdrop(j, it.poster)
+                    list.drop((at - 1).coerceAtLeast(0)).take(8).map { e -> e.image.takeIf { u -> u.startsWith("http") } ?: art }.distinct()
+                        .filter { u -> u.isNotEmpty() }.forEach { u ->
+                            coil.Coil.imageLoader(this@VodActivity).enqueue(coil.request.ImageRequest.Builder(this@VodActivity).data(u).size(480, 270).build())
+                        }
+                }
+            } catch (e: Exception) { }
+            // the posters on each side are read only after the focus has rested a while, two at most
+            kotlinx.coroutines.delay(700)
+            val i = items.indexOfFirst { x -> x.id == it.id }
+            if (i >= 0) for (n in listOf(i + 1, i - 1)) {
+                val x = items.getOrNull(n) ?: continue
+                if (heroItem?.id != it.id) return@launch
+                if (VodInfo.heroPeek(series, x.id) == null) try { VodInfo.hero(series, x.id, x.poster) } catch (e: Exception) { }
+            }
+        }
+    }
+
+    private var perf: Perf? = null
+    override fun onPause() { perf?.stop(this); perf = null; super.onPause() }
+
+    override fun onDestroy() { heroHandler.removeCallbacksAndMessages(null); super.onDestroy() }
+
+    override fun onResume() {
+        super.onResume()
+        perf = Perf.start(this, if (series) "Series" else "Movies")
+        refreshMarks()
+        if (current == RESUME || current == DL) open(cats.first { it.id == current })
+        else if (lastPos >= 0) {
+            // back from a movie: the focus stays on the poster that was opened (not the groups)
+            val p = lastPos
+            gridAdapter.notifyItemRangeChanged(0, items.size)
+            grid.post { grid.layoutManager?.findViewByPosition(p)?.requestFocus() ?: moveTo(p) }
+        }
+    }
+
+    private fun open(c: VodCat) {
+        if (c.id == SEARCH) { search(); return }
+        if (Parental.isLocked(c.id, c.name)) { Parental.ask(this) { open(c) }; return }
+        val old = cats.indexOfFirst { it.id == current }
+        current = c.id
+        if (c.id != RESUME && c.id != FAV && c.id != DL) App.prefs.edit().putString("vod_cat_$series", c.id).apply()
+        findViewById<TextView>(R.id.catName).text = c.name.removePrefix("▶  ") + if (c.id == RESUME) "   ·   hold OK to remove" else ""
+        // only the two rows whose mark changes (a full refresh moved the focus while ▲▼)
+        if (old >= 0) catAdapter.notifyItemChanged(old)
+        cats.indexOfFirst { it.id == c.id }.takeIf { it >= 0 }?.let { catAdapter.notifyItemChanged(it) }
+        loadJob?.cancel()
+        // Favorites and Continue watching: the details of the first series are read behind the screen, so opening
+        // one does not wait for the provider (owner, 2 Dec 2026)
+        if (series && (c.id == FAV || c.id == RESUME)) lifecycleScope.launch {
+            kotlinx.coroutines.delay(600)
+            val ids = (if (c.id == RESUME) Resume.list().filter { r -> r.optString("k").startsWith("e") }.map { r -> r.optInt("s", 0) }
+                       else favs().map { f -> f.optInt("id") }).filter { x -> x > 0 }.distinct().take(8)
+            for (x in ids) { if (current != c.id) break; try { VodInfo.get(true, x) } catch (e: Exception) { } }
+        }
+        if (c.id == RESUME) {
+            items = Resume.list().filter { it.optString("k").startsWith(if (series) "e" else "m") }.map {
+                VodItem(it.optString("k").drop(1).toIntOrNull() ?: 0, it.optString("t"), it.optString("p"), it.optString("u"), "", "")
+            }
+            show(); return
+        }
+        if (c.id == DL) {
+            items = Downloads.all().filter { it.key.startsWith(if (series) "e" else "m") }.map {
+                VodItem(it.key.drop(1).toIntOrNull() ?: 0, (if (it.done) "" else "⬇ ") + it.title, it.poster, it.key, if (it.done) "" else "…", "")
+            }
+            show(); return
+        }
+        if (c.id == FAV) {
+            val raw = favs().map { VodItem(it.optInt("id"), it.optString("n"), it.optString("p"), it.optString("e"), it.optString("r"), "") }
+            // series: the one with the newest episode comes first. Shown AT ONCE in the order the device already knows
+            // (owner, 14 Nov 2026: "3-4 seconds of waiting"); only series not checked in the last 3 hours are asked again,
+            // in the background, and the order moves only if it really changed and the viewer is still on the first poster
+            val known = if (series) Vod.stamps(true) else emptyMap()
+            fun at(x: VodItem) = maxOf(known[x.id] ?: 0L, Vod.latestEpisodeKnown(x.id))
+            val f = if (series && raw.size > 1) raw.sortedByDescending { at(it) } else raw
+            items = f; show()
+            val stale = if (series && raw.size > 1) raw.filter { !Vod.latestEpisodeFresh(it.id) } else emptyList()
+            if (stale.isNotEmpty()) loadJob = lifecycleScope.launch {
+                withContext(Dispatchers.IO) { for (x in stale) Vod.latestEpisodeAt(x.id) }   // one after another, not to press the provider
+                if (current != FAV) return@launch
+                val o = raw.sortedByDescending { at(it) }
+                // only while the viewer is not on the posters: rebuilding the grid under the focus threw it onto
+                // the "Latest added" button (owner, 17 Nov 2026); otherwise the new order is there next time
+                if (o.indices.any { o[it].id != items[it].id } && grid.focusedChild == null && !grid.hasFocus()) { items = o; show() }
+            }
+            return
+        }
+        loadJob = lifecycleScope.launch {
+            // what the device has is shown at once; the provider is asked only when that is old (or there is nothing)
+            val had = withContext(Dispatchers.IO) { Vod.cached(series, c.id)?.let { it.first to sorted(it.second) } }
+            if (current != c.id) return@launch
+            if (had != null) { items = had.second; show() } else { items = emptyList(); show() }
+            if (had != null && had.first < 30 * 60_000L) return@launch
+            val l = withContext(Dispatchers.IO) { try { sorted(Vod.list(series, c.id)) } catch (e: Exception) { null } }
+            if (current != c.id) return@launch
+            if (l == null) { if (had == null) android.widget.Toast.makeText(this@VodActivity, "Could not load this group", android.widget.Toast.LENGTH_SHORT).show(); return@launch }
+            val same = had != null && had.second.size == l.size && l.indices.all { l[it].id == had.second[it].id && l[it].name == had.second[it].name }
+            // never under the hand: the new list waits for the next visit when the posters are being browsed
+            if (!same && (had == null || grid.focusedChild == null)) { items = l; show() }
+        }
+    }
+
+    private fun show() {
+        fetchedTo = -1
+        findViewById<TextView>(R.id.vodCount).text = items.size.toString()
+        heroItem = null; hero(items.firstOrNull())
+        // a new list is laid out from scratch: the TV grid kept the old rows' places and left a poster alone in
+        // the wrong column with gaps around it (owner, 21 Nov 2026: Favorites)
+        val hadFocus = grid.hasFocus()
+        grid.swapAdapter(gridAdapter, true); grid.scrollToPosition(0)
+        if (hadFocus && items.isNotEmpty()) grid.post { grid.findViewHolderForAdapterPosition(0)?.itemView?.requestFocus() }
+    }
+
+    private fun search() {
+        startActivity(Intent(this, SearchActivity::class.java).putExtra("mode", if (series) "s" else "m"))
+    }
+
+    private fun play(it: VodItem) {
+        if (current == DL) {
+            val d = Downloads.get(it.ext) ?: return
+            val f = Downloads.localFile(d.key)
+            if (f == null) { android.widget.Toast.makeText(this, "Still downloading", android.widget.Toast.LENGTH_SHORT).show(); return }
+            startActivity(Intent(this, PlayerActivity::class.java).putExtra("url", android.net.Uri.fromFile(f).toString()).putExtra("title", d.title)
+                .putExtra("key", d.key).putExtra("poster", d.poster))
+            return
+        }
+        if (current == RESUME) {
+            val key = (if (series) "e" else "m") + it.id
+            val r = Resume.entry(key)
+            // a series whose episode was finished and whose next one is not known here: its page, on the next episode
+            if (r != null && r.optBoolean("fin") && r.optInt("s", 0) != 0) {
+                startActivity(Intent(this, VodDetailActivity::class.java).putExtra("t0", android.os.SystemClock.uptimeMillis()).putExtra("series", true)
+                    .putExtra("id", r.optInt("s")).putExtra("name", it.name.substringBefore(" · S")).putExtra("poster", it.poster))
+                return
+            }
+            val n = r?.optJSONArray("n")
+            fun go(from: Long) {
+                val i = Intent(this, PlayerActivity::class.java).putExtra("url", it.ext).putExtra("title", it.name)
+                    .putExtra("key", key).putExtra("poster", it.poster).putExtra("from", from).putExtra("sid", r?.optInt("s", 0) ?: 0)
+                if (n != null && n.length() > 0) {
+                    val u = ArrayList<String>(); val t = ArrayList<String>(); val k = ArrayList<String>()
+                    for (j in 0 until n.length()) n.optJSONArray(j)?.let { a -> u += a.optString(0); t += a.optString(1); k += a.optString(2) }
+                    i.putExtra("nextUrls", u).putExtra("nextTitles", t).putExtra("nextKeys", k)
+                }
+                startActivity(i)
+            }
+            val pos = Resume.get(key)
+            // first OK: resume, or from the beginning (owner, 17 Nov 2026); an episode not started yet just plays
+            if (pos < 60_000) { go(0); return }
+            val hms = pos / 1000; val at = if (hms >= 3600) "%d:%02d:%02d".format(hms / 3600, hms / 60 % 60, hms % 60) else "%d:%02d".format(hms / 60, hms % 60)
+            AlertDialog.Builder(this).setTitle(it.name).setItems(arrayOf("▶  Resume from $at", "⟲  Start from the beginning")) { _, w -> go(if (w == 0) pos else 0) }.show()
+            return
+        }
+        startActivity(Intent(this, VodDetailActivity::class.java).putExtra("t0", android.os.SystemClock.uptimeMillis()).putExtra("series", series).putExtra("id", it.id)
+            .putExtra("name", it.name).putExtra("poster", it.poster).putExtra("ext", it.ext))
+    }
+
+    private fun fmtMin(m: Long) = if (m >= 60) "${m / 60}h ${m % 60}m" else "$m min"
+
+    /** "★ 7.5" without String.format for every poster drawn */
+    private fun ratingText(r: String): String {
+        val v = r.toDoubleOrNull() ?: return ""
+        val t = Math.round(v * 10).toInt(); return "★ " + (t / 10) + "." + (t % 10)
+    }
+    // the poster size, worked out once (not for every poster drawn)
+    private val ph by lazy { posterH() }
+    private val pw by lazy { ph * 2 / 3 }
+    /** the posters of the two rows below the one drawn are fetched before they are needed: no grey squares while moving */
+    private var fetchedTo = -1
+    private fun prefetch(i: Int) {
+        val to = (i + COLS * 3).coerceAtMost(items.size - 1)
+        if (to <= fetchedTo) return
+        val il = coil.Coil.imageLoader(this)
+        for (k in maxOf(fetchedTo + 1, i + 1)..to) {
+            val u = items[k].poster; if (u.isEmpty()) continue
+            il.enqueue(coil.request.ImageRequest.Builder(this).data(u).size(pw, ph).build())
+        }
+        fetchedTo = to
+    }
+
+    /** a real poster shape (2:3) for the width a column has (known before the first layout too) */
+    private fun posterH(): Int {
+        val d = resources.displayMetrics.density
+        val gw = if (grid.width > 0) grid.width else resources.displayMetrics.widthPixels - (308 * d).toInt()
+        val byWidth = ((gw - grid.paddingLeft - grid.paddingRight) / COLS - (20 * d).toInt()) * 3 / 2
+        // one whole row under the big title and the top of the next one, never a row cut in half (owner, 1 Dec 2026:
+        // "the page looks cut")
+        val dm = resources.displayMetrics
+        val gh = if (grid.height > 0) grid.height else (dm.heightPixels - (20 * d) - dm.heightPixels * 0.36f - 36 * d).toInt()
+        val byHeight = (gh * 0.78f).toInt() - (34 + 20 + 6) .let { (it * d).toInt() }
+        return minOf(byWidth, byHeight).coerceAtLeast((90 * d).toInt())
+    }
+
+    private var lastStep = 0L
+    private val glide = android.view.animation.DecelerateInterpolator(1.4f)
+    private fun moveTo(pos: Int) {
+        val v = grid.layoutManager?.findViewByPosition(pos)
+        if (v != null) v.requestFocus() else tvGrid?.setSelectedPositionSmooth(pos) ?: grid.smoothScrollToPosition(pos)
+    }
+
+    /** the end of the list goes round to the first row (same column): the focus is held on the posters
+     *  until that row is built, so it never falls to the groups on the left */
+    private fun wrapGrid(pos: Int) {
+        tvGrid?.setSelectedPosition(pos) ?: grid.scrollToPosition(pos)
+        fun tryFocus(n: Int) {
+            val v = grid.findViewHolderForAdapterPosition(pos)?.itemView
+            if (v != null) { v.requestFocus(); return }
+            if (n < 10) grid.postDelayed({ tryFocus(n + 1) }, 25)
+        }
+        grid.post { tryFocus(0) }
+    }
+
+    private fun wrapCats(pos: Int) {
+        (catsRv.layoutManager as LinearLayoutManager).scrollToPositionWithOffset(pos, 0)
+        catsRv.post { catsRv.findViewHolderForAdapterPosition(pos)?.itemView?.requestFocus() }
+    }
+
+    private fun focusCats() {
+        val i = cats.indexOfFirst { it.id == current }.coerceAtLeast(0)
+        catsRv.layoutManager?.findViewByPosition(i)?.requestFocus() ?: run {
+            catsRv.scrollToPosition(i); catsRv.post { catsRv.layoutManager?.findViewByPosition(i)?.requestFocus() }
+        }
+    }
+
+    inner class CatAdapter : RecyclerView.Adapter<CatAdapter.H>() {
+        inner class H(v: View) : RecyclerView.ViewHolder(v) { val name: TextView = v.findViewById(R.id.name); val count: TextView = v.findViewById(R.id.count) }
+        override fun getItemCount() = cats.size
+        override fun onCreateViewHolder(p: ViewGroup, t: Int) = H(LayoutInflater.from(p.context).inflate(R.layout.item_group, p, false))
+        override fun onBindViewHolder(h: H, i: Int) {
+            val c = cats[i]
+            h.itemView.setBackgroundResource(R.drawable.item_bg_vod)
+            h.name.text = c.name; h.count.text = ""
+            h.itemView.isActivated = c.id == current
+            h.itemView.setOnClickListener { open(c) }
+            h.itemView.setOnKeyListener { _, k, e ->
+                if (e.action != KeyEvent.ACTION_DOWN) return@setOnKeyListener false
+                val p = h.bindingAdapterPosition
+                when {
+                    k == KeyEvent.KEYCODE_DPAD_RIGHT && items.isNotEmpty() -> { grid.findViewHolderForAdapterPosition(0)?.itemView?.requestFocus(); true }
+                    // the end of the groups goes round to the first one, and ▲ on the first to the last (like Live TV)
+                    k == KeyEvent.KEYCODE_DPAD_DOWN && p == cats.size - 1 -> { wrapCats(0); true }
+                    k == KeyEvent.KEYCODE_DPAD_UP && p == 0 -> { wrapCats(cats.size - 1); true }
+                    else -> false
+                }
+            }
+        }
+    }
+
+    inner class GridAdapter : RecyclerView.Adapter<GridAdapter.H>() {
+        inner class H(v: View) : RecyclerView.ViewHolder(v) {
+            val poster: ImageView = v.findViewById(R.id.poster); val name: TextView = v.findViewById(R.id.name)
+            val rating: TextView = v.findViewById(R.id.rating); val progress: ProgressBar = v.findViewById(R.id.progress)
+            val left: TextView = v.findViewById(R.id.left); val shade: View = v.findViewById(R.id.shade)
+        }
+        override fun getItemCount() = items.size
+        override fun onCreateViewHolder(p: ViewGroup, t: Int): H {
+            val h = H(LayoutInflater.from(p.context).inflate(R.layout.item_poster_tm, p, false))
+            // a poster a little taller than wide: two whole rows and the start of the third on the screen
+            (h.poster.parent as View).layoutParams.height = ph
+            h.itemView.setOnClickListener { lastPos = h.bindingAdapterPosition; items.getOrNull(h.bindingAdapterPosition)?.let { play(it) } }
+            // hold OK: add to / remove from Favorites
+            h.itemView.setOnLongClickListener {
+                items.getOrNull(h.bindingAdapterPosition)?.let {
+                    if (current == DL) AlertDialog.Builder(this@VodActivity).setTitle(it.name).setItems(arrayOf("🗑  Delete the download")) { _, _ ->
+                        Downloads.remove(this@VodActivity, it.ext); open(cats.first { c -> c.id == DL })
+                    }.show()
+                    else if (current == RESUME) AlertDialog.Builder(this@VodActivity).setTitle(it.name).setItems(arrayOf("✕  Remove from Continue watching", "⟲  Play from the beginning")) { _, w ->
+                        val k = (if (series) "e" else "m") + it.id
+                        if (w == 0) { Resume.remove(k); open(cats.first { c -> c.id == RESUME }) }
+                        else startActivity(Intent(this@VodActivity, PlayerActivity::class.java).putExtra("url", it.ext).putExtra("title", it.name).putExtra("key", k).putExtra("poster", it.poster).putExtra("from", 0L))
+                    }.show()
+                    else toggleFav(it)
+                }; true
+            }
+            // the whole name scrolls on the focused poster
+            // the focused poster stands out (owner, 1 Dec 2026: "I can't see which one I'm on"): a white frame, a bit bigger, on top
+            h.itemView.setOnFocusChangeListener { v, f ->
+                // no enlarging (owner, 1 Dec 2026: the selected card looked cut by its row): the white frame is inside the card
+                if (f) items.getOrNull(h.bindingAdapterPosition)?.let { hero(it) }
+            }
+            // the focus stays in the posters: ▼ goes to the poster below (loading it first if needed), never back to the groups
+            h.itemView.setOnKeyListener { _, k, e ->
+                if (e.action != KeyEvent.ACTION_DOWN) return@setOnKeyListener false
+                val p = h.bindingAdapterPosition; if (p < 0) return@setOnKeyListener false
+                when (k) {
+                    // the last row goes round to the first one (same column), like the lists
+                    // ▼: the next row is the grid's own move; the last row goes round to the first row (same column)
+                    KeyEvent.KEYCODE_DPAD_DOWN -> { if (p + COLS < items.size) false else if (p / COLS < (items.size - 1) / COLS) { moveTo(items.size - 1); true } else { wrapGrid(p % COLS); true } }
+                    // the first row: ▲ goes up to the sort button only on a new press (holding ▲ stops on the posters)
+                    KeyEvent.KEYCODE_DPAD_UP -> { if (p - COLS >= 0) false else { if (e.repeatCount == 0) { sortCol = p % COLS; findViewById<View>(R.id.vodSort).requestFocus() }; true } }
+                    KeyEvent.KEYCODE_DPAD_RIGHT -> { if (p % COLS < COLS - 1 && p + 1 < items.size) false else true }
+                    KeyEvent.KEYCODE_DPAD_LEFT -> { if (p % COLS > 0) false else { focusCats(); true } }
+                    KeyEvent.KEYCODE_MENU -> { sortDialog(); true }
+                    else -> false
+                }
+            }
+            return h
+        }
+        override fun onBindViewHolder(h: H, i: Int) {
+            val it = items[i]
+            // a poster reused for another title starts at its normal size (one left enlarged overlapped its neighbours)
+            if (!h.itemView.isFocused) { h.itemView.animate().cancel(); h.itemView.scaleX = 1f; h.itemView.scaleY = 1f }
+            h.name.text = (if (isFav(it.id)) "★ " else "") + Vod.shown(it.name)
+            h.rating.text = VodInfo.rating(it.rating)
+            h.rating.visibility = if (h.rating.text.isEmpty()) View.GONE else View.VISIBLE
+            if (it.poster.isEmpty()) h.poster.setImageResource(R.drawable.banner) else h.poster.load(it.poster) { size(pw, ph); error(R.drawable.banner) }
+            val key = (if (series) "e" else "m") + it.id
+            val r = resumeOf[key]; val pos = r?.get(0) ?: 0L; val dur = r?.get(1) ?: 0L
+            // where it stopped and how much is left, easy to see from the sofa (owner, 1 Dec 2026)
+            val upNext = series && current == RESUME && pos <= 0
+            val fin = upNext && Resume.entry(key)?.optBoolean("fin") == true
+            val show = (pos > 0 && (!series || current == RESUME)) || upNext
+            h.progress.visibility = if (show) View.VISIBLE else View.GONE
+            h.progress.progress = if (dur > 0) (pos * 1000 / dur).toInt().coerceIn(30, 1000) else 0
+            val leftMin = if (dur > pos) ((dur - pos) / 60_000).coerceAtLeast(1) else 0
+            // Continue watching: the episode and what is left, in a clear box ("S2 E5 · 32 min left")
+            val ep = if (current == RESUME) Regex("S\\d+\\s*E\\d+").find(it.name)?.value else null
+            h.left.text = if (!show) "" else if (upNext) (if (fin) "✓  " + (ep ?: "") + " watched\n▶  Next episode" else "▶  Up next" + (ep?.let { e -> " · $e" } ?: ""))
+                else (ep?.let { e -> "$e  ·  " } ?: "") + (if (dur <= 0) fmtMin(pos / 60_000) + " watched" else fmtMin(leftMin) + " left")
+            // a finished one / the next one: a solid green pill, the poster a little dimmed, a full green line (owner, 2 Dec 2026)
+            h.left.setBackgroundResource(if (upNext) R.drawable.tm_pill_next else R.drawable.tm_pill)
+            h.left.textSize = if (upNext) 13f else 12f
+            h.poster.alpha = if (fin) 0.7f else 1f
+            if (upNext) { h.progress.visibility = if (fin) View.VISIBLE else View.GONE; h.progress.progress = 1000
+                h.progress.progressTintList = android.content.res.ColorStateList.valueOf(0xFF22C55E.toInt()) }
+            else h.progress.progressTintList = null
+            h.left.visibility = if (show) View.VISIBLE else View.GONE
+            h.shade.visibility = h.left.visibility
+        }
+    }
+}
