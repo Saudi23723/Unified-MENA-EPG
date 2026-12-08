@@ -119,5 +119,35 @@ def main(playlist, out):
     return 0
 
 
+def changed(playlist, have):
+    """--check (owner, 5 Dec 2026: "new movie / series groups don't come at once, live is fast"): only the two group
+    lists are asked for (two small requests) and compared with the published ones; 10 = a group came or went (the
+    full lists are then read again at once instead of within 2 hours), 0 = the same, 1 = could not tell."""
+    host, user, pw = login()
+    if not (host and user and pw):
+        return 0
+    try:
+        for kind, cat_action in (("vod", "get_vod_categories"), ("series", "get_series_categories")):
+            cats = get(host, user, pw, cat_action)
+            if not isinstance(cats, list) or not cats:
+                return 1
+            f = os.path.join(ROOT, "xtream", playlist, "vod_order.json" if kind == "vod" else "series_order.json")
+            want = json.load(open(f, encoding="utf-8")) if os.path.exists(f) else {}
+            now = [str(c.get("category_id")) for c in arrange(cats, want)]
+            try:
+                was = [str(c.get("category_id")) for c in json.load(open(os.path.join(have, f"{kind}_categories.json"), encoding="utf-8"))]
+            except Exception:  # noqa: BLE001
+                return 10
+            if set(now) != set(was):
+                print(f"{playlist} {kind}: groups changed ({len(set(now) - set(was))} new, {len(set(was) - set(now))} gone)")
+                return 10
+    except Exception as e:  # noqa: BLE001 - never print the URL (it holds the login)
+        print(f"check failed ({type(e).__name__})")
+        return 1
+    return 0
+
+
 if __name__ == "__main__":
+    if sys.argv[1] == "--check":
+        sys.exit(changed(sys.argv[2], sys.argv[3]))
     sys.exit(main(sys.argv[1], sys.argv[2]))

@@ -1,0 +1,36 @@
+name: "Guide monitor"
+# owner, 8 Dec 2026: "I want to see my EPGs - updating or stopped, what each channel shows - and fix a fault in seconds":
+# every 30 minutes, every guide file and what the apps get for every playlist (tools/epg_monitor.py), published to the
+# epg-status branch; the admin site reads it (the EPG page). Nothing here asks a provider anything.
+on:
+  schedule:
+    - cron: "17,47 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: epg-monitor
+  cancel-in-progress: true
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 400
+      - name: What the apps get, and the last check
+        run: |
+          git fetch -q --depth 1 origin xtream-data && mkdir -p _xd && git archive FETCH_HEAD | tar -x -C _xd
+          mkdir -p _prev && (git fetch -q --depth 1 origin epg-status && git archive FETCH_HEAD | tar -x -C _prev) || true
+      - name: Check every guide
+        run: python tools/epg_monitor.py _xd _prev _out
+      - name: Publish
+        run: |
+          cd _out && git init -q -b epg-status && git add -A \
+            && git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "guide status" \
+            && git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" epg-status
