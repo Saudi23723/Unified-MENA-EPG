@@ -1,6 +1,7 @@
 package com.saudi1.tv
 
 import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONObject
@@ -72,11 +73,34 @@ object Device {
     fun now(kind: String, title: String) {
         val pl = active.ifEmpty { Prefs.playlist }
         val sig = "$kind|$title|$pl"; val t = System.currentTimeMillis()
-        if (sig == lastNow && t - lastNowAt < 100_000) return   // the same thing: said again every 100 s, so "now" stays true
+        // the same thing: said again every 45 s, so "now" stays true (was 100 s; owner, 5 Dec 2026: the admin site
+        // should show what plays, and when it stops, sooner)
+        if (sig == lastNow && t - lastNowAt < 45_000) return
         lastNow = sig; lastNowAt = t
         val body = JSONObject().put("code", code).put("playlist", pl).put("kind", kind).put("title", title.take(140)).toString()
         Thread {
             try { App.http.newCall(Request.Builder().url(SITE + "/api/now").post(body.toRequestBody("application/json".toMediaType())).build()).execute().close() } catch (e: Exception) { }
+        }.start()
+    }
+
+    /** nothing plays any more (the player closed): the admin site stops showing it at once */
+    fun nowStop() {
+        if (lastNow.isEmpty()) return
+        lastNow = ""; lastNowAt = 0
+        post("/api/now", JSONObject().put("code", code).put("stop", true))
+    }
+
+    /** the app is open (every minute while it is on screen), or it went away / the TV went to standby (off = true):
+     *  the admin site shows "connected now" from this, within a minute either way */
+    fun ping(off: Boolean) {
+        if (off) { lastNow = ""; lastNowAt = 0 }
+        post("/api/ping", JSONObject().put("code", code).put("off", off))
+    }
+    private fun post(path: String, o: JSONObject) {
+        if (code.isEmpty()) return
+        val body = o.toString()
+        Thread {
+            try { App.http.newCall(Request.Builder().url(SITE + path).post(body.toRequestBody("application/json".toMediaType())).build()).execute().close() } catch (e: Exception) { }
         }.start()
     }
 
@@ -149,4 +173,44 @@ object Device {
             st
         }
     } catch (e: Exception) { "offline" }
+}
+
+/** How long each playlist's subscription has left (owner, 5 Dec 2026: "beside every playlist, how much is left"):
+ *  the provider's own end date (user_info.exp_date) through the playlist's usual address, kept for 6 hours. */
+object PlaylistDays {
+    private fun key(p: JSONObject) = "pl_exp2_" + Integer.toHexString((p.optString("server") + "|" + p.optString("user")).hashCode())
+    /** "   ·   23 days left" / "   ·   ends today" / "   ·   ended" / "   ·   no end date" / "" when not known */
+    fun text(p: JSONObject): String {
+        val v = App.prefs.getString(key(p), null) ?: return ""
+        val end = v.substringBefore('|').toLongOrNull() ?: return ""
+        if (end == 0L) return "   ·   no end date"
+        val left = end * 1000 - System.currentTimeMillis()
+        val days = (left / 86_400_000L).toInt()
+        return when { left <= 0 -> "   ·   ended"; days == 0 -> "   ·   ends today"; days == 1 -> "   ·   1 day left"; else -> "   ·   $days days left" }
+    }
+    fun fresh(p: JSONObject): Boolean = (App.prefs.getString(key(p), null)?.substringAfter('|')?.toLongOrNull() ?: 0) > System.currentTimeMillis() - 6 * 3600_000L
+    /** asks the provider (blocking, 8 s at most); nothing kept when it does not answer */
+    fun ask(p: JSONObject) {
+        val srv = p.optString("server"); val u = p.optString("user"); val pw = p.optString("pass")
+        if (srv.isEmpty() || u.isEmpty()) return
+        try {
+            val e = { s: String -> java.net.URLEncoder.encode(s, "UTF-8") }
+            val http = App.http.newBuilder().callTimeout(8, java.util.concurrent.TimeUnit.SECONDS).build()
+            // our relays answer the login themselves (with no end date): the provider's own address is learnt from
+            // where the relay sends a video link, and the provider is asked there
+            var host = srv
+            http.newBuilder().followRedirects(false).followSslRedirects(false).build()
+                .newCall(Request.Builder().url("$srv/live/${e(u)}/${e(pw)}/0.ts").head().build()).execute().use { r ->
+                    val loc = r.header("Location")
+                    if (r.isRedirect && loc != null) loc.toHttpUrlOrNull()?.let { h -> host = h.scheme + "://" + h.host + (if (h.port != okhttp3.HttpUrl.defaultPort(h.scheme)) ":" + h.port else "") }
+                }
+            http.newCall(Request.Builder().url("$host/player_api.php?username=${e(u)}&password=${e(pw)}").build()).execute().use { r ->
+                if (!r.isSuccessful) return
+                val ui = JSONObject(r.body!!.string()).optJSONObject("user_info") ?: return
+                if (ui.optInt("auth", 1) == 0) return
+                val end = ui.optString("exp_date").toLongOrNull() ?: 0L   // empty / null = no end date
+                App.prefs.edit().putString(key(p), "$end|${System.currentTimeMillis()}").apply()
+            }
+        } catch (e: Exception) { }
+    }
 }

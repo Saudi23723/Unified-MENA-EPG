@@ -8,6 +8,12 @@
         <item name="alertDialogTheme">@style/ModernDialog</item>
     </style>
     <!-- every AlertDialog left in the app (Multiview, Settings...): dark, rounded, green focus, like the new player menus -->
+    <!-- Settings over Live TV: the screen behind stays visible (and keeps playing) -->
+    <style name="PanelTheme" parent="AppTheme">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:backgroundDimEnabled">false</item>
+    </style>
     <style name="ModernDialog" parent="Theme.AppCompat.Dialog.Alert">
         <item name="android:windowBackground">@drawable/dialog_bg</item>
         <item name="android:backgroundDimAmount">0.55</item>

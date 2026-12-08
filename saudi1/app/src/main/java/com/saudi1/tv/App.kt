@@ -27,6 +27,8 @@ class App : Application(), ImageLoaderFactory {
             before?.uncaughtException(t, e)
         }
         tidy()
+        // planned recordings: their alarms set again (the system forgets them when the device restarts)
+        try { RecAlarm.sync(this) } catch (e: Exception) { }
         // a TV that stays on for days never restarts the app: the daily clean is checked every hour too
         val h = android.os.Handler(android.os.Looper.getMainLooper())
         h.postDelayed(object : Runnable { override fun run() { tidy(); h.postDelayed(this, 3600_000L) } }, 3600_000L)

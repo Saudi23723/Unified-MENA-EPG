@@ -162,7 +162,8 @@ class VodActivity : BaseActivity() {
                 catsRv.post { catsRv.findViewHolderForAdapterPosition(first)?.itemView?.requestFocus() }
             }
             // the groups themselves checked with the provider now and then
-            if (Vod.catsAge(series) > 3 * 3600_000L) {
+            // (every 10 minutes, was 3 hours: owner, 5 Dec 2026 "new movie and series groups don't come at once")
+            if (Vod.catsAge(series) > 10 * 60_000L) {
                 val n = withContext(Dispatchers.IO) { try { Vod.cats(series, true) } catch (e: Exception) { null } }
                 if (n != null && n.isNotEmpty() && (n.size != c.size || n.indices.any { n[it].id != c[it].id || n[it].name != c[it].name })) {
                     val focused = catsRv.focusedChild?.let { catsRv.getChildAdapterPosition(it) } ?: -1

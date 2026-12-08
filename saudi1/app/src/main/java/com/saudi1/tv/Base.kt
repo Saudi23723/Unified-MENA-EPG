@@ -22,6 +22,15 @@ import org.json.JSONObject
 class Reminder(val channel: Int, val start: Long, val title: String, val channelName: String, val rec: Long = 0)
 
 /** Programs the viewer asked to be reminded of (like TiviMate): a minute before the start a 10-second countdown shows, then the channel changes. */
+/** "connected now" on the admin site (owner, 5 Dec 2026: show what is on, and a device turned off, faster): a sign
+ *  every minute while a screen of the app is open, and one at once when the app goes away or the TV goes to standby */
+object Presence {
+    private val h = android.os.Handler(android.os.Looper.getMainLooper())
+    private val tick = object : Runnable { override fun run() { Device.ping(false); h.postDelayed(this, 60_000) } }
+    fun on() { h.removeCallbacks(tick); h.post(tick) }
+    fun off() { h.removeCallbacks(tick); Device.ping(true) }
+}
+
 object Reminders {
     fun all(): List<Reminder> = try {
         val a = JSONArray(App.prefs.getString("reminders", "[]"))
@@ -34,6 +43,8 @@ object Reminders {
         val a = JSONArray()
         l.forEach { a.put(JSONObject().put("c", it.channel).put("s", it.start).put("t", it.title).put("n", it.channelName).put("r", it.rec)) }
         App.prefs.edit().putString("reminders", a.toString()).apply()
+        // planned recordings: their alarms follow the list (they start with the app closed / the TV in standby)
+        if (l.any { it.rec > 0 } || App.prefs.contains("rec_alarms")) RecAlarm.sync()
     }
 
     fun has(c: Int, start: Long) = all().any { it.channel == c && it.start == start }
@@ -154,11 +165,17 @@ open class BaseActivity : AppCompatActivity() {
         // lying in bed the screens kept turning round by themselves); a TV never turns
         // phones (owner, 25 Nov 2026): turn to either landscape side as the phone is turned, even with the rotation lock on;
         // tablets keep following the lock
-        if (isTouch) requestedOrientation = if (resources.configuration.smallestScreenWidthDp < 600)
+        // (a see-through screen - the settings over Live TV - follows the one behind it: Android 8.0 refuses an
+        // orientation on it and would close the app)
+        if (isTouch && this !is SettingsPanelActivity) requestedOrientation = if (resources.configuration.smallestScreenWidthDp < 600)
             android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE else android.content.pm.ActivityInfo.SCREEN_ORIENTATION_USER_LANDSCAPE
     }
-    override fun onStart() { super.onStart(); if (started++ == 0 && wasHidden) cameBack = true; wasHidden = false }
-    override fun onStop() { super.onStop(); if (--started == 0) wasHidden = true }
+    override fun onStart() {
+        super.onStart()
+        if (started == 0) Presence.on()
+        if (started++ == 0 && wasHidden) cameBack = true; wasHidden = false
+    }
+    override fun onStop() { super.onStop(); if (--started == 0) { wasHidden = true; Presence.off() } }
 
     private var dimView: View? = null
     private var box: View? = null
@@ -190,7 +207,8 @@ open class BaseActivity : AppCompatActivity() {
                         // a planned recording: it starts by itself, the viewer keeps watching what is on
                         Reminders.remove(r)
                         val c = Api.byId[r.channel]
-                        val t = when { c == null -> "Could not record ${r.title}: the channel is not in this playlist"; Recorder.current != null -> "Could not record ${r.title}: another recording is running"
+                        val t = when { Recorder.channelId == r.channel -> "⏺ Recording ${r.title}"
+                            c == null -> "Could not record ${r.title}: the channel is not in this playlist"; Recorder.current != null -> "Could not record ${r.title}: another recording is running"
                             else -> { Recorder.start(this@BaseActivity, c, r.rec * 1000 + 120_000); "⏺ Recording ${r.title}" } }
                         android.widget.Toast.makeText(this@BaseActivity, t, android.widget.Toast.LENGTH_LONG).show()
                     }

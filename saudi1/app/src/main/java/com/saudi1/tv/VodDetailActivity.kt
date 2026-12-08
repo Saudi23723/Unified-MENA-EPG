@@ -362,6 +362,15 @@ class VodDetailActivity : BaseActivity() {
         watch(Vod.episodeUrl(e.id, e.ext), "$name · S$s E${e.num}", key, if (resume && p > 0 && !Resume.done(key)) p else 0, nextAfter(s, e))
     }
 
+    /** an episode marked watched / not watched by hand: its card, the season's "5 / 15" and the Play button follow */
+    private fun markEp(i: Int, watched: Boolean) {
+        val (_, e) = eps.getOrNull(i) ?: return
+        Resume.mark("e${e.id}", watched)
+        refreshEps(if (watched) "✓ E${e.num} watched" else "E${e.num} not watched", i)
+    }
+    /** the cards drawn again; the focus stays on the episode it was on */
+    private fun refreshEps(msg: String, at: Int) { readDurs(); rowAdapter.notifyDataSetChanged(); refresh(); toastS(msg); if (!isTouch) focusEpisode(at) }
+
     // ---- the episodes: one row of pictures for every season ----
     inner class EpAdapter(private val start: Int, private val n: Int, private val row: Int, private val onFocus: (Int) -> Unit) : RecyclerView.Adapter<EpAdapter.H>() {
         inner class H(v: View, val img: ImageView, val bar: ProgressBar, val title: TextView, val mark: TextView, val state: TextView, val shade: View) : RecyclerView.ViewHolder(v)
@@ -414,16 +423,25 @@ class VodDetailActivity : BaseActivity() {
                 val key = "e${e.id}"; val p = Resume.get(key)
                 if (p <= 0 || Resume.done(key)) playEp(i, false)
                 else androidx.appcompat.app.AlertDialog.Builder(this@VodDetailActivity).setTitle("S$s E${e.num}  ·  ${e.title}")
-                    .setItems(arrayOf("▶  Resume from " + hms(p), "⟲  From the beginning")) { _, w -> playEp(i, w == 0) }.show()
+                    .setItems(arrayOf("▶  Resume from " + hms(p), "⟲  From the beginning", "✓  Mark watched")) { _, w ->
+                        if (w == 2) markEp(i, true) else playEp(i, w == 0) }.show()
             }
-            // hold OK: download this episode (or delete the download)
+            // hold OK: the episode's choices (owner, 5 Dec 2026: "Mark watched"), and its download when downloads are on
             card.setOnLongClickListener {
                 val i = start + h.bindingAdapterPosition; val (s, e) = eps.getOrNull(i) ?: return@setOnLongClickListener true
                 val key = "e${e.id}"
-                if (!Downloads.enabled) return@setOnLongClickListener true
-                if (Downloads.get(key) == null) { askNotify(); Downloads.add(this@VodDetailActivity, key, "$name · S$s E${e.num}", poster, Vod.episodeUrl(e.id, e.ext)); toastS("⬇ Downloading E${e.num}") }
-                else { Downloads.remove(this@VodDetailActivity, key); toastS("Download deleted") }
-                notifyItemChanged(i - start); true
+                val done = Resume.done(key)
+                val opts = ArrayList<Pair<String, () -> Unit>>()
+                opts += (if (done) "○  Mark not watched" else "✓  Mark watched") to { markEp(i, !done) }
+                if (!done && i > 0) opts += "✓  Mark watched up to here" to { for (k in 0..i) eps.getOrNull(k)?.let { (_, x) -> Resume.mark("e${x.id}", true) }; refreshEps("✓ Watched up to E${e.num}", i) }
+                if (Downloads.enabled) opts += (if (Downloads.get(key) == null) "⬇  Download" else "✕  Delete the download") to {
+                    if (Downloads.get(key) == null) { askNotify(); Downloads.add(this@VodDetailActivity, key, "$name · S$s E${e.num}", poster, Vod.episodeUrl(e.id, e.ext)); toastS("⬇ Downloading E${e.num}") }
+                    else { Downloads.remove(this@VodDetailActivity, key); toastS("Download deleted") }
+                    notifyItemChanged(i - start)
+                }
+                androidx.appcompat.app.AlertDialog.Builder(this@VodDetailActivity).setTitle("S$s E${e.num}  ·  ${e.title.ifBlank { name }}")
+                    .setItems(opts.map { it.first }.toTypedArray()) { _, w -> opts[w].second() }.show()
+                true
             }
             // ▲ back to the buttons (Play first)
             card.setOnKeyListener { _, k, e -> if (e.action == KeyEvent.ACTION_DOWN && k == KeyEvent.KEYCODE_DPAD_UP && row == 0) { playBtn?.requestFocus(); true } else false }

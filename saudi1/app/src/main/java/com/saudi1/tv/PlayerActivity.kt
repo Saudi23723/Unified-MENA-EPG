@@ -118,7 +118,7 @@ class PlayerActivity : BaseActivity() {
                 }
                 android.widget.Toast.makeText(this@PlayerActivity, "Could not play this (${error.errorCodeName})", android.widget.Toast.LENGTH_LONG).show()
             }
-            override fun onIsPlayingChanged(isPlaying: Boolean) { if (isPlaying) reconnects = 0 }
+            override fun onIsPlayingChanged(isPlaying: Boolean) { if (isPlaying) reconnects = 0; sessionState() }
             override fun onVideoSizeChanged(videoSize: androidx.media3.common.VideoSize) { applyMode() }
             override fun onPlaybackStateChanged(state: Int) {
                 if (state == Player.STATE_ENDED) { save(); if (nextUrls.isNotEmpty()) askNext() else finish() }
@@ -227,7 +227,8 @@ class PlayerActivity : BaseActivity() {
     private val sid get() = intent.getIntExtra("sid", 0)
     /** the season, from the title ("… S2 E5"): each season of a series learns its own intro and credits */
     private val season get() = Regex("(?i)\\bS(\\d{1,2})\\s*E\\d").find(title)?.groupValues?.get(1)?.toInt() ?: 0
-    private var skipBtn: TextView? = null
+    private var skipBtn: View? = null        // the box on screen: "Skip intro", or "Next episode" with "Cancel"
+    private var skipMain: TextView? = null
     private var skipIsNext = false          // the button on screen is "Next episode", not "Skip intro"
     private var nextOff = false             // Back took "Next episode" away for this episode
     private var creditsAsked = false
@@ -296,24 +297,47 @@ class PlayerActivity : BaseActivity() {
         }
     }
 
-    private fun showSkip(to: Long) {
-        if (skipBtn != null || nextBox != null || menus.isNotEmpty()) return
-        val b = TextView(this).apply {
-            text = if (to < 0) "⏭  Next episode" else "⏭  Skip intro"; textSize = 18f; isFocusable = true; isClickable = true; gravity = Gravity.CENTER
-            setTypeface(typeface, android.graphics.Typeface.BOLD)
-            setBackgroundResource(R.drawable.tile_bg); setTextColor(getColorStateList(R.color.on_focus))
-            setPadding((26 * d).toInt(), (14 * d).toInt(), (26 * d).toInt(), (14 * d).toInt())
-            // going on from this button teaches no credits mark (creditsAsked): the choice stays a choice
-            setOnClickListener { if (to < 0) { creditsAsked = true; playNext() } else { player.seekTo(to); hideSkip() } }
+    /** the round buttons of "Skip intro" / "Next episode" (owner, 4 Dec 2026: lower, with a Cancel, more professional):
+     *  dark glass with a thin edge, white when chosen, as the streaming apps draw them */
+    private fun pill(label: String, go: () -> Unit) = TextView(this).apply {
+        text = label; textSize = 17f; isFocusable = true; isClickable = true; gravity = Gravity.CENTER; maxLines = 1
+        typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.BOLD)
+        setPadding((24 * d).toInt(), (12 * d).toInt(), (24 * d).toInt(), (12 * d).toInt())
+        fun paint(f: Boolean) {
+            background = android.graphics.drawable.GradientDrawable().apply {
+                cornerRadius = 30 * d; setColor(if (f) 0xFFFFFFFF.toInt() else 0xCC14181F.toInt())
+                setStroke((1.5f * d).toInt(), if (f) 0xFFFFFFFF.toInt() else 0x59FFFFFF)
+            }
+            setTextColor(if (f) 0xFF0B0E14.toInt() else 0xFFFFFFFF.toInt())
+            animate().scaleX(if (f) 1.05f else 1f).scaleY(if (f) 1.05f else 1f).setDuration(120).start()
         }
-        (window.decorView as ViewGroup).addView(b, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.END).apply {
-            setMargins(0, 0, (48 * d).toInt(), (110 * d).toInt())
-        })
-        skipBtn = b; skipIsNext = to < 0
-        b.requestFocus()
+        paint(false); setOnFocusChangeListener { _, f -> paint(f) }
+        setOnClickListener { go() }
     }
 
-    private fun hideSkip() { skipBtn?.let { (window.decorView as ViewGroup).removeView(it) }; skipBtn = null; skipIsNext = false }
+    private fun showSkip(to: Long) {
+        if (skipBtn != null || nextBox != null || menus.isNotEmpty()) return
+        val box = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        // going on from this button teaches no credits mark (creditsAsked): the choice stays a choice
+        val main = pill(if (to < 0) "Next episode  ⏭" else "Skip intro  ⏭") {
+            if (to < 0) { creditsAsked = true; playNext() } else { player.seekTo(to); hideSkip() }
+        }
+        if (to < 0) {
+            // Cancel: the button goes, the episode plays to its end (as Back does)
+            box.addView(pill("Cancel") { nextOff = true; hideSkip() })
+            box.addView(View(this), LinearLayout.LayoutParams((14 * d).toInt(), 1))
+        }
+        box.addView(main)
+        box.alpha = 0f; box.translationY = 16 * d
+        (window.decorView as ViewGroup).addView(box, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.END).apply {
+            setMargins(0, 0, (48 * d).toInt(), (64 * d).toInt())
+        })
+        box.animate().alpha(1f).translationY(0f).setDuration(200).start()
+        skipBtn = box; skipMain = main; skipIsNext = to < 0
+        main.requestFocus()
+    }
+
+    private fun hideSkip() { skipBtn?.let { (window.decorView as ViewGroup).removeView(it) }; skipBtn = null; skipMain = null; skipIsNext = false }
 
     private fun closeNext() {
         nextJob?.cancel(); nextBox?.let { (window.decorView as ViewGroup).removeView(it) }; nextBox = null
@@ -364,9 +388,18 @@ class PlayerActivity : BaseActivity() {
             if (e.action == KeyEvent.ACTION_UP) view.hideController(); return true
         }
         if (nextBox != null && e.keyCode == KeyEvent.KEYCODE_BACK) { if (e.action == KeyEvent.ACTION_UP) { closeNext(); if (player.playbackState == Player.STATE_ENDED) finish() }; return true }
-        // "Skip intro" on screen: OK presses it (the other keys work as always)
-        skipBtn?.let { sb -> if (!overlayOpen && nextBox == null && (e.keyCode == KeyEvent.KEYCODE_DPAD_CENTER || e.keyCode == KeyEvent.KEYCODE_ENTER)) {
-            if (e.action == KeyEvent.ACTION_UP) sb.performClick(); return true } }
+        // "Skip intro" on screen: OK presses it (the other keys work as always); "Next episode" with "Cancel":
+        // ◀ ▶ choose between the two, OK presses the one chosen
+        skipBtn?.let { sb -> if (!overlayOpen && nextBox == null) {
+            if (e.keyCode == KeyEvent.KEYCODE_DPAD_CENTER || e.keyCode == KeyEvent.KEYCODE_ENTER) {
+                if (e.action == KeyEvent.ACTION_UP) { val f = currentFocus; (if (f != null && f.parent === sb) f else skipMain)?.performClick() }
+                return true
+            }
+            if (skipIsNext && sb is ViewGroup && sb.childCount > 1 && (e.keyCode == KeyEvent.KEYCODE_DPAD_LEFT || e.keyCode == KeyEvent.KEYCODE_DPAD_RIGHT)) {
+                if (e.action == KeyEvent.ACTION_DOWN) (if (e.keyCode == KeyEvent.KEYCODE_DPAD_LEFT) sb.getChildAt(0) else skipMain)?.requestFocus()
+                return true
+            }
+        } }
         if (!overlayOpen && nextBox == null) {
             val down = e.action == KeyEvent.ACTION_DOWN
             when (e.keyCode) {
@@ -537,12 +570,53 @@ class PlayerActivity : BaseActivity() {
     private val inPip get() = android.os.Build.VERSION.SDK_INT >= 24 && isInPictureInPictureMode
     override fun onPause() { super.onPause(); save(); introPrint.checkpoint(false); if (!inPip) player.pause() }
     // the small window closed: stopped (while it is open the screen is only paused, not stopped)
-    override fun onStop() { super.onStop(); player.pause() }
+    override fun onStop() { super.onStop(); player.pause(); try { session?.isActive = false } catch (e: Exception) {} }
 
     /** the admin site shows what is playing (only while it plays) */
     private fun tellNow() {
         if (!player.isPlaying && player.playbackState != androidx.media3.common.Player.STATE_BUFFERING) return
         Device.now(when { key.startsWith("e") -> "series"; key.startsWith("m") -> "movie"; key.startsWith("r") -> "recording"; else -> "video" }, title)
     }
-    override fun onDestroy() { super.onDestroy(); introPrint.checkpoint(true); player.release() }
+    override fun onDestroy() { super.onDestroy(); Device.nowStop(); introPrint.checkpoint(true); try { session?.release() } catch (e: Exception) {}; session = null; player.release() }
+
+    // ---- Bluetooth earbuds (owner, 4 Dec 2026: Huawei FreeClip, a double tap = pause / play): their play / pause
+    // reaches the app through a media session, only while a movie or an episode is on screen (never in Live TV) ----
+    private var session: android.media.session.MediaSession? = null
+    private fun sessionState() {
+        val s = session ?: return
+        try {
+            s.setPlaybackState(android.media.session.PlaybackState.Builder()
+                .setActions(android.media.session.PlaybackState.ACTION_PLAY or android.media.session.PlaybackState.ACTION_PAUSE or android.media.session.PlaybackState.ACTION_PLAY_PAUSE)
+                .setState(if (player.isPlaying) android.media.session.PlaybackState.STATE_PLAYING else android.media.session.PlaybackState.STATE_PAUSED, player.currentPosition, if (player.isPlaying) 1f else 0f)
+                .build())
+        } catch (e: Exception) {}
+    }
+    private fun sessionUp() {
+        if (session != null) { try { session?.isActive = true } catch (e: Exception) {}; sessionState(); return }
+        try {
+            val s = android.media.session.MediaSession(this, "saudi1-vod")
+            s.setCallback(object : android.media.session.MediaSession.Callback() {
+                override fun onPlay() { player.play(); view.showController() }
+                override fun onPause() { player.pause(); view.showController() }
+                override fun onMediaButtonEvent(i: android.content.Intent): Boolean {
+                    @Suppress("DEPRECATION") val k = i.getParcelableExtra<KeyEvent>(android.content.Intent.EXTRA_KEY_EVENT) ?: return super.onMediaButtonEvent(i)
+                    if (k.keyCode == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE || k.keyCode == KeyEvent.KEYCODE_HEADSETHOOK ||
+                        k.keyCode == KeyEvent.KEYCODE_MEDIA_PLAY || k.keyCode == KeyEvent.KEYCODE_MEDIA_PAUSE) {
+                        if (k.action == KeyEvent.ACTION_DOWN && k.repeatCount == 0) {
+                            when (k.keyCode) {
+                                KeyEvent.KEYCODE_MEDIA_PLAY -> player.play()
+                                KeyEvent.KEYCODE_MEDIA_PAUSE -> player.pause()
+                                else -> if (player.isPlaying) player.pause() else player.play()
+                            }
+                            view.showController()
+                        }
+                        return true
+                    }
+                    return super.onMediaButtonEvent(i)
+                }
+            })
+            s.isActive = true; session = s; sessionState()
+        } catch (e: Exception) {}
+    }
+    override fun onStart() { super.onStart(); if (::player.isInitialized) sessionUp() }
 }

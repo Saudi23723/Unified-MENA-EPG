@@ -29,10 +29,10 @@ public final class IntroPrint {
     static final int WIN = 2048;          // sound looked at per frame (about a third of a second)
     static final int BANDS = 33;          // 300 - 2000 Hz in 33 steps = 32 bits
     static final int LAG = 4;             // a frame is compared with the one a quarter of a second before
-    static final int PROBE = 96;          // 6 s of sound are enough to recognise the reference
+    static final int PROBE = 24;          // 1.5 s of sound recognise the reference (owner, 4 Dec 2026: the button 2 s into the intro, not 7)
     static final int BLOCK = 16;          // comparing two episodes: 1 s at a time
     static final float SAME_BLOCK = 0.30f;   // share of differing bits under which 1 s counts as the same sound
-    static final float SAME_PROBE = 0.25f;   // ... and the stricter one for recognising the reference
+    static final float SAME_PROBE = 0.22f;   // ... and the stricter one for recognising the reference (2 s: stricter still)
     static final int MIN_RUN = 15, MAX_RUN = 300;   // an intro: 15 s - 5 min
 
     /** one episode's fingerprint */
@@ -91,7 +91,7 @@ public final class IntroPrint {
             Ep e = ep; int[] r = ref; boolean[] ro = refOk;
             if (e == null || r == null || ro == null || e.start >= 0 || e.rate != refRate || r.length < PROBE) return;
             int g = e.lastG;
-            if (g < PROBE - 1 || g >= N || Math.abs(g - e.checkedG) < 8) return;
+            if (g < PROBE - 1 || g >= N || Math.abs(g - e.checkedG) < 4) return;
             e.checkedG = g;
             int from = g - PROBE + 1, have = 0;
             for (int i = from; i <= g; i++) if (e.ok[i]) have++;

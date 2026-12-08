@@ -370,6 +370,31 @@ object Resume {
     } catch (e: Exception) { emptyList() }
     /** take it off Continue watching (and forget where it was left) */
     fun remove(key: String) { App.prefs.edit().remove(pk(key)).remove("pos_$key").apply(); drop(key) }
+    /** an episode marked watched / not watched by hand (owner, 5 Dec 2026: "Mark watched" in the episodes) */
+    fun mark(key: String, watched: Boolean) {
+        val e = App.prefs.edit().remove(pk(key)).remove("pos_$key")
+        if (watched) e.putBoolean(dk(key), true) else e.remove(dk(key)).remove("done_$key")
+        e.apply(); drop(key)
+    }
+    /** every episode watched or started forgotten (owner, 8 Dec 2026); movies stay */
+    fun clearSeries(): Int {
+        val pre = listOf("pos_" + pl() + "_e", "done_" + pl() + "_e", "pos_e", "done_e")
+        val keys = App.prefs.all.keys.filter { k -> pre.any { k.startsWith(it) } }
+        val left = list().filterNot { it.optString("k").startsWith("e") }
+        val e = App.prefs.edit(); keys.forEach { e.remove(it) }
+        e.putString(lk(), JSONArray(left).toString()).apply()
+        return keys.size
+    }
+    /** every movie watched or started forgotten (owner, 5 Dec 2026: "Clear movies watched list"); series stay */
+    fun clearMovies(): Int {
+        val pre = listOf("pos_" + pl() + "_m", "done_" + pl() + "_m", "pos_m", "done_m")
+        val keys = App.prefs.all.keys.filter { k -> pre.any { k.startsWith(it) } }
+        val left = list().filterNot { it.optString("k").startsWith("m") }
+        val gone = list().size - left.size
+        val e = App.prefs.edit(); keys.forEach { e.remove(it) }
+        e.putString(lk(), JSONArray(left).toString()).apply()
+        return maxOf(gone, keys.count { it.contains("done_") })
+    }
     private fun drop(key: String) {
         App.prefs.edit().putString(lk(), JSONArray(list().filterNot { it.optString("k") == key }).toString()).apply()
     }

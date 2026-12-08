@@ -101,11 +101,14 @@ object TvUi {
                 v.animate().scaleX(if (f) 1.08f else 1f).scaleY(if (f) 1.08f else 1f).setDuration(120).start()
             }
             v.setOnClickListener { t.action() }
+            // a tile is never narrower than its label (12 tiles on a TV): the row then slides along with the focus
             val avail = a.resources.displayMetrics.widthPixels - dp(a, 64f)
-            row.addView(v, LinearLayout.LayoutParams(minOf(dp(a, 132f), avail / tiles.size.coerceAtLeast(1)), -2))
+            row.addView(v, LinearLayout.LayoutParams(minOf(dp(a, 132f), maxOf(dp(a, 104f), avail / tiles.size.coerceAtLeast(1))), -2))
             views += v
         }
-        box.addView(row, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(a, 18f) })
+        val slide = android.widget.HorizontalScrollView(a).apply { isHorizontalScrollBarEnabled = false; isFillViewport = true; clipChildren = false; clipToPadding = false }
+        slide.addView(row, FrameLayout.LayoutParams(-2, -2))
+        box.addView(slide, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(a, 18f) })
         root.addView(box, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM))
         root.alpha = 0f; root.animate().alpha(1f).setDuration(160).start()
         root.post { views.getOrNull(start.coerceIn(0, (views.size - 1).coerceAtLeast(0)))?.requestFocus() }

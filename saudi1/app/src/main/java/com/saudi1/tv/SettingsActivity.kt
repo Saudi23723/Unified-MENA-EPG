@@ -21,27 +21,50 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-/** Settings: account, picture, night dimming, clock, update, about. */
-class SettingsActivity : BaseActivity() {
-    private lateinit var list: LinearLayout
+/** Settings: account, picture, night dimming, clock, update, about.
+ *  The look (owner, 5 Dec 2026: "the settings page must look better and more professional, like TiviMate"): the
+ *  sections down the left, the chosen section's settings on the right; from Live TV (SettingsPanelActivity) a panel on
+ *  the right of the screen with the channel playing on behind it: the sections, OK opens one, Back goes back. */
+open class SettingsActivity : BaseActivity() {
     private val d by lazy { resources.displayMetrics.density }
+    protected open val panel = false
+
+    private class Row(val title: String, val value: String, val go: (() -> Unit)?)
+    private val sections = ArrayList<Pair<String, ArrayList<Row>>>()
+    private var cur = 0                 // the section shown
+    private var inSection = false       // panel: a section is open (else the list of sections)
+    private var focusRow = -1           // the row to give the focus back to after a change
+    private lateinit var rootV: android.widget.FrameLayout
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // "Update now" on Home: straight to the download (Updater.offer)
         if (savedInstanceState == null && intent.getBooleanExtra("update_now", false)) window.decorView.post { update() }
-        val scroll = ScrollView(this)
-        list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding((60 * d).toInt(), (34 * d).toInt(), (60 * d).toInt(), (60 * d).toInt()) }
-        scroll.addView(list)
-        setContentView(scroll)
+        rootV = android.widget.FrameLayout(this)
+        setContentView(rootV)
         build()
     }
 
     override fun onResume() { super.onResume(); build() }
 
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        // the panel: Back from a section goes to the sections first
+        if (panel && inSection) { inSection = false; focusRow = -1; render(); return }
+        @Suppress("DEPRECATION") super.onBackPressed()
+    }
+
     private fun build() {
-        list.removeAllViews()
-        list.addView(TextView(this).apply { text = "Settings"; textSize = 30f; setTypeface(typeface, Typeface.BOLD) })
+        // the row that has the focus now comes back focused after the change (a switch turned on stays chosen)
+        val f = currentFocus
+        if (f != null && f.tag is Int) focusRow = f.tag as Int
+        sections.clear()
+        rows()
+        if (cur >= sections.size) cur = 0
+        render()
+    }
+
+    private fun rows() {
         section("Account")
         val exp = if (Device.expires > 0) SimpleDateFormat("d MMM yyyy", Locale.ENGLISH).format(Date(Device.expires)) else "—"
         row("Device code", Device.pretty, null)
@@ -59,6 +82,23 @@ class SettingsActivity : BaseActivity() {
         }
         row("Arrange groups and channels", if (Arrange.any) "Your own order · ${Arrange.hiddenGroups.size} groups and ${Arrange.hiddenChannels.size} channels hidden" else "Live TV, Movies and Series: move or hide groups, hide channels") { startActivity(android.content.Intent(this, ArrangeActivity::class.java)) }
         // no Theme row (owner, 2 Dec 2026: "remove all themes, keep only the default one")
+
+        section("Movies and Series")
+        val watchedMovies = Resume.list().count { it.optString("k").startsWith("m") }
+        row("Clear watched movies", if (watchedMovies > 0) "$watchedMovies in Continue watching · forget every movie watched or started" else "Forget every movie watched or started") {
+            AlertDialog.Builder(this).setTitle("Clear watched movies?")
+                .setMessage("Every movie you watched or started is forgotten on this device: Continue watching, the places kept and the ✓ marks. Series stay as they are.")
+                .setPositiveButton("Clear") { _, _ -> Resume.clearMovies(); android.widget.Toast.makeText(this, "Watched movies cleared", android.widget.Toast.LENGTH_SHORT).show(); build() }
+                .setNegativeButton("Cancel", null).show()
+        }
+
+        val watchedSeries = Resume.list().count { it.optString("k").startsWith("e") }
+        row("Clear watched series", if (watchedSeries > 0) "$watchedSeries in Continue watching · forget every episode watched or started" else "Forget every episode watched or started") {
+            AlertDialog.Builder(this).setTitle("Clear watched series?")
+                .setMessage("Every episode you watched or started is forgotten on this device: Continue watching, the places kept and the ✓ marks. Movies stay as they are.")
+                .setPositiveButton("Clear") { _, _ -> Resume.clearSeries(); android.widget.Toast.makeText(this, "Watched series cleared", android.widget.Toast.LENGTH_SHORT).show(); build() }
+                .setNegativeButton("Cancel", null).show()
+        }
 
         section("Picture")
         val sizes = arrayOf("Fit", "Stretch", "Zoom"); val modes = intArrayOf(0, 3, 4)  // AspectRatioFrameLayout modes
@@ -261,19 +301,138 @@ class SettingsActivity : BaseActivity() {
         dlg.listView?.setSelection(at)
     }
 
-    private fun section(t: String) {
-        list.addView(TextView(this).apply {
-            text = t; textSize = 15f; setTextColor(getColor(R.color.accent)); setTypeface(typeface, Typeface.BOLD)
-            setPadding((6 * d).toInt(), (24 * d).toInt(), 0, (8 * d).toInt())
-        })
-    }
+    private fun section(t: String) { sections.add(t to ArrayList()) }
 
     private fun row(title: String, value: String, go: (() -> Unit)?) {
+        if (sections.isEmpty()) section("Settings")
+        sections.last().second.add(Row(title, value, go))
+    }
+
+    private val ICONS = mapOf("Account" to "👤", "Movies and Series" to "🎬", "Picture" to "▭", "VPN" to "🛡", "Backup" to "☁",
+        "Parental lock" to "🔒", "Reminders" to "⏰", "Recordings" to "⏺", "App" to "ⓘ")
+
+    /** draws the screen from the sections: the full page, or the panel over Live TV */
+    private fun render() {
+        rootV.removeAllViews()
+        if (sections.isEmpty()) return
+        val white = 0xFFFFFFFF.toInt()
+        if (panel) {
+            // over Live TV: a dark glass panel on the right, the picture showing on the left
+            rootV.setBackgroundColor(0x33000000)
+            val card = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL; setPadding((14 * d).toInt(), (24 * d).toInt(), (14 * d).toInt(), (14 * d).toInt())
+                background = android.graphics.drawable.GradientDrawable().apply { setColor(0xF2181B22.toInt()); cornerRadius = 22 * d }
+            }
+            card.addView(TextView(this).apply {
+                text = if (inSection) "‹  " + sections[cur].first else "Settings"; textSize = 22f; setTextColor(white)
+                typeface = Typeface.create("sans-serif-medium", Typeface.BOLD); setPadding((14 * d).toInt(), 0, (14 * d).toInt(), (14 * d).toInt())
+            })
+            val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+            if (!inSection) sections.forEachIndexed { i, (name, _) ->
+                list.addView(navItem(name, i == cur, true) { cur = i; inSection = true; focusRow = -1; render() }.also { it.tag = 1000 + i })
+            } else sections[cur].second.forEachIndexed { i, r -> list.addView(rowView(r, i, compact = true)) }
+            card.addView(ScrollView(this).apply { isVerticalScrollBarEnabled = false; addView(list) }, LinearLayout.LayoutParams(-1, 0, 1f))
+            val w = (resources.displayMetrics.widthPixels * 0.40f).toInt().coerceAtLeast((380 * d).toInt())
+            rootV.addView(card, android.widget.FrameLayout.LayoutParams(w, -1, android.view.Gravity.END).apply {
+                setMargins(0, (24 * d).toInt(), (24 * d).toInt(), (24 * d).toInt())
+            })
+            card.translationX = 60 * d; card.alpha = 0f; card.animate().translationX(0f).alpha(1f).setDuration(180).start()
+            focusIn(list, if (inSection) focusRow else 1000 + cur)
+            return
+        }
+        // the full page: a column of sections on the left, the section's settings on the right
+        rootV.setBackgroundColor(getColor(R.color.bg))
+        val narrow = resources.configuration.screenWidthDp < 600
+        val page = LinearLayout(this).apply { orientation = if (narrow) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL }
+        val nav = LinearLayout(this).apply {
+            orientation = if (narrow) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
+            setPadding((28 * d).toInt(), (30 * d).toInt(), (14 * d).toInt(), (20 * d).toInt())
+        }
+        if (!narrow) {
+            nav.addView(TextView(this).apply { text = "Settings"; textSize = 28f; setTextColor(white); typeface = Typeface.create("sans-serif-medium", Typeface.BOLD); setPadding((12 * d).toInt(), 0, 0, (4 * d).toInt()) })
+            nav.addView(TextView(this).apply { text = "Device ${Device.pretty}   ·   ${BuildConfig.VERSION_NAME}"; textSize = 13f; setTextColor(0x99FFFFFF.toInt()); setPadding((12 * d).toInt(), 0, 0, (18 * d).toInt()) })
+        }
+        sections.forEachIndexed { i, (name, _) ->
+            nav.addView(navItem(name, i == cur, false) { }.also { v ->
+                v.tag = 1000 + i
+                // moving down the sections shows each one on the right at once (as the TV's own settings do)
+                // moving down the sections: only the one shown is marked (green), the one with the focus is white
+                v.setOnFocusChangeListener { _, f ->
+                    if (f && cur != i) { cur = i; focusRow = -1; showRows(page) }
+                    for (k in 0 until nav.childCount) { val n = nav.getChildAt(k); val t = n.tag as? Int ?: continue
+                        if (t >= 1000) paintNav(n, t - 1000 == cur, n.isFocused) }
+                }
+                v.setOnClickListener { cur = i; showRows(page); (page.getChildAt(1) as? ViewGroup)?.let { firstFocusable(it)?.requestFocus() } }
+            })
+        }
+        val navScroll: ViewGroup = if (narrow) android.widget.HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(nav) }
+            else ScrollView(this).apply { isVerticalScrollBarEnabled = false; addView(nav) }
+        page.addView(navScroll, if (narrow) LinearLayout.LayoutParams(-1, -2) else LinearLayout.LayoutParams((resources.displayMetrics.widthPixels * 0.27f).toInt(), -1))
+        page.addView(ScrollView(this).apply { isVerticalScrollBarEnabled = false }, if (narrow) LinearLayout.LayoutParams(-1, 0, 1f) else LinearLayout.LayoutParams(0, -1, 1f))
+        rootV.addView(page)
+        showRows(page)
+        if (focusRow >= 0) focusIn(page.getChildAt(1) as ViewGroup, focusRow) else focusIn(nav, 1000 + cur)
+    }
+
+    /** the settings of the section shown, on the right of the page */
+    private fun showRows(page: LinearLayout) {
+        val scroll = page.getChildAt(1) as ScrollView
+        scroll.removeAllViews()
+        val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding((20 * d).toInt(), (34 * d).toInt(), (48 * d).toInt(), (48 * d).toInt()) }
+        list.addView(TextView(this).apply { text = sections[cur].first; textSize = 22f; setTextColor(0xFFFFFFFF.toInt()); typeface = Typeface.create("sans-serif-medium", Typeface.BOLD); setPadding((6 * d).toInt(), 0, 0, (14 * d).toInt()) })
+        sections[cur].second.forEachIndexed { i, r -> list.addView(rowView(r, i, compact = false)) }
+        scroll.addView(list)
+    }
+
+    private fun focusIn(g: ViewGroup, tag: Int) {
+        g.post { (g.findViewWithTag<View>(tag) ?: firstFocusable(g))?.requestFocus() }
+    }
+    private fun firstFocusable(g: ViewGroup): View? {
+        for (i in 0 until g.childCount) {
+            val c = g.getChildAt(i)
+            if (c.isFocusable && c.visibility == View.VISIBLE) return c
+            if (c is ViewGroup) firstFocusable(c)?.let { return it }
+        }
+        return null
+    }
+
+    private fun paintNav(v: View, chosen: Boolean, focused: Boolean) {
+        v.background = android.graphics.drawable.GradientDrawable().apply {
+            cornerRadius = 14 * d; setColor(when { focused -> 0xFFFFFFFF.toInt(); chosen -> 0x2610B981; else -> 0 })
+        }
+        (v as? LinearLayout)?.let { l -> for (k in 0 until l.childCount) (l.getChildAt(k) as? TextView)?.setTextColor(if (focused) 0xFF0B0E14.toInt() else if (chosen) 0xFF34D399.toInt() else 0xFFFFFFFF.toInt()) }
+    }
+
+    private fun navItem(name: String, chosen: Boolean, arrow: Boolean, go: () -> Unit): View {
+        val v = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER_VERTICAL; isFocusable = true; isClickable = true
+            setPadding((14 * d).toInt(), (12 * d).toInt(), (14 * d).toInt(), (12 * d).toInt())
+        }
+        v.addView(TextView(this).apply { text = ICONS[name] ?: "•"; textSize = 17f; gravity = android.view.Gravity.CENTER }, LinearLayout.LayoutParams((30 * d).toInt(), -2))
+        v.addView(TextView(this).apply { text = name; textSize = 17f; typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL); setPadding((10 * d).toInt(), 0, 0, 0) },
+            LinearLayout.LayoutParams(0, -2, 1f))
+        if (arrow) v.addView(TextView(this).apply { text = "›"; textSize = 20f })
+        paintNav(v, chosen, false)
+        v.setOnFocusChangeListener { _, f -> paintNav(v, chosen, f) }
+        v.setOnClickListener { go() }
+        return v
+    }
+
+    private fun rowView(row: Row, index: Int, compact: Boolean): View {
+        val title = row.title; val value = row.value; val go = row.go
         val r = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
             setBackgroundResource(R.drawable.item_bg); isFocusable = go != null; isClickable = go != null
-            setPadding((18 * d).toInt(), 0, (18 * d).toInt(), 0)
-            if (go != null) setOnClickListener { go() }
+            setPadding((18 * d).toInt(), if (compact) (10 * d).toInt() else 0, (18 * d).toInt(), if (compact) (10 * d).toInt() else 0)
+            tag = index
+            if (go != null) setOnClickListener { focusRow = index; go() }
+        }
+        if (compact) {
+            // the panel is narrow: the value goes under the title
+            r.orientation = LinearLayout.VERTICAL; r.gravity = android.view.Gravity.CENTER_VERTICAL or android.view.Gravity.START
+            r.addView(TextView(this).apply { text = title; textSize = 16f; setTypeface(typeface, Typeface.BOLD); setTextColor(getColorStateList(R.color.on_focus)); isDuplicateParentStateEnabled = true })
+            if (value.isNotEmpty()) r.addView(TextView(this).apply { text = value; textSize = 13f; setTextColor(getColorStateList(R.color.on_focus2)); isDuplicateParentStateEnabled = true; maxLines = 2 })
+            return r.also { it.layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = (4 * d).toInt() } }
         }
         val a = TextView(this).apply { text = title; textSize = 17f; setTypeface(typeface, Typeface.BOLD); setTextColor(getColorStateList(R.color.on_focus)); isDuplicateParentStateEnabled = true }
         // On / Off settings show a switch: green ON, grey OFF (owner, 11 Nov 2026); the rest of the text stays beside it
@@ -291,8 +450,8 @@ class SettingsActivity : BaseActivity() {
             }
             r.addView(sw, LinearLayout.LayoutParams((64 * d).toInt(), (30 * d).toInt()).apply { marginStart = (14 * d).toInt() })
         }
-        list.addView(r, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (58 * d).toInt()).apply { bottomMargin = (6 * d).toInt() })
-        if (list.findFocus() == null && go != null) r.post { if (list.findFocus() == null) r.requestFocus() }
+        r.layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (58 * d).toInt()).apply { bottomMargin = (6 * d).toInt() }
+        return r
     }
 
     /** a small picture of Home in a theme: its background and glows, the colour band, three tiles (the first one
@@ -381,4 +540,9 @@ class SettingsActivity : BaseActivity() {
             Updater.install(this@SettingsActivity, n)
         }
     }
+}
+
+/** Settings opened from Live TV (owner, 5 Dec 2026, like TiviMate): a panel on the right, the channel playing on behind */
+class SettingsPanelActivity : SettingsActivity() {
+    override val panel = true
 }
