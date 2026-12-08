@@ -43,6 +43,25 @@ class FlightPlan {
     var etdMin: Int? = null
     /** The fuel the tanks must still hold on landing (VFR day: 30 minutes, night: 45; 91.151). */
     var reserveMin = 30
+    /** Airfields to divert to. */
+    val alternates = ArrayList<Waypoint>()
+
+    /** The alternate that is farthest away at the worst point of the route: the nearest one from each point, the largest of those. */
+    class AltReserve(val nm: Double, val minutes: Double, val worstFrom: String, val to: String, val detail: List<String>)
+
+    fun alternateReserve(tasKt: Double): AltReserve? {
+        if (alternates.isEmpty() || points.isEmpty() || tasKt <= 0) return null
+        val detail = ArrayList<String>()
+        var worst: Triple<Double, String, String>? = null
+        for (p in points) {
+            val near = alternates.minByOrNull { Nav.distanceNm(p.lat, p.lon, it.lat, it.lon) } ?: continue
+            val d = Nav.distanceNm(p.lat, p.lon, near.lat, near.lon)
+            detail.add("%s → %s  %.0f nm".format(p.id, near.id, d))
+            if (worst == null || d > worst.first) worst = Triple(d, p.id, near.id)
+        }
+        val w = worst ?: return null
+        return AltReserve(w.first, w.first * 60.0 / tasKt, w.second, w.third, detail)
+    }
 
     /** One line of the navigation log: a leg with everything that is true of it by its end. */
     class Row(
@@ -181,6 +200,7 @@ class FlightPlan {
         // belong to the plan, not to the map: every page that loads the plan has to see them, or a
         // Direct-To looks like no flight at all to the nav log.
         .put("act", active)
+        .put("alts", JSONArray().apply { for (p in alternates) put(JSONArray().put(p.id).put(p.lat).put(p.lon)) })
         .put("dct", direct?.let { JSONArray().put(it.id).put(it.lat).put(it.lon) } ?: JSONObject.NULL)
         .put("lw", JSONObject().apply { for ((k, v) in legWinds) put(k.toString(), JSONArray().put(v.first).put(v.second).put(v.third ?: JSONObject.NULL)) })
 
@@ -206,6 +226,9 @@ class FlightPlan {
             etdMin = if (o.isNull("etd")) null else o.optInt("etd")
             reserveMin = o.optInt("res", 30)
             active = o.optInt("act", 1).coerceAtLeast(1)
+            o.optJSONArray("alts")?.let { a ->
+                for (i in 0 until a.length()) a.optJSONArray(i)?.let { alternates.add(Waypoint(it.getString(0), it.getDouble(1), it.getDouble(2))) }
+            }
             o.optJSONArray("dct")?.let { direct = Waypoint(it.getString(0), it.getDouble(1), it.getDouble(2)) }
             o.optJSONObject("lw")?.let { w ->
                 for (k in w.keys()) w.optJSONArray(k)?.let { a -> legWinds[k.toInt()] = Triple(a.optInt(0), a.optInt(1), if (a.isNull(2)) null else a.optInt(2)) }

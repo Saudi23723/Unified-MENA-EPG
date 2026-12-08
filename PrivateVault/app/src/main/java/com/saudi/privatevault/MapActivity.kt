@@ -2563,7 +2563,74 @@ class MapActivity : BaseActivity(), NeonHost {
         box.addView(sheetRow("Wind", w))
         box.addView(View(this).apply { setBackgroundColor(0xFF2B323C.toInt()) }, LinearLayout.LayoutParams(-1, 1))
         box.addView(sheetRow("Insert a point", "tap and hold the line"))
+        legBriefInto(box, i)
+        // The brief can run long: the sheet scrolls.
+        val sv = android.widget.ScrollView(this).apply { setBackgroundColor(EfbUi.BG) }
+        dlg.setView(sv); sv.addView(box)
         dlg.show()
+    }
+
+    /**
+     * The leg's briefing, under its figures: the time and heading, the lowest safe altitude with
+     * the obstacles near the line, the airspace crossed at the planned altitude, and a VOR to fix
+     * the leg's end by. Worked out in the background and filled in when ready.
+     */
+    private fun legBriefInto(box: LinearLayout, i: Int) {
+        val a = plan.points[i - 1]; val bPt = plan.points[i]
+        val alt = plan.altitude
+        val leg = plan.leg(a, bPt, i - 1)
+        box.addView(sheetHeader("LEG BRIEF · %,d FT".format(alt)))
+        box.addView(sheetRow("Time · GS", "%s · %d kt".format(FlightPlan.hm(leg.minutes), Math.round(leg.gs).toInt())))
+        box.addView(sheetRow("Heading", "${Nav.deg(leg.mh)}M (WCA %+d°)".format(Math.round(leg.wca).toInt())))
+        val wait = EfbUi.text(this, "Checking terrain, obstacles and airspace…", 13f, 0xFF8E9299.toInt())
+            .apply { setPadding(dp(16), dp(10), dp(16), dp(14)) }
+        box.addView(wait)
+        val ctx = applicationContext
+        Thread {
+            val br = try { LegBrief.build(ctx, a, bPt, alt) } catch (e: Exception) { null }
+            runOnUiThread {
+                box.removeView(wait)
+                if (br == null) { box.addView(sheetRow("Brief", "not available")); return@runOnUiThread }
+                box.addView(sheetHeader("SAFETY"))
+                val msaTxt = br.msa?.let { "%,d ft".format(it) } ?: "terrain not loaded"
+                val low = br.msa != null && alt < br.msa
+                box.addView(LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL; layoutDirection = View.LAYOUT_DIRECTION_LTR
+                    setPadding(dp(16), dp(11), dp(16), dp(11))
+                    addView(EfbUi.text(this@MapActivity, "Min safe altitude", 14f, 0xFFD6DCE4.toInt()), LinearLayout.LayoutParams(0, -2, 1f))
+                    addView(EfbUi.ltr(EfbUi.text(this@MapActivity, msaTxt + if (low) "  ⚠ above your %,d".format(alt) else "", 14f,
+                        if (low) 0xFFFF6B6B.toInt() else 0xFF30D158.toInt(), bold = true, mono = true)))
+                })
+                box.addView(EfbUi.text(this, "1,000 ft over the highest ground or obstacle within %.0f nm (2,000 ft over ground above 5,000 ft)".format(LegBrief.CORRIDOR_NM),
+                    11f, 0xFF8E9299.toInt()).apply { setPadding(dp(16), 0, dp(16), dp(6)) })
+                if (br.obstacles.isEmpty()) box.addView(sheetRow("Obstacles within %.0f nm".format(LegBrief.CORRIDOR_NM), "none listed"))
+                else {
+                    box.addView(sheetRow("Obstacles within %.0f nm".format(LegBrief.CORRIDOR_NM), "${br.obstacles.size} tallest"))
+                    for (o in br.obstacles) box.addView(sheetRow("  ${o.obstacle.name}, %.1f nm off".format(o.offsetNm),
+                        "%,d MSL (%,d AGL)".format(o.obstacle.topFt, o.obstacle.aglFt)))
+                }
+                box.addView(sheetHeader("AIRSPACE CROSSED"))
+                if (Airspace.areas.isEmpty()) box.addView(sheetRow("Airspace", "not loaded — turn it on in the map layers"))
+                else if (br.crossed.isEmpty()) box.addView(sheetRow("Airspace", "none on this line"))
+                else for (c in br.crossed) {
+                    val ar = c.area
+                    box.addView(LinearLayout(this).apply {
+                        orientation = LinearLayout.VERTICAL; layoutDirection = View.LAYOUT_DIRECTION_LTR
+                        setPadding(dp(16), dp(8), dp(16), dp(8))
+                        addView(EfbUi.text(this@MapActivity, "${LegBrief.kindName(ar.kind)} · ${ar.name}", 14f,
+                            Airspace.color(ar.kind) or 0xFF404040.toInt(), bold = true))
+                        addView(EfbUi.text(this@MapActivity, "Floor ${ar.low.ifEmpty { "?" }} → ceiling ${ar.high.ifEmpty { "?" }}" +
+                            (if (c.inBand) "  ·  ⚠ you are inside it at %,d ft".format(alt) else "  ·  clear at %,d ft".format(alt)),
+                            12.5f, if (c.inBand) 0xFFFFB020.toInt() else 0xFFB0B8C2.toInt()))
+                        if (ar.note.isNotEmpty()) addView(EfbUi.text(this@MapActivity, ar.note, 12f, 0xFF8E9299.toInt()))
+                    })
+                }
+                box.addView(sheetHeader("FIX THE LEG END"))
+                box.addView(sheetRow("VOR", br.vor ?: "none within 45 nm"))
+                box.addView(EfbUi.text(this, "For planning. The FAA chart and an official briefing are the reference.", 11f, 0xFF8E9299.toInt())
+                    .apply { setPadding(dp(16), dp(10), dp(16), dp(16)) })
+            }
+        }.start()
     }
 
     /** One point of the route: what it is, where it is, and what may be done with it. */

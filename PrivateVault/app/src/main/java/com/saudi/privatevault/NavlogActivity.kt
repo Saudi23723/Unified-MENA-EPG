@@ -386,7 +386,68 @@ class NavlogActivity : BaseActivity() {
         add(metric("ETA", plan.clock(r.minutes), 0xFF64D2FF.toInt()))
         add(metric("FLIGHT FUEL", "%.1f g".format(r.fuelGal), if (r.reserveKept) 0xFFFFFFFF.toInt() else 0xFFFF453A.toInt()))
         add(metric("TAXI FUEL", "%.1f g".format(profile.taxiGal)))
+        // The alternate's fuel, worked out from the worst point of the route; a tap shows how.
+        val alt = plan.alternateReserve(profile.cruiseTas)
+        val altGal = (alt?.minutes ?: 0.0) / 60.0 * profile.cruiseGph
+        add(metric("ALTERNATE", alt?.let { "%.1f g".format(altGal) } ?: "＋ add", 0xFF64D2FF.toInt()).apply { setOnClickListener { alternates() } })
+        val need = r.fuelGal + r.reserveGal + altGal + profile.taxiGal
+        add(metric("TOTAL REQ", "%.1f g".format(need), if (need <= plan.fuelOnBoard + 1e-9) 0xFF30D158.toInt() else 0xFFFF453A.toInt())
+            .apply { setOnClickListener { alternates() } })
         return android.widget.HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(s) }
+    }
+
+    /**
+     * The alternate airfields, and the fuel kept for them: from each point of the route, the nearest
+     * alternate; the farthest of those is the one planned for, at cruise speed and burn.
+     */
+    private fun alternates() {
+        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(8), dp(20), dp(4)) }
+        val alt = plan.alternateReserve(profile.cruiseTas)
+        if (plan.alternates.isEmpty()) box.addView(EfbUi.text(this, "No alternate yet. Add one by its code (KSNS, E16…).", 13.5f, 0xFFB0B8C2.toInt()))
+        else {
+            box.addView(EfbUi.text(this, "Alternates: " + plan.alternates.joinToString("  ") { it.id }, 14f, 0xFFFFFFFF.toInt(), bold = true))
+            if (alt != null) {
+                val gal = alt.minutes / 60.0 * profile.cruiseGph
+                box.addView(EfbUi.text(this, "\nFor each point of the route, the nearest alternate:", 12.5f, 0xFF8FA3B8.toInt()))
+                for (d in alt.detail) box.addView(EfbUi.text(this, "  $d", 12.5f, 0xFFD6DCE4.toInt(), mono = true))
+                box.addView(EfbUi.text(this, "\nWorst point: %s → %s, %.0f nm\nTime = %.0f nm × 60 / %.0f kt = %.0f min\nFuel = %.0f min × %.1f gph = %.1f gal"
+                    .format(alt.worstFrom, alt.to, alt.nm, alt.nm, profile.cruiseTas, alt.minutes, alt.minutes, profile.cruiseGph, gal),
+                    13f, 0xFF64D2FF.toInt(), bold = true))
+                val r = result
+                if (r != null) {
+                    val need = r.fuelGal + r.reserveGal + gal + profile.taxiGal
+                    box.addView(EfbUi.text(this, "\nTrip %.1f + reserve %.1f + alternate %.1f + taxi %.1f = %.1f gal\nOn board %.1f gal — %s"
+                        .format(r.fuelGal, r.reserveGal, gal, profile.taxiGal, need, plan.fuelOnBoard,
+                            if (need <= plan.fuelOnBoard + 1e-9) "enough ✓" else "NOT enough ⚠"),
+                        13f, if (need <= plan.fuelOnBoard + 1e-9) 0xFF30D158.toInt() else 0xFFFF453A.toInt()))
+                }
+            }
+        }
+        val dlg = MaterialAlertDialogBuilder(this).setTitle("🛬 Alternate airfields").setView(android.widget.ScrollView(this).apply { addView(box) })
+            .setPositiveButton("＋ Add") { _, _ -> addAlternate() }
+            .setNegativeButton(R.string.cancel, null)
+        if (plan.alternates.isNotEmpty()) dlg.setNeutralButton("Remove…") { _, _ ->
+            val ids = plan.alternates.map { it.id }.toTypedArray()
+            MaterialAlertDialogBuilder(this).setTitle("Remove an alternate").setItems(ids) { _, w ->
+                plan.alternates.removeAt(w); plan.save(this); rebuild()
+            }.show()
+        }
+        dlg.show()
+    }
+
+    private fun addAlternate() {
+        val input = EditText(this).apply {
+            hint = "KSNS"
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS
+            setSingleLine(); setPadding(dp(20), dp(12), dp(20), dp(12))
+        }
+        MaterialAlertDialogBuilder(this).setTitle("Add an alternate").setView(input)
+            .setPositiveButton("Add") { _, _ ->
+                val w = resolve(input.text.toString())
+                if (w == null) { toast("Not found: ${input.text}"); return@setPositiveButton }
+                if (plan.alternates.none { it.id == w.id }) plan.alternates.add(w)
+                plan.save(this); rebuild(); alternates()
+            }.setNegativeButton(R.string.cancel, null).show()
     }
 
     private fun cell(t: String, w: Int, color: Int = 0xFFE6EAF0.toInt(), bold: Boolean = false, size: Float = 12f,
@@ -768,10 +829,46 @@ class NavlogActivity : BaseActivity() {
         btn(l2, "↗ Share", 0xFF48484A.toInt()) { share() }
         val l3 = line()
         btn(l3, "📤 Flight plan PDF (profile + log)", 0xFF0A84FF.toInt()) { planPdf() }
+        btn(l3, "🛬 Alternates (${plan.alternates.size})", 0xFF48484A.toInt()) { alternates() }
+        val l4 = line()
+        btn(l4, "📑 Briefing pack (pick sections → PDF)", 0xFFE07A1F.toInt()) { briefingPack() }
         return wrap
     }
 
     private fun toast(s: String) = Toast.makeText(this, s, Toast.LENGTH_SHORT).show()
+
+    /** The briefing pack: the sections ticked (remembered for next time), then printed or kept as a PDF. */
+    private fun briefingPack() {
+        val r = result ?: return
+        val saved = prefs.getString("brief_pack_pick", "111111") ?: "111111"
+        val pick = BooleanArray(BriefingPack.SECTIONS.size) { saved.getOrElse(it) { '1' } == '1' }
+        MaterialAlertDialogBuilder(this).setTitle("📑 Briefing pack — sections")
+            .setMultiChoiceItems(BriefingPack.SECTIONS, pick) { _, w, on -> pick[w] = on }
+            .setPositiveButton("Make PDF") { _, _ ->
+                prefs.edit().putString("brief_pack_pick", pick.joinToString("") { if (it) "1" else "0" }).apply()
+                if (pick.none { it }) { toast("Pick at least one section"); return@setPositiveButton }
+                toast("Making the briefing pack… (weather and fixes take a few seconds)")
+                val pl = plan; val pr = profile
+                lifecycleScope.launch {
+                    val html = withContext(Dispatchers.IO) {
+                        try { BriefingPack.html(applicationContext, pl, r, pr, pick) } catch (e: Throwable) { null }
+                    }
+                    if (html == null) { toast("The briefing pack could not be made."); return@launch }
+                    val title = "Briefing ${pts.firstOrNull()?.id ?: ""}-${pts.lastOrNull()?.id ?: ""}"
+                    val web = android.webkit.WebView(this@NavlogActivity)
+                    web.webViewClient = object : android.webkit.WebViewClient() {
+                        override fun onPageFinished(v: android.webkit.WebView, url: String) {
+                            getSystemService(android.print.PrintManager::class.java).print(title,
+                                v.createPrintDocumentAdapter(title),
+                                android.print.PrintAttributes.Builder()
+                                    .setMediaSize(android.print.PrintAttributes.MediaSize.NA_LETTER).build())
+                        }
+                    }
+                    web.loadDataWithBaseURL(null, html, "text/html", "utf-8", null)
+                    printWeb = web
+                }
+            }.setNegativeButton(R.string.cancel, null).show()
+    }
 
     /** The one-page flight plan: summary, the ground along the route under the planned height, and the log. */
     private fun planPdf() {
@@ -1020,7 +1117,11 @@ class NavlogActivity : BaseActivity() {
             val varTxt = "%.0f°%s".format(Math.abs(variation), if (variation >= 0) "W" else "E")
             rows.append("<tr>")
             rows.append("<td class='fix'>${e(x.to.id)}</td>")        // Check point
-            rows.append("<td></td><td></td>")                         // VOR ident, freq
+            // VOR ident and frequency: the nearest beacon to the check point, with its radial.
+            val vr = LegBrief.vorRef(this, x.to.lat, x.to.lon)
+            if (vr != null) rows.append("<td>${e(vr.vor.id)}<br><span style='font-size:7px'>R-%03d/%.0f</span></td><td>%s</td>"
+                .format(vr.radial, vr.distNm, if (vr.vor.freq > 0) "%.1f".format(java.util.Locale.US, vr.vor.freq) else ""))
+            else rows.append("<td></td><td></td>")
             rows.append("<td>DCT</td>")                               // Course (route)
             rows.append("<td>${"%,d".format(x.altFt)}</td>")          // Altitude
             rows.append("<td>${"%03d/%d".format(x.windDir, x.windKt)}</td>")
