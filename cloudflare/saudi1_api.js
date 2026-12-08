@@ -373,6 +373,8 @@ a.btn{display:block;margin-top:22px;background:#10b981;color:#04130d;font-weight
     // the app file itself from here (owner, 2 Dec 2026: a Chromecast got "problem parsing the package" from Downloader):
     // GitHub now sends the file from release-assets.githubusercontent.com, a host some TVs' networks / DNS do not reach,
     // so this link no longer sends the device there: it fetches the file and hands it over itself, as an .apk
+    // the owner's admin app (owner, 5 Dec 2026): saudi1.1saifsaudi.workers.dev/admin-app
+    if (p === "/admin-app" || p === "/admin-app/") return Response.redirect("https://github.com/Saudi23723/Unified-MENA-EPG/releases/download/saudi-admin/SAUDI_Admin.apk", 302);
     if (p === "/apk" || p === "/apk/" || p === "/apk/SAUDI1.apk") {
       const r = await fetch("https://github.com/Saudi23723/Unified-MENA-EPG/releases/download/saudi1/SAUDI1.apk", { redirect: "follow" });
       if (!r.ok) return Response.redirect("https://github.com/Saudi23723/Unified-MENA-EPG/releases/download/saudi1/SAUDI1.apk", 302);
