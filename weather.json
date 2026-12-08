@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-08T15:21:37.722Z",
+  "updated_at": "2026-12-08T15:28:45.262Z",
   "source": "Open-Meteo",
   "cities": [
     {
@@ -29,14 +29,14 @@
           "code": 3,
           "max": 8.3,
           "min": 2.8,
-          "rain": 35
+          "rain": 25
         },
         {
           "date": "2026-12-10",
           "code": 3,
           "max": 10.5,
           "min": 6.0,
-          "rain": 3
+          "rain": 5
         },
         {
           "date": "2026-12-11",
@@ -50,14 +50,14 @@
           "code": 61,
           "max": 11.5,
           "min": 6.2,
-          "rain": 34
+          "rain": 26
         },
         {
           "date": "2026-12-13",
           "code": 61,
           "max": 13.0,
           "min": 6.5,
-          "rain": 35
+          "rain": 43
         },
         {
           "date": "2026-12-14",
@@ -121,14 +121,14 @@
           "code": 61,
           "max": 19.1,
           "min": 15.0,
-          "rain": 33
+          "rain": 20
         },
         {
           "date": "2026-12-13",
           "code": 3,
           "max": 20.3,
           "min": 12.6,
-          "rain": 25
+          "rain": 18
         },
         {
           "date": "2026-12-14",
@@ -242,7 +242,7 @@
           "code": 0,
           "max": 29.2,
           "min": 24.2,
-          "rain": 10
+          "rain": 15
         },
         {
           "date": "2026-12-10",
@@ -291,14 +291,14 @@
       "country": "بريطانيا",
       "latitude": 51.5074,
       "longitude": -0.1278,
-      "temperature_c": 9.4,
-      "humidity": 75,
+      "temperature_c": 9.3,
+      "humidity": 76,
       "wind_speed": 8.6,
       "rain_chance": 0,
       "condition": "غائم",
       "weather_code": 3,
       "observed_at": "2026-12-08T15:15",
-      "feels_c": 7.0,
+      "feels_c": 6.9,
       "utc_offset": 0,
       "days": [
         {
@@ -362,14 +362,14 @@
       "country": "بريطانيا",
       "latitude": 53.4808,
       "longitude": -2.2426,
-      "temperature_c": 9.6,
-      "humidity": 89,
-      "wind_speed": 5.4,
+      "temperature_c": 9.4,
+      "humidity": 90,
+      "wind_speed": 6.1,
       "rain_chance": 47,
       "condition": "رذاذ خفيف",
       "weather_code": 51,
       "observed_at": "2026-12-08T15:15",
-      "feels_c": 8.3,
+      "feels_c": 8.0,
       "utc_offset": 0,
       "days": [
         {
