@@ -92,6 +92,14 @@ open class SettingsActivity : BaseActivity() {
                 .setNegativeButton("Cancel", null).show()
         }
 
+        val watchedSeries = Resume.list().count { it.optString("k").startsWith("e") }
+        row("Clear watched series", if (watchedSeries > 0) "$watchedSeries in Continue watching · forget every episode watched or started" else "Forget every episode watched or started") {
+            AlertDialog.Builder(this).setTitle("Clear watched series?")
+                .setMessage("Every episode you watched or started is forgotten on this device: Continue watching, the places kept and the ✓ marks. Movies stay as they are.")
+                .setPositiveButton("Clear") { _, _ -> Resume.clearSeries(); android.widget.Toast.makeText(this, "Watched series cleared", android.widget.Toast.LENGTH_SHORT).show(); build() }
+                .setNegativeButton("Cancel", null).show()
+        }
+
         section("Picture")
         val sizes = arrayOf("Fit", "Stretch", "Zoom"); val modes = intArrayOf(0, 3, 4)  // AspectRatioFrameLayout modes
         row("Picture size", sizes[modes.indexOf(App.prefs.getInt("resize", 0)).coerceAtLeast(0)]) {
@@ -348,7 +356,12 @@ open class SettingsActivity : BaseActivity() {
             nav.addView(navItem(name, i == cur, false) { }.also { v ->
                 v.tag = 1000 + i
                 // moving down the sections shows each one on the right at once (as the TV's own settings do)
-                v.setOnFocusChangeListener { _, f -> paintNav(v, i == cur, f); if (f && cur != i) { cur = i; focusRow = -1; showRows(page) } }
+                // moving down the sections: only the one shown is marked (green), the one with the focus is white
+                v.setOnFocusChangeListener { _, f ->
+                    if (f && cur != i) { cur = i; focusRow = -1; showRows(page) }
+                    for (k in 0 until nav.childCount) { val n = nav.getChildAt(k); val t = n.tag as? Int ?: continue
+                        if (t >= 1000) paintNav(n, t - 1000 == cur, n.isFocused) }
+                }
                 v.setOnClickListener { cur = i; showRows(page); (page.getChildAt(1) as? ViewGroup)?.let { firstFocusable(it)?.requestFocus() } }
             })
         }

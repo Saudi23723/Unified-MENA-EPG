@@ -376,6 +376,15 @@ object Resume {
         if (watched) e.putBoolean(dk(key), true) else e.remove(dk(key)).remove("done_$key")
         e.apply(); drop(key)
     }
+    /** every episode watched or started forgotten (owner, 8 Dec 2026); movies stay */
+    fun clearSeries(): Int {
+        val pre = listOf("pos_" + pl() + "_e", "done_" + pl() + "_e", "pos_e", "done_e")
+        val keys = App.prefs.all.keys.filter { k -> pre.any { k.startsWith(it) } }
+        val left = list().filterNot { it.optString("k").startsWith("e") }
+        val e = App.prefs.edit(); keys.forEach { e.remove(it) }
+        e.putString(lk(), JSONArray(left).toString()).apply()
+        return keys.size
+    }
     /** every movie watched or started forgotten (owner, 5 Dec 2026: "Clear movies watched list"); series stay */
     fun clearMovies(): Int {
         val pre = listOf("pos_" + pl() + "_m", "done_" + pl() + "_m", "pos_m", "done_m")
