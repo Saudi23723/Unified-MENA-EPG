@@ -1062,6 +1062,11 @@ def parse_poster_rows(im, day):
             w = re.sub(r"[^\u0621-\u064A\.]", "", w)
             if len(w) >= 2:
                 words.append(w)
+        # a stray two-letter piece at either end is the badge or the dash read as letters ("سلافيا براغ جد")
+        while len(words) > 1 and len(words[-1]) <= 2:
+            words.pop()
+        while len(words) > 1 and len(words[0]) <= 2:
+            words.pop(0)
         return " ".join(words)
 
     out = []
@@ -1072,17 +1077,29 @@ def parse_poster_rows(im, day):
         if not mm:
             continue
         # the channel pill: white digit, several readings, the digit most agree on
+        # (owner, 5 Dec 2026: the posters of 5 and 6 Dec never reached the guide - every run read all the week's
+        # posters this way, 72 readings a row, and was stopped at 6 minutes before it wrote anything): the readings
+        # stop as soon as three agree; the slow full set only when they do not
         votes = {}
-        for x0, x1 in ((.905, .975), (.91, .965), (.915, .96)):
+
+        def vote(x0, x1, th, k, psm):
             sub = a[ya:yb, int(x0 * W):int(x1 * W)]
-            for th in (150, 170, 190):
-                bw = Image.fromarray(np.where(sub.min(2) > th, 0, 255).astype("uint8"))
-                for k in (4, 6):
-                    big = bw.resize((bw.width * k, bw.height * k), Image.LANCZOS)
-                    for psm in ("7", "8", "10", "13"):
-                        d = re.sub(r"\D", "", pytesseract.image_to_string(big, lang="eng", config=f"--psm {psm} -c tessedit_char_whitelist=0123456789"))
-                        if d:
-                            votes[d[0]] = votes.get(d[0], 0) + 1
+            bw = Image.fromarray(np.where(sub.min(2) > th, 0, 255).astype("uint8"))
+            big = bw.resize((bw.width * k, bw.height * k), Image.LANCZOS)
+            d = re.sub(r"\D", "", pytesseract.image_to_string(big, lang="eng", config=f"--psm {psm} -c tessedit_char_whitelist=0123456789"))
+            if d and d[0] != "0":
+                votes[d[0]] = votes.get(d[0], 0) + 1
+        for x0, x1, th, k, psm in ((.91, .965, 170, 4, "10"), (.905, .975, 150, 4, "8"), (.915, .96, 190, 6, "10"),
+                                   (.91, .965, 150, 6, "7"), (.905, .975, 190, 4, "13")):
+            vote(x0, x1, th, k, psm)
+            if votes and max(votes.values()) >= 3:
+                break
+        if not votes or max(votes.values()) < 3:
+            for x0, x1 in ((.905, .975), (.91, .965), (.915, .96)):
+                for th in (150, 170, 190):
+                    for k in (4, 6):
+                        for psm in ("7", "8", "10", "13"):
+                            vote(x0, x1, th, k, psm)
         votes.pop("0", None)
         if not votes:
             continue
@@ -1091,6 +1108,35 @@ def parse_poster_rows(im, day):
         # the right part is the home team, the left the away team, each read on its own (one reading of the whole
         # line sometimes came back with the two names swapped)
         zx0, zx1 = tx1 + int(.03 * W), int(.86 * W)
+
+        def read_side(x0, x1):
+            for white in (False, True):
+                if white:
+                    c = Image.fromarray(np.where(a[ya:yb, x0:x1].min(2) > 160, 0, 255).astype("uint8"))
+                    c = c.resize((c.width * 3, c.height * 3), Image.LANCZOS)
+                    t = pytesseract.image_to_string(c, lang="ara", config="--psm 7")
+                else:
+                    t = ocr((x0, ya, x1, yb), "ara", 7)
+                t = side(t.replace("-", " "))
+                if len(t) >= 3:
+                    return t
+            return ""
+        # the layout of 6 Dec 2026 on: the kick-off in the middle, the home team on its right and the away team on its
+        # left (the competition further left); the earlier one has both names between the time and the pill
+        if (tx0 + tx1) / 2 > .45 * W:
+            a1 = read_side(tx1 + int(.03 * W), int(.80 * W))
+            b1 = read_side(int(.355 * W), tx0 - int(.03 * W))
+            ka = known_team(a1) or known_team(" ".join(w[::-1] for w in a1.split()))
+            kb = known_team(b1) or known_team(" ".join(w[::-1] for w in b1.split()))
+            a1, b1 = ka or a1, kb or b1
+            if len(a1) < 3 and len(b1) < 3:
+                continue
+            clock = _clock(mm.group(1), mm.group(2), ((mm.group(3) or "P") + "M").lower())
+            start = datetime(day.year, day.month, day.day, clock[0], clock[1], tzinfo=TZ)
+            if in_window(start):
+                title = f"{a1} - {b1}" if len(a1) >= 3 and len(b1) >= 3 else (a1 if len(a1) >= 3 else b1)
+                out.append({"channel": chan, "start": start, "title": title, "source": TELEGRAM_URL})
+            continue
         zone = a[ya:yb, zx0:zx1].min(2) > 160
         has = zone.any(0); n = len(has); best = (0, 0, 0); run = None
         for x in range(int(n * .2), int(n * .8)):
@@ -1103,19 +1149,6 @@ def parse_poster_rows(im, day):
         a1 = b1 = ""
         if best[0] >= 3:
             cut = zx0 + (best[1] + best[2]) // 2
-
-            def read_side(x0, x1):
-                for white in (False, True):
-                    if white:
-                        c = Image.fromarray(np.where(a[ya:yb, x0:x1].min(2) > 160, 0, 255).astype("uint8"))
-                        c = c.resize((c.width * 3, c.height * 3), Image.LANCZOS)
-                        t = pytesseract.image_to_string(c, lang="ara", config="--psm 7")
-                    else:
-                        t = ocr((x0, ya, x1, yb), "ara", 7)
-                    t = side(t.replace("-", " "))
-                    if len(t) >= 3:
-                        return t
-                return ""
             a1 = read_side(cut, zx1)
             b1 = read_side(zx0, cut)
         if not a1 or not b1:
@@ -1143,7 +1176,41 @@ def parse_poster_rows(im, day):
             # one name not read: the match is still on its channel at its time, with the name that was read
             title = f"{a1} - {b1}" if len(a1) >= 3 and len(b1) >= 3 else (a1 if len(a1) >= 3 else b1)
             out.append({"channel": chan, "start": start, "title": title, "source": TELEGRAM_URL})
-    return out
+    return in_order(out)
+
+
+# digits tesseract mixes up in the orange kick-offs (owner's poster of 8 Dec: 8:45 PM read as 6:45)
+_LOOKALIKE = {"6": "85", "8": "63", "5": "6", "3": "8", "9": "8", "0": "8"}
+
+
+READ_DAYS = set()   # the days whose matches the published guide already has (filled in main)
+
+
+def in_order(rows):
+    """Alwan's table runs in kick-off order: a time out of that order was misread - the reading with one look-alike
+    digit changed that falls between its neighbours replaces it (none fits: the row stays as read)."""
+    for i, e in enumerate(rows):
+        prev = rows[i - 1]["start"] if i else None
+        nxt = next((r["start"] for r in rows[i + 1:]), None)
+        t = e["start"]
+        if (prev is None or t >= prev) and (nxt is None or t <= nxt):
+            continue
+        s = t.strftime("%I%M")
+        for j, ch in enumerate(s):
+            for alt in _LOOKALIKE.get(ch, ""):
+                c = s[:j] + alt + s[j + 1:]
+                try:
+                    h, m = int(c[:2]) % 12 + (12 if t.hour >= 12 else 0), int(c[2:])
+                    cand = t.replace(hour=h, minute=m)
+                except ValueError:
+                    continue
+                if (prev is None or cand >= prev) and (nxt is None or cand <= nxt):
+                    e["start"] = cand
+                    break
+            else:
+                continue
+            break
+    return rows
 
 
 def parse_poster(post, post_day):
@@ -1166,6 +1233,14 @@ def parse_poster(post, post_day):
     W, H = im.size
     if W < 500 or not (0.45 < H / W < 0.70):
         log(f"Alwan poster skipped: {W}x{H} is not the table's shape")
+        return []
+    # "جدول مباريات الغد" is the next day's table: one whose day is already out of the guide's window is not read
+    # at all (each one read took 1-2 minutes), nor one whose day the guide already has from an earlier run
+    nxt = post_day + timedelta(days=1)
+    if not in_window(datetime(nxt.year, nxt.month, nxt.day, 23, 59, tzinfo=TZ)):
+        return []
+    if nxt in READ_DAYS:
+        log(f"Alwan poster {nxt}: already in the guide from an earlier run, not read again")
         return []
     def up(box, k=None):
         c = im.crop(box)
@@ -1209,9 +1284,10 @@ def parse_poster(post, post_day):
         return max(votes, key=votes.get) if votes else ""
 
     head = pytesseract.image_to_string(prep(up((int(.25 * W), 0, int(.75 * W), int(.16 * H)))), lang="ara+eng", config="--psm 6")
-    if "مباريات" not in head and "جدول" not in head and not re.search(r"\d{1,2}\s*(" + "|".join(AR_MONTHS) + r")", head):
-        log(f"Alwan poster skipped: no schedule heading ({norm(head)[:60]!r})")
-        return []
+    # the heading is not needed to know the table (the poster of 5 Dec was skipped because its heading read
+    # "السبت 5 ديسمير"): the rows found from the orange kick-off times are the proof; the heading only gives the day
+    titled = "مباريات" in head or "جدول" in head or re.search(r"\d{1,2}\s*(" + "|".join(AR_MONTHS) + r")", head)
+    head = head.replace("ديسمير", "ديسمبر").replace("ديسببر", "ديسمبر")
     day = post_day + timedelta(days=1)                 # "جدول مباريات الغد": tomorrow's table
     m = re.search(r"(\d{1,2})\s*(" + "|".join(AR_MONTHS) + r")\s*(20\d\d)?", head)
     if m:
@@ -1228,6 +1304,9 @@ def parse_poster(post, post_day):
     if newer:
         log(f"Alwan poster {day}: {len(newer)} match(es) read")
         return newer
+    if not titled:
+        log(f"Alwan poster skipped: no schedule heading and no kick-off times ({norm(head)[:60]!r})")
+        return []
     # the rows: one dark-green channel pill each, on the right
     px = im.load(); rows = []; run = None
     for y in range(int(.15 * H), H):
@@ -1913,6 +1992,9 @@ def validate_xml(path, channel_ids_by_number, expected_programmes):
 def main():
     existing = read_existing()
     log(f"Existing REAL Alwan programmes kept: {len(existing)}")
+    # a day counts as read with 3 matches or more (one after midnight from the day before does not)
+    from collections import Counter
+    READ_DAYS.update(d for d, n in Counter(e["start"].date() for e in existing).items() if n >= 3)
 
     try:
         posts = fetch_posts()
