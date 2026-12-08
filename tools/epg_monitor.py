@@ -130,9 +130,10 @@ def sources():
 
 def listing(xd, epg):
     """the programmes the apps get for a guide id ("u:AlJadeed.lb"), or None when there is no file"""
-    if not epg or ":" not in epg:
+    if not epg:
         return None
-    kind, cid = epg.split(":", 1)
+    # a bare id is one of the merged guide's (xtream_epg.split)
+    kind, cid = epg.split(":", 1) if epg[:2] in ("u:", "o:", "a:", "r:", "l:", "e:", "f:") else ("u", epg)
     p = os.path.join(xd, "epg", kind, safe(cid) + ".json")
     try:
         return json.load(open(p, encoding="utf-8")).get("epg_listings") or []
