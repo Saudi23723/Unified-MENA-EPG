@@ -427,12 +427,26 @@ class HomeActivity : BaseActivity() {
         val ps = Device.playlists()
         if (ps.size < 2) { android.widget.Toast.makeText(this, if (ps.isEmpty()) "One playlist on this device" else "Playlist: " + ps[0].optString("name"), android.widget.Toast.LENGTH_LONG).show(); return }
         val cur = ps.indexOfFirst { it.optString("name") == Device.active }.coerceAtLeast(0)
+        // beside each playlist: how long its subscription has left (owner, 5 Dec 2026), from the provider's own answer,
+        // kept for 6 hours; the list shows at once and the days fill in as they come
+        fun label(p: org.json.JSONObject) = p.optString("name").replaceFirstChar { c -> c.uppercase() } + PlaylistDays.text(p)
+        val labels = ps.map { label(it) }.toMutableList()
+        val adapter = android.widget.ArrayAdapter(this, android.R.layout.select_dialog_singlechoice, labels)
         androidx.appcompat.app.AlertDialog.Builder(this).setTitle("Playlists")
-            .setSingleChoiceItems(ps.map { it.optString("name").replaceFirstChar { c -> c.uppercase() } }.toTypedArray(), cur) { d, w ->
+            .setSingleChoiceItems(adapter, cur) { d, w ->
                 d.dismiss()
                 if (w == cur) return@setSingleChoiceItems
                 Device.use(ps[w]); reload(switching = true)
             }.show()
+        lifecycleScope.launch {
+            ps.forEachIndexed { i, p ->
+                if (PlaylistDays.fresh(p)) return@forEachIndexed
+                launch {
+                    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { PlaylistDays.ask(p) }
+                    labels[i] = label(p); adapter.notifyDataSetChanged()
+                }
+            }
+        }
     }
 
     private fun dim() {

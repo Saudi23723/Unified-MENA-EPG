@@ -60,7 +60,14 @@ object Players {
             .setTargetBufferBytes(100 * 1024 * 1024).setPrioritizeTimeOverSizeThresholds(false).build())
         // (Options › Picture, colour on the GPU, was taken out on 1 Dec 2026: it lagged and spoiled the picture)
         App.prefs.edit().remove("pic_mode").apply()
-        return b.build()
+        // subtitles (CC) off unless the provider marks a subtitle as the one to show (owner, 4 Dec 2026): the TV's
+        // own caption settings and the language of the device no longer turn them on; a choice in the player still does
+        return b.build().also { p ->
+            try {
+                p.trackSelectionParameters = p.trackSelectionParameters.buildUpon()
+                    .setPreferredTextLanguages().setPreferredTextRoleFlags(0).setSelectUndeterminedTextLanguage(false).build()
+            } catch (e: Exception) { }
+        }
     }
 
     /** Hardware (false, the default) or software (true) picture decoding, for every player; set in the player */

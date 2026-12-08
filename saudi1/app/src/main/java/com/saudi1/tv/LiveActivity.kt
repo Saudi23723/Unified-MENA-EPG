@@ -413,8 +413,11 @@ class LiveActivity : BaseActivity() {
         zapAt = android.os.SystemClock.elapsedRealtime()
         // a channel switched off at the provider plays from another stream of the same channel (OffAir)
         playedId = if (c.url.isEmpty()) OffAir.streamFor(c.id) else c.id
-        val u = if (playedId == c.id) Api.streamUrl(c) else Api.streamUrl(Channel(playedId, c.num, c.name, c.logo, c.epgId, c.group))
-        usingHls = hls && u.endsWith(".ts")
+        // the channel that is recording plays from the recording's own connection (no second one to the provider)
+        val local = Recorder.localFor(c.id)
+        usingLocal = local != null
+        val u = local ?: if (playedId == c.id) Api.streamUrl(c) else Api.streamUrl(Channel(playedId, c.num, c.name, c.logo, c.epgId, c.group))
+        usingHls = local == null && hls && u.endsWith(".ts")
         // HLS: the player itself stays 6 s from live, a little faster / slower to keep there
         val liveCfg = MediaItem.LiveConfiguration.Builder().setTargetOffsetMs(6_000).setMinOffsetMs(3_000).setMaxOffsetMs(20_000)
             .setMinPlaybackSpeed(0.97f).setMaxPlaybackSpeed(1.06f).build()
@@ -611,35 +614,157 @@ class LiveActivity : BaseActivity() {
             .joinToString(" ").ifEmpty { f.label ?: if (type == C.TRACK_TYPE_AUDIO) "Default" else "On" }
     }
 
-    /** MENU, or hold OK in full screen: the bar of icons (the owner's order, 8 Nov 2026: what is used most first) */
-    private fun options() {
+    /** MENU, hold OK, or ▼ under what is on: the bar of icons in the owner's order (5 Dec 2026: Search, Settings,
+     *  Display, Multiview, Record, Audio, Night mode, then the rest; "Last channels" is now the row above it) */
+    private var optBar: View? = null
+    private fun options(fromPanel: Boolean = false) {
         if (menus.open) return
         val recording = Recorder.current != null
         val tiles = ArrayList<TvUi.Tile>()
         // Search from full screen: back to the list with the search box open and the keyboard up, results filling
         // in while typing, the picture keeps playing in the corner (owner, 1 Dec 2026)
-        tiles += TvUi.Tile("⌕", "Search", "") { menus.close(); if (full) setFull(false); channelsRv.post { openSearch() } }
-        tiles += TvUi.Tile("☾", "Night mode", if (Dim.level > 0 || Dim.warm > 0) "On" else "Off") { menus.close(); dimDialog() }
-        // Hardware ↔ Software picture decoding (a channel the TV's chip shows badly), at once
-        tiles += TvUi.Tile("⚙", "Decoder", if (Players.softwareVideo) "Software" else "Hardware") {
-            menus.close(); Players.softwareVideo = !Players.softwareVideo
-            playing?.let { player.stop(); start(it) }
-            toast("Decoder: " + if (Players.softwareVideo) "Software" else "Hardware")
-        }
-        if (Pip.can(this) && playing != null) tiles += TvUi.Tile("⧉", "Small window", "") { menus.close(); if (!full) setFull(true); Pip.enter(this) }
-        tiles += TvUi.Tile("▦", "Multiview", "") { menus.close(); startActivity(Intent(this, MultiviewActivity::class.java).putExtra("channel", playing?.id ?: -1)) }
-        tiles += TvUi.Tile(if (recording) "■" else "●", if (recording) "Stop rec." else "Record", if (recording) "On" else "") {
-            menus.close(); if (recording) { Recorder.stop(this); toast("Recording stopped") } else record()
-        }
-        tiles += TvUi.Tile("↶", "Last channels", "") { menus.close(); recent() }
-        tiles += TvUi.Tile("☰", "TV Guide", "") { menus.close(); startActivity(Intent(this, GuideActivity::class.java)) }
-        tiles += TvUi.Tile("HD", "Quality", player.videoFormat?.height?.takeIf { it > 0 }?.let { if (it >= 2000) "4K" else "${it}p" } ?: "") { quality() }
-        tiles += TvUi.Tile("♫", "Audio", trackNow(C.TRACK_TYPE_AUDIO)) { tracks(C.TRACK_TYPE_AUDIO) }
-        tiles += TvUi.Tile("CC", "Subtitles", trackNow(C.TRACK_TYPE_TEXT)) { tracks(C.TRACK_TYPE_TEXT) }
+        tiles += TvUi.Tile("⌕", "Search", "") { menus.close(); optBar = null; if (full) setFull(false); channelsRv.post { openSearch() } }
+        // the settings over the picture, the channel playing on behind them (like TiviMate)
+        tiles += TvUi.Tile("⚙", "Settings", "") { menus.close(); optBar = null; startActivity(Intent(this, SettingsPanelActivity::class.java)) }
         tiles += TvUi.Tile("▭", "Display", TvUi.MODES[mode()]) {
             side("Display mode", TvUi.MODES.toList(), mode()) { k -> App.prefs.edit().putInt("dm_live", k).apply(); applyMode() }
         }
-        menus.push(TvUi.bar(this, (playing?.let { "${it.num}   ${it.name}" } ?: "Options"), tiles))
+        tiles += TvUi.Tile("▦", "Multiview", "") { menus.close(); optBar = null; startActivity(Intent(this, MultiviewActivity::class.java).putExtra("channel", playing?.id ?: -1)) }
+        tiles += TvUi.Tile(if (recording) "■" else "●", if (recording) "Stop rec." else "Record", if (recording) "On" else "") {
+            menus.close(); optBar = null; if (recording) { Recorder.stop(this); toast("Recording stopped") } else record()
+        }
+        tiles += TvUi.Tile("♫", "Audio", trackNow(C.TRACK_TYPE_AUDIO)) { tracks(C.TRACK_TYPE_AUDIO) }
+        tiles += TvUi.Tile("☾", "Night mode", if (Dim.level > 0 || Dim.warm > 0) "On" else "Off") { menus.close(); optBar = null; dimDialog() }
+        tiles += TvUi.Tile("CC", "Subtitles", trackNow(C.TRACK_TYPE_TEXT)) { tracks(C.TRACK_TYPE_TEXT) }
+        tiles += TvUi.Tile("HD", "Quality", player.videoFormat?.height?.takeIf { it > 0 }?.let { if (it >= 2000) "4K" else "${it}p" } ?: "") { quality() }
+        tiles += TvUi.Tile("☰", "TV Guide", "") { menus.close(); optBar = null; startActivity(Intent(this, GuideActivity::class.java)) }
+        // Hardware ↔ Software picture decoding (a channel the TV's chip shows badly), at once
+        tiles += TvUi.Tile("◈", "Decoder", if (Players.softwareVideo) "Software" else "Hardware") {
+            menus.close(); optBar = null; Players.softwareVideo = !Players.softwareVideo
+            playing?.let { player.stop(); start(it) }
+            toast("Decoder: " + if (Players.softwareVideo) "Software" else "Hardware")
+        }
+        if (Pip.can(this) && playing != null) tiles += TvUi.Tile("⧉", "Small window", "") { menus.close(); optBar = null; if (!full) setFull(true); Pip.enter(this) }
+        val bar = TvUi.bar(this, (playing?.let { "${it.num}   ${it.name}" } ?: "Options"), tiles)
+        optBar = bar
+        menus.push(bar)
+    }
+
+    // ---- OK in full screen (owner, 5 Dec 2026, like TiviMate): the channel now (what it sends, the programme on and
+    // how far it is) and the last channels watched along the bottom. ◀ ▶ move along them, OK goes to one, ▼ the options
+    // bar, ▲ or Back away. It goes by itself after 10 s without a key ----
+    private var strip: View? = null
+    private var stripJob: Job? = null
+    private fun px(v: Float) = (v * resources.displayMetrics.density).toInt()
+    private fun stayStrip() { stripJob?.cancel(); stripJob = lifecycleScope.launch { delay(10_000); if (menus.top === strip) closeStrip() } }
+    private fun closeStrip() { stripJob?.cancel(); if (menus.top === strip) menus.pop(); strip = null }
+
+    private fun okPanel() {
+        val c = playing ?: return
+        if (menus.open) return
+        val white = 0xFFFFFFFF.toInt(); val soft = 0xB3FFFFFF.toInt()
+        val medium = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
+        val bold = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.BOLD)
+        val root = FrameLayout(this).apply { isClickable = true }
+        val box = android.widget.LinearLayout(this).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(0x00000000, 0xB3000000.toInt(), 0xF2000000.toInt()))
+            setPadding(px(40f), px(90f), px(40f), px(26f))
+        }
+        // the channel: number, name, what it sends (1080P · 50 FPS · STEREO)
+        val head = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER_VERTICAL }
+        head.addView(TextView(this).apply { text = "${c.num}"; textSize = 24f; typeface = bold; setTextColor(white); setPadding(0, 0, px(14f), 0) })
+        head.addView(TextView(this).apply { text = c.name; textSize = 24f; typeface = medium; setTextColor(white); maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END },
+            android.widget.LinearLayout.LayoutParams(-2, -2).apply { weight = 0f })
+        val v = player.videoFormat; val a = player.audioFormat
+        listOfNotNull(
+            v?.takeIf { it.height > 0 }?.let { f -> val h = minOf(f.height, f.width.takeIf { it > 0 } ?: f.height); when { h >= 2000 -> "4K"; h >= 1000 -> "1080P"; h >= 700 -> "720P"; else -> "${h}P" } },
+            v?.frameRate?.takeIf { it > 1 }?.let { "${Math.round(it)} FPS" },
+            a?.channelCount?.takeIf { it > 0 }?.let { when (it) { 1 -> "MONO"; 2 -> "STEREO"; 6 -> "5.1"; 8 -> "7.1"; else -> "${it} CH" } }
+        ).forEach { t ->
+            head.addView(TextView(this).apply {
+                text = t; textSize = 11f; typeface = bold; setTextColor(0xFF0B0E14.toInt()); setPadding(px(6f), px(1f), px(6f), px(1f))
+                background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = px(4f).toFloat(); setColor(0xE6FFFFFF.toInt()) }
+            }, android.widget.LinearLayout.LayoutParams(-2, -2).apply { marginStart = px(10f) })
+        }
+        box.addView(head)
+        // the programme on now, its time, how far it is, and the next one
+        val prog = TextView(this).apply { textSize = 19f; typeface = medium; setTextColor(white); maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END }
+        val span = TextView(this).apply { textSize = 15f; setTextColor(soft) }
+        val line = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
+            max = 1000; progressDrawable = android.graphics.drawable.LayerDrawable(arrayOf(
+                android.graphics.drawable.GradientDrawable().apply { setColor(0x40FFFFFF); cornerRadius = px(2f).toFloat() },
+                android.graphics.drawable.ClipDrawable(android.graphics.drawable.GradientDrawable().apply { setColor(white); cornerRadius = px(2f).toFloat() }, android.view.Gravity.START, android.graphics.drawable.ClipDrawable.HORIZONTAL)
+            )).apply { setId(0, android.R.id.background); setId(1, android.R.id.progress) }
+        }
+        val nxt = TextView(this).apply { textSize = 14f; setTextColor(0x99FFFFFF.toInt()); maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END }
+        box.addView(prog, android.widget.LinearLayout.LayoutParams(-1, -2).apply { topMargin = px(10f) })
+        box.addView(span)
+        box.addView(line, android.widget.LinearLayout.LayoutParams(-1, px(4f)).apply { topMargin = px(8f) })
+        box.addView(nxt, android.widget.LinearLayout.LayoutParams(-1, -2).apply { topMargin = px(6f) })
+        fun fill(ch: Channel, title: TextView, time: TextView?, bar: ProgressBar?, next: TextView?) {
+            fun put(list: List<Program>) {
+                val t = System.currentTimeMillis() / 1000
+                val cur = list.firstOrNull { it.now(t) }
+                val nx = list.firstOrNull { it.start >= (cur?.stop ?: t) }
+                title.text = cur?.title ?: if (time != null) "No guide for this channel" else ""
+                time?.text = cur?.let { "\u200E${this.time.format(Date(it.start * 1000))} – ${this.time.format(Date(it.stop * 1000))}" } ?: ""
+                bar?.progress = cur?.let { (((t - it.start) * 1000) / (it.stop - it.start).coerceAtLeast(1)).toInt() } ?: 0
+                next?.text = nx?.let { "Next   ${this.time.format(Date(it.start * 1000))}   ${it.title}" } ?: ""
+            }
+            put(Api.guideHeld(ch))
+            lifecycleScope.launch { val l = withContext(Dispatchers.IO) { try { Api.guide(ch) } catch (e: Exception) { emptyList() } }; if (strip === root) put(l) }
+        }
+        fill(c, prog, span, line, nxt)
+        // the last channels watched (up to 7), newest first
+        val recents = History.ids().filter { it != c.id }.mapNotNull { Api.byId[it] }.take(7)
+        box.addView(TextView(this).apply { text = if (recents.isEmpty()) "No other channel watched yet" else "Last channels"; textSize = 13f; setTextColor(0x99FFFFFF.toInt()) },
+            android.widget.LinearLayout.LayoutParams(-2, -2).apply { topMargin = px(18f); bottomMargin = px(8f) })
+        val row = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.HORIZONTAL }
+        val tileW = ((resources.displayMetrics.widthPixels - px(80f)) / 7) - px(10f)
+        var first: View? = null
+        recents.forEach { ch ->
+            val tile = android.widget.LinearLayout(this).apply {
+                orientation = android.widget.LinearLayout.VERTICAL; isFocusable = true; isClickable = true
+                setPadding(px(10f), px(10f), px(10f), px(8f))
+            }
+            val logo = ImageView(this).apply { scaleType = ImageView.ScaleType.FIT_CENTER }
+            LogoBadge.into(logo, ch, 160, 90)
+            val name = TextView(this).apply { text = ch.name; textSize = 13f; typeface = bold; maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END }
+            val now = TextView(this).apply { textSize = 12f; maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END }
+            val bar = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
+                max = 1000; progressDrawable = android.graphics.drawable.LayerDrawable(arrayOf(
+                    android.graphics.drawable.GradientDrawable().apply { setColor(0x33FFFFFF) },
+                    android.graphics.drawable.ClipDrawable(android.graphics.drawable.GradientDrawable().apply { setColor(0xFF10B981.toInt()) }, android.view.Gravity.START, android.graphics.drawable.ClipDrawable.HORIZONTAL)
+                )).apply { setId(0, android.R.id.background); setId(1, android.R.id.progress) }
+            }
+            tile.addView(logo, android.widget.LinearLayout.LayoutParams(-1, px(44f)))
+            tile.addView(name, android.widget.LinearLayout.LayoutParams(-1, -2).apply { topMargin = px(8f) })
+            tile.addView(now)
+            tile.addView(bar, android.widget.LinearLayout.LayoutParams(-1, px(3f)).apply { topMargin = px(6f) })
+            fun paint(f: Boolean) {
+                tile.background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = px(12f).toFloat(); setColor(if (f) white else 0x26FFFFFF) }
+                name.setTextColor(if (f) 0xFF0B0E14.toInt() else white); now.setTextColor(if (f) 0xCC0B0E14.toInt() else soft)
+                tile.animate().scaleX(if (f) 1.06f else 1f).scaleY(if (f) 1.06f else 1f).setDuration(120).start()
+            }
+            paint(false)
+            tile.setOnFocusChangeListener { _, f -> paint(f) }
+            tile.setOnClickListener { closeStrip(); jump(ch) }
+            fill(ch, now, null, bar, null)
+            row.addView(tile, android.widget.LinearLayout.LayoutParams(tileW, -2).apply { marginEnd = px(10f) })
+            if (first == null) first = tile
+        }
+        box.addView(row)
+        box.addView(TextView(this).apply { text = "▼  Options"; textSize = 12f; setTextColor(0x80FFFFFF.toInt()); gravity = android.view.Gravity.CENTER },
+            android.widget.LinearLayout.LayoutParams(-1, -2).apply { topMargin = px(14f) })
+        root.addView(box, FrameLayout.LayoutParams(-1, -2, android.view.Gravity.BOTTOM))
+        root.alpha = 0f; root.animate().alpha(1f).setDuration(160).start()
+        strip = root
+        menus.push(root)
+        if (first == null) root.isFocusable = true
+        root.post { (first ?: root).requestFocus() }
+        stayStrip()
     }
 
     /** record the playing channel: until the program ends, or for a set time */
@@ -740,7 +865,21 @@ class LiveActivity : BaseActivity() {
 
     override fun dispatchKeyEvent(e: KeyEvent): Boolean {
         if (menus.open) {
-            if (e.keyCode == KeyEvent.KEYCODE_BACK) { if (e.action == KeyEvent.ACTION_UP) { menus.pop(); if (!menus.open) recentList = null }; return true }
+            val top = menus.top
+            if (top != null && top === strip) {
+                if (e.action == KeyEvent.ACTION_DOWN) stayStrip()
+                // ▼ the options bar; ▲ away (as Back)
+                if (e.keyCode == KeyEvent.KEYCODE_DPAD_DOWN) { if (e.action == KeyEvent.ACTION_DOWN && e.repeatCount == 0) { closeStrip(); options(fromPanel = true) }; return true }
+                if (e.keyCode == KeyEvent.KEYCODE_DPAD_UP) { if (e.action == KeyEvent.ACTION_DOWN && e.repeatCount == 0) closeStrip(); return true }
+                if (e.keyCode == KeyEvent.KEYCODE_BACK) { if (e.action == KeyEvent.ACTION_UP) closeStrip(); return true }
+                return super.dispatchKeyEvent(e)
+            }
+            // ▲ on the options bar: back up to what is on and the last channels (full screen)
+            if (top != null && top === optBar && full && e.keyCode == KeyEvent.KEYCODE_DPAD_UP) {
+                if (e.action == KeyEvent.ACTION_DOWN && e.repeatCount == 0) { menus.pop(); optBar = null; okPanel() }
+                return true
+            }
+            if (e.keyCode == KeyEvent.KEYCODE_BACK) { if (e.action == KeyEvent.ACTION_UP) { menus.pop(); if (!menus.open) { recentList = null; optBar = null } }; return true }
             // Last channels: LEFT again goes straight to the one before
             val r = recentList
             if (r != null && e.keyCode == KeyEvent.KEYCODE_DPAD_LEFT) {
@@ -759,12 +898,14 @@ class LiveActivity : BaseActivity() {
                 KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_CHANNEL_UP -> { if (down) zap(if (App.prefs.getBoolean("zap_invert", false)) -1 else 1); return true }
                 KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_CHANNEL_DOWN -> { if (down) zap(if (App.prefs.getBoolean("zap_invert", false)) 1 else -1); return true }
                 KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> {
-                    // short press: channel list over the picture; hold: options
+                    // short press: what is on and the last channels along the bottom, ▼ the options (owner, 5 Dec 2026,
+                    // like TiviMate); hold: the options at once
                     if (down && e.repeatCount == 1) options()
-                    else if (!down && !e.isCanceled && e.eventTime - e.downTime < 500) showOverlay()
+                    else if (!down && !e.isCanceled && e.eventTime - e.downTime < 500) okPanel()
                     return true
                 }
-                KeyEvent.KEYCODE_DPAD_LEFT -> { if (down && e.repeatCount == 0) recent(); return true }
+                // ◀: the channel list over the picture (what OK did before); ◀ again in the list opens the groups
+                KeyEvent.KEYCODE_DPAD_LEFT -> { if (down && e.repeatCount == 0) showOverlay(); return true }
                 KeyEvent.KEYCODE_LAST_CHANNEL -> { if (down) back(); return true }
                 KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_GUIDE -> { if (down) showEpgPanel(); return true }
                 KeyEvent.KEYCODE_INFO -> { if (down) showBanner(); return true }
@@ -916,13 +1057,24 @@ class LiveActivity : BaseActivity() {
         if (pip) { banner.visibility = View.GONE; fullClock.visibility = View.GONE; hideTouch() }
         else { Pip.left(this); if (!lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)) finish() }
     }
-    override fun onStop() { super.onStop(); player.pause() }
+    // a recording of another channel running: the picture lets go of its connection while the screen is away (a
+    // subscription with one connection would otherwise cut the recording), and starts again when it is back
+    override fun onStop() { super.onStop(); if (Recorder.current != null && !usingLocal) player.stop() else player.pause() }
     override fun onStart() {
         super.onStart()
         applyMode()
-        if (playing != null) player.play()
+        Recorder.onChange = { runOnUiThread { recordingChanged() } }
+        playing?.let { if (player.playbackState == Player.STATE_IDLE) start(it) else player.play() }
     }
-    override fun onDestroy() { super.onDestroy(); player.release() }
+    override fun onDestroy() { super.onDestroy(); Device.nowStop(); if (Recorder.onChange != null) Recorder.onChange = null; player.release() }
+
+    /** a recording started or ended: the channel on screen moves to / from the recording's connection */
+    private var usingLocal = false
+    private fun recordingChanged() {
+        val c = playing ?: return
+        if (isFinishing || isDestroyed) return
+        if ((Recorder.localFor(c.id) != null) != usingLocal) { tries = 0; start(c) }
+    }
 
     // ---------------- phones / tablets ----------------
 

@@ -1,0 +1,261 @@
+#!/usr/bin/env python3
+"""The guide monitor (owner, 8 Dec 2026: "I want to see my EPGs - updating or stopped, what each channel shows - in a
+professional, simple way, linked 24/7 with GitHub and Cloudflare, so I can see a fault and fix it in seconds").
+
+Every 30 minutes (epg_monitor.yml) this reads, without asking any provider anything:
+  * every guide file of this repository (*_epg.xml and the merged / official ones): how many channels and programmes,
+    how far ahead it reaches, and when it was last changed;
+  * what the apps really get (branch xtream-data, written by xtream_epg.py): for each kind of source (this repo,
+    the official guides, the owner's own links, AT&T...) how many channels have programmes and how far ahead;
+  * every playlist: its channels the viewer sees (the owner's own shown / hidden groups for Strong and Argon), which
+    guide each one has, what is on now and next, and which ones have none - the new ones first.
+
+Writes <out>/summary.json and <out>/<playlist>.json (published to the epg-status branch, read by the admin site).
+    python tools/epg_monitor.py <xtream-data dir> <previous status dir> <out dir>
+"""
+from __future__ import annotations
+
+import base64
+import glob
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+NOW = int(time.time())
+KINDS = {"u": "This repository (merged guide)", "o": "Official guides", "r": "This repository (own guides)",
+         "l": "Your TiviMate links", "a": "AT&T guide", "e": "Other", "f": "24/7 loops"}
+
+
+def safe(cid):
+    return re.sub(r"[^A-Za-z0-9._-]", "_", cid)
+
+
+def b64(s):
+    try:
+        return base64.b64decode(s or "").decode("utf-8", "replace")
+    except Exception:  # noqa: BLE001
+        return s or ""
+
+
+def git_time(path):
+    try:
+        out = subprocess.run(["git", "log", "-1", "--format=%ct", "--", path], cwd=ROOT, capture_output=True, text=True, timeout=30).stdout.strip()
+        return int(out) if out else 0
+    except Exception:  # noqa: BLE001
+        return 0
+
+
+def labels():
+    """the names the build gives its guides (build_all_epg.py), read without running it"""
+    try:
+        s = open(os.path.join(ROOT, "build_all_epg.py"), encoding="utf-8").read()
+        return {f: n for n, _, f in re.findall(r'\(\s*"([^"]+)",\s*"([^"]+\.py)",\s*"([^"]+\.xml)"\s*\)', s)}
+    except Exception:  # noqa: BLE001
+        return {}
+
+
+STOP_RE = re.compile(r'<programme\b[^>]*\bstop="(\d{14})\s*([+-]\d{4})?"')
+PROG_RE = re.compile(r'<programme\b[^>]*\bstart="(\d{14})\s*([+-]\d{4})?"[^>]*>\s*<title[^>]*>([^<]*)')
+# rows that fill the time between real programmes (as build_all_epg.py counts them)
+FILLER = re.compile(r"لا توجد مباراة|لا يوجد|مباراة لم تُعلن|لم يُعلن البث|No listing published|PPV — حسب المباراة|Tanıtım|24/7|Program 24/7", re.I)
+
+
+def epoch(st, tz):
+    t = time.mktime(time.strptime(st, "%Y%m%d%H%M%S")) - time.timezone
+    if tz:
+        sign = 1 if tz[0] == "+" else -1
+        t -= sign * (int(tz[1:3]) * 3600 + int(tz[3:5]) * 60)
+    return int(t)
+CH_RE = re.compile(r"<channel\b")
+
+
+def xml_stats(path):
+    """channels, programmes, the last programme's end, and the real programmes (not filler) starting in the next 48 h"""
+    chans = progs = real = 0
+    newest = 0
+    try:
+        s = open(path, encoding="utf-8", errors="replace").read()
+        chans = len(CH_RE.findall(s))
+        for st, tz in STOP_RE.findall(s):
+            progs += 1
+            newest = max(newest, epoch(st, tz))
+        for st, tz, title in PROG_RE.findall(s):
+            if not FILLER.search(title) and NOW <= epoch(st, tz) < NOW + 48 * 3600:
+                real += 1
+    except Exception:  # noqa: BLE001
+        pass
+    return chans, progs, newest, real
+
+
+def state(ahead_h, updated):
+    """ok / warn / down, and why (in Arabic, for the owner)"""
+    age_h = (NOW - updated) / 3600 if updated else 999
+    if ahead_h is None or ahead_h < 1:
+        return "down", "واقف: ما فيه برامج لقدّام"
+    if ahead_h < 12:
+        return "warn", f"قرّب يخلص: باقي {ahead_h:.0f} ساعة برامج"
+    if age_h > 30:
+        return "warn", f"ما تحدّث من {age_h / 24:.0f} يوم"
+    return "ok", "شغّال"
+
+
+def sources():
+    names = labels()
+    out = []
+    files = sorted(set(glob.glob(os.path.join(ROOT, "*_epg.xml")) + glob.glob(os.path.join(ROOT, "unified_mena_epg.xml"))
+                       + glob.glob(os.path.join(ROOT, "official_*.xml"))))
+    for f in files:
+        base = os.path.basename(f)
+        if os.path.getsize(f) < 200:
+            continue
+        chans, progs, newest, real = xml_stats(f)
+        ahead = (newest - NOW) / 3600 if newest else None
+        upd = git_time(base)
+        st, why = state(ahead, upd)
+        # a sports guide full of "no match" rows reaches far ahead and is still empty (Alwan, 5 and 6 Dec 2026)
+        if st == "ok" and base in names and real == 0:
+            st, why = "warn", "ما فيه برامج حقيقية بالـ 48 ساعة الجاية (بس تعبئة)"
+        out.append({"name": names.get(base, base.replace("_epg.xml", "").replace(".xml", "").replace("_", " ").title()),
+                    "file": base, "channels": chans, "programmes": progs, "next48": real, "ahead_h": None if ahead is None else round(ahead, 1),
+                    "updated": upd, "state": st, "why": why, "built": base in names})
+    order = {"down": 0, "warn": 1, "ok": 2}
+    out.sort(key=lambda x: (order[x["state"]], not x["built"], x["name"].lower()))
+    return out
+
+
+def listing(xd, epg):
+    """the programmes the apps get for a guide id ("u:AlJadeed.lb"), or None when there is no file"""
+    if not epg or ":" not in epg:
+        return None
+    kind, cid = epg.split(":", 1)
+    p = os.path.join(xd, "epg", kind, safe(cid) + ".json")
+    try:
+        return json.load(open(p, encoding="utf-8")).get("epg_listings") or []
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def kinds(xd):
+    out = []
+    for k, name in KINDS.items():
+        files = glob.glob(os.path.join(xd, "epg", k, "*.json"))
+        full = 0; newest = 0; progs = 0
+        groups = {}
+        for f in files:
+            try:
+                l = json.load(open(f, encoding="utf-8")).get("epg_listings") or []
+            except Exception:  # noqa: BLE001
+                continue
+            if l:
+                full += 1; progs += len(l)
+                last = max(int(x.get("stop_timestamp") or 0) for x in l)
+                newest = max(newest, last)
+                if k == "l":  # the owner's links one by one
+                    src = os.path.basename(f).split("_", 1)[0]
+                    g = groups.setdefault(src, [0, 0]); g[0] += 1; g[1] = max(g[1], last)
+        ahead = (newest - NOW) / 3600 if newest else None
+        st, why = state(ahead, NOW)
+        out.append({"kind": k, "name": name, "channels": len(files), "with": full, "programmes": progs,
+                    "ahead_h": None if ahead is None else round(ahead, 1), "state": st if files else "ok", "why": why if files else "",
+                    "links": [{"name": s, "with": g[0], "ahead_h": round((g[1] - NOW) / 3600, 1)} for s, g in sorted(groups.items())]})
+    return out
+
+
+def visible_groups(pl):
+    d = os.path.join(ROOT, "xtream", pl)
+    try:
+        cats = {str(c["category_id"]): c["category_name"] for c in json.load(open(os.path.join(d, "live_categories.json"), encoding="utf-8"))}
+    except Exception:  # noqa: BLE001
+        return {}
+    try:
+        hid = {str(c["category_id"]): c["category_name"] for c in json.load(open(os.path.join(d, "hidden_live.json"), encoding="utf-8")).get("cats", [])}
+    except Exception:  # noqa: BLE001
+        hid = {}
+    try:
+        own = json.load(open(os.path.join(d, "owner_arrange.json"), encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        own = {}
+    names = own.get("names") or {}
+    vis = {k: v for k, v in cats.items() if k not in set(own.get("hidden") or [])}
+    for k in own.get("shown") or []:
+        if k in hid:
+            vis[k] = hid[k]
+    return {k: names.get(k, v) for k, v in vis.items()}
+
+
+def playlist(pl, xd, prev):
+    d = os.path.join(ROOT, "xtream", pl)
+    try:
+        cmap = json.load(open(os.path.join(d, "channel_map.json"), encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        return None
+    groups = visible_groups(pl)
+    gname = set(groups.values())
+    try:
+        streams = json.load(open(os.path.join(d, "live_streams.json"), encoding="utf-8"))
+        hidden_streams = json.load(open(os.path.join(d, "hidden_live.json"), encoding="utf-8")).get("streams", [])
+    except Exception:  # noqa: BLE001
+        streams, hidden_streams = [], []
+    cat_of = {int(s["stream_id"]): str(s.get("category_id")) for s in list(streams) + list(hidden_streams) if isinstance(s, dict) and "stream_id" in s}
+    hidden_ch = {str(x) for x in (json.load(open(os.path.join(d, "owner_arrange.json"), encoding="utf-8")).get("hidden_channels") or [])} if os.path.exists(os.path.join(d, "owner_arrange.json")) else set()
+    first = (prev or {}).get("first_seen", {})
+    seen = {}
+    rows = []
+    for c in cmap:
+        sid = int(c.get("stream_id") or 0)
+        cat = cat_of.get(sid)
+        grp = groups.get(cat) if cat else (c.get("group") if c.get("group") in gname else None)
+        if grp is None or str(sid) in hidden_ch:
+            continue
+        seen[str(sid)] = first.get(str(sid), NOW)
+        epg = c.get("epg") or ""
+        nm = c.get("name", "")
+        # headers ("##### UK #####") and event slots carry no guide of their own: not counted as missing
+        if nm.strip().startswith("#") or re.search(r"\b(PPV|EVENTS?|EVENT \d+)\b", nm + " " + (grp or ""), re.I):
+            continue
+        l = listing(xd, epg) if epg else None
+        now_t = nxt_t = desc = ""
+        ahead = None
+        if l:
+            cur = next((x for x in l if int(x["start_timestamp"]) <= NOW < int(x["stop_timestamp"])), None)
+            nx = next((x for x in l if int(x["start_timestamp"]) >= (int(cur["stop_timestamp"]) if cur else NOW)), None)
+            now_t = b64(cur["title"]) if cur else ""
+            desc = b64(cur.get("description", ""))[:220] if cur else ""
+            nxt_t = b64(nx["title"]) if nx else ""
+            ahead = round((max(int(x["stop_timestamp"]) for x in l) - NOW) / 3600, 1)
+        st = "none" if not epg else "missing" if l is None else "empty" if not l or (ahead is not None and ahead < 0) else "ok"
+        rows.append([sid, c.get("name", ""), grp, epg, st, now_t, nxt_t, desc, ahead, seen[str(sid)]])
+    week = NOW - 7 * 86400
+    without = [r for r in rows if r[4] != "ok"]
+    return ({"playlist": pl, "channels": len(rows), "with": len(rows) - len(without), "without": len(without),
+             "new_without": sum(1 for r in without if r[9] >= week and first), "first_seen": seen,
+             "cols": ["id", "name", "group", "guide", "state", "now", "next", "desc", "ahead_h", "first_seen"], "rows": rows})
+
+
+def main(xd, prevdir, out):
+    os.makedirs(out, exist_ok=True)
+    pls = sorted(os.path.basename(p) for p in glob.glob(os.path.join(ROOT, "xtream", "*")) if os.path.isfile(os.path.join(p, "channel_map.json")))
+    summary = {"t": NOW, "sources": sources(), "kinds": kinds(xd), "playlists": []}
+    for pl in pls:
+        try:
+            prev = json.load(open(os.path.join(prevdir, pl + ".json"), encoding="utf-8"))
+        except Exception:  # noqa: BLE001
+            prev = None
+        r = playlist(pl, xd, prev)
+        if r is None:
+            continue
+        json.dump(r, open(os.path.join(out, pl + ".json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+        summary["playlists"].append({k: r[k] for k in ("playlist", "channels", "with", "without", "new_without")})
+    json.dump(summary, open(os.path.join(out, "summary.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    bad = [s["name"] for s in summary["sources"] if s["state"] != "ok"]
+    print(f"{len(summary['sources'])} guide files, not ok: {', '.join(bad) or 'none'}")
+    for p in summary["playlists"]:
+        print(f"{p['playlist']}: {p['channels']} channels shown, {p['without']} without a guide ({p['new_without']} new)")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1], sys.argv[2], sys.argv[3])
