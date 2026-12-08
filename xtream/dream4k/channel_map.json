@@ -3449,7 +3449,8 @@
  {
   "stream_id": 1443,
   "name": "AL Jazeera HD",
-  "group": "📰 | قنوات الأخبار "
+  "group": "📰 | قنوات الأخبار ",
+  "epg": "u:AlJazeera.qa"
  },
  {
   "stream_id": 1444,
@@ -3820,7 +3821,7 @@
   "stream_id": 199,
   "name": "LBC International HD",
   "group": "🇱🇧 | LEBANON ▶ لبنان",
-  "epg": "a:Playlist.Logo.LBCInternational.lb"
+  "epg": "u:LBCSat.lb"
  },
  {
   "stream_id": 265993,

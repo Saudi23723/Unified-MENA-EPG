@@ -248,7 +248,8 @@
  {
   "stream_id": 297717,
   "name": "Russia Today Arabic 4K",
-  "group": "📰 | قنوات الأخبار "
+  "group": "📰 | قنوات الأخبار ",
+  "epg": "a:Playlist.AE1RTArabicHDae"
  },
  {
   "stream_id": 299056,
@@ -1494,13 +1495,13 @@
   "stream_id": 28233,
   "name": "LBC International HD",
   "group": "🇱🇧 | LEBANON ▶ لبنان",
-  "epg": "a:Playlist.Logo.LBCInternational.lb"
+  "epg": "u:LBCSat.lb"
  },
  {
   "stream_id": 28239,
   "name": "LBC International 4K",
   "group": "🇱🇧 | LEBANON ▶ لبنان",
-  "epg": "a:Playlist.Logo.LBCInternational.lb"
+  "epg": "u:LBCSat.lb"
  },
  {
   "stream_id": 387668,

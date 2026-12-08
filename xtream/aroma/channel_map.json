@@ -3609,7 +3609,7 @@
   "stream_id": 465557,
   "name": "AL ARABY 2 4K",
   "group": "🌍 | DOCUMENTARY ▶ وثائقي",
-  "epg": "a:Playlist.AE1AlAraby2HDae"
+  "epg": "a:Playlist.FR1Alaraby2fr"
  },
  {
   "stream_id": 427733,
@@ -7493,7 +7493,8 @@
  {
   "stream_id": 356384,
   "name": "Al Mashhad",
-  "group": "📰 | قنوات الأخبار "
+  "group": "📰 | قنوات الأخبار ",
+  "epg": "u:AlMashhad.ae"
  },
  {
   "stream_id": 1389,
@@ -7510,7 +7511,8 @@
  {
   "stream_id": 1380,
   "name": "AL JAZEERA HD",
-  "group": "📰 | قنوات الأخبار "
+  "group": "📰 | قنوات الأخبار ",
+  "epg": "u:AlJazeera.qa"
  },
  {
   "stream_id": 441073,
@@ -9065,13 +9067,13 @@
   "stream_id": 298289,
   "name": "LBC International 4K",
   "group": "🇱🇧 | LEBANON ▶ لبنان",
-  "epg": "a:Playlist.Logo.LBCInternational.lb"
+  "epg": "u:LBCSat.lb"
  },
  {
   "stream_id": 298288,
   "name": "LBC International HD",
   "group": "🇱🇧 | LEBANON ▶ لبنان",
-  "epg": "a:Playlist.Logo.LBCInternational.lb"
+  "epg": "u:LBCSat.lb"
  },
  {
   "stream_id": 383895,
