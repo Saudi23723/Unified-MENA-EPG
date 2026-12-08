@@ -1,0 +1,35 @@
+name: "Alwan posters (one-off)"
+# owner, 5 Dec 2026: the Alwan Sports channels had no matches on 5 and 6 Dec (their posters were not read):
+# the posters as Telegram serves them, so the reader can be made to follow them
+on:
+  push:
+    branches: [preview]
+    paths: [".github/workflows/alwan_posters.yml"]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    permissions: {contents: write}
+    steps:
+      - run: |
+          mkdir -p out && cd out
+          UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36"
+          curl -sL -A "$UA" "https://t.me/s/AlwanSports" -o p1.html
+          b=$(grep -o 'data-post="AlwanSports/[0-9]*"' p1.html | head -1 | grep -o '[0-9]*$')
+          curl -sL -A "$UA" "https://t.me/s/AlwanSports?before=$b" -o p2.html
+          python3 - <<'P'
+          import re, subprocess
+          n = 0
+          for f in ("p2.html", "p1.html"):
+              s = open(f, encoding="utf-8").read()
+              for post in s.split('class="tgme_widget_message_wrap')[1:]:
+                  pid = re.search(r'data-post="AlwanSports/(\d+)"', post)
+                  dt = re.search(r'datetime="([^"]+)"', post)
+                  for u in re.findall(r"tgme_widget_message_photo_wrap[^>]*background-image:url\('([^']+)'\)", post):
+                      n += 1
+                      name = f"{(dt.group(1) if dt else 'x')[:16].replace(':','')}_{pid.group(1) if pid else n}_{n}.jpg"
+                      subprocess.run(["curl", "-sL", "-o", name, u])
+                      print(name)
+          P
+          rm -f p1.html p2.html
+          git init -q -b alwan-posters && git add . && git -c user.name=probe -c user.email=probe@x commit -qm posters \
+            && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" alwan-posters
