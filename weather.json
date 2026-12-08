@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-08T18:05:03.665Z",
+  "updated_at": "2026-12-08T18:10:11.531Z",
   "source": "Open-Meteo",
   "cities": [
     {
@@ -7,8 +7,8 @@
       "country": "الأردن",
       "latitude": 31.9454,
       "longitude": 35.9284,
-      "temperature_c": 3.5,
-      "humidity": 78,
+      "temperature_c": 3.6,
+      "humidity": 77,
       "wind_speed": 7.1,
       "rain_chance": 0,
       "condition": "صافٍ غالباً",
@@ -21,14 +21,14 @@
           "date": "2026-12-08",
           "code": 61,
           "max": 7.8,
-          "min": 2.8,
+          "min": 2.9,
           "rain": 85
         },
         {
           "date": "2026-12-09",
           "code": 61,
-          "max": 8.4,
-          "min": 2.9,
+          "max": 8.1,
+          "min": 3.0,
           "rain": 25
         },
         {
@@ -68,7 +68,7 @@
         }
       ],
       "today_max": 7.8,
-      "today_min": 2.8,
+      "today_min": 2.9,
       "sunrise": "07:24",
       "sunset": "17:31",
       "uv": 4
@@ -79,13 +79,13 @@
       "latitude": 29.532,
       "longitude": 35.006,
       "temperature_c": 14.8,
-      "humidity": 59,
+      "humidity": 58,
       "wind_speed": 10.1,
       "rain_chance": 0,
       "condition": "غائم جزئياً",
       "weather_code": 2,
       "observed_at": "2026-12-08T21:00",
-      "feels_c": 12.5,
+      "feels_c": 12.4,
       "utc_offset": 10800,
       "days": [
         {
@@ -98,8 +98,8 @@
         {
           "date": "2026-12-09",
           "code": 3,
-          "max": 17.6,
-          "min": 12.2,
+          "max": 17.4,
+          "min": 11.8,
           "rain": 0
         },
         {
@@ -221,7 +221,7 @@
       "latitude": 25.2048,
       "longitude": 55.2708,
       "temperature_c": 25.4,
-      "humidity": 79,
+      "humidity": 78,
       "wind_speed": 5.5,
       "rain_chance": 0,
       "condition": "صافٍ",
@@ -240,8 +240,8 @@
         {
           "date": "2026-12-09",
           "code": 0,
-          "max": 29.0,
-          "min": 24.1,
+          "max": 29.2,
+          "min": 24.2,
           "rain": 15
         },
         {
