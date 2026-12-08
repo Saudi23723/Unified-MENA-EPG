@@ -26,6 +26,7 @@ import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NOW = int(time.time())
+SMALL = str.maketrans("ᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴘǫʀꜱᴛᴜᴠᴡʏᴢѕ", "ABCDEFGHIJKLMNOPQRSTUVWYZS")   # small capitals in group names
 KINDS = {"u": "This repository (merged guide)", "o": "Official guides", "r": "This repository (own guides)",
          "l": "Your TiviMate links", "a": "AT&T guide", "e": "Other", "f": "24/7 loops"}
 
@@ -215,7 +216,7 @@ def playlist(pl, xd, prev):
         epg = c.get("epg") or ""
         nm = c.get("name", "")
         # headers ("##### UK #####") and event slots carry no guide of their own: not counted as missing
-        if nm.strip().startswith("#") or re.search(r"\b(PPV|EVENTS?|EVENT \d+)\b", nm + " " + (grp or ""), re.I):
+        if nm.strip().startswith("#") or re.search(r"\b(PPV|EVENTS?|EVENT \d+|REPLAY|24/7)\b", (nm + " " + (grp or "")).translate(SMALL), re.I):
             continue
         l = listing(xd, epg) if epg else None
         now_t = nxt_t = desc = ""
