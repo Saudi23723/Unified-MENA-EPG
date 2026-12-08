@@ -1,6 +1,7 @@
 package com.saudi1.tv
 
 import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONObject
@@ -177,7 +178,7 @@ object Device {
 /** How long each playlist's subscription has left (owner, 5 Dec 2026: "beside every playlist, how much is left"):
  *  the provider's own end date (user_info.exp_date) through the playlist's usual address, kept for 6 hours. */
 object PlaylistDays {
-    private fun key(p: JSONObject) = "pl_exp_" + Integer.toHexString((p.optString("server") + "|" + p.optString("user")).hashCode())
+    private fun key(p: JSONObject) = "pl_exp2_" + Integer.toHexString((p.optString("server") + "|" + p.optString("user")).hashCode())
     /** "   ·   23 days left" / "   ·   ends today" / "   ·   ended" / "   ·   no end date" / "" when not known */
     fun text(p: JSONObject): String {
         val v = App.prefs.getString(key(p), null) ?: return ""
@@ -194,15 +195,22 @@ object PlaylistDays {
         if (srv.isEmpty() || u.isEmpty()) return
         try {
             val e = { s: String -> java.net.URLEncoder.encode(s, "UTF-8") }
-            val url = "$srv/player_api.php?username=${e(u)}&password=${e(pw)}"
-            App.http.newBuilder().callTimeout(8, java.util.concurrent.TimeUnit.SECONDS).build()
-                .newCall(Request.Builder().url(url).build()).execute().use { r ->
-                    if (!r.isSuccessful) return
-                    val ui = JSONObject(r.body!!.string()).optJSONObject("user_info") ?: return
-                    if (ui.optInt("auth", 1) == 0) return
-                    val end = ui.optString("exp_date").toLongOrNull() ?: 0L   // empty / null = no end date
-                    App.prefs.edit().putString(key(p), "$end|${System.currentTimeMillis()}").apply()
+            val http = App.http.newBuilder().callTimeout(8, java.util.concurrent.TimeUnit.SECONDS).build()
+            // our relays answer the login themselves (with no end date): the provider's own address is learnt from
+            // where the relay sends a video link, and the provider is asked there
+            var host = srv
+            http.newBuilder().followRedirects(false).followSslRedirects(false).build()
+                .newCall(Request.Builder().url("$srv/live/${e(u)}/${e(pw)}/0.ts").head().build()).execute().use { r ->
+                    val loc = r.header("Location")
+                    if (r.isRedirect && loc != null) loc.toHttpUrlOrNull()?.let { h -> host = h.scheme + "://" + h.host + (if (h.port != okhttp3.HttpUrl.defaultPort(h.scheme)) ":" + h.port else "") }
                 }
+            http.newCall(Request.Builder().url("$host/player_api.php?username=${e(u)}&password=${e(pw)}").build()).execute().use { r ->
+                if (!r.isSuccessful) return
+                val ui = JSONObject(r.body!!.string()).optJSONObject("user_info") ?: return
+                if (ui.optInt("auth", 1) == 0) return
+                val end = ui.optString("exp_date").toLongOrNull() ?: 0L   // empty / null = no end date
+                App.prefs.edit().putString(key(p), "$end|${System.currentTimeMillis()}").apply()
+            }
         } catch (e: Exception) { }
     }
 }
