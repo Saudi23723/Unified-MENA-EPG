@@ -154,8 +154,11 @@ class StudyBookActivity : BaseActivity() {
             }
             override fun onPageFinished(v: WebView?, url: String?) {
                 if (!url.isNullOrEmpty()) prefs.edit().putString("study_last_url", url).apply()
+                // The sign-in typed on this site is remembered, and the login form filled with it.
+                web.evaluateJavascript(SitePasswords.hookJs(SitePasswords.load(this@StudyBookActivity, url)), null)
             }
         }
+        web.addJavascriptInterface(SitePasswords.Bridge(applicationContext, web), "SbLogin")
         clipper.addView(web, android.widget.FrameLayout.LayoutParams(-1, -1))
         root.addView(clipper, LinearLayout.LayoutParams(-1, 0, 0.58f))
 
