@@ -39,7 +39,7 @@ class VodActivity : BaseActivity() {
     private val catAdapter = CatAdapter()
     private val gridAdapter = GridAdapter()
 
-    companion object { const val RESUME = "__resume"; const val SEARCH = "__search"; const val FAV = "__fav"; const val DL = "__dl"; const val COLS = 4 }
+    companion object { const val RESUME = "__resume"; const val SEARCH = "__search"; const val FAV = "__fav"; const val DL = "__dl"; const val COLS = 4; const val WIDE = 3 }
 
     /** newest added by the provider first (like the provider's "last modified"), or A–Z, or by rating */
     private val sortNames = arrayOf("Latest added", "A – Z", "Top rated")
@@ -67,6 +67,13 @@ class VodActivity : BaseActivity() {
     // read once, not for every poster drawn (reading the saved lists for each poster made the lists slow)
     private var favIds = HashSet<Int>()
     private var resumeOf = HashMap<String, LongArray>()
+    /** Continue watching (owner, 8 Dec 2026: "not modern"): wide pictures, three in a row */
+    private val cols get() = if (current == RESUME) WIDE else COLS
+    /** an episode in Continue watching -> its series (the top of the screen and the wide picture are the series') */
+    private var sidOf = HashMap<Int, Int>()
+    private fun hid(it: VodItem) = if (series && current == RESUME) sidOf[it.id] ?: it.id else it.id
+    /** the wide picture of each card in Continue watching (the episode's own picture, else the series' wide one) */
+    private val wideArt = HashMap<String, String>()
     private fun refreshMarks() {
         favIds = favs().mapTo(HashSet()) { it.optInt("id") }
         val m = HashMap<String, LongArray>()
@@ -228,7 +235,7 @@ class VodActivity : BaseActivity() {
         heroHandler.removeCallbacks(heroRun); heroJob?.cancel()
         // nothing at all is done while the remote moves: the top changes once the focus rests (a picture decoded and
         // faded in at every step was the lag, owner 1 Dec 2026)
-        heroHandler.postDelayed(heroRun, if (VodInfo.heroPeek(series, it.id) != null) 140 else 200)
+        heroHandler.postDelayed(heroRun, if (VodInfo.heroPeek(series, hid(it)) != null) 140 else 200)
     }
 
     private fun heroShow(it: VodItem, h: VodInfo.Hero?) {
@@ -248,24 +255,24 @@ class VodActivity : BaseActivity() {
     private fun heroLoad() {
         val it = heroItem ?: return
         perf?.note("top")
-        val known = VodInfo.heroPeek(series, it.id)
+        val known = VodInfo.heroPeek(series, hid(it))
         heroShow(it, known)
         heroJob?.cancel()
         heroJob = lifecycleScope.launch {
             if (known == null) {
-                val h = VodInfo.hero(series, it.id, it.poster)
+                val h = VodInfo.hero(series, hid(it), it.poster)
                 if (heroItem?.id != it.id) return@launch
                 if (h != null) heroShow(it, h)
             }
             // the whole details too (episodes...), so opening it shows everything at once (owner: "lag while loading")
             kotlinx.coroutines.delay(150)
             if (heroItem?.id == it.id) try {
-                val j = VodInfo.peek(series, it.id) ?: VodInfo.get(series, it.id)
+                val j = VodInfo.peek(series, hid(it)) ?: VodInfo.get(series, hid(it))
                 if (series && j != null && heroItem?.id == it.id) {
-                    val se = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { VodInfo.episodes(it.id, j) }
+                    val se = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { VodInfo.episodes(hid(it), j) }
                     // the episode pictures of the season it opens on (owner, 1 Dec 2026: they took 2 s to show): fetched
                     // now, at the very size the episode cards ask for, so the page finds them in memory
-                    val sid = it.id
+                    val sid = hid(it)
                     val lastKey = Resume.list().firstOrNull { r -> r.optInt("s") == sid }?.optString("k")
                     val season = se.entries.firstOrNull { (_, l) -> l.any { e -> "e${e.id}" == lastKey } }?.key ?: se.keys.firstOrNull()
                     val list = se[season] ?: emptyList()
@@ -283,7 +290,7 @@ class VodActivity : BaseActivity() {
             if (i >= 0) for (n in listOf(i + 1, i - 1)) {
                 val x = items.getOrNull(n) ?: continue
                 if (heroItem?.id != it.id) return@launch
-                if (VodInfo.heroPeek(series, x.id) == null) try { VodInfo.hero(series, x.id, x.poster) } catch (e: Exception) { }
+                if (VodInfo.heroPeek(series, hid(x)) == null) try { VodInfo.hero(series, hid(x), x.poster) } catch (e: Exception) { }
             }
         }
     }
@@ -326,10 +333,9 @@ class VodActivity : BaseActivity() {
             for (x in ids) { if (current != c.id) break; try { VodInfo.get(true, x) } catch (e: Exception) { } }
         }
         if (c.id == RESUME) {
-            items = Resume.list().filter { it.optString("k").startsWith(if (series) "e" else "m") }.map {
-                VodItem(it.optString("k").drop(1).toIntOrNull() ?: 0, it.optString("t"), it.optString("p"), Resume.now(it.optString("u")), "", "")
-            }
-            show(); return
+            resumeItems(); show()
+            loadJob = lifecycleScope.launch { tidyResume(); wideFill() }
+            return
         }
         if (c.id == DL) {
             items = Downloads.all().filter { it.key.startsWith(if (series) "e" else "m") }.map {
@@ -372,7 +378,61 @@ class VodActivity : BaseActivity() {
         }
     }
 
+    private fun resumeItems() {
+        val l = Resume.list().filter { it.optString("k").startsWith(if (series) "e" else "m") }
+        sidOf = HashMap(); for (r in l) { val id = r.optString("k").drop(1).toIntOrNull() ?: 0; if (r.optInt("s", 0) != 0) sidOf[id] = r.optInt("s") }
+        items = l.map { VodItem(it.optString("k").drop(1).toIntOrNull() ?: 0, it.optString("t"), it.optString("p"), Resume.now(it.optString("u")), "", "") }
+    }
+
+    /** what was watched to the end goes (owner, 8 Dec 2026): a finished episode makes room for the next one not
+     *  watched yet, and a series watched to its last episode leaves Continue watching; a movie watched to the end too.
+     *  Nothing changes when the provider can't be asked (the card stays as it was). */
+    private suspend fun tidyResume() {
+        val c = if (series) "e" else "m"
+        var changed = false
+        for (r in Resume.stale(c)) {
+            if (current != RESUME) return
+            val k = r.optString("k"); val sid = r.optInt("s", 0)
+            if (!series || sid == 0) { Resume.replace(k, null); changed = true; continue }
+            val j = try { VodInfo.get(true, sid) } catch (e: Exception) { null } ?: continue
+            val se = withContext(Dispatchers.Default) { VodInfo.episodes(sid, j) }
+            val flat = se.flatMap { (s, l) -> l.map { s to it } }
+            val i = flat.indexOfFirst { "e${it.second.id}" == k }
+            if (i < 0) continue
+            val rest = flat.drop(i + 1).dropWhile { Resume.done("e${it.second.id}") }
+            if (rest.isEmpty()) { Resume.replace(k, null); changed = true; continue }
+            val name = r.optString("t").substringBefore(" · S")
+            val (s, e) = rest[0]
+            val n = org.json.JSONArray()
+            rest.drop(1).take(40).forEach { (s2, e2) -> n.put(org.json.JSONArray().put(Vod.episodeUrl(e2.id, e2.ext)).put("$name · S$s2 E${e2.num}").put("e${e2.id}")) }
+            Resume.replace(k, org.json.JSONObject().put("k", "e${e.id}").put("t", "$name · S$s E${e.num}").put("p", r.optString("p"))
+                .put("u", Vod.episodeUrl(e.id, e.ext)).put("pos", 0).put("dur", 0).put("s", sid).put("n", n))
+            changed = true
+        }
+        // never under the hand: while the cards are being browsed the clean list waits for the next visit
+        if (changed && current == RESUME && !grid.hasFocus()) { refreshMarks(); resumeItems(); show() }
+    }
+
+    /** the wide pictures, read one after another behind the screen (what the device has shows at once) */
+    private suspend fun wideFill() {
+        for ((i, x) in items.toList().withIndex()) {
+            if (current != RESUME) return
+            val key = (if (series) "e" else "m") + x.id
+            if (wideArt.containsKey(key)) continue
+            val id = hid(x)
+            val art = try {
+                val j = VodInfo.get(series, id) ?: continue
+                val pic = if (series) withContext(Dispatchers.Default) { VodInfo.episodes(id, j) }.values.flatten()
+                    .firstOrNull { "e${it.id}" == key }?.image?.takeIf { u -> u.startsWith("http") } else null
+                pic ?: VodInfo.backdrop(j, x.poster)
+            } catch (e: Exception) { continue }
+            wideArt[key] = art
+            if (current == RESUME && items.getOrNull(i)?.id == x.id && art != x.poster) gridAdapter.notifyItemChanged(i)
+        }
+    }
+
     private fun show() {
+        tvGrid?.setNumColumns(cols); (grid.layoutManager as? GridLayoutManager)?.spanCount = cols
         fetchedTo = -1
         findViewById<TextView>(R.id.vodCount).text = items.size.toString()
         heroItem = null; hero(items.firstOrNull())
@@ -434,13 +494,42 @@ class VodActivity : BaseActivity() {
         val v = r.toDoubleOrNull() ?: return ""
         val t = Math.round(v * 10).toInt(); return "★ " + (t / 10) + "." + (t % 10)
     }
+    /** the wide card of Continue watching (owner, 8 Dec 2026: "not modern"): the picture across, the name and where
+     *  it is on it, how much is left, and a thin line of how far it got */
+    private fun bindWide(h: GridAdapter.H, it: VodItem) {
+        val key = (if (series) "e" else "m") + it.id
+        val r = resumeOf[key]; val pos = r?.get(0) ?: 0L; val dur = r?.get(1) ?: 0L
+        val m = Regex("S(\\d+)\\s*E(\\d+)").find(it.name)
+        h.name.text = Vod.shown(if (m != null) it.name.substringBefore(" · S") else it.name)
+        h.rating.text = if (m != null) "S${m.groupValues[1]}  ·  E${m.groupValues[2]}" else ""
+        h.rating.visibility = if (h.rating.text.isEmpty()) View.GONE else View.VISIBLE
+        val next = pos <= 0
+        h.left.text = when {
+            next -> "▶  Next episode"
+            dur > 0 -> fmtMin(((dur - pos) / 60_000).coerceAtLeast(1)) + " left"
+            else -> fmtMin(pos / 60_000) + " watched"
+        }
+        h.left.setTextColor(if (next) 0xFF4ADE80.toInt() else 0xFFFFC83D.toInt())
+        h.progress.visibility = if (!next && dur > 0) View.VISIBLE else View.GONE
+        h.progress.progress = if (dur > 0) (pos * 1000 / dur).toInt().coerceIn(20, 1000) else 0
+        val art = wideArt[key] ?: VodInfo.heroPeek(series, hid(it))?.art?.ifEmpty { null } ?: it.poster
+        if (art.isEmpty()) h.poster.setImageResource(R.drawable.banner)
+        else if (h.poster.tag != art) { h.poster.tag = art; h.poster.load(art) { size(ww, wh); crossfade(150); error(R.drawable.banner) } }
+    }
+    private val ww by lazy {
+        val d = resources.displayMetrics.density
+        val gw = if (grid.width > 0) grid.width else resources.displayMetrics.widthPixels - (308 * d).toInt()
+        (gw - grid.paddingLeft - grid.paddingRight) / WIDE - (22 * d).toInt()
+    }
+    private val wh by lazy { ww * 9 / 16 }
+
     // the poster size, worked out once (not for every poster drawn)
     private val ph by lazy { posterH() }
     private val pw by lazy { ph * 2 / 3 }
     /** the posters of the two rows below the one drawn are fetched before they are needed: no grey squares while moving */
     private var fetchedTo = -1
     private fun prefetch(i: Int) {
-        val to = (i + COLS * 3).coerceAtMost(items.size - 1)
+        val to = (i + cols * 3).coerceAtMost(items.size - 1)
         if (to <= fetchedTo) return
         val il = coil.Coil.imageLoader(this)
         for (k in maxOf(fetchedTo + 1, i + 1)..to) {
@@ -525,10 +614,12 @@ class VodActivity : BaseActivity() {
             val left: TextView = v.findViewById(R.id.left); val shade: View = v.findViewById(R.id.shade)
         }
         override fun getItemCount() = items.size
+        override fun getItemViewType(i: Int) = if (current == RESUME) 1 else 0
         override fun onCreateViewHolder(p: ViewGroup, t: Int): H {
-            val h = H(LayoutInflater.from(p.context).inflate(R.layout.item_poster_tm, p, false))
+            val h = H(LayoutInflater.from(p.context).inflate(if (t == 1) R.layout.item_resume_wide else R.layout.item_poster_tm, p, false))
             // a poster a little taller than wide: two whole rows and the start of the third on the screen
-            (h.poster.parent as View).layoutParams.height = ph
+            (h.poster.parent as View).layoutParams.height = if (t == 1) wh else ph
+            if (t == 1) (h.poster.parent as View).clipToOutline = true
             h.itemView.setOnClickListener { lastPos = h.bindingAdapterPosition; items.getOrNull(h.bindingAdapterPosition)?.let { play(it) } }
             // hold OK: add to / remove from Favorites
             h.itemView.setOnLongClickListener {
@@ -557,11 +648,11 @@ class VodActivity : BaseActivity() {
                 when (k) {
                     // the last row goes round to the first one (same column), like the lists
                     // ▼: the next row is the grid's own move; the last row goes round to the first row (same column)
-                    KeyEvent.KEYCODE_DPAD_DOWN -> { if (p + COLS < items.size) false else if (p / COLS < (items.size - 1) / COLS) { moveTo(items.size - 1); true } else { wrapGrid(p % COLS); true } }
+                    KeyEvent.KEYCODE_DPAD_DOWN -> { if (p + cols < items.size) false else if (p / cols < (items.size - 1) / cols) { moveTo(items.size - 1); true } else { wrapGrid(p % cols); true } }
                     // the first row: ▲ goes up to the sort button only on a new press (holding ▲ stops on the posters)
-                    KeyEvent.KEYCODE_DPAD_UP -> { if (p - COLS >= 0) false else { if (e.repeatCount == 0) { sortCol = p % COLS; findViewById<View>(R.id.vodSort).requestFocus() }; true } }
-                    KeyEvent.KEYCODE_DPAD_RIGHT -> { if (p % COLS < COLS - 1 && p + 1 < items.size) false else true }
-                    KeyEvent.KEYCODE_DPAD_LEFT -> { if (p % COLS > 0) false else { focusCats(); true } }
+                    KeyEvent.KEYCODE_DPAD_UP -> { if (p - cols >= 0) false else { if (e.repeatCount == 0) { sortCol = p % cols; findViewById<View>(R.id.vodSort).requestFocus() }; true } }
+                    KeyEvent.KEYCODE_DPAD_RIGHT -> { if (p % cols < cols - 1 && p + 1 < items.size) false else true }
+                    KeyEvent.KEYCODE_DPAD_LEFT -> { if (p % cols > 0) false else { focusCats(); true } }
                     KeyEvent.KEYCODE_MENU -> { sortDialog(); true }
                     else -> false
                 }
@@ -570,6 +661,7 @@ class VodActivity : BaseActivity() {
         }
         override fun onBindViewHolder(h: H, i: Int) {
             val it = items[i]
+            if (h.itemViewType == 1) { bindWide(h, it); return }
             // a poster reused for another title starts at its normal size (one left enlarged overlapped its neighbours)
             if (!h.itemView.isFocused) { h.itemView.animate().cancel(); h.itemView.scaleX = 1f; h.itemView.scaleY = 1f }
             h.name.text = (if (isFav(it.id)) "★ " else "") + Vod.shown(it.name)

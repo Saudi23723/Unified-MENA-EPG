@@ -440,6 +440,20 @@ object Resume {
         val c = if (series) "e" else "m"
         return App.prefs.all.entries.count { (k, v) -> v == true && (k.startsWith("done_" + pl() + "_" + c) || k.startsWith("done_" + c)) }
     }
+    /** Continue watching kept clean (owner, 8 Dec 2026: "finished things stay in it"): the entries that stand for
+     *  something already watched to the end (an episode finished with no next one known, or one watched since) */
+    fun stale(c: String): List<JSONObject> = list().filter {
+        val k = it.optString("k")
+        k.startsWith(c) && (it.optBoolean("fin", false) || (it.optLong("pos") <= 0 && done(k)))
+    }
+    /** an entry swapped in its place for another (the next episode), or taken off (null) */
+    fun replace(oldKey: String, e: JSONObject?) {
+        val a = list().toMutableList()
+        val i = a.indexOfFirst { it.optString("k") == oldKey }; if (i < 0) return
+        if (e == null) a.removeAt(i)
+        else { a[i] = e; for (j in a.indices.reversed()) if (j != i && a[j].optString("k") == e.optString("k")) a.removeAt(j) }
+        App.prefs.edit().putString(lk(), JSONArray(a).toString()).apply()
+    }
     private fun drop(key: String) {
         App.prefs.edit().putString(lk(), JSONArray(list().filterNot { it.optString("k") == key }).toString()).apply()
     }
