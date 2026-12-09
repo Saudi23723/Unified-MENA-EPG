@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-09T04:30:31.668Z",
+  "updated_at": "2026-12-09T04:36:20.134Z",
   "source": "Open-Meteo",
   "cities": [
     {
@@ -291,28 +291,28 @@
       "country": "بريطانيا",
       "latitude": 51.5074,
       "longitude": -0.1278,
-      "temperature_c": 10.9,
+      "temperature_c": 10.8,
       "humidity": 89,
-      "wind_speed": 13.0,
+      "wind_speed": 11.5,
       "rain_chance": 5,
       "condition": "غائم",
       "weather_code": 3,
       "observed_at": "2026-12-09T04:30",
-      "feels_c": 8.8,
+      "feels_c": 8.9,
       "utc_offset": 0,
       "days": [
         {
           "date": "2026-12-09",
           "code": 51,
-          "max": 11.9,
+          "max": 12.0,
           "min": 9.8,
           "rain": 25
         },
         {
           "date": "2026-12-10",
-          "code": 61,
-          "max": 11.8,
-          "min": 10.5,
+          "code": 51,
+          "max": 12.0,
+          "min": 10.2,
           "rain": 71
         },
         {
@@ -351,7 +351,7 @@
           "rain": 20
         }
       ],
-      "today_max": 11.9,
+      "today_max": 12.0,
       "today_min": 9.8,
       "sunrise": "07:53",
       "sunset": "15:51",
@@ -363,7 +363,7 @@
       "latitude": 53.4808,
       "longitude": -2.2426,
       "temperature_c": 10.9,
-      "humidity": 91,
+      "humidity": 90,
       "wind_speed": 18.7,
       "rain_chance": 72,
       "condition": "غائم",
@@ -374,22 +374,22 @@
       "days": [
         {
           "date": "2026-12-09",
-          "code": 51,
-          "max": 11.3,
+          "code": 53,
+          "max": 11.2,
           "min": 10.5,
           "rain": 94
         },
         {
           "date": "2026-12-10",
-          "code": 61,
+          "code": 53,
           "max": 11.6,
-          "min": 7.4,
+          "min": 7.7,
           "rain": 100
         },
         {
           "date": "2026-12-11",
           "code": 3,
-          "max": 7.3,
+          "max": 7.7,
           "min": -0.7,
           "rain": 16
         },
@@ -422,7 +422,7 @@
           "rain": 57
         }
       ],
-      "today_max": 11.3,
+      "today_max": 11.2,
       "today_min": 10.5,
       "sunrise": "08:12",
       "sunset": "15:49",
