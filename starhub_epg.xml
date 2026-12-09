@@ -24,11 +24,6 @@
     <display-name lang="en">Hub Premier 6</display-name>
     <icon src="https://poster.starhubgo.com/Linear_Channels2/226_1920x1080_HTV.png?w=272" />
   </channel>
-  <programme start="20261208033000 +0000" stop="20261208040000 +0000" channel="HubPremier1.sg">
-    <title lang="en">NETBUSTERS - MW14</title>
-    <desc lang="en">A fast-paced music and commentary driven ISO angle highlights show featuring every game and every goal from each match round.</desc>
-    <category lang="en">Sport</category>
-  </programme>
   <programme start="20261208040000 +0000" stop="20261208043000 +0000" channel="HubPremier1.sg">
     <title lang="en">MATCH HIGHLIGHTS 26/27 MW14 Chelsea v Liverpool</title>
     <desc lang="en">Each Premier League game from the 2026/27 season condensed into an individual 26-minute highlights show.</desc>
@@ -669,8 +664,9 @@
     <desc lang="en">MCI v CHE · We delve into the Premier League archive to bring you a Classic Match from the 2018/2019 season.</desc>
     <category lang="en">Sport</category>
   </programme>
-  <programme start="20261207220000 +0000" stop="20261208040000 +0000" channel="HubPremier2.sg">
-    <title lang="en">End of Transmission</title>
+  <programme start="20261212040000 +0000" stop="20261212050000 +0000" channel="HubPremier1.sg">
+    <title lang="en">TEAM TALKS - FRI 11 DEC</title>
+    <desc lang="en">Punditry, pressers and predictions ahead of the PL Weekend. Our studio team tackle all the major talking points, and we hear from the headlines acts as the players and the managers have their say ahead of the action.</desc>
     <category lang="en">Sport</category>
   </programme>
   <programme start="20261208040000 +0000" stop="20261208100000 +0000" channel="HubPremier2.sg">
@@ -737,8 +733,9 @@
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
-  <programme start="20261207220000 +0000" stop="20261208040000 +0000" channel="HubPremier3.sg">
-    <title lang="en">End of Transmission</title>
+  <programme start="20261212040000 +0000" stop="20261212043000 +0000" channel="HubPremier2.sg">
+    <title lang="en">Netbusters 2026/27</title>
+    <desc lang="en">Relive the best action from the Premier League with this fast-paced ISO angle highlights show, featuring every game and every goal from each matchround.</desc>
     <category lang="en">Sport</category>
   </programme>
   <programme start="20261208040000 +0000" stop="20261208100000 +0000" channel="HubPremier3.sg">
@@ -805,7 +802,7 @@
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
-  <programme start="20261207223000 +0000" stop="20261208040000 +0000" channel="HubPremier4.sg">
+  <programme start="20261212040000 +0000" stop="20261212100000 +0000" channel="HubPremier3.sg">
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
@@ -873,7 +870,7 @@
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
-  <programme start="20261207220000 +0000" stop="20261208040000 +0000" channel="HubPremier5.sg">
+  <programme start="20261212040000 +0000" stop="20261212100000 +0000" channel="HubPremier4.sg">
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
@@ -941,7 +938,7 @@
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
-  <programme start="20261207220000 +0000" stop="20261208040000 +0000" channel="HubPremier6.sg">
+  <programme start="20261212040000 +0000" stop="20261212100000 +0000" channel="HubPremier5.sg">
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
@@ -1006,6 +1003,10 @@
     <category lang="en">Sport</category>
   </programme>
   <programme start="20261211220000 +0000" stop="20261212040000 +0000" channel="HubPremier6.sg">
+    <title lang="en">End of Transmission</title>
+    <category lang="en">Sport</category>
+  </programme>
+  <programme start="20261212040000 +0000" stop="20261212100000 +0000" channel="HubPremier6.sg">
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>

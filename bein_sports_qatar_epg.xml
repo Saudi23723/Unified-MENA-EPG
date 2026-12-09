@@ -1396,14 +1396,6 @@
     <display-name lang="ar">الرابعة قرآن</display-name>
     <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/main/logos/alrabiaa_quran.png" />
   </channel>
-  <programme start="20261208015500 +0000" stop="20261208034500 +0000" channel="beIN4K.qa">
-    <title lang="en">Chelsea vs Liverpool - English Premier League 2026/2027 - Week 14</title>
-    <desc lang="en">All 380 fixtures from the English premier league are live and exclusive only on beIN SPORTS with a choice of Arabic or English commentary.
-The 2026–27 season consists of 33 weekend and five midweek rounds of matches.
-Arsenal are the defending Champions.</desc>
-    <category lang="ar">الدوري الإنجليزي الممتاز</category>
-    <category lang="en">English Premier League</category>
-  </programme>
   <programme start="20261208034500 +0000" stop="20261208055000 +0000" channel="beIN4K.qa">
     <title lang="en">F1 Abu Dhabi Grand Prix - 2026 - Main Race</title>
     <desc lang="en">24 Grand Prix from the Formula 1 Season are live and exclusive only on beIN.
@@ -3288,12 +3280,6 @@ Martínez Valero Stadium</desc>
     <category lang="en">Live</category>
     <category lang="en">Basketball - NBA</category>
   </programme>
-  <programme start="20261208033000 +0000" stop="20261208040000 +0000" channel="beINSports2.qa">
-    <title lang="en">MC Alger vs Zamalek SC - CAF Champions League 2026/27 MD2</title>
-    <desc lang="en">Live and exclusive on beIN, the 2026–27 CAF Champions League is Africa's premier football club tournament. Mamelodi Sundowns, from South Africa, are the defending champions.</desc>
-    <category lang="ar">دوري أبطال أفريقيا</category>
-    <category lang="en">CAF Champions league</category>
-  </programme>
   <programme start="20261208040000 +0000" stop="20261208043000 +0000" channel="beINSports2.qa">
     <title lang="en">MAS de Fès vs Al Hilal SC - CAF Champions League 2026/27 MD2</title>
     <desc lang="en">Live and exclusive on beIN, the 2026–27 CAF Champions League is Africa's premier football club tournament. Mamelodi Sundowns, from South Africa, are the defending champions.</desc>
@@ -3983,6 +3969,12 @@ RCDE Stadium Stadium</desc>
   <programme start="20261215020000 +0000" stop="20261215034500 +0000" channel="beINSports2.qa">
     <title lang="en">Liverpool vs Leeds United - English Premier League 2026/2027 - Week 15</title>
     <desc lang="en">Liverpool have lost just one of their last 14 Premier League games against Leeds, going down 2-1 at home in October 2022. Both Premier League meetings between Liverpool and Leeds last season ended in a draw, with Leeds last going three unbeaten against the Reds between November 2000 and October 2001.</desc>
+    <category lang="ar">الدوري الإنجليزي الممتاز</category>
+    <category lang="en">English Premier League</category>
+  </programme>
+  <programme start="20261215034500 +0000" stop="20261215054500 +0000" channel="beINSports2.qa">
+    <title lang="en">Manchester City vs Chelsea - English Premier League 2026/2027 - Week 15</title>
+    <desc lang="en">Manchester City are unbeaten in their last 10 Premier League games against Chelsea  since a 2-1 home loss in May 2021. Chelsea won 10 of their first 12 Premier League away games against Man City between 1992-93 and 2008-09. Since then, they’ve won just three of their 17 visits.</desc>
     <category lang="ar">الدوري الإنجليزي الممتاز</category>
     <category lang="en">English Premier League</category>
   </programme>
@@ -4687,11 +4679,15 @@ Estadio de la Cerámica Stadium</desc>
     <category lang="ar">الدوري الإسباني لكرة القدم</category>
     <category lang="en">Spanish League - Primera División</category>
   </programme>
-  <programme start="20261208014500 +0000" stop="20261208034000 +0000" channel="beINSports4.qa">
-    <title lang="en">Esteghlal vs Neftchi - AFC Champions League Elite 2026/2027 - MD 6</title>
-    <desc lang="en">This will be the first fixture played between Esteghlal and Neftchi in the AFC Champions League Elite; Esteghlal are winless in each of their last three games against teams from Uzbekistan  while Neftchi are yet to win a game against teams from Iran in this competition. Esteghlal have won their last two games at neutral venues in the AFC Champions</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Sports General</category>
+  <programme start="20261215040000 +0000" stop="20261215060000 +0000" channel="beINSports3.qa">
+    <title lang="en">Lorient vs Lille - French Ligue 1 2026/2027 - Week 14</title>
+    <desc lang="en">Lorient vs Lille
+At 13-12-2026, MECCA 17:00, GMT 14:00
+French Ligue 1
+Season 2026/2027
+Stade du Moustoir - Yves Allainmat Stadium</desc>
+    <category lang="ar">الدوري الفرنسي</category>
+    <category lang="en">French League - Ligue 1</category>
   </programme>
   <programme start="20261208034000 +0000" stop="20261208053500 +0000" channel="beINSports4.qa">
     <title lang="en">Rennes vs Brest - French Ligue 1 2026/2027 - Week 13</title>
@@ -5467,12 +5463,6 @@ Stade CMA CGM Océane Stadium</desc>
     <category lang="ar">الدوري الفرنسي</category>
     <category lang="en">French League - Ligue 1</category>
   </programme>
-  <programme start="20261208020000 +0000" stop="20261208040000 +0000" channel="beINSports5.qa">
-    <title lang="en">Kansas City Chiefs @ Los Angeles Rams -NFL -National Football League  - 2026/27</title>
-    <desc lang="en">The National Football League (NFL) is composed of 32 teams and it is divided equally between the American Football Conference (AFC) and the National Football Conference (NFC). The NFL season culminates in the Super Bowl which is played in early February between the winners of the AFC and NFC championship games.</desc>
-    <category lang="ar">دوري كرة القدم الأمريكية</category>
-    <category lang="en">NFL- National Football League</category>
-  </programme>
   <programme start="20261208040000 +0000" stop="20261208060500 +0000" channel="beINSports5.qa">
     <title lang="en">Houston Texans @ Pittsburgh Steelers - NFL -National Football League  - 2026/27</title>
     <desc lang="en">The National Football League (NFL) is composed of 32 teams and it is divided equally between the American Football Conference (AFC) and the National Football Conference (NFC). The NFL season culminates in the Super Bowl which is played in early February between the winners of the AFC and NFC championship games.</desc>
@@ -6146,6 +6136,12 @@ Stade Francis-Le Blé Stadium</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
+  <programme start="20261215034500 +0000" stop="20261215054500 +0000" channel="beINSports5.qa">
+    <title lang="en">Fenerbahçe vs Trabzonspor - Turkish Super League 2027 - MD15</title>
+    <desc lang="en">The Süper Lig is the top tier of Turkish professional football, featuring 18 competing clubs. The current Champions are Galatasaray.</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
   <programme start="20261208024500 +0000" stop="20261208044500 +0000" channel="beINSports6.qa">
     <title lang="en">Paris FC vs Le Mans - French Ligue 1 2026/2027 - Week 13</title>
     <desc lang="en">Paris FC and Le Mans will face each other for only the second time in all competitions, after Le Mans secured a 3-0 away victory against Paris FC in Ligue 2 on 21st December 2019. Paris FC’s next Ligue 1 victory will be their 50th. They could become the sixth side to record 15 Ligue 1 wins in 2026, after Paris SG, Lyon, Lens, Rennes and Marseille.</desc>
@@ -6704,12 +6700,6 @@ Season 2026/2027
 Stade CMA CGM Océane Stadium</desc>
     <category lang="ar">الدوري الفرنسي</category>
     <category lang="en">French League - Ligue 1</category>
-  </programme>
-  <programme start="20261208033000 +0000" stop="20261208040000 +0000" channel="beINSports7.qa">
-    <title lang="en">ATP Tour - Magazine 2026</title>
-    <desc lang="en">ATP Tour This Week It is comprised of the various feature stories created by ATP Media and ATP Tour</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Sports General</category>
   </programme>
   <programme start="20261208040000 +0000" stop="20261208064500 +0000" channel="beINSports7.qa">
     <title lang="en">One Friday Fights - 181</title>
@@ -7392,6 +7382,12 @@ Stade Francis-Le Blé Stadium</desc>
   <programme start="20261215021500 +0000" stop="20261215034500 +0000" channel="beINSports7.qa">
     <title lang="en">Taylor Fritz (USA) vs Frances Tiafoe (USA) - Final - ATP 500 Terra Wortmann Open 2026</title>
     <desc lang="en">ATP 500 Terra Wortmann Open 2026 is held in Halle, Germany, at the OWL Arena. The tournament has built a strong reputation as one of the premier grass-court events outside Wimbledon, with several former champions using Halle as a successful stepping stone toward Grand Slam success on grass.</desc>
+    <category lang="ar">كرة التنس - فئة 500</category>
+    <category lang="en">Tennis - ATP 500</category>
+  </programme>
+  <programme start="20261215034500 +0000" stop="20261215080000 +0000" channel="beINSports7.qa">
+    <title lang="en">Francisco Cerúndolo (ARG) vs Tommy Paul (USA) - Final - ATP 500 HSBC Championships 2026</title>
+    <desc lang="en">ATP 500 HSBC Championships 2026 returns to the historic Queen’s Club in London, one of the oldest and most prestigious grass-court tournaments in the world. First held in 1890, the event is considered a major Wimbledon warm-up and traditionally features many of the ATP Tour’s leading players competing for a key ATP 500 title.</desc>
     <category lang="ar">كرة التنس - فئة 500</category>
     <category lang="en">Tennis - ATP 500</category>
   </programme>
@@ -8133,12 +8129,6 @@ Daio Wasabi Stayen Stadium Stadium</desc>
     <category lang="ar">كرة اليد</category>
     <category lang="en">Live</category>
     <category lang="en">Handball</category>
-  </programme>
-  <programme start="20261208033000 +0000" stop="20261208040000 +0000" channel="beINSportsEn1.qa">
-    <title lang="en">Manchester United vs Coventry City - English Premier League 2026/2027 - Week 14</title>
-    <desc lang="en">This is the first meeting in any competition between Man Utd and Coventry since the 2023-24 FA Cup semi-final, Man Utd winning 4-2 on penalties after a 3-3 draw at Wembley. Coventry have won just one of their last 13 away games against Man Utd in all competitions, though it was on their last visit in September 2007 in the League Cup.</desc>
-    <category lang="ar">الدوري الإنجليزي الممتاز</category>
-    <category lang="en">English Premier League</category>
   </programme>
   <programme start="20261208040000 +0000" stop="20261208050000 +0000" channel="beINSportsEn1.qa">
     <title lang="en">UEFA Nations League 2026/27 - Group Stage Review</title>
@@ -10128,6 +10118,11 @@ RCDE Stadium Stadium</desc>
     <desc lang="en">The National Football League (NFL) is composed of 32 teams and it is divided equally between the American Football Conference (AFC) and the National Football Conference (NFC). The NFL season culminates in the Super Bowl which is played in early February between the winners of the AFC and NFC championship games.</desc>
     <category lang="ar">دوري كرة القدم الأمريكية</category>
     <category lang="en">NFL- National Football League</category>
+  </programme>
+  <programme start="20261215040000 +0000" stop="20261215045000 +0000" channel="beINSportsEn2.qa">
+    <title lang="en">EN MLB Plays of the Year 2026 | E33</title>
+    <category lang="ar">مسلسلات</category>
+    <category lang="en">Series</category>
   </programme>
   <programme start="20261207231500 +0000" stop="20261208050000 +0000" channel="beINSportsFr1.qa">
     <title lang="en">NBA Extra - Magazine 2026-2027</title>
@@ -14229,9 +14224,9 @@ These groupings will establish each team's initial matchups, potential rival</de
     <category lang="ar">الأخبار الرياضية</category>
     <category lang="en">Sports News</category>
   </programme>
-  <programme start="20261208030000 +0000" stop="20261208040000 +0000" channel="beINSportsXtra1.qa">
-    <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - December - 2026</title>
-    <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
+  <programme start="20261215040000 +0000" stop="20261215050000 +0000" channel="beINSportsNews.qa">
+    <title lang="en">News Bulletin</title>
+    <desc lang="en">Latest news from the beIn SPORTS News room, previewing and reviewing developments and scores with contribution from around the world from beIN's reporters.</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
@@ -15246,7 +15241,7 @@ These groupings will establish each team's initial matchups, potential rival</de
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20261208030000 +0000" stop="20261208040000 +0000" channel="beINSportsXtra2.qa">
+  <programme start="20261215040000 +0000" stop="20261215050000 +0000" channel="beINSportsXtra1.qa">
     <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - December - 2026</title>
     <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
     <category lang="ar">الرياضة العام</category>
@@ -16262,7 +16257,7 @@ These groupings will establish each team's initial matchups, potential rival</de
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20261208030000 +0000" stop="20261208040000 +0000" channel="beINSportsXtra3.qa">
+  <programme start="20261215040000 +0000" stop="20261215050000 +0000" channel="beINSportsXtra2.qa">
     <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - December - 2026</title>
     <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
     <category lang="ar">الرياضة العام</category>
@@ -17278,7 +17273,7 @@ These groupings will establish each team's initial matchups, potential rival</de
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20261208030000 +0000" stop="20261208040000 +0000" channel="beINSportsXtra4.qa">
+  <programme start="20261215040000 +0000" stop="20261215050000 +0000" channel="beINSportsXtra3.qa">
     <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - December - 2026</title>
     <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
     <category lang="ar">الرياضة العام</category>
@@ -18296,7 +18291,7 @@ The reigning champions are Crystal Palace. The Final will be played at Beşikta�
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20261208030000 +0000" stop="20261208040000 +0000" channel="beINSportsXtra5.qa">
+  <programme start="20261215040000 +0000" stop="20261215050000 +0000" channel="beINSportsXtra4.qa">
     <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - December - 2026</title>
     <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
     <category lang="ar">الرياضة العام</category>
@@ -19313,7 +19308,7 @@ The reigning champions are Crystal Palace. The Final will be played at Beşikta�
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20261208030000 +0000" stop="20261208040000 +0000" channel="beINSportsXtra6.qa">
+  <programme start="20261215040000 +0000" stop="20261215050000 +0000" channel="beINSportsXtra5.qa">
     <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - December - 2026</title>
     <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
     <category lang="ar">الرياضة العام</category>
@@ -20331,7 +20326,7 @@ The reigning champions are Crystal Palace. The Final will be played at Beşikta�
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20261208030000 +0000" stop="20261208040000 +0000" channel="beINSportsXtra7.qa">
+  <programme start="20261215040000 +0000" stop="20261215050000 +0000" channel="beINSportsXtra6.qa">
     <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - December - 2026</title>
     <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
     <category lang="ar">الرياضة العام</category>
@@ -21336,7 +21331,7 @@ The reigning champions are Crystal Palace. The Final will be played at Beşikta�
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20261208030000 +0000" stop="20261208040000 +0000" channel="beINSportsXtra8.qa">
+  <programme start="20261215040000 +0000" stop="20261215050000 +0000" channel="beINSportsXtra7.qa">
     <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - December - 2026</title>
     <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
     <category lang="ar">الرياضة العام</category>
@@ -22350,7 +22345,7 @@ The reigning champions are Crystal Palace. The Final will be played at Beşikta�
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20261208030000 +0000" stop="20261208040000 +0000" channel="beINSportsXtra9.qa">
+  <programme start="20261215040000 +0000" stop="20261215050000 +0000" channel="beINSportsXtra8.qa">
     <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - December - 2026</title>
     <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
     <category lang="ar">الرياضة العام</category>
@@ -23359,6 +23354,12 @@ The reigning champions are Crystal Palace. The Final will be played at Beşikta�
     <category lang="en">Sports General</category>
   </programme>
   <programme start="20261215030000 +0000" stop="20261215040000 +0000" channel="beINSportsXtra9.qa">
+    <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - December - 2026</title>
+    <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
+  <programme start="20261215040000 +0000" stop="20261215050000 +0000" channel="beINSportsXtra9.qa">
     <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - December - 2026</title>
     <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
     <category lang="ar">الرياضة العام</category>
