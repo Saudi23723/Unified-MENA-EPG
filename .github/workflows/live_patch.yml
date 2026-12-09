@@ -73,15 +73,16 @@ jobs:
             { date -u; echo "exit $c"; tail -3 "_msg_$p.txt"; } > "_status/$p.txt"
             [ "$c" = 0 ] && [ -f "_new/$p.json" ] && cp "_new/$p.json" "_patch/$p.json"
             [ "$c" = 0 ] && [ -f "_new/$p.catalog.json" ] && mkdir -p _patch/catalog && cp "_new/$p.catalog.json" "_patch/catalog/$p.json"
-            # movies / series (the relay cannot read them either): every 2 hours is enough
+            # movies / series (the relay cannot read them either): read again every round, about every 10 minutes
+            # (owner, 8 Dec 2026: "movies and series don't update fast" - it was every 2 hours; four small requests)
             age=999999; [ -f "_patch/$p/stamp" ] && [ -f "_patch/$p/full" ] && [ "$(stat -c %s "_patch/$p/vod_categories.json" 2>/dev/null || echo 0)" -gt 10 ] && age=$(( $(date +%s) - $(cat "_patch/$p/stamp") ))
             # a movie / series group added or taken off by the provider: read again now, not within 2 hours
             # (owner, 5 Dec 2026); only the two group lists are asked for to know it
-            if [ "$c" = 0 ] && [ "$age" -le 7000 ] && [ -f "_patch/$p/vod_categories.json" ]; then
+            if [ "$c" = 0 ] && [ "$age" -le 500 ] && [ -f "_patch/$p/vod_categories.json" ]; then
               python tools/vod_patch.py --check "$p" "_patch/$p" >> "_status/$p.txt" 2>&1
               [ "$?" = 10 ] && age=999999
             fi
-            if [ "$c" = 0 ] && [ "$age" -gt 7000 -o "${FORCE_VOD:-}" = 1 ]; then
+            if [ "$c" = 0 ] && [ "$age" -gt 500 -o "${FORCE_VOD:-}" = 1 ]; then
               rm -rf "_vod/$p" && KNOWN_DIR="_patch/$p" python tools/vod_patch.py "$p" "_vod/$p" > "_vmsg_$p.txt" 2>&1
               v=$?
               tail -2 "_vmsg_$p.txt" >> "_status/$p.txt"; echo "vod exit $v" >> "_status/$p.txt"

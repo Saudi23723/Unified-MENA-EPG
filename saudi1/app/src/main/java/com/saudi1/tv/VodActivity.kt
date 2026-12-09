@@ -170,7 +170,7 @@ class VodActivity : BaseActivity() {
             }
             // the groups themselves checked with the provider now and then
             // (every 10 minutes, was 3 hours: owner, 5 Dec 2026 "new movie and series groups don't come at once")
-            if (Vod.catsAge(series) > 10 * 60_000L) {
+            if (Vod.catsAge(series) > 5 * 60_000L) {
                 val n = withContext(Dispatchers.IO) { try { Vod.cats(series, true) } catch (e: Exception) { null } }
                 if (n != null && n.isNotEmpty() && (n.size != c.size || n.indices.any { n[it].id != c[it].id || n[it].name != c[it].name })) {
                     val focused = catsRv.focusedChild?.let { catsRv.getChildAdapterPosition(it) } ?: -1
@@ -368,7 +368,7 @@ class VodActivity : BaseActivity() {
             val had = withContext(Dispatchers.IO) { Vod.cached(series, c.id)?.let { it.first to sorted(it.second) } }
             if (current != c.id) return@launch
             if (had != null) { items = had.second; show() } else { items = emptyList(); show() }
-            if (had != null && had.first < 30 * 60_000L) return@launch
+            if (had != null && had.first < 5 * 60_000L) return@launch   // was 30 min (owner, 8 Dec 2026: "they don't update fast")
             val l = withContext(Dispatchers.IO) { try { sorted(Vod.list(series, c.id)) } catch (e: Exception) { null } }
             if (current != c.id) return@launch
             if (l == null) { if (had == null) android.widget.Toast.makeText(this@VodActivity, "Could not load this group", android.widget.Toast.LENGTH_SHORT).show(); return@launch }

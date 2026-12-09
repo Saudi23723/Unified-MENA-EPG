@@ -65,7 +65,7 @@ object VodInfo {
             if (kept != null) {
                 cache.put(k(series, id), System.currentTimeMillis() to kept)
                 // older than half an hour: read again quietly, for the next time (new episodes)
-                if (System.currentTimeMillis() - f.lastModified() > 30 * 60_000L)
+                if (System.currentTimeMillis() - f.lastModified() > 10 * 60_000L)   // new episodes sooner (was 30 min)
                     kotlinx.coroutines.GlobalScope.launch(Dispatchers.IO) { fetch(series, id) }
                 kept
             } else fetch(series, id)

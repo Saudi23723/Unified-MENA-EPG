@@ -90,7 +90,7 @@ class ArrangeActivity : BaseActivity() {
                     if (t == 0) {
                         if (Api.rawGroups.isEmpty()) Api.load(true)
                         Arrange.apply(Api.rawGroups, all = true).map { it.id to it.name }
-                    } else Arrange.vod(t == 2, (if (Vod.catsAge(t == 2) > 10 * 60_000L) try { Vod.cats(t == 2, true) } catch (e: Exception) { null } else null)
+                    } else Arrange.vod(t == 2, (if (Vod.catsAge(t == 2) > 5 * 60_000L) try { Vod.cats(t == 2, true) } catch (e: Exception) { null } else null)
                         ?: Vod.cats(t == 2), all = true).map { it.id to it.name }
                 } catch (e: Exception) { emptyList() }
             }
