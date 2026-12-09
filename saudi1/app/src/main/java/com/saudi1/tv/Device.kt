@@ -136,7 +136,7 @@ object Device {
     }
 
     fun check(): String = try {
-        val u = "$API?code=$code&model=" + java.net.URLEncoder.encode(android.os.Build.MODEL, "UTF-8") + (if (Vpn.up) "&vpn=1" else "")
+        val u = "$API?code=$code&v=${BuildConfig.VERSION_CODE}&model=" + java.net.URLEncoder.encode(android.os.Build.MODEL, "UTF-8") + (if (Vpn.up) "&vpn=1" else "")
         App.http.newCall(Request.Builder().url(u).build()).execute().use { r ->
             val o = JSONObject(r.body!!.string())
             val st = o.optString("status")
