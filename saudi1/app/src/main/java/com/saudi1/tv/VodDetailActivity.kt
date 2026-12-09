@@ -97,8 +97,10 @@ class VodDetailActivity : BaseActivity() {
         castV = TextView(this).apply { textSize = 14f; setTextColor(0xE6FFFFFF.toInt()); isSingleLine = true; ellipsize = TextUtils.TruncateAt.END; setPadding(0, dp(8), 0, 0) }
         col.addView(castV, LinearLayout.LayoutParams(textW, ViewGroup.LayoutParams.WRAP_CONTENT))
         plotV = TextView(this).apply {
-            textSize = 15f; setTextColor(0xD9FFFFFF.toInt()); maxLines = 3; ellipsize = TextUtils.TruncateAt.END; setPadding(0, dp(8), 0, 0)
-            setLineSpacing(0f, 1.12f); textDirection = View.TEXT_DIRECTION_FIRST_STRONG; textAlignment = View.TEXT_ALIGNMENT_TEXT_START
+            // the whole story here (owner, 9 Dec 2026): bigger, brighter, on a darkened picture; a series keeps room for its seasons
+            textSize = 17f; setTextColor(0xFFF2F4F8.toInt()); maxLines = if (series) 6 else 12; ellipsize = TextUtils.TruncateAt.END; setPadding(0, dp(10), 0, 0)
+            setShadowLayer(6f, 0f, 1f, 0xE6000000.toInt())
+            setLineSpacing(0f, 1.25f); textDirection = View.TEXT_DIRECTION_FIRST_STRONG; textAlignment = View.TEXT_ALIGNMENT_TEXT_START
         }
         col.addView(plotV, LinearLayout.LayoutParams(textW, ViewGroup.LayoutParams.WRAP_CONTENT))
         if (!series) col.addView(View(this), LinearLayout.LayoutParams(1, 0, 1f)) else col.addView(View(this), LinearLayout.LayoutParams(1, dp(16)))
@@ -147,8 +149,8 @@ class VodDetailActivity : BaseActivity() {
             if (h != null) {
                 lineV.text = h.line; castV.text = h.cast; plotV.text = h.plot
                 ratingV.text = h.rating; ratingV.visibility = if (h.rating.isEmpty()) View.GONE else View.VISIBLE
-                if (h.art.isNotEmpty()) { art = h.art; artView.load(h.art) { size(960, 540); transformations(EdgeFade(getColor(R.color.bg))) } }
-            } else if (poster.isNotEmpty()) artView.load(poster) { size(960, 540); transformations(EdgeFade(getColor(R.color.bg))) }
+                if (h.art.isNotEmpty()) { art = h.art; artView.load(h.art) { size(960, 540); transformations(EdgeFade(getColor(R.color.bg), 0.85f, 0.55f, 0xA0)) } }
+            } else if (poster.isNotEmpty()) artView.load(poster) { size(960, 540); transformations(EdgeFade(getColor(R.color.bg), 0.85f, 0.55f, 0xA0)) }
         }
         lifecycleScope.launch {
             val j = VodInfo.get(series, id)
@@ -170,7 +172,7 @@ class VodDetailActivity : BaseActivity() {
         val a = VodInfo.backdrop(j, poster)
         // the very picture the Series screen already shows above its posters (same size, same fade): it comes from
         // memory and is on the page in the first frame, with no blend of two big pictures while the screen opens
-        if (a.isNotEmpty() && a != art) { art = a; artView.load(a) { size(960, 540); transformations(EdgeFade(getColor(R.color.bg))) } }
+        if (a.isNotEmpty() && a != art) { art = a; artView.load(a) { size(960, 540); transformations(EdgeFade(getColor(R.color.bg), 0.85f, 0.55f, 0xA0)) } }
         // the series' episodes are read off the screen's thread (owner, 1 Dec 2026: a short hang on opening a series):
         // the page shows at once, the rows come right after
         if (series) {

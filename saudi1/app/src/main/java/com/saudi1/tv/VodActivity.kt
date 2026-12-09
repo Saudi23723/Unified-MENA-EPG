@@ -250,7 +250,9 @@ class VodActivity : BaseActivity() {
         // the picture: the wide one when known, the poster at once otherwise (never an empty corner)
         if (current == RESUME) resumeHero(it, null)
         val art = (if (current == RESUME) wideArt[(if (series) "e" else "m") + it.id] else null) ?: h?.art?.ifEmpty { null } ?: it.poster
-        if (art.isNotEmpty() && art != heroArtUrl) { heroArtUrl = art; heroArt.load(art) { crossfade(180); size(960, 540); transformations(EdgeFade(getColor(R.color.bg))) } }
+        if (art.isNotEmpty() && art != heroArtUrl) { heroArtUrl = art; heroArt.load(art) { crossfade(180); size(960, 540); transformations(EdgeFade(getColor(R.color.bg), 0.8f, 0.5f, 0x66)) } }
+        // the story: two lines here, the whole of it on the title's own page (owner, 9 Dec 2026, like Netflix / Apple TV)
+        if (current != RESUME) heroCast.text = if (heroPlot.text.isNotEmpty()) "OK  ·  details and the whole story" else ""
     }
 
     /** the top of Continue watching (owner, 9 Dec 2026 "A + C"): about the episode itself - the series' name, season
