@@ -464,6 +464,17 @@ object Resume {
         if (watched) e.putBoolean(dk(key), true) else e.remove(dk(key)).remove("done_$key")
         e.apply(); drop(key)
     }
+    /** "Mark watched" from Continue watching (owner, 9 Dec 2026): the episode counts as finished and keeps its place,
+     *  so the next one not watched takes it (VodActivity.tidyResume); a movie just leaves */
+    fun finish(key: String) {
+        val a = list().toMutableList()
+        val i = a.indexOfFirst { it.optString("k") == key }
+        App.prefs.edit().remove(pk(key)).remove("pos_$key").putBoolean(dk(key), true).apply()
+        if (i < 0) return
+        if (key.startsWith("m")) { drop(key); return }
+        a[i].put("fin", true).put("pos", 0)
+        App.prefs.edit().putString(lk(), JSONArray(a).toString()).apply()
+    }
     /** every episode watched or started forgotten (owner, 8 Dec 2026); movies stay */
     fun clearSeries(): Int {
         val pre = listOf("pos_" + pl() + "_e", "done_" + pl() + "_e", "pos_e", "done_e")

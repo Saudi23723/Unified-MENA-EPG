@@ -153,7 +153,8 @@ class VodActivity : BaseActivity() {
         // where the screen opens (owner, 27 Nov 2026): Favorites when there are any, else Continue watching when there
         // is something to go on with, else the first group (as soon as the groups are there)
         val hasResume = Resume.list().any { it.optString("k").startsWith(if (series) "e" else "m") }
-        val startAt = if (favs().isNotEmpty()) 2 else if (hasResume) 1 else 1
+        // (owner, 9 Dec 2026, "A + C": Continue watching is the first thing seen when there is something to go on with)
+        val startAt = if (hasResume) 1 else if (favs().isNotEmpty()) 2 else 1
         open(cats[startAt])
         catsRv.post { catsRv.findViewHolderForAdapterPosition(startAt)?.itemView?.requestFocus() }
         lifecycleScope.launch {
@@ -247,8 +248,36 @@ class VodActivity : BaseActivity() {
             setSpan(android.text.style.ForegroundColorSpan(0xFFB4BCCB.toInt()), 0, 5, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE) } else c } ?: ""
         heroPlot.text = h?.plot ?: ""
         // the picture: the wide one when known, the poster at once otherwise (never an empty corner)
-        val art = h?.art?.ifEmpty { null } ?: it.poster
+        if (current == RESUME) resumeHero(it, null)
+        val art = (if (current == RESUME) wideArt[(if (series) "e" else "m") + it.id] else null) ?: h?.art?.ifEmpty { null } ?: it.poster
         if (art.isNotEmpty() && art != heroArtUrl) { heroArtUrl = art; heroArt.load(art) { crossfade(180); size(960, 540); transformations(EdgeFade(getColor(R.color.bg))) } }
+    }
+
+    /** the top of Continue watching (owner, 9 Dec 2026 "A + C"): about the episode itself - the series' name, season
+     *  and episode, how much is left and where it stopped, a line of how far it got, and the episode's own story */
+    private fun resumeHero(it: VodItem, ep: Episode?) {
+        val key = (if (series) "e" else "m") + it.id
+        val r = resumeOf[key]; val pos = r?.get(0) ?: 0L; val dur = r?.get(1) ?: 0L
+        val m = Regex("S(\\d+)\\s*E(\\d+)").find(it.name)
+        heroTitle.text = Vod.shown(if (m != null) it.name.substringBefore(" · S") else it.name)
+        val se = if (m != null) "S${m.groupValues[1]} · E${m.groupValues[2]}" + (ep?.title?.takeIf { t -> t.isNotBlank() && !t.contains(Regex("(?i)episode|حلقة|S\\d+\\s*E\\d+")) }?.let { t -> "  ·  $t" } ?: "") else ""
+        heroRating.text = se; heroRating.visibility = if (se.isEmpty()) View.GONE else View.VISIBLE
+        fun hms(ms: Long): String { val s = ms / 1000; return if (s >= 3600) "%d:%02d:%02d".format(s / 3600, s / 60 % 60, s % 60) else "%d:%02d".format(s / 60, s % 60) }
+        heroLine.text = when {
+            pos <= 0 -> "▶  Next episode"
+            dur > 0 -> fmtMin(((dur - pos) / 60_000).coerceAtLeast(1)) + " left   ·   stopped at " + hms(pos)
+            else -> "stopped at " + hms(pos)
+        }
+        // a line of how far it got: red for what was watched, grey for what is left
+        if (pos > 0 && dur > 0) {
+            val n = 46; val done = ((pos * n) / dur).toInt().coerceIn(1, n)
+            heroCast.text = android.text.SpannableString("━".repeat(n)).apply {
+                setSpan(android.text.style.ForegroundColorSpan(0xFFE50914.toInt()), 0, done, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                setSpan(android.text.style.ForegroundColorSpan(0x40FFFFFF), done, n, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }
+        } else heroCast.text = ""
+        ep?.plot?.takeIf { p -> p.isNotBlank() }?.let { p -> heroPlot.text = p }
+        ep?.image?.takeIf { u -> u.startsWith("http") }?.let { u -> wideArt.putIfAbsent(key, u) }
     }
 
     private var heroJob: kotlinx.coroutines.Job? = null
@@ -270,6 +299,7 @@ class VodActivity : BaseActivity() {
                 val j = VodInfo.peek(series, hid(it)) ?: VodInfo.get(series, hid(it))
                 if (series && j != null && heroItem?.id == it.id) {
                     val se = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { VodInfo.episodes(hid(it), j) }
+                    if (current == RESUME && heroItem?.id == it.id) se.values.flatten().firstOrNull { e -> e.id == it.id.toString() }?.let { e -> resumeHero(it, e) }
                     // the episode pictures of the season it opens on (owner, 1 Dec 2026: they took 2 s to show): fetched
                     // now, at the very size the episode cards ask for, so the page finds them in memory
                     val sid = hid(it)
@@ -319,7 +349,10 @@ class VodActivity : BaseActivity() {
         val old = cats.indexOfFirst { it.id == current }
         current = c.id
         if (c.id != RESUME && c.id != FAV && c.id != DL) App.prefs.edit().putString("vod_cat_$series", c.id).apply()
-        findViewById<TextView>(R.id.catName).text = c.name.removePrefix("▶  ") + if (c.id == RESUME) "   ·   hold OK to remove" else ""
+        findViewById<TextView>(R.id.catName).text = if (c.id == RESUME) "▶  Continue watching   ·   OK resume   ·   hold OK for more" else c.name.removePrefix("▶  ")
+        // the sort button and the count mean nothing in Continue watching (always the latest first)
+        findViewById<View>(R.id.vodSort).visibility = if (c.id == RESUME) View.GONE else View.VISIBLE
+        findViewById<View>(R.id.vodCount).visibility = if (c.id == RESUME) View.GONE else View.VISIBLE
         // only the two rows whose mark changes (a full refresh moved the focus while ▲▼)
         if (old >= 0) catAdapter.notifyItemChanged(old)
         cats.indexOfFirst { it.id == c.id }.takeIf { it >= 0 }?.let { catAdapter.notifyItemChanged(it) }
@@ -447,6 +480,7 @@ class VodActivity : BaseActivity() {
         startActivity(Intent(this, SearchActivity::class.java).putExtra("mode", if (series) "s" else "m"))
     }
 
+    private var fromStart = false
     private fun play(it: VodItem) {
         if (current == DL) {
             val d = Downloads.get(it.ext) ?: return
@@ -476,11 +510,10 @@ class VodActivity : BaseActivity() {
                 }
                 startActivity(i)
             }
+            // OK goes on from where it was left at once (owner, 9 Dec 2026 "A + C"); the beginning is in the hold-OK menu
+            if (fromStart) { fromStart = false; go(0); return }
             val pos = Resume.get(key)
-            // first OK: resume, or from the beginning (owner, 17 Nov 2026); an episode not started yet just plays
-            if (pos < 60_000) { go(0); return }
-            val hms = pos / 1000; val at = if (hms >= 3600) "%d:%02d:%02d".format(hms / 3600, hms / 60 % 60, hms % 60) else "%d:%02d".format(hms / 60, hms % 60)
-            AlertDialog.Builder(this).setTitle(it.name).setItems(arrayOf("▶  Resume from $at", "⟲  Start from the beginning")) { _, w -> go(if (w == 0) pos else 0) }.show()
+            go(if (pos < 60_000) 0 else pos)
             return
         }
         startActivity(Intent(this, VodDetailActivity::class.java).putExtra("t0", android.os.SystemClock.uptimeMillis()).putExtra("series", series).putExtra("id", it.id)
@@ -627,11 +660,24 @@ class VodActivity : BaseActivity() {
                     if (current == DL) AlertDialog.Builder(this@VodActivity).setTitle(it.name).setItems(arrayOf("🗑  Delete the download")) { _, _ ->
                         Downloads.remove(this@VodActivity, it.ext); open(cats.first { c -> c.id == DL })
                     }.show()
-                    else if (current == RESUME) AlertDialog.Builder(this@VodActivity).setTitle(it.name).setItems(arrayOf("✕  Remove from Continue watching", "⟲  Play from the beginning")) { _, w ->
+                    else if (current == RESUME) {
+                        // hold OK (owner, 9 Dec 2026 "A + C"): go on · from the beginning · mark watched · the series · remove
                         val k = (if (series) "e" else "m") + it.id
-                        if (w == 0) { Resume.remove(k); open(cats.first { c -> c.id == RESUME }) }
-                        else startActivity(Intent(this@VodActivity, PlayerActivity::class.java).putExtra("url", it.ext).putExtra("title", it.name).putExtra("key", k).putExtra("poster", it.poster).putExtra("from", 0L))
-                    }.show()
+                        val sid = Resume.entry(k)?.optInt("s", 0) ?: 0
+                        val opts = ArrayList<Pair<String, () -> Unit>>()
+                        opts += "▶  Resume" to { play(it) }
+                        opts += "⟲  Start from the beginning" to { fromStart = true; play(it) }
+                        opts += "✓  Mark watched" to {
+                            Resume.finish(k); refreshMarks(); resumeItems(); show()
+                            lifecycleScope.launch { tidyResume(); if (current == RESUME) { refreshMarks(); resumeItems(); show() } }
+                        }
+                        if (series && sid != 0) opts += "📺  Go to the series" to {
+                            startActivity(Intent(this@VodActivity, VodDetailActivity::class.java).putExtra("t0", android.os.SystemClock.uptimeMillis()).putExtra("series", true)
+                                .putExtra("id", sid).putExtra("name", it.name.substringBefore(" · S")).putExtra("poster", it.poster))
+                        }
+                        opts += "✕  Remove from Continue watching" to { Resume.remove(k); open(cats.first { c -> c.id == RESUME }) }
+                        AlertDialog.Builder(this@VodActivity).setTitle(Vod.shown(it.name)).setItems(opts.map { o -> o.first }.toTypedArray()) { _, w -> opts[w].second() }.show()
+                    }
                     else toggleFav(it)
                 }; true
             }
