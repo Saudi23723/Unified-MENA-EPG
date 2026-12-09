@@ -283,6 +283,9 @@ def playlist(pl, xd, prev, upd):
     cat_of = {int(s["stream_id"]): str(s.get("category_id")) for s in list(streams) + list(hidden_streams) if isinstance(s, dict) and "stream_id" in s}
     hidden_ch = {str(x) for x in (json.load(open(os.path.join(d, "owner_arrange.json"), encoding="utf-8")).get("hidden_channels") or [])} if os.path.exists(os.path.join(d, "owner_arrange.json")) else set()
     first = (prev or {}).get("first_seen", {})
+    # the time the list of channels was first written: every channel seen then was already there, not new
+    # (owner, 9 Dec 2026: every channel showed "new" after the list was written again on 8 Dec)
+    base = int((prev or {}).get("base") or (min(first.values()) if first else NOW))
     seen = {}
     rows = []
     for c in cmap:
@@ -313,12 +316,12 @@ def playlist(pl, xd, prev, upd):
             ahead = round((max(ts(x, "stop_timestamp") for x in l) - NOW) / 3600, 1)
         st = "none" if not epg else "missing" if l is None else "empty" if not l or (ahead is not None and ahead < 0) else "ok"
         kind = split_id(epg)[0] if epg else ""
-        rows.append([sid, c.get("name", ""), grp, epg, st, now_t, nxt_t, desc, ahead, seen[str(sid)],
+        rows.append([sid, c.get("name", ""), grp, epg, st, now_t, nxt_t, desc, ahead, seen[str(sid)] if seen[str(sid)] > base else 0,
                      kind, upd.get(kind, 0) if kind else 0, how, *times, ndesc])
     week = NOW - 7 * 86400
     without = [r for r in rows if r[4] != "ok"]
     return ({"playlist": pl, "channels": len(rows), "with": len(rows) - len(without), "without": len(without),
-             "new_without": sum(1 for r in without if r[9] >= week and first), "first_seen": seen,
+             "new_without": sum(1 for r in without if r[9] >= week), "first_seen": seen, "base": base,
              "cols": ["id", "name", "group", "guide", "state", "now", "next", "desc", "ahead_h", "first_seen",
                       "kind", "kind_updated", "how", "now_start", "now_stop", "next_start", "next_stop", "next_desc"],
              "web": web, "rows": rows})
