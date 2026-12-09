@@ -24,11 +24,6 @@
     <display-name lang="en">Hub Premier 6</display-name>
     <icon src="https://poster.starhubgo.com/Linear_Channels2/226_1920x1080_HTV.png?w=272" />
   </channel>
-  <programme start="20261208063000 +0000" stop="20261208073000 +0000" channel="HubPremier1.sg">
-    <title lang="en">THE WEEKEND WRAP - SUN 06 DEC</title>
-    <desc lang="en">The Weekend Wrap features insightful debate and expert analysis from the Premier League Live pundits around the weekend's fixtures.</desc>
-    <category lang="en">Sport</category>
-  </programme>
   <programme start="20261208073000 +0000" stop="20261208083000 +0000" channel="HubPremier1.sg">
     <title lang="en">GENERATION xG - MON 07 DEC</title>
     <desc lang="en">A deep dive into the tactical trends and statistical insights of modern football, with input from players, managers and data experts.</desc>
@@ -667,6 +662,11 @@
   <programme start="20261212063000 +0000" stop="20261212073000 +0000" channel="HubPremier1.sg">
     <title lang="en">FANZONE - FRI 11 DEC</title>
     <desc lang="en">This is the show that puts international fans at the heart of the Premier League conversation. We connect with fans from around the world as they share their views on their teams and favourite players.</desc>
+    <category lang="en">Sport</category>
+  </programme>
+  <programme start="20261212073000 +0000" stop="20261212080000 +0000" channel="HubPremier1.sg">
+    <title lang="en">PREVIEW - FRI 11 DEC</title>
+    <desc lang="en">We preview a huge weekend in the Premier League as Manchester City take on Chelsea, Bournemouth go to Arsenal and Crystal Palace host Manchester United.</desc>
     <category lang="en">Sport</category>
   </programme>
   <programme start="20261208040000 +0000" stop="20261208100000 +0000" channel="HubPremier2.sg">
