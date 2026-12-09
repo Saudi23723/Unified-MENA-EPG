@@ -916,7 +916,7 @@ def _clock(h, m, ap):
 KNOWN_TEAMS = set()   # every team name Alwan wrote in its list posts: the poster's reading is checked against them
 # the clubs and national teams Alwan shows most, as it spells them (owner, 2 Dec 2026: "لذييزيج" for لايبزيج): the
 # poster's reading is set right against these as well as against the names its list posts used
-SEED_TEAMS = set("ليفربول، مان سيتي، مانشستر سيتي، مان يونايتد، مانشستر يونايتد، أرسنال، تشيلسي، توتنهام، نيوكاسل، أستون فيلا، إيفرتون، برايتون، بورنموث، برينتفورد، بريتتغورد، كريستال بالاس، فولهام، وست هام، ولفرهامبتون، نوتينغهام، ليدز، ساندرلاند، بيرنلي، هال سيتي، ليستر سيتي، ساوثهامبتون، إيبسويتش، كوفنتري، ريال مدريد، برشلونة، أتلتيكو مدريد، ريال سوسيداد، إشبيلية، فالنسيا، فياريال، ريال بيتيس، أتلتيك بلباو، جيرونا، سيلتا فيغو، أوساسونا، خيتافي، إسبانيول، مايوركا، ألافيس، رايو فاليكانو، إنتر، إنتر ميلان، ميلان، يوفنتوس، نابولي، روما، لاتسيو، أتالانتا، فيورنتينا، بولونيا، تورينو، جنوى، كالياري، ليتشي، أودينيزي، بايرن ميونخ، دورتموند، لايبزيج، لايبزيغ، ليفركوزن، شتوتغارت، فرانكفورت، فولفسبورغ، هيرتا برلين، مونشنغلادباخ، فرايبورغ، هوفنهايم، دريسدن، باريس سان جيرمان، مارسيليا، موناكو، ليون، ليل، نيس، الهلال، النصر، الاتحاد، الأهلي، الشباب، الاتفاق، التعاون، الفتح، الزمالك، بيراميدز، الوداد، الرجاء، الترجي، الصفاقسي، غلطة سراي، فنربخشة، بشكتاش، طرابزون، بنفيكا، بورتو، سبورتنغ، أياكس، آيندهوفن، فينورد، سيلتك، رينجرز، السعودية، مصر، المغرب، الجزائر، تونس، الأردن، العراق، قطر، الإمارات، الكويت، عمان، البحرين، فلسطين، سوريا، لبنان، ليبيا، البرازيل، الأرجنتين، فرنسا، ألمانيا، إسبانيا، إنجلترا، إيطاليا، البرتغال، هولندا، بلجيكا، كولومبيا، تشيلي، فنزويلا، المكسيك".split("، "))
+SEED_TEAMS = set("ليفربول، مان سيتي، مانشستر سيتي، مان يونايتد، مانشستر يونايتد، أرسنال، تشيلسي، توتنهام، نيوكاسل، أستون فيلا، إيفرتون، برايتون، بورنموث، برينتفورد، بريتتغورد، كريستال بالاس، فولهام، وست هام، ولفرهامبتون، نوتينغهام، ليدز، ساندرلاند، بيرنلي، هال سيتي، ليستر سيتي، ساوثهامبتون، إيبسويتش، كوفنتري، ريال مدريد، برشلونة، أتلتيكو مدريد، ريال سوسيداد، إشبيلية، فالنسيا، فياريال، ريال بيتيس، أتلتيك بلباو، جيرونا، سيلتا فيغو، أوساسونا، خيتافي، إسبانيول، مايوركا، ألافيس، رايو فاليكانو، إنتر، إنتر ميلان، ميلان، يوفنتوس، نابولي، روما، لاتسيو، أتالانتا، فيورنتينا، بولونيا، تورينو، جنوى، كالياري، ليتشي، أودينيزي، بايرن ميونخ، دورتموند، لايبزيج، لايبزيغ، ليفركوزن، شتوتغارت، فرانكفورت، فولفسبورغ، هيرتا برلين، مونشنغلادباخ، فرايبورغ، هوفنهايم، دريسدن، باريس سان جيرمان، مارسيليا، موناكو، ليون، ليل، نيس، الهلال، النصر، الاتحاد، الأهلي، الشباب، الاتفاق، التعاون، الفتح، الزمالك، بيراميدز، الوداد، الرجاء، الترجي، الصفاقسي، غلطة سراي، فنربخشة، بشكتاش، طرابزون، بنفيكا، بورتو، سبورتنغ، أياكس، آيندهوفن، فينورد، سيلتك، رينجرز، السعودية، مصر، المغرب، الجزائر، تونس، الأردن، العراق، قطر، الإمارات، الكويت، عمان، البحرين، فلسطين، سوريا، لبنان، ليبيا، البرازيل، الأرجنتين، فرنسا، ألمانيا، إسبانيا، إنجلترا، إيطاليا، البرتغال، هولندا، بلجيكا، كولومبيا، تشيلي، فنزويلا، المكسيك، عجمان، السيب، شباب الأهلي، إيست بنغال، فايكينغ، فاينورد، سلافيا براغ، كلوب بروج، أيك أثينا، سبورتينغ لشبونة، شاختار، فنربخشة، لاسك، بودو غليمت، سلوفان براتيسلافا، أركاداغ، كوهار، المحرق، الريان، النهضة، الفيصلي، الخالدية، الكويت، الوحدة، ناساف، بالميراس، تولوكا، الزوراء، كومو، رايو فاليكانو، بوروسيا دورتموند، شتوتغارت، لانس، الغرافة، الغراف، الحسين، إلتشي، نيفتشي، فينيسيا، ريزه سبور، تروا، بريست، بارما، شالكه، حوريا، تشوروم، نواذيبو، ساسولو، كالياري، ملقا، القوة الجوية، الشمال، تراكتور، باختاكور، استقلال، الشرطة، صباح، أربيل، الجزيرة، الدحيل، السد، العربي، الوكرة، العين، الشارقة، الوصل، شباب الأهلي دبي، القادسية، الكويت، الرفاع، الحد، الفيحاء، الرائد، الخليج، الأخدود، الحزم، الرياض، القادسية، ضمك، الوحدة، الخلود، النجمة".split("، "))
 
 
 def parse_schedule_list(text, post_day, everything=False):
@@ -989,10 +989,25 @@ def known_team(t):
     if t in KNOWN_TEAMS:
         return t
 
+    # the letter forms tesseract mixes up on Alwan's posters count as the same letter (ى/ي, ة/ه, أ/إ/آ/ا)
+    fold = lambda x: x.translate(str.maketrans("ىةأإآ", "يهااا"))
+    folded = {}
+    for k in KNOWN_TEAMS:
+        folded.setdefault(fold(k), k)
+    if fold(t) in folded:
+        return folded[fold(t)]
+
     def close(c, cut, longer_ok):
-        m = difflib.get_close_matches(c, KNOWN_TEAMS, n=1, cutoff=cut)
+        # a short name one letter off is often ANOTHER team ("إلتشي" Elche is not "ليتشي" Lecce): short readings must
+        # be nearly exact
+        cut = max(cut, 0.9) if len(c) <= 6 else cut
+        m = difflib.get_close_matches(fold(c), list(folded), n=1, cutoff=cut)
+        m = [folded[m[0]]] if m else m
         if not m or abs(len(m[0]) - len(c)) > 2:
             return ""
+        # a long reading (two words, "اربس سان جيرمان") is the known name even when that is a letter longer
+        if len(c) >= 8 and " " in c:
+            return m[0]
         # a reading with a letter too many is the known name ("جندوى" = "جنوى"); a known name LONGER than a clean
         # reading is another team ("تشيلي" Chile is not "تشيلسي" Chelsea)
         return m[0] if longer_ok or len(m[0]) <= len(c) else ""
@@ -1110,17 +1125,32 @@ def parse_poster_rows(im, day):
         zx0, zx1 = tx1 + int(.03 * W), int(.86 * W)
 
         def read_side(x0, x1):
-            for white in (False, True):
+            # (owner, 8 Dec 2026: "make sure Alwan reads every poster right") a few readings of the name: the first
+            # that is a team Alwan wrote before wins; else the reading most of them agree on
+            seen = {}
+            fold = lambda x: x.translate(str.maketrans("ىةأإآ", "يهااا"))
+            exact = {fold(k): k for k in KNOWN_TEAMS}
+            fuzzy = ""
+            for white, th, psm in ((False, 0, 7), (True, 160, 7), (True, 140, 7), (True, 180, 7), (False, 0, 8), (True, 160, 8)):
                 if white:
-                    c = Image.fromarray(np.where(a[ya:yb, x0:x1].min(2) > 160, 0, 255).astype("uint8"))
+                    c = Image.fromarray(np.where(a[ya:yb, x0:x1].min(2) > th, 0, 255).astype("uint8"))
                     c = c.resize((c.width * 3, c.height * 3), Image.LANCZOS)
-                    t = pytesseract.image_to_string(c, lang="ara", config="--psm 7")
+                    t = pytesseract.image_to_string(c, lang="ara", config=f"--psm {psm}")
                 else:
-                    t = ocr((x0, ya, x1, yb), "ara", 7)
+                    t = ocr((x0, ya, x1, yb), "ara", psm)
                 t = side(t.replace("-", " "))
-                if len(t) >= 3:
-                    return t
-            return ""
+                if len(t) < 3:
+                    continue
+                # a reading that IS a team Alwan wrote before (letter forms aside) wins at once
+                for cand in (t, " ".join(w[::-1] for w in t.split())):
+                    if fold(cand) in exact:
+                        return exact[fold(cand)]
+                fuzzy = fuzzy or known_team(t) or known_team(" ".join(w[::-1] for w in t.split()))
+                seen[t] = seen.get(t, 0) + 1
+            # else a near spelling of a known team; else what most readings agree on
+            if fuzzy:
+                return fuzzy
+            return max(seen, key=lambda x: (seen[x], len(x))) if seen else ""
         # the layout of 6 Dec 2026 on: the kick-off in the middle, the home team on its right and the away team on its
         # left (the competition further left); the earlier one has both names between the time and the pill
         if (tx0 + tx1) / 2 > .45 * W:
@@ -1239,7 +1269,9 @@ def parse_poster(post, post_day):
     nxt = post_day + timedelta(days=1)
     if not in_window(datetime(nxt.year, nxt.month, nxt.day, 23, 59, tzinfo=TZ)):
         return []
-    if nxt in READ_DAYS:
+    # (owner, 8 Dec 2026) today's and the coming days' posters are read again on every run, so a better reading
+    # replaces an earlier wrong one; only an older day the guide already has is not read again
+    if nxt in READ_DAYS and nxt < NOW.date():
         log(f"Alwan poster {nxt}: already in the guide from an earlier run, not read again")
         return []
     def up(box, k=None):
@@ -2051,6 +2083,17 @@ def main():
             f"{event['title']}"
         )
 
+    # a day whose poster was read again (3 matches or more) replaces what the guide had for it: the earlier
+    # reading's names (some read wrong) are not kept beside the new ones
+    from collections import Counter as _C
+    had = _C(e["start"].date() for e in existing)
+    # only a reading as full as the earlier one replaces it (a poster read half way never wipes a full day)
+    redone = {d for d, n in _C(e["start"].date() for e in fresh if "t.me" in str(e.get("source", ""))).items()
+              if n >= 3 and n >= had.get(d, 0) - 1}
+    if redone:
+        before = len(existing)
+        existing = [e for e in existing if e["start"].date() not in redone]
+        log(f"Alwan days read again from their posters: {', '.join(str(d) for d in sorted(redone))} ({before - len(existing)} earlier rows replaced)")
     merged = merge_existing(existing, fresh)
 
     log(f"Alwan total programmes after merge: {len(merged)}")
