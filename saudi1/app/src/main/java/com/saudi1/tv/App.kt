@@ -195,7 +195,11 @@ object Prefs {
     /** "strong" for https://strong.1saifsaudi.workers.dev: the repo's guide files are read straight from GitHub */
     val playlist: String
         get() {
-            val h = android.net.Uri.parse(server).host ?: return ""
+            val u = android.net.Uri.parse(server); val h = u.host ?: return ""
+            // a device's private link (saudi1.../r/<secret>/<playlist>, owner 8 Dec 2026): the playlist is its last part,
+            // so the guide, Continue watching and favorites stay the playlist's own
+            val seg = u.pathSegments
+            if (seg.size >= 3 && seg[0] == "r" && h.endsWith(".1saifsaudi.workers.dev")) return seg[2]
             return if (h.endsWith(".1saifsaudi.workers.dev")) h.substringBefore('.') else ""
         }
 }
