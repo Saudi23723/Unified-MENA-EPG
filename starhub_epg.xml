@@ -24,11 +24,6 @@
     <display-name lang="en">Hub Premier 6</display-name>
     <icon src="https://poster.starhubgo.com/Linear_Channels2/226_1920x1080_HTV.png?w=272" />
   </channel>
-  <programme start="20261208190000 +0000" stop="20261208193000 +0000" channel="HubPremier1.sg">
-    <title lang="en">MATCH HIGHLIGHTS 26/27 MW14 Tottenham Hotspur v Arsenal</title>
-    <desc lang="en">Each Premier League game from the 2026/27 season condensed into an individual 26-minute highlights show.</desc>
-    <category lang="en">Sport</category>
-  </programme>
   <programme start="20261208193000 +0000" stop="20261208203000 +0000" channel="HubPremier1.sg">
     <title lang="en">GENERATION xG - MON 07 DEC</title>
     <desc lang="en">A deep dive into the tactical trends and statistical insights of modern football, with input from players, managers and data experts.</desc>
@@ -652,6 +647,11 @@
   <programme start="20261212172000 +0000" stop="20261212193000 +0000" channel="HubPremier1.sg">
     <title lang="en">Manchester City v Chelsea (MW15)</title>
     <desc lang="en">Live match action from the latest match round of the Premier League, with insight, analysis, and reaction from our expert panel of studio guests.</desc>
+    <category lang="en">Sport</category>
+  </programme>
+  <programme start="20261212193000 +0000" stop="20261212200000 +0000" channel="HubPremier1.sg">
+    <title lang="en">PREMIER LEAGUE LIVE</title>
+    <desc lang="en">Highlight match action from the Premier League's 2026/27 season.</desc>
     <category lang="en">Sport</category>
   </programme>
   <programme start="20261208160000 +0000" stop="20261208220000 +0000" channel="HubPremier2.sg">
