@@ -39,6 +39,31 @@ def get(host, user, pw, action):
         return json.load(r)
 
 
+# (owner, 8 Dec 2026: "the way the list is written is not professional") the provider's little raised letters and
+# decorations, written plainly: "8K MOVIES ⁸ᴷ ⁸¹⁹²ᵖ" -> "8K MOVIES 8192p", "TOP MOVIES ⁴ᴷ ³⁸⁴⁰ᴾ ᴰᴼᴸᴮʸ" -> "TOP MOVIES 4K 3840P DOLBY"
+_SUP_CHARS = set("⁰¹²³⁴⁵⁶⁷⁸⁹ᴬᴮᴰᴱᴳᴴᴵᴶᴷᴸᴹᴺᴼᴾᴿᵀᵁⱽᵂᵃᵇᶜᵈᵉᶠᵍʰⁱʲᵏˡᵐⁿᵒᵖʳˢᵗᵘᵛʷˣʸᶻ")
+_SUP = str.maketrans("⁰¹²³⁴⁵⁶⁷⁸⁹ᴬᴮᴰᴱᴳᴴᴵᴶᴷᴸᴹᴺᴼᴾᴿᵀᵁⱽᵂᵃᵇᶜᵈᵉᶠᵍʰⁱʲᵏˡᵐⁿᵒᵖʳˢᵗᵘᵛʷˣʸᶻ",
+                     "0123456789ABDEGHIJKLMNOPRTUVWabcdefghijklmnoprstuvwxyz")
+
+
+_SMALL = str.maketrans("ᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴘǫʀꜱᴛᴜᴠᴡʏᴢѕ", "ABCDEFGHIJKLMNOPQRSTUVWYZS")
+
+
+def pretty(n):
+    words = []
+    for w in str(n or "").split():
+        raised = all(ch in _SUP_CHARS for ch in w)
+        w = w.translate(_SUP).translate(_SMALL)
+        words.append(w.upper() if raised and not re.fullmatch(r"\d+p", w, re.I) else w)
+    n = re.sub(r"[⭐🌟✨★☆✪●◉🔸🔹▫️]+", " ", " ".join(words))
+    n = re.sub(r"(?i)\b(\d{3,4})p\b", lambda m: m.group(1) + "p", n)
+    out = []
+    for w in n.split():                      # "8K MOVIES 8K" -> "8K MOVIES"
+        if w.upper() not in (x.upper() for x in out):
+            out.append(w)
+    return " ".join(out).strip()
+
+
 def tidy(n):
     n = re.sub(r"^\s*\|[A-Z]{2,6}\|\s*✪?\s*", "", str(n or "")).replace("ـ", "")
     n = re.sub(r"\s*\[(\d{3,4}p)\]\s*$", "", re.sub(r"^\s*[A-Z]{2,6}\s*:\s*", "", n), flags=re.I)
@@ -125,6 +150,7 @@ def main(playlist, out):
         f = os.path.join(ROOT, "xtream", playlist, "vod_order.json" if kind == "vod" else "series_order.json")
         want = json.load(open(f, encoding="utf-8")) if os.path.exists(f) else {}
         shown, known = with_new(kind, cats, arrange(cats, want), want, os.environ.get("KNOWN_DIR") or out)
+        shown = [dict(c, category_name=pretty(c.get("category_name"))) for c in shown]
         if known is not None:
             dump(known, os.path.join(out, f"known_{kind}.json"))
         keep = {str(c.get("category_id")) for c in shown}
