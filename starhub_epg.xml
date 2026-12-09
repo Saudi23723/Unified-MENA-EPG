@@ -24,11 +24,6 @@
     <display-name lang="en">Hub Premier 6</display-name>
     <icon src="https://poster.starhubgo.com/Linear_Channels2/226_1920x1080_HTV.png?w=272" />
   </channel>
-  <programme start="20261208090000 +0000" stop="20261208100000 +0000" channel="HubPremier1.sg">
-    <title lang="en">PL MOMENTS</title>
-    <desc lang="en">Premier League and World Cup winner Emmanuel Petit counts down his ten favourite Premier League moments. From Highbury to Stamford Bridge, the French midfielder shares the stories behind his picks and recalls what made each one special during his time wit</desc>
-    <category lang="en">Sport</category>
-  </programme>
   <programme start="20261208100000 +0000" stop="20261208103000 +0000" channel="HubPremier1.sg">
     <title lang="en">MATCH HIGHLIGHTS 26/27 MW14 Chelsea v Liverpool</title>
     <desc lang="en">Each Premier League game from the 2026/27 season condensed into an individual 26-minute highlights show.</desc>
@@ -674,8 +669,9 @@
     <desc lang="en">As Manchester City embark on a new chapter, we celebrate the extraordinary legacy of Pep Guardiola, the visionary who transformed not only a football club, but the Premier League itself. From his formative years as a player and coach to redefining excelle</desc>
     <category lang="en">Sport</category>
   </programme>
-  <programme start="20261208040000 +0000" stop="20261208100000 +0000" channel="HubPremier2.sg">
-    <title lang="en">End of Transmission</title>
+  <programme start="20261212100000 +0000" stop="20261212103000 +0000" channel="HubPremier1.sg">
+    <title lang="en">CLASSIC MATCH</title>
+    <desc lang="en">MCI v CHE · We delve into the Premier League archive to bring you a Classic Match from the 2018/2019 season.</desc>
     <category lang="en">Sport</category>
   </programme>
   <programme start="20261208100000 +0000" stop="20261208160000 +0000" channel="HubPremier2.sg">
@@ -778,8 +774,9 @@
     <desc lang="en">We preview a huge weekend in the Premier League as Manchester City take on Chelsea, Bournemouth go to Arsenal and Crystal Palace host Manchester United.</desc>
     <category lang="en">Sport</category>
   </programme>
-  <programme start="20261208040000 +0000" stop="20261208100000 +0000" channel="HubPremier3.sg">
-    <title lang="en">End of Transmission</title>
+  <programme start="20261212100000 +0000" stop="20261212115500 +0000" channel="HubPremier2.sg">
+    <title lang="en">Tottenham Hotspur vs Arsenal (MW14)</title>
+    <desc lang="en">Premier League 2026/27 · Spurs have lost each of their last four home league games against Arsenal, as many as they had in their previous 28 (W12 D12).</desc>
     <category lang="en">Sport</category>
   </programme>
   <programme start="20261208100000 +0000" stop="20261208160000 +0000" channel="HubPremier3.sg">
@@ -846,7 +843,7 @@
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
-  <programme start="20261208040000 +0000" stop="20261208100000 +0000" channel="HubPremier4.sg">
+  <programme start="20261212100000 +0000" stop="20261212145000 +0000" channel="HubPremier3.sg">
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
@@ -914,7 +911,7 @@
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
-  <programme start="20261208040000 +0000" stop="20261208100000 +0000" channel="HubPremier5.sg">
+  <programme start="20261212100000 +0000" stop="20261212145000 +0000" channel="HubPremier4.sg">
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
@@ -982,7 +979,7 @@
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
-  <programme start="20261208040000 +0000" stop="20261208100000 +0000" channel="HubPremier6.sg">
+  <programme start="20261212100000 +0000" stop="20261212160000 +0000" channel="HubPremier5.sg">
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
@@ -1047,6 +1044,10 @@
     <category lang="en">Sport</category>
   </programme>
   <programme start="20261212040000 +0000" stop="20261212100000 +0000" channel="HubPremier6.sg">
+    <title lang="en">End of Transmission</title>
+    <category lang="en">Sport</category>
+  </programme>
+  <programme start="20261212100000 +0000" stop="20261212160000 +0000" channel="HubPremier6.sg">
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
