@@ -609,6 +609,22 @@ class VodActivity : BaseActivity() {
         catsRv.post { catsRv.findViewHolderForAdapterPosition(pos)?.itemView?.requestFocus() }
     }
 
+    /** ▶ from the groups into the posters (owner, 9 Dec 2026: "I can't go right"): the first poster was taken only
+     *  when it was drawn, so after scrolling down (or while a list was being laid out) ▶ did nothing. Now the poster on
+     *  screen nearest the top is taken, else the grid goes to the first one and the focus follows once it is drawn. */
+    private fun focusGrid() {
+        val first = (0 until grid.childCount).map { grid.getChildAt(it) }.filter { it.isFocusable && it.isShown }
+            .minByOrNull { grid.getChildAdapterPosition(it).let { p -> if (p < 0) Int.MAX_VALUE else p } }
+        if (first != null && first.requestFocus()) return
+        tvGrid?.setSelectedPosition(0) ?: grid.scrollToPosition(0)
+        fun tryFocus(n: Int) {
+            val v = grid.findViewHolderForAdapterPosition(0)?.itemView
+            if (v != null && v.requestFocus()) return
+            if (n < 20) grid.postDelayed({ tryFocus(n + 1) }, 25)
+        }
+        grid.post { tryFocus(0) }
+    }
+
     private fun focusCats() {
         val i = cats.indexOfFirst { it.id == current }.coerceAtLeast(0)
         catsRv.layoutManager?.findViewByPosition(i)?.requestFocus() ?: run {
@@ -630,7 +646,7 @@ class VodActivity : BaseActivity() {
                 if (e.action != KeyEvent.ACTION_DOWN) return@setOnKeyListener false
                 val p = h.bindingAdapterPosition
                 when {
-                    k == KeyEvent.KEYCODE_DPAD_RIGHT && items.isNotEmpty() -> { grid.findViewHolderForAdapterPosition(0)?.itemView?.requestFocus(); true }
+                    k == KeyEvent.KEYCODE_DPAD_RIGHT && items.isNotEmpty() -> { focusGrid(); true }
                     // the end of the groups goes round to the first one, and ▲ on the first to the last (like Live TV)
                     k == KeyEvent.KEYCODE_DPAD_DOWN && p == cats.size - 1 -> { wrapCats(0); true }
                     k == KeyEvent.KEYCODE_DPAD_UP && p == 0 -> { wrapCats(cats.size - 1); true }
