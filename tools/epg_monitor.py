@@ -25,6 +25,11 @@ import sys
 import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+try:
+    import official_fill  # the same choice the app build makes (xtream_epg.py): override, then the map, then a fill
+except Exception:  # noqa: BLE001
+    official_fill = None
 NOW = int(time.time())
 SMALL = str.maketrans("ᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴘǫʀꜱᴛᴜᴠᴡʏᴢѕ", "ABCDEFGHIJKLMNOPQRSTUVWYZS")   # small capitals in group names
 KINDS = {"u": "This repository (merged guide)", "o": "Official guides", "r": "This repository (own guides)",
@@ -128,17 +133,59 @@ def sources():
     return out
 
 
+def kind_updated(xd_time):
+    """when each kind of guide was last rebuilt: the repository's own files by their last commit, the rest by the
+    time the app's guide data was made (xtream-data)"""
+    off = max([git_time(os.path.basename(f)) for f in glob.glob(os.path.join(ROOT, "official_*.xml"))] or [0])
+    own = max([git_time(os.path.basename(f)) for f in glob.glob(os.path.join(ROOT, "*_epg.xml"))] or [0])
+    return {"u": git_time("unified_mena_epg.xml") or xd_time, "o": off or xd_time, "r": own or xd_time,
+            "l": xd_time, "a": xd_time, "e": xd_time, "f": xd_time}
+
+
+def effective(c, web):
+    """the guide the apps get for a channel: the owner's choice on the admin site first (web_epg.json), then the
+    same order as xtream_epg.py"""
+    sid = str(c.get("stream_id"))
+    if sid in web:
+        return ("" if web[sid] == "-" else web[sid]), "web"
+    nm, grp = c.get("name", ""), c.get("group", "")
+    if official_fill:
+        try:
+            o = official_fill.override(nm)
+            if o:
+                return o, "rule"
+        except Exception:  # noqa: BLE001
+            pass
+    if c.get("epg"):
+        return c["epg"], "map"
+    if official_fill:
+        try:
+            f = official_fill.fill(nm, grp)
+            if f:
+                return f, "auto"
+        except Exception:  # noqa: BLE001
+            pass
+    return "", ""
+
+
+def split_id(epg):
+    return epg.split(":", 1) if epg[:2] in ("u:", "o:", "a:", "r:", "l:", "e:", "f:") else ("u", epg)
+
+
 def listing(xd, epg):
     """the programmes the apps get for a guide id ("u:AlJadeed.lb"), or None when there is no file"""
     if not epg:
         return None
     # a bare id is one of the merged guide's (xtream_epg.split)
-    kind, cid = epg.split(":", 1) if epg[:2] in ("u:", "o:", "a:", "r:", "l:", "e:", "f:") else ("u", epg)
+    kind, cid = split_id(epg)
     p = os.path.join(xd, "epg", kind, safe(cid) + ".json")
     try:
         return json.load(open(p, encoding="utf-8")).get("epg_listings") or []
     except Exception:  # noqa: BLE001
         return None
+
+
+IDS = {}   # every guide id the apps can be given, with how far it reaches (for the admin site's "change guide")
 
 
 def kinds(xd):
@@ -156,6 +203,9 @@ def kinds(xd):
                 full += 1; progs += len(l)
                 last = max(int(x.get("stop_timestamp") or 0) for x in l)
                 newest = max(newest, last)
+                if k != "f" and last > NOW:
+                    cid = os.path.basename(f)[:-5]
+                    IDS.setdefault(k, []).append([cid, round((last - NOW) / 3600)])
                 if k == "l":  # the owner's links one by one
                     src = os.path.basename(f).split("_", 1)[0]
                     g = groups.setdefault(src, [0, 0]); g[0] += 1; g[1] = max(g[1], last)
@@ -189,8 +239,19 @@ def visible_groups(pl):
     return {k: names.get(k, v) for k, v in vis.items()}
 
 
-def playlist(pl, xd, prev):
+def ts(x, key):
+    try:
+        return int(x.get(key) or 0)
+    except Exception:  # noqa: BLE001
+        return 0
+
+
+def playlist(pl, xd, prev, upd):
     d = os.path.join(ROOT, "xtream", pl)
+    try:
+        web = {str(k): v for k, v in json.load(open(os.path.join(d, "web_epg.json"), encoding="utf-8")).items()}
+    except Exception:  # noqa: BLE001
+        web = {}
     try:
         cmap = json.load(open(os.path.join(d, "channel_map.json"), encoding="utf-8"))
     except Exception:  # noqa: BLE001
@@ -214,32 +275,45 @@ def playlist(pl, xd, prev):
         if grp is None or str(sid) in hidden_ch:
             continue
         seen[str(sid)] = first.get(str(sid), NOW)
-        epg = c.get("epg") or ""
         nm = c.get("name", "")
+        epg, how = effective(c, web)
         # headers ("##### UK #####") and event slots carry no guide of their own: not counted as missing
         if nm.strip().startswith("#") or re.search(r"\b(PPV|EVENTS?|EVENT \d+|REPLAY|24/7)\b", (nm + " " + (grp or "")).translate(SMALL), re.I):
             continue
         l = listing(xd, epg) if epg else None
-        now_t = nxt_t = desc = ""
+        now_t = nxt_t = desc = ndesc = ""
         ahead = None
+        times = [0, 0, 0, 0]
         if l:
-            cur = next((x for x in l if int(x["start_timestamp"]) <= NOW < int(x["stop_timestamp"])), None)
-            nx = next((x for x in l if int(x["start_timestamp"]) >= (int(cur["stop_timestamp"]) if cur else NOW)), None)
+            cur = next((x for x in l if ts(x, "start_timestamp") <= NOW < ts(x, "stop_timestamp")), None)
+            nx = next((x for x in l if ts(x, "start_timestamp") >= (ts(cur, "stop_timestamp") if cur else NOW)), None)
             now_t = b64(cur["title"]) if cur else ""
-            desc = b64(cur.get("description", ""))[:220] if cur else ""
+            desc = b64(cur.get("description", ""))[:900] if cur else ""
             nxt_t = b64(nx["title"]) if nx else ""
-            ahead = round((max(int(x["stop_timestamp"]) for x in l) - NOW) / 3600, 1)
+            ndesc = b64(nx.get("description", ""))[:400] if nx else ""
+            times = [ts(cur, "start_timestamp") if cur else 0, ts(cur, "stop_timestamp") if cur else 0,
+                     ts(nx, "start_timestamp") if nx else 0, ts(nx, "stop_timestamp") if nx else 0]
+            ahead = round((max(ts(x, "stop_timestamp") for x in l) - NOW) / 3600, 1)
         st = "none" if not epg else "missing" if l is None else "empty" if not l or (ahead is not None and ahead < 0) else "ok"
-        rows.append([sid, c.get("name", ""), grp, epg, st, now_t, nxt_t, desc, ahead, seen[str(sid)]])
+        kind = split_id(epg)[0] if epg else ""
+        rows.append([sid, c.get("name", ""), grp, epg, st, now_t, nxt_t, desc, ahead, seen[str(sid)],
+                     kind, upd.get(kind, 0) if kind else 0, how, *times, ndesc])
     week = NOW - 7 * 86400
     without = [r for r in rows if r[4] != "ok"]
     return ({"playlist": pl, "channels": len(rows), "with": len(rows) - len(without), "without": len(without),
              "new_without": sum(1 for r in without if r[9] >= week and first), "first_seen": seen,
-             "cols": ["id", "name", "group", "guide", "state", "now", "next", "desc", "ahead_h", "first_seen"], "rows": rows})
+             "cols": ["id", "name", "group", "guide", "state", "now", "next", "desc", "ahead_h", "first_seen",
+                      "kind", "kind_updated", "how", "now_start", "now_stop", "next_start", "next_stop", "next_desc"],
+             "web": web, "rows": rows})
 
 
 def main(xd, prevdir, out):
     os.makedirs(out, exist_ok=True)
+    try:
+        xd_time = int(os.environ.get("XD_TIME") or 0) or NOW
+    except ValueError:
+        xd_time = NOW
+    upd = kind_updated(xd_time)
     pls = sorted(os.path.basename(p) for p in glob.glob(os.path.join(ROOT, "xtream", "*")) if os.path.isfile(os.path.join(p, "channel_map.json")))
     summary = {"t": NOW, "sources": sources(), "kinds": kinds(xd), "playlists": []}
     for pl in pls:
@@ -247,12 +321,16 @@ def main(xd, prevdir, out):
             prev = json.load(open(os.path.join(prevdir, pl + ".json"), encoding="utf-8"))
         except Exception:  # noqa: BLE001
             prev = None
-        r = playlist(pl, xd, prev)
+        r = playlist(pl, xd, prev, upd)
         if r is None:
             continue
         json.dump(r, open(os.path.join(out, pl + ".json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
         summary["playlists"].append({k: r[k] for k in ("playlist", "channels", "with", "without", "new_without")})
+    summary["kind_updated"] = upd
     json.dump(summary, open(os.path.join(out, "summary.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    # every guide id with programmes ahead, for choosing a channel's guide on the admin site
+    json.dump({"t": NOW, "names": KINDS, "ids": {k: sorted(v) for k, v in IDS.items()}},
+              open(os.path.join(out, "ids.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     bad = [s["name"] for s in summary["sources"] if s["state"] != "ok"]
     print(f"{len(summary['sources'])} guide files, not ok: {', '.join(bad) or 'none'}")
     for p in summary["playlists"]:

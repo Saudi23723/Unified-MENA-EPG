@@ -88,7 +88,7 @@ def item(cid, start, stop, title, desc):
 
 
 def split(epg):
-    if not epg:
+    if not epg or epg == "-":   # "-": the owner chose "no guide" on the admin site
         return None
     if epg.startswith(("u:", "o:", "a:", "r:", "l:", "e:")):
         return epg[0], epg[2:]
@@ -149,6 +149,13 @@ maps = {}
 for f in sorted(glob.glob("xtream/*/channel_map.json")):
     play = os.path.dirname(f); name = os.path.basename(play)
     chans = xtream_order.order(json.load(open(f, encoding="utf-8")), name)
+    # the guide the owner chose for a channel on the admin site (EPG page) wins over every rule here (owner, 8 Dec
+    # 2026: "if I change it from the web it must not fight GitHub"): kept in xtream/<playlist>/web_epg.json, a file no
+    # other job writes, so a rebuild or a new export never undoes it
+    try:
+        _web = {int(k): v for k, v in json.load(open(f"{play}/web_epg.json", encoding="utf-8")).items()}
+    except Exception:  # noqa: BLE001 - no choices made yet
+        _web = {}
     # one entry per stream id: DreamTV keeps only the LAST channel with a given id, so a channel listed in two
     # groups vanished from the first one (Strong's Fox News left the USA group, owner 28 Oct 2026)
     _swap = getattr(xtream_order, "SWAP_STREAM", {}).get(name, {})
@@ -176,7 +183,10 @@ for f in sorted(glob.glob("xtream/*/channel_map.json")):
     streams, bycat, mp = [], {}, {}
     loop_ids = set()
     for n, c in enumerate(chans, 1):
-        sp = split(official_fill.override(c["name"]) or c.get("epg") or official_fill.fill(c["name"], c["group"]))
+        if c["stream_id"] in _web:
+            sp = split(_web[c["stream_id"]])
+        else:
+            sp = split(official_fill.override(c["name"]) or c.get("epg") or official_fill.fill(c["name"], c["group"]))
         _g = c["group"].translate(_SMALLCAPS)
         if not sp and not xtream_order.EVENT_GROUP.search(c["group"]) and ((FILLER_247.search(_g) and not NOT_247.search(_g + " " + c["name"]))
                 or re.search(r"24\s*/\s*7|LIVE\s?NOW|NEWS\s?NOW", c["name"], re.I)):
@@ -337,7 +347,10 @@ for f in sorted(glob.glob("xtream/*/channel_map.json")):
                     hcats.append({"category_id": cid, "category_name": g, "parent_id": 0})
             # the guide matched by name to the country's own guide wins over the export's id (owner, 2 Dec 2026: Strong's
             # "SPORT TV 1" had the export's "SPORT.TV1.HD.pt", a guide nobody publishes: "No guide")
-            sp = split(official_fill.override(c["name"]) or _extra.get(c["stream_id"]) or c.get("epg") or official_fill.fill(c["name"], g))
+            if c["stream_id"] in _web:
+                sp = split(_web[c["stream_id"]])
+            else:
+                sp = split(official_fill.override(c["name"]) or _extra.get(c["stream_id"]) or c.get("epg") or official_fill.fill(c["name"], g))
             _g = g.translate(_SMALLCAPS)
             if not sp and not xtream_order.EVENT_GROUP.search(g) and (FILLER_247.search(_g) or "24/7" in c["name"]) \
                     and not NOT_247.search(_g + " " + c["name"]):

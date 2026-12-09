@@ -9,6 +9,7 @@ import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
 import android.webkit.CookieManager
+import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
@@ -25,6 +26,7 @@ class MainActivity : Activity() {
     private lateinit var web: WebView
     private lateinit var pull: SwipeRefreshLayout
     private var offline: TextView? = null
+    @Volatile private var pullAllowed = true
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -35,10 +37,21 @@ class MainActivity : Activity() {
             settings.domStorageEnabled = true
             settings.mediaPlaybackRequiresUserGesture = true
             settings.userAgentString = settings.userAgentString + " SAUDI1Admin"
+            // the phone's own text size setting must not break the page's layout (owner, 8 Dec 2026: "compatible with
+            // the phone, without any issue"); the page itself is made for phone screens
+            settings.textZoom = 100
+            settings.loadWithOverviewMode = true
+            settings.useWideViewPort = true
+            overScrollMode = View.OVER_SCROLL_NEVER
         }
         CookieManager.getInstance().setAcceptCookie(true)
         CookieManager.getInstance().setAcceptThirdPartyCookies(web, false)
         web.webChromeClient = WebChromeClient()
+        // the page tells the app when a panel is open: pull-to-refresh is off then, so scrolling up inside the panel
+        // never reloads the page and loses what was typed
+        web.addJavascriptInterface(object {
+            @JavascriptInterface fun setPull(on: Boolean) { runOnUiThread { pullAllowed = on } }
+        }, "SaudiApp")
         web.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(v: WebView, r: WebResourceRequest): Boolean {
                 val u = r.url
@@ -58,7 +71,7 @@ class MainActivity : Activity() {
             addView(web, ViewGroup.LayoutParams(-1, -1))
             setOnRefreshListener { offline?.visibility = View.GONE; web.reload() }
             // pull to refresh only when the page is at its top
-            setOnChildScrollUpCallback { _, _ -> web.scrollY > 0 }
+            setOnChildScrollUpCallback { _, _ -> web.scrollY > 0 || !pullAllowed }
         }
         val root = FrameLayout(this)
         root.addView(pull, FrameLayout.LayoutParams(-1, -1))
@@ -83,7 +96,11 @@ class MainActivity : Activity() {
 
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
-        if (web.canGoBack()) web.goBack() else @Suppress("DEPRECATION") super.onBackPressed()
+        // the page closes an open panel or goes back to the dashboard first (window.saudiBack); then the app leaves
+        web.evaluateJavascript("(window.saudiBack && window.saudiBack()) ? '1' : '0'") { r ->
+            if (r?.contains("1") == true) return@evaluateJavascript
+            if (web.canGoBack()) web.goBack() else finish()
+        }
     }
 
     companion object {

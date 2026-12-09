@@ -49,9 +49,13 @@ jobs:
           HYDRA_URL: ${{ secrets.HYDRA_URL }}
           FAMILY4K_URL: ${{ secrets.FAMILY4K_URL }}
           FORCE_VOD: ${{ github.event.inputs.force_vod }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set +e
           end=$(( $(date +%s) + 5*3600 ))
+          # guide checks asked for in the 5 minutes before this run started still count; choices not yet written do too
+          LAST_CK=$(( ($(date +%s) - 300) * 1000 ))
+          LAST_ED=$(python3 -c 'import json; print(int(json.load(open("xtream/epg_web_applied.json")).get("last") or 0))' 2>/dev/null || echo 0)
           while :; do
           for p in strong dream4k argon up1 aroma hydra family4k; do
             P=$(echo "$p" | tr a-z A-Z)
@@ -93,7 +97,16 @@ jobs:
           done
           FORCE_VOD=0
           [ $(( $(date +%s) + 600 )) -gt "$end" ] && break
-          sleep 600
+          # the 10 minutes until the next round: every 30 seconds, ask the admin site whether the owner asked for a guide
+          # check or chose a channel's guide (owner, 8 Dec 2026: "fix a fault in seconds"); nothing private is read
+          for i in $(seq 20); do
+            sleep 30
+            a=$(curl -s -m 15 https://saudi1.1saifsaudi.workers.dev/api/epg-ask) || continue
+            ck=$(printf '%s' "$a" | python3 -c 'import json,sys; print(int(json.load(sys.stdin).get("check") or 0))' 2>/dev/null) || continue
+            ed=$(printf '%s' "$a" | python3 -c 'import json,sys; print(max([int(e["id"]) for e in json.load(sys.stdin).get("edits") or []] or [0]))' 2>/dev/null) || continue
+            if [ "${ck:-0}" -gt "$LAST_CK" ]; then LAST_CK=$ck; gh workflow run epg_monitor.yml -R "${{ github.repository }}" --ref main || true; fi
+            if [ "${ed:-0}" -gt "$LAST_ED" ]; then LAST_ED=$ed; gh workflow run epg_apply.yml -R "${{ github.repository }}" --ref main || true; fi
+          done
           done
           exit 0
       - name: Start the next run (keeps the 10-minute refresh going)

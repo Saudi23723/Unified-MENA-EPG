@@ -26,6 +26,7 @@ jobs:
       - name: What the apps get, and the last check
         run: |
           git fetch -q --depth 1 origin xtream-data && mkdir -p _xd && git archive FETCH_HEAD | tar -x -C _xd
+          echo "XD_TIME=$(git log -1 --format=%ct FETCH_HEAD)" >> "$GITHUB_ENV"
           mkdir -p _prev && (git fetch -q --depth 1 origin epg-status && git archive FETCH_HEAD | tar -x -C _prev) || true
       - name: Check every guide
         run: python tools/epg_monitor.py _xd _prev _out
