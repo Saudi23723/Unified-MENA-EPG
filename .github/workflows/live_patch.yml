@@ -55,6 +55,7 @@ jobs:
           end=$(( $(date +%s) + 5*3600 ))
           # guide checks asked for in the 5 minutes before this run started still count; choices not yet written do too
           LAST_CK=$(( ($(date +%s) - 300) * 1000 ))
+          LAST_CK_ALL=$LAST_CK; LAST_CK_CH=$LAST_CK
           LAST_ED=$(python3 -c 'import json; print(int(json.load(open("xtream/epg_web_applied.json")).get("last") or 0))' 2>/dev/null || echo 0)
           while :; do
           for p in strong dream4k argon up1 aroma hydra family4k; do
@@ -106,6 +107,10 @@ jobs:
             ed=$(printf '%s' "$a" | python3 -c 'import json,sys; print(max([int(e["id"]) for e in json.load(sys.stdin).get("edits") or []] or [0]))' 2>/dev/null) || continue
             if [ "${ck:-0}" -gt "$LAST_CK" ]; then LAST_CK=$ck; gh workflow run epg_monitor.yml -R "${{ github.repository }}" --ref main || true; fi
             if [ "${ed:-0}" -gt "$LAST_ED" ]; then LAST_ED=$ed; gh workflow run epg_apply.yml -R "${{ github.repository }}" --ref main || true; fi
+            ra=$(printf '%s' "$a" | python3 -c 'import json,sys; print(int(json.load(sys.stdin).get("run_all") or 0))' 2>/dev/null || echo 0)
+            rc=$(printf '%s' "$a" | python3 -c 'import json,sys; print(int(json.load(sys.stdin).get("run_channels") or 0))' 2>/dev/null || echo 0)
+            if [ "${ra:-0}" -gt "$LAST_CK_ALL" ]; then LAST_CK_ALL=$ra; gh workflow run update_all_epg.yml -R "${{ github.repository }}" --ref main || true; fi
+            if [ "${rc:-0}" -gt "$LAST_CK_CH" ]; then LAST_CK_CH=$rc; gh workflow run update_argon_epg.yml -R "${{ github.repository }}" --ref main || true; fi
           done
           done
           exit 0
