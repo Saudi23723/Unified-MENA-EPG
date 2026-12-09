@@ -104,6 +104,11 @@
     <display-name lang="ar">كريكبز 1</display-name>
     <icon src="https://starzplay-img-prod-ssl.akamaized.net/prd-peg-data/default/images/logos/live/v2/criclife2-active.png" />
   </channel>
+  <channel id="Starz_criclifewoman">
+    <display-name lang="en">STARZPLAY Cricket 3</display-name>
+    <display-name lang="ar">ستارزبلاي كريكيت 3</display-name>
+    <icon src="https://starzplay-img-prod-ssl.akamaized.net/prd-peg-data/default/images/logos/live/v2/CricLifeWoman-active.png" />
+  </channel>
   <channel id="Starz_starzplaysports2">
     <display-name lang="en">STARZPLAY Sports 2</display-name>
     <display-name lang="ar">أبوظبي الرياضية بريميوم 2 - الدوري الإيطالي</display-name>
@@ -253,7 +258,7 @@
     <display-name>VIP: AD SPORT FIGHT ᴿᴬᵂ</display-name>
     <icon src="https://starzplay-img-prod-ssl.akamaized.net/prd-peg-data/default/images/logos/live/v2/adfight/active/148e429d490678b682f11eb5046f99ca.png" />
   </channel>
-  <programme start="20261208114500 +0000" stop="20261208123000 +0000" channel="Starz_admnadsports1">
+  <programme start="20261208121500 +0000" stop="20261208123000 +0000" channel="Starz_admnadsports1">
     <title lang="en">Final Score 2026-2027</title>
     <desc lang="en">Final Score 2026-2027</desc>
     <category lang="en">Sport</category>
@@ -547,7 +552,7 @@
     <category lang="en">Sport</category>
     <icon src="http://mena-img-cdn-lb.aws.playco.com/admn-ingest-inhouse/ADMNADSPORTS1Y2025MAR/ADMNADSPORTS1Y2025MAR-landscape-poster-v1.jpg" />
   </programme>
-  <programme start="20261208114500 +0000" stop="20261208124500 +0000" channel="Starz_admnadsports2">
+  <programme start="20261208121500 +0000" stop="20261208124500 +0000" channel="Starz_admnadsports2">
     <title lang="en">UCI BMX Racing World Cup 2026 Highlights</title>
     <desc lang="en">UCI BMX Racing World Cup 2026 Highlights</desc>
     <category lang="en">Sport</category>
@@ -775,25 +780,11 @@
     <category lang="en">Sport</category>
     <icon src="http://mena-img-cdn-lb.aws.playco.com/admn-ingest-inhouse/ADMNADSPORTS2Y2025MAR/ADMNADSPORTS2Y2025MAR-landscape-poster-v1.jpg" />
   </programme>
-  <programme start="20261210230000 +0000" stop="20261212114500 +0000" channel="Starz_admnadsports2">
+  <programme start="20261210230000 +0000" stop="20261212121500 +0000" channel="Starz_admnadsports2">
     <title lang="en">The Greatest of All Time 2026 : Season 2</title>
     <desc lang="en">The Greatest of All Time 2026 : Season 2</desc>
     <category lang="en">Sport</category>
     <icon src="http://mena-img-cdn-lb.aws.playco.com/admn-ingest-inhouse/ADMNADSPORTS2Y2025MAR/ADMNADSPORTS2Y2025MAR-landscape-poster-v1.jpg" />
-  </programme>
-  <programme start="20261208114500 +0000" stop="20261208120000 +0000" channel="Starz_starzplaysports1">
-    <title lang="en">Venezia X Sassuolo - Serie A</title>
-    <title lang="ar">فينيسيا × ساسولو - الدوري الإيطالي</title>
-    <desc lang="en">Get ready for the excitement of Serie A, as Italy’s top clubs battle for the Scudetto, European qualification, and survival in the fight against relegation.</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://starzplay-epg-prod-ssl.akamaized.net/poster_streaming/EPG67844_landscape10-0fb7e283-14c6-4ded-8dc4-b30aedc30937.jpg" />
-  </programme>
-  <programme start="20261208120000 +0000" stop="20261208121500 +0000" channel="Starz_starzplaysports1">
-    <title lang="en">Every Goal - Round 12 - Serie A Highlights</title>
-    <title lang="ar">جميع أهداف الجولة 12 - مقتطفات من الدوري الإيطالي</title>
-    <desc lang="en">Stay tuned to all the highlights, the best goals, studio analysis, views of players and coaches.</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://starzplay-epg-prod-ssl.akamaized.net/poster_streaming/EPG98671_landscape10-6e4f7ed7-7c20-45f1-9da6-0d13d750b2df.jpg" />
   </programme>
   <programme start="20261208121500 +0000" stop="20261208122000 +0000" channel="Starz_starzplaysports1">
     <title lang="en">Top 5 Goals - Round 12 - Serie A Highlights</title>
@@ -1554,7 +1545,13 @@
     <category lang="en">Sport</category>
     <icon src="https://starzplay-epg-prod-ssl.akamaized.net/poster_streaming/EPG534880_landscape10-5cd11f7a-e3e3-4f71-b1b6-cd124a55b729.jpg" />
   </programme>
-  <programme start="20261208114500 +0000" stop="20261208153100 +0000" channel="Starz_golflife">
+  <programme start="20261212120000 +0000" stop="20261212130000 +0000" channel="Starz_starzplaysports1">
+    <title lang="en">StarzPLAY Sports 1</title>
+    <desc lang="en">Sports coverage from around the globe.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://starzplay-epg-prod-ssl.akamaized.net/poster_streaming/EPG534880_landscape10-5cd11f7a-e3e3-4f71-b1b6-cd124a55b729.jpg" />
+  </programme>
+  <programme start="20261208121500 +0000" stop="20261208153100 +0000" channel="Starz_golflife">
     <title lang="en">Nedbank Golf Challenge, Third Round - DP World Tour Golf</title>
     <title lang="ar">دي بي ورلد تور غولف</title>
     <desc lang="en">Professional golf players from around the world participate in the DP World Tour in order to achieve glory and win the coveted golf trophy.</desc>
@@ -1836,14 +1833,7 @@
     <category lang="en">Sport</category>
     <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/aVwv7lIK.jpg" />
   </programme>
-  <programme start="20261208114500 +0000" stop="20261208120500 +0000" channel="Starz_cricbuzz1">
-    <title lang="en">2nd ODI: India vs West Indies - One-Day International Cricket</title>
-    <title lang="ar">ون-داي إنترناشونال كريكيت</title>
-    <desc lang="en">An extensive and thorough coverage of one-day cricket matches contested by various international teams from across the globe.</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p8509066_b_h10_ab.jpg" />
-  </programme>
-  <programme start="20261208120500 +0000" stop="20261208123500 +0000" channel="Starz_cricbuzz1">
+  <programme start="20261208121500 +0000" stop="20261208123500 +0000" channel="Starz_cricbuzz1">
     <title lang="en">3rd T20: New Zealand vs. India - T20 Cricket</title>
     <title lang="ar">تي٢٠ كريكيت</title>
     <desc lang="en">Professional players from different cricketing teams play in the Twenty20 format, competing against each other to win the match.</desc>
@@ -2670,7 +2660,665 @@
     <category lang="en">Sport</category>
     <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p13769094_b_h10_ae.jpg" />
   </programme>
-  <programme start="20261208114500 +0000" stop="20261208131000 +0000" channel="Starz_starzplaysports2">
+  <programme start="20261208121500 +0000" stop="20261208201800 +0000" channel="Starz_criclifewoman">
+    <title lang="en">2026: Thailand vs Hong Kong - Women's Asia Cup Highlights</title>
+    <desc lang="en">Highlights of the matches played during the 2024 edition of the Women's Asia Cup, an international cricket tournament wherein teams compete to win the trophy.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/H9DhuVsS.jpg" />
+  </programme>
+  <programme start="20261208201800 +0000" stop="20261208204800 +0000" channel="Starz_criclifewoman">
+    <title lang="en">2026: Sri Lanka vs UAE - Women's Asia Cup Highlights</title>
+    <desc lang="en">Highlights of the matches played during the 2024 edition of the Women's Asia Cup, an international cricket tournament wherein teams compete to win the trophy.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/H9DhuVsS.jpg" />
+  </programme>
+  <programme start="20261208204800 +0000" stop="20261208211800 +0000" channel="Starz_criclifewoman">
+    <title lang="en">2026: India vs Thailand - Women's Asia Cup Highlights</title>
+    <desc lang="en">Highlights of the matches played during the 2024 edition of the Women's Asia Cup, an international cricket tournament wherein teams compete to win the trophy.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/H9DhuVsS.jpg" />
+  </programme>
+  <programme start="20261208211800 +0000" stop="20261208214800 +0000" channel="Starz_criclifewoman">
+    <title lang="en">2026: Bangladesh vs Indonesia - Women's Asia Cup Highlights</title>
+    <desc lang="en">Highlights of the matches played during the 2024 edition of the Women's Asia Cup, an international cricket tournament wherein teams compete to win the trophy.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/H9DhuVsS.jpg" />
+  </programme>
+  <programme start="20261208214800 +0000" stop="20261208221700 +0000" channel="Starz_criclifewoman">
+    <title lang="en">2026: Pakistan vs Thailand - Women's Asia Cup Highlights</title>
+    <desc lang="en">Highlights of the matches played during the 2024 edition of the Women's Asia Cup, an international cricket tournament wherein teams compete to win the trophy.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/H9DhuVsS.jpg" />
+  </programme>
+  <programme start="20261208221700 +0000" stop="20261208224600 +0000" channel="Starz_criclifewoman">
+    <title lang="en">2026: Sri Lanka vs Indonesia - Women's Asia Cup Highlights</title>
+    <desc lang="en">Highlights of the matches played during the 2024 edition of the Women's Asia Cup, an international cricket tournament wherein teams compete to win the trophy.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/H9DhuVsS.jpg" />
+  </programme>
+  <programme start="20261208224600 +0000" stop="20261208231600 +0000" channel="Starz_criclifewoman">
+    <title lang="en">2026: India vs. Hong Kong - Women's Asia Cup Highlights</title>
+    <desc lang="en">Highlights of the matches played during the 2024 edition of the Women's Asia Cup, an international cricket tournament wherein teams compete to win the trophy.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/H9DhuVsS.jpg" />
+  </programme>
+  <programme start="20261208231600 +0000" stop="20261208234500 +0000" channel="Starz_criclifewoman">
+    <title lang="en">2026: UAE vs Indonesia - Women's Asia Cup Highlights</title>
+    <desc lang="en">Highlights of the matches played during the 2024 edition of the Women's Asia Cup, an international cricket tournament wherein teams compete to win the trophy.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/H9DhuVsS.jpg" />
+  </programme>
+  <programme start="20261208234500 +0000" stop="20261209001500 +0000" channel="Starz_criclifewoman">
+    <title lang="en">2026: India vs Pakistan - Women's Asia Cup Highlights</title>
+    <desc lang="en">Highlights of the matches played during the 2024 edition of the Women's Asia Cup, an international cricket tournament wherein teams compete to win the trophy.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/H9DhuVsS.jpg" />
+  </programme>
+  <programme start="20261209001500 +0000" stop="20261209004400 +0000" channel="Starz_criclifewoman">
+    <title lang="en">2026: Sri Lanka vs Bangladesh - Women's Asia Cup Highlights</title>
+    <desc lang="en">Highlights of the matches played during the 2024 edition of the Women's Asia Cup, an international cricket tournament wherein teams compete to win the trophy.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/H9DhuVsS.jpg" />
+  </programme>
+  <programme start="20261209004400 +0000" stop="20261209011300 +0000" channel="Starz_criclifewoman">
+    <title lang="en">2026: Pakistan vs Hong Kong - Women's Asia Cup Highlights</title>
+    <desc lang="en">Highlights of the matches played during the 2024 edition of the Women's Asia Cup, an international cricket tournament wherein teams compete to win the trophy.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/H9DhuVsS.jpg" />
+  </programme>
+  <programme start="20261209011300 +0000" stop="20261209014200 +0000" channel="Starz_criclifewoman">
+    <title lang="en">2026: Bangladesh vs UAE - Women's Asia Cup Highlights</title>
+    <desc lang="en">Highlights of the matches played during the 2024 edition of the Women's Asia Cup, an international cricket tournament wherein teams compete to win the trophy.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/H9DhuVsS.jpg" />
+  </programme>
+  <programme start="20261209014200 +0000" stop="20261209021200 +0000" channel="Starz_criclifewoman">
+    <title lang="en">2026: First Semifinal: India vs Bangladesh - Women's Asia Cup Highlights</title>
+    <desc lang="en">Highlights of the matches played during the 2024 edition of the Women's Asia Cup, an international cricket tournament wherein teams compete to win the trophy.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/H9DhuVsS.jpg" />
+  </programme>
+  <programme start="20261209021200 +0000" stop="20261209024300 +0000" channel="Starz_criclifewoman">
+    <title lang="en">2026: Second Semifinal: Sri Lanka vs Pakistan - Women's Asia Cup Highlights</title>
+    <desc lang="en">Highlights of the matches played during the 2024 edition of the Women's Asia Cup, an international cricket tournament wherein teams compete to win the trophy.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/H9DhuVsS.jpg" />
+  </programme>
+  <programme start="20261209024300 +0000" stop="20261209030900 +0000" channel="Starz_criclifewoman">
+    <title lang="en">2024: Bangladesh vs. Scotland - ICC Women's T20 World Cup Highlights</title>
+    <title lang="ar">آي سي سي وومنز تي٢٠ ورلد كب هايلايتس</title>
+    <desc lang="en">Highlights of the matches played in the ICC Women's T20 World Cup, wherein the national women's cricket teams compete to win the trophy.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p33171723_b_h10_ab.jpg" />
+  </programme>
+  <programme start="20261209030900 +0000" stop="20261209040100 +0000" channel="Starz_criclifewoman">
+    <title lang="en">2025: India vs Sri Lanka - ICC Women's Cricket World Cup Highlights</title>
+    <title lang="ar">آي سي سي وومنز ورلد كب كريكيت</title>
+    <desc lang="en">Women's cricket teams from various countries compete against each other to emerge victorious at the ICC Women's Cricket World Cup.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p9682373_b_h10_ag.jpg" />
+  </programme>
+  <programme start="20261209040100 +0000" stop="20261209042700 +0000" channel="Starz_criclifewoman">
+    <title lang="en">2024: Pakistan vs. Sri Lanka - ICC Women's T20 World Cup Highlights</title>
+    <title lang="ar">آي سي سي وومنز تي٢٠ ورلد كب هايلايتس</title>
+    <desc lang="en">Highlights of the matches played in the ICC Women's T20 World Cup, wherein the national women's cricket teams compete to win the trophy.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p33171723_b_h10_ab.jpg" />
+  </programme>
+  <programme start="20261209042700 +0000" stop="20261209051900 +0000" channel="Starz_criclifewoman">
+    <title lang="en">2025: Australia vs New Zealand - ICC Women's Cricket World Cup Highlights</title>
+    <title lang="ar">آي سي سي وومنز ورلد كب كريكيت</title>
+    <desc lang="en">Women's cricket teams from various countries compete against each other to emerge victorious at the ICC Women's Cricket World Cup.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p9682373_b_h10_ag.jpg" />
+  </programme>
+  <programme start="20261209051900 +0000" stop="20261209054500 +0000" channel="Starz_criclifewoman">
+    <title lang="en">2024: South Africa vs West Indies - ICC Women's T20 World Cup Highlights</title>
+    <title lang="ar">آي سي سي وومنز تي٢٠ ورلد كب هايلايتس</title>
+    <desc lang="en">Highlights of the matches played in the ICC Women's T20 World Cup, wherein the national women's cricket teams compete to win the trophy.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p33171723_b_h10_ab.jpg" />
+  </programme>
+  <programme start="20261209054500 +0000" stop="20261209063700 +0000" channel="Starz_criclifewoman">
+    <title lang="en">2025: Bangladesh vs Pakistan - ICC Women's Cricket World Cup Highlights</title>
+    <title lang="ar">آي سي سي وومنز ورلد كب كريكيت</title>
+    <desc lang="en">Women's cricket teams from various countries compete against each other to emerge victorious at the ICC Women's Cricket World Cup.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p9682373_b_h10_ag.jpg" />
+  </programme>
+  <programme start="20261209063700 +0000" stop="20261209070300 +0000" channel="Starz_criclifewoman">
+    <title lang="en">2024: New Zealand vs. India - ICC Women's T20 World Cup Highlights</title>
+    <title lang="ar">آي سي سي وومنز تي٢٠ ورلد كب هايلايتس</title>
+    <desc lang="en">Highlights of the matches played in the ICC Women's T20 World Cup, wherein the national women's cricket teams compete to win the trophy.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p33171723_b_h10_ab.jpg" />
+  </programme>
+  <programme start="20261209070300 +0000" stop="20261209075500 +0000" channel="Starz_criclifewoman">
+    <title lang="en">2025: England vs South Africa - ICC Women's Cricket World Cup Highlights</title>
+    <title lang="ar">آي سي سي وومنز ورلد كب كريكيت</title>
+    <desc lang="en">Women's cricket teams from various countries compete against each other to emerge victorious at the ICC Women's Cricket World Cup.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p9682373_b_h10_ag.jpg" />
+  </programme>
+  <programme start="20261209075500 +0000" stop="20261209082100 +0000" channel="Starz_criclifewoman">
+    <title lang="en">2024: Australia vs Sri Lanka - ICC Women's T20 World Cup Highlights</title>
+    <title lang="ar">آي سي سي وومنز تي٢٠ ورلد كب هايلايتس</title>
+    <desc lang="en">Highlights of the matches played in the ICC Women's T20 World Cup, wherein the national women's cricket teams compete to win the trophy.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p33171723_b_h10_ab.jpg" />
+  </programme>
+  <programme start="20261209082100 +0000" stop="20261209091300 +0000" channel="Starz_criclifewoman">
+    <title lang="en">2025: India vs Pakistan - ICC Women's Cricket World Cup Highlights</title>
+    <title lang="ar">آي سي سي وومنز ورلد كب كريكيت</title>
+    <desc lang="en">Women's cricket teams from various countries compete against each other to emerge victorious at the ICC Women's Cricket World Cup.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p9682373_b_h10_ag.jpg" />
+  </programme>
+  <programme start="20261209091300 +0000" stop="20261209094000 +0000" channel="Starz_criclifewoman">
+    <title lang="en">2024: Bangladesh vs England - ICC Women's T20 World Cup Highlights</title>
+    <title lang="ar">آي سي سي وومنز تي٢٠ ورلد كب هايلايتس</title>
+    <desc lang="en">Highlights of the matches played in the ICC Women's T20 World Cup, wherein the national women's cricket teams compete to win the trophy.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p33171723_b_h10_ab.jpg" />
+  </programme>
+  <programme start="20261209094000 +0000" stop="20261209103200 +0000" channel="Starz_criclifewoman">
+    <title lang="en">2025: New Zeland vs Sri Lanka - ICC Women's Cricket World Cup Highlights</title>
+    <title lang="ar">آي سي سي وومنز ورلد كب كريكيت</title>
+    <desc lang="en">Women's cricket teams from various countries compete against each other to emerge victorious at the ICC Women's Cricket World Cup.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p9682373_b_h10_ag.jpg" />
+  </programme>
+  <programme start="20261209103200 +0000" stop="20261209105800 +0000" channel="Starz_criclifewoman">
+    <title lang="en">2024: India vs Pakistan - ICC Women's T20 World Cup Highlights</title>
+    <title lang="ar">آي سي سي وومنز تي٢٠ ورلد كب هايلايتس</title>
+    <desc lang="en">Highlights of the matches played in the ICC Women's T20 World Cup, wherein the national women's cricket teams compete to win the trophy.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p33171723_b_h10_ab.jpg" />
+  </programme>
+  <programme start="20261209105800 +0000" stop="20261209115000 +0000" channel="Starz_criclifewoman">
+    <title lang="en">England v Bangladesh - ICC Women's Cricket World Cup Highlights</title>
+    <title lang="ar">آي سي سي وومنز ورلد كب كريكيت</title>
+    <desc lang="en">Women's cricket teams from various countries compete against each other to emerge victorious at the ICC Women's Cricket World Cup.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p9682373_b_h10_ag.jpg" />
+  </programme>
+  <programme start="20261209115000 +0000" stop="20261209121600 +0000" channel="Starz_criclifewoman">
+    <title lang="en">2024: West Indies vs. Scotland - ICC Women's T20 World Cup Highlights</title>
+    <title lang="ar">آي سي سي وومنز تي٢٠ ورلد كب هايلايتس</title>
+    <desc lang="en">Highlights of the matches played in the ICC Women's T20 World Cup, wherein the national women's cricket teams compete to win the trophy.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p33171723_b_h10_ab.jpg" />
+  </programme>
+  <programme start="20261209121600 +0000" stop="20261209130800 +0000" channel="Starz_criclifewoman">
+    <title lang="en">2025: Australia vs Pakistan - ICC Women's Cricket World Cup Highlights</title>
+    <title lang="ar">آي سي سي وومنز ورلد كب كريكيت</title>
+    <desc lang="en">Women's cricket teams from various countries compete against each other to emerge victorious at the ICC Women's Cricket World Cup.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p9682373_b_h10_ag.jpg" />
+  </programme>
+  <programme start="20261209130800 +0000" stop="20261209133400 +0000" channel="Starz_criclifewoman">
+    <title lang="en">2024: England vs South Africa - ICC Women's T20 World Cup Highlights</title>
+    <title lang="ar">آي سي سي وومنز تي٢٠ ورلد كب هايلايتس</title>
+    <desc lang="en">Highlights of the matches played in the ICC Women's T20 World Cup, wherein the national women's cricket teams compete to win the trophy.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p33171723_b_h10_ab.jpg" />
+  </programme>
+  <programme start="20261209133400 +0000" stop="20261209142600 +0000" channel="Starz_criclifewoman">
+    <title lang="en">2025: India vs Sri Lanka - ICC Women's Cricket World Cup Highlights</title>
+    <title lang="ar">آي سي سي وومنز ورلد كب كريكيت</title>
+    <desc lang="en">Women's cricket teams from various countries compete against each other to emerge victorious at the ICC Women's Cricket World Cup.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p9682373_b_h10_ag.jpg" />
+  </programme>
+  <programme start="20261209142600 +0000" stop="20261209145300 +0000" channel="Starz_criclifewoman">
+    <title lang="en">2024: Australia vs. New Zealand - ICC Women's T20 World Cup Highlights</title>
+    <title lang="ar">آي سي سي وومنز تي٢٠ ورلد كب هايلايتس</title>
+    <desc lang="en">Highlights of the matches played in the ICC Women's T20 World Cup, wherein the national women's cricket teams compete to win the trophy.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p33171723_b_h10_ab.jpg" />
+  </programme>
+  <programme start="20261209145300 +0000" stop="20261209154500 +0000" channel="Starz_criclifewoman">
+    <title lang="en">2025: New Zealand vs Bangladesh - ICC Women's Cricket World Cup Highlights</title>
+    <title lang="ar">آي سي سي وومنز ورلد كب كريكيت</title>
+    <desc lang="en">Women's cricket teams from various countries compete against each other to emerge victorious at the ICC Women's Cricket World Cup.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p9682373_b_h10_ag.jpg" />
+  </programme>
+  <programme start="20261209154500 +0000" stop="20261209161100 +0000" channel="Starz_criclifewoman">
+    <title lang="en">2024: South Africs vs. Scotland - ICC Women's T20 World Cup Highlights</title>
+    <title lang="ar">آي سي سي وومنز تي٢٠ ورلد كب هايلايتس</title>
+    <desc lang="en">Highlights of the matches played in the ICC Women's T20 World Cup, wherein the national women's cricket teams compete to win the trophy.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p33171723_b_h10_ab.jpg" />
+  </programme>
+  <programme start="20261209161100 +0000" stop="20261209170300 +0000" channel="Starz_criclifewoman">
+    <title lang="en">2025: Sri Lanka vs. Bangladesh - ICC Women's Cricket World Cup Highlights</title>
+    <title lang="ar">آي سي سي وومنز ورلد كب كريكيت</title>
+    <desc lang="en">Women's cricket teams from various countries compete against each other to emerge victorious at the ICC Women's Cricket World Cup.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p9682373_b_h10_ag.jpg" />
+  </programme>
+  <programme start="20261209170300 +0000" stop="20261209172900 +0000" channel="Starz_criclifewoman">
+    <title lang="en">2024: India vs Sri Lanka, Match 12 - ICC Women's T20 World Cup Highlights</title>
+    <title lang="ar">آي سي سي وومنز تي٢٠ ورلد كب هايلايتس</title>
+    <desc lang="en">Highlights of the matches played in the ICC Women's T20 World Cup, wherein the national women's cricket teams compete to win the trophy.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p33171723_b_h10_ab.jpg" />
+  </programme>
+  <programme start="20261209172900 +0000" stop="20261209182100 +0000" channel="Starz_criclifewoman">
+    <title lang="en">2025: India vs Australia - ICC Women's Cricket World Cup Highlights</title>
+    <title lang="ar">آي سي سي وومنز ورلد كب كريكيت</title>
+    <desc lang="en">Women's cricket teams from various countries compete against each other to emerge victorious at the ICC Women's Cricket World Cup.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p9682373_b_h10_ag.jpg" />
+  </programme>
+  <programme start="20261209182100 +0000" stop="20261209184800 +0000" channel="Starz_criclifewoman">
+    <title lang="en">2024: Bangladesh vs West Indies - ICC Women's T20 World Cup Highlights</title>
+    <title lang="ar">آي سي سي وومنز تي٢٠ ورلد كب هايلايتس</title>
+    <desc lang="en">Highlights of the matches played in the ICC Women's T20 World Cup, wherein the national women's cricket teams compete to win the trophy.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p33171723_b_h10_ab.jpg" />
+  </programme>
+  <programme start="20261209184800 +0000" stop="20261209193800 +0000" channel="Starz_criclifewoman">
+    <title lang="en">2025: South Africa vs Bangladesh - ICC Women's Cricket World Cup Highlights</title>
+    <title lang="ar">آي سي سي وومنز ورلد كب كريكيت</title>
+    <desc lang="en">Women's cricket teams from various countries compete against each other to emerge victorious at the ICC Women's Cricket World Cup.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p9682373_b_h10_ag.jpg" />
+  </programme>
+  <programme start="20261209193800 +0000" stop="20261209200500 +0000" channel="Starz_criclifewoman">
+    <title lang="en">2024 : Australia vs Pakistan - ICC Women's T20 World Cup Highlights</title>
+    <title lang="ar">آي سي سي وومنز تي٢٠ ورلد كب هايلايتس</title>
+    <desc lang="en">Highlights of the matches played in the ICC Women's T20 World Cup, wherein the national women's cricket teams compete to win the trophy.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p33171723_b_h10_ab.jpg" />
+  </programme>
+  <programme start="20261209200500 +0000" stop="20261209203200 +0000" channel="Starz_criclifewoman">
+    <title lang="en">2024: Sri Lanka vs New Zealand, Match 15 - ICC Women's T20 World Cup Highlights</title>
+    <title lang="ar">آي سي سي وومنز تي٢٠ ورلد كب هايلايتس</title>
+    <desc lang="en">Highlights of the matches played in the ICC Women's T20 World Cup, wherein the national women's cricket teams compete to win the trophy.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p33171723_b_h10_ab.jpg" />
+  </programme>
+  <programme start="20261209203200 +0000" stop="20261209205700 +0000" channel="Starz_criclifewoman">
+    <title lang="en">2025: New Zeland vs Sri Lanka - ICC Women's Cricket World Cup Highlights</title>
+    <title lang="ar">آي سي سي وومنز ورلد كب كريكيت</title>
+    <desc lang="en">Women's cricket teams from various countries compete against each other to emerge victorious at the ICC Women's Cricket World Cup.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p9682373_b_h10_ag.jpg" />
+  </programme>
+  <programme start="20261209205700 +0000" stop="20261209212400 +0000" channel="Starz_criclifewoman">
+    <title lang="en">2024: Bangladesh vs. South Africa - ICC Women's T20 World Cup Highlights</title>
+    <title lang="ar">آي سي سي وومنز تي٢٠ ورلد كب هايلايتس</title>
+    <desc lang="en">Highlights of the matches played in the ICC Women's T20 World Cup, wherein the national women's cricket teams compete to win the trophy.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p33171723_b_h10_ab.jpg" />
+  </programme>
+  <programme start="20261209212400 +0000" stop="20261209221500 +0000" channel="Starz_criclifewoman">
+    <title lang="en">Australia v Bangladesh - ICC Women's Cricket World Cup Highlights</title>
+    <title lang="ar">آي سي سي وومنز ورلد كب كريكيت</title>
+    <desc lang="en">Women's cricket teams from various countries compete against each other to emerge victorious at the ICC Women's Cricket World Cup.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p9682373_b_h10_ag.jpg" />
+  </programme>
+  <programme start="20261209221500 +0000" stop="20261209224200 +0000" channel="Starz_criclifewoman">
+    <title lang="en">2024: England vs. Scotland - ICC Women's T20 World Cup Highlights</title>
+    <title lang="ar">آي سي سي وومنز تي٢٠ ورلد كب هايلايتس</title>
+    <desc lang="en">Highlights of the matches played in the ICC Women's T20 World Cup, wherein the national women's cricket teams compete to win the trophy.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p33171723_b_h10_ab.jpg" />
+  </programme>
+  <programme start="20261209224200 +0000" stop="20261209233400 +0000" channel="Starz_criclifewoman">
+    <title lang="en">South Africa v Sri Lanka - ICC Women's Cricket World Cup Highlights</title>
+    <title lang="ar">آي سي سي وومنز ورلد كب كريكيت</title>
+    <desc lang="en">Women's cricket teams from various countries compete against each other to emerge victorious at the ICC Women's Cricket World Cup.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p9682373_b_h10_ag.jpg" />
+  </programme>
+  <programme start="20261209233400 +0000" stop="20261210002700 +0000" channel="Starz_criclifewoman">
+    <title lang="en">India v England - ICC Women's Cricket World Cup Highlights</title>
+    <title lang="ar">آي سي سي وومنز ورلد كب كريكيت</title>
+    <desc lang="en">Women's cricket teams from various countries compete against each other to emerge victorious at the ICC Women's Cricket World Cup.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p9682373_b_h10_ag.jpg" />
+  </programme>
+  <programme start="20261210002700 +0000" stop="20261210011800 +0000" channel="Starz_criclifewoman">
+    <title lang="en">2025: Sri Lanka vs. Bangladesh - ICC Women's Cricket World Cup Highlights</title>
+    <title lang="ar">آي سي سي وومنز ورلد كب كريكيت</title>
+    <desc lang="en">Women's cricket teams from various countries compete against each other to emerge victorious at the ICC Women's Cricket World Cup.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p9682373_b_h10_ag.jpg" />
+  </programme>
+  <programme start="20261210011800 +0000" stop="20261210014300 +0000" channel="Starz_criclifewoman">
+    <title lang="en">2024: Semi Final 1 - Australia vs. South Africa - ICC Women's T20 World Cup Highlights</title>
+    <title lang="ar">آي سي سي وومنز تي٢٠ ورلد كب هايلايتس</title>
+    <desc lang="en">Highlights of the matches played in the ICC Women's T20 World Cup, wherein the national women's cricket teams compete to win the trophy.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p33171723_b_h10_ab.jpg" />
+  </programme>
+  <programme start="20261210014300 +0000" stop="20261210023500 +0000" channel="Starz_criclifewoman">
+    <title lang="en">2025: South Africa vs Pakistan - ICC Women's Cricket World Cup Highlights</title>
+    <title lang="ar">آي سي سي وومنز ورلد كب كريكيت</title>
+    <desc lang="en">Women's cricket teams from various countries compete against each other to emerge victorious at the ICC Women's Cricket World Cup.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p9682373_b_h10_ag.jpg" />
+  </programme>
+  <programme start="20261210023500 +0000" stop="20261210032700 +0000" channel="Starz_criclifewoman">
+    <title lang="en">Australia v England - ICC Women's Cricket World Cup Highlights</title>
+    <title lang="ar">آي سي سي وومنز ورلد كب كريكيت</title>
+    <desc lang="en">Women's cricket teams from various countries compete against each other to emerge victorious at the ICC Women's Cricket World Cup.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p9682373_b_h10_ag.jpg" />
+  </programme>
+  <programme start="20261210032700 +0000" stop="20261210035300 +0000" channel="Starz_criclifewoman">
+    <title lang="en">2024: Semi Finals 2 - New Zealand vs West Indies - ICC Women's T20 World Cup Highlights</title>
+    <title lang="ar">آي سي سي وومنز تي٢٠ ورلد كب هايلايتس</title>
+    <desc lang="en">Highlights of the matches played in the ICC Women's T20 World Cup, wherein the national women's cricket teams compete to win the trophy.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p33171723_b_h10_ab.jpg" />
+  </programme>
+  <programme start="20261210035300 +0000" stop="20261210044500 +0000" channel="Starz_criclifewoman">
+    <title lang="en">2025: Australia vs South Africa - ICC Women's Cricket World Cup Highlights</title>
+    <title lang="ar">آي سي سي وومنز ورلد كب كريكيت</title>
+    <desc lang="en">Women's cricket teams from various countries compete against each other to emerge victorious at the ICC Women's Cricket World Cup.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p9682373_b_h10_ag.jpg" />
+  </programme>
+  <programme start="20261210044500 +0000" stop="20261210051100 +0000" channel="Starz_criclifewoman">
+    <title lang="en">2024: Final - New Zealand vs South Africa - ICC Women's T20 World Cup Highlights</title>
+    <title lang="ar">آي سي سي وومنز تي٢٠ ورلد كب هايلايتس</title>
+    <desc lang="en">Highlights of the matches played in the ICC Women's T20 World Cup, wherein the national women's cricket teams compete to win the trophy.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p33171723_b_h10_ab.jpg" />
+  </programme>
+  <programme start="20261210051100 +0000" stop="20261210060300 +0000" channel="Starz_criclifewoman">
+    <title lang="en">India v Bangladesh - ICC Women's Cricket World Cup Highlights</title>
+    <title lang="ar">آي سي سي وومنز ورلد كب كريكيت</title>
+    <desc lang="en">Women's cricket teams from various countries compete against each other to emerge victorious at the ICC Women's Cricket World Cup.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p9682373_b_h10_ag.jpg" />
+  </programme>
+  <programme start="20261210060300 +0000" stop="20261210065500 +0000" channel="Starz_criclifewoman">
+    <title lang="en">Semi-Final: England v South Africa - ICC Women's Cricket World Cup Highlights</title>
+    <title lang="ar">آي سي سي وومنز ورلد كب كريكيت</title>
+    <desc lang="en">Women's cricket teams from various countries compete against each other to emerge victorious at the ICC Women's Cricket World Cup.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p9682373_b_h10_ag.jpg" />
+  </programme>
+  <programme start="20261210065500 +0000" stop="20261210074800 +0000" channel="Starz_criclifewoman">
+    <title lang="en">Semi-Final: India v Australia - ICC Women's Cricket World Cup Highlights</title>
+    <title lang="ar">آي سي سي وومنز ورلد كب كريكيت</title>
+    <desc lang="en">Women's cricket teams from various countries compete against each other to emerge victorious at the ICC Women's Cricket World Cup.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p9682373_b_h10_ag.jpg" />
+  </programme>
+  <programme start="20261210074800 +0000" stop="20261210084100 +0000" channel="Starz_criclifewoman">
+    <title lang="en">2025: Final India vs South Africa - ICC Women's Cricket World Cup Highlights</title>
+    <title lang="ar">آي سي سي وومنز ورلد كب كريكيت</title>
+    <desc lang="en">Women's cricket teams from various countries compete against each other to emerge victorious at the ICC Women's Cricket World Cup.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p9682373_b_h10_ag.jpg" />
+  </programme>
+  <programme start="20261210084100 +0000" stop="20261210091000 +0000" channel="Starz_criclifewoman">
+    <title lang="en">2026: Thailand vs Hong Kong - Women's Asia Cup Highlights</title>
+    <desc lang="en">Highlights of the matches played during the 2024 edition of the Women's Asia Cup, an international cricket tournament wherein teams compete to win the trophy.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/H9DhuVsS.jpg" />
+  </programme>
+  <programme start="20261210091000 +0000" stop="20261210094100 +0000" channel="Starz_criclifewoman">
+    <title lang="en">2026: Sri Lanka vs UAE - Women's Asia Cup Highlights</title>
+    <desc lang="en">Highlights of the matches played during the 2024 edition of the Women's Asia Cup, an international cricket tournament wherein teams compete to win the trophy.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/H9DhuVsS.jpg" />
+  </programme>
+  <programme start="20261210094100 +0000" stop="20261210101100 +0000" channel="Starz_criclifewoman">
+    <title lang="en">2026: India vs Thailand - Women's Asia Cup Highlights</title>
+    <desc lang="en">Highlights of the matches played during the 2024 edition of the Women's Asia Cup, an international cricket tournament wherein teams compete to win the trophy.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/H9DhuVsS.jpg" />
+  </programme>
+  <programme start="20261210101100 +0000" stop="20261210104100 +0000" channel="Starz_criclifewoman">
+    <title lang="en">2026: Bangladesh vs Indonesia - Women's Asia Cup Highlights</title>
+    <desc lang="en">Highlights of the matches played during the 2024 edition of the Women's Asia Cup, an international cricket tournament wherein teams compete to win the trophy.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/H9DhuVsS.jpg" />
+  </programme>
+  <programme start="20261210104100 +0000" stop="20261210111000 +0000" channel="Starz_criclifewoman">
+    <title lang="en">2026: Pakistan vs Thailand - Women's Asia Cup Highlights</title>
+    <desc lang="en">Highlights of the matches played during the 2024 edition of the Women's Asia Cup, an international cricket tournament wherein teams compete to win the trophy.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/H9DhuVsS.jpg" />
+  </programme>
+  <programme start="20261210111000 +0000" stop="20261210113900 +0000" channel="Starz_criclifewoman">
+    <title lang="en">2026: Sri Lanka vs Indonesia - Women's Asia Cup Highlights</title>
+    <desc lang="en">Highlights of the matches played during the 2024 edition of the Women's Asia Cup, an international cricket tournament wherein teams compete to win the trophy.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/H9DhuVsS.jpg" />
+  </programme>
+  <programme start="20261210113900 +0000" stop="20261210120900 +0000" channel="Starz_criclifewoman">
+    <title lang="en">2026: India vs. Hong Kong - Women's Asia Cup Highlights</title>
+    <desc lang="en">Highlights of the matches played during the 2024 edition of the Women's Asia Cup, an international cricket tournament wherein teams compete to win the trophy.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/H9DhuVsS.jpg" />
+  </programme>
+  <programme start="20261210120900 +0000" stop="20261210123800 +0000" channel="Starz_criclifewoman">
+    <title lang="en">2026: UAE vs Indonesia - Women's Asia Cup Highlights</title>
+    <desc lang="en">Highlights of the matches played during the 2024 edition of the Women's Asia Cup, an international cricket tournament wherein teams compete to win the trophy.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/H9DhuVsS.jpg" />
+  </programme>
+  <programme start="20261210123800 +0000" stop="20261210130900 +0000" channel="Starz_criclifewoman">
+    <title lang="en">2026: India vs Pakistan - Women's Asia Cup Highlights</title>
+    <desc lang="en">Highlights of the matches played during the 2024 edition of the Women's Asia Cup, an international cricket tournament wherein teams compete to win the trophy.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/H9DhuVsS.jpg" />
+  </programme>
+  <programme start="20261210130900 +0000" stop="20261210133800 +0000" channel="Starz_criclifewoman">
+    <title lang="en">2026: Sri Lanka vs Bangladesh - Women's Asia Cup Highlights</title>
+    <desc lang="en">Highlights of the matches played during the 2024 edition of the Women's Asia Cup, an international cricket tournament wherein teams compete to win the trophy.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/H9DhuVsS.jpg" />
+  </programme>
+  <programme start="20261210133800 +0000" stop="20261210140700 +0000" channel="Starz_criclifewoman">
+    <title lang="en">2026: Pakistan vs Hong Kong - Women's Asia Cup Highlights</title>
+    <desc lang="en">Highlights of the matches played during the 2024 edition of the Women's Asia Cup, an international cricket tournament wherein teams compete to win the trophy.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/H9DhuVsS.jpg" />
+  </programme>
+  <programme start="20261210140700 +0000" stop="20261210143600 +0000" channel="Starz_criclifewoman">
+    <title lang="en">2026: Bangladesh vs UAE - Women's Asia Cup Highlights</title>
+    <desc lang="en">Highlights of the matches played during the 2024 edition of the Women's Asia Cup, an international cricket tournament wherein teams compete to win the trophy.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/H9DhuVsS.jpg" />
+  </programme>
+  <programme start="20261210143600 +0000" stop="20261210150600 +0000" channel="Starz_criclifewoman">
+    <title lang="en">2026: First Semifinal: India vs Bangladesh - Women's Asia Cup Highlights</title>
+    <desc lang="en">Highlights of the matches played during the 2024 edition of the Women's Asia Cup, an international cricket tournament wherein teams compete to win the trophy.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/H9DhuVsS.jpg" />
+  </programme>
+  <programme start="20261210150600 +0000" stop="20261210153600 +0000" channel="Starz_criclifewoman">
+    <title lang="en">2026: Second Semifinal: Sri Lanka vs Pakistan - Women's Asia Cup Highlights</title>
+    <desc lang="en">Highlights of the matches played during the 2024 edition of the Women's Asia Cup, an international cricket tournament wherein teams compete to win the trophy.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/H9DhuVsS.jpg" />
+  </programme>
+  <programme start="20261210153600 +0000" stop="20261210160700 +0000" channel="Starz_criclifewoman">
+    <title lang="en">England vs. Sri Lanka - ICC Women's T20 World Cup Highlights</title>
+    <title lang="ar">آي سي سي وومنز تي٢٠ ورلد كب هايلايتس</title>
+    <desc lang="en">Highlights of the matches played in the ICC Women's T20 World Cup, wherein the national women's cricket teams compete to win the trophy.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p33171723_b_h10_ab.jpg" />
+  </programme>
+  <programme start="20261210160700 +0000" stop="20261210163700 +0000" channel="Starz_criclifewoman">
+    <title lang="en">2026:Scotland vs. Ireland - ICC Women's T20 World Cup Highlights</title>
+    <title lang="ar">آي سي سي وومنز تي٢٠ ورلد كب هايلايتس</title>
+    <desc lang="en">Highlights of the matches played in the ICC Women's T20 World Cup, wherein the national women's cricket teams compete to win the trophy.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p33171723_b_h10_ab.jpg" />
+  </programme>
+  <programme start="20261210163700 +0000" stop="20261210170600 +0000" channel="Starz_criclifewoman">
+    <title lang="en">Australia vs. South Africa - ICC Women's T20 World Cup Highlights</title>
+    <title lang="ar">آي سي سي وومنز تي٢٠ ورلد كب هايلايتس</title>
+    <desc lang="en">Highlights of the matches played in the ICC Women's T20 World Cup, wherein the national women's cricket teams compete to win the trophy.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p33171723_b_h10_ab.jpg" />
+  </programme>
+  <programme start="20261210170600 +0000" stop="20261210173700 +0000" channel="Starz_criclifewoman">
+    <title lang="en">West Indies vs. New Zealand - ICC Women's T20 World Cup Highlights</title>
+    <title lang="ar">آي سي سي وومنز تي٢٠ ورلد كب هايلايتس</title>
+    <desc lang="en">Highlights of the matches played in the ICC Women's T20 World Cup, wherein the national women's cricket teams compete to win the trophy.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p33171723_b_h10_ab.jpg" />
+  </programme>
+  <programme start="20261210173700 +0000" stop="20261210180600 +0000" channel="Starz_criclifewoman">
+    <title lang="en">2026: Bangladesh vs. Netherlands - ICC Women's T20 World Cup Highlights</title>
+    <title lang="ar">آي سي سي وومنز تي٢٠ ورلد كب هايلايتس</title>
+    <desc lang="en">Highlights of the matches played in the ICC Women's T20 World Cup, wherein the national women's cricket teams compete to win the trophy.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p33171723_b_h10_ab.jpg" />
+  </programme>
+  <programme start="20261210180600 +0000" stop="20261210183600 +0000" channel="Starz_criclifewoman">
+    <title lang="en">2026: India vs. Pakistan - ICC Women's T20 World Cup Highlights</title>
+    <title lang="ar">آي سي سي وومنز تي٢٠ ورلد كب هايلايتس</title>
+    <desc lang="en">Highlights of the matches played in the ICC Women's T20 World Cup, wherein the national women's cricket teams compete to win the trophy.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p33171723_b_h10_ab.jpg" />
+  </programme>
+  <programme start="20261210183600 +0000" stop="20261210190700 +0000" channel="Starz_criclifewoman">
+    <title lang="en">2026: New Zealand vs. Sri Lanka - ICC Women's T20 World Cup Highlights</title>
+    <title lang="ar">آي سي سي وومنز تي٢٠ ورلد كب هايلايتس</title>
+    <desc lang="en">Highlights of the matches played in the ICC Women's T20 World Cup, wherein the national women's cricket teams compete to win the trophy.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p33171723_b_h10_ab.jpg" />
+  </programme>
+  <programme start="20261210190700 +0000" stop="20261210193700 +0000" channel="Starz_criclifewoman">
+    <title lang="en">2026: England vs. Ireland - ICC Women's T20 World Cup Highlights</title>
+    <title lang="ar">آي سي سي وومنز تي٢٠ ورلد كب هايلايتس</title>
+    <desc lang="en">Highlights of the matches played in the ICC Women's T20 World Cup, wherein the national women's cricket teams compete to win the trophy.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p33171723_b_h10_ab.jpg" />
+  </programme>
+  <programme start="20261210193700 +0000" stop="20261210200500 +0000" channel="Starz_criclifewoman">
+    <title lang="en">2026: Australia vs. Bangladesh - ICC Women's T20 World Cup Highlights</title>
+    <title lang="ar">آي سي سي وومنز تي٢٠ ورلد كب هايلايتس</title>
+    <desc lang="en">Highlights of the matches played in the ICC Women's T20 World Cup, wherein the national women's cricket teams compete to win the trophy.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p33171723_b_h10_ab.jpg" />
+  </programme>
+  <programme start="20261210200500 +0000" stop="20261211023000 +0000" channel="Starz_criclifewoman">
+    <title lang="en">Sports Programme</title>
+    <title lang="ar">سبورتس بروغرام</title>
+    <desc lang="en">Bringing thrilling sports action, expert insights and key highlights from major tournaments, capturing the excitement of competitive athletics.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/H9DhuVsS.jpg" />
+  </programme>
+  <programme start="20261211023000 +0000" stop="20261211043000 +0000" channel="Starz_criclifewoman">
+    <title lang="en">Sports Programme</title>
+    <title lang="ar">سبورتس بروغرام</title>
+    <desc lang="en">Bringing thrilling sports action, expert insights and key highlights from major tournaments, capturing the excitement of competitive athletics.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/H9DhuVsS.jpg" />
+  </programme>
+  <programme start="20261211043000 +0000" stop="20261211063000 +0000" channel="Starz_criclifewoman">
+    <title lang="en">Sports Programme</title>
+    <title lang="ar">سبورتس بروغرام</title>
+    <desc lang="en">Bringing thrilling sports action, expert insights and key highlights from major tournaments, capturing the excitement of competitive athletics.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/H9DhuVsS.jpg" />
+  </programme>
+  <programme start="20261211063000 +0000" stop="20261211083000 +0000" channel="Starz_criclifewoman">
+    <title lang="en">Sports Programme</title>
+    <title lang="ar">سبورتس بروغرام</title>
+    <desc lang="en">Bringing thrilling sports action, expert insights and key highlights from major tournaments, capturing the excitement of competitive athletics.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/H9DhuVsS.jpg" />
+  </programme>
+  <programme start="20261211083000 +0000" stop="20261211103000 +0000" channel="Starz_criclifewoman">
+    <title lang="en">Sports Programme</title>
+    <title lang="ar">سبورتس بروغرام</title>
+    <desc lang="en">Bringing thrilling sports action, expert insights and key highlights from major tournaments, capturing the excitement of competitive athletics.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/H9DhuVsS.jpg" />
+  </programme>
+  <programme start="20261211103000 +0000" stop="20261211123000 +0000" channel="Starz_criclifewoman">
+    <title lang="en">Sports Programme</title>
+    <title lang="ar">سبورتس بروغرام</title>
+    <desc lang="en">Bringing thrilling sports action, expert insights and key highlights from major tournaments, capturing the excitement of competitive athletics.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/H9DhuVsS.jpg" />
+  </programme>
+  <programme start="20261211123000 +0000" stop="20261211143000 +0000" channel="Starz_criclifewoman">
+    <title lang="en">Sports Programme</title>
+    <title lang="ar">سبورتس بروغرام</title>
+    <desc lang="en">Bringing thrilling sports action, expert insights and key highlights from major tournaments, capturing the excitement of competitive athletics.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/H9DhuVsS.jpg" />
+  </programme>
+  <programme start="20261211143000 +0000" stop="20261211163000 +0000" channel="Starz_criclifewoman">
+    <title lang="en">Sports Programme</title>
+    <title lang="ar">سبورتس بروغرام</title>
+    <desc lang="en">Bringing thrilling sports action, expert insights and key highlights from major tournaments, capturing the excitement of competitive athletics.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/H9DhuVsS.jpg" />
+  </programme>
+  <programme start="20261211163000 +0000" stop="20261211183000 +0000" channel="Starz_criclifewoman">
+    <title lang="en">Sports Programme</title>
+    <title lang="ar">سبورتس بروغرام</title>
+    <desc lang="en">Bringing thrilling sports action, expert insights and key highlights from major tournaments, capturing the excitement of competitive athletics.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/H9DhuVsS.jpg" />
+  </programme>
+  <programme start="20261211183000 +0000" stop="20261211203000 +0000" channel="Starz_criclifewoman">
+    <title lang="en">Sports Programme</title>
+    <title lang="ar">سبورتس بروغرام</title>
+    <desc lang="en">Bringing thrilling sports action, expert insights and key highlights from major tournaments, capturing the excitement of competitive athletics.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/H9DhuVsS.jpg" />
+  </programme>
+  <programme start="20261211203000 +0000" stop="20261212023000 +0000" channel="Starz_criclifewoman">
+    <title lang="en">Sports Programme</title>
+    <title lang="ar">سبورتس بروغرام</title>
+    <desc lang="en">Bringing thrilling sports action, expert insights and key highlights from major tournaments, capturing the excitement of competitive athletics.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/H9DhuVsS.jpg" />
+  </programme>
+  <programme start="20261212023000 +0000" stop="20261212043000 +0000" channel="Starz_criclifewoman">
+    <title lang="en">Sports Programme</title>
+    <title lang="ar">سبورتس بروغرام</title>
+    <desc lang="en">Bringing thrilling sports action, expert insights and key highlights from major tournaments, capturing the excitement of competitive athletics.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/H9DhuVsS.jpg" />
+  </programme>
+  <programme start="20261212043000 +0000" stop="20261212063000 +0000" channel="Starz_criclifewoman">
+    <title lang="en">Sports Programme</title>
+    <title lang="ar">سبورتس بروغرام</title>
+    <desc lang="en">Bringing thrilling sports action, expert insights and key highlights from major tournaments, capturing the excitement of competitive athletics.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/H9DhuVsS.jpg" />
+  </programme>
+  <programme start="20261212063000 +0000" stop="20261212083000 +0000" channel="Starz_criclifewoman">
+    <title lang="en">Sports Programme</title>
+    <title lang="ar">سبورتس بروغرام</title>
+    <desc lang="en">Bringing thrilling sports action, expert insights and key highlights from major tournaments, capturing the excitement of competitive athletics.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/H9DhuVsS.jpg" />
+  </programme>
+  <programme start="20261212083000 +0000" stop="20261212103000 +0000" channel="Starz_criclifewoman">
+    <title lang="en">Sports Programme</title>
+    <title lang="ar">سبورتس بروغرام</title>
+    <desc lang="en">Bringing thrilling sports action, expert insights and key highlights from major tournaments, capturing the excitement of competitive athletics.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/H9DhuVsS.jpg" />
+  </programme>
+  <programme start="20261212103000 +0000" stop="20261212123000 +0000" channel="Starz_criclifewoman">
+    <title lang="en">Sports Programme</title>
+    <title lang="ar">سبورتس بروغرام</title>
+    <desc lang="en">Bringing thrilling sports action, expert insights and key highlights from major tournaments, capturing the excitement of competitive athletics.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/H9DhuVsS.jpg" />
+  </programme>
+  <programme start="20261208121500 +0000" stop="20261208131000 +0000" channel="Starz_starzplaysports2">
     <title lang="en">Genoa x Torino - Serie A</title>
     <title lang="ar">جنوى × تورينو - الدوري الإيطالي</title>
     <desc lang="en">Get ready for the excitement of Serie A, as Italy’s top clubs battle for the Scudetto, European qualification, and survival in the fight against relegation.</desc>
@@ -3492,14 +4140,13 @@
     <category lang="en">Sport</category>
     <icon src="https://starzplay-epg-prod-ssl.akamaized.net/poster_streaming/EPG534883_landscape10-e05946c0-4a16-41e7-815a-fb6510e3c15b.jpg" />
   </programme>
-  <programme start="20261208114500 +0000" stop="20261208120500 +0000" channel="Starz_starzplaysport1">
-    <title lang="en">Nemkov X Bilostenniy - PFL Highlights</title>
-    <title lang="ar">نيمكوف × بيلوستيني - ملخص دوري المقاتلين المحترفين</title>
-    <desc lang="en">Highlights from the PFL fights.</desc>
+  <programme start="20261212120000 +0000" stop="20261212130000 +0000" channel="Starz_starzplaysports2">
+    <title lang="en">StarzPLAY Sports 2</title>
+    <desc lang="en">Sports coverage from around the globe.</desc>
     <category lang="en">Sport</category>
-    <icon src="https://starzplay-epg-prod-ssl.akamaized.net/poster_streaming/EPG599906_landscape10-bddbbf42-3c37-4aa3-8704-93fa98bc5c28.jpg" />
+    <icon src="https://starzplay-epg-prod-ssl.akamaized.net/poster_streaming/EPG534883_landscape10-e05946c0-4a16-41e7-815a-fb6510e3c15b.jpg" />
   </programme>
-  <programme start="20261208120500 +0000" stop="20261208150000 +0000" channel="Starz_starzplaysport1">
+  <programme start="20261208121500 +0000" stop="20261208150000 +0000" channel="Starz_starzplaysport1">
     <title lang="en">Adesanya X Kopylov - Prelims - UFC Fight Night</title>
     <title lang="ar">أديسانيا × كوبيلوف - التمهيدات المبكرة - يو إف سي فايت نايت</title>
     <desc lang="en">UFC Fight Night brings you the best MMA action from around the world.</desc>
@@ -4038,7 +4685,14 @@
     <category lang="en">Sport</category>
     <icon src="https://starzplay-epg-prod-ssl.akamaized.net/poster_streaming/EPG534901_landscape10-1111f53a-9d65-4bb1-a282-273643a14ebc.jpg" />
   </programme>
-  <programme start="20261208114500 +0000" stop="20261208123000 +0000" channel="Starz_adsportsasia01">
+  <programme start="20261212120000 +0000" stop="20261212130000 +0000" channel="Starz_starzplaysport1">
+    <title lang="en">Starzplay Sports 3</title>
+    <title lang="ar">ستارزبلاي سبورتس 3</title>
+    <desc lang="en">Sports coverage from around the globe.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://starzplay-epg-prod-ssl.akamaized.net/poster_streaming/EPG534901_landscape10-1111f53a-9d65-4bb1-a282-273643a14ebc.jpg" />
+  </programme>
+  <programme start="20261208121500 +0000" stop="20261208123000 +0000" channel="Starz_adsportsasia01">
     <title lang="en">World Multisport Championship</title>
     <title lang="ar">بطولة العالم للرياضات المتعددة</title>
     <desc lang="en">Abu Dhabi hosts elite athletes from around the world in a thrilling multisport championship featuring swimming, cycling, and running disciplines, as competitors battle for world titles on Hudayriyat Island.</desc>
@@ -4668,14 +5322,14 @@
     <category lang="en">Sport</category>
     <icon src="https://starzplay-epg-prod-ssl.akamaized.net/poster_streaming/EPG519746_landscape10-6f14e6aa-a693-4c54-8991-7b9457b51fa3.jpg" />
   </programme>
-  <programme start="20261208114500 +0000" stop="20261208120000 +0000" channel="Starz_criclife1">
-    <title lang="en">2024: Bangladesh vs West Indies, Match 13 - ICC Women's T20 World Cup Highlights</title>
-    <title lang="ar">آي سي سي وومنز تي٢٠ ورلد كب هايلايتس</title>
-    <desc lang="en">Highlights of the matches played in the ICC Women's T20 World Cup, wherein the national women's cricket teams compete to win the trophy.</desc>
+  <programme start="20261212120000 +0000" stop="20261212130000 +0000" channel="Starz_adsportsasia01">
+    <title lang="en">Abu Dhabi Sports Asia 1</title>
+    <title lang="ar">أبوظبي الرياضية آسيا 1</title>
+    <desc lang="en">Sports coverage from around the globe.</desc>
     <category lang="en">Sport</category>
-    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p33171723_b_h10_ab.jpg" />
+    <icon src="https://starzplay-epg-prod-ssl.akamaized.net/poster_streaming/EPG519746_landscape10-6f14e6aa-a693-4c54-8991-7b9457b51fa3.jpg" />
   </programme>
-  <programme start="20261208120000 +0000" stop="20261208123000 +0000" channel="Starz_criclife1">
+  <programme start="20261208121500 +0000" stop="20261208123000 +0000" channel="Starz_criclife1">
     <title lang="en">2024 : Australia vs Pakistan - ICC Women's T20 World Cup Highlights</title>
     <title lang="ar">آي سي سي وومنز تي٢٠ ورلد كب هايلايتس</title>
     <desc lang="en">Highlights of the matches played in the ICC Women's T20 World Cup, wherein the national women's cricket teams compete to win the trophy.</desc>
@@ -4857,52 +5511,267 @@
     <category lang="en">Sport</category>
     <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/qhMTsLhi.jpg" />
   </programme>
-  <programme start="20261209050000 +0000" stop="20261209080000 +0000" channel="Starz_criclife1">
-    <title lang="en">STARZPLAY Cricket</title>
-    <title lang="ar">ستارزبلاي كريكيت</title>
-    <desc lang="en">STARZPLAY Cricket</desc>
+  <programme start="20261209050000 +0000" stop="20261209053000 +0000" channel="Starz_criclife1">
+    <title lang="en">ICC Cricket 360</title>
+    <title lang="ar">آي سي سي كريكيت ٣٦٠</title>
+    <desc lang="en">A comprehensive and detailed insight into the latest news related to cricket, players and tournaments including T20 and ODI matches.</desc>
     <category lang="en">Sport</category>
     <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/qhMTsLhi.jpg" />
   </programme>
-  <programme start="20261209080000 +0000" stop="20261209110000 +0000" channel="Starz_criclife1">
-    <title lang="en">STARZPLAY Cricket</title>
-    <title lang="ar">ستارزبلاي كريكيت</title>
-    <desc lang="en">STARZPLAY Cricket</desc>
+  <programme start="20261209053000 +0000" stop="20261209060000 +0000" channel="Starz_criclife1">
+    <title lang="en">ICC Cricket 360</title>
+    <title lang="ar">آي سي سي كريكيت ٣٦٠</title>
+    <desc lang="en">A comprehensive and detailed insight into the latest news related to cricket, players and tournaments including T20 and ODI matches.</desc>
     <category lang="en">Sport</category>
     <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/qhMTsLhi.jpg" />
   </programme>
-  <programme start="20261209110000 +0000" stop="20261209140000 +0000" channel="Starz_criclife1">
-    <title lang="en">STARZPLAY Cricket</title>
-    <title lang="ar">ستارزبلاي كريكيت</title>
-    <desc lang="en">STARZPLAY Cricket</desc>
+  <programme start="20261209060000 +0000" stop="20261209070000 +0000" channel="Starz_criclife1">
+    <title lang="en">ICC Men's ODI World Cup 2023: South Africa vs. Bangladesh - Kick-Off Classics</title>
+    <desc lang="en">ICC Men's ODI World Cup 2023: South Africa vs. Bangladesh - Kick-Off Classics</desc>
     <category lang="en">Sport</category>
     <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/qhMTsLhi.jpg" />
   </programme>
-  <programme start="20261209140000 +0000" stop="20261209170000 +0000" channel="Starz_criclife1">
-    <title lang="en">STARZPLAY Cricket</title>
-    <title lang="ar">ستارزبلاي كريكيت</title>
-    <desc lang="en">STARZPLAY Cricket</desc>
+  <programme start="20261209070000 +0000" stop="20261209073000 +0000" channel="Starz_criclife1">
+    <title lang="en">ICC Men's T20 World Cup 2021: England vs. West Indies - Kick-Off Classics</title>
+    <desc lang="en">ICC Men's T20 World Cup 2021: England vs. West Indies - Kick-Off Classics</desc>
     <category lang="en">Sport</category>
     <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/qhMTsLhi.jpg" />
   </programme>
-  <programme start="20261209170000 +0000" stop="20261209200000 +0000" channel="Starz_criclife1">
-    <title lang="en">STARZPLAY Cricket</title>
-    <title lang="ar">ستارزبلاي كريكيت</title>
-    <desc lang="en">STARZPLAY Cricket</desc>
+  <programme start="20261209073000 +0000" stop="20261209080000 +0000" channel="Starz_criclife1">
+    <title lang="en">Punjab Kings vs. Kolkata Knight Riders - Tata IPL Rewinds</title>
+    <desc lang="en">S2025 , Ep.Punjab Kings vs. Kolkata Knight Riders :</desc>
     <category lang="en">Sport</category>
     <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/qhMTsLhi.jpg" />
   </programme>
-  <programme start="20261209200000 +0000" stop="20261210020000 +0000" channel="Starz_criclife1">
-    <title lang="en">STARZPLAY Cricket</title>
-    <title lang="ar">ستارزبلاي كريكيت</title>
-    <desc lang="en">STARZPLAY Cricket</desc>
+  <programme start="20261209080000 +0000" stop="20261209083000 +0000" channel="Starz_criclife1">
+    <title lang="en">Delhi Capitals vs. Rajasthan Royals - Tata IPL Rewinds</title>
+    <desc lang="en">S2025 , Ep.Delhi Capitals vs. Rajasthan Royals :</desc>
     <category lang="en">Sport</category>
     <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/qhMTsLhi.jpg" />
   </programme>
-  <programme start="20261210020000 +0000" stop="20261210050000 +0000" channel="Starz_criclife1">
-    <title lang="en">STARZPLAY Cricket</title>
-    <title lang="ar">ستارزبلاي كريكيت</title>
-    <desc lang="en">STARZPLAY Cricket</desc>
+  <programme start="20261209083000 +0000" stop="20261209090000 +0000" channel="Starz_criclife1">
+    <title lang="en">Mumbai Indians vs. Sunrisers Hyderabad - Tata IPL Rewinds</title>
+    <desc lang="en">S2025 , Ep.Mumbai Indians vs. Sunrisers Hyderabad :</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/qhMTsLhi.jpg" />
+  </programme>
+  <programme start="20261209090000 +0000" stop="20261209093000 +0000" channel="Starz_criclife1">
+    <title lang="en">ACC Men's Asia Cup 2023. Super Four: India vs. Pakistan - Asian Blockbusters</title>
+    <desc lang="en">ACC Men's Asia Cup 2023. Super Four: India vs. Pakistan - Asian Blockbusters</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/qhMTsLhi.jpg" />
+  </programme>
+  <programme start="20261209093000 +0000" stop="20261209100000 +0000" channel="Starz_criclife1">
+    <title lang="en">Asia Cup 2023: Super 4 India vs Sri Lanka - Asian Blockbusters</title>
+    <desc lang="en">Asia Cup 2023: Super 4 India vs Sri Lanka - Asian Blockbusters</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/qhMTsLhi.jpg" />
+  </programme>
+  <programme start="20261209100000 +0000" stop="20261209103000 +0000" channel="Starz_criclife1">
+    <title lang="en">ICC Men's U19 ODI WC 2024: Pakistan vs Bangladesh - Future Stars Zone</title>
+    <desc lang="en">ICC Men's U19 ODI WC 2024: Pakistan vs Bangladesh - Future Stars Zone</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/qhMTsLhi.jpg" />
+  </programme>
+  <programme start="20261209103000 +0000" stop="20261209110000 +0000" channel="Starz_criclife1">
+    <title lang="en">ICC U-19 Womens T20 World Cup 2025: Australia vs Scotland - Future Stars Zone</title>
+    <desc lang="en">ICC U-19 Womens T20 World Cup 2025: Australia vs Scotland - Future Stars Zone</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/qhMTsLhi.jpg" />
+  </programme>
+  <programme start="20261209110000 +0000" stop="20261209113000 +0000" channel="Starz_criclife1">
+    <title lang="en">2024: Australia vs. India, Match 18 - ICC Women's T20 World Cup Highlights</title>
+    <title lang="ar">آي سي سي وومنز تي٢٠ ورلد كب هايلايتس</title>
+    <desc lang="en">Highlights of the matches played in the ICC Women's T20 World Cup, wherein the national women's cricket teams compete to win the trophy.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p33171723_b_h10_ab.jpg" />
+  </programme>
+  <programme start="20261209113000 +0000" stop="20261209120000 +0000" channel="Starz_criclife1">
+    <title lang="en">2024: New Zealand vs. Pakistan - ICC Women's T20 World Cup Highlights</title>
+    <title lang="ar">آي سي سي وومنز تي٢٠ ورلد كب هايلايتس</title>
+    <desc lang="en">Highlights of the matches played in the ICC Women's T20 World Cup, wherein the national women's cricket teams compete to win the trophy.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p33171723_b_h10_ab.jpg" />
+  </programme>
+  <programme start="20261209120000 +0000" stop="20261209123000 +0000" channel="Starz_criclife1">
+    <title lang="en">2024: England vs. West Indies - ICC Women's T20 World Cup Highlights</title>
+    <title lang="ar">آي سي سي وومنز تي٢٠ ورلد كب هايلايتس</title>
+    <desc lang="en">Highlights of the matches played in the ICC Women's T20 World Cup, wherein the national women's cricket teams compete to win the trophy.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p33171723_b_h10_ab.jpg" />
+  </programme>
+  <programme start="20261209123000 +0000" stop="20261209130000 +0000" channel="Starz_criclife1">
+    <title lang="en">2024: Semi Final 1 - Australia vs. South Africa - ICC Women's T20 World Cup Highlights</title>
+    <title lang="ar">آي سي سي وومنز تي٢٠ ورلد كب هايلايتس</title>
+    <desc lang="en">Highlights of the matches played in the ICC Women's T20 World Cup, wherein the national women's cricket teams compete to win the trophy.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p33171723_b_h10_ab.jpg" />
+  </programme>
+  <programme start="20261209130000 +0000" stop="20261209133000 +0000" channel="Starz_criclife1">
+    <title lang="en">Legends of ICC Men's T20 World Cup Players of the Tournament: Tillakaratne Dilshan - ICC Specials</title>
+    <desc lang="en">Legends of ICC Men's T20 World Cup Players of the Tournament: Tillakaratne Dilshan - ICC Specials</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/qhMTsLhi.jpg" />
+  </programme>
+  <programme start="20261209133000 +0000" stop="20261209143000 +0000" channel="Starz_criclife1">
+    <title lang="en">History Of The ICC Men's T20 World Cup 2012-2014 And 2016 - ICC Specials</title>
+    <desc lang="en">History Of The ICC Men's T20 World Cup 2012-2014 And 2016 - ICC Specials</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/qhMTsLhi.jpg" />
+  </programme>
+  <programme start="20261209143000 +0000" stop="20261209152000 +0000" channel="Starz_criclife1">
+    <title lang="en">ICC Men's T20 World Cup 2014 Final: Sri Lanka vs. India - Flashback</title>
+    <desc lang="en">ICC Men's T20 World Cup 2014 Final: Sri Lanka vs. India - Flashback</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/qhMTsLhi.jpg" />
+  </programme>
+  <programme start="20261209152000 +0000" stop="20261209154600 +0000" channel="Starz_criclife1">
+    <title lang="en">ICC Men's T20 World Cup 2016: Australia vs. India - Flashback</title>
+    <desc lang="en">ICC Men's T20 World Cup 2016: Australia vs. India - Flashback</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/qhMTsLhi.jpg" />
+  </programme>
+  <programme start="20261209154600 +0000" stop="20261209161000 +0000" channel="Starz_criclife1">
+    <title lang="en">ICC Men's T20 World cup 2016 Final: England vs. West Indies - Flashback</title>
+    <desc lang="en">ICC Men's T20 World cup 2016 Final: England vs. West Indies - Flashback</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/qhMTsLhi.jpg" />
+  </programme>
+  <programme start="20261209161000 +0000" stop="20261209171000 +0000" channel="Starz_criclife1">
+    <title lang="en">TATA IPL 2026: Delhi Capitals vs Gujarat Titans - Prime Time Smash</title>
+    <desc lang="en">TATA IPL 2026: Delhi Capitals vs Gujarat Titans - Prime Time Smash</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/qhMTsLhi.jpg" />
+  </programme>
+  <programme start="20261209171000 +0000" stop="20261209174100 +0000" channel="Starz_criclife1">
+    <title lang="en">ICC Women's T20 World Cup 2026: New Zealand vs. Ireland - Prime Time Smash</title>
+    <desc lang="en">ICC Women's T20 World Cup 2026: New Zealand vs. Ireland - Prime Time Smash</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/qhMTsLhi.jpg" />
+  </programme>
+  <programme start="20261209174100 +0000" stop="20261209183000 +0000" channel="Starz_criclife1">
+    <title lang="en">TATA IPL 2026 - Kolkata Knight Riders vs Lucknow Super Giants, Match 15 - Prime Time Smash</title>
+    <desc lang="en">TATA IPL 2026 - Kolkata Knight Riders vs Lucknow Super Giants, Match 15 - Prime Time Smash</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/qhMTsLhi.jpg" />
+  </programme>
+  <programme start="20261209183000 +0000" stop="20261209190000 +0000" channel="Starz_criclife1">
+    <title lang="en">ICC Men's T20 World Cup 2021: Australia vs. South Africa - Prime Time Smash</title>
+    <desc lang="en">ICC Men's T20 World Cup 2021: Australia vs. South Africa - Prime Time Smash</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/qhMTsLhi.jpg" />
+  </programme>
+  <programme start="20261209190000 +0000" stop="20261209193000 +0000" channel="Starz_criclife1">
+    <title lang="en">Rajasthan Royals vs. Royal Challengers Bengaluru - Tata IPL Rewinds</title>
+    <desc lang="en">S2025 , Ep.Rajasthan Royals vs. Royal Challengers Bengaluru :</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/qhMTsLhi.jpg" />
+  </programme>
+  <programme start="20261209193000 +0000" stop="20261209200100 +0000" channel="Starz_criclife1">
+    <title lang="en">Delhi Capitals vs Mumbai Indians - Tata IPL Rewinds</title>
+    <desc lang="en">S2025 , Ep.Delhi Capitals vs Mumbai Indians :</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/qhMTsLhi.jpg" />
+  </programme>
+  <programme start="20261209200100 +0000" stop="20261209203000 +0000" channel="Starz_criclife1">
+    <title lang="en">Lucknow Super Giants vs Chennai Super Kings - Tata IPL Rewinds</title>
+    <desc lang="en">S2025 , Ep.Lucknow Super Giants vs Chennai Super Kings :</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/qhMTsLhi.jpg" />
+  </programme>
+  <programme start="20261209203000 +0000" stop="20261209210100 +0000" channel="Starz_criclife1">
+    <title lang="en">ACC Men's Asia Cup 2023, Super Four: Pakistan vs. Bangladesh - Asian Blockbusters</title>
+    <desc lang="en">ACC Men's Asia Cup 2023, Super Four: Pakistan vs. Bangladesh - Asian Blockbusters</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/qhMTsLhi.jpg" />
+  </programme>
+  <programme start="20261209210100 +0000" stop="20261209212800 +0000" channel="Starz_criclife1">
+    <title lang="en">ACC Men's Asia Cup 2023, Super Four: Sri Lanka vs. Bangladesh - Asian Blockbusters</title>
+    <desc lang="en">ACC Men's Asia Cup 2023, Super Four: Sri Lanka vs. Bangladesh - Asian Blockbusters</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/qhMTsLhi.jpg" />
+  </programme>
+  <programme start="20261209212800 +0000" stop="20261209215500 +0000" channel="Starz_criclife1">
+    <title lang="en">ICC U-19 Womens T20 World Cup 2025: Australia vs Scotland - Future Stars Zone</title>
+    <desc lang="en">ICC U-19 Womens T20 World Cup 2025: Australia vs Scotland - Future Stars Zone</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/qhMTsLhi.jpg" />
+  </programme>
+  <programme start="20261209215500 +0000" stop="20261209222100 +0000" channel="Starz_criclife1">
+    <title lang="en">ICC Men's U19 ODI WC 2024: South Africa vs Sri Lanka - Future Stars Zone</title>
+    <desc lang="en">ICC Men's U19 ODI WC 2024: South Africa vs Sri Lanka - Future Stars Zone</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/qhMTsLhi.jpg" />
+  </programme>
+  <programme start="20261209222100 +0000" stop="20261209224700 +0000" channel="Starz_criclife1">
+    <title lang="en">2024: India vs Sri Lanka, Match 12 - ICC Women's T20 World Cup Highlights</title>
+    <title lang="ar">آي سي سي وومنز تي٢٠ ورلد كب هايلايتس</title>
+    <desc lang="en">Highlights of the matches played in the ICC Women's T20 World Cup, wherein the national women's cricket teams compete to win the trophy.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p33171723_b_h10_ab.jpg" />
+  </programme>
+  <programme start="20261209224700 +0000" stop="20261209231400 +0000" channel="Starz_criclife1">
+    <title lang="en">2024: Bangladesh vs West Indies, Match 13 - ICC Women's T20 World Cup Highlights</title>
+    <title lang="ar">آي سي سي وومنز تي٢٠ ورلد كب هايلايتس</title>
+    <desc lang="en">Highlights of the matches played in the ICC Women's T20 World Cup, wherein the national women's cricket teams compete to win the trophy.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p33171723_b_h10_ab.jpg" />
+  </programme>
+  <programme start="20261209231400 +0000" stop="20261209234400 +0000" channel="Starz_criclife1">
+    <title lang="en">2024 : Australia vs Pakistan - ICC Women's T20 World Cup Highlights</title>
+    <title lang="ar">آي سي سي وومنز تي٢٠ ورلد كب هايلايتس</title>
+    <desc lang="en">Highlights of the matches played in the ICC Women's T20 World Cup, wherein the national women's cricket teams compete to win the trophy.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p33171723_b_h10_ab.jpg" />
+  </programme>
+  <programme start="20261209234400 +0000" stop="20261210001100 +0000" channel="Starz_criclife1">
+    <title lang="en">2024: Sri Lanka vs New Zealand, Match 15 - ICC Women's T20 World Cup Highlights</title>
+    <title lang="ar">آي سي سي وومنز تي٢٠ ورلد كب هايلايتس</title>
+    <desc lang="en">Highlights of the matches played in the ICC Women's T20 World Cup, wherein the national women's cricket teams compete to win the trophy.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p33171723_b_h10_ab.jpg" />
+  </programme>
+  <programme start="20261210001100 +0000" stop="20261210003700 +0000" channel="Starz_criclife1">
+    <title lang="en">ICC Men's T20 World Cup 2026 Heroes Shahid Afridi 2007 - ICC Specials</title>
+    <desc lang="en">ICC Men's T20 World Cup 2026 Heroes Shahid Afridi 2007 - ICC Specials</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/qhMTsLhi.jpg" />
+  </programme>
+  <programme start="20261210003700 +0000" stop="20261210012600 +0000" channel="Starz_criclife1">
+    <title lang="en">History of the ICC Men's T20 World Cup 2007-2009 and 2010 - ICC Specials</title>
+    <desc lang="en">History of the ICC Men's T20 World Cup 2007-2009 and 2010 - ICC Specials</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/qhMTsLhi.jpg" />
+  </programme>
+  <programme start="20261210012600 +0000" stop="20261210021600 +0000" channel="Starz_criclife1">
+    <title lang="en">ICC Men's T20 World Cup 2014: India vs Australia, Match 28 - Flashback</title>
+    <desc lang="en">ICC Men's T20 World Cup 2014: India vs Australia, Match 28 - Flashback</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/qhMTsLhi.jpg" />
+  </programme>
+  <programme start="20261210021600 +0000" stop="20261210024600 +0000" channel="Starz_criclife1">
+    <title lang="en">ICC Cricket 360</title>
+    <title lang="ar">آي سي سي كريكيت ٣٦٠</title>
+    <desc lang="en">A comprehensive and detailed insight into the latest news related to cricket, players and tournaments including T20 and ODI matches.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/qhMTsLhi.jpg" />
+  </programme>
+  <programme start="20261210024600 +0000" stop="20261210031600 +0000" channel="Starz_criclife1">
+    <title lang="en">ICC Cricket 360</title>
+    <title lang="ar">آي سي سي كريكيت ٣٦٠</title>
+    <desc lang="en">A comprehensive and detailed insight into the latest news related to cricket, players and tournaments including T20 and ODI matches.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/qhMTsLhi.jpg" />
+  </programme>
+  <programme start="20261210031600 +0000" stop="20261210044500 +0000" channel="Starz_criclife1">
+    <title lang="en">ICC Men's ODI World Cup 2023: South Africa vs. Bangladesh - Kick-Off Classics</title>
+    <desc lang="en">ICC Men's ODI World Cup 2023: South Africa vs. Bangladesh - Kick-Off Classics</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/qhMTsLhi.jpg" />
+  </programme>
+  <programme start="20261210044500 +0000" stop="20261210050000 +0000" channel="Starz_criclife1">
+    <title lang="en">Punjab Kings vs. Kolkata Knight Riders - Tata IPL Rewinds</title>
+    <desc lang="en">S2025 , Ep.Punjab Kings vs. Kolkata Knight Riders :</desc>
     <category lang="en">Sport</category>
     <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/qhMTsLhi.jpg" />
   </programme>
@@ -5025,14 +5894,7 @@
     <category lang="en">Sport</category>
     <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/qhMTsLhi.jpg" />
   </programme>
-  <programme start="20261208114500 +0000" stop="20261208115700 +0000" channel="Starz_criclife3">
-    <title lang="en">3rd ODI: England vs. Australia - One-Day International Cricket</title>
-    <title lang="ar">ون-داي إنترناشونال كريكيت</title>
-    <desc lang="en">An extensive and thorough coverage of one-day cricket matches contested by various international teams from across the globe.</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p8509066_b_h10_ab.jpg" />
-  </programme>
-  <programme start="20261208115700 +0000" stop="20261208122600 +0000" channel="Starz_criclife3">
+  <programme start="20261208121500 +0000" stop="20261208122600 +0000" channel="Starz_criclife3">
     <title lang="en">3rd ODI: England v Sri Lanka - One-Day International Cricket</title>
     <title lang="ar">ون-داي إنترناشونال كريكيت</title>
     <desc lang="en">An extensive and thorough coverage of one-day cricket matches contested by various international teams from across the globe.</desc>
@@ -5715,7 +6577,14 @@
     <category lang="en">Sport</category>
     <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/WklLHqAg.jpg" />
   </programme>
-  <programme start="20261208114500 +0000" stop="20261208160000 +0000" channel="Starz_adsportsasia02">
+  <programme start="20261212120000 +0000" stop="20261212163200 +0000" channel="Starz_criclife3">
+    <title lang="en">2nd T20: South Africa vs. Bangladesh - T20 Cricket - LIVE</title>
+    <title lang="ar">تي٢٠ كريكت - مباشر</title>
+    <desc lang="en">A comprehensive and detailed insight into Twenty20 cricket, where professional cricketing teams from across the globe compete to win.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/WklLHqAg.jpg" />
+  </programme>
+  <programme start="20261208121500 +0000" stop="20261208160000 +0000" channel="Starz_adsportsasia02">
     <title lang="en">Fujairah Inter Arabian Horse Champ</title>
     <title lang="ar">بطولة الفجيرة الدولية للخيول العربية</title>
     <desc lang="en">Telecast of the Fujairah International Arabian Horse Championship, wherein pure-bred Arabian horses compete to win the coveted title.</desc>
@@ -6289,13 +7158,14 @@
     <category lang="en">Sport</category>
     <icon src="https://starzplay-epg-prod-ssl.akamaized.net/poster_streaming/Sports1.jpg" />
   </programme>
-  <programme start="20261208114500 +0000" stop="20261208120000 +0000" channel="Starz_redbulltv">
-    <title lang="en">Red Bull TV</title>
-    <desc lang="en">Red Bull TV takes you directly into the real-world communities, personalities and moments that push the boundaries of sports and culture.</desc>
+  <programme start="20261212120000 +0000" stop="20261212130000 +0000" channel="Starz_adsportsasia02">
+    <title lang="en">Yas Extra</title>
+    <title lang="ar">ياس إكسترا</title>
+    <desc lang="en">Yas Extra</desc>
     <category lang="en">Sport</category>
-    <icon src="https://evisioneand.com/image/catalog/user-8/Red Bull TV_1920x1080.jpg" />
+    <icon src="https://starzplay-epg-prod-ssl.akamaized.net/poster_streaming/Sports1.jpg" />
   </programme>
-  <programme start="20261208120000 +0000" stop="20261208130000 +0000" channel="Starz_redbulltv">
+  <programme start="20261208121500 +0000" stop="20261208130000 +0000" channel="Starz_redbulltv">
     <title lang="en">Red Bull TV</title>
     <desc lang="en">Red Bull TV takes you directly into the real-world communities, personalities and moments that push the boundaries of sports and culture.</desc>
     <category lang="en">Sport</category>
@@ -6871,13 +7741,13 @@
     <category lang="en">Sport</category>
     <icon src="https://evisioneand.com/image/catalog/user-8/Red Bull TV_1920x1080.jpg" />
   </programme>
-  <programme start="20261208114500 +0000" stop="20261208121000 +0000" channel="Starz_superleaguekerala">
-    <title lang="en">Thrissur Magic FC vs. Calicut FC - Super League Kerala Highlights</title>
-    <desc lang="en">S2026 , Ep.Thrissur Magic FC vs. Calicut FC :</desc>
+  <programme start="20261212120000 +0000" stop="20261212130000 +0000" channel="Starz_redbulltv">
+    <title lang="en">Red Bull TV</title>
+    <desc lang="en">Red Bull TV takes you directly into the real-world communities, personalities and moments that push the boundaries of sports and culture.</desc>
     <category lang="en">Sport</category>
-    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p34214019_b_h8_aa.jpg" />
+    <icon src="https://evisioneand.com/image/catalog/user-8/Red Bull TV_1920x1080.jpg" />
   </programme>
-  <programme start="20261208121000 +0000" stop="20261208123600 +0000" channel="Starz_superleaguekerala">
+  <programme start="20261208121500 +0000" stop="20261208123600 +0000" channel="Starz_superleaguekerala">
     <title lang="en">Kannur Warriors FC vs. Forca Kochi FC - Super League Kerala Highlights</title>
     <desc lang="en">S2026 , Ep.Kannur Warriors FC vs. Forca Kochi FC :</desc>
     <category lang="en">Sport</category>
@@ -7802,7 +8672,7 @@
     <category lang="en">Sport</category>
     <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p514472_b_h8_dp.jpg" />
   </programme>
-  <programme start="20261208114500 +0000" stop="20261208123000 +0000" channel="Starz_abudhabisportshdr">
+  <programme start="20261208121500 +0000" stop="20261208123000 +0000" channel="Starz_abudhabisportshdr">
     <title lang="en">Abu Dhabi Sports HDR</title>
     <desc lang="en">Abu Dhabi Sports HDR</desc>
     <category lang="en">Sport</category>
@@ -8384,12 +9254,6 @@
     <category lang="en">Sport</category>
     <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/xVZXeYBL.jpg" />
   </programme>
-  <programme start="20261208114500 +0000" stop="20261208121500 +0000" channel="Starz_admnyastv">
-    <title lang="en">UAE President Cup Flat Races 2026</title>
-    <desc lang="en">UAE President Cup Flat Races 2026</desc>
-    <category lang="en">Sport</category>
-    <icon src="http://mena-img-cdn-lb.aws.playco.com/admn-ingest-inhouse/ADMNYASY2025MAR/ADMNYASY2025MAR-landscape-poster-v1.jpg" />
-  </programme>
   <programme start="20261208121500 +0000" stop="20261208143000 +0000" channel="Starz_admnyastv">
     <title lang="en">Sail GP 2026</title>
     <desc lang="en">Sail GP 2026</desc>
@@ -8667,7 +9531,7 @@
     <category lang="en">Sport</category>
     <icon src="http://mena-img-cdn-lb.aws.playco.com/admn-ingest-inhouse/ADMNYASY2025MAR/ADMNYASY2025MAR-landscape-poster-v1.jpg" />
   </programme>
-  <programme start="20261208114500 +0000" stop="20261208174500 +0000" channel="Starz_adfight">
+  <programme start="20261208121500 +0000" stop="20261208174500 +0000" channel="Starz_adfight">
     <title lang="en">JJIF World Jiu-Jitsu Championship - Abu Dhabi 2026</title>
     <desc lang="en">JJIF World Jiu-Jitsu Championship - Abu Dhabi 2026</desc>
     <category lang="en">Sport</category>
