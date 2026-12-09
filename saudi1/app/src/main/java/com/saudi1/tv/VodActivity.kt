@@ -327,7 +327,7 @@ class VodActivity : BaseActivity() {
         }
         if (c.id == RESUME) {
             items = Resume.list().filter { it.optString("k").startsWith(if (series) "e" else "m") }.map {
-                VodItem(it.optString("k").drop(1).toIntOrNull() ?: 0, it.optString("t"), it.optString("p"), it.optString("u"), "", "")
+                VodItem(it.optString("k").drop(1).toIntOrNull() ?: 0, it.optString("t"), it.optString("p"), Resume.now(it.optString("u")), "", "")
             }
             show(); return
         }
@@ -411,7 +411,7 @@ class VodActivity : BaseActivity() {
                     .putExtra("key", key).putExtra("poster", it.poster).putExtra("from", from).putExtra("sid", r?.optInt("s", 0) ?: 0)
                 if (n != null && n.length() > 0) {
                     val u = ArrayList<String>(); val t = ArrayList<String>(); val k = ArrayList<String>()
-                    for (j in 0 until n.length()) n.optJSONArray(j)?.let { a -> u += a.optString(0); t += a.optString(1); k += a.optString(2) }
+                    for (j in 0 until n.length()) n.optJSONArray(j)?.let { a -> u += Resume.now(a.optString(0)); t += a.optString(1); k += a.optString(2) }
                     i.putExtra("nextUrls", u).putExtra("nextTitles", t).putExtra("nextKeys", k)
                 }
                 startActivity(i)

@@ -4,6 +4,7 @@ import android.content.Intent
 import android.graphics.Typeface
 import android.os.Bundle
 import android.view.Gravity
+import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
@@ -35,6 +36,10 @@ open class SettingsActivity : BaseActivity() {
     private var inSection = false       // panel: a section is open (else the list of sections)
     private var focusRow = -1           // the row to give the focus back to after a change
     private lateinit var rootV: android.widget.FrameLayout
+    // (owner, 8 Dec 2026: "moving goes up and down instead of back to where I was") the section column and, for each
+    // section, the setting last chosen in it: ◀ from a setting goes back to its own section, ▶ to the setting left
+    private var navV: LinearLayout? = null
+    private val lastRow = HashMap<Int, Int>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -65,98 +70,26 @@ open class SettingsActivity : BaseActivity() {
     }
 
     private fun rows() {
+        // (owner, 8 Dec 2026: "the settings need more order") six sections, each about one thing, the everyday ones first
         section("Account")
         val exp = if (Device.expires > 0) SimpleDateFormat("d MMM yyyy", Locale.ENGLISH).format(Date(Device.expires)) else "—"
         row("Device code", Device.pretty, null)
         row("Customer", Device.name.ifEmpty { "—" }, null)
-        row("Playlist", Prefs.server.substringAfter("://").substringBefore('.').ifEmpty { "—" }, null)
+        row("Playlist", Device.active.ifEmpty { Prefs.playlist }.ifEmpty { Prefs.server.substringAfter("://").substringBefore('.') }.ifEmpty { "—" }.replaceFirstChar { it.uppercase() }, null)
         row("Subscription ends", exp, null)
-        row("Change playlist / login", "Device code or Xtream login") { startActivity(Intent(this, SetupActivity::class.java)) }
         row("Reload channels", "Get the newest lists now") { reload() }
-        row("Downloads", if (Downloads.enabled) "On · episodes and movies can be kept on this device" else "Off · nothing is downloaded on this device") {
-            if (Downloads.enabled) androidx.appcompat.app.AlertDialog.Builder(this).setTitle("Turn downloads off?")
-                .setMessage("Every downloaded or half-downloaded episode and movie on this device is deleted, and no new download starts until you turn it on again.")
-                .setPositiveButton("Turn off and delete") { _, _ -> Downloads.enabled = false; Downloads.clearAll(this); build() }
-                .setNegativeButton("Cancel", null).show()
-            else { Downloads.enabled = true; build() }
-        }
-        row("Arrange groups and channels", if (Arrange.any) "Your own order · ${Arrange.hiddenGroups.size} groups and ${Arrange.hiddenChannels.size} channels hidden" else "Live TV, Movies and Series: move or hide groups, hide channels") { startActivity(android.content.Intent(this, ArrangeActivity::class.java)) }
-        // no Theme row (owner, 2 Dec 2026: "remove all themes, keep only the default one")
+        row("Change playlist / login", "Device code or Xtream login") { startActivity(Intent(this, SetupActivity::class.java)) }
 
-        section("Movies and Series")
-        val watchedMovies = Resume.list().count { it.optString("k").startsWith("m") }
-        row("Clear watched movies", if (watchedMovies > 0) "$watchedMovies in Continue watching · forget every movie watched or started" else "Forget every movie watched or started") {
-            AlertDialog.Builder(this).setTitle("Clear watched movies?")
-                .setMessage("Every movie you watched or started is forgotten on this device: Continue watching, the places kept and the ✓ marks. Series stay as they are.")
-                .setPositiveButton("Clear") { _, _ -> Resume.clearMovies(); android.widget.Toast.makeText(this, "Watched movies cleared", android.widget.Toast.LENGTH_SHORT).show(); build() }
-                .setNegativeButton("Cancel", null).show()
-        }
-
-        val watchedSeries = Resume.list().count { it.optString("k").startsWith("e") }
-        row("Clear watched series", if (watchedSeries > 0) "$watchedSeries in Continue watching · forget every episode watched or started" else "Forget every episode watched or started") {
-            AlertDialog.Builder(this).setTitle("Clear watched series?")
-                .setMessage("Every episode you watched or started is forgotten on this device: Continue watching, the places kept and the ✓ marks. Movies stay as they are.")
-                .setPositiveButton("Clear") { _, _ -> Resume.clearSeries(); android.widget.Toast.makeText(this, "Watched series cleared", android.widget.Toast.LENGTH_SHORT).show(); build() }
-                .setNegativeButton("Cancel", null).show()
-        }
-
-        section("Picture")
-        val sizes = arrayOf("Fit", "Stretch", "Zoom"); val modes = intArrayOf(0, 3, 4)  // AspectRatioFrameLayout modes
-        row("Picture size", sizes[modes.indexOf(App.prefs.getInt("resize", 0)).coerceAtLeast(0)]) {
-            AlertDialog.Builder(this).setTitle("Picture size").setItems(sizes) { _, w -> App.prefs.edit().putInt("resize", modes[w]).apply(); build() }.show()
-        }
-        row("Night mode", (if (Dim.level == 0) "Dimming off" else "Dimming ${Dim.level} %") + " · Eye comfort " + Dim.warmNames[Dim.warm]) {
-            nightDialog()
-        }
-        row("Night mode at a set time", if (Dim.scheduled) "On · every day " + Dim.clock(Dim.from) + " – " + Dim.clock(Dim.to) else "Off") { nightSchedule() }
-        val sc = App.prefs.getBoolean("showcase", true)
-        row("Showcase on Home", if (sc) "On · new and top rated titles when the remote rests" else "Off") { App.prefs.edit().putBoolean("showcase", !sc).apply(); build() }
-        val aq = App.prefs.getBoolean("auto_quality", true)
-        row("Lower the quality when the connection is slow", if (aq) "On · 4K → FHD → HD by itself after repeated waits" else "Off") { App.prefs.edit().putBoolean("auto_quality", !aq).apply(); build() }
-        val clock = App.prefs.getBoolean("clock", true)
-        row("Clock on the picture", if (clock) "On" else "Off") { App.prefs.edit().putBoolean("clock", !clock).apply(); build() }
+        section("Live TV")
         val openLast = App.prefs.getBoolean("open_last", false)
         row("Start on the last channel", if (openLast) "On" else "Off") { App.prefs.edit().putBoolean("open_last", !openLast).apply(); build() }
         val zapInvert = App.prefs.getBoolean("zap_invert", false)
-        val zm = App.zoneMode
-        row("Time zone", when (zm) { "manual" -> "Chosen: " + App.zoneManual; "net" -> "Where the internet is · " + java.util.TimeZone.getDefault().id; else -> "This device's own · " + java.util.TimeZone.getDefault().id } +
-            "  ·  " + java.text.SimpleDateFormat("h:mm a", java.util.Locale.US).format(Date())) { zoneDialog() }
         row("Channel change with ▲ / ▼", if (zapInvert) "▲ previous · ▼ next" else "▲ next · ▼ previous") {
             App.prefs.edit().putBoolean("zap_invert", !zapInvert).apply(); build()
         }
-
-        // only on a device the owner gave a VPN on the admin site (owner, 11 Nov 2026)
-        if (Vpn.conf.isNotBlank()) {
-            section("VPN")
-            row("VPN", if (Vpn.up) "🛡 On · " + Vpn.endpoint() else "Off · " + Vpn.endpoint()) { vpnToggle() }
-        }
-
-        section("Backup")
-        val bf = SimpleDateFormat("d MMM, h:mm a", Locale.ENGLISH)
-        row("Back up now", "Favorites, continue watching, reminders and settings · " + (if (Backup.at > 0) "last " + bf.format(Date(Backup.at)) else "not yet") + " · daily by itself") {
-            Thread { val ok = Backup.save(); runOnUiThread { android.widget.Toast.makeText(this, if (ok) "Backed up ✓" else "Could not back up (no connection?)", android.widget.Toast.LENGTH_LONG).show(); build() } }.start()
-        }
-        row("Restore", "Put back the last backup of this device") {
-            AlertDialog.Builder(this).setTitle("Restore the last backup?").setMessage("Favorites, continue watching, reminders and settings go back to how they were at the last backup.")
-                .setPositiveButton("Restore") { _, _ ->
-                    Thread { val t = Backup.restore(); runOnUiThread {
-                        android.widget.Toast.makeText(this, if (t != null) "Restored ✓ (backup of " + bf.format(Date(t)) + ")" else "No backup found for this device", android.widget.Toast.LENGTH_LONG).show()
-                        Api.groups = emptyList(); applyDim(); build() } }.start()
-                }.setNegativeButton("Cancel", null).show()
-        }
-
-        section("Parental lock")
-        row("PIN lock", if (Parental.on) "On · adult groups are locked" else "Off") { pinDialog() }
-        if (Parental.on) row("Lock / unlock groups", "${Parental.locked.size} chosen groups") {
-            Parental.ask(this) {
-                val gs = Api.groups.filter { it.id != Api.FAV && it.id != Api.ALL && it.id != Api.SEARCH }
-                val chk = gs.map { it.id in Parental.locked }.toBooleanArray()
-                AlertDialog.Builder(this).setTitle("Locked groups").setMultiChoiceItems(gs.map { it.name }.toTypedArray(), chk) { _, w, c -> chk[w] = c }
-                    .setPositiveButton("Save") { _, _ -> Parental.locked = gs.filterIndexed { i, _ -> chk[i] }.map { it.id }.toSet(); build() }.show()
-            }
-        }
-
-        section("Reminders")
+        val clock = App.prefs.getBoolean("clock", true)
+        row("Clock on the picture", if (clock) "On" else "Off") { App.prefs.edit().putBoolean("clock", !clock).apply(); build() }
+        row("Arrange groups and channels", if (Arrange.any) "Your own order · ${Arrange.hiddenGroups.size} groups and ${Arrange.hiddenChannels.size} channels hidden" else "Live TV, Movies and Series: move or hide groups, hide channels") { startActivity(android.content.Intent(this, ArrangeActivity::class.java)) }
         val rs = Reminders.all()
         row("Reminders", if (rs.isEmpty()) "None" else "${rs.size} set") {
             if (rs.isEmpty()) return@row
@@ -165,8 +98,6 @@ open class SettingsActivity : BaseActivity() {
                 Reminders.remove(rs[w]); build()
             }.show()
         }
-
-        section("Recordings")
         val recs = Recordings.all(this)
         row("Recordings", (if (Recorder.current != null) "⏺ recording now · " else "") + if (recs.isEmpty()) "None" else "${recs.size}") {
             if (recs.isEmpty()) return@row
@@ -180,22 +111,99 @@ open class SettingsActivity : BaseActivity() {
         }
         if (Recorder.current != null) row("Stop recording", Recorder.current ?: "") { Recorder.stop(this); build() }
 
-        section("App")
-        row("Version", BuildConfig.VERSION_NAME + "   ·   Check for update") { update() }
+        section("Movies and Series")
+        // only what was watched to the end, or only what was started: each on its own (owner, 8 Dec 2026: "clear
+        // movies should be only the watched ones")
+        val doneM = Resume.finishedCount(false); val doneS = Resume.finishedCount(true)
+        val startedM = Resume.list().count { it.optString("k").startsWith("m") && !it.optBoolean("fin", false) }
+        val startedS = Resume.list().count { it.optString("k").startsWith("e") && !it.optBoolean("fin", false) }
+        row("Clear watched movies", if (doneM > 0) "$doneM watched to the end · their ✓ goes" else "None watched to the end") {
+            if (doneM == 0) return@row
+            ask("Clear watched movies?", "The movies you watched to the end lose their ✓. Movies you are in the middle of stay in Continue watching.") {
+                Resume.clearFinished(false); toast("Watched movies cleared") }
+        }
+        row("Clear watched episodes", if (doneS > 0) "$doneS watched to the end · their ✓ goes" else "None watched to the end") {
+            if (doneS == 0) return@row
+            ask("Clear watched episodes?", "The episodes you watched to the end lose their ✓. Series you are in the middle of stay in Continue watching.") {
+                Resume.clearFinished(true); toast("Watched episodes cleared") }
+        }
+        row("Clear Continue watching", if (startedM + startedS > 0) "$startedM movies · $startedS series started" else "Nothing started") {
+            if (startedM + startedS == 0) return@row
+            AlertDialog.Builder(this).setTitle("Clear Continue watching").setItems(arrayOf("Movies ($startedM)", "Series ($startedS)", "Both")) { _, w ->
+                if (w != 1) Resume.clearStarted(false); if (w != 0) Resume.clearStarted(true); toast("Continue watching cleared"); build()
+            }.show()
+        }
+        row("Downloads", if (Downloads.enabled) "On · episodes and movies can be kept on this device" else "Off · nothing is downloaded on this device") {
+            if (Downloads.enabled) androidx.appcompat.app.AlertDialog.Builder(this).setTitle("Turn downloads off?")
+                .setMessage("Every downloaded or half-downloaded episode and movie on this device is deleted, and no new download starts until you turn it on again.")
+                .setPositiveButton("Turn off and delete") { _, _ -> Downloads.enabled = false; Downloads.clearAll(this); build() }
+                .setNegativeButton("Cancel", null).show()
+            else { Downloads.enabled = true; build() }
+        }
+
+        section("Picture")
+        val sizes = arrayOf("Fit", "Stretch", "Zoom"); val modes = intArrayOf(0, 3, 4)  // AspectRatioFrameLayout modes
+        row("Picture size", sizes[modes.indexOf(App.prefs.getInt("resize", 0)).coerceAtLeast(0)]) {
+            AlertDialog.Builder(this).setTitle("Picture size").setItems(sizes) { _, w -> App.prefs.edit().putInt("resize", modes[w]).apply(); build() }.show()
+        }
+        row("Night mode", (if (Dim.level == 0) "Dimming off" else "Dimming ${Dim.level} %") + " · Eye comfort " + Dim.warmNames[Dim.warm]) {
+            nightDialog()
+        }
+        row("Night mode at a set time", if (Dim.scheduled) "On · every day " + Dim.clock(Dim.from) + " – " + Dim.clock(Dim.to) else "Off") { nightSchedule() }
+        val aq = App.prefs.getBoolean("auto_quality", true)
+        row("Lower the quality when the connection is slow", if (aq) "On · 4K → FHD → HD by itself after repeated waits" else "Off") { App.prefs.edit().putBoolean("auto_quality", !aq).apply(); build() }
         row("Picture decoder", if (Players.softwareVideo) "Software (the TV's processor)" else "Hardware (the TV's video chip · fastest)") {
             Players.softwareVideo = !Players.softwareVideo; build() }
+        val sc = App.prefs.getBoolean("showcase", true)
+        row("Showcase on Home", if (sc) "On · new and top rated titles when the remote rests" else "Off") { App.prefs.edit().putBoolean("showcase", !sc).apply(); build() }
+
+        section("General")
+        val zm = App.zoneMode
+        row("Time zone", when (zm) { "manual" -> "Chosen: " + App.zoneManual; "net" -> "Where the internet is · " + java.util.TimeZone.getDefault().id; else -> "This device's own · " + java.util.TimeZone.getDefault().id } +
+            "  ·  " + java.text.SimpleDateFormat("h:mm a", java.util.Locale.US).format(Date())) { zoneDialog() }
+        row("PIN lock", if (Parental.on) "On · adult groups are locked" else "Off") { pinDialog() }
+        if (Parental.on) row("Lock / unlock groups", "${Parental.locked.size} chosen groups") {
+            Parental.ask(this) {
+                val gs = Api.groups.filter { it.id != Api.FAV && it.id != Api.ALL && it.id != Api.SEARCH }
+                val chk = gs.map { it.id in Parental.locked }.toBooleanArray()
+                AlertDialog.Builder(this).setTitle("Locked groups").setMultiChoiceItems(gs.map { it.name }.toTypedArray(), chk) { _, w, c -> chk[w] = c }
+                    .setPositiveButton("Save") { _, _ -> Parental.locked = gs.filterIndexed { i, _ -> chk[i] }.map { it.id }.toSet(); build() }.show()
+            }
+        }
+        // only on a device the owner gave a VPN on the admin site (owner, 11 Nov 2026)
+        if (Vpn.conf.isNotBlank()) row("VPN", if (Vpn.up) "🛡 On · " + Vpn.endpoint() else "Off · " + Vpn.endpoint()) { vpnToggle() }
+        val bf = SimpleDateFormat("d MMM, h:mm a", Locale.ENGLISH)
+        row("Back up now", "Favorites, continue watching, reminders and settings · " + (if (Backup.at > 0) "last " + bf.format(Date(Backup.at)) else "not yet") + " · daily by itself") {
+            Thread { val ok = Backup.save(); runOnUiThread { android.widget.Toast.makeText(this, if (ok) "Backed up ✓" else "Could not back up (no connection?)", android.widget.Toast.LENGTH_LONG).show(); build() } }.start()
+        }
+        row("Restore", "Put back the last backup of this device") {
+            AlertDialog.Builder(this).setTitle("Restore the last backup?").setMessage("Favorites, continue watching, reminders and settings go back to how they were at the last backup.")
+                .setPositiveButton("Restore") { _, _ ->
+                    Thread { val t = Backup.restore(); runOnUiThread {
+                        android.widget.Toast.makeText(this, if (t != null) "Restored ✓ (backup of " + bf.format(Date(t)) + ")" else "No backup found for this device", android.widget.Toast.LENGTH_LONG).show()
+                        Api.groups = emptyList(); applyDim(); build() } }.start()
+                }.setNegativeButton("Cancel", null).show()
+        }
+
+        section("App")
+        row("Version", BuildConfig.VERSION_NAME + "   ·   Check for update") { update() }
+        row("How to use", "The welcome and a short tour of the remote") { Intro.show(this) }
+        row("Clear the cache", "Pictures and temporary files · also done by itself every day") {
+            App.app.tidy(true) { freed -> runOnUiThread { android.widget.Toast.makeText(this, "Cache cleared · ${freed / 1048576} MB", android.widget.Toast.LENGTH_SHORT).show() } }
+        }
         row("User-Agent", App.userAgent + if (App.userAgent == App.DEFAULT_UA) "  ·  default" else "") { uaDialog() }
         val err = try { java.io.File(filesDir, "last_error.txt").takeIf { it.isFile }?.readText() } catch (e: Exception) { null }
         if (err != null) row("Last error", err.lineSequence().take(2).joinToString("  ·  ").take(90)) {
             AlertDialog.Builder(this).setTitle("Last error").setMessage(err.take(2500)).setPositiveButton("OK", null)
                 .setNegativeButton("Clear") { _, _ -> java.io.File(filesDir, "last_error.txt").delete(); build() }.show()
         }
-        row("Clear the cache", "Pictures and temporary files · also done by itself every day") {
-            App.app.tidy(true) { freed -> runOnUiThread { android.widget.Toast.makeText(this, "Cache cleared · ${freed / 1048576} MB", android.widget.Toast.LENGTH_SHORT).show() } }
-        }
-        row("How to use", "The welcome and a short tour of the remote") { Intro.show(this) }
         row("Download link", "saudi1.1saifsaudi.workers.dev/apk", null)
     }
+
+    private fun ask(title: String, msg: String, yes: () -> Unit) {
+        AlertDialog.Builder(this).setTitle(title).setMessage(msg).setPositiveButton("Clear") { _, _ -> yes(); build() }.setNegativeButton("Cancel", null).show()
+    }
+    private fun toast(t: String) = android.widget.Toast.makeText(this, t, android.widget.Toast.LENGTH_SHORT).show()
 
     private fun vpnToggle() {
         if (Vpn.conf.isBlank()) return
@@ -308,8 +316,8 @@ open class SettingsActivity : BaseActivity() {
         sections.last().second.add(Row(title, value, go))
     }
 
-    private val ICONS = mapOf("Account" to "👤", "Movies and Series" to "🎬", "Picture" to "▭", "VPN" to "🛡", "Backup" to "☁",
-        "Parental lock" to "🔒", "Reminders" to "⏰", "Recordings" to "⏺", "App" to "ⓘ")
+    private val ICONS = mapOf("Account" to "👤", "Live TV" to "📺", "Movies and Series" to "🎬", "Picture" to "▭", "General" to "⚙",
+        "App" to "ⓘ")
 
     /** draws the screen from the sections: the full page, or the panel over Live TV */
     private fun render() {
@@ -362,9 +370,13 @@ open class SettingsActivity : BaseActivity() {
                     for (k in 0 until nav.childCount) { val n = nav.getChildAt(k); val t = n.tag as? Int ?: continue
                         if (t >= 1000) paintNav(n, t - 1000 == cur, n.isFocused) }
                 }
-                v.setOnClickListener { cur = i; showRows(page); (page.getChildAt(1) as? ViewGroup)?.let { firstFocusable(it)?.requestFocus() } }
+                v.setOnClickListener { cur = i; showRows(page); enterRows(page) }
+                v.setOnKeyListener { _, code, ev ->
+                    if (code == KeyEvent.KEYCODE_DPAD_RIGHT && ev.action == KeyEvent.ACTION_DOWN) { enterRows(page); true } else false
+                }
             })
         }
+        navV = nav
         val navScroll: ViewGroup = if (narrow) android.widget.HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(nav) }
             else ScrollView(this).apply { isVerticalScrollBarEnabled = false; addView(nav) }
         page.addView(navScroll, if (narrow) LinearLayout.LayoutParams(-1, -2) else LinearLayout.LayoutParams((resources.displayMetrics.widthPixels * 0.27f).toInt(), -1))
@@ -382,6 +394,13 @@ open class SettingsActivity : BaseActivity() {
         list.addView(TextView(this).apply { text = sections[cur].first; textSize = 22f; setTextColor(0xFFFFFFFF.toInt()); typeface = Typeface.create("sans-serif-medium", Typeface.BOLD); setPadding((6 * d).toInt(), 0, 0, (14 * d).toInt()) })
         sections[cur].second.forEachIndexed { i, r -> list.addView(rowView(r, i, compact = false)) }
         scroll.addView(list)
+    }
+
+    /** into the settings of the section shown: the one chosen there before, else the first */
+    private fun enterRows(page: LinearLayout) {
+        val g = page.getChildAt(1) as? ViewGroup ?: return
+        val t = lastRow[cur]
+        ((if (t != null) g.findViewWithTag<View>(t) else null)?.takeIf { it.isFocusable } ?: firstFocusable(g))?.requestFocus()
     }
 
     private fun focusIn(g: ViewGroup, tag: Int) {
@@ -426,6 +445,15 @@ open class SettingsActivity : BaseActivity() {
             setPadding((18 * d).toInt(), if (compact) (10 * d).toInt() else 0, (18 * d).toInt(), if (compact) (10 * d).toInt() else 0)
             tag = index
             if (go != null) setOnClickListener { focusRow = index; go() }
+            if (!compact) {
+                setOnFocusChangeListener { _, f -> if (f) lastRow[cur] = index }
+                // ◀ goes back to this section in the column, not to whichever section is nearest on the screen
+                setOnKeyListener { _, code, ev ->
+                    if (code == KeyEvent.KEYCODE_DPAD_LEFT && ev.action == KeyEvent.ACTION_DOWN && resources.configuration.screenWidthDp >= 600) {
+                        navV?.findViewWithTag<View>(1000 + cur)?.requestFocus(); true
+                    } else false
+                }
+            }
         }
         if (compact) {
             // the panel is narrow: the value goes under the title

@@ -87,12 +87,25 @@ object Vod {
 
     /** a provider's category name shown the same clean way for every playlist (owner, 21 Nov 2026): no emoji or
      *  decoration and no "AR| " / "[EN] " / "FR - " code in front; a name that would end up empty stays as it came */
-    private fun stripDecor(n: String): String {
+    // raised and small capital letters written plainly (owner, 8 Dec 2026: "the list is not written professionally"):
+    // "8K MOVIES ⁸ᴷ ⁸¹⁹²ᵖ" -> "8K Movies 8192p"
+    private const val SUP = "⁰¹²³⁴⁵⁶⁷⁸⁹ᴬᴮᴰᴱᴳᴴᴵᴶᴷᴸᴹᴺᴼᴾᴿᵀᵁⱽᵂᵃᵇᶜᵈᵉᶠᵍʰⁱʲᵏˡᵐⁿᵒᵖʳˢᵗᵘᵛʷˣʸᶻᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴘǫʀꜱᴛᴜᴠᴡʏᴢѕ"
+    private const val PLAIN = "0123456789ABDEGHIJKLMNOPRTUVWabcdefghijklmnoprstuvwxyzABCDEFGHIJKLMNOPQRSTUVWYZS"
+    private fun plain(n: String): String {
+        val sb = StringBuilder()
+        for (ch in n) { val i = SUP.indexOf(ch); sb.append(if (i >= 0) PLAIN[i] else ch) }
+        // a raised word was often the same as one before it ("8K MOVIES 8K"): once is enough
+        val seen = HashSet<String>()
+        return sb.toString().split(' ').filter { w -> w.isEmpty() || seen.add(w.uppercase()) }.joinToString(" ")
+    }
+    private fun stripDecor(n0: String): String {
+        val n = plain(n0)
         var t = n.replace(Regex("[\\p{So}\\p{Cs}\\p{Sk}\\u200B-\\u200F\\uFE0F]"), " ")
         t = t.replace(Regex("^\\s*[\\[(|]?\\s*[A-Za-z]{2,3}\\s*[\\])|]\\s*[-:|]?\\s*"), "")
         t = t.replace(Regex("^[\\s|\\-:•·]+|[\\s|\\-:•·]+$"), "").replace(Regex("\\s+"), " ")
         if (t.length > 3 && t.none { it.isLowerCase() } && t.any { it in 'A'..'Z' })
             t = t.lowercase().split(' ').joinToString(" ") { w -> w.replaceFirstChar { it.uppercase() } }
+                .replace(Regex("\\b(\\d+)k\\b"), "$1K").replace(Regex("\\bUhd\\b|\\bFhd\\b|\\bHd\\b|\\bTv\\b|\\bEn\\b|\\bUfc\\b|\\bWwe\\b|\\bOsn\\b|\\bMbc\\b")) { it.value.uppercase() }
         return if (t.isBlank()) n.trim() else t
     }
 
@@ -394,6 +407,38 @@ object Resume {
         val e = App.prefs.edit(); keys.forEach { e.remove(it) }
         e.putString(lk(), JSONArray(left).toString()).apply()
         return maxOf(gone, keys.count { it.contains("done_") })
+    }
+    /** (owner, 8 Dec 2026: "clear movies: only the watched ones") the ✓ of every movie / episode watched to the end
+     *  goes; what is half watched stays in Continue watching */
+    fun clearFinished(series: Boolean): Int {
+        val c = if (series) "e" else "m"
+        val pre = listOf("done_" + pl() + "_" + c, "done_" + c)
+        val keys = App.prefs.all.keys.filter { k -> pre.any { k.startsWith(it) } }
+        val left = list().filterNot { it.optString("k").startsWith(c) && it.optBoolean("fin", false) }
+        val e = App.prefs.edit(); keys.forEach { e.remove(it) }
+        e.putString(lk(), JSONArray(left).toString()).apply()
+        return keys.size
+    }
+    /** the movies / episodes started and not finished: off Continue watching, their places forgotten */
+    fun clearStarted(series: Boolean): Int {
+        val c = if (series) "e" else "m"
+        val pre = listOf("pos_" + pl() + "_" + c, "pos_" + c)
+        val keys = App.prefs.all.keys.filter { k -> pre.any { k.startsWith(it) } }
+        val left = list().filterNot { it.optString("k").startsWith(c) && !it.optBoolean("fin", false) }
+        val gone = list().size - left.size
+        val e = App.prefs.edit(); keys.forEach { e.remove(it) }
+        e.putString(lk(), JSONArray(left).toString()).apply()
+        return gone
+    }
+    /** a kept link on today's address of the playlist: a private link renewed on the admin site (or a move between the
+     *  public and the private link) must not leave Continue watching pointing at the closed one */
+    fun now(u: String): String {
+        val i = listOf("/movie/", "/series/").map { u.indexOf(it) }.filter { it > 0 }.minOrNull() ?: return u
+        return if (u.startsWith("http") && Prefs.server.isNotEmpty() && u.substring(0, i).contains("1saifsaudi.workers.dev")) Prefs.server + u.substring(i) else u
+    }
+    fun finishedCount(series: Boolean): Int {
+        val c = if (series) "e" else "m"
+        return App.prefs.all.entries.count { (k, v) -> v == true && (k.startsWith("done_" + pl() + "_" + c) || k.startsWith("done_" + c)) }
     }
     private fun drop(key: String) {
         App.prefs.edit().putString(lk(), JSONArray(list().filterNot { it.optString("k") == key }).toString()).apply()
