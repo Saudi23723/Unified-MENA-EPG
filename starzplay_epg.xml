@@ -235,6 +235,11 @@
     <display-name lang="ar">دازن رينغسايد</display-name>
     <icon src="https://starzplay-img-prod-ssl.akamaized.net/prd-peg-data/default/images/logos/live/v2/dazncombat-active.png" />
   </channel>
+  <channel id="Starz_fifaplus">
+    <display-name lang="en">FIFA+ Live</display-name>
+    <display-name lang="ar">فيفا+</display-name>
+    <icon src="https://starzplay-img-prod-ssl.akamaized.net/prd-peg-data/default/images/logos/live/v2/fifaplus-active.png" />
+  </channel>
   <channel id="Starz_superleaguekerala">
     <display-name lang="en">Super League Kerala</display-name>
     <display-name lang="ar">دوري كيرالا الممتاز</display-name>
@@ -263,7 +268,7 @@
     <display-name>VIP: AD SPORT FIGHT ᴿᴬᵂ</display-name>
     <icon src="https://starzplay-img-prod-ssl.akamaized.net/prd-peg-data/default/images/logos/live/v2/adfight/active/148e429d490678b682f11eb5046f99ca.png" />
   </channel>
-  <programme start="20261208201500 +0000" stop="20261208211500 +0000" channel="Starz_admnadsports1">
+  <programme start="20261208204500 +0000" stop="20261208211500 +0000" channel="Starz_admnadsports1">
     <title lang="en">Program: Al Riyada Al Yawm ASIA 2026-2027</title>
     <desc lang="en">Program: Al Riyada Al Yawm ASIA 2026-2027</desc>
     <category lang="en">Sport</category>
@@ -611,13 +616,13 @@
     <category lang="en">Sport</category>
     <icon src="http://mena-img-cdn-lb.aws.playco.com/admn-ingest-inhouse/ADMNADSPORTS1Y2025MAR/ADMNADSPORTS1Y2025MAR-landscape-poster-v1.jpg" />
   </programme>
-  <programme start="20261211144000 +0000" stop="20261212201500 +0000" channel="Starz_admnadsports1">
+  <programme start="20261211144000 +0000" stop="20261212204500 +0000" channel="Starz_admnadsports1">
     <title lang="en">News - Sports Segment 2026</title>
     <desc lang="en">News - Sports Segment 2026</desc>
     <category lang="en">Sport</category>
     <icon src="http://mena-img-cdn-lb.aws.playco.com/admn-ingest-inhouse/ADMNADSPORTS1Y2025MAR/ADMNADSPORTS1Y2025MAR-landscape-poster-v1.jpg" />
   </programme>
-  <programme start="20261208201500 +0000" stop="20261208231500 +0000" channel="Starz_admnadsports2">
+  <programme start="20261208204500 +0000" stop="20261208231500 +0000" channel="Starz_admnadsports2">
     <title lang="en">AD World Professional Jiu Jitsu Championship 2026</title>
     <desc lang="en">AD World Professional Jiu Jitsu Championship 2026 (18th Edition )</desc>
     <category lang="en">Sport</category>
@@ -869,7 +874,7 @@
     <category lang="en">Sport</category>
     <icon src="http://mena-img-cdn-lb.aws.playco.com/admn-ingest-inhouse/ADMNADSPORTS2Y2025MAR/ADMNADSPORTS2Y2025MAR-landscape-poster-v1.jpg" />
   </programme>
-  <programme start="20261208201500 +0000" stop="20261208220000 +0000" channel="Starz_starzplaysports1">
+  <programme start="20261208204500 +0000" stop="20261208220000 +0000" channel="Starz_starzplaysports1">
     <title lang="en">Bologna X Roma - Serie A</title>
     <title lang="ar">بولونيا × روما - الدوري الإيطالي</title>
     <desc lang="en">Get ready for the excitement of Serie A, as Italy’s top clubs battle for the Scudetto, European qualification, and survival in the fight against relegation.</desc>
@@ -1612,7 +1617,7 @@
     <category lang="en">Sport</category>
     <icon src="https://starzplay-epg-prod-ssl.akamaized.net/poster_streaming/EPG534880_landscape10-5cd11f7a-e3e3-4f71-b1b6-cd124a55b729.jpg" />
   </programme>
-  <programme start="20261208201500 +0000" stop="20261208212500 +0000" channel="Starz_golflife">
+  <programme start="20261208204500 +0000" stop="20261208212500 +0000" channel="Starz_golflife">
     <title lang="en">Nedbank Golf Challenge, Final Round - DP World Tour Golf</title>
     <title lang="ar">دي بي ورلد تور غولف</title>
     <desc lang="en">Professional golf players from around the world participate in the DP World Tour in order to achieve glory and win the coveted golf trophy.</desc>
@@ -1768,89 +1773,217 @@
     <category lang="en">Sport</category>
     <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p21832098_b_h8_aa.jpg" />
   </programme>
-  <programme start="20261210083000 +0000" stop="20261210140000 +0000" channel="Starz_golflife">
+  <programme start="20261210083000 +0000" stop="20261210134700 +0000" channel="Starz_golflife">
     <title lang="en">AfrAsia Bank Mauritius Open, First Round - DP World Tour Golf - LIVE</title>
     <title lang="ar">دي بي ورلد تور غولف - مباشر</title>
     <desc lang="en">Professional golf players from around the world participate in the DP World Tour in order to achieve glory and win the coveted golf trophy.</desc>
     <category lang="en">Sport</category>
     <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p20993758_b_h8_bf.jpg" />
   </programme>
-  <programme start="20261210140000 +0000" stop="20261210170000 +0000" channel="Starz_golflife">
-    <title lang="en">Sports Programme</title>
-    <title lang="ar">سبورتس بروغرام</title>
-    <desc lang="en">Sports Programme</desc>
+  <programme start="20261210134700 +0000" stop="20261210141500 +0000" channel="Starz_golflife">
+    <title lang="en">Race to Dubai Official Film - DP World Tour Highlights</title>
+    <title lang="ar">دي بي ورلد تور هايلايتس</title>
+    <desc lang="en">A host presents exciting moments from the DP World Tour, showcasing top golfers competing in global tournaments for prestigious titles.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p21832098_b_h8_aa.jpg" />
+  </programme>
+  <programme start="20261210141500 +0000" stop="20261210150900 +0000" channel="Starz_golflife">
+    <title lang="en">Presidents Cup Official Film - 2026 - PGA Tour Highlights</title>
+    <title lang="ar">بي جي إيه تور</title>
+    <desc lang="en">S2026 , E287 : The host presents the PGA Tour's most exciting moments, featuring standout shots and thrilling finishes from top golfers and major tournaments throughout the season.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p31945982_b_h10_aa.jpg" />
+  </programme>
+  <programme start="20261210150900 +0000" stop="20261210153600 +0000" channel="Starz_golflife">
+    <title lang="en">BMW Australian PGA Championship - DP World Tour Championship, DP World Tour Golf</title>
+    <desc lang="en">BMW Australian PGA Championship - DP World Tour Championship, DP World Tour Golf</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p9549006_b_h8_aa.jpg" />
+  </programme>
+  <programme start="20261210153600 +0000" stop="20261210172400 +0000" channel="Starz_golflife">
+    <title lang="en">AIG Women's Open 2026 Official Film</title>
+    <desc lang="en">AIG Women's Open 2026 Official Film</desc>
     <category lang="en">Sport</category>
     <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/aVwv7lIK.jpg" />
   </programme>
-  <programme start="20261210170000 +0000" stop="20261210200000 +0000" channel="Starz_golflife">
-    <title lang="en">Sports Programme</title>
-    <title lang="ar">سبورتس بروغرام</title>
-    <desc lang="en">Sports Programme</desc>
+  <programme start="20261210172400 +0000" stop="20261210182000 +0000" channel="Starz_golflife">
+    <title lang="en">The RSM Classic - PGA Tour Highlights</title>
+    <title lang="ar">بي جي إيه تور</title>
+    <desc lang="en">S2026 , E282 : The host presents the PGA Tour's most exciting moments, featuring standout shots and thrilling finishes from top golfers and major tournaments throughout the season.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p31945982_b_h10_aa.jpg" />
+  </programme>
+  <programme start="20261210182000 +0000" stop="20261210184700 +0000" channel="Starz_golflife">
+    <title lang="en">2026: Australian Open - DP World Tour Highlights</title>
+    <title lang="ar">دي بي ورلد تور هايلايتس</title>
+    <desc lang="en">A host presents exciting moments from the DP World Tour, showcasing top golfers competing in global tournaments for prestigious titles.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p21832098_b_h8_aa.jpg" />
+  </programme>
+  <programme start="20261210184700 +0000" stop="20261210194200 +0000" channel="Starz_golflife">
+    <title lang="en">SKECHERS World Champions - PGA Tour Highlights</title>
+    <title lang="ar">بي جي إيه تور</title>
+    <desc lang="en">S2026 , Ep.SKECHERS World Champions : The host presents the PGA Tour's most exciting moments, featuring standout shots and thrilling finishes from top golfers and major tournaments throughout the season.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p31945982_b_h10_aa.jpg" />
+  </programme>
+  <programme start="20261210194200 +0000" stop="20261210210500 +0000" channel="Starz_golflife">
+    <title lang="en">2026: Nedbank Golf Challenge - DP World Tour Highlights</title>
+    <title lang="ar">دي بي ورلد تور هايلايتس</title>
+    <desc lang="en">A host presents exciting moments from the DP World Tour, showcasing top golfers competing in global tournaments for prestigious titles.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p21832098_b_h8_aa.jpg" />
+  </programme>
+  <programme start="20261210210500 +0000" stop="20261210213000 +0000" channel="Starz_golflife">
+    <title lang="en">PGA TOUR: The CUT</title>
+    <title lang="ar">ذا كت</title>
+    <desc lang="en">S2026 , E37 : The host presents an overview of the PGA Tour, a prestigious golf tournament where some of the best players in the sport compete.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p32068258_b_h10_aa.jpg" />
+  </programme>
+  <programme start="20261210213000 +0000" stop="20261210222700 +0000" channel="Starz_golflife">
+    <title lang="en">Chasing Forever: Justin Rose</title>
+    <title lang="ar">تشيسنغ فوريفر: جاستن روز</title>
+    <desc lang="en">Follow Justin Rose's extraordinary journey from teenage prodigy to major champion, driven by his lifelong ambition to win The Open Championship.</desc>
     <category lang="en">Sport</category>
     <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/aVwv7lIK.jpg" />
   </programme>
-  <programme start="20261210200000 +0000" stop="20261210230000 +0000" channel="Starz_golflife">
-    <title lang="en">Sports Programme</title>
-    <title lang="ar">سبورتس بروغرام</title>
-    <desc lang="en">Sports Programme</desc>
+  <programme start="20261210222700 +0000" stop="20261210232400 +0000" channel="Starz_golflife">
+    <title lang="en">Simmons Bank Open for the Snedeker Foundation - PGA Tour Highlights</title>
+    <title lang="ar">بي جي إيه تور</title>
+    <desc lang="en">S2026 , E227 : The host presents the PGA Tour's most exciting moments, featuring standout shots and thrilling finishes from top golfers and major tournaments throughout the season.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p31945982_b_h10_aa.jpg" />
+  </programme>
+  <programme start="20261210232400 +0000" stop="20261210235100 +0000" channel="Starz_golflife">
+    <title lang="en">Genesis Championship - DP World Tour Highlights</title>
+    <title lang="ar">دي بي ورلد تور هايلايتس</title>
+    <desc lang="en">A host presents exciting moments from the DP World Tour, showcasing top golfers competing in global tournaments for prestigious titles.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p21832098_b_h8_aa.jpg" />
+  </programme>
+  <programme start="20261210235100 +0000" stop="20261211005000 +0000" channel="Starz_golflife">
+    <title lang="en">VidantaWorld Mexico Open - PGA Tour Highlights</title>
+    <title lang="ar">بي جي إيه تور</title>
+    <desc lang="en">S2026 , E263 : The host presents the PGA Tour's most exciting moments, featuring standout shots and thrilling finishes from top golfers and major tournaments throughout the season.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p31945982_b_h10_aa.jpg" />
+  </programme>
+  <programme start="20261211005000 +0000" stop="20261211014700 +0000" channel="Starz_golflife">
+    <title lang="en">World Wide Technology Championship - PGA Tour Highlights</title>
+    <title lang="ar">بي جي إيه تور</title>
+    <desc lang="en">S2026 , E269 : The host presents the PGA Tour's most exciting moments, featuring standout shots and thrilling finishes from top golfers and major tournaments throughout the season.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p31945982_b_h10_aa.jpg" />
+  </programme>
+  <programme start="20261211014700 +0000" stop="20261211021400 +0000" channel="Starz_golflife">
+    <title lang="en">2026 Abu Dhabi Aldar Championship - DP World Tour Highlights</title>
+    <title lang="ar">دي بي ورلد تور هايلايتس</title>
+    <desc lang="en">A host presents exciting moments from the DP World Tour, showcasing top golfers competing in global tournaments for prestigious titles.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p21832098_b_h8_aa.jpg" />
+  </programme>
+  <programme start="20261211021400 +0000" stop="20261211030500 +0000" channel="Starz_golflife">
+    <title lang="en">PGA TOUR: The CUT</title>
+    <title lang="ar">ذا كت</title>
+    <desc lang="en">S2026 , E35 : The host presents an overview of the PGA Tour, a prestigious golf tournament where some of the best players in the sport compete.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p32068258_b_h10_aa.jpg" />
+  </programme>
+  <programme start="20261211030500 +0000" stop="20261211033200 +0000" channel="Starz_golflife">
+    <title lang="en">DP World Tour Highlights</title>
+    <title lang="ar">دي بي ورلد تور هايلايتس</title>
+    <desc lang="en">A host presents exciting moments from the DP World Tour, showcasing top golfers competing in global tournaments for prestigious titles.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p21832098_b_h8_aa.jpg" />
+  </programme>
+  <programme start="20261211033200 +0000" stop="20261211043000 +0000" channel="Starz_golflife">
+    <title lang="en">Charles Schwab Challenge - PGA Tour Highlights</title>
+    <title lang="ar">بي جي إيه تور</title>
+    <desc lang="en">S2026 , E122 : The host presents the PGA Tour's most exciting moments, featuring standout shots and thrilling finishes from top golfers and major tournaments throughout the season.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p31945982_b_h10_aa.jpg" />
+  </programme>
+  <programme start="20261211043000 +0000" stop="20261211052500 +0000" channel="Starz_golflife">
+    <title lang="en">AIG Women's Open 2026 Official Film</title>
+    <desc lang="en">AIG Women's Open 2026 Official Film</desc>
     <category lang="en">Sport</category>
     <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/aVwv7lIK.jpg" />
   </programme>
-  <programme start="20261210230000 +0000" stop="20261211020000 +0000" channel="Starz_golflife">
-    <title lang="en">Sports Programme</title>
-    <title lang="ar">سبورتس بروغرام</title>
-    <desc lang="en">Sports Programme</desc>
+  <programme start="20261211052500 +0000" stop="20261211055300 +0000" channel="Starz_golflife">
+    <title lang="en">Race to Dubai Official Film - DP World Tour Highlights</title>
+    <title lang="ar">دي بي ورلد تور هايلايتس</title>
+    <desc lang="en">A host presents exciting moments from the DP World Tour, showcasing top golfers competing in global tournaments for prestigious titles.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p21832098_b_h8_aa.jpg" />
+  </programme>
+  <programme start="20261211055300 +0000" stop="20261211064700 +0000" channel="Starz_golflife">
+    <title lang="en">Presidents Cup Official Film - 2026 - PGA Tour Highlights</title>
+    <title lang="ar">بي جي إيه تور</title>
+    <desc lang="en">S2026 , E287 : The host presents the PGA Tour's most exciting moments, featuring standout shots and thrilling finishes from top golfers and major tournaments throughout the season.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p31945982_b_h10_aa.jpg" />
+  </programme>
+  <programme start="20261211064700 +0000" stop="20261211071400 +0000" channel="Starz_golflife">
+    <title lang="en">BMW Australian PGA Championship - DP World Tour Championship, DP World Tour Golf</title>
+    <desc lang="en">BMW Australian PGA Championship - DP World Tour Championship, DP World Tour Golf</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p9549006_b_h8_aa.jpg" />
+  </programme>
+  <programme start="20261211071400 +0000" stop="20261211080900 +0000" channel="Starz_golflife">
+    <title lang="en">AIG Women's Open 2026 Official Film</title>
+    <desc lang="en">AIG Women's Open 2026 Official Film</desc>
     <category lang="en">Sport</category>
     <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/aVwv7lIK.jpg" />
   </programme>
-  <programme start="20261211020000 +0000" stop="20261211050000 +0000" channel="Starz_golflife">
-    <title lang="en">Sports Programme</title>
-    <title lang="ar">سبورتس بروغرام</title>
-    <desc lang="en">Sports Programme</desc>
+  <programme start="20261211080900 +0000" stop="20261211083000 +0000" channel="Starz_golflife">
+    <title lang="en">Unfiltered At The DP World Tour Championship - DP World Tour Highlights</title>
+    <title lang="ar">دي بي ورلد تور هايلايتس</title>
+    <desc lang="en">A host presents exciting moments from the DP World Tour, showcasing top golfers competing in global tournaments for prestigious titles.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p21832098_b_h8_aa.jpg" />
+  </programme>
+  <programme start="20261211083000 +0000" stop="20261211134700 +0000" channel="Starz_golflife">
+    <title lang="en">AfrAsia Bank Mauritius Open, Second Round - DP World Tour Golf - LIVE</title>
+    <title lang="ar">دي بي ورلد تور غولف - مباشر</title>
+    <desc lang="en">Professional golf players from around the world participate in the DP World Tour in order to achieve glory and win the coveted golf trophy.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p20993758_b_h8_bf.jpg" />
+  </programme>
+  <programme start="20261211134700 +0000" stop="20261211141400 +0000" channel="Starz_golflife">
+    <title lang="en">2026: Australian Open - DP World Tour Highlights</title>
+    <title lang="ar">دي بي ورلد تور هايلايتس</title>
+    <desc lang="en">A host presents exciting moments from the DP World Tour, showcasing top golfers competing in global tournaments for prestigious titles.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p21832098_b_h8_aa.jpg" />
+  </programme>
+  <programme start="20261211141400 +0000" stop="20261211160500 +0000" channel="Starz_golflife">
+    <title lang="en">SKECHERS World Champions - PGA Tour Highlights</title>
+    <title lang="ar">بي جي إيه تور</title>
+    <desc lang="en">S2026 , Ep.SKECHERS World Champions : The host presents the PGA Tour's most exciting moments, featuring standout shots and thrilling finishes from top golfers and major tournaments throughout the season.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p31945982_b_h10_aa.jpg" />
+  </programme>
+  <programme start="20261211160500 +0000" stop="20261211170300 +0000" channel="Starz_golflife">
+    <title lang="en">Chasing Forever: Justin Rose</title>
+    <title lang="ar">تشيسنغ فوريفر: جاستن روز</title>
+    <desc lang="en">Follow Justin Rose's extraordinary journey from teenage prodigy to major champion, driven by his lifelong ambition to win The Open Championship.</desc>
     <category lang="en">Sport</category>
     <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/aVwv7lIK.jpg" />
   </programme>
-  <programme start="20261211050000 +0000" stop="20261211080000 +0000" channel="Starz_golflife">
-    <title lang="en">Sports Programme</title>
-    <title lang="ar">سبورتس بروغرام</title>
-    <desc lang="en">Sports Programme</desc>
+  <programme start="20261211170300 +0000" stop="20261211180000 +0000" channel="Starz_golflife">
+    <title lang="en">The RSM Classic - PGA Tour Highlights</title>
+    <title lang="ar">بي جي إيه تور</title>
+    <desc lang="en">S2026 , E282 : The host presents the PGA Tour's most exciting moments, featuring standout shots and thrilling finishes from top golfers and major tournaments throughout the season.</desc>
     <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/aVwv7lIK.jpg" />
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p31945982_b_h10_aa.jpg" />
   </programme>
-  <programme start="20261211080000 +0000" stop="20261211110000 +0000" channel="Starz_golflife">
-    <title lang="en">Sports Programme</title>
-    <title lang="ar">سبورتس بروغرام</title>
-    <desc lang="en">Sports Programme</desc>
+  <programme start="20261211180000 +0000" stop="20261211230000 +0000" channel="Starz_golflife">
+    <title lang="en">Grant Thornton Invitational, First Round - PGA Tour Golf - LIVE</title>
+    <title lang="ar">بي جي إيه تور غولف - مباشر</title>
+    <desc lang="en">Grant Thornton Invitational, First Round - PGA Tour Golf - LIVE</desc>
     <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/aVwv7lIK.jpg" />
-  </programme>
-  <programme start="20261211110000 +0000" stop="20261211140000 +0000" channel="Starz_golflife">
-    <title lang="en">Sports Programme</title>
-    <title lang="ar">سبورتس بروغرام</title>
-    <desc lang="en">Sports Programme</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/aVwv7lIK.jpg" />
-  </programme>
-  <programme start="20261211140000 +0000" stop="20261211170000 +0000" channel="Starz_golflife">
-    <title lang="en">Sports Programme</title>
-    <title lang="ar">سبورتس بروغرام</title>
-    <desc lang="en">Sports Programme</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/aVwv7lIK.jpg" />
-  </programme>
-  <programme start="20261211170000 +0000" stop="20261211200000 +0000" channel="Starz_golflife">
-    <title lang="en">Sports Programme</title>
-    <title lang="ar">سبورتس بروغرام</title>
-    <desc lang="en">Sports Programme</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/aVwv7lIK.jpg" />
-  </programme>
-  <programme start="20261211200000 +0000" stop="20261211230000 +0000" channel="Starz_golflife">
-    <title lang="en">Sports Programme</title>
-    <title lang="ar">سبورتس بروغرام</title>
-    <desc lang="en">Sports Programme</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/aVwv7lIK.jpg" />
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p845788_b_h8_ap.jpg" />
   </programme>
   <programme start="20261211230000 +0000" stop="20261212020000 +0000" channel="Starz_golflife">
     <title lang="en">Sports Programme</title>
@@ -1908,14 +2041,7 @@
     <category lang="en">Sport</category>
     <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/aVwv7lIK.jpg" />
   </programme>
-  <programme start="20261208201500 +0000" stop="20261208203200 +0000" channel="Starz_cricbuzz1">
-    <title lang="en">3rd T20: India vs. Zimbabwe - Women's T20 Cricket</title>
-    <title lang="ar">وومنز تي٢٠ كريكيت</title>
-    <desc lang="en">S2026 , Ep.3rd T20: India vs. Zimbabwe : Professional women's cricket teams compete against each other to emerge victorious in the ICC Women's T20 World Cup and claim the coveted title.</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/fWTPPMwI.jpg" />
-  </programme>
-  <programme start="20261208203200 +0000" stop="20261208210700 +0000" channel="Starz_cricbuzz1">
+  <programme start="20261208204500 +0000" stop="20261208210700 +0000" channel="Starz_cricbuzz1">
     <title lang="en">1st ODI: India v West Indies - One-Day International Cricket</title>
     <title lang="ar">ون-داي إنترناشونال كريكيت</title>
     <desc lang="en">An extensive and thorough coverage of one-day cricket matches contested by various international teams from across the globe.</desc>
@@ -2281,7 +2407,7 @@
   </programme>
   <programme start="20261210073300 +0000" stop="20261210075000 +0000" channel="Starz_cricbuzz1">
     <title lang="en">One-Off Test, Day 1: South Africa v India - Women's Test Cricket</title>
-    <desc lang="en">Bitesize highlights from the opening day of a one-off women's Test match between South Africa and India at St George's Park in Gqeberha.</desc>
+    <desc lang="en">Watch the highlights from the opening day of a one-off women's Test match between South Africa and India at St George's Park in Gqeberha.</desc>
     <category lang="en">Sport</category>
     <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p20098424_b_h8_aa.jpg" />
   </programme>
@@ -2713,13 +2839,14 @@
     <category lang="en">Sport</category>
     <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p13556473_b_h8_ad.jpg" />
   </programme>
-  <programme start="20261208201500 +0000" stop="20261208201800 +0000" channel="Starz_criclifewoman">
-    <title lang="en">2026: Thailand vs Hong Kong - Women's Asia Cup Highlights</title>
-    <desc lang="en">Highlights of the matches played during the 2024 edition of the Women's Asia Cup, an international cricket tournament wherein teams compete to win the trophy.</desc>
+  <programme start="20261212202600 +0000" stop="20261212205000 +0000" channel="Starz_cricbuzz1">
+    <title lang="en">International League T20: Gulf Giants vs MI Emirates - T20 Cricket</title>
+    <title lang="ar">تي٢٠ كريكيت</title>
+    <desc lang="en">S2026 , Ep.International League T20: Gulf Giants vs MI Emirates : Professional players from different cricketing teams play in the Twenty20 format, competing against each other to win the match.</desc>
     <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/H9DhuVsS.jpg" />
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/fWTPPMwI.jpg" />
   </programme>
-  <programme start="20261208201800 +0000" stop="20261208204800 +0000" channel="Starz_criclifewoman">
+  <programme start="20261208204500 +0000" stop="20261208204800 +0000" channel="Starz_criclifewoman">
     <title lang="en">2026: Sri Lanka vs UAE - Women's Asia Cup Highlights</title>
     <desc lang="en">Highlights of the matches played during the 2024 edition of the Women's Asia Cup, an international cricket tournament wherein teams compete to win the trophy.</desc>
     <category lang="en">Sport</category>
@@ -3399,7 +3526,14 @@
     <category lang="en">Sport</category>
     <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/H9DhuVsS.jpg" />
   </programme>
-  <programme start="20261208201500 +0000" stop="20261208220000 +0000" channel="Starz_starzplaysports2">
+  <programme start="20261212203000 +0000" stop="20261213023000 +0000" channel="Starz_criclifewoman">
+    <title lang="en">Sports Programme</title>
+    <title lang="ar">سبورتس بروغرام</title>
+    <desc lang="en">Bringing thrilling sports action, expert insights and key highlights from major tournaments, capturing the excitement of competitive athletics.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/H9DhuVsS.jpg" />
+  </programme>
+  <programme start="20261208204500 +0000" stop="20261208220000 +0000" channel="Starz_starzplaysports2">
     <title lang="en">Venezia X Sassuolo - Serie A</title>
     <title lang="ar">فينيسيا × ساسولو - الدوري الإيطالي</title>
     <desc lang="en">Get ready for the excitement of Serie A, as Italy’s top clubs battle for the Scudetto, European qualification, and survival in the fight against relegation.</desc>
@@ -4163,7 +4297,7 @@
     <category lang="en">Sport</category>
     <icon src="https://starzplay-epg-prod-ssl.akamaized.net/poster_streaming/EPG534883_landscape10-e05946c0-4a16-41e7-815a-fb6510e3c15b.jpg" />
   </programme>
-  <programme start="20261208201500 +0000" stop="20261208223500 +0000" channel="Starz_starzplaysport1">
+  <programme start="20261208204500 +0000" stop="20261208223500 +0000" channel="Starz_starzplaysport1">
     <title lang="en">UFC - Dana White's Contender Series</title>
     <title lang="ar">يو إف سي - سلسلة منافسي دانا وايت</title>
     <desc lang="en">Tune in to the latest events from the UFC - Dana White's Contender Series.</desc>
@@ -4723,7 +4857,7 @@
     <category lang="en">Sport</category>
     <icon src="https://starzplay-epg-prod-ssl.akamaized.net/poster_streaming/EPG534901_landscape10-1111f53a-9d65-4bb1-a282-273643a14ebc.jpg" />
   </programme>
-  <programme start="20261208201500 +0000" stop="20261208214500 +0000" channel="Starz_adsportsasia01">
+  <programme start="20261208204500 +0000" stop="20261208214500 +0000" channel="Starz_adsportsasia01">
     <title lang="en">90 Minutes</title>
     <title lang="ar">90 دقيقة</title>
     <desc lang="en">Stay tuned to this program (90 Minutes).</desc>
@@ -5318,13 +5452,7 @@
     <category lang="en">Sport</category>
     <icon src="https://starzplay-epg-prod-ssl.akamaized.net/poster_streaming/EPG519746_landscape10-6f14e6aa-a693-4c54-8991-7b9457b51fa3.jpg" />
   </programme>
-  <programme start="20261208201500 +0000" stop="20261208202400 +0000" channel="Starz_criclife1">
-    <title lang="en">ICC Men's ODI World Cup 2023: Pakistan vs Afghanistan - Kick-Off Classics</title>
-    <desc lang="en">ICC Men's ODI World Cup 2023: Pakistan vs Afghanistan - Kick-Off Classics</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/qhMTsLhi.jpg" />
-  </programme>
-  <programme start="20261208202400 +0000" stop="20261208205400 +0000" channel="Starz_criclife1">
+  <programme start="20261208204500 +0000" stop="20261208205400 +0000" channel="Starz_criclife1">
     <title lang="en">ICC Men's T20 World Cup 2021: Australia vs South Africa - Kick-Off Classics</title>
     <desc lang="en">ICC Men's T20 World Cup 2021: Australia vs South Africa - Kick-Off Classics</desc>
     <category lang="en">Sport</category>
@@ -5688,52 +5816,245 @@
     <category lang="en">Sport</category>
     <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/qhMTsLhi.jpg" />
   </programme>
-  <programme start="20261210050000 +0000" stop="20261210080000 +0000" channel="Starz_criclife1">
-    <title lang="en">STARZPLAY Cricket</title>
-    <title lang="ar">ستارزبلاي كريكيت</title>
-    <desc lang="en">STARZPLAY Cricket</desc>
+  <programme start="20261210050000 +0000" stop="20261210060000 +0000" channel="Starz_criclife1">
+    <title lang="en">ICC Cricket 360</title>
+    <title lang="ar">آي سي سي كريكيت ٣٦٠</title>
+    <desc lang="en">A comprehensive and detailed insight into the latest news related to cricket, players and tournaments including T20 and ODI matches.</desc>
     <category lang="en">Sport</category>
     <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/qhMTsLhi.jpg" />
   </programme>
-  <programme start="20261210080000 +0000" stop="20261210110000 +0000" channel="Starz_criclife1">
-    <title lang="en">STARZPLAY Cricket</title>
-    <title lang="ar">ستارزبلاي كريكيت</title>
-    <desc lang="en">STARZPLAY Cricket</desc>
+  <programme start="20261210060000 +0000" stop="20261210070000 +0000" channel="Starz_criclife1">
+    <title lang="en">ICC Men's ODI World Cup 2023: Australia vs Netherlands - Kick-Off Classics</title>
+    <desc lang="en">ICC Men's ODI World Cup 2023: Australia vs Netherlands - Kick-Off Classics</desc>
     <category lang="en">Sport</category>
     <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/qhMTsLhi.jpg" />
   </programme>
-  <programme start="20261210110000 +0000" stop="20261210140000 +0000" channel="Starz_criclife1">
-    <title lang="en">STARZPLAY Cricket</title>
-    <title lang="ar">ستارزبلاي كريكيت</title>
-    <desc lang="en">STARZPLAY Cricket</desc>
+  <programme start="20261210070000 +0000" stop="20261210073000 +0000" channel="Starz_criclife1">
+    <title lang="en">ICC Men's T20 World Cup 2021: Sri Lanka vs Bangladesh - Kick-Off Classics</title>
+    <desc lang="en">ICC Men's T20 World Cup 2021: Sri Lanka vs Bangladesh - Kick-Off Classics</desc>
     <category lang="en">Sport</category>
     <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/qhMTsLhi.jpg" />
   </programme>
-  <programme start="20261210140000 +0000" stop="20261210170000 +0000" channel="Starz_criclife1">
-    <title lang="en">STARZPLAY Cricket</title>
-    <title lang="ar">ستارزبلاي كريكيت</title>
-    <desc lang="en">STARZPLAY Cricket</desc>
+  <programme start="20261210073000 +0000" stop="20261210080000 +0000" channel="Starz_criclife1">
+    <title lang="en">Royal Challengers Bengaluru vs Punjab Kings - Tata IPL Rewinds</title>
+    <desc lang="en">S2024 , Ep.Royal Challengers Bengaluru vs Punjab Kings :</desc>
     <category lang="en">Sport</category>
     <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/qhMTsLhi.jpg" />
   </programme>
-  <programme start="20261210170000 +0000" stop="20261210200000 +0000" channel="Starz_criclife1">
-    <title lang="en">STARZPLAY Cricket</title>
-    <title lang="ar">ستارزبلاي كريكيت</title>
-    <desc lang="en">STARZPLAY Cricket</desc>
+  <programme start="20261210080000 +0000" stop="20261210083000 +0000" channel="Starz_criclife1">
+    <title lang="en">Gujarat Titans vs. Delhi Capitals - Tata IPL Rewinds</title>
+    <desc lang="en">S2024 , Ep.Gujarat Titans vs. Delhi Capitals :</desc>
     <category lang="en">Sport</category>
     <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/qhMTsLhi.jpg" />
   </programme>
-  <programme start="20261210200000 +0000" stop="20261211020000 +0000" channel="Starz_criclife1">
-    <title lang="en">STARZPLAY Cricket</title>
-    <title lang="ar">ستارزبلاي كريكيت</title>
-    <desc lang="en">STARZPLAY Cricket</desc>
+  <programme start="20261210083000 +0000" stop="20261210090000 +0000" channel="Starz_criclife1">
+    <title lang="en">Rajasthan Royals vs. Lucknow Super Giants - Tata IPL Rewinds</title>
+    <desc lang="en">S2024 , Ep.Rajasthan Royals vs. Lucknow Super Giants :</desc>
     <category lang="en">Sport</category>
     <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/qhMTsLhi.jpg" />
   </programme>
-  <programme start="20261211020000 +0000" stop="20261211050000 +0000" channel="Starz_criclife1">
-    <title lang="en">STARZPLAY Cricket</title>
-    <title lang="ar">ستارزبلاي كريكيت</title>
-    <desc lang="en">STARZPLAY Cricket</desc>
+  <programme start="20261210090000 +0000" stop="20261210095000 +0000" channel="Starz_criclife1">
+    <title lang="en">Asia Cup 2023: Super 4 - Pakistan vs Sri Lanka - Asian Blockbusters</title>
+    <desc lang="en">Asia Cup 2023: Super 4 - Pakistan vs Sri Lanka - Asian Blockbusters</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/qhMTsLhi.jpg" />
+  </programme>
+  <programme start="20261210095000 +0000" stop="20261210102000 +0000" channel="Starz_criclife1">
+    <title lang="en">Asia Cup 2023: Final - India vs Sri Lanka - Asian Blockbusters</title>
+    <desc lang="en">Asia Cup 2023: Final - India vs Sri Lanka - Asian Blockbusters</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/qhMTsLhi.jpg" />
+  </programme>
+  <programme start="20261210102000 +0000" stop="20261210103900 +0000" channel="Starz_criclife1">
+    <title lang="en">ICC U-19 Womens T20 World Cup 2025: Australia vs Scotland - Future Stars Zone</title>
+    <desc lang="en">ICC U-19 Womens T20 World Cup 2025: Australia vs Scotland - Future Stars Zone</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/qhMTsLhi.jpg" />
+  </programme>
+  <programme start="20261210103900 +0000" stop="20261210110500 +0000" channel="Starz_criclife1">
+    <title lang="en">ICC Men's U19 ODI WC 2024: New Zealand vs Ireland - Future Stars Zone</title>
+    <desc lang="en">ICC Men's U19 ODI WC 2024: New Zealand vs Ireland - Future Stars Zone</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/qhMTsLhi.jpg" />
+  </programme>
+  <programme start="20261210110500 +0000" stop="20261210113000 +0000" channel="Starz_criclife1">
+    <title lang="en">2024: Semi Finals 2 - New Zealand vs West Indies - ICC Women's T20 World Cup Highlights</title>
+    <title lang="ar">آي سي سي وومنز تي٢٠ ورلد كب هايلايتس</title>
+    <desc lang="en">Highlights of the matches played in the ICC Women's T20 World Cup, wherein the national women's cricket teams compete to win the trophy.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p33171723_b_h10_ab.jpg" />
+  </programme>
+  <programme start="20261210113000 +0000" stop="20261210120000 +0000" channel="Starz_criclife1">
+    <title lang="en">2024: Final - New Zealand vs South Africa - ICC Women's T20 World Cup Highlights</title>
+    <title lang="ar">آي سي سي وومنز تي٢٠ ورلد كب هايلايتس</title>
+    <desc lang="en">Highlights of the matches played in the ICC Women's T20 World Cup, wherein the national women's cricket teams compete to win the trophy.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p33171723_b_h10_ab.jpg" />
+  </programme>
+  <programme start="20261210120000 +0000" stop="20261210130000 +0000" channel="Starz_criclife1">
+    <title lang="en">2025: India vs Sri Lanka - ICC Women's Cricket World Cup Highlights</title>
+    <title lang="ar">آي سي سي وومنز ورلد كب كريكيت</title>
+    <desc lang="en">Women's cricket teams from various countries compete against each other to emerge victorious at the ICC Women's Cricket World Cup.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p9682373_b_h10_ag.jpg" />
+  </programme>
+  <programme start="20261210130000 +0000" stop="20261210133000 +0000" channel="Starz_criclife1">
+    <title lang="en">ICC Men's T20 World Cup 2026 Heroes Shane Watson 2012 - ICC Specials</title>
+    <desc lang="en">ICC Men's T20 World Cup 2026 Heroes Shane Watson 2012 - ICC Specials</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/qhMTsLhi.jpg" />
+  </programme>
+  <programme start="20261210133000 +0000" stop="20261210143000 +0000" channel="Starz_criclife1">
+    <title lang="en">History of the ICC Men's T20 World Cup 2021-2022-2024 - ICC Specials</title>
+    <desc lang="en">History of the ICC Men's T20 World Cup 2021-2022-2024 - ICC Specials</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/qhMTsLhi.jpg" />
+  </programme>
+  <programme start="20261210143000 +0000" stop="20261210150000 +0000" channel="Starz_criclife1">
+    <title lang="en">ICC Men's T20 World Cup 2016: India vs. Bangladesh - Flashback</title>
+    <desc lang="en">ICC Men's T20 World Cup 2016: India vs. Bangladesh - Flashback</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/qhMTsLhi.jpg" />
+  </programme>
+  <programme start="20261210150000 +0000" stop="20261210153000 +0000" channel="Starz_criclife1">
+    <title lang="en">ICC Men's T20 World Cup: 2016: Semi Final - 2: India vs West Indies - Flashback</title>
+    <desc lang="en">ICC Men's T20 World Cup: 2016: Semi Final - 2: India vs West Indies - Flashback</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/qhMTsLhi.jpg" />
+  </programme>
+  <programme start="20261210153000 +0000" stop="20261210160000 +0000" channel="Starz_criclife1">
+    <title lang="en">ICC Men's T20 World Cup: 2016: Semi Final - 1: New Zealand vs England - Flashback</title>
+    <desc lang="en">ICC Men's T20 World Cup: 2016: Semi Final - 1: New Zealand vs England - Flashback</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/qhMTsLhi.jpg" />
+  </programme>
+  <programme start="20261210160000 +0000" stop="20261210170000 +0000" channel="Starz_criclife1">
+    <title lang="en">TATA IPL 2026 - Kolkata Knight Riders vs Lucknow Super Giants, Match 15 - Prime Time Smash</title>
+    <desc lang="en">TATA IPL 2026 - Kolkata Knight Riders vs Lucknow Super Giants, Match 15 - Prime Time Smash</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/qhMTsLhi.jpg" />
+  </programme>
+  <programme start="20261210170000 +0000" stop="20261210173000 +0000" channel="Starz_criclife1">
+    <title lang="en">ICC Women's T20 World Cup 2026: Australia vs Netherlands - Prime Time Smash</title>
+    <desc lang="en">ICC Women's T20 World Cup 2026: Australia vs Netherlands - Prime Time Smash</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/qhMTsLhi.jpg" />
+  </programme>
+  <programme start="20261210173000 +0000" stop="20261210180000 +0000" channel="Starz_criclife1">
+    <title lang="en">ICC Men's T20 World Cup 2026: Afghanistan vs Canada - Prime Time Smash</title>
+    <desc lang="en">ICC Men's T20 World Cup 2026: Afghanistan vs Canada - Prime Time Smash</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/qhMTsLhi.jpg" />
+  </programme>
+  <programme start="20261210180000 +0000" stop="20261210185000 +0000" channel="Starz_criclife1">
+    <title lang="en">TATA IPL 2026 - Kolkata Knight Riders vs Lucknow Super Giants, Match 15 - Prime Time Smash</title>
+    <desc lang="en">TATA IPL 2026 - Kolkata Knight Riders vs Lucknow Super Giants, Match 15 - Prime Time Smash</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/qhMTsLhi.jpg" />
+  </programme>
+  <programme start="20261210185000 +0000" stop="20261210195000 +0000" channel="Starz_criclife1">
+    <title lang="en">ICC Cricket 360</title>
+    <title lang="ar">آي سي سي كريكيت ٣٦٠</title>
+    <desc lang="en">A comprehensive and detailed insight into the latest news related to cricket, players and tournaments including T20 and ODI matches.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/qhMTsLhi.jpg" />
+  </programme>
+  <programme start="20261210195000 +0000" stop="20261210205000 +0000" channel="Starz_criclife1">
+    <title lang="en">ICC Men's ODI World Cup 2023: Australia vs Netherlands - Kick-Off Classics</title>
+    <desc lang="en">ICC Men's ODI World Cup 2023: Australia vs Netherlands - Kick-Off Classics</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/qhMTsLhi.jpg" />
+  </programme>
+  <programme start="20261210205000 +0000" stop="20261210212000 +0000" channel="Starz_criclife1">
+    <title lang="en">ICC Men's T20 World Cup 2021: Sri Lanka vs Bangladesh - Kick-Off Classics</title>
+    <desc lang="en">ICC Men's T20 World Cup 2021: Sri Lanka vs Bangladesh - Kick-Off Classics</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/qhMTsLhi.jpg" />
+  </programme>
+  <programme start="20261210212000 +0000" stop="20261210215000 +0000" channel="Starz_criclife1">
+    <title lang="en">Royal Challengers Bengaluru vs Punjab Kings - Tata IPL Rewinds</title>
+    <desc lang="en">S2024 , Ep.Royal Challengers Bengaluru vs Punjab Kings :</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/qhMTsLhi.jpg" />
+  </programme>
+  <programme start="20261210215000 +0000" stop="20261210222000 +0000" channel="Starz_criclife1">
+    <title lang="en">Gujarat Titans vs. Delhi Capitals - Tata IPL Rewinds</title>
+    <desc lang="en">S2024 , Ep.Gujarat Titans vs. Delhi Capitals :</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/qhMTsLhi.jpg" />
+  </programme>
+  <programme start="20261210222000 +0000" stop="20261210225000 +0000" channel="Starz_criclife1">
+    <title lang="en">Rajasthan Royals vs. Lucknow Super Giants - Tata IPL Rewinds</title>
+    <desc lang="en">S2024 , Ep.Rajasthan Royals vs. Lucknow Super Giants :</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/qhMTsLhi.jpg" />
+  </programme>
+  <programme start="20261210225000 +0000" stop="20261210234000 +0000" channel="Starz_criclife1">
+    <title lang="en">Asia Cup 2023: Super 4 - Pakistan vs Sri Lanka - Asian Blockbusters</title>
+    <desc lang="en">Asia Cup 2023: Super 4 - Pakistan vs Sri Lanka - Asian Blockbusters</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/qhMTsLhi.jpg" />
+  </programme>
+  <programme start="20261210234000 +0000" stop="20261211001000 +0000" channel="Starz_criclife1">
+    <title lang="en">Asia Cup 2023: Final - India vs Sri Lanka - Asian Blockbusters</title>
+    <desc lang="en">Asia Cup 2023: Final - India vs Sri Lanka - Asian Blockbusters</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/qhMTsLhi.jpg" />
+  </programme>
+  <programme start="20261211001000 +0000" stop="20261211002900 +0000" channel="Starz_criclife1">
+    <title lang="en">ICC U-19 Womens T20 World Cup 2025: Australia vs Scotland - Future Stars Zone</title>
+    <desc lang="en">ICC U-19 Womens T20 World Cup 2025: Australia vs Scotland - Future Stars Zone</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/qhMTsLhi.jpg" />
+  </programme>
+  <programme start="20261211002900 +0000" stop="20261211005500 +0000" channel="Starz_criclife1">
+    <title lang="en">ICC Men's U19 ODI WC 2024: New Zealand vs Ireland - Future Stars Zone</title>
+    <desc lang="en">ICC Men's U19 ODI WC 2024: New Zealand vs Ireland - Future Stars Zone</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/qhMTsLhi.jpg" />
+  </programme>
+  <programme start="20261211005500 +0000" stop="20261211012000 +0000" channel="Starz_criclife1">
+    <title lang="en">2024: Semi Finals 2 - New Zealand vs West Indies - ICC Women's T20 World Cup Highlights</title>
+    <title lang="ar">آي سي سي وومنز تي٢٠ ورلد كب هايلايتس</title>
+    <desc lang="en">Highlights of the matches played in the ICC Women's T20 World Cup, wherein the national women's cricket teams compete to win the trophy.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p33171723_b_h10_ab.jpg" />
+  </programme>
+  <programme start="20261211012000 +0000" stop="20261211015000 +0000" channel="Starz_criclife1">
+    <title lang="en">2024: Final - New Zealand vs South Africa - ICC Women's T20 World Cup Highlights</title>
+    <title lang="ar">آي سي سي وومنز تي٢٠ ورلد كب هايلايتس</title>
+    <desc lang="en">Highlights of the matches played in the ICC Women's T20 World Cup, wherein the national women's cricket teams compete to win the trophy.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p33171723_b_h10_ab.jpg" />
+  </programme>
+  <programme start="20261211015000 +0000" stop="20261211024900 +0000" channel="Starz_criclife1">
+    <title lang="en">2025: India vs Sri Lanka - ICC Women's Cricket World Cup Highlights</title>
+    <title lang="ar">آي سي سي وومنز ورلد كب كريكيت</title>
+    <desc lang="en">Women's cricket teams from various countries compete against each other to emerge victorious at the ICC Women's Cricket World Cup.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p9682373_b_h10_ag.jpg" />
+  </programme>
+  <programme start="20261211024900 +0000" stop="20261211031800 +0000" channel="Starz_criclife1">
+    <title lang="en">ICC Men's T20 World Cup 2026 Heroes Shane Watson 2012 - ICC Specials</title>
+    <desc lang="en">ICC Men's T20 World Cup 2026 Heroes Shane Watson 2012 - ICC Specials</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/qhMTsLhi.jpg" />
+  </programme>
+  <programme start="20261211031800 +0000" stop="20261211041000 +0000" channel="Starz_criclife1">
+    <title lang="en">History of the ICC Men's T20 World Cup 2021-2022-2024 - ICC Specials</title>
+    <desc lang="en">History of the ICC Men's T20 World Cup 2021-2022-2024 - ICC Specials</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/qhMTsLhi.jpg" />
+  </programme>
+  <programme start="20261211041000 +0000" stop="20261211043500 +0000" channel="Starz_criclife1">
+    <title lang="en">ICC Men's T20 World Cup 2016: India vs. Bangladesh - Flashback</title>
+    <desc lang="en">ICC Men's T20 World Cup 2016: India vs. Bangladesh - Flashback</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/qhMTsLhi.jpg" />
+  </programme>
+  <programme start="20261211043500 +0000" stop="20261211050000 +0000" channel="Starz_criclife1">
+    <title lang="en">ICC Men's T20 World Cup: 2016: Semi Final - 2: India vs West Indies - Flashback</title>
+    <desc lang="en">ICC Men's T20 World Cup: 2016: Semi Final - 2: India vs West Indies - Flashback</desc>
     <category lang="en">Sport</category>
     <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/qhMTsLhi.jpg" />
   </programme>
@@ -5828,14 +6149,7 @@
     <category lang="en">Sport</category>
     <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/qhMTsLhi.jpg" />
   </programme>
-  <programme start="20261208201500 +0000" stop="20261208203600 +0000" channel="Starz_criclife3">
-    <title lang="en">ODI Tri - Series 2026 - Pakistan vs Sri Lanka: 1st Match - Cricket Highlights</title>
-    <title lang="ar">كريكيت هايلايتس</title>
-    <desc lang="en">Highlights of a cricket match wherein teams compete against each other in order to emerge victorious and win the coveted title.</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/WklLHqAg.jpg" />
-  </programme>
-  <programme start="20261208203600 +0000" stop="20261208210300 +0000" channel="Starz_criclife3">
+  <programme start="20261208204500 +0000" stop="20261208210300 +0000" channel="Starz_criclife3">
     <title lang="en">1st T20: England vs Sri Lanka - T20 Cricket</title>
     <title lang="ar">تي٢٠ كريكيت</title>
     <desc lang="en">Professional players from different cricketing teams play in the Twenty20 format, competing against each other to win the match.</desc>
@@ -6277,7 +6591,7 @@
   <programme start="20261211100300 +0000" stop="20261211102700 +0000" channel="Starz_criclife3">
     <title lang="en">1st T20: South Africa vs Bangladesh - T20 Cricket</title>
     <title lang="ar">تي٢٠ كريكيت</title>
-    <desc lang="en">Professional players from different cricketing teams play in the Twenty20 format, competing against each other to win the match.</desc>
+    <desc lang="en">Take a look at the highlights of the first T20 cricket match played between South Africa and Bangladesh, as the teams compete for victory.</desc>
     <category lang="en">Sport</category>
     <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/WklLHqAg.jpg" />
   </programme>
@@ -6325,7 +6639,7 @@
   <programme start="20261211183200 +0000" stop="20261211185600 +0000" channel="Starz_criclife3">
     <title lang="en">1st T20: South Africa vs Bangladesh - T20 Cricket</title>
     <title lang="ar">تي٢٠ كريكيت</title>
-    <desc lang="en">Professional players from different cricketing teams play in the Twenty20 format, competing against each other to win the match.</desc>
+    <desc lang="en">Take a look at the highlights of the first T20 cricket match played between South Africa and Bangladesh, as the teams compete for victory.</desc>
     <category lang="en">Sport</category>
     <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/WklLHqAg.jpg" />
   </programme>
@@ -6462,7 +6776,21 @@
     <category lang="en">Sport</category>
     <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p13556473_b_h8_ad.jpg" />
   </programme>
-  <programme start="20261208201500 +0000" stop="20261209010000 +0000" channel="Starz_adsportsasia02">
+  <programme start="20261212202500 +0000" stop="20261212204300 +0000" channel="Starz_criclife3">
+    <title lang="en">Qualifier: Arabian Aces v UAE Bulls - Abu Dhabi T10 League</title>
+    <title lang="ar">أبو ظبي تي تن ليغ</title>
+    <desc lang="en">E31 :</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p17558651_b_h8_aa.jpg" />
+  </programme>
+  <programme start="20261212204300 +0000" stop="20261212210600 +0000" channel="Starz_criclife3">
+    <title lang="en">UAE Bulls vs. Emirates Eagles - Abu Dhabi T10 League</title>
+    <title lang="ar">أبو ظبي تي تن ليغ</title>
+    <desc lang="en">UAE Bulls vs. Emirates Eagles - Abu Dhabi T10 League</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p17558651_b_h8_aa.jpg" />
+  </programme>
+  <programme start="20261208204500 +0000" stop="20261209010000 +0000" channel="Starz_adsportsasia02">
     <title lang="en">Fujairah Inter Arabian Horse Champ</title>
     <title lang="ar">بطولة الفجيرة الدولية للخيول العربية</title>
     <desc lang="en">Telecast of the Fujairah International Arabian Horse Championship, wherein pure-bred Arabian horses compete to win the coveted title.</desc>
@@ -7015,7 +7343,7 @@
     <category lang="en">Sport</category>
     <icon src="https://starzplay-epg-prod-ssl.akamaized.net/poster_streaming/EPG519745_landscape10-34aa5344-9cac-4b81-849f-3cf7e27b65cf.jpg" />
   </programme>
-  <programme start="20261208201500 +0000" stop="20261208210000 +0000" channel="Starz_redbulltv">
+  <programme start="20261208204500 +0000" stop="20261208210000 +0000" channel="Starz_redbulltv">
     <title lang="en">Red Bull TV</title>
     <desc lang="en">Red Bull TV takes you directly into the real-world communities, personalities and moments that push the boundaries of sports and culture.</desc>
     <category lang="en">Sport</category>
@@ -7597,7 +7925,7 @@
     <category lang="en">Sport</category>
     <icon src="https://evisioneand.com/image/catalog/user-8/Red Bull TV_1920x1080.jpg" />
   </programme>
-  <programme start="20261208201500 +0000" stop="20261209030000 +0000" channel="Starz_daznringside">
+  <programme start="20261208204500 +0000" stop="20261209030000 +0000" channel="Starz_daznringside">
     <title lang="en">To Be Announced</title>
     <desc lang="en">Program information is not yet available</desc>
     <category lang="en">Sport</category>
@@ -7783,13 +8111,361 @@
     <category lang="en">Sport</category>
     <icon src="https://d2fw02wfy9kwvd.cloudfront.net/evision/epg/920X1080/DAZN%20Ringside%201920x1080.jpg" />
   </programme>
-  <programme start="20261208201500 +0000" stop="20261208202500 +0000" channel="Starz_superleaguekerala">
-    <title lang="en">Forca Kochi FC vs. Calicut FC - Super League Kerala Highlights</title>
-    <desc lang="en">S2026 , Ep.Forca Kochi FC vs. Calicut FC :</desc>
+  <programme start="20261208204500 +0000" stop="20261208215129 +0000" channel="Starz_fifaplus">
+    <title lang="en">Brazil v China PR | Group D | FIFA Women's World Cup China 2007™ | Full Match Replay</title>
+    <desc lang="en">Watch the full match replay between Brazil and China PR played at Wuhan Five Rings Sports Center Stadium, Wuhan on Saturday, 15 September 2007 at 20:00.</desc>
     <category lang="en">Sport</category>
-    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p34214019_b_h8_aa.jpg" />
+    <icon src="https://partner-upload-assets.wurl.com/sysdata_s_p_a/82456.jpg" />
   </programme>
-  <programme start="20261208202500 +0000" stop="20261208204800 +0000" channel="Starz_superleaguekerala">
+  <programme start="20261208215129 +0000" stop="20261208234503 +0000" channel="Starz_fifaplus">
+    <title lang="en">Germany v Sweden | Round of 16 | FIFA Women's World Cup Canada 2015™ | Full Match Replay</title>
+    <desc lang="en">Watch the full match replay between Germany and Sweden played at Lansdowne Stadium, Ottawa on Saturday, 20 June 2015 at 16:00.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://partner-upload-assets.wurl.com/sysdata_s_p_a/74467.jpg" />
+  </programme>
+  <programme start="20261208234503 +0000" stop="20261209001917 +0000" channel="Starz_fifaplus">
+    <title lang="en">FACTS: Spain v England | Australia/New Zealand 2023</title>
+    <desc lang="en">Spain overcomes England in an unforgettable final in Sydney.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://partner-upload-assets.wurl.com/sysdata_s_p_a/138259.jpg" />
+  </programme>
+  <programme start="20261209001917 +0000" stop="20261209021312 +0000" channel="Starz_fifaplus">
+    <title lang="en">Spain v Netherlands | Group B | 2014 FIFA World Cup Brazil™ | Full Match Replay</title>
+    <desc lang="en">Watch the full match replay from the match between Spain and Netherlands played at Arena Fonte Nova, Salvador on Friday, 13 June 2014.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://partner-upload-assets.wurl.com/sysdata_s_p_a/14K8uMwFPCupjUDtunQ9tu.jpg" />
+  </programme>
+  <programme start="20261209021312 +0000" stop="20261209044725 +0000" channel="Starz_fifaplus">
+    <title lang="en">Argentina v Switzerland | Round of 16 | 2014 FIFA World Cup Brazil™ | Full Match Replay</title>
+    <desc lang="en">Watch the full match replay between Argentina and Switzerland played at Arena de São Paulo, São Paulo on Tuesday, 01 July 2014.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://partner-upload-assets.wurl.com/sysdata_s_p_a/14777.jpg" />
+  </programme>
+  <programme start="20261209044725 +0000" stop="20261209052748 +0000" channel="Starz_fifaplus">
+    <title lang="en">World Champions: France 2018</title>
+    <desc lang="en">The glorious victory of France at the 2018 FIFA World Cup™ in Russia.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://dki01q1l7yn3y.cloudfront.net/thumbnails-platform-prod/assets/cs::content::episodemeta/42037-44085/86399862-default_v2.jpg" />
+  </programme>
+  <programme start="20261209052748 +0000" stop="20261209063257 +0000" channel="Starz_fifaplus">
+    <title lang="en">All Goals | FIFA Women's World Cup Australia &amp; New Zealand 2023™</title>
+    <desc lang="en">Watch all goals scored so far at the FIFA Women's World Cup Australia &amp; New Zealand 2023™.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://partner-upload-assets.wurl.com/sysdata_s_p_a/122770.jpg" />
+  </programme>
+  <programme start="20261209063257 +0000" stop="20261209090442 +0000" channel="Starz_fifaplus">
+    <title lang="en">Real Madrid v Kashima Antlers | Final | FIFA Club World Cup Japan 2016™ | Full Match Replay</title>
+    <desc lang="en">Watch the full match replay from the match between Real Madrid and Kashima Antlers played at Yokohama Stadium, Yokohama on 18 December 2016.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://ingest-assets.wurl.com/428141/145960521-0.jpeg" />
+  </programme>
+  <programme start="20261209090442 +0000" stop="20261209105837 +0000" channel="Starz_fifaplus">
+    <title lang="en">Spain v Netherlands | Group B | 2014 FIFA World Cup Brazil™ | Full Match Replay</title>
+    <desc lang="en">Watch the full match replay from the match between Spain and Netherlands played at Arena Fonte Nova, Salvador on Friday, 13 June 2014.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://partner-upload-assets.wurl.com/sysdata_s_p_a/14K8uMwFPCupjUDtunQ9tu.jpg" />
+  </programme>
+  <programme start="20261209105837 +0000" stop="20261209133251 +0000" channel="Starz_fifaplus">
+    <title lang="en">Argentina v Switzerland | Round of 16 | 2014 FIFA World Cup Brazil™ | Full Match Replay</title>
+    <desc lang="en">Watch the full match replay between Argentina and Switzerland played at Arena de São Paulo, São Paulo on Tuesday, 01 July 2014.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://partner-upload-assets.wurl.com/sysdata_s_p_a/14777.jpg" />
+  </programme>
+  <programme start="20261209133251 +0000" stop="20261209140701 +0000" channel="Starz_fifaplus">
+    <title lang="en">World Champions: France 2018</title>
+    <desc lang="en">The glorious victory of France at the 2018 FIFA World Cup™ in Russia.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://dki01q1l7yn3y.cloudfront.net/thumbnails-platform-prod/assets/cs::content::episodemeta/42037-44085/86399862-default_v2.jpg" />
+  </programme>
+  <programme start="20261209140701 +0000" stop="20261209151211 +0000" channel="Starz_fifaplus">
+    <title lang="en">All Goals | FIFA Women's World Cup Australia &amp; New Zealand 2023™</title>
+    <desc lang="en">Watch all goals scored so far at the FIFA Women's World Cup Australia &amp; New Zealand 2023™.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://partner-upload-assets.wurl.com/sysdata_s_p_a/122770.jpg" />
+  </programme>
+  <programme start="20261209151211 +0000" stop="20261209170505 +0000" channel="Starz_fifaplus">
+    <title lang="en">Spain v Netherlands | Group B | 2014 FIFA World Cup Brazil™ | Full Match Replay</title>
+    <desc lang="en">Watch the full match replay from the match between Spain and Netherlands played at Arena Fonte Nova, Salvador on Friday, 13 June 2014.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://partner-upload-assets.wurl.com/sysdata_s_p_a/14K8uMwFPCupjUDtunQ9tu.jpg" />
+  </programme>
+  <programme start="20261209170505 +0000" stop="20261209193505 +0000" channel="Starz_fifaplus">
+    <title lang="en">Live | FIFA Intercontinetal Cup 2026™ | FIFA Derby of the Americas™</title>
+    <desc lang="en">Live from Qatar with English commentary, Concacaf champions Toluca FC will face the CONMEBOL Libertadores winners SE Palmeiras.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://ingest-assets.wurl.com/428141/145960521-0.jpeg" />
+  </programme>
+  <programme start="20261209193505 +0000" stop="20261209212900 +0000" channel="Starz_fifaplus">
+    <title lang="en">Spain v Netherlands | Group B | 2014 FIFA World Cup Brazil™ | Full Match Replay</title>
+    <desc lang="en">Watch the full match replay from the match between Spain and Netherlands played at Arena Fonte Nova, Salvador on Friday, 13 June 2014.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://partner-upload-assets.wurl.com/sysdata_s_p_a/14K8uMwFPCupjUDtunQ9tu.jpg" />
+  </programme>
+  <programme start="20261209212900 +0000" stop="20261209223410 +0000" channel="Starz_fifaplus">
+    <title lang="en">All Goals | FIFA Women's World Cup Australia &amp; New Zealand 2023™</title>
+    <desc lang="en">Watch all goals scored so far at the FIFA Women's World Cup Australia &amp; New Zealand 2023™.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://partner-upload-assets.wurl.com/sysdata_s_p_a/122770.jpg" />
+  </programme>
+  <programme start="20261209223410 +0000" stop="20261209230820 +0000" channel="Starz_fifaplus">
+    <title lang="en">World Champions: France 2018</title>
+    <desc lang="en">The glorious victory of France at the 2018 FIFA World Cup™ in Russia.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://dki01q1l7yn3y.cloudfront.net/thumbnails-platform-prod/assets/cs::content::episodemeta/42037-44085/86399862-default_v2.jpg" />
+  </programme>
+  <programme start="20261209230820 +0000" stop="20261210001330 +0000" channel="Starz_fifaplus">
+    <title lang="en">All Goals | FIFA Women's World Cup Australia &amp; New Zealand 2023™</title>
+    <desc lang="en">Watch all goals scored so far at the FIFA Women's World Cup Australia &amp; New Zealand 2023™.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://partner-upload-assets.wurl.com/sysdata_s_p_a/122770.jpg" />
+  </programme>
+  <programme start="20261210001330 +0000" stop="20261210020724 +0000" channel="Starz_fifaplus">
+    <title lang="en">Spain v Netherlands | Group B | 2014 FIFA World Cup Brazil™ | Full Match Replay</title>
+    <desc lang="en">Watch the full match replay from the match between Spain and Netherlands played at Arena Fonte Nova, Salvador on Friday, 13 June 2014.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://partner-upload-assets.wurl.com/sysdata_s_p_a/14K8uMwFPCupjUDtunQ9tu.jpg" />
+  </programme>
+  <programme start="20261210020724 +0000" stop="20261210044138 +0000" channel="Starz_fifaplus">
+    <title lang="en">Argentina v Switzerland | Round of 16 | 2014 FIFA World Cup Brazil™ | Full Match Replay</title>
+    <desc lang="en">Watch the full match replay between Argentina and Switzerland played at Arena de São Paulo, São Paulo on Tuesday, 01 July 2014.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://partner-upload-assets.wurl.com/sysdata_s_p_a/14777.jpg" />
+  </programme>
+  <programme start="20261210044138 +0000" stop="20261210052200 +0000" channel="Starz_fifaplus">
+    <title lang="en">World Champions: France 2018</title>
+    <desc lang="en">The glorious victory of France at the 2018 FIFA World Cup™ in Russia.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://dki01q1l7yn3y.cloudfront.net/thumbnails-platform-prod/assets/cs::content::episodemeta/42037-44085/86399862-default_v2.jpg" />
+  </programme>
+  <programme start="20261210052200 +0000" stop="20261210062710 +0000" channel="Starz_fifaplus">
+    <title lang="en">All Goals | FIFA Women's World Cup Australia &amp; New Zealand 2023™</title>
+    <desc lang="en">Watch all goals scored so far at the FIFA Women's World Cup Australia &amp; New Zealand 2023™.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://partner-upload-assets.wurl.com/sysdata_s_p_a/122770.jpg" />
+  </programme>
+  <programme start="20261210062710 +0000" stop="20261210085855 +0000" channel="Starz_fifaplus">
+    <title lang="en">Real Madrid v Kashima Antlers | Final | FIFA Club World Cup Japan 2016™ | Full Match Replay</title>
+    <desc lang="en">Watch the full match replay from the match between Real Madrid and Kashima Antlers played at Yokohama Stadium, Yokohama on 18 December 2016.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://ingest-assets.wurl.com/428141/145960521-0.jpeg" />
+  </programme>
+  <programme start="20261210085855 +0000" stop="20261210105250 +0000" channel="Starz_fifaplus">
+    <title lang="en">Spain v Netherlands | Group B | 2014 FIFA World Cup Brazil™ | Full Match Replay</title>
+    <desc lang="en">Watch the full match replay from the match between Spain and Netherlands played at Arena Fonte Nova, Salvador on Friday, 13 June 2014.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://partner-upload-assets.wurl.com/sysdata_s_p_a/14K8uMwFPCupjUDtunQ9tu.jpg" />
+  </programme>
+  <programme start="20261210105250 +0000" stop="20261210132424 +0000" channel="Starz_fifaplus">
+    <title lang="en">Argentina v Switzerland | Round of 16 | 2014 FIFA World Cup Brazil™ | Full Match Replay</title>
+    <desc lang="en">Watch the full match replay between Argentina and Switzerland played at Arena de São Paulo, São Paulo on Tuesday, 01 July 2014.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://partner-upload-assets.wurl.com/sysdata_s_p_a/14777.jpg" />
+  </programme>
+  <programme start="20261210132424 +0000" stop="20261210134118 +0000" channel="Starz_fifaplus">
+    <title lang="en">Maradona: His Legacy</title>
+    <desc lang="en">All the legendary moments of Diego Armando Maradona's illustrious career.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://partner-upload-assets.wurl.com/sysdata_s_p_a/130517.jpg" />
+  </programme>
+  <programme start="20261210134118 +0000" stop="20261210161118 +0000" channel="Starz_fifaplus">
+    <title lang="en">Live | FIFA U-17 World Cup Qatar 2026™ | Spain v Senegal</title>
+    <desc lang="en">Live coverage of the FIFA U-17 World Cup from Qatar.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://ingest-assets.wurl.com/428141/145960521-0.jpeg" />
+  </programme>
+  <programme start="20261210161118 +0000" stop="20261210181118 +0000" channel="Starz_fifaplus">
+    <title lang="en">Live | FIFA U-17 World Cup Qatar 2026™ | France v Italy</title>
+    <desc lang="en">Live coverage of the FIFA U-17 World Cup from Qatar.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://partner-upload-assets.wurl.com/sysdata_s_p_a/14K8uMwFPCupjUDtunQ9tu.jpg" />
+  </programme>
+  <programme start="20261210181118 +0000" stop="20261210203925 +0000" channel="Starz_fifaplus">
+    <title lang="en">Argentina v Switzerland | Round of 16 | 2014 FIFA World Cup Brazil™ | Full Match Replay</title>
+    <desc lang="en">Watch the full match replay between Argentina and Switzerland played at Arena de São Paulo, São Paulo on Tuesday, 01 July 2014.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://partner-upload-assets.wurl.com/sysdata_s_p_a/14777.jpg" />
+  </programme>
+  <programme start="20261210203925 +0000" stop="20261210211947 +0000" channel="Starz_fifaplus">
+    <title lang="en">World Champions: France 2018</title>
+    <desc lang="en">The glorious victory of France at the 2018 FIFA World Cup™ in Russia.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://dki01q1l7yn3y.cloudfront.net/thumbnails-platform-prod/assets/cs::content::episodemeta/42037-44085/86399862-default_v2.jpg" />
+  </programme>
+  <programme start="20261210211947 +0000" stop="20261210222457 +0000" channel="Starz_fifaplus">
+    <title lang="en">All Goals | FIFA Women's World Cup Australia &amp; New Zealand 2023™</title>
+    <desc lang="en">Watch all goals scored so far at the FIFA Women's World Cup Australia &amp; New Zealand 2023™.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://partner-upload-assets.wurl.com/sysdata_s_p_a/122770.jpg" />
+  </programme>
+  <programme start="20261210222457 +0000" stop="20261211001852 +0000" channel="Starz_fifaplus">
+    <title lang="en">Spain v Netherlands | Group B | 2014 FIFA World Cup Brazil™ | Full Match Replay</title>
+    <desc lang="en">Watch the full match replay from the match between Spain and Netherlands played at Arena Fonte Nova, Salvador on Friday, 13 June 2014.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://partner-upload-assets.wurl.com/sysdata_s_p_a/14K8uMwFPCupjUDtunQ9tu.jpg" />
+  </programme>
+  <programme start="20261211001852 +0000" stop="20261211021119 +0000" channel="Starz_fifaplus">
+    <title lang="en">Chile v Germany | Final | FIFA Confederations Cup Russia 2017™ | Full Match Replay</title>
+    <desc lang="en">Watch the full match replay between Chile and Germany played at Krestovsky Stadium on 2 July 2017.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://partner-upload-assets.wurl.com/sysdata_s_p_a/135550.jpg" />
+  </programme>
+  <programme start="20261211021119 +0000" stop="20261211044455 +0000" channel="Starz_fifaplus">
+    <title lang="en">Germany v Argentina | Final | 2014 FIFA World Cup Brazil™ | Full Match Replay</title>
+    <desc lang="en">Watch the full replay from the match between Germany and Argentina played at Maracanã, Rio de Janeiro on Sunday, 13 July 2014.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://partner-upload-assets.wurl.com/sysdata_s_p_a/1RVVOGHQmVA8puXQU33tCZ.jpg" />
+  </programme>
+  <programme start="20261211044455 +0000" stop="20261211050255 +0000" channel="Starz_fifaplus">
+    <title lang="en">2014 FIFA World Cup Brazil™ | The Final</title>
+    <desc lang="en">Through the stories of those present at the Maracanã, revisit the nail-biting 2014 final between Germany and Argentina.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://partner-upload-assets.wurl.com/sysdata_s_p_a/73450.jpg" />
+  </programme>
+  <programme start="20261211050255 +0000" stop="20261211060652 +0000" channel="Starz_fifaplus">
+    <title lang="en">Road to Maracana | The Official Film of the 2014 FIFA World Cup™</title>
+    <desc lang="en">Relive a FIFA World Cup™ featuring the hypnotising trickery of Neymar, swashbuckling runs of Robben, wonder goals of Messi and a German conquest decorated by an earth-shaking semi-final victory.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://partner-upload-assets.wurl.com/sysdata_s_p_a/2pFUztZuH1dOHcIQw0EZ25.jpg" />
+  </programme>
+  <programme start="20261211060652 +0000" stop="20261211075919 +0000" channel="Starz_fifaplus">
+    <title lang="en">Chile v Germany | Final | FIFA Confederations Cup Russia 2017™ | Full Match Replay</title>
+    <desc lang="en">Watch the full match replay between Chile and Germany played at Krestovsky Stadium on 2 July 2017.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://partner-upload-assets.wurl.com/sysdata_s_p_a/135550.jpg" />
+  </programme>
+  <programme start="20261211075919 +0000" stop="20261211095336 +0000" channel="Starz_fifaplus">
+    <title lang="en">Uruguay v Mexico | Final | FIFA U-17 World Cup Mexico 2011™ | Full Match Replay</title>
+    <desc lang="en">Watch the full match replay between Uruguay and Mexico played at Estadio Azteca, Mexico City on Sunday, 10 July 2011.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://dki01q1l7yn3y.cloudfront.net/thumbnails-platform-prod/assets/cs::content::episodemeta/45076-47124/92702738-Image-1_v1.jpg" />
+  </programme>
+  <programme start="20261211095336 +0000" stop="20261211114609 +0000" channel="Starz_fifaplus">
+    <title lang="en">Japan v England | Semi-finals | FIFA Women's World Cup Canada 2015™ | Full Match Replay</title>
+    <desc lang="en">Watch the full match replay between Japan and England played at Commonwealth Stadium, Edmonton on Wednesday, 01 July 2015 at 17:00.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://partner-upload-assets.wurl.com/sysdata_s_p_a/74590.jpg" />
+  </programme>
+  <programme start="20261211114609 +0000" stop="20261211133836 +0000" channel="Starz_fifaplus">
+    <title lang="en">Chile v Germany | Final | FIFA Confederations Cup Russia 2017™ | Full Match Replay</title>
+    <desc lang="en">Watch the full match replay between Chile and Germany played at Krestovsky Stadium on 2 July 2017.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://partner-upload-assets.wurl.com/sysdata_s_p_a/135550.jpg" />
+  </programme>
+  <programme start="20261211133836 +0000" stop="20261211161212 +0000" channel="Starz_fifaplus">
+    <title lang="en">Germany v Argentina | Final | 2014 FIFA World Cup Brazil™ | Full Match Replay</title>
+    <desc lang="en">Watch the full replay from the match between Germany and Argentina played at Maracanã, Rio de Janeiro on Sunday, 13 July 2014.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://partner-upload-assets.wurl.com/sysdata_s_p_a/1RVVOGHQmVA8puXQU33tCZ.jpg" />
+  </programme>
+  <programme start="20261211161212 +0000" stop="20261211180439 +0000" channel="Starz_fifaplus">
+    <title lang="en">Chile v Germany | Final | FIFA Confederations Cup Russia 2017™ | Full Match Replay</title>
+    <desc lang="en">Watch the full match replay between Chile and Germany played at Krestovsky Stadium on 2 July 2017.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://partner-upload-assets.wurl.com/sysdata_s_p_a/135550.jpg" />
+  </programme>
+  <programme start="20261211180439 +0000" stop="20261211195855 +0000" channel="Starz_fifaplus">
+    <title lang="en">Uruguay v Mexico | Final | FIFA U-17 World Cup Mexico 2011™ | Full Match Replay</title>
+    <desc lang="en">Watch the full match replay between Uruguay and Mexico played at Estadio Azteca, Mexico City on Sunday, 10 July 2011.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://dki01q1l7yn3y.cloudfront.net/thumbnails-platform-prod/assets/cs::content::episodemeta/45076-47124/92702738-Image-1_v1.jpg" />
+  </programme>
+  <programme start="20261211195855 +0000" stop="20261211215128 +0000" channel="Starz_fifaplus">
+    <title lang="en">Japan v England | Semi-finals | FIFA Women's World Cup Canada 2015™ | Full Match Replay</title>
+    <desc lang="en">Watch the full match replay between Japan and England played at Commonwealth Stadium, Edmonton on Wednesday, 01 July 2015 at 17:00.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://partner-upload-assets.wurl.com/sysdata_s_p_a/74590.jpg" />
+  </programme>
+  <programme start="20261211215128 +0000" stop="20261212000000 +0000" channel="Starz_fifaplus">
+    <title lang="en">Germany v Argentina | Final | 2014 FIFA World Cup Brazil™ | Full Match Replay</title>
+    <desc lang="en">Watch the full replay from the match between Germany and Argentina played at Maracanã, Rio de Janeiro on Sunday, 13 July 2014.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://partner-upload-assets.wurl.com/sysdata_s_p_a/1RVVOGHQmVA8puXQU33tCZ.jpg" />
+  </programme>
+  <programme start="20261212000000 +0000" stop="20261212015344 +0000" channel="Starz_fifaplus">
+    <title lang="en">Costa Rica v Brazil | Group E | FIFA Women's World Cup Canada 2015™ | Full Match Replay</title>
+    <desc lang="en">Watch the full match replay between Costa Rica and Brazil played at Moncton Stadium, Moncton on Wednesday, 17 June 2015 at 20:00.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://partner-upload-assets.wurl.com/sysdata_s_p_a/73317.jpg" />
+  </programme>
+  <programme start="20261212015344 +0000" stop="20261212034738 +0000" channel="Starz_fifaplus">
+    <title lang="en">Ecuador v Japan | Group C | FIFA Women's World Cup Canada 2015™ | Full Match Replay</title>
+    <desc lang="en">Watch the full match replay between Ecuador and Japan played at Winnipeg Stadium, Winnipeg on Tuesday, 16 June 2015 at 16:00.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://partner-upload-assets.wurl.com/sysdata_s_p_a/73390.jpg" />
+  </programme>
+  <programme start="20261212034738 +0000" stop="20261212041813 +0000" channel="Starz_fifaplus">
+    <title lang="en">Lucy Bronze | Icons</title>
+    <desc lang="en">Stronger, fitter, faster". No injury was going to stop Lucy Bronze from achieving greatness.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://partner-upload-assets.wurl.com/sysdata_s_p_a/18jFfHPhWLASWPUeorkFP6.jpg" />
+  </programme>
+  <programme start="20261212041813 +0000" stop="20261212044903 +0000" channel="Starz_fifaplus">
+    <title lang="en">Asisat Oshoala | Icons</title>
+    <desc lang="en">From Lagos to the biggest stages in women's football, this is Asisat Oshoala's incredible story.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://partner-upload-assets.wurl.com/sysdata_s_p_a/6JooyHXoGbUB0dKMaNb3QW.jpg" />
+  </programme>
+  <programme start="20261212044903 +0000" stop="20261212064527 +0000" channel="Starz_fifaplus">
+    <title lang="en">England v Colombia | Group F | FIFA Women's World Cup Canada 2015™ | Full Match Replay</title>
+    <desc lang="en">Watch the full match replay between England and Colombia played at Olympic Stadium, Montreal on Wednesday, 17 June 2015 at 16:00.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://partner-upload-assets.wurl.com/sysdata_s_p_a/74571.jpg" />
+  </programme>
+  <programme start="20261212064527 +0000" stop="20261212083904 +0000" channel="Starz_fifaplus">
+    <title lang="en">Germany v Norway | Group B | FIFA Women's World Cup Canada 2015™ | Full Match Replay</title>
+    <desc lang="en">Watch the full match replay between Germany and Norway played at Lansdowne Stadium, Ottawa on Thursday, 11 June 2015 at 16:00.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://partner-upload-assets.wurl.com/sysdata_s_p_a/72820.jpg" />
+  </programme>
+  <programme start="20261212083904 +0000" stop="20261212103248 +0000" channel="Starz_fifaplus">
+    <title lang="en">Costa Rica v Brazil | Group E | FIFA Women's World Cup Canada 2015™ | Full Match Replay</title>
+    <desc lang="en">Watch the full match replay between Costa Rica and Brazil played at Moncton Stadium, Moncton on Wednesday, 17 June 2015 at 20:00.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://partner-upload-assets.wurl.com/sysdata_s_p_a/73317.jpg" />
+  </programme>
+  <programme start="20261212103248 +0000" stop="20261212122643 +0000" channel="Starz_fifaplus">
+    <title lang="en">Ecuador v Japan | Group C | FIFA Women's World Cup Canada 2015™ | Full Match Replay</title>
+    <desc lang="en">Watch the full match replay between Ecuador and Japan played at Winnipeg Stadium, Winnipeg on Tuesday, 16 June 2015 at 16:00.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://partner-upload-assets.wurl.com/sysdata_s_p_a/73390.jpg" />
+  </programme>
+  <programme start="20261212122643 +0000" stop="20261212125718 +0000" channel="Starz_fifaplus">
+    <title lang="en">Lucy Bronze | Icons</title>
+    <desc lang="en">Stronger, fitter, faster". No injury was going to stop Lucy Bronze from achieving greatness.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://partner-upload-assets.wurl.com/sysdata_s_p_a/18jFfHPhWLASWPUeorkFP6.jpg" />
+  </programme>
+  <programme start="20261212125718 +0000" stop="20261212132808 +0000" channel="Starz_fifaplus">
+    <title lang="en">Asisat Oshoala | Icons</title>
+    <desc lang="en">From Lagos to the biggest stages in women's football, this is Asisat Oshoala's incredible story.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://partner-upload-assets.wurl.com/sysdata_s_p_a/6JooyHXoGbUB0dKMaNb3QW.jpg" />
+  </programme>
+  <programme start="20261212132808 +0000" stop="20261212152431 +0000" channel="Starz_fifaplus">
+    <title lang="en">England v Colombia | Group F | FIFA Women's World Cup Canada 2015™ | Full Match Replay</title>
+    <desc lang="en">Watch the full match replay between England and Colombia played at Olympic Stadium, Montreal on Wednesday, 17 June 2015 at 16:00.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://partner-upload-assets.wurl.com/sysdata_s_p_a/74571.jpg" />
+  </programme>
+  <programme start="20261212152431 +0000" stop="20261212171809 +0000" channel="Starz_fifaplus">
+    <title lang="en">Germany v Norway | Group B | FIFA Women's World Cup Canada 2015™ | Full Match Replay</title>
+    <desc lang="en">Watch the full match replay between Germany and Norway played at Lansdowne Stadium, Ottawa on Thursday, 11 June 2015 at 16:00.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://partner-upload-assets.wurl.com/sysdata_s_p_a/72820.jpg" />
+  </programme>
+  <programme start="20261212171809 +0000" stop="20261212191153 +0000" channel="Starz_fifaplus">
+    <title lang="en">Costa Rica v Brazil | Group E | FIFA Women's World Cup Canada 2015™ | Full Match Replay</title>
+    <desc lang="en">Watch the full match replay between Costa Rica and Brazil played at Moncton Stadium, Moncton on Wednesday, 17 June 2015 at 20:00.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://partner-upload-assets.wurl.com/sysdata_s_p_a/73317.jpg" />
+  </programme>
+  <programme start="20261212191153 +0000" stop="20261212210548 +0000" channel="Starz_fifaplus">
+    <title lang="en">Ecuador v Japan | Group C | FIFA Women's World Cup Canada 2015™ | Full Match Replay</title>
+    <desc lang="en">Watch the full match replay between Ecuador and Japan played at Winnipeg Stadium, Winnipeg on Tuesday, 16 June 2015 at 16:00.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://partner-upload-assets.wurl.com/sysdata_s_p_a/73390.jpg" />
+  </programme>
+  <programme start="20261208204500 +0000" stop="20261208204800 +0000" channel="Starz_superleaguekerala">
     <title lang="en">Semifinal 1, Leg 1: Forca Kochi FC vs Malappuram FC - Super League Kerala Highlights</title>
     <desc lang="en">S2026 , Ep.Semifinal 1, Leg 1: Forca Kochi FC vs Malappuram FC :</desc>
     <category lang="en">Sport</category>
@@ -8609,13 +9285,7 @@
     <category lang="en">Sport</category>
     <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p514472_b_h8_dp.jpg" />
   </programme>
-  <programme start="20261208201500 +0000" stop="20261208203000 +0000" channel="Starz_abudhabisportshdr">
-    <title lang="en">Abu Dhabi Sports HDR</title>
-    <desc lang="en">Abu Dhabi Sports HDR</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/xVZXeYBL.jpg" />
-  </programme>
-  <programme start="20261208203000 +0000" stop="20261208213000 +0000" channel="Starz_abudhabisportshdr">
+  <programme start="20261208204500 +0000" stop="20261208213000 +0000" channel="Starz_abudhabisportshdr">
     <title lang="en">Abu Dhabi Sports HDR</title>
     <desc lang="en">Abu Dhabi Sports HDR</desc>
     <category lang="en">Sport</category>
@@ -9191,7 +9861,13 @@
     <category lang="en">Sport</category>
     <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/xVZXeYBL.jpg" />
   </programme>
-  <programme start="20261208201500 +0000" stop="20261208210000 +0000" channel="Starz_admnyastv">
+  <programme start="20261212203000 +0000" stop="20261212213000 +0000" channel="Starz_abudhabisportshdr">
+    <title lang="en">Abu Dhabi Sports HDR</title>
+    <desc lang="en">Abu Dhabi Sports HDR</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/xVZXeYBL.jpg" />
+  </programme>
+  <programme start="20261208204500 +0000" stop="20261208210000 +0000" channel="Starz_admnyastv">
     <title lang="en">Al Ain Falconary Championship 2026-2027</title>
     <desc lang="en">Al Ain Falconary Championship 2026-2027</desc>
     <category lang="en">Sport</category>
@@ -9455,7 +10131,7 @@
     <category lang="en">Sport</category>
     <icon src="http://mena-img-cdn-lb.aws.playco.com/admn-ingest-inhouse/ADMNYASY2025MAR/ADMNYASY2025MAR-landscape-poster-v1.jpg" />
   </programme>
-  <programme start="20261208201500 +0000" stop="20261209023000 +0000" channel="Starz_adfight">
+  <programme start="20261208204500 +0000" stop="20261209023000 +0000" channel="Starz_adfight">
     <title lang="en">Jiu Jitsu President's Cup 2026-2027</title>
     <desc lang="en">Jiu Jitsu President's Cup 2026-2027</desc>
     <category lang="en">Sport</category>
