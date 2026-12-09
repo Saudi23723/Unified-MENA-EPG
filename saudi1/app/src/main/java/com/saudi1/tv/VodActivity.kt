@@ -152,7 +152,7 @@ class VodActivity : BaseActivity() {
         cats = fixed; catAdapter.notifyDataSetChanged()
         // where the screen opens (owner, 27 Nov 2026): Favorites when there are any, else Continue watching when there
         // is something to go on with, else the first group (as soon as the groups are there)
-        val hasResume = Resume.list().any { it.optString("k").startsWith(if (series) "e" else "m") }
+        val hasResume = recentResume().isNotEmpty()
         // (owner, 9 Dec 2026, "A + C": Continue watching is the first thing seen when there is something to go on with)
         val startAt = if (hasResume) 1 else if (favs().isNotEmpty()) 2 else 1
         open(cats[startAt])
@@ -413,8 +413,16 @@ class VodActivity : BaseActivity() {
         }
     }
 
+    /** like the big apps (owner, 9 Dec 2026): what was not watched for 30 days (a movie: 15 days) leaves the row (where
+     *  it was left is kept: opened from its own page it goes on from there), and the row shows the 20 watched last */
+    private fun recentResume(): List<org.json.JSONObject> {
+        Resume.stamp()
+        val cut = System.currentTimeMillis() - (if (series) 30L else 15L) * 86_400_000
+        return Resume.list().filter { it.optString("k").startsWith(if (series) "e" else "m") && it.optLong("at", 0) > cut }.take(20)
+    }
+
     private fun resumeItems() {
-        val l = Resume.list().filter { it.optString("k").startsWith(if (series) "e" else "m") }
+        val l = recentResume()
         sidOf = HashMap(); for (r in l) { val id = r.optString("k").drop(1).toIntOrNull() ?: 0; if (r.optInt("s", 0) != 0) sidOf[id] = r.optInt("s") }
         items = l.map { VodItem(it.optString("k").drop(1).toIntOrNull() ?: 0, it.optString("t"), it.optString("p"), Resume.now(it.optString("u")), "", "") }
     }
@@ -441,7 +449,7 @@ class VodActivity : BaseActivity() {
             val n = org.json.JSONArray()
             rest.drop(1).take(40).forEach { (s2, e2) -> n.put(org.json.JSONArray().put(Vod.episodeUrl(e2.id, e2.ext)).put("$name · S$s2 E${e2.num}").put("e${e2.id}")) }
             Resume.replace(k, org.json.JSONObject().put("k", "e${e.id}").put("t", "$name · S$s E${e.num}").put("p", r.optString("p"))
-                .put("u", Vod.episodeUrl(e.id, e.ext)).put("pos", 0).put("dur", 0).put("s", sid).put("n", n))
+                .put("u", Vod.episodeUrl(e.id, e.ext)).put("pos", 0).put("dur", 0).put("s", sid).put("n", n).put("at", r.optLong("at", System.currentTimeMillis())))
             changed = true
         }
         // never under the hand: while the cards are being browsed the clean list waits for the next visit

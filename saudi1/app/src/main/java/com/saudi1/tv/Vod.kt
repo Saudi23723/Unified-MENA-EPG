@@ -437,13 +437,13 @@ object Resume {
             if (n == null && sid != 0) {
                 // the next episode is not known here: the series stays, and opening it goes to its page on the next one
                 val a = list().toMutableList()
-                a.add(0, JSONObject().put("k", key).put("t", title).put("p", poster).put("u", url).put("pos", 0).put("dur", 0).put("s", sid).put("fin", true))
+                a.add(0, JSONObject().put("k", key).put("t", title).put("p", poster).put("u", url).put("pos", 0).put("dur", 0).put("s", sid).put("fin", true).put("at", System.currentTimeMillis()))
                 App.prefs.edit().putString(lk(), JSONArray(a.take(30)).toString()).apply()
             }
             if (n != null) {
                 val rest = JSONArray(); for (i in 1 until next.length()) rest.put(next.get(i))
                 val a = list().filterNot { it.optString("k") == n.optString(2) || sameSeries(it, sid, n.optString(2), poster) }.toMutableList()
-                a.add(0, JSONObject().put("k", n.optString(2)).put("t", n.optString(1)).put("p", poster).put("u", n.optString(0)).put("pos", 0).put("dur", 0).put("n", rest).put("s", sid))
+                a.add(0, JSONObject().put("k", n.optString(2)).put("t", n.optString(1)).put("p", poster).put("u", n.optString(0)).put("pos", 0).put("dur", 0).put("n", rest).put("s", sid).put("at", System.currentTimeMillis()))
                 App.prefs.edit().putString(lk(), JSONArray(a.take(30)).toString()).apply()
             }
             return
@@ -452,10 +452,16 @@ object Resume {
         else if (pos > (if (sid != 0) 15_000 else 60_000)) {
             e.putLong(pk(key), pos)
             val a = list().filterNot { it.optString("k") == key || sameSeries(it, sid, key, poster) }.toMutableList()
-            a.add(0, JSONObject().put("k", key).put("t", title).put("p", poster).put("u", url).put("pos", pos).put("dur", dur).put("s", sid).apply { if (next != null) put("n", next) })
+            a.add(0, JSONObject().put("k", key).put("t", title).put("p", poster).put("u", url).put("pos", pos).put("dur", dur).put("s", sid).put("at", System.currentTimeMillis()).apply { if (next != null) put("n", next) })
             e.putString(lk(), JSONArray(a.take(30)).toString())
         }
         e.apply()
+    }
+    /** what was kept before the date was saved gets today's date once (so it goes 30 days from now, not at once) */
+    fun stamp() {
+        val l = list(); if (l.none { it.optLong("at", 0) == 0L }) return
+        val now = System.currentTimeMillis(); l.forEach { if (it.optLong("at", 0) == 0L) it.put("at", now) }
+        App.prefs.edit().putString(lk(), JSONArray(l).toString()).apply()
     }
     fun entry(key: String): JSONObject? = list().firstOrNull { it.optString("k") == key }
     fun list(): List<JSONObject> = try {
