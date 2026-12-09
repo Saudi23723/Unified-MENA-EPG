@@ -154,6 +154,13 @@ def main(playlist, out):
         if known is not None:
             dump(known, os.path.join(out, f"known_{kind}.json"))
         keep = {str(c.get("category_id")) for c in shown}
+        # every group the provider sent, with how many titles it has and whether it is shown (names only, no login):
+        # to answer "why is this group missing" at once (owner, 8 Dec 2026: Indian movies 2027)
+        n_in = {}
+        for x in items:
+            n_in[str(x.get("category_id"))] = n_in.get(str(x.get("category_id")), 0) + 1
+        dump([[str(c.get("category_id")), str(c.get("category_name") or ""), n_in.get(str(c.get("category_id")), 0),
+               str(c.get("category_id")) in keep] for c in cats], os.path.join(out, f"all_{kind}_groups.json"))
         items = [x for x in items if str(x.get("category_id")) in keep]
         dump(shown, os.path.join(out, f"{kind}_categories.json"))
         dump(items, os.path.join(out, "vod_streams.json" if kind == "vod" else "series.json"))
