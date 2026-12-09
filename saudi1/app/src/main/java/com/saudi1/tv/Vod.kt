@@ -19,6 +19,77 @@ object Vod {
         r.body!!.string()
     }
 
+    // ---- (owner, 8 Dec 2026: "learn from TiviMate") Strong and Dream4k turn the relay away, so their movies and series
+    // came from GitHub's copy (read every 10 minutes). Now the device asks the provider itself, as TiviMate does: the
+    // groups and each group's titles come straight from the provider. The owner's rules for the groups (the hidden ones,
+    // his order) are applied here the same way the relay applies them; GitHub's copy stays as the fallback.
+    private val DIRECT = setOf("strong", "dream4k")
+    @Volatile private var directFail = 0L
+    private fun direct(): String? {
+        val pl = Prefs.playlist
+        if (pl !in DIRECT || Prefs.server.isEmpty() || System.currentTimeMillis() - directFail < 10 * 60_000L) return null
+        val k = "prov_" + pl + "_" + Integer.toHexString(Prefs.server.hashCode())
+        val have = App.prefs.getString(k, "") ?: ""
+        if (have.isNotEmpty() && System.currentTimeMillis() - App.prefs.getLong(k + "_t", 0) < 86400_000L) return have
+        return try {
+            // the relay sends every other path on to the provider: where it points is the provider's address
+            val c = App.http.newBuilder().followRedirects(false).followSslRedirects(false).callTimeout(8, java.util.concurrent.TimeUnit.SECONDS).build()
+            val loc = c.newCall(Request.Builder().url(Prefs.server.trimEnd('/') + "/saudi-where").build()).execute().use { it.header("Location") }
+            val base = loc?.substringBefore("/saudi-where")?.takeIf { it.startsWith("http") && !it.contains("workers.dev") }
+            if (base != null) App.prefs.edit().putString(k, base).putLong(k + "_t", System.currentTimeMillis()).apply()
+            base ?: have.ifEmpty { null }
+        } catch (e: Exception) { have.ifEmpty { null } }
+    }
+    /** the provider's own answer, or null (then the relay / GitHub copy is asked as before) */
+    private fun <T> fromProvider(action: String, extra: String, read: (java.io.Reader) -> T): T? {
+        val b = direct() ?: return null
+        return try {
+            App.http.newCall(Request.Builder().url("$b/player_api.php?username=${enc(Prefs.user)}&password=${enc(Prefs.pass)}&action=$action$extra").build()).execute().use { r ->
+                if (!r.isSuccessful) throw java.io.IOException("HTTP ${r.code}")
+                read(r.body!!.charStream())
+            }
+        } catch (e: Exception) { directFail = System.currentTimeMillis(); null }
+    }
+    private val ruleCache = HashMap<String, Pair<Long, JSONObject?>>()
+    /** xtream/<playlist>/vod_order.json or series_order.json (no file = no rules); null = could not be read */
+    private fun rules(series: Boolean): JSONObject? {
+        val f = Prefs.playlist + "/" + (if (series) "series_order.json" else "vod_order.json")
+        ruleCache[f]?.let { if (System.currentTimeMillis() - it.first < 10 * 60_000L) return it.second }
+        val j = try { JSONObject(text("https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/main/xtream/$f")) }
+            catch (e: java.io.IOException) { if (e.message == "HTTP 404") JSONObject() else return null } catch (e: Exception) { return null }
+        ruleCache[f] = System.currentTimeMillis() to j
+        return j
+    }
+    private fun rtidy(n: String) = n.replace(Regex("^\\s*\\|[A-Z]{2,6}\\|\\s*✪?\\s*"), "").replace(Regex("^\\s*[A-Z]{2,6}\\s*:\\s*"), "")
+        .replace(Regex("\\s*\\[(\\d{3,4}p)\\]\\s*$", RegexOption.IGNORE_CASE), "").replace("\u0640", "").replace(Regex("\\s+"), " ").trim()
+    /** the relay's rules (cloudflare/worker2.js groups(), tools/vod_patch.py arrange() and with_new()) on the
+     *  provider's groups; null = they could not be applied (the GitHub copy is used then) */
+    private fun arranged(series: Boolean, raw: JSONArray): List<VodCat>? {
+        val w = rules(series) ?: return null
+        val tidy = w.optBoolean("tidy")
+        val all = (0 until raw.length()).map { raw.getJSONObject(it) }.map { it.optString("category_id") to it.optString("category_name") }
+        var cats = all.map { (id, n) -> id to (if (tidy) rtidy(n) else n) }
+        val vis = w.optJSONArray("visible")
+        val pos = HashMap<String, Int>()
+        if (vis != null) for (i in 0 until vis.length()) pos[vis.optString(i).let { if (tidy) rtidy(it) else it.trim() }] = i
+        if (w.optBoolean("only")) cats = cats.filter { it.second.trim() in pos }
+        fun res(k: String) = w.optJSONArray(k)?.let { a -> (0 until a.length()).map { Regex(a.optString(it), RegexOption.IGNORE_CASE) } } ?: emptyList()
+        val first = res("first"); val hide = res("hide")
+        if (hide.isNotEmpty()) cats = cats.filter { c -> hide.none { it.containsMatchIn(c.second) } }
+        fun lead(n: String) = first.indexOfFirst { it.containsMatchIn(n) }.let { if (it < 0) first.size else it }
+        cats = cats.withIndex().sortedWith(compareBy<IndexedValue<Pair<String, String>>>({ lead(it.value.second.trim()).toLong() * 10_000_000L + (pos[it.value.second.trim()] ?: 1_000_000) }, { it.index })).map { it.value }
+        if (w.optBoolean("only")) {
+            // a group the provider added after the owner's list was made shows too, at the end (known_<kind>.json)
+            val known = try {
+                val a = JSONArray(text("https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/live-patch/${Prefs.playlist}/known_${if (series) "series" else "vod"}.json"))
+                (0 until a.length()).map { a.optString(it) }.toHashSet()
+            } catch (e: Exception) { return null }
+            val have = cats.map { it.first }.toHashSet()
+            cats = cats + all.filter { (id, n) -> id !in known && id !in have && hide.none { it.containsMatchIn(n) } }.map { (id, n) -> id to (if (tidy) rtidy(n) else n) }
+        }
+        return cats.map { VodCat(it.first, tidyName(it.second)) }
+    }
+
     private val catCache = HashMap<String, List<VodCat>>()
     private val listCache = HashMap<String, Pair<Long, List<VodItem>>>()
     private val allCache = HashMap<Boolean, Pair<Long, List<VodItem>>>()
@@ -67,8 +138,11 @@ object Vod {
                 }
             } catch (e: Exception) { }
         }
-        val a = JSONArray(text(api(if (series) "get_series_categories" else "get_vod_categories")))
-        val l = (0 until a.length()).map { a.getJSONObject(it) }.map { VodCat(it.optString("category_id"), tidyName(it.optString("category_name"))) }
+        val l = fromProvider(if (series) "get_series_categories" else "get_vod_categories", "") { JSONArray(it.readText()) }
+            ?.let { arranged(series, it) }?.takeIf { it.isNotEmpty() } ?: run {
+            val a = JSONArray(text(api(if (series) "get_series_categories" else "get_vod_categories")))
+            (0 until a.length()).map { a.getJSONObject(it) }.map { VodCat(it.optString("category_id"), tidyName(it.optString("category_name"))) }
+        }
         if (l.isNotEmpty()) try { f.writeText(l.joinToString("\n") { it.id + "\t" + clean(it.name) }) } catch (e: Exception) { }
         catCache[k] = l
         return l
@@ -130,7 +204,8 @@ object Vod {
     /** a group from the provider (and kept on the device) */
     fun list(series: Boolean, cat: String): List<VodItem> {
         val k = (if (series) "s" else "v") + cat
-        val l = App.http.newCall(Request.Builder().url(api(if (series) "get_series" else "get_vod_streams", "&category_id=" + enc(cat))).build()).execute().use { r ->
+        val l = fromProvider(if (series) "get_series" else "get_vod_streams", "&category_id=" + enc(cat)) { parse(it, null) }?.takeIf { it.isNotEmpty() }
+            ?: App.http.newCall(Request.Builder().url(api(if (series) "get_series" else "get_vod_streams", "&category_id=" + enc(cat))).build()).execute().use { r ->
             if (!r.isSuccessful) throw java.io.IOException("HTTP ${r.code}")
             parse(r.body!!.charStream(), null)
         }
