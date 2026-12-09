@@ -1225,13 +1225,13 @@
   "stream_id": 585103,
   "name": "VIP AD Sports 1",
   "group": "🇸🇦 | STC ᴇxᴄʟᴜѕɪᴠᴇ",
-  "epg": "a:Playlist.Logo.AbuDhabiSports1.ae"
+  "epg": "u:Starz_admnadsports1"
  },
  {
   "stream_id": 585104,
   "name": "VIP AD Sports 2",
   "group": "🇸🇦 | STC ᴇxᴄʟᴜѕɪᴠᴇ",
-  "epg": "a:Playlist.Logo.AbuDhabiSports2.ae"
+  "epg": "u:Starz_admnadsports2"
  },
  {
   "stream_id": 585105,
@@ -1464,7 +1464,7 @@
   "stream_id": 585145,
   "name": "VIP Dubai Racing",
   "group": "🇸🇦 | STC ᴇxᴄʟᴜѕɪᴠᴇ",
-  "epg": "u:DubaiRacing.ae"
+  "epg": "a:Playlist.AE1DubaiRacing1ae"
  },
  {
   "stream_id": 585146,
@@ -1950,17 +1950,20 @@
  {
   "stream_id": 585232,
   "name": "VIP thmanyah.1",
-  "group": "🇸🇦 | STC ᴇxᴄʟᴜѕɪᴠᴇ"
+  "group": "🇸🇦 | STC ᴇxᴄʟᴜѕɪᴠᴇ",
+  "epg": "u:Thmanyah1.sa"
  },
  {
   "stream_id": 585233,
   "name": "VIP thmanyah.2",
-  "group": "🇸🇦 | STC ᴇxᴄʟᴜѕɪᴠᴇ"
+  "group": "🇸🇦 | STC ᴇxᴄʟᴜѕɪᴠᴇ",
+  "epg": "u:Thmanyah2.sa"
  },
  {
   "stream_id": 585234,
   "name": "VIP thmanyah.3",
-  "group": "🇸🇦 | STC ᴇxᴄʟᴜѕɪᴠᴇ"
+  "group": "🇸🇦 | STC ᴇxᴄʟᴜѕɪᴠᴇ",
+  "epg": "u:Thmanyah3.sa"
  },
  {
   "stream_id": 585235,
@@ -2369,7 +2372,8 @@
  {
   "stream_id": 585312,
   "name": "VIP Rotana Cinema Egypt",
-  "group": "🇦🇪 | STARZPLAY ꜱᴘᴏʀᴛꜱ"
+  "group": "🇦🇪 | STARZPLAY ꜱᴘᴏʀᴛꜱ",
+  "epg": "u:RotanaCinemaEgypt.sa"
  },
  {
   "stream_id": 585313,
@@ -3289,42 +3293,50 @@
  {
   "stream_id": 4487,
   "name": "Al Kass 1 HD",
-  "group": "🌍 | ARABIC ꜱᴘᴏʀᴛꜱ"
+  "group": "🌍 | ARABIC ꜱᴘᴏʀᴛꜱ",
+  "epg": "u:AlkassOne.qa"
  },
  {
   "stream_id": 4488,
   "name": "Al Kass 2 HD",
-  "group": "🌍 | ARABIC ꜱᴘᴏʀᴛꜱ"
+  "group": "🌍 | ARABIC ꜱᴘᴏʀᴛꜱ",
+  "epg": "u:AlkassTwo.qa"
  },
  {
   "stream_id": 362663,
   "name": "Al Kass 3 HD",
-  "group": "🌍 | ARABIC ꜱᴘᴏʀᴛꜱ"
+  "group": "🌍 | ARABIC ꜱᴘᴏʀᴛꜱ",
+  "epg": "u:AlkassThree.qa"
  },
  {
   "stream_id": 4490,
   "name": "Al Kass 4 HD",
-  "group": "🌍 | ARABIC ꜱᴘᴏʀᴛꜱ"
+  "group": "🌍 | ARABIC ꜱᴘᴏʀᴛꜱ",
+  "epg": "u:AlkassFour.qa"
  },
  {
   "stream_id": 286134,
   "name": "Al Kass 5 HD",
-  "group": "🌍 | ARABIC ꜱᴘᴏʀᴛꜱ"
+  "group": "🌍 | ARABIC ꜱᴘᴏʀᴛꜱ",
+  "epg": "u:AlkassFive.qa"
  },
  {
   "stream_id": 465946,
   "name": "Al Kass 6 HD",
-  "group": "🌍 | ARABIC ꜱᴘᴏʀᴛꜱ"
+  "group": "🌍 | ARABIC ꜱᴘᴏʀᴛꜱ",
+  "epg": "u:AlkassSix.qa"
  },
  {
   "stream_id": 465947,
   "name": "Al Kass 7 HD",
-  "group": "🌍 | ARABIC ꜱᴘᴏʀᴛꜱ"
+  "group": "🌍 | ARABIC ꜱᴘᴏʀᴛꜱ",
+  "epg": "u:AlkassSeven.qa"
  },
  {
   "stream_id": 465948,
   "name": "Al Kass 8 HD",
-  "group": "🌍 | ARABIC ꜱᴘᴏʀᴛꜱ"
+  "group": "🌍 | ARABIC ꜱᴘᴏʀᴛꜱ",
+  "epg": "u:AlkassEight.qa"
  },
  {
   "stream_id": 465949,
@@ -3367,27 +3379,32 @@
  {
   "stream_id": 16177,
   "name": "On Time Sport Plus 4K",
-  "group": "🌍 | ARABIC ꜱᴘᴏʀᴛꜱ"
+  "group": "🌍 | ARABIC ꜱᴘᴏʀᴛꜱ",
+  "epg": "u:ONSportPLUS"
  },
  {
   "stream_id": 70892,
   "name": "On Time Sport Plus HD",
-  "group": "🌍 | ARABIC ꜱᴘᴏʀᴛꜱ"
+  "group": "🌍 | ARABIC ꜱᴘᴏʀᴛꜱ",
+  "epg": "u:ONSportPLUS"
  },
  {
   "stream_id": 588903,
   "name": "On Time Sport Plus SD",
-  "group": "🌍 | ARABIC ꜱᴘᴏʀᴛꜱ"
+  "group": "🌍 | ARABIC ꜱᴘᴏʀᴛꜱ",
+  "epg": "u:ONSportPLUS"
  },
  {
   "stream_id": 62609,
   "name": "On Time Sport Max HD",
-  "group": "🌍 | ARABIC ꜱᴘᴏʀᴛꜱ"
+  "group": "🌍 | ARABIC ꜱᴘᴏʀᴛꜱ",
+  "epg": "u:ONSportMAX"
  },
  {
   "stream_id": 588904,
   "name": "On Time Sport Max SD",
-  "group": "🌍 | ARABIC ꜱᴘᴏʀᴛꜱ"
+  "group": "🌍 | ARABIC ꜱᴘᴏʀᴛꜱ",
+  "epg": "u:ONSportMAX"
  },
  {
   "stream_id": 776,
@@ -8043,7 +8060,7 @@
   "stream_id": 4556,
   "name": "Dubai Racing",
   "group": "🇦🇪 | UAE ▶ الإمارات",
-  "epg": "u:DubaiRacing.ae"
+  "epg": "a:Playlist.AE1DubaiRacing1ae"
  },
  {
   "stream_id": 573768,
@@ -8644,7 +8661,8 @@
  {
   "stream_id": 302623,
   "name": "On Time Sport HD Plus",
-  "group": "🇪🇬 | EGYPT ▶ مصر"
+  "group": "🇪🇬 | EGYPT ▶ مصر",
+  "epg": "u:ONSportPLUS"
  },
  {
   "stream_id": 302624,
