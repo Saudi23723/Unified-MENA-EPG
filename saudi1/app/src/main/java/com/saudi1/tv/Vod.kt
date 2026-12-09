@@ -40,17 +40,6 @@ object Vod {
             base ?: have.ifEmpty { null }
         } catch (e: Exception) { have.ifEmpty { null } }
     }
-    /** a film's / episode's link straight to the provider (owner, 9 Dec 2026: "waiting for the episode to start"):
-     *  the relay only sends it on there anyway, so this saves one trip; the relay's link when the provider is unknown */
-    fun fastUrl(u: String): String {
-        // only what the device already knows (never a network call here: this runs on the screen's own thread)
-        val pl = Prefs.playlist
-        if (pl.isEmpty() || System.currentTimeMillis() - directFail < 10 * 60_000L) return u
-        val b = (App.prefs.getString("prov_" + pl + "_" + Integer.toHexString(Prefs.server.hashCode()), "") ?: "").ifEmpty { return u }
-        val s = Prefs.server.trimEnd('/')
-        if (!u.startsWith(s) || !(u.startsWith("$s/movie/") || u.startsWith("$s/series/"))) return u
-        return b + u.substring(s.length)
-    }
     /** the provider's own answer, or null (then the relay / GitHub copy is asked as before) */
     private fun <T> fromProvider(action: String, extra: String, read: (java.io.Reader) -> T): T? {
         val b = direct() ?: return null

@@ -56,8 +56,7 @@ object Players {
         // films and episodes (owner, 21 Nov 2026: long episodes waited and stopped to load): start after 1.5 s of
         // picture like TiviMate, then keep up to 2 minutes loaded ahead (at most 100 MB, fine for small TVs too), so
         // a slow moment of the provider is covered by what is already loaded
-        // (9 Dec 2026: starts after 0.8 s of picture, was 1.5 s - "is this a normal wait for the episode to start?")
-        else b.setLoadControl(DefaultLoadControl.Builder().setBufferDurationsMs(30_000, 120_000, 800, 3_000)
+        else b.setLoadControl(DefaultLoadControl.Builder().setBufferDurationsMs(30_000, 120_000, 1_500, 3_000)
             .setTargetBufferBytes(100 * 1024 * 1024).setPrioritizeTimeOverSizeThresholds(false).build())
         // (Options › Picture, colour on the GPU, was taken out on 1 Dec 2026: it lagged and spoiled the picture)
         App.prefs.edit().remove("pic_mode").apply()
