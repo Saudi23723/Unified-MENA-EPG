@@ -81,7 +81,7 @@ jobs:
               [ "$?" = 10 ] && age=999999
             fi
             if [ "$c" = 0 ] && [ "$age" -gt 7000 -o "${FORCE_VOD:-}" = 1 ]; then
-              rm -rf "_vod/$p" && python tools/vod_patch.py "$p" "_vod/$p" > "_vmsg_$p.txt" 2>&1
+              rm -rf "_vod/$p" && KNOWN_DIR="_patch/$p" python tools/vod_patch.py "$p" "_vod/$p" > "_vmsg_$p.txt" 2>&1
               v=$?
               tail -2 "_vmsg_$p.txt" >> "_status/$p.txt"; echo "vod exit $v" >> "_status/$p.txt"
               if [ "$v" = 0 ] && [ -f "_vod/$p/vod_categories.json" ]; then

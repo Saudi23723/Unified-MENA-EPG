@@ -1,6 +1,5 @@
 {
-"_note": "Strong movies (owner, 28 Oct 2026): only these groups, in this order; old foreign, OSN+ Movies, Workout and all the EN - groups hidden.",
-"only": true,
+"_note": "Strong movies (owner, 28 Oct 2026): these groups first, in this order; old foreign, OSN+ Movies, Workout and the EN - groups (but UFC and Boxing) hidden. 8 Dec 2026 (owner: \"when the provider adds movie groups they don't show\"): no longer \"only these\" - every other group follows them, so a group the provider adds shows by itself.",
 "visible": [
 "افلام تركية مترجمة",
 "أفلام أجنبية 2026",
@@ -23,5 +22,12 @@
 "UFC ARABIA",
 "افلام تعرض في السينما العربية",
 "أفلام عربية فائقة الوضوح"
+],
+"hide": [
+"OSN",
+"WORKOUT|تمارين",
+"^\\s*EN\\s*-(?!\\s*(UFC|BOXING))",
+"أفلام أجنبي[ةه]\\s*20(0\\d|1\\d|2[0-4])\\b",
+"افلام اجنبي[ةه]\\s*20(0\\d|1\\d|2[0-4])\\b"
 ]
 }

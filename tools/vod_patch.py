@@ -77,6 +77,25 @@ def arrange(cats, want):
     return [c for _, c in order]
 
 
+def with_new(kind, cats, shown, want, known_dir):
+    """(owner, 8 Dec 2026: "when the provider adds movie / series groups they don't show") with an "only these" list,
+    a group the provider adds AFTER the list was made shows too, at the end: the groups there when this began are kept
+    in <known_dir>/known_<kind>.json and stay as the owner left them; anything not among them is new."""
+    if not want.get("only"):
+        return shown, None
+    try:
+        known = set(json.load(open(os.path.join(known_dir, f"known_{kind}.json"), encoding="utf-8")))
+    except Exception:  # noqa: BLE001 - the first time: everything there now is known, nothing is new
+        known = {str(c.get("category_id")) for c in cats}
+    have = {str(c.get("category_id")) for c in shown}
+    hide = [re.compile(f, re.I) for f in want.get("hide") or []]
+    new = [c for c in cats if str(c.get("category_id")) not in known and str(c.get("category_id")) not in have
+           and not any(r.search(str(c.get("category_name") or "")) for r in hide)]
+    if want.get("tidy"):
+        new = [dict(c, category_name=tidy(c.get("category_name"))) for c in new]
+    return shown + new, sorted(known)
+
+
 def main(playlist, out):
     host, user, pw = login()
     if not (host and user and pw):
@@ -105,7 +124,9 @@ def main(playlist, out):
             return 1
         f = os.path.join(ROOT, "xtream", playlist, "vod_order.json" if kind == "vod" else "series_order.json")
         want = json.load(open(f, encoding="utf-8")) if os.path.exists(f) else {}
-        shown = arrange(cats, want)
+        shown, known = with_new(kind, cats, arrange(cats, want), want, os.environ.get("KNOWN_DIR") or out)
+        if known is not None:
+            dump(known, os.path.join(out, f"known_{kind}.json"))
         keep = {str(c.get("category_id")) for c in shown}
         items = [x for x in items if str(x.get("category_id")) in keep]
         dump(shown, os.path.join(out, f"{kind}_categories.json"))
@@ -133,7 +154,7 @@ def changed(playlist, have):
                 return 1
             f = os.path.join(ROOT, "xtream", playlist, "vod_order.json" if kind == "vod" else "series_order.json")
             want = json.load(open(f, encoding="utf-8")) if os.path.exists(f) else {}
-            now = [str(c.get("category_id")) for c in arrange(cats, want)]
+            now = [str(c.get("category_id")) for c in with_new(kind, cats, arrange(cats, want), want, have)[0]]
             try:
                 was = [str(c.get("category_id")) for c in json.load(open(os.path.join(have, f"{kind}_categories.json"), encoding="utf-8"))]
             except Exception:  # noqa: BLE001
