@@ -408,11 +408,6 @@
   <channel id="STC: STAR ACTION  [1080p]"><display-name>STC: STAR ACTION  [1080p]</display-name></channel>
   <channel id="STC: STAR MOVIES  [1080p]"><display-name>STC: STAR MOVIES  [1080p]</display-name></channel>
   <channel id="STC: STAR WORLD  [1080p]"><display-name>STC: STAR WORLD  [1080p]</display-name></channel>
-<programme start="20261208230500 +0000" stop="20261209001500 +0000" channel="ARA: 2M MONDE [1080p]">
-    <title lang="ar">مع الناس</title>
-    <title lang="en">Ma' Al Nas</title>
-    <desc lang="ar">‫‫تستضيف المضيفة شخصيات بارزة من المجتمع المغربي لتسليط الضوء على إنجازاتهم والتحدث عن الصعوبات التي واجهوها.‬‬</desc>
-  </programme>
 <programme start="20261209001500 +0000" stop="20261209010000 +0000" channel="ARA: 2M MONDE [1080p]">
     <title lang="ar">عائلتي</title>
     <title lang="en">Aelati</title>
@@ -8130,6 +8125,9 @@
 <programme start="20261211030000 +0000" stop="20261211031500 +0000" channel="ARA: JORDAN TV [1080p]">
     <title lang="ar">السلام الملكي</title>
   </programme>
+<programme start="20261211031500 +0000" stop="20261211034500 +0000" channel="ARA: JORDAN TV [1080p]">
+    <title lang="ar">القران الكريم - ابتهالات دينية</title>
+  </programme>
 <programme start="20261209000000 +0000" stop="20261209003000 +0000" channel="STC: JORDAN TV  [1080p]">
     <title lang="en">The Window</title>
     <desc lang="en">A quick program that delivers the day's top local news, Sunday through Thursday.</desc>
@@ -8351,6 +8349,9 @@
   </programme>
 <programme start="20261211030000 +0000" stop="20261211031500 +0000" channel="STC: JORDAN TV  [1080p]">
     <title lang="ar">السلام الملكي</title>
+  </programme>
+<programme start="20261211031500 +0000" stop="20261211034500 +0000" channel="STC: JORDAN TV  [1080p]">
+    <title lang="ar">القران الكريم - ابتهالات دينية</title>
   </programme>
 <programme start="20261209000000 +0000" stop="20261209010000 +0000" channel="ARA: LBC SAT [720p]">
     <title lang="ar">كونسرت</title>
@@ -9272,9 +9273,6 @@
     <title lang="en">Bayt Ahli</title>
     <desc lang="ar">‫م1 ، ح8 : ‫عقب خروجه من السجن، تتسبب عودة نوري بإثارة قلق عدوه أبو عدنان، الأمر الذي يؤدي إلى وقوع العديد من المواقف غير المتوقعة.‬‬</desc>
   </programme>
-<programme start="20261208234250 +0000" stop="20261209001240 +0000" channel="STC: MBC 2  [1080p]">
-    <title lang="ar">لم يُعلن البث — No listing published</title>
-  </programme>
 <programme start="20261209001240 +0000" stop="20261209004011 +0000" channel="STC: MBC 2  [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
@@ -9579,9 +9577,6 @@
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
 <programme start="20261211025009 +0000" stop="20261211025637 +0000" channel="STC: MBC 2  [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
-<programme start="20261208234250 +0000" stop="20261209001240 +0000" channel="STC: MBC 3  [1080p]">
-    <title lang="ar">لم يُعلن البث — No listing published</title>
-  </programme>
 <programme start="20261209001240 +0000" stop="20261209004011 +0000" channel="STC: MBC 3  [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
@@ -9886,9 +9881,6 @@
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
 <programme start="20261211025009 +0000" stop="20261211025637 +0000" channel="STC: MBC 3  [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
-<programme start="20261208234250 +0000" stop="20261209001240 +0000" channel="STC: MBC 4  [1080p]">
-    <title lang="ar">لم يُعلن البث — No listing published</title>
-  </programme>
 <programme start="20261209001240 +0000" stop="20261209004011 +0000" channel="STC: MBC 4  [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
@@ -10193,9 +10185,6 @@
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
 <programme start="20261211025009 +0000" stop="20261211025637 +0000" channel="STC: MBC 4  [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
-<programme start="20261208234250 +0000" stop="20261209001240 +0000" channel="ARA: MBC 5 [1080p]">
-    <title lang="ar">لم يُعلن البث — No listing published</title>
-  </programme>
 <programme start="20261209001240 +0000" stop="20261209004011 +0000" channel="ARA: MBC 5 [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
@@ -10500,9 +10489,6 @@
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
 <programme start="20261211025009 +0000" stop="20261211025637 +0000" channel="ARA: MBC 5 [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
-<programme start="20261208234250 +0000" stop="20261209001240 +0000" channel="STC: MBC ACTION  [1080p]">
-    <title lang="ar">لم يُعلن البث — No listing published</title>
-  </programme>
 <programme start="20261209001240 +0000" stop="20261209004011 +0000" channel="STC: MBC ACTION  [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
@@ -10807,9 +10793,6 @@
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
 <programme start="20261211025009 +0000" stop="20261211025637 +0000" channel="STC: MBC ACTION  [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
-<programme start="20261208234250 +0000" stop="20261209001240 +0000" channel="STC: MBC BOLLYWOOD  [1080p]">
-    <title lang="ar">لم يُعلن البث — No listing published</title>
-  </programme>
 <programme start="20261209001240 +0000" stop="20261209004011 +0000" channel="STC: MBC BOLLYWOOD  [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
@@ -11114,9 +11097,6 @@
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
 <programme start="20261211025009 +0000" stop="20261211025637 +0000" channel="STC: MBC BOLLYWOOD  [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
-<programme start="20261208234250 +0000" stop="20261209001240 +0000" channel="STC: MBC DRAMA  [1080p]">
-    <title lang="ar">لم يُعلن البث — No listing published</title>
-  </programme>
 <programme start="20261209001240 +0000" stop="20261209004011 +0000" channel="STC: MBC DRAMA  [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
@@ -11421,9 +11401,6 @@
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
 <programme start="20261211025009 +0000" stop="20261211025637 +0000" channel="STC: MBC DRAMA  [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
-<programme start="20261208234250 +0000" stop="20261209001240 +0000" channel="STC: MBC MASR  [1080p]">
-    <title lang="ar">لم يُعلن البث — No listing published</title>
-  </programme>
 <programme start="20261209001240 +0000" stop="20261209004011 +0000" channel="STC: MBC MASR  [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
@@ -11728,9 +11705,6 @@
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
 <programme start="20261211025009 +0000" stop="20261211025637 +0000" channel="STC: MBC MASR  [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
-<programme start="20261208234250 +0000" stop="20261209001240 +0000" channel="STC: MBC MASR 2  [1080p]">
-    <title lang="ar">لم يُعلن البث — No listing published</title>
-  </programme>
 <programme start="20261209001240 +0000" stop="20261209004011 +0000" channel="STC: MBC MASR 2  [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
@@ -12035,9 +12009,6 @@
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
 <programme start="20261211025009 +0000" stop="20261211025637 +0000" channel="STC: MBC MASR 2  [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
-<programme start="20261208234250 +0000" stop="20261209001240 +0000" channel="STC: MBC MAX  [1080p]">
-    <title lang="ar">لم يُعلن البث — No listing published</title>
-  </programme>
 <programme start="20261209001240 +0000" stop="20261209004011 +0000" channel="STC: MBC MAX  [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
@@ -12342,9 +12313,6 @@
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
 <programme start="20261211025009 +0000" stop="20261211025637 +0000" channel="STC: MBC MAX  [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
-<programme start="20261208234250 +0000" stop="20261209001240 +0000" channel="STC: MBC VARIETY  [1080p]">
-    <title lang="ar">لم يُعلن البث — No listing published</title>
-  </programme>
 <programme start="20261209001240 +0000" stop="20261209004011 +0000" channel="STC: MBC VARIETY  [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
@@ -12649,9 +12617,6 @@
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
 <programme start="20261211025009 +0000" stop="20261211025637 +0000" channel="STC: MBC VARIETY  [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
-<programme start="20261208234250 +0000" stop="20261209001240 +0000" channel="STC: MBC+ DRAMA  [1080p]">
-    <title lang="ar">لم يُعلن البث — No listing published</title>
-  </programme>
 <programme start="20261209001240 +0000" stop="20261209004011 +0000" channel="STC: MBC+ DRAMA  [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
@@ -14476,9 +14441,6 @@
 لا توجد مباراة مؤكدة مجدولة في المصادر الحالية.</desc>
     <category lang="en">Sports</category>
   </programme>
-<programme start="20261208234250 +0000" stop="20261209001240 +0000" channel="STC: ANIMAL PLANET  [1080p]">
-    <title lang="ar">لم يُعلن البث — No listing published</title>
-  </programme>
 <programme start="20261209001240 +0000" stop="20261209004011 +0000" channel="STC: ANIMAL PLANET  [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
@@ -14783,9 +14745,6 @@
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
 <programme start="20261211025009 +0000" stop="20261211025637 +0000" channel="STC: ANIMAL PLANET  [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
-<programme start="20261208234250 +0000" stop="20261209001240 +0000" channel="USA: ANIMAL PLANET WEST [720p]">
-    <title lang="ar">لم يُعلن البث — No listing published</title>
-  </programme>
 <programme start="20261209001240 +0000" stop="20261209004011 +0000" channel="USA: ANIMAL PLANET WEST [720p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
@@ -15090,9 +15049,6 @@
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
 <programme start="20261211025009 +0000" stop="20261211025637 +0000" channel="USA: ANIMAL PLANET WEST [720p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
-<programme start="20261208234250 +0000" stop="20261209001240 +0000" channel="USA: ANIMAL PLANET [720p]">
-    <title lang="ar">لم يُعلن البث — No listing published</title>
-  </programme>
 <programme start="20261209001240 +0000" stop="20261209004011 +0000" channel="USA: ANIMAL PLANET [720p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
@@ -15397,9 +15353,6 @@
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
 <programme start="20261211025009 +0000" stop="20261211025637 +0000" channel="USA: ANIMAL PLANET [720p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
-<programme start="20261208234250 +0000" stop="20261209001240 +0000" channel="OSN: COMDEY [1080p]">
-    <title lang="ar">لم يُعلن البث — No listing published</title>
-  </programme>
 <programme start="20261209001240 +0000" stop="20261209004011 +0000" channel="OSN: COMDEY [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
@@ -15704,9 +15657,6 @@
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
 <programme start="20261211025009 +0000" stop="20261211025637 +0000" channel="OSN: COMDEY [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
-<programme start="20261208234250 +0000" stop="20261209001240 +0000" channel="UK: COMEDY [24/7 O-D] [720p]">
-    <title lang="ar">لم يُعلن البث — No listing published</title>
-  </programme>
 <programme start="20261209001240 +0000" stop="20261209004011 +0000" channel="UK: COMEDY [24/7 O-D] [720p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
@@ -16011,9 +15961,6 @@
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
 <programme start="20261211025009 +0000" stop="20261211025637 +0000" channel="UK: COMEDY [24/7 O-D] [720p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
-<programme start="20261208234250 +0000" stop="20261209001240 +0000" channel="USA: COMEDY TV [720p]">
-    <title lang="ar">لم يُعلن البث — No listing published</title>
-  </programme>
 <programme start="20261209001240 +0000" stop="20261209004011 +0000" channel="USA: COMEDY TV [720p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
@@ -16318,9 +16265,6 @@
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
 <programme start="20261211025009 +0000" stop="20261211025637 +0000" channel="USA: COMEDY TV [720p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
-<programme start="20261208234250 +0000" stop="20261209001240 +0000" channel="OSN: CRIME [1080p]">
-    <title lang="ar">لم يُعلن البث — No listing published</title>
-  </programme>
 <programme start="20261209001240 +0000" stop="20261209004011 +0000" channel="OSN: CRIME [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
@@ -16625,9 +16569,6 @@
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
 <programme start="20261211025009 +0000" stop="20261211025637 +0000" channel="OSN: CRIME [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
-<programme start="20261208234250 +0000" stop="20261209001240 +0000" channel="OSN: DISCOVERY ID [1080p]">
-    <title lang="ar">لم يُعلن البث — No listing published</title>
-  </programme>
 <programme start="20261209001240 +0000" stop="20261209004011 +0000" channel="OSN: DISCOVERY ID [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
@@ -16932,9 +16873,6 @@
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
 <programme start="20261211025009 +0000" stop="20261211025637 +0000" channel="OSN: DISCOVERY ID [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
-<programme start="20261208234250 +0000" stop="20261209001240 +0000" channel="STC: DISCOVERY ID  [1080p]">
-    <title lang="ar">لم يُعلن البث — No listing published</title>
-  </programme>
 <programme start="20261209001240 +0000" stop="20261209004011 +0000" channel="STC: DISCOVERY ID  [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
@@ -17239,9 +17177,6 @@
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
 <programme start="20261211025009 +0000" stop="20261211025637 +0000" channel="STC: DISCOVERY ID  [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
-<programme start="20261208234250 +0000" stop="20261209001240 +0000" channel="USA: ID WEST [720p]">
-    <title lang="ar">لم يُعلن البث — No listing published</title>
-  </programme>
 <programme start="20261209001240 +0000" stop="20261209004011 +0000" channel="USA: ID WEST [720p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
@@ -17546,9 +17481,6 @@
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
 <programme start="20261211025009 +0000" stop="20261211025637 +0000" channel="USA: ID WEST [720p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
-<programme start="20261208234250 +0000" stop="20261209001240 +0000" channel="USA: ID [720p]">
-    <title lang="ar">لم يُعلن البث — No listing published</title>
-  </programme>
 <programme start="20261209001240 +0000" stop="20261209004011 +0000" channel="USA: ID [720p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
@@ -17853,9 +17785,6 @@
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
 <programme start="20261211025009 +0000" stop="20261211025637 +0000" channel="USA: ID [720p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
-<programme start="20261208234250 +0000" stop="20261209001240 +0000" channel="STC: FATAFEAT  [1080p]">
-    <title lang="ar">لم يُعلن البث — No listing published</title>
-  </programme>
 <programme start="20261209001240 +0000" stop="20261209004011 +0000" channel="STC: FATAFEAT  [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
@@ -18160,9 +18089,6 @@
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
 <programme start="20261211025009 +0000" stop="20261211025637 +0000" channel="STC: FATAFEAT  [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
-<programme start="20261208234250 +0000" stop="20261209001240 +0000" channel="OSN: KIDS ZONE [1080p]">
-    <title lang="ar">لم يُعلن البث — No listing published</title>
-  </programme>
 <programme start="20261209001240 +0000" stop="20261209004011 +0000" channel="OSN: KIDS ZONE [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
@@ -18467,9 +18393,6 @@
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
 <programme start="20261211025009 +0000" stop="20261211025637 +0000" channel="OSN: KIDS ZONE [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
-<programme start="20261208234250 +0000" stop="20261209001240 +0000" channel="OSN: KIDS [1080p]">
-    <title lang="ar">لم يُعلن البث — No listing published</title>
-  </programme>
 <programme start="20261209001240 +0000" stop="20261209004011 +0000" channel="OSN: KIDS [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
@@ -18774,9 +18697,6 @@
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
 <programme start="20261211025009 +0000" stop="20261211025637 +0000" channel="OSN: KIDS [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
-<programme start="20261208234250 +0000" stop="20261209001240 +0000" channel="OSN: MOVIES ACTION [1080p]">
-    <title lang="ar">لم يُعلن البث — No listing published</title>
-  </programme>
 <programme start="20261209001240 +0000" stop="20261209004011 +0000" channel="OSN: MOVIES ACTION [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
@@ -19081,9 +19001,6 @@
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
 <programme start="20261211025009 +0000" stop="20261211025637 +0000" channel="OSN: MOVIES ACTION [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
-<programme start="20261208234250 +0000" stop="20261209001240 +0000" channel="OSN: MOVIES FAMILY [1080p]">
-    <title lang="ar">لم يُعلن البث — No listing published</title>
-  </programme>
 <programme start="20261209001240 +0000" stop="20261209004011 +0000" channel="OSN: MOVIES FAMILY [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
@@ -19388,9 +19305,6 @@
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
 <programme start="20261211025009 +0000" stop="20261211025637 +0000" channel="OSN: MOVIES FAMILY [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
-<programme start="20261208234250 +0000" stop="20261209001240 +0000" channel="OSN: MOVIES HOLLYWOOD [1080p]">
-    <title lang="ar">لم يُعلن البث — No listing published</title>
-  </programme>
 <programme start="20261209001240 +0000" stop="20261209004011 +0000" channel="OSN: MOVIES HOLLYWOOD [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
@@ -19695,9 +19609,6 @@
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
 <programme start="20261211025009 +0000" stop="20261211025637 +0000" channel="OSN: MOVIES HOLLYWOOD [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
-<programme start="20261208234250 +0000" stop="20261209001240 +0000" channel="OSN: MOVIES PREMIERE [1080p]">
-    <title lang="ar">لم يُعلن البث — No listing published</title>
-  </programme>
 <programme start="20261209001240 +0000" stop="20261209004011 +0000" channel="OSN: MOVIES PREMIERE [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
@@ -20002,9 +19913,6 @@
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
 <programme start="20261211025009 +0000" stop="20261211025637 +0000" channel="OSN: MOVIES PREMIERE [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
-<programme start="20261208234250 +0000" stop="20261209001240 +0000" channel="BG: NICK JR. [EXTRA]  [1080p]">
-    <title lang="ar">لم يُعلن البث — No listing published</title>
-  </programme>
 <programme start="20261209001240 +0000" stop="20261209004011 +0000" channel="BG: NICK JR. [EXTRA]  [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
@@ -20309,9 +20217,6 @@
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
 <programme start="20261211025009 +0000" stop="20261211025637 +0000" channel="BG: NICK JR. [EXTRA]  [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
-<programme start="20261208234250 +0000" stop="20261209001240 +0000" channel="OSN: NICK JR. [1080p]">
-    <title lang="ar">لم يُعلن البث — No listing published</title>
-  </programme>
 <programme start="20261209001240 +0000" stop="20261209004011 +0000" channel="OSN: NICK JR. [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
@@ -20616,9 +20521,6 @@
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
 <programme start="20261211025009 +0000" stop="20261211025637 +0000" channel="OSN: NICK JR. [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
-<programme start="20261208234250 +0000" stop="20261209001240 +0000" channel="UK-NOWTV: NICK JR [1080p]">
-    <title lang="ar">لم يُعلن البث — No listing published</title>
-  </programme>
 <programme start="20261209001240 +0000" stop="20261209004011 +0000" channel="UK-NOWTV: NICK JR [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
@@ -20923,9 +20825,6 @@
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
 <programme start="20261211025009 +0000" stop="20261211025637 +0000" channel="UK-NOWTV: NICK JR [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
-<programme start="20261208234250 +0000" stop="20261209001240 +0000" channel="UK-NOWTV: NICK JR [720p]">
-    <title lang="ar">لم يُعلن البث — No listing published</title>
-  </programme>
 <programme start="20261209001240 +0000" stop="20261209004011 +0000" channel="UK-NOWTV: NICK JR [720p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
@@ -21230,9 +21129,6 @@
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
 <programme start="20261211025009 +0000" stop="20261211025637 +0000" channel="UK-NOWTV: NICK JR [720p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
-<programme start="20261208234250 +0000" stop="20261209001240 +0000" channel="OSN: NOW [1080p]">
-    <title lang="ar">لم يُعلن البث — No listing published</title>
-  </programme>
 <programme start="20261209001240 +0000" stop="20261209004011 +0000" channel="OSN: NOW [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
@@ -21537,9 +21433,6 @@
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
 <programme start="20261211025009 +0000" stop="20261211025637 +0000" channel="OSN: NOW [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
-<programme start="20261208234250 +0000" stop="20261209001240 +0000" channel="STC: ONE TV  [1080p]">
-    <title lang="ar">لم يُعلن البث — No listing published</title>
-  </programme>
 <programme start="20261209001240 +0000" stop="20261209004011 +0000" channel="STC: ONE TV  [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
@@ -21844,9 +21737,6 @@
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
 <programme start="20261211025009 +0000" stop="20261211025637 +0000" channel="STC: ONE TV  [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
-<programme start="20261208234250 +0000" stop="20261209001240 +0000" channel="USA: TV ONE [720p]">
-    <title lang="ar">لم يُعلن البث — No listing published</title>
-  </programme>
 <programme start="20261209001240 +0000" stop="20261209004011 +0000" channel="USA: TV ONE [720p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
@@ -22151,9 +22041,6 @@
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
 <programme start="20261211025009 +0000" stop="20261211025637 +0000" channel="USA: TV ONE [720p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
-<programme start="20261208234250 +0000" stop="20261209001240 +0000" channel="OSN: SHOWCASE [1080p]">
-    <title lang="ar">لم يُعلن البث — No listing published</title>
-  </programme>
 <programme start="20261209001240 +0000" stop="20261209004011 +0000" channel="OSN: SHOWCASE [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
@@ -22458,9 +22345,6 @@
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
 <programme start="20261211025009 +0000" stop="20261211025637 +0000" channel="OSN: SHOWCASE [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
-<programme start="20261208234250 +0000" stop="20261209001240 +0000" channel="OSN: TLC [1080p]">
-    <title lang="ar">لم يُعلن البث — No listing published</title>
-  </programme>
 <programme start="20261209001240 +0000" stop="20261209004011 +0000" channel="OSN: TLC [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
@@ -22765,9 +22649,6 @@
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
 <programme start="20261211025009 +0000" stop="20261211025637 +0000" channel="OSN: TLC [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
-<programme start="20261208234250 +0000" stop="20261209001240 +0000" channel="STC: TLC  [1080p]">
-    <title lang="ar">لم يُعلن البث — No listing published</title>
-  </programme>
 <programme start="20261209001240 +0000" stop="20261209004011 +0000" channel="STC: TLC  [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
@@ -23072,9 +22953,6 @@
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
 <programme start="20261211025009 +0000" stop="20261211025637 +0000" channel="STC: TLC  [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
-<programme start="20261208234250 +0000" stop="20261209001240 +0000" channel="SW: TLC [1080p]">
-    <title lang="ar">لم يُعلن البث — No listing published</title>
-  </programme>
 <programme start="20261209001240 +0000" stop="20261209004011 +0000" channel="SW: TLC [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
@@ -23379,9 +23257,6 @@
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
 <programme start="20261211025009 +0000" stop="20261211025637 +0000" channel="SW: TLC [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
-<programme start="20261208234250 +0000" stop="20261209001240 +0000" channel="UK: TLC [H265] [1080p]">
-    <title lang="ar">لم يُعلن البث — No listing published</title>
-  </programme>
 <programme start="20261209001240 +0000" stop="20261209004011 +0000" channel="UK: TLC [H265] [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
@@ -23686,9 +23561,6 @@
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
 <programme start="20261211025009 +0000" stop="20261211025637 +0000" channel="UK: TLC [H265] [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
-<programme start="20261208234250 +0000" stop="20261209001240 +0000" channel="UK: TLC [H265] [720p]">
-    <title lang="ar">لم يُعلن البث — No listing published</title>
-  </programme>
 <programme start="20261209001240 +0000" stop="20261209004011 +0000" channel="UK: TLC [H265] [720p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
@@ -23993,9 +23865,6 @@
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
 <programme start="20261211025009 +0000" stop="20261211025637 +0000" channel="UK: TLC [H265] [720p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
-<programme start="20261208234250 +0000" stop="20261209001240 +0000" channel="USA: TLC WEST [1080p]">
-    <title lang="ar">لم يُعلن البث — No listing published</title>
-  </programme>
 <programme start="20261209001240 +0000" stop="20261209004011 +0000" channel="USA: TLC WEST [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
@@ -24300,9 +24169,6 @@
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
 <programme start="20261211025009 +0000" stop="20261211025637 +0000" channel="USA: TLC WEST [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
-<programme start="20261208234250 +0000" stop="20261209001240 +0000" channel="USA: TLC [720p]">
-    <title lang="ar">لم يُعلن البث — No listing published</title>
-  </programme>
 <programme start="20261209001240 +0000" stop="20261209004011 +0000" channel="USA: TLC [720p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
@@ -24607,9 +24473,6 @@
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
 <programme start="20261211025009 +0000" stop="20261211025637 +0000" channel="USA: TLC [720p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
-<programme start="20261208234250 +0000" stop="20261209001240 +0000" channel="OSN: YAHALA [1080p]">
-    <title lang="ar">لم يُعلن البث — No listing published</title>
-  </programme>
 <programme start="20261209001240 +0000" stop="20261209004011 +0000" channel="OSN: YAHALA [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
@@ -24914,9 +24777,6 @@
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
 <programme start="20261211025009 +0000" stop="20261211025637 +0000" channel="OSN: YAHALA [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
-<programme start="20261208234250 +0000" stop="20261209001240 +0000" channel="OSN: YAHALA AFLAM [1080p]">
-    <title lang="ar">لم يُعلن البث — No listing published</title>
-  </programme>
 <programme start="20261209001240 +0000" stop="20261209004011 +0000" channel="OSN: YAHALA AFLAM [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
@@ -25221,9 +25081,6 @@
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
 <programme start="20261211025009 +0000" stop="20261211025637 +0000" channel="OSN: YAHALA AFLAM [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
-<programme start="20261208234250 +0000" stop="20261209001240 +0000" channel="OSN: YAHALA BIL ARABI [1080p]">
-    <title lang="ar">لم يُعلن البث — No listing published</title>
-  </programme>
 <programme start="20261209001240 +0000" stop="20261209004011 +0000" channel="OSN: YAHALA BIL ARABI [1080p]">
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
@@ -27046,6 +26903,11 @@
     <desc lang="ar">"برنامج العالم الكبير" هو فيلم وثائقي يساعدنا في السفر حول العالم بواسطة "رويا لينس" للبحث عن حضارات وثقافات البلدان
 لتكون أقرب إلى المشاهد ، للتعرف على الجانب الآخر من العالم الذي تم التقاطه بواسطة عدسة Roya الخاصة. يتعامل البرنامج أيضًا مع عادات وتقاليد ومعتقدات الشعوب.</desc>
   </programme>
+<programme start="20261211031026 +0000" stop="20261211033408 +0000" channel="ARA: العالم الكبير [1080p]">
+    <title lang="ar">العالم الكبير - العالم الكبير - انجليزي</title>
+    <desc lang="ar">"برنامج العالم الكبير" هو فيلم وثائقي يساعدنا في السفر حول العالم بواسطة "رويا لينس" للبحث عن حضارات وثقافات البلدان
+لتكون أقرب إلى المشاهد ، للتعرف على الجانب الآخر من العالم الذي تم التقاطه بواسطة عدسة Roya الخاصة. يتعامل البرنامج أيضًا مع عادات وتقاليد ومعتقدات الشعوب.</desc>
+  </programme>
 <programme start="20261209000430 +0000" stop="20261209002722 +0000" channel="ARA: DOCUMENTARIES [1080p]">
     <title lang="ar">العالم الكبير - عربي</title>
     <desc lang="ar">"برنامج العالم الكبير" وثائقي تجوب فيه عدسة "رؤيا" العديد من الدول حول العالم، لتجذب من هناك حضارات وثقافات دول العالم لتكون أقرب للمشاهد، للتعرف على الجانب الآخر من العالم الذي تم التقاطها بعدسة رؤيا الخاصة. كما يتناول البرنامج عادات وتقاليد ومعتقدات شعوب العالم لسرد حقائق علمية وتاريخية وسياسية ودينية.</desc>
@@ -27306,10 +27168,6 @@
     <title lang="ar">لم يُعلن البث — No listing published</title>
   </programme>
 <programme start="20261211025009 +0000" stop="20261211025637 +0000" channel="ARA: DOCUMENTARIES [1080p]"><title lang="ar">لم يُعلن البث — No listing published</title></programme>
-<programme start="20261208232401 +0000" stop="20261209001501 +0000" channel="ARA: ROYA KIDS [1080p]">
-    <title lang="ar">الموسم السادس</title>
-    <desc lang="ar">شاهدوا حلقات أهلا سمسم الموسم السادس برنامج مفيد للأطفال و العائلة.</desc>
-  </programme>
 <programme start="20261209001501 +0000" stop="20261209013200 +0000" channel="ARA: ROYA KIDS [1080p]">
     <title lang="ar">فترة الاطفال - أغاني رؤيا أطفال</title>
     <desc lang="ar">اغاني تهدف الى تطوير ومساعدة المهارات التعليمية, التعريفية والإجتماعية لدى الطفل بالإضافة لتطوير الثقة بالنفس وتشجيع حب الاستطلاع. تقدم أغاني رؤيا كيدزعدد من النصائح الصحية والقيم التربوية بطريقة بسيطة وشيقة.</desc>
@@ -27648,6 +27506,10 @@
 <programme start="20261211024644 +0000" stop="20261211031244 +0000" channel="ARA: ROYA KIDS [1080p]">
     <title lang="ar">فترة الاطفال - حديقة سوزي</title>
     <desc lang="ar">سوزي وأصدقائها يعيشون مغامرات ممتعة ومسلية يومياً، في برنامج كرتوني لمرحلة الطفولة المبكرة.</desc>
+  </programme>
+<programme start="20261211031244 +0000" stop="20261211040744 +0000" channel="ARA: ROYA KIDS [1080p]">
+    <title lang="ar">فترة الاطفال - كيت وكايت</title>
+    <desc lang="ar">شاهدوا حلقات برنامج كيت و كايت برنامج للأطفال.</desc>
   </programme>
 <programme start="20261208235543 +0000" stop="20261209001839 +0000" channel="ARA: ROYA KITCHEN [1080p]">
     <title lang="ar">مطبخ رؤيا - نصائح صحية</title>
@@ -30313,11 +30175,6 @@
     <title lang="en">Ma'athen</title>
     <desc lang="ar">‫‫يسلط المضيف الضوء على أشهر المساجد والمآذن في إمارة الشارقة الإماراتية، وذلك لبيان طريقة بنائها بطريقة هندسية مميزة.‬‬</desc>
   </programme>
-<programme start="20261209000700 +0000" stop="20261209001500 +0000" channel="ARA: SHARQIA [1080p]">
-    <title lang="ar">من السوق</title>
-    <title lang="en">Men Al Sooq</title>
-    <desc lang="ar">‫‫يدعو المضيف النساء اللواتي يمتلكن مشاريع صغيرة للتحدث عن مهاراتهن وحرفهن ومنتجاتهن الفريدة في المنطقة الشرقية من الإمارات العربية المتحدة.‬‬</desc>
-  </programme>
 <programme start="20261209001500 +0000" stop="20261209002200 +0000" channel="ARA: SHARQIA [1080p]">
     <title lang="ar">صحتك بيدك</title>
     <title lang="en">Sehtak Be Yadak</title>
@@ -30802,11 +30659,6 @@
     <title lang="ar">من هنا وهناك</title>
     <title lang="en">Men Hona Wa Honak</title>
     <desc lang="en">‫‬</desc>
-  </programme>
-<programme start="20261209000700 +0000" stop="20261209001500 +0000" channel="STC: SHARQIYA FROM KALBA  [1080p]">
-    <title lang="ar">من السوق</title>
-    <title lang="en">Men Al Sooq</title>
-    <desc lang="ar">‫‫يدعو المضيف النساء اللواتي يمتلكن مشاريع صغيرة للتحدث عن مهاراتهن وحرفهن ومنتجاتهن الفريدة في المنطقة الشرقية من الإمارات العربية المتحدة.‬‬</desc>
   </programme>
 <programme start="20261209001500 +0000" stop="20261209002200 +0000" channel="STC: SHARQIYA FROM KALBA  [1080p]">
     <title lang="ar">صحتك بيدك</title>
@@ -32017,6 +31869,11 @@
     <title lang="ar">٤٤ كاتس</title>
     <title lang="en">44 Cats</title>
     <desc lang="ar">‫‫تقوم أربع قطط رائعة بتشكيل فرقة تسمى البافيكاتس تهدف إلى مساعدة المحتاجين وخوض سلسلة من المغامرات المليئة بالإبداع.‬‬</desc>
+  </programme>
+<programme start="20261211031500 +0000" stop="20261211034500 +0000" channel="STC: SPACETOON  [1080p]">
+    <title lang="ar">ماروكو</title>
+    <title lang="en">Maruko</title>
+    <desc lang="ar">‫م2 ، ح49 : ‫تقضي طالبة المدرسة الصغيرة ماروكو معظم وقتها مع رفاقها وعائلتها. تحاول ماروكو بمساعدة جدها إيجاد حلول للمآزق التي تقع فيها.‬‬</desc>
   </programme>
 <programme start="20261208200000 +0000" stop="20261209023000 +0000" channel="ARA: AD SPORT FIGHT  [1080p]">
     <title lang="en">Jiu Jitsu President's Cup 2026-2027</title>
@@ -39369,6 +39226,14 @@ For the first time 11 Teams and 22 Drivers will compete to win the World Formula
     <category lang="ar">الدوري الإنجليزي الممتاز</category>
     <category lang="en">English Premier League</category>
   </programme>
+<programme start="20261211031500 +0000" stop="20261211050500 +0000" channel="ARA: BEIN SPORTS [4K-Q]/[4K-Q] [EVENT]">
+    <title lang="en">Tottenham Hotspur vs Arsenal - English Premier League 2026/2027 - Week 14</title>
+    <desc lang="en">All 380 fixtures from the English premier league are live and exclusive only on beIN SPORTS with a choice of Arabic or English commentary.
+The 2026–27 season consists of 33 weekend and five midweek rounds of matches.
+Arsenal are the defending Champions.</desc>
+    <category lang="ar">الدوري الإنجليزي الممتاز</category>
+    <category lang="en">English Premier League</category>
+  </programme>
 <programme start="20261208224500 +0000" stop="20261209003500 +0000" channel="BE: BEIN [4K-Q]  [[4K-Q]-Q] [[4K-Q]-Q]">
     <title lang="en">Tottenham Hotspur vs Arsenal - English Premier League 2026/2027 - Week 14</title>
     <desc lang="en">All 380 fixtures from the English premier league are live and exclusive only on beIN SPORTS with a choice of Arabic or English commentary.
@@ -39585,6 +39450,14 @@ For the first time 11 Teams and 22 Drivers will compete to win the World Formula
 <programme start="20261211012500 +0000" stop="20261211031500 +0000" channel="BE: BEIN [4K-Q]  [[4K-Q]-Q] [[4K-Q]-Q]">
     <title lang="en">Arsenal v Manchester City - English Premier League 2026/2027</title>
     <desc lang="en">Having lost six consecutive home league games against Manchester City between 2018 and 2023, Arsenal are unbeaten in their last three against them at the Emirates Stadium. Manchester City have won just one of their last six Premier League meetings with Arsenal, though it was in their last meeting in April.</desc>
+    <category lang="ar">الدوري الإنجليزي الممتاز</category>
+    <category lang="en">English Premier League</category>
+  </programme>
+<programme start="20261211031500 +0000" stop="20261211050500 +0000" channel="BE: BEIN [4K-Q]  [[4K-Q]-Q] [[4K-Q]-Q]">
+    <title lang="en">Tottenham Hotspur vs Arsenal - English Premier League 2026/2027 - Week 14</title>
+    <desc lang="en">All 380 fixtures from the English premier league are live and exclusive only on beIN SPORTS with a choice of Arabic or English commentary.
+The 2026–27 season consists of 33 weekend and five midweek rounds of matches.
+Arsenal are the defending Champions.</desc>
     <category lang="ar">الدوري الإنجليزي الممتاز</category>
     <category lang="en">English Premier League</category>
   </programme>
@@ -39807,6 +39680,14 @@ For the first time 11 Teams and 22 Drivers will compete to win the World Formula
     <category lang="ar">الدوري الإنجليزي الممتاز</category>
     <category lang="en">English Premier League</category>
   </programme>
+<programme start="20261211031500 +0000" stop="20261211050500 +0000" channel="NM: BEIN [4K-Q]  [[4K-Q]-Q] [[4K-Q]-Q]">
+    <title lang="en">Tottenham Hotspur vs Arsenal - English Premier League 2026/2027 - Week 14</title>
+    <desc lang="en">All 380 fixtures from the English premier league are live and exclusive only on beIN SPORTS with a choice of Arabic or English commentary.
+The 2026–27 season consists of 33 weekend and five midweek rounds of matches.
+Arsenal are the defending Champions.</desc>
+    <category lang="ar">الدوري الإنجليزي الممتاز</category>
+    <category lang="en">English Premier League</category>
+  </programme>
 <programme start="20261208224500 +0000" stop="20261209003500 +0000" channel="SS: BEIN [4K-Q]  [[4K-Q]-Q] [[4K-Q]-Q]">
     <title lang="en">Tottenham Hotspur vs Arsenal - English Premier League 2026/2027 - Week 14</title>
     <desc lang="en">All 380 fixtures from the English premier league are live and exclusive only on beIN SPORTS with a choice of Arabic or English commentary.
@@ -40023,6 +39904,14 @@ For the first time 11 Teams and 22 Drivers will compete to win the World Formula
 <programme start="20261211012500 +0000" stop="20261211031500 +0000" channel="SS: BEIN [4K-Q]  [[4K-Q]-Q] [[4K-Q]-Q]">
     <title lang="en">Arsenal v Manchester City - English Premier League 2026/2027</title>
     <desc lang="en">Having lost six consecutive home league games against Manchester City between 2018 and 2023, Arsenal are unbeaten in their last three against them at the Emirates Stadium. Manchester City have won just one of their last six Premier League meetings with Arsenal, though it was in their last meeting in April.</desc>
+    <category lang="ar">الدوري الإنجليزي الممتاز</category>
+    <category lang="en">English Premier League</category>
+  </programme>
+<programme start="20261211031500 +0000" stop="20261211050500 +0000" channel="SS: BEIN [4K-Q]  [[4K-Q]-Q] [[4K-Q]-Q]">
+    <title lang="en">Tottenham Hotspur vs Arsenal - English Premier League 2026/2027 - Week 14</title>
+    <desc lang="en">All 380 fixtures from the English premier league are live and exclusive only on beIN SPORTS with a choice of Arabic or English commentary.
+The 2026–27 season consists of 33 weekend and five midweek rounds of matches.
+Arsenal are the defending Champions.</desc>
     <category lang="ar">الدوري الإنجليزي الممتاز</category>
     <category lang="en">English Premier League</category>
   </programme>
@@ -40245,6 +40134,14 @@ For the first time 11 Teams and 22 Drivers will compete to win the World Formula
     <category lang="ar">الدوري الإنجليزي الممتاز</category>
     <category lang="en">English Premier League</category>
   </programme>
+<programme start="20261211031500 +0000" stop="20261211050500 +0000" channel="USA: BEIN SPORTS [720p]">
+    <title lang="en">Tottenham Hotspur vs Arsenal - English Premier League 2026/2027 - Week 14</title>
+    <desc lang="en">All 380 fixtures from the English premier league are live and exclusive only on beIN SPORTS with a choice of Arabic or English commentary.
+The 2026–27 season consists of 33 weekend and five midweek rounds of matches.
+Arsenal are the defending Champions.</desc>
+    <category lang="ar">الدوري الإنجليزي الممتاز</category>
+    <category lang="en">English Premier League</category>
+  </programme>
 <programme start="20261208224500 +0000" stop="20261209003500 +0000" channel="[4K-Q]: BEIN [4K-Q]  [[4K-Q]-Q] [[4K-Q]-Q]">
     <title lang="en">Tottenham Hotspur vs Arsenal - English Premier League 2026/2027 - Week 14</title>
     <desc lang="en">All 380 fixtures from the English premier league are live and exclusive only on beIN SPORTS with a choice of Arabic or English commentary.
@@ -40461,6 +40358,14 @@ For the first time 11 Teams and 22 Drivers will compete to win the World Formula
 <programme start="20261211012500 +0000" stop="20261211031500 +0000" channel="[4K-Q]: BEIN [4K-Q]  [[4K-Q]-Q] [[4K-Q]-Q]">
     <title lang="en">Arsenal v Manchester City - English Premier League 2026/2027</title>
     <desc lang="en">Having lost six consecutive home league games against Manchester City between 2018 and 2023, Arsenal are unbeaten in their last three against them at the Emirates Stadium. Manchester City have won just one of their last six Premier League meetings with Arsenal, though it was in their last meeting in April.</desc>
+    <category lang="ar">الدوري الإنجليزي الممتاز</category>
+    <category lang="en">English Premier League</category>
+  </programme>
+<programme start="20261211031500 +0000" stop="20261211050500 +0000" channel="[4K-Q]: BEIN [4K-Q]  [[4K-Q]-Q] [[4K-Q]-Q]">
+    <title lang="en">Tottenham Hotspur vs Arsenal - English Premier League 2026/2027 - Week 14</title>
+    <desc lang="en">All 380 fixtures from the English premier league are live and exclusive only on beIN SPORTS with a choice of Arabic or English commentary.
+The 2026–27 season consists of 33 weekend and five midweek rounds of matches.
+Arsenal are the defending Champions.</desc>
     <category lang="ar">الدوري الإنجليزي الممتاز</category>
     <category lang="en">English Premier League</category>
   </programme>
@@ -43559,6 +43464,11 @@ For the first time 11 Teams and 22 Drivers will compete to win the World Formula
     <desc lang="ar">أطفال, كوميدي, كرتون, مغامرة, عائلي, رسوم متحركة. يعيش شاكير الأسد مع عائلته الغريبة وأصدقائه المميزين في مدينة إسطنبول المليئة بالسحر والمغامرات، حيث يخوضون معاً مغامرات شيقة عبر الفضاء والعوالم الموازية والأماكن الغامضة المليئة بالمفاجآت والتحديات. صوت: مصطفى أورال, أتيلا سينديل, ليفنت أونسال, ديديم أتليخان, سيما كهرمان. إخراج: كونتاي كومبور. تأل</desc>
     <category lang="ar">برامج الأطفال</category>
   </programme>
+<programme start="20261211031500 +0000" stop="20261211032500 +0000" channel="IT: CARTOONITO [1080p]">
+    <title lang="ar">كينج شاكير (موسم 1، حلقة34)</title>
+    <desc lang="ar">أطفال, كوميدي, كرتون, مغامرة, عائلي, رسوم متحركة. يعيش شاكير الأسد مع عائلته الغريبة وأصدقائه المميزين في مدينة إسطنبول المليئة بالسحر والمغامرات، حيث يخوضون معاً مغامرات شيقة عبر الفضاء والعوالم الموازية والأماكن الغامضة المليئة بالمفاجآت والتحديات. صوت: مصطفى أورال, أتيلا سينديل, ليفنت أونسال, ديديم أتليخان, سيما كهرمان. إخراج: كونتاي كومبور. تأل</desc>
+    <category lang="ar">برامج الأطفال</category>
+  </programme>
 <programme start="20261209000500 +0000" stop="20261209002000 +0000" channel="STC: CARTOONITO  [1080p]">
     <title lang="ar">كينج شاكير (موسم 1، حلقة15)</title>
     <desc lang="ar">أطفال, كوميدي, كرتون, مغامرة, عائلي, رسوم متحركة. يعيش شاكير الأسد مع عائلته الغريبة وأصدقائه المميزين في مدينة إسطنبول المليئة بالسحر والمغامرات، حيث يخوضون معاً مغامرات شيقة عبر الفضاء والعوالم الموازية والأماكن الغامضة المليئة بالمفاجآت والتحديات. صوت: مصطفى أورال, أتيلا سينديل, ليفنت أونسال, ديديم أتليخان, سيما كهرمان. إخراج: كونتاي كومبور. تأل</desc>
@@ -44876,6 +44786,11 @@ For the first time 11 Teams and 22 Drivers will compete to win the World Formula
   </programme>
 <programme start="20261211030000 +0000" stop="20261211031500 +0000" channel="STC: CARTOONITO  [1080p]">
     <title lang="ar">كينج شاكير (موسم 1، حلقة31)</title>
+    <desc lang="ar">أطفال, كوميدي, كرتون, مغامرة, عائلي, رسوم متحركة. يعيش شاكير الأسد مع عائلته الغريبة وأصدقائه المميزين في مدينة إسطنبول المليئة بالسحر والمغامرات، حيث يخوضون معاً مغامرات شيقة عبر الفضاء والعوالم الموازية والأماكن الغامضة المليئة بالمفاجآت والتحديات. صوت: مصطفى أورال, أتيلا سينديل, ليفنت أونسال, ديديم أتليخان, سيما كهرمان. إخراج: كونتاي كومبور. تأل</desc>
+    <category lang="ar">برامج الأطفال</category>
+  </programme>
+<programme start="20261211031500 +0000" stop="20261211032500 +0000" channel="STC: CARTOONITO  [1080p]">
+    <title lang="ar">كينج شاكير (موسم 1، حلقة34)</title>
     <desc lang="ar">أطفال, كوميدي, كرتون, مغامرة, عائلي, رسوم متحركة. يعيش شاكير الأسد مع عائلته الغريبة وأصدقائه المميزين في مدينة إسطنبول المليئة بالسحر والمغامرات، حيث يخوضون معاً مغامرات شيقة عبر الفضاء والعوالم الموازية والأماكن الغامضة المليئة بالمفاجآت والتحديات. صوت: مصطفى أورال, أتيلا سينديل, ليفنت أونسال, ديديم أتليخان, سيما كهرمان. إخراج: كونتاي كومبور. تأل</desc>
     <category lang="ar">برامج الأطفال</category>
   </programme>
@@ -49684,6 +49599,11 @@ For the first time 11 Teams and 22 Drivers will compete to win the World Formula
     <desc lang="ar">أطفال, حركة, خيال علمي, كوميدي, مغامرة, غنائي, عائلي, خيال, رسوم متحركة. تنطلق بيتسي وجيني وسباركس وبدي في مغامرات مثيرة في أدغال كيتيدال البرية مع صديقتهم الجديدة القطة البرية ويلا، حيث يواجهون الأشرار القدامى والخصوم الجدد. صوت: إما بيرمان, بايبر براون, جيكوبي سوين, كارمن كارتر, كروز فلاتو, دي برادلي بيكر. إخراج: أندرو دنكان. تأليف: باولا روزنتال</desc>
     <category lang="ar">برامج الأطفال</category>
   </programme>
+<programme start="20261211031500 +0000" stop="20261211033000 +0000" channel="OSN: DISNEY JUNIOR [1080p]">
+    <title lang="ar">قطط خارقة (موسم 2، حلقة39)</title>
+    <desc lang="ar">أطفال, حركة, كوميدي, مغامرة, عائلي, خيال, رسوم متحركة. يتابع فريق القطط الظريفة الخارقة مغامراتهم في مدينة كيتيديل الجميلة، مجتهدين في الدفاع عن مدينتهم من أشرار جدد وأخطار ليست على البال. صوت: إما بيرمان, بايبر براون, جيكوبي سوين, كارمن كارتر, كروز فلاتو. تمثيل: دي برادلي بيكر. تأليف: باولا روزنتال. إخراج: تشاد فان دي كيري.</desc>
+    <category lang="ar">برامج الأطفال</category>
+  </programme>
 <programme start="20261209000500 +0000" stop="20261209003000 +0000" channel="STC: DISNEY JUNIOR  [1080p]">
     <title lang="ar">البناء (موسم 3، حلقة57)</title>
     <desc lang="ar">أطفال, كوميدي, مغامرة, غنائي, عائلي, رسوم متحركة. فيني كلب ذكي وطموح من فصيلة الكورجي، ورغم أنه الأصغر في فريقه، لديه أفكار عظيمة وقلب جريء؛ وينجح في إثبات فكرة أن جسده الضئيل لا يمنعه من تحقيق إنجازات رائعة. صوت: يوناس كبرياب, سكارليت كيت فيرجسون, كارسون مينيير, ميكا زيلتزر, إيريك بازا. إخراج: أبيجيل نيسبيت. تأليف: ترافيس براون.</desc>
@@ -50737,6 +50657,11 @@ For the first time 11 Teams and 22 Drivers will compete to win the World Formula
 <programme start="20261211025500 +0000" stop="20261211031500 +0000" channel="STC: DISNEY JUNIOR  [1080p]">
     <title lang="ar">القطط الخارقة (موسم 2، حلقة30)</title>
     <desc lang="ar">أطفال, حركة, خيال علمي, كوميدي, مغامرة, غنائي, عائلي, خيال, رسوم متحركة. تنطلق بيتسي وجيني وسباركس وبدي في مغامرات مثيرة في أدغال كيتيدال البرية مع صديقتهم الجديدة القطة البرية ويلا، حيث يواجهون الأشرار القدامى والخصوم الجدد. صوت: إما بيرمان, بايبر براون, جيكوبي سوين, كارمن كارتر, كروز فلاتو, دي برادلي بيكر. إخراج: أندرو دنكان. تأليف: باولا روزنتال</desc>
+    <category lang="ar">برامج الأطفال</category>
+  </programme>
+<programme start="20261211031500 +0000" stop="20261211033000 +0000" channel="STC: DISNEY JUNIOR  [1080p]">
+    <title lang="ar">قطط خارقة (موسم 2، حلقة39)</title>
+    <desc lang="ar">أطفال, حركة, كوميدي, مغامرة, عائلي, خيال, رسوم متحركة. يتابع فريق القطط الظريفة الخارقة مغامراتهم في مدينة كيتيديل الجميلة، مجتهدين في الدفاع عن مدينتهم من أشرار جدد وأخطار ليست على البال. صوت: إما بيرمان, بايبر براون, جيكوبي سوين, كارمن كارتر, كروز فلاتو. تمثيل: دي برادلي بيكر. تأليف: باولا روزنتال. إخراج: تشاد فان دي كيري.</desc>
     <category lang="ar">برامج الأطفال</category>
   </programme>
 <programme start="20261208230000 +0000" stop="20261209010000 +0000" channel="IT: FOOD NETWORK [4K-Q]">
@@ -70789,6 +70714,12 @@ Arsenal are the defending Champions.</desc>
     <category lang="ar">كرة قدم</category>
     <category lang="en">Football</category>
   </programme>
+<programme start="20261211031500 +0000" stop="20261211050000 +0000" channel="ARA: BEIN SPORTS 4 [1080p]">
+    <title lang="en">Galatasaray A.Ş. vs Çaykur Rizespor A.Ş. - Turkish Super League 2027 - MD14</title>
+    <desc lang="en">The Süper Lig is the top tier of Turkish professional football, featuring 18 competing clubs. The current Champions are Galatasaray.</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
 <programme start="20261208223000 +0000" stop="20261209002100 +0000" channel="ARA: BEIN SPORTS 4 [720p]">
     <title lang="en">Rennes vs Brest - French Ligue 1 2026/2027 - Week 13</title>
     <desc lang="en">The last five Ligue 1 matches between Rennes and Brest have produced 25 goals, an average of five per game, which is one more than the 24 goals scored in their previous 12 top-flight encounters. Rennes have lost two of their last three Ligue 1 home games against Brest, despite winning their last encounter at Roazhon Park. Rennes had only lost two o</desc>
@@ -71011,6 +70942,12 @@ Arsenal are the defending Champions.</desc>
     <desc lang="en">Live and exclusive only on beIN, the 2026–27 CAF Confederation Cup is Africa's secondary club football tournament. Algerian club USM Alger are the reigning CAF Confederation Cup champions.</desc>
     <category lang="ar">كرة قدم</category>
     <category lang="en">Football</category>
+  </programme>
+<programme start="20261211031500 +0000" stop="20261211050000 +0000" channel="ARA: BEIN SPORTS 4 [720p]">
+    <title lang="en">Galatasaray A.Ş. vs Çaykur Rizespor A.Ş. - Turkish Super League 2027 - MD14</title>
+    <desc lang="en">The Süper Lig is the top tier of Turkish professional football, featuring 18 competing clubs. The current Champions are Galatasaray.</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
   </programme>
 <programme start="20261208223000 +0000" stop="20261209002100 +0000" channel="ARA: BEIN SPORTS 4 [H265]">
     <title lang="en">Rennes vs Brest - French Ligue 1 2026/2027 - Week 13</title>
@@ -71235,6 +71172,12 @@ Arsenal are the defending Champions.</desc>
     <category lang="ar">كرة قدم</category>
     <category lang="en">Football</category>
   </programme>
+<programme start="20261211031500 +0000" stop="20261211050000 +0000" channel="ARA: BEIN SPORTS 4 [H265]">
+    <title lang="en">Galatasaray A.Ş. vs Çaykur Rizespor A.Ş. - Turkish Super League 2027 - MD14</title>
+    <desc lang="en">The Süper Lig is the top tier of Turkish professional football, featuring 18 competing clubs. The current Champions are Galatasaray.</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
 <programme start="20261208223000 +0000" stop="20261209002100 +0000" channel="ARA: BEIN SPORTS 4 [[4K-Q]-Q]">
     <title lang="en">Rennes vs Brest - French Ligue 1 2026/2027 - Week 13</title>
     <desc lang="en">The last five Ligue 1 matches between Rennes and Brest have produced 25 goals, an average of five per game, which is one more than the 24 goals scored in their previous 12 top-flight encounters. Rennes have lost two of their last three Ligue 1 home games against Brest, despite winning their last encounter at Roazhon Park. Rennes had only lost two o</desc>
@@ -71457,6 +71400,12 @@ Arsenal are the defending Champions.</desc>
     <desc lang="en">Live and exclusive only on beIN, the 2026–27 CAF Confederation Cup is Africa's secondary club football tournament. Algerian club USM Alger are the reigning CAF Confederation Cup champions.</desc>
     <category lang="ar">كرة قدم</category>
     <category lang="en">Football</category>
+  </programme>
+<programme start="20261211031500 +0000" stop="20261211050000 +0000" channel="ARA: BEIN SPORTS 4 [[4K-Q]-Q]">
+    <title lang="en">Galatasaray A.Ş. vs Çaykur Rizespor A.Ş. - Turkish Super League 2027 - MD14</title>
+    <desc lang="en">The Süper Lig is the top tier of Turkish professional football, featuring 18 competing clubs. The current Champions are Galatasaray.</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
   </programme>
 <programme start="20261208223000 +0000" stop="20261209002100 +0000" channel="BEIN SPORT TOD 4 [1080p]">
     <title lang="en">Rennes vs Brest - French Ligue 1 2026/2027 - Week 13</title>
@@ -71681,6 +71630,12 @@ Arsenal are the defending Champions.</desc>
     <category lang="ar">كرة قدم</category>
     <category lang="en">Football</category>
   </programme>
+<programme start="20261211031500 +0000" stop="20261211050000 +0000" channel="BEIN SPORT TOD 4 [1080p]">
+    <title lang="en">Galatasaray A.Ş. vs Çaykur Rizespor A.Ş. - Turkish Super League 2027 - MD14</title>
+    <desc lang="en">The Süper Lig is the top tier of Turkish professional football, featuring 18 competing clubs. The current Champions are Galatasaray.</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
 <programme start="20261208223000 +0000" stop="20261209002100 +0000" channel="BEIN SPORTS4  [[4K-Q]-Q]">
     <title lang="en">Rennes vs Brest - French Ligue 1 2026/2027 - Week 13</title>
     <desc lang="en">The last five Ligue 1 matches between Rennes and Brest have produced 25 goals, an average of five per game, which is one more than the 24 goals scored in their previous 12 top-flight encounters. Rennes have lost two of their last three Ligue 1 home games against Brest, despite winning their last encounter at Roazhon Park. Rennes had only lost two o</desc>
@@ -71903,6 +71858,12 @@ Arsenal are the defending Champions.</desc>
     <desc lang="en">Live and exclusive only on beIN, the 2026–27 CAF Confederation Cup is Africa's secondary club football tournament. Algerian club USM Alger are the reigning CAF Confederation Cup champions.</desc>
     <category lang="ar">كرة قدم</category>
     <category lang="en">Football</category>
+  </programme>
+<programme start="20261211031500 +0000" stop="20261211050000 +0000" channel="BEIN SPORTS4  [[4K-Q]-Q]">
+    <title lang="en">Galatasaray A.Ş. vs Çaykur Rizespor A.Ş. - Turkish Super League 2027 - MD14</title>
+    <desc lang="en">The Süper Lig is the top tier of Turkish professional football, featuring 18 competing clubs. The current Champions are Galatasaray.</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
   </programme>
 <programme start="20261208223000 +0000" stop="20261209002100 +0000" channel="BEIN SPORTS4  [[4K-Q]-Q] [4K-Q]">
     <title lang="en">Rennes vs Brest - French Ligue 1 2026/2027 - Week 13</title>
@@ -72127,6 +72088,12 @@ Arsenal are the defending Champions.</desc>
     <category lang="ar">كرة قدم</category>
     <category lang="en">Football</category>
   </programme>
+<programme start="20261211031500 +0000" stop="20261211050000 +0000" channel="BEIN SPORTS4  [[4K-Q]-Q] [4K-Q]">
+    <title lang="en">Galatasaray A.Ş. vs Çaykur Rizespor A.Ş. - Turkish Super League 2027 - MD14</title>
+    <desc lang="en">The Süper Lig is the top tier of Turkish professional football, featuring 18 competing clubs. The current Champions are Galatasaray.</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
 <programme start="20261208223000 +0000" stop="20261209002100 +0000" channel="BEIN SPORTS4 G [[4K-Q]-Q]">
     <title lang="en">Rennes vs Brest - French Ligue 1 2026/2027 - Week 13</title>
     <desc lang="en">The last five Ligue 1 matches between Rennes and Brest have produced 25 goals, an average of five per game, which is one more than the 24 goals scored in their previous 12 top-flight encounters. Rennes have lost two of their last three Ligue 1 home games against Brest, despite winning their last encounter at Roazhon Park. Rennes had only lost two o</desc>
@@ -72349,6 +72316,12 @@ Arsenal are the defending Champions.</desc>
     <desc lang="en">Live and exclusive only on beIN, the 2026–27 CAF Confederation Cup is Africa's secondary club football tournament. Algerian club USM Alger are the reigning CAF Confederation Cup champions.</desc>
     <category lang="ar">كرة قدم</category>
     <category lang="en">Football</category>
+  </programme>
+<programme start="20261211031500 +0000" stop="20261211050000 +0000" channel="BEIN SPORTS4 G [[4K-Q]-Q]">
+    <title lang="en">Galatasaray A.Ş. vs Çaykur Rizespor A.Ş. - Turkish Super League 2027 - MD14</title>
+    <desc lang="en">The Süper Lig is the top tier of Turkish professional football, featuring 18 competing clubs. The current Champions are Galatasaray.</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
   </programme>
 <programme start="20261208223000 +0000" stop="20261209002100 +0000" channel="CAN: BEIN SPORTS 4 [720p]">
     <title lang="en">Rennes vs Brest - French Ligue 1 2026/2027 - Week 13</title>
@@ -72573,6 +72546,12 @@ Arsenal are the defending Champions.</desc>
     <category lang="ar">كرة قدم</category>
     <category lang="en">Football</category>
   </programme>
+<programme start="20261211031500 +0000" stop="20261211050000 +0000" channel="CAN: BEIN SPORTS 4 [720p]">
+    <title lang="en">Galatasaray A.Ş. vs Çaykur Rizespor A.Ş. - Turkish Super League 2027 - MD14</title>
+    <desc lang="en">The Süper Lig is the top tier of Turkish professional football, featuring 18 competing clubs. The current Champions are Galatasaray.</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
 <programme start="20261208223000 +0000" stop="20261209002100 +0000" channel="HK: BEIN SPORTS 4 644 [1080p]">
     <title lang="en">Rennes vs Brest - French Ligue 1 2026/2027 - Week 13</title>
     <desc lang="en">The last five Ligue 1 matches between Rennes and Brest have produced 25 goals, an average of five per game, which is one more than the 24 goals scored in their previous 12 top-flight encounters. Rennes have lost two of their last three Ligue 1 home games against Brest, despite winning their last encounter at Roazhon Park. Rennes had only lost two o</desc>
@@ -72795,6 +72774,12 @@ Arsenal are the defending Champions.</desc>
     <desc lang="en">Live and exclusive only on beIN, the 2026–27 CAF Confederation Cup is Africa's secondary club football tournament. Algerian club USM Alger are the reigning CAF Confederation Cup champions.</desc>
     <category lang="ar">كرة قدم</category>
     <category lang="en">Football</category>
+  </programme>
+<programme start="20261211031500 +0000" stop="20261211050000 +0000" channel="HK: BEIN SPORTS 4 644 [1080p]">
+    <title lang="en">Galatasaray A.Ş. vs Çaykur Rizespor A.Ş. - Turkish Super League 2027 - MD14</title>
+    <desc lang="en">The Süper Lig is the top tier of Turkish professional football, featuring 18 competing clubs. The current Champions are Galatasaray.</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
   </programme>
 <programme start="20261208223000 +0000" stop="20261209002100 +0000" channel="TR: BEIN SPORTS 4 [720p]">
     <title lang="en">Rennes vs Brest - French Ligue 1 2026/2027 - Week 13</title>
@@ -73019,6 +73004,12 @@ Arsenal are the defending Champions.</desc>
     <category lang="ar">كرة قدم</category>
     <category lang="en">Football</category>
   </programme>
+<programme start="20261211031500 +0000" stop="20261211050000 +0000" channel="TR: BEIN SPORTS 4 [720p]">
+    <title lang="en">Galatasaray A.Ş. vs Çaykur Rizespor A.Ş. - Turkish Super League 2027 - MD14</title>
+    <desc lang="en">The Süper Lig is the top tier of Turkish professional football, featuring 18 competing clubs. The current Champions are Galatasaray.</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
 <programme start="20261208223000 +0000" stop="20261209002100 +0000" channel="TR: BEIN SPORTS 4 [720p] [1080p]">
     <title lang="en">Rennes vs Brest - French Ligue 1 2026/2027 - Week 13</title>
     <desc lang="en">The last five Ligue 1 matches between Rennes and Brest have produced 25 goals, an average of five per game, which is one more than the 24 goals scored in their previous 12 top-flight encounters. Rennes have lost two of their last three Ligue 1 home games against Brest, despite winning their last encounter at Roazhon Park. Rennes had only lost two o</desc>
@@ -73241,6 +73232,12 @@ Arsenal are the defending Champions.</desc>
     <desc lang="en">Live and exclusive only on beIN, the 2026–27 CAF Confederation Cup is Africa's secondary club football tournament. Algerian club USM Alger are the reigning CAF Confederation Cup champions.</desc>
     <category lang="ar">كرة قدم</category>
     <category lang="en">Football</category>
+  </programme>
+<programme start="20261211031500 +0000" stop="20261211050000 +0000" channel="TR: BEIN SPORTS 4 [720p] [1080p]">
+    <title lang="en">Galatasaray A.Ş. vs Çaykur Rizespor A.Ş. - Turkish Super League 2027 - MD14</title>
+    <desc lang="en">The Süper Lig is the top tier of Turkish professional football, featuring 18 competing clubs. The current Champions are Galatasaray.</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
   </programme>
 <programme start="20261208223000 +0000" stop="20261209002100 +0000" channel="USA: BEIN SPORTS 4 [720p]">
     <title lang="en">Rennes vs Brest - French Ligue 1 2026/2027 - Week 13</title>
@@ -73465,6 +73462,12 @@ Arsenal are the defending Champions.</desc>
     <category lang="ar">كرة قدم</category>
     <category lang="en">Football</category>
   </programme>
+<programme start="20261211031500 +0000" stop="20261211050000 +0000" channel="USA: BEIN SPORTS 4 [720p]">
+    <title lang="en">Galatasaray A.Ş. vs Çaykur Rizespor A.Ş. - Turkish Super League 2027 - MD14</title>
+    <desc lang="en">The Süper Lig is the top tier of Turkish professional football, featuring 18 competing clubs. The current Champions are Galatasaray.</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
 <programme start="20261208221500 +0000" stop="20261209003000 +0000" channel="ARA: BEIN SPORTS 5 [1080p]">
     <title lang="en">Viking vs Feyenoord -UEFA Champions League MD6</title>
     <desc lang="en">This will be the first meeting between Viking and Feyenoord, and first UEFA Champions League game between Norwegian and Dutch sides since PSV 1-0 Rosenborg in November 2004. Feyenoord are unbeaten in their four games against Norwegian sides, winning each of the last three. The most recent of those did come over two decades ago, however, winning 4-1</desc>
@@ -73659,6 +73662,12 @@ Group B
 Hisor Central Stadium Stadium</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
+  </programme>
+<programme start="20261211031500 +0000" stop="20261211050000 +0000" channel="ARA: BEIN SPORTS 5 [1080p]">
+    <title lang="en">Slovan Bratislava vs Shakhtar Donetsk - UEFA Champions League MD6</title>
+    <desc lang="en">Slovan Bratislava have never faced a Ukrainian opponent in European competition, nor have Shakhtar Donetsk faced a Slovakian team previously. This will be just the second European Cup/UEFA Champions League fixture between Slovakian and Ukrainian sides, after a pair of last 16 meetings between Spartak Trnava and Zorya Luhansk in 1973-74.</desc>
+    <category lang="ar">دوري أبطال أوروبا لكرة القدم</category>
+    <category lang="en">UEFA Champions League</category>
   </programme>
 <programme start="20261208221500 +0000" stop="20261209003000 +0000" channel="ARA: BEIN SPORTS 5 [720p]">
     <title lang="en">Viking vs Feyenoord -UEFA Champions League MD6</title>
@@ -73855,6 +73864,12 @@ Hisor Central Stadium Stadium</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
+<programme start="20261211031500 +0000" stop="20261211050000 +0000" channel="ARA: BEIN SPORTS 5 [720p]">
+    <title lang="en">Slovan Bratislava vs Shakhtar Donetsk - UEFA Champions League MD6</title>
+    <desc lang="en">Slovan Bratislava have never faced a Ukrainian opponent in European competition, nor have Shakhtar Donetsk faced a Slovakian team previously. This will be just the second European Cup/UEFA Champions League fixture between Slovakian and Ukrainian sides, after a pair of last 16 meetings between Spartak Trnava and Zorya Luhansk in 1973-74.</desc>
+    <category lang="ar">دوري أبطال أوروبا لكرة القدم</category>
+    <category lang="en">UEFA Champions League</category>
+  </programme>
 <programme start="20261208221500 +0000" stop="20261209003000 +0000" channel="ARA: BEIN SPORTS 5 [H265]">
     <title lang="en">Viking vs Feyenoord -UEFA Champions League MD6</title>
     <desc lang="en">This will be the first meeting between Viking and Feyenoord, and first UEFA Champions League game between Norwegian and Dutch sides since PSV 1-0 Rosenborg in November 2004. Feyenoord are unbeaten in their four games against Norwegian sides, winning each of the last three. The most recent of those did come over two decades ago, however, winning 4-1</desc>
@@ -74049,6 +74064,12 @@ Group B
 Hisor Central Stadium Stadium</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
+  </programme>
+<programme start="20261211031500 +0000" stop="20261211050000 +0000" channel="ARA: BEIN SPORTS 5 [H265]">
+    <title lang="en">Slovan Bratislava vs Shakhtar Donetsk - UEFA Champions League MD6</title>
+    <desc lang="en">Slovan Bratislava have never faced a Ukrainian opponent in European competition, nor have Shakhtar Donetsk faced a Slovakian team previously. This will be just the second European Cup/UEFA Champions League fixture between Slovakian and Ukrainian sides, after a pair of last 16 meetings between Spartak Trnava and Zorya Luhansk in 1973-74.</desc>
+    <category lang="ar">دوري أبطال أوروبا لكرة القدم</category>
+    <category lang="en">UEFA Champions League</category>
   </programme>
 <programme start="20261208221500 +0000" stop="20261209003000 +0000" channel="ARA: BEIN SPORTS 5 [[4K-Q]-Q]">
     <title lang="en">Viking vs Feyenoord -UEFA Champions League MD6</title>
@@ -74245,6 +74266,12 @@ Hisor Central Stadium Stadium</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
+<programme start="20261211031500 +0000" stop="20261211050000 +0000" channel="ARA: BEIN SPORTS 5 [[4K-Q]-Q]">
+    <title lang="en">Slovan Bratislava vs Shakhtar Donetsk - UEFA Champions League MD6</title>
+    <desc lang="en">Slovan Bratislava have never faced a Ukrainian opponent in European competition, nor have Shakhtar Donetsk faced a Slovakian team previously. This will be just the second European Cup/UEFA Champions League fixture between Slovakian and Ukrainian sides, after a pair of last 16 meetings between Spartak Trnava and Zorya Luhansk in 1973-74.</desc>
+    <category lang="ar">دوري أبطال أوروبا لكرة القدم</category>
+    <category lang="en">UEFA Champions League</category>
+  </programme>
 <programme start="20261208221500 +0000" stop="20261209003000 +0000" channel="BEIN SPORT TOD 5 [1080p]">
     <title lang="en">Viking vs Feyenoord -UEFA Champions League MD6</title>
     <desc lang="en">This will be the first meeting between Viking and Feyenoord, and first UEFA Champions League game between Norwegian and Dutch sides since PSV 1-0 Rosenborg in November 2004. Feyenoord are unbeaten in their four games against Norwegian sides, winning each of the last three. The most recent of those did come over two decades ago, however, winning 4-1</desc>
@@ -74439,6 +74466,12 @@ Group B
 Hisor Central Stadium Stadium</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
+  </programme>
+<programme start="20261211031500 +0000" stop="20261211050000 +0000" channel="BEIN SPORT TOD 5 [1080p]">
+    <title lang="en">Slovan Bratislava vs Shakhtar Donetsk - UEFA Champions League MD6</title>
+    <desc lang="en">Slovan Bratislava have never faced a Ukrainian opponent in European competition, nor have Shakhtar Donetsk faced a Slovakian team previously. This will be just the second European Cup/UEFA Champions League fixture between Slovakian and Ukrainian sides, after a pair of last 16 meetings between Spartak Trnava and Zorya Luhansk in 1973-74.</desc>
+    <category lang="ar">دوري أبطال أوروبا لكرة القدم</category>
+    <category lang="en">UEFA Champions League</category>
   </programme>
 <programme start="20261208221500 +0000" stop="20261209003000 +0000" channel="BEIN SPORTS5  [[4K-Q]-Q]">
     <title lang="en">Viking vs Feyenoord -UEFA Champions League MD6</title>
@@ -74635,6 +74668,12 @@ Hisor Central Stadium Stadium</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
+<programme start="20261211031500 +0000" stop="20261211050000 +0000" channel="BEIN SPORTS5  [[4K-Q]-Q]">
+    <title lang="en">Slovan Bratislava vs Shakhtar Donetsk - UEFA Champions League MD6</title>
+    <desc lang="en">Slovan Bratislava have never faced a Ukrainian opponent in European competition, nor have Shakhtar Donetsk faced a Slovakian team previously. This will be just the second European Cup/UEFA Champions League fixture between Slovakian and Ukrainian sides, after a pair of last 16 meetings between Spartak Trnava and Zorya Luhansk in 1973-74.</desc>
+    <category lang="ar">دوري أبطال أوروبا لكرة القدم</category>
+    <category lang="en">UEFA Champions League</category>
+  </programme>
 <programme start="20261208221500 +0000" stop="20261209003000 +0000" channel="BEIN SPORTS5  [[4K-Q]-Q] [4K-Q]">
     <title lang="en">Viking vs Feyenoord -UEFA Champions League MD6</title>
     <desc lang="en">This will be the first meeting between Viking and Feyenoord, and first UEFA Champions League game between Norwegian and Dutch sides since PSV 1-0 Rosenborg in November 2004. Feyenoord are unbeaten in their four games against Norwegian sides, winning each of the last three. The most recent of those did come over two decades ago, however, winning 4-1</desc>
@@ -74829,6 +74868,12 @@ Group B
 Hisor Central Stadium Stadium</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
+  </programme>
+<programme start="20261211031500 +0000" stop="20261211050000 +0000" channel="BEIN SPORTS5  [[4K-Q]-Q] [4K-Q]">
+    <title lang="en">Slovan Bratislava vs Shakhtar Donetsk - UEFA Champions League MD6</title>
+    <desc lang="en">Slovan Bratislava have never faced a Ukrainian opponent in European competition, nor have Shakhtar Donetsk faced a Slovakian team previously. This will be just the second European Cup/UEFA Champions League fixture between Slovakian and Ukrainian sides, after a pair of last 16 meetings between Spartak Trnava and Zorya Luhansk in 1973-74.</desc>
+    <category lang="ar">دوري أبطال أوروبا لكرة القدم</category>
+    <category lang="en">UEFA Champions League</category>
   </programme>
 <programme start="20261208221500 +0000" stop="20261209003000 +0000" channel="BEIN SPORTS5 G [[4K-Q]-Q]">
     <title lang="en">Viking vs Feyenoord -UEFA Champions League MD6</title>
@@ -75025,6 +75070,12 @@ Hisor Central Stadium Stadium</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
+<programme start="20261211031500 +0000" stop="20261211050000 +0000" channel="BEIN SPORTS5 G [[4K-Q]-Q]">
+    <title lang="en">Slovan Bratislava vs Shakhtar Donetsk - UEFA Champions League MD6</title>
+    <desc lang="en">Slovan Bratislava have never faced a Ukrainian opponent in European competition, nor have Shakhtar Donetsk faced a Slovakian team previously. This will be just the second European Cup/UEFA Champions League fixture between Slovakian and Ukrainian sides, after a pair of last 16 meetings between Spartak Trnava and Zorya Luhansk in 1973-74.</desc>
+    <category lang="ar">دوري أبطال أوروبا لكرة القدم</category>
+    <category lang="en">UEFA Champions League</category>
+  </programme>
 <programme start="20261208221500 +0000" stop="20261209003000 +0000" channel="CAN: BEIN SPORTS 5 [720p]">
     <title lang="en">Viking vs Feyenoord -UEFA Champions League MD6</title>
     <desc lang="en">This will be the first meeting between Viking and Feyenoord, and first UEFA Champions League game between Norwegian and Dutch sides since PSV 1-0 Rosenborg in November 2004. Feyenoord are unbeaten in their four games against Norwegian sides, winning each of the last three. The most recent of those did come over two decades ago, however, winning 4-1</desc>
@@ -75219,6 +75270,12 @@ Group B
 Hisor Central Stadium Stadium</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
+  </programme>
+<programme start="20261211031500 +0000" stop="20261211050000 +0000" channel="CAN: BEIN SPORTS 5 [720p]">
+    <title lang="en">Slovan Bratislava vs Shakhtar Donetsk - UEFA Champions League MD6</title>
+    <desc lang="en">Slovan Bratislava have never faced a Ukrainian opponent in European competition, nor have Shakhtar Donetsk faced a Slovakian team previously. This will be just the second European Cup/UEFA Champions League fixture between Slovakian and Ukrainian sides, after a pair of last 16 meetings between Spartak Trnava and Zorya Luhansk in 1973-74.</desc>
+    <category lang="ar">دوري أبطال أوروبا لكرة القدم</category>
+    <category lang="en">UEFA Champions League</category>
   </programme>
 <programme start="20261208221500 +0000" stop="20261209003000 +0000" channel="HK: BEIN SPORTS 5 645 [1080p]">
     <title lang="en">Viking vs Feyenoord -UEFA Champions League MD6</title>
@@ -75415,6 +75472,12 @@ Hisor Central Stadium Stadium</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
+<programme start="20261211031500 +0000" stop="20261211050000 +0000" channel="HK: BEIN SPORTS 5 645 [1080p]">
+    <title lang="en">Slovan Bratislava vs Shakhtar Donetsk - UEFA Champions League MD6</title>
+    <desc lang="en">Slovan Bratislava have never faced a Ukrainian opponent in European competition, nor have Shakhtar Donetsk faced a Slovakian team previously. This will be just the second European Cup/UEFA Champions League fixture between Slovakian and Ukrainian sides, after a pair of last 16 meetings between Spartak Trnava and Zorya Luhansk in 1973-74.</desc>
+    <category lang="ar">دوري أبطال أوروبا لكرة القدم</category>
+    <category lang="en">UEFA Champions League</category>
+  </programme>
 <programme start="20261208221500 +0000" stop="20261209003000 +0000" channel="TR: BEIN SPORTS 5 [1080p]">
     <title lang="en">Viking vs Feyenoord -UEFA Champions League MD6</title>
     <desc lang="en">This will be the first meeting between Viking and Feyenoord, and first UEFA Champions League game between Norwegian and Dutch sides since PSV 1-0 Rosenborg in November 2004. Feyenoord are unbeaten in their four games against Norwegian sides, winning each of the last three. The most recent of those did come over two decades ago, however, winning 4-1</desc>
@@ -75609,6 +75672,12 @@ Group B
 Hisor Central Stadium Stadium</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
+  </programme>
+<programme start="20261211031500 +0000" stop="20261211050000 +0000" channel="TR: BEIN SPORTS 5 [1080p]">
+    <title lang="en">Slovan Bratislava vs Shakhtar Donetsk - UEFA Champions League MD6</title>
+    <desc lang="en">Slovan Bratislava have never faced a Ukrainian opponent in European competition, nor have Shakhtar Donetsk faced a Slovakian team previously. This will be just the second European Cup/UEFA Champions League fixture between Slovakian and Ukrainian sides, after a pair of last 16 meetings between Spartak Trnava and Zorya Luhansk in 1973-74.</desc>
+    <category lang="ar">دوري أبطال أوروبا لكرة القدم</category>
+    <category lang="en">UEFA Champions League</category>
   </programme>
 <programme start="20261208221500 +0000" stop="20261209003000 +0000" channel="USA: BEIN SPORTS 5 [720p]">
     <title lang="en">Viking vs Feyenoord -UEFA Champions League MD6</title>
@@ -75805,17 +75874,11 @@ Hisor Central Stadium Stadium</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-<programme start="20261208221500 +0000" stop="20261209001500 +0000" channel="ARA: BEIN SPORTS 6 [1080p]">
-    <title lang="en">Al Shorta vs East Bengal - AFC Champions League Two 2026/2027 - MD 6</title>
-    <desc lang="en">Al Shorta vs East Bengal
-At 8-12-2026, MECCA 19:00, GMT 16:00
-AFC Champions League Two
-Season 2026/2027
-Qualifier Round
-Group D
-Al-Zawraa Stadium Stadium</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Sports General</category>
+<programme start="20261211031500 +0000" stop="20261211050000 +0000" channel="USA: BEIN SPORTS 5 [720p]">
+    <title lang="en">Slovan Bratislava vs Shakhtar Donetsk - UEFA Champions League MD6</title>
+    <desc lang="en">Slovan Bratislava have never faced a Ukrainian opponent in European competition, nor have Shakhtar Donetsk faced a Slovakian team previously. This will be just the second European Cup/UEFA Champions League fixture between Slovakian and Ukrainian sides, after a pair of last 16 meetings between Spartak Trnava and Zorya Luhansk in 1973-74.</desc>
+    <category lang="ar">دوري أبطال أوروبا لكرة القدم</category>
+    <category lang="en">UEFA Champions League</category>
   </programme>
 <programme start="20261209001500 +0000" stop="20261209021500 +0000" channel="ARA: BEIN SPORTS 6 [1080p]">
     <title lang="en">Roma vs Sporting CP - UEFA Champions League MD6</title>
@@ -76015,18 +76078,6 @@ Europa-Park Stadion Stadium</desc>
     <category lang="ar">دوري أبطال أوروبا لكرة القدم</category>
     <category lang="en">UEFA Champions League</category>
   </programme>
-<programme start="20261208221500 +0000" stop="20261209001500 +0000" channel="ARA: BEIN SPORTS 6 [720p]">
-    <title lang="en">Al Shorta vs East Bengal - AFC Champions League Two 2026/2027 - MD 6</title>
-    <desc lang="en">Al Shorta vs East Bengal
-At 8-12-2026, MECCA 19:00, GMT 16:00
-AFC Champions League Two
-Season 2026/2027
-Qualifier Round
-Group D
-Al-Zawraa Stadium Stadium</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Sports General</category>
-  </programme>
 <programme start="20261209001500 +0000" stop="20261209021500 +0000" channel="ARA: BEIN SPORTS 6 [720p]">
     <title lang="en">Roma vs Sporting CP - UEFA Champions League MD6</title>
     <desc lang="en">Roma and Sporting CP have faced twice previously in Europe, with the Italian side going unbeaten across both meetings in the 2007-08 UEFA Champions League group stage. Including qualifiers, Sporting CP have faced Italian sides away from home on 20 occasions and failed to win all of them. They have also travelled to face Italian teams more than they</desc>
@@ -76224,18 +76275,6 @@ Europa-Park Stadion Stadium</desc>
     <desc lang="en">Roma and Sporting CP have faced twice previously in Europe, with the Italian side going unbeaten across both meetings in the 2007-08 UEFA Champions League group stage. Including qualifiers, Sporting CP have faced Italian sides away from home on 20 occasions and failed to win all of them. They have also travelled to face Italian teams more than they</desc>
     <category lang="ar">دوري أبطال أوروبا لكرة القدم</category>
     <category lang="en">UEFA Champions League</category>
-  </programme>
-<programme start="20261208221500 +0000" stop="20261209001500 +0000" channel="ARA: BEIN SPORTS 6 [H265]">
-    <title lang="en">Al Shorta vs East Bengal - AFC Champions League Two 2026/2027 - MD 6</title>
-    <desc lang="en">Al Shorta vs East Bengal
-At 8-12-2026, MECCA 19:00, GMT 16:00
-AFC Champions League Two
-Season 2026/2027
-Qualifier Round
-Group D
-Al-Zawraa Stadium Stadium</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Sports General</category>
   </programme>
 <programme start="20261209001500 +0000" stop="20261209021500 +0000" channel="ARA: BEIN SPORTS 6 [H265]">
     <title lang="en">Roma vs Sporting CP - UEFA Champions League MD6</title>
@@ -76435,18 +76474,6 @@ Europa-Park Stadion Stadium</desc>
     <category lang="ar">دوري أبطال أوروبا لكرة القدم</category>
     <category lang="en">UEFA Champions League</category>
   </programme>
-<programme start="20261208221500 +0000" stop="20261209001500 +0000" channel="ARA: BEIN SPORTS 6 [[4K-Q]-Q]">
-    <title lang="en">Al Shorta vs East Bengal - AFC Champions League Two 2026/2027 - MD 6</title>
-    <desc lang="en">Al Shorta vs East Bengal
-At 8-12-2026, MECCA 19:00, GMT 16:00
-AFC Champions League Two
-Season 2026/2027
-Qualifier Round
-Group D
-Al-Zawraa Stadium Stadium</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Sports General</category>
-  </programme>
 <programme start="20261209001500 +0000" stop="20261209021500 +0000" channel="ARA: BEIN SPORTS 6 [[4K-Q]-Q]">
     <title lang="en">Roma vs Sporting CP - UEFA Champions League MD6</title>
     <desc lang="en">Roma and Sporting CP have faced twice previously in Europe, with the Italian side going unbeaten across both meetings in the 2007-08 UEFA Champions League group stage. Including qualifiers, Sporting CP have faced Italian sides away from home on 20 occasions and failed to win all of them. They have also travelled to face Italian teams more than they</desc>
@@ -76644,18 +76671,6 @@ Europa-Park Stadion Stadium</desc>
     <desc lang="en">Roma and Sporting CP have faced twice previously in Europe, with the Italian side going unbeaten across both meetings in the 2007-08 UEFA Champions League group stage. Including qualifiers, Sporting CP have faced Italian sides away from home on 20 occasions and failed to win all of them. They have also travelled to face Italian teams more than they</desc>
     <category lang="ar">دوري أبطال أوروبا لكرة القدم</category>
     <category lang="en">UEFA Champions League</category>
-  </programme>
-<programme start="20261208221500 +0000" stop="20261209001500 +0000" channel="BEIN SPORT TOD 6 [1080p]">
-    <title lang="en">Al Shorta vs East Bengal - AFC Champions League Two 2026/2027 - MD 6</title>
-    <desc lang="en">Al Shorta vs East Bengal
-At 8-12-2026, MECCA 19:00, GMT 16:00
-AFC Champions League Two
-Season 2026/2027
-Qualifier Round
-Group D
-Al-Zawraa Stadium Stadium</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Sports General</category>
   </programme>
 <programme start="20261209001500 +0000" stop="20261209021500 +0000" channel="BEIN SPORT TOD 6 [1080p]">
     <title lang="en">Roma vs Sporting CP - UEFA Champions League MD6</title>
@@ -76855,18 +76870,6 @@ Europa-Park Stadion Stadium</desc>
     <category lang="ar">دوري أبطال أوروبا لكرة القدم</category>
     <category lang="en">UEFA Champions League</category>
   </programme>
-<programme start="20261208221500 +0000" stop="20261209001500 +0000" channel="BEIN SPORTS6  [[4K-Q]-Q]">
-    <title lang="en">Al Shorta vs East Bengal - AFC Champions League Two 2026/2027 - MD 6</title>
-    <desc lang="en">Al Shorta vs East Bengal
-At 8-12-2026, MECCA 19:00, GMT 16:00
-AFC Champions League Two
-Season 2026/2027
-Qualifier Round
-Group D
-Al-Zawraa Stadium Stadium</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Sports General</category>
-  </programme>
 <programme start="20261209001500 +0000" stop="20261209021500 +0000" channel="BEIN SPORTS6  [[4K-Q]-Q]">
     <title lang="en">Roma vs Sporting CP - UEFA Champions League MD6</title>
     <desc lang="en">Roma and Sporting CP have faced twice previously in Europe, with the Italian side going unbeaten across both meetings in the 2007-08 UEFA Champions League group stage. Including qualifiers, Sporting CP have faced Italian sides away from home on 20 occasions and failed to win all of them. They have also travelled to face Italian teams more than they</desc>
@@ -77064,18 +77067,6 @@ Europa-Park Stadion Stadium</desc>
     <desc lang="en">Roma and Sporting CP have faced twice previously in Europe, with the Italian side going unbeaten across both meetings in the 2007-08 UEFA Champions League group stage. Including qualifiers, Sporting CP have faced Italian sides away from home on 20 occasions and failed to win all of them. They have also travelled to face Italian teams more than they</desc>
     <category lang="ar">دوري أبطال أوروبا لكرة القدم</category>
     <category lang="en">UEFA Champions League</category>
-  </programme>
-<programme start="20261208221500 +0000" stop="20261209001500 +0000" channel="BEIN SPORTS6  [[4K-Q]-Q] [4K-Q]">
-    <title lang="en">Al Shorta vs East Bengal - AFC Champions League Two 2026/2027 - MD 6</title>
-    <desc lang="en">Al Shorta vs East Bengal
-At 8-12-2026, MECCA 19:00, GMT 16:00
-AFC Champions League Two
-Season 2026/2027
-Qualifier Round
-Group D
-Al-Zawraa Stadium Stadium</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Sports General</category>
   </programme>
 <programme start="20261209001500 +0000" stop="20261209021500 +0000" channel="BEIN SPORTS6  [[4K-Q]-Q] [4K-Q]">
     <title lang="en">Roma vs Sporting CP - UEFA Champions League MD6</title>
@@ -77275,18 +77266,6 @@ Europa-Park Stadion Stadium</desc>
     <category lang="ar">دوري أبطال أوروبا لكرة القدم</category>
     <category lang="en">UEFA Champions League</category>
   </programme>
-<programme start="20261208221500 +0000" stop="20261209001500 +0000" channel="BEIN SPORTS6 G [[4K-Q]-Q]">
-    <title lang="en">Al Shorta vs East Bengal - AFC Champions League Two 2026/2027 - MD 6</title>
-    <desc lang="en">Al Shorta vs East Bengal
-At 8-12-2026, MECCA 19:00, GMT 16:00
-AFC Champions League Two
-Season 2026/2027
-Qualifier Round
-Group D
-Al-Zawraa Stadium Stadium</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Sports General</category>
-  </programme>
 <programme start="20261209001500 +0000" stop="20261209021500 +0000" channel="BEIN SPORTS6 G [[4K-Q]-Q]">
     <title lang="en">Roma vs Sporting CP - UEFA Champions League MD6</title>
     <desc lang="en">Roma and Sporting CP have faced twice previously in Europe, with the Italian side going unbeaten across both meetings in the 2007-08 UEFA Champions League group stage. Including qualifiers, Sporting CP have faced Italian sides away from home on 20 occasions and failed to win all of them. They have also travelled to face Italian teams more than they</desc>
@@ -77485,18 +77464,6 @@ Europa-Park Stadion Stadium</desc>
     <category lang="ar">دوري أبطال أوروبا لكرة القدم</category>
     <category lang="en">UEFA Champions League</category>
   </programme>
-<programme start="20261208221500 +0000" stop="20261209001500 +0000" channel="HK: BEIN SPORTS 6 646 [1080p]">
-    <title lang="en">Al Shorta vs East Bengal - AFC Champions League Two 2026/2027 - MD 6</title>
-    <desc lang="en">Al Shorta vs East Bengal
-At 8-12-2026, MECCA 19:00, GMT 16:00
-AFC Champions League Two
-Season 2026/2027
-Qualifier Round
-Group D
-Al-Zawraa Stadium Stadium</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Sports General</category>
-  </programme>
 <programme start="20261209001500 +0000" stop="20261209021500 +0000" channel="HK: BEIN SPORTS 6 646 [1080p]">
     <title lang="en">Roma vs Sporting CP - UEFA Champions League MD6</title>
     <desc lang="en">Roma and Sporting CP have faced twice previously in Europe, with the Italian side going unbeaten across both meetings in the 2007-08 UEFA Champions League group stage. Including qualifiers, Sporting CP have faced Italian sides away from home on 20 occasions and failed to win all of them. They have also travelled to face Italian teams more than they</desc>
@@ -77694,18 +77661,6 @@ Europa-Park Stadion Stadium</desc>
     <desc lang="en">Roma and Sporting CP have faced twice previously in Europe, with the Italian side going unbeaten across both meetings in the 2007-08 UEFA Champions League group stage. Including qualifiers, Sporting CP have faced Italian sides away from home on 20 occasions and failed to win all of them. They have also travelled to face Italian teams more than they</desc>
     <category lang="ar">دوري أبطال أوروبا لكرة القدم</category>
     <category lang="en">UEFA Champions League</category>
-  </programme>
-<programme start="20261208221500 +0000" stop="20261209001500 +0000" channel="USA: BEIN SPORTS 6 [720p]">
-    <title lang="en">Al Shorta vs East Bengal - AFC Champions League Two 2026/2027 - MD 6</title>
-    <desc lang="en">Al Shorta vs East Bengal
-At 8-12-2026, MECCA 19:00, GMT 16:00
-AFC Champions League Two
-Season 2026/2027
-Qualifier Round
-Group D
-Al-Zawraa Stadium Stadium</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Sports General</category>
   </programme>
 <programme start="20261209001500 +0000" stop="20261209021500 +0000" channel="USA: BEIN SPORTS 6 [720p]">
     <title lang="en">Roma vs Sporting CP - UEFA Champions League MD6</title>
@@ -84702,12 +84657,6 @@ Daio Wasabi Stayen Stadium Stadium</desc>
     <category lang="ar">مسلسلات</category>
     <category lang="en">Series</category>
   </programme>
-<programme start="20261208220000 +0000" stop="20261209001500 +0000" channel="ARA: BEIN SPORTS 2 ENGLISH [1080p]">
-    <title lang="en">Buffalo Bills @ New England Patriots - NFL -National Football League  - 2026/27</title>
-    <desc lang="en">The National Football League (NFL) is composed of 32 teams and it is divided equally between the American Football Conference (AFC) and the National Football Conference (NFC). The NFL season culminates in the Super Bowl which is played in early February between the winners of the AFC and NFC championship games.</desc>
-    <category lang="ar">دوري كرة القدم الأمريكية</category>
-    <category lang="en">NFL- National Football League</category>
-  </programme>
 <programme start="20261209001500 +0000" stop="20261209010000 +0000" channel="ARA: BEIN SPORTS 2 ENGLISH [1080p]">
     <title lang="en">Spirit Of Sport Season 12 Ep.1</title>
     <desc lang="en">This month on Spirit of Sport, Rory McIlroy looks back at his historic 2025 Masters victory and the moment he finally completed the career Grand Slam. We head to St Andrews for the Alfred Dunhill Links Championship, where some of golf’s biggest names take on the iconic Old Course. Real Madrid and England star Jude Bellingham reflects on his rise to</desc>
@@ -84986,12 +84935,6 @@ Covering everything from prototypes to endurance racing, karting to airplanes an
     <category lang="en">Live</category>
     <category lang="en">NFL- National Football League</category>
   </programme>
-<programme start="20261208220000 +0000" stop="20261209001500 +0000" channel="ARA: BEIN SPORTS 2 ENGLISH [720p]">
-    <title lang="en">Buffalo Bills @ New England Patriots - NFL -National Football League  - 2026/27</title>
-    <desc lang="en">The National Football League (NFL) is composed of 32 teams and it is divided equally between the American Football Conference (AFC) and the National Football Conference (NFC). The NFL season culminates in the Super Bowl which is played in early February between the winners of the AFC and NFC championship games.</desc>
-    <category lang="ar">دوري كرة القدم الأمريكية</category>
-    <category lang="en">NFL- National Football League</category>
-  </programme>
 <programme start="20261209001500 +0000" stop="20261209010000 +0000" channel="ARA: BEIN SPORTS 2 ENGLISH [720p]">
     <title lang="en">Spirit Of Sport Season 12 Ep.1</title>
     <desc lang="en">This month on Spirit of Sport, Rory McIlroy looks back at his historic 2025 Masters victory and the moment he finally completed the career Grand Slam. We head to St Andrews for the Alfred Dunhill Links Championship, where some of golf’s biggest names take on the iconic Old Course. Real Madrid and England star Jude Bellingham reflects on his rise to</desc>
@@ -85268,12 +85211,6 @@ Covering everything from prototypes to endurance racing, karting to airplanes an
     <desc lang="en">The National Football League (NFL) is composed of 32 teams and it is divided equally between the American Football Conference (AFC) and the National Football Conference (NFC). The NFL season culminates in the Super Bowl which is played in early February between the winners of the AFC and NFC championship games.</desc>
     <category lang="ar">دوري كرة القدم الأمريكية</category>
     <category lang="en">Live</category>
-    <category lang="en">NFL- National Football League</category>
-  </programme>
-<programme start="20261208220000 +0000" stop="20261209001500 +0000" channel="ARA: BEIN SPORTS 2 ENGLISH [H265]">
-    <title lang="en">Buffalo Bills @ New England Patriots - NFL -National Football League  - 2026/27</title>
-    <desc lang="en">The National Football League (NFL) is composed of 32 teams and it is divided equally between the American Football Conference (AFC) and the National Football Conference (NFC). The NFL season culminates in the Super Bowl which is played in early February between the winners of the AFC and NFC championship games.</desc>
-    <category lang="ar">دوري كرة القدم الأمريكية</category>
     <category lang="en">NFL- National Football League</category>
   </programme>
 <programme start="20261209001500 +0000" stop="20261209010000 +0000" channel="ARA: BEIN SPORTS 2 ENGLISH [H265]">
