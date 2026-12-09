@@ -15,6 +15,7 @@ const b64 = (u8) => btoa(String.fromCharCode(...new Uint8Array(u8)));
 const ub64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 
 let grpDone = false, tokDone = false;
+const AUTO_PRIVATE = false;
 const newTok = () => b64(crypto.getRandomValues(new Uint8Array(12))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "");
 // a device's private link for one playlist: this site's own address, the device's secret, the playlist's name
 const privLink = (origin, tok, pl) => `${origin}/r/${tok}/${pl}`;
@@ -595,7 +596,9 @@ a.btn{display:block;margin-top:22px;background:#10b981;color:#04130d;font-weight
           .bind(b.name || "", b.playlist || "", login, expires, b.active === false ? 0 : 1, code).run();
         // a device activated now (it had no login before) gets its own private link at once (owner, 8 Dec 2026:
         // "each customer his own link, automatically"); the devices already working keep theirs until the owner says
-        if (!d?.login && login) await env.DB.prepare("UPDATE devices SET tok=? WHERE code=? AND (tok IS NULL OR tok='')").bind(newTok(), code).run();
+        // (held back: the app before 1.0.210 reads its playlist's name from the address, so a private link would cost it
+        // its guide and its Continue watching; switched on again once every device runs the app that reads the link)
+        if (AUTO_PRIVATE && !d?.login && login) await env.DB.prepare("UPDATE devices SET tok=? WHERE code=? AND (tok IS NULL OR tok='')").bind(newTok(), code).run();
         if (b.grp !== undefined) await env.DB.prepare("UPDATE devices SET grp=? WHERE code=?").bind(String(b.grp || "").trim().slice(0, 40), code).run();
         if (b.welcome !== undefined) {
           const w = String(b.welcome || "").trim().slice(0, 30);
