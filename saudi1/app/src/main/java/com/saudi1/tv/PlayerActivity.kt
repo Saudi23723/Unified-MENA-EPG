@@ -16,6 +16,7 @@ import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.TrackSelectionOverride
 import androidx.media3.exoplayer.ExoPlayer
+import coil.load
 import androidx.media3.ui.PlayerView
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -66,6 +67,7 @@ class PlayerActivity : BaseActivity() {
             setBackgroundColor(0xFF000000.toInt()); addView(view)
             addView(topBar, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP))
             addView(seekLabel, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER))
+            addView(startCover(), FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         })
         view.setControllerVisibilityListener(androidx.media3.ui.PlayerView.ControllerVisibilityListener { v ->
             if (v == View.VISIBLE) {
@@ -106,6 +108,7 @@ class PlayerActivity : BaseActivity() {
         load(url, intent.getLongExtra("from", Resume.get(key)))
         player.addListener(object : Player.Listener {
             override fun onPlayerError(error: PlaybackException) {
+                hideCover()
                 // the connection dropped (provider or internet): carry on from the same second by itself, up to 6 times,
                 // instead of stopping the film (owner, 21 Nov 2026)
                 val net = error.errorCode in 2000..2999
@@ -125,7 +128,9 @@ class PlayerActivity : BaseActivity() {
                 }
                 android.widget.Toast.makeText(this@PlayerActivity, "Could not play this (${error.errorCodeName})", android.widget.Toast.LENGTH_LONG).show()
             }
+            override fun onRenderedFirstFrame() { hideCover() }
             override fun onIsPlayingChanged(isPlaying: Boolean) {
+                if (isPlaying) hideCover()
                 if (isPlaying) { reconnects = 0; player.setSeekParameters(androidx.media3.exoplayer.SeekParameters.DEFAULT) }
                 sessionState()
             }
@@ -163,6 +168,38 @@ class PlayerActivity : BaseActivity() {
         player.stop(); player.prepare(); if (at > 0) player.seekTo(at); player.playWhenReady = true
         android.widget.Toast.makeText(this, "Decoder: " + if (Players.softwareVideo) "Software" else "Hardware", android.widget.Toast.LENGTH_SHORT).show()
     }
+
+    /** while the provider gets the film / episode ready (owner, 9 Dec 2026: "the episode is slow to start"): its
+     *  picture, its name and where it goes on from, and a turning wheel, instead of a black screen; gone at the first frame */
+    private var cover: View? = null
+    private fun startCover(): View {
+        val d = resources.displayMetrics.density
+        val sidX = intent.getIntExtra("sid", 0)
+        val art = (if (sidX != 0) VodInfo.heroPeek(true, sidX)?.art else key.drop(1).toIntOrNull()?.let { VodInfo.heroPeek(false, it)?.art })
+            ?.ifEmpty { null } ?: poster
+        val from = intent.getLongExtra("from", Resume.get(key))
+        val box = FrameLayout(this).apply { setBackgroundColor(0xFF000000.toInt()); isClickable = false; isFocusable = false }
+        if (art.isNotEmpty()) box.addView(android.widget.ImageView(this).apply {
+            scaleType = android.widget.ImageView.ScaleType.CENTER_CROP; alpha = 0.45f
+            load(art) { size(1280, 720); crossfade(150) }
+        }, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER }
+        col.addView(android.widget.ProgressBar(this).apply { indeterminateTintList = android.content.res.ColorStateList.valueOf(0xFFFFFFFF.toInt()) },
+            LinearLayout.LayoutParams((48 * d).toInt(), (48 * d).toInt()))
+        col.addView(TextView(this).apply {
+            text = Vod.shown(title); textSize = 24f; setTextColor(0xFFFFFFFF.toInt()); setTypeface(typeface, android.graphics.Typeface.BOLD)
+            gravity = Gravity.CENTER; maxLines = 2; setShadowLayer(8f, 0f, 1f, 0xE6000000.toInt()); setPadding(0, (18 * d).toInt(), 0, 0)
+        })
+        if (from > 60_000) col.addView(TextView(this).apply {
+            val s = from / 1000
+            text = "Going on from " + if (s >= 3600) "%d:%02d:%02d".format(s / 3600, s / 60 % 60, s % 60) else "%d:%02d".format(s / 60, s % 60)
+            textSize = 16f; setTextColor(0xCCFFFFFF.toInt()); gravity = Gravity.CENTER; setShadowLayer(6f, 0f, 1f, 0xE6000000.toInt()); setPadding(0, (6 * d).toInt(), 0, 0)
+        })
+        box.addView(col, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        cover = box
+        return box
+    }
+    private fun hideCover() { cover?.let { c -> cover = null; c.animate().alpha(0f).setDuration(200).withEndAction { c.visibility = View.GONE }.start() } }
 
     private var origUrl = ""
     private fun load(u: String, from: Long) {

@@ -316,6 +316,14 @@ class VodActivity : BaseActivity() {
                         }
                 }
             } catch (e: Exception) { }
+            // Continue watching: the provider is greeted while the card has the focus, so OK finds the way to it already
+            // open (owner, 9 Dec 2026: "the episode is slow to start")
+            if (current == RESUME && heroItem?.id == it.id && it.ext.startsWith("http")) {
+                val u = Vod.fastUrl(Resume.now(it.ext))
+                launch(kotlinx.coroutines.Dispatchers.IO) {
+                    try { App.http.newCall(okhttp3.Request.Builder().url(u).header("Range", "bytes=0-1").build()).execute().close() } catch (e: Exception) { }
+                }
+            }
             // the posters on each side are read only after the focus has rested a while, two at most
             kotlinx.coroutines.delay(700)
             val i = items.indexOfFirst { x -> x.id == it.id }
