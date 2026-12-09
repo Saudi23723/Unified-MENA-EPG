@@ -51,6 +51,10 @@ class MainActivity : Activity() {
         // never reloads the page and loses what was typed
         web.addJavascriptInterface(object {
             @JavascriptInterface fun setPull(on: Boolean) { runOnUiThread { pullAllowed = on } }
+            // the page shows "new version" when the published app is newer than this one
+            @JavascriptInterface fun version(): Int = try {
+                @Suppress("DEPRECATION") packageManager.getPackageInfo(packageName, 0).versionCode
+            } catch (e: Exception) { 0 }
         }, "SaudiApp")
         web.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(v: WebView, r: WebResourceRequest): Boolean {
@@ -66,7 +70,7 @@ class MainActivity : Activity() {
             }
         }
         pull = SwipeRefreshLayout(this).apply {
-            setColorSchemeColors(Color.parseColor("#00D68F"))
+            setColorSchemeColors(Color.parseColor("#FFB526"))
             setProgressBackgroundColorSchemeColor(Color.parseColor("#121722"))
             addView(web, ViewGroup.LayoutParams(-1, -1))
             setOnRefreshListener { offline?.visibility = View.GONE; web.reload() }

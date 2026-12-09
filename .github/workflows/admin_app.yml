@@ -34,3 +34,5 @@ jobs:
           cp admin-app/app/build/outputs/apk/release/app-release.apk SAUDI_Admin.apk
           gh release view saudi-admin >/dev/null 2>&1 || gh release create saudi-admin --title "SAUDI.TV Admin app" --notes "The owner's admin site as an Android app." --latest=false
           gh release upload saudi-admin SAUDI_Admin.apk --clobber
+          # the version the admin page compares the installed app with (it shows "new version" when this is newer)
+          gh release edit saudi-admin --notes "The owner's admin site as an Android app. versionCode=${{ github.run_number }}"
