@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-09T23:17:37.485Z",
+  "updated_at": "2026-12-09T23:24:40.644Z",
   "source": "Open-Meteo",
   "cities": [
     {
@@ -292,8 +292,8 @@
       "latitude": 51.5074,
       "longitude": -0.1278,
       "temperature_c": 11.9,
-      "humidity": 85,
-      "wind_speed": 15.8,
+      "humidity": 84,
+      "wind_speed": 15.5,
       "rain_chance": 8,
       "condition": "غائم",
       "weather_code": 3,
@@ -369,7 +369,7 @@
       "condition": "غائم",
       "weather_code": 3,
       "observed_at": "2026-12-09T23:15",
-      "feels_c": 8.9,
+      "feels_c": 8.8,
       "utc_offset": 0,
       "days": [
         {
@@ -381,8 +381,8 @@
         },
         {
           "date": "2026-12-10",
-          "code": 61,
-          "max": 11.7,
+          "code": 55,
+          "max": 11.6,
           "min": 7.1,
           "rain": 100
         },
