@@ -2051,7 +2051,8 @@
  {
   "stream_id": 585250,
   "name": "VIP Al Emarat TV",
-  "group": "🇦🇪 | STARZPLAY ꜱᴘᴏʀᴛꜱ"
+  "group": "🇦🇪 | STARZPLAY ꜱᴘᴏʀᴛꜱ",
+  "epg": "AlEmaratTV.ae"
  },
  {
   "stream_id": 585251,
@@ -2144,7 +2145,8 @@
  {
   "stream_id": 585268,
   "name": "VIP CNBC Arabiya HD",
-  "group": "🇦🇪 | STARZPLAY ꜱᴘᴏʀᴛꜱ"
+  "group": "🇦🇪 | STARZPLAY ꜱᴘᴏʀᴛꜱ",
+  "epg": "CNBCArabiya.ae"
  },
  {
   "stream_id": 585269,
@@ -2691,7 +2693,8 @@
  {
   "stream_id": 8642,
   "name": "BEIN HG TV 4K",
-  "group": "🇶🇦 | beIN ᴇɴᴛᴇʀᴛᴀɪɴᴍᴇɴᴛ"
+  "group": "🇶🇦 | beIN ᴇɴᴛᴇʀᴛᴀɪɴᴍᴇɴᴛ",
+  "epg": "beINHGTV.qa"
  },
  {
   "stream_id": 52263,
@@ -9840,7 +9843,7 @@
   "stream_id": 417401,
   "name": "TGRT Haber HD",
   "group": "🇹🇷 | TURKEY",
-  "epg": "a:Playlist.TR3TGRTHABERHDtr"
+  "epg": "l:turkey/TGRTHaber.tr"
  },
  {
   "stream_id": 417402,
@@ -10107,7 +10110,7 @@
   "stream_id": 417446,
   "name": "EuroSport 1 HD",
   "group": "🇹🇷 | TURKEY",
-  "epg": "a:Playlist.TR3EUROSPORT1tr"
+  "epg": "l:turkey/Eurosport1.tr"
  },
  {
   "stream_id": 417447,
@@ -10151,13 +10154,13 @@
   "stream_id": 417454,
   "name": "Movie Smart Turk HD",
   "group": "🇹🇷 | TURKEY",
-  "epg": "a:Playlist.Logo.MovieSmartTurk.tr"
+  "epg": "l:turkey/MovieSmartTurk.tr"
  },
  {
   "stream_id": 417455,
   "name": "Movie Smart Classic HD",
   "group": "🇹🇷 | TURKEY",
-  "epg": "a:Playlist.Logo.MovieSmartClassic.tr"
+  "epg": "l:turkey/MovieSmartClassic.tr"
  },
  {
   "stream_id": 417456,
@@ -10443,7 +10446,7 @@
   "stream_id": 417504,
   "name": "Disney Channel HD",
   "group": "🇹🇷 | TURKEY",
-  "epg": "a:disneychannel.tr"
+  "epg": "a:Playlist.TR1DISNEYCHANNELtr"
  },
  {
   "stream_id": 417505,
@@ -10946,7 +10949,7 @@
   "stream_id": 437972,
   "name": "CANAL+ CINEMA HEVC",
   "group": "🇫🇷 | FRANCE",
-  "epg": "a:Playlist.FR1CanalCinmasfr"
+  "epg": "a:canalpluscinema.fr"
  },
  {
   "stream_id": 437973,
@@ -11024,7 +11027,7 @@
   "stream_id": 437985,
   "name": "CINE+ CLASSIC HEVC",
   "group": "🇫🇷 | FRANCE",
-  "epg": "a:Playlist.FR1CinClassicfr"
+  "epg": "a:cineplusclassic.fr"
  },
  {
   "stream_id": 437986,
@@ -11036,7 +11039,7 @@
   "stream_id": 437987,
   "name": "CINE+ EMOTION HEVC",
   "group": "🇫🇷 | FRANCE",
-  "epg": "a:Playlist.FR1CinEmotionfr"
+  "epg": "a:cineplusemotion.fr"
  },
  {
   "stream_id": 437988,
@@ -11149,7 +11152,7 @@
   "stream_id": 438006,
   "name": "POLAR+ HEVC",
   "group": "🇫🇷 | FRANCE",
-  "epg": "a:Playlist.FR1Polarfr"
+  "epg": "a:polarplus.fr"
  },
  {
   "stream_id": 438007,
@@ -11234,7 +11237,7 @@
   "stream_id": 438022,
   "name": "EUROSPORT 1 HEVC",
   "group": "🇫🇷 | FRANCE",
-  "epg": "a:eurosport1.fr"
+  "epg": "l:combined/EUROSPORT1.fr"
  },
  {
   "stream_id": 438023,
@@ -11305,7 +11308,7 @@
   "stream_id": 438034,
   "name": "INFOSPORT+ HEVC",
   "group": "🇫🇷 | FRANCE",
-  "epg": "a:Playlist.FR1Infosportfr"
+  "epg": "a:infosportplus.fr"
  },
  {
   "stream_id": 438035,
@@ -11473,7 +11476,7 @@
   "stream_id": 438062,
   "name": "HISTOIRE HD",
   "group": "🇫🇷 | FRANCE",
-  "epg": "a:Playlist.FR1Histoirefr"
+  "epg": "a:histoire.fr"
  },
  {
   "stream_id": 438063,
@@ -11563,7 +11566,7 @@
   "stream_id": 438077,
   "name": "SEASONS",
   "group": "🇫🇷 | FRANCE",
-  "epg": "a:Playlist.FR1Seasonsfr"
+  "epg": "a:seasons.fr"
  },
  {
   "stream_id": 438078,
@@ -11623,7 +11626,7 @@
   "stream_id": 438087,
   "name": "M6 MUSIC HD",
   "group": "🇫🇷 | FRANCE",
-  "epg": "a:Playlist.FR1M6Musicfr"
+  "epg": "a:m6music.fr"
  },
  {
   "stream_id": 438088,
@@ -11652,7 +11655,7 @@
   "stream_id": 438092,
   "name": "PLANETE+ HD",
   "group": "🇫🇷 | FRANCE",
-  "epg": "a:Playlist.FR1Plantefr"
+  "epg": "a:planeteplus.fr"
  },
  {
   "stream_id": 438093,
@@ -11811,13 +11814,13 @@
   "stream_id": 438119,
   "name": "CANAL+ CINEMA 4K",
   "group": "🇫🇷 | FRANCE",
-  "epg": "a:Playlist.FR1CanalCinmasfr"
+  "epg": "a:canalpluscinema.fr"
  },
  {
   "stream_id": 438120,
   "name": "CANAL+ CINEMA HD",
   "group": "🇫🇷 | FRANCE",
-  "epg": "a:Playlist.FR1CanalCinmasfr"
+  "epg": "a:canalpluscinema.fr"
  },
  {
   "stream_id": 438121,
@@ -11858,7 +11861,7 @@
   "stream_id": 438127,
   "name": "CINE+ FRISSON 4K",
   "group": "🇫🇷 | FRANCE",
-  "epg": "a:Playlist.FR1CinFrissonfr"
+  "epg": "a:cineplusfrisson.fr"
  },
  {
   "stream_id": 438128,
@@ -11893,37 +11896,37 @@
   "stream_id": 438133,
   "name": "CINE+ CLASSIC 4K",
   "group": "🇫🇷 | FRANCE",
-  "epg": "a:Playlist.FR1CinClassicfr"
+  "epg": "a:cineplusclassic.fr"
  },
  {
   "stream_id": 438134,
   "name": "CINE+ CLASSIC HD",
   "group": "🇫🇷 | FRANCE",
-  "epg": "a:Playlist.FR1CinClassicfr"
+  "epg": "a:cineplusclassic.fr"
  },
  {
   "stream_id": 438135,
   "name": "CINE+ EMOTION 4K",
   "group": "🇫🇷 | FRANCE",
-  "epg": "a:Playlist.FR1CinEmotionfr"
+  "epg": "a:cineplusemotion.fr"
  },
  {
   "stream_id": 438136,
   "name": "CINE+ EMOTION HD",
   "group": "🇫🇷 | FRANCE",
-  "epg": "a:Playlist.FR1CinEmotionfr"
+  "epg": "a:cineplusemotion.fr"
  },
  {
   "stream_id": 438137,
   "name": "POLAR+ 4K",
   "group": "🇫🇷 | FRANCE",
-  "epg": "a:Playlist.FR1Polarfr"
+  "epg": "a:polarplus.fr"
  },
  {
   "stream_id": 438138,
   "name": "POLAR+ HD",
   "group": "🇫🇷 | FRANCE",
-  "epg": "a:Playlist.FR1Polarfr"
+  "epg": "a:polarplus.fr"
  },
  {
   "stream_id": 438139,
@@ -11935,7 +11938,7 @@
   "stream_id": 438140,
   "name": "DISNEY JUNIOR HD",
   "group": "🇫🇷 | FRANCE",
-  "epg": "a:disneyjunior.fr"
+  "epg": "l:combined/DisneyJunior.fr"
  },
  {
   "stream_id": 438141,
@@ -12062,7 +12065,7 @@
   "stream_id": 438162,
   "name": "INFOSPORT+ HD",
   "group": "🇫🇷 | FRANCE",
-  "epg": "a:Playlist.FR1Infosportfr"
+  "epg": "a:infosportplus.fr"
  },
  {
   "stream_id": 438163,
@@ -12284,19 +12287,19 @@
   "stream_id": 438200,
   "name": "BEIN SPORTS MAX 7 4K",
   "group": "🇫🇷 | FRANCE",
-  "epg": "a:Playlist.FR1beINSPORTSMAX7fr"
+  "epg": "l:combined/beINSPORTSMAX7.fr"
  },
  {
   "stream_id": 438201,
   "name": "BEIN SPORTS MAX 7 HD",
   "group": "🇫🇷 | FRANCE",
-  "epg": "a:Playlist.FR1beINSPORTSMAX7fr"
+  "epg": "l:combined/beINSPORTSMAX7.fr"
  },
  {
   "stream_id": 438202,
   "name": "BEIN SPORTS MAX 7 SD",
   "group": "🇫🇷 | FRANCE",
-  "epg": "a:Playlist.FR1beINSPORTSMAX7fr"
+  "epg": "l:combined/beINSPORTSMAX7.fr"
  },
  {
   "stream_id": 438203,
@@ -12320,19 +12323,19 @@
   "stream_id": 438206,
   "name": "BEIN SPORTS MAX 9 4K",
   "group": "🇫🇷 | FRANCE",
-  "epg": "a:Playlist.FR1beINSPORTSMAX9fr"
+  "epg": "l:combined/beINSPORTSMAX9.fr"
  },
  {
   "stream_id": 438207,
   "name": "BEIN SPORTS MAX 9 HD",
   "group": "🇫🇷 | FRANCE",
-  "epg": "a:Playlist.FR1beINSPORTSMAX9fr"
+  "epg": "l:combined/beINSPORTSMAX9.fr"
  },
  {
   "stream_id": 438208,
   "name": "BEIN SPORTS MAX 9 SD",
   "group": "🇫🇷 | FRANCE",
-  "epg": "a:Playlist.FR1beINSPORTSMAX9fr"
+  "epg": "l:combined/beINSPORTSMAX9.fr"
  },
  {
   "stream_id": 438209,
@@ -12510,7 +12513,7 @@
   "stream_id": 438239,
   "name": "RMC SPORT LIVE 4 HD",
   "group": "🇫🇷 | RMC",
-  "epg": "a:Playlist.Logo.RMCSport4.fr"
+  "epg": "l:combined/RMCSportLive4.fr"
  },
  {
   "stream_id": 438240,
@@ -12539,49 +12542,49 @@
   "stream_id": 438244,
   "name": "RMC SPORT LIVE 5 4K",
   "group": "🇫🇷 | RMC",
-  "epg": "a:Playlist.Logo.RMCSportLive5.fr"
+  "epg": "l:combined/RMCSportLive5.fr"
  },
  {
   "stream_id": 438245,
   "name": "RMC SPORT LIVE 6 4K",
   "group": "🇫🇷 | RMC",
-  "epg": "a:Playlist.Logo.RMCSportLive6.fr"
+  "epg": "l:combined/RMCSportLive6.fr"
  },
  {
   "stream_id": 438246,
   "name": "RMC SPORT LIVE 7 4K",
   "group": "🇫🇷 | RMC",
-  "epg": "a:Playlist.Logo.RMCSportLive7.fr"
+  "epg": "l:combined/RMCSportLive7.fr"
  },
  {
   "stream_id": 438247,
   "name": "RMC SPORT LIVE 8 4K",
   "group": "🇫🇷 | RMC",
-  "epg": "a:Playlist.Logo.RMCSportLive8.fr"
+  "epg": "l:combined/RMCSportLive8.fr"
  },
  {
   "stream_id": 438248,
   "name": "RMC SPORT LIVE 9 4K",
   "group": "🇫🇷 | RMC",
-  "epg": "a:Playlist.Logo.RMCSportLive9.fr"
+  "epg": "l:combined/RMCSportLive9.fr"
  },
  {
   "stream_id": 438249,
   "name": "RMC SPORT LIVE 10 4K",
   "group": "🇫🇷 | RMC",
-  "epg": "a:Playlist.Logo.RMCSportLive10.fr"
+  "epg": "l:combined/RMCSportLive10.fr"
  },
  {
   "stream_id": 438250,
   "name": "RMC SPORT LIVE 11 4K",
   "group": "🇫🇷 | RMC",
-  "epg": "a:Playlist.Logo.RMCSportLive11.fr"
+  "epg": "l:combined/RMCSportLive11.fr"
  },
  {
   "stream_id": 438251,
   "name": "RMC SPORT LIVE 12 4K",
   "group": "🇫🇷 | RMC",
-  "epg": "a:Playlist.Logo.RMCSportLive12.fr"
+  "epg": "l:combined/RMCSportLive12.fr"
  },
  {
   "stream_id": 438258,
@@ -19201,12 +19204,14 @@
  {
   "stream_id": 342094,
   "name": "CM TV HD",
-  "group": "🇵🇹 | PORTUGAL"
+  "group": "🇵🇹 | PORTUGAL",
+  "epg": "l:portugal/CMTV.pt"
  },
  {
   "stream_id": 342095,
   "name": "CM TV 4K",
-  "group": "🇵🇹 | PORTUGAL"
+  "group": "🇵🇹 | PORTUGAL",
+  "epg": "l:portugal/CMTV.pt"
  },
  {
   "stream_id": 342096,
@@ -19270,13 +19275,13 @@
   "stream_id": 342106,
   "name": "TVI Reality",
   "group": "🇵🇹 | PORTUGAL",
-  "epg": "a:Playlist.PT1tvirealitypt"
+  "epg": "l:portugal/TVIReality.pt"
  },
  {
   "stream_id": 342107,
   "name": "TVI Reality 4K",
   "group": "🇵🇹 | PORTUGAL",
-  "epg": "a:Playlist.PT1tvirealitypt"
+  "epg": "l:portugal/TVIReality.pt"
  },
  {
   "stream_id": 342108,
@@ -19372,7 +19377,7 @@
   "stream_id": 342123,
   "name": "LOCALVISAO",
   "group": "🇵🇹 | PORTUGAL",
-  "epg": "a:Playlist.Logo.LocalVisaoTV.pt"
+  "epg": "l:portugal/Localvisao.pt"
  },
  {
   "stream_id": 342124,
@@ -19621,13 +19626,13 @@
   "stream_id": 342166,
   "name": "Discovery Channel HD",
   "group": "🇵🇹 | PORTUGAL",
-  "epg": "a:Playlist.Logo.DiscoveryChannel.pt"
+  "epg": "l:portugal/DiscoveryChannel.pt"
  },
  {
   "stream_id": 342167,
   "name": "Discovery Channel 4K",
   "group": "🇵🇹 | PORTUGAL",
-  "epg": "a:Playlist.Logo.DiscoveryChannel.pt"
+  "epg": "l:portugal/DiscoveryChannel.pt"
  },
  {
   "stream_id": 342168,
@@ -20157,7 +20162,7 @@
   "stream_id": 342260,
   "name": "A Bola TV",
   "group": "🇵🇹 | PORTUGAL",
-  "epg": "a:Playlist.PT1ABolaTVpt"
+  "epg": "a:abolatv.pt"
  },
  {
   "stream_id": 342261,
@@ -20430,7 +20435,8 @@
  {
   "stream_id": 540758,
   "name": "Newsmax HD (Backup)",
-  "group": "🇺🇲 | USA"
+  "group": "🇺🇲 | USA",
+  "epg": "a:Newsmax.us"
  },
  {
   "stream_id": 540760,

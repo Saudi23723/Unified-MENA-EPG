@@ -298,7 +298,7 @@
   "stream_id": 219684,
   "name": "CNN International HD",
   "group": "🇺🇲 | USA",
-  "epg": "CNNInternational.us"
+  "epg": "a:cnninternational.us"
  },
  {
   "stream_id": 314057,
@@ -12241,7 +12241,7 @@
   "stream_id": 293465,
   "name": "Halk TV FHD",
   "group": "🇹🇷 | HABER",
-  "epg": "a:Playlist.Logo.HalkTV.tr"
+  "epg": "l:turkey/HalkTV.tr"
  },
  {
   "stream_id": 581384,
@@ -12330,7 +12330,7 @@
   "stream_id": 15889,
   "name": "TGRT Haber HD",
   "group": "🇹🇷 | HABER",
-  "epg": "a:Playlist.TR3TGRTHABERHDtr"
+  "epg": "l:turkey/TGRTHaber.tr"
  },
  {
   "stream_id": 293461,
@@ -12912,7 +12912,7 @@
   "stream_id": 58638,
   "name": "Movie Smart Classic HD",
   "group": "🇹🇷 | SINEMA",
-  "epg": "a:Playlist.Logo.MovieSmartClassic.tr"
+  "epg": "l:turkey/MovieSmartClassic.tr"
  },
  {
   "stream_id": 121970,
@@ -12930,7 +12930,7 @@
   "stream_id": 71043,
   "name": "Movie Smart Turk HD",
   "group": "🇹🇷 | SINEMA",
-  "epg": "a:Playlist.Logo.MovieSmartTurk.tr"
+  "epg": "l:turkey/MovieSmartTurk.tr"
  },
  {
   "stream_id": 71013,
@@ -13397,7 +13397,7 @@
   "stream_id": 70716,
   "name": "Planete+ HD",
   "group": "🇫🇷 | FRANCE",
-  "epg": "a:Playlist.FR1Plantefr"
+  "epg": "a:planeteplus.fr"
  },
  {
   "stream_id": 70718,
@@ -13425,7 +13425,7 @@
   "stream_id": 70728,
   "name": "Histoire HD",
   "group": "🇫🇷 | FRANCE",
-  "epg": "a:Playlist.FR1Histoirefr"
+  "epg": "a:histoire.fr"
  },
  {
   "stream_id": 70629,
@@ -13473,7 +13473,7 @@
   "stream_id": 70734,
   "name": "Seasons HD",
   "group": "🇫🇷 | FRANCE",
-  "epg": "a:Playlist.FR1Seasonsfr"
+  "epg": "a:seasons.fr"
  },
  {
   "stream_id": 70737,
@@ -13549,7 +13549,7 @@
   "stream_id": 70748,
   "name": "BFM Paris",
   "group": "🇫🇷 | FRANCE",
-  "epg": "a:Playlist.Logo.BFMParisIledeFrance.fr"
+  "epg": "l:combined/BFMParis.fr"
  },
  {
   "stream_id": 654077,
@@ -13657,7 +13657,7 @@
   "stream_id": 245249,
   "name": "Polar+ HD",
   "group": "🇫🇷 | FRANCE",
-  "epg": "a:Playlist.FR1Polarfr"
+  "epg": "a:polarplus.fr"
  },
  {
   "stream_id": 70763,
@@ -13827,13 +13827,13 @@
   "stream_id": 70751,
   "name": "M6 Music HD",
   "group": "🇫🇷 | FRANCE",
-  "epg": "a:Playlist.FR1M6Musicfr"
+  "epg": "a:m6music.fr"
  },
  {
   "stream_id": 654033,
   "name": "M6 Music",
   "group": "🇫🇷 | FRANCE",
-  "epg": "a:Playlist.FR1M6Musicfr"
+  "epg": "a:m6music.fr"
  },
  {
   "stream_id": 70756,
@@ -14051,7 +14051,7 @@
   "stream_id": 70579,
   "name": "La Chaine Meteo HD",
   "group": "🇫🇷 | FRANCE ɴᴇᴡꜱ",
-  "epg": "a:Playlist.FR1LaChaneMtofr"
+  "epg": "a:lachainemeteo.fr"
  },
  {
   "stream_id": 300620,
@@ -14176,7 +14176,7 @@
   "stream_id": 70708,
   "name": "InfoSport + HD",
   "group": "🇫🇷 | FRANCE ꜱᴘᴏʀᴛ",
-  "epg": "a:Playlist.FR1Infosportfr"
+  "epg": "a:infosportplus.fr"
  },
  {
   "stream_id": 70598,
@@ -14320,13 +14320,13 @@
   "stream_id": 70679,
   "name": "BeIN Sports Max 7 HD",
   "group": "🇫🇷 | FRANCE ꜱᴘᴏʀᴛ",
-  "epg": "a:Playlist.FR1beINSPORTSMAX7fr"
+  "epg": "l:combined/beINSPORTSMAX7.fr"
  },
  {
   "stream_id": 654070,
   "name": "beIN Sports Max 7 HD",
   "group": "🇫🇷 | FRANCE ꜱᴘᴏʀᴛ",
-  "epg": "a:Playlist.FR1beINSPORTSMAX7fr"
+  "epg": "l:combined/beINSPORTSMAX7.fr"
  },
  {
   "stream_id": 70680,
@@ -14338,7 +14338,7 @@
   "stream_id": 70681,
   "name": "BeIN Sports Max 9 HD",
   "group": "🇫🇷 | FRANCE ꜱᴘᴏʀᴛ",
-  "epg": "a:Playlist.FR1beINSPORTSMAX9fr"
+  "epg": "l:combined/beINSPORTSMAX9.fr"
  },
  {
   "stream_id": 70682,
@@ -14431,7 +14431,7 @@
   "stream_id": 70683,
   "name": "EuroSport 1 HD",
   "group": "🇫🇷 | FRANCE ꜱᴘᴏʀᴛ",
-  "epg": "a:Playlist.FR1Eurosport1fr"
+  "epg": "l:combined/EUROSPORT1.fr"
  },
  {
   "stream_id": 70684,
@@ -14532,7 +14532,7 @@
   "stream_id": 70603,
   "name": "Canal+ Cinema HD",
   "group": "🇫🇷 | FRANCE ᴄɪɴᴇᴍᴀ",
-  "epg": "a:Playlist.FR1CanalCinmasfr"
+  "epg": "a:canalpluscinema.fr"
  },
  {
   "stream_id": 70622,
@@ -14579,7 +14579,7 @@
   "stream_id": 70613,
   "name": "Cine+ Emotion HD",
   "group": "🇫🇷 | FRANCE ᴄɪɴᴇᴍᴀ",
-  "epg": "a:Playlist.FR1CinEmotionfr"
+  "epg": "a:cineplusemotion.fr"
  },
  {
   "stream_id": 70614,
@@ -14591,7 +14591,7 @@
   "stream_id": 70616,
   "name": "Cine+ Classic HD",
   "group": "🇫🇷 | FRANCE ᴄɪɴᴇᴍᴀ",
-  "epg": "a:Playlist.FR1CinClassicfr"
+  "epg": "a:cineplusclassic.fr"
  },
  {
   "stream_id": 70620,
@@ -14608,7 +14608,7 @@
   "stream_id": 654046,
   "name": "Cine + Frisson HD",
   "group": "🇫🇷 | FRANCE ᴄɪɴᴇᴍᴀ",
-  "epg": "a:Playlist.FR1CinFrissonfr"
+  "epg": "a:cineplusfrisson.fr"
  },
  {
   "stream_id": 654049,
@@ -14624,7 +14624,8 @@
  {
   "stream_id": 654057,
   "name": "Cine Club HD",
-  "group": "🇫🇷 | FRANCE ᴄɪɴᴇᴍᴀ"
+  "group": "🇫🇷 | FRANCE ᴄɪɴᴇᴍᴀ",
+  "epg": "l:combined/Cine_Club.fr"
  },
  {
   "stream_id": 70618,
@@ -14745,13 +14746,13 @@
   "stream_id": 70658,
   "name": "Disney Channel HD",
   "group": "🇫🇷 | FRANCE ᴋɪᴅꜱ",
-  "epg": "a:Playlist.FR1DisneyChannelfr"
+  "epg": "a:disneychannel.fr"
  },
  {
   "stream_id": 70656,
   "name": "Disney Junior HD",
   "group": "🇫🇷 | FRANCE ᴋɪᴅꜱ",
-  "epg": "a:Playlist.FR1DisneyJuniorfr"
+  "epg": "l:combined/DisneyJunior.fr"
  },
  {
   "stream_id": 70660,
@@ -14827,7 +14828,7 @@
   "stream_id": 654098,
   "name": "Teletoon+ HD",
   "group": "🇫🇷 | FRANCE ᴋɪᴅꜱ",
-  "epg": "a:Playlist.FR1Tltoonfr"
+  "epg": "a:teletoonplus.fr"
  },
  {
   "stream_id": 654102,
@@ -14965,7 +14966,7 @@
   "stream_id": 298664,
   "name": "LOCALVISAO",
   "group": "🇵🇹 | PORTUGAL",
-  "epg": "a:Playlist.Logo.LocalVisaoTV.pt"
+  "epg": "l:portugal/Localvisao.pt"
  },
  {
   "stream_id": 70816,
@@ -15011,12 +15012,14 @@
  {
   "stream_id": 70923,
   "name": "CM TV HD",
-  "group": "🇵🇹 | PORTUGAL"
+  "group": "🇵🇹 | PORTUGAL",
+  "epg": "l:portugal/CMTV.pt"
  },
  {
   "stream_id": 71978,
   "name": "CM TV 4K",
-  "group": "🇵🇹 | PORTUGAL"
+  "group": "🇵🇹 | PORTUGAL",
+  "epg": "l:portugal/CMTV.pt"
  },
  {
   "stream_id": 873618,
@@ -15313,13 +15316,13 @@
   "stream_id": 298637,
   "name": "TVI Reality",
   "group": "🇵🇹 | PORTUGAL",
-  "epg": "a:Playlist.PT1tvirealitypt"
+  "epg": "l:portugal/TVIReality.pt"
  },
  {
   "stream_id": 72039,
   "name": "TVI Reality 4K",
   "group": "🇵🇹 | PORTUGAL",
-  "epg": "a:Playlist.PT1tvirealitypt"
+  "epg": "l:portugal/TVIReality.pt"
  },
  {
   "stream_id": 121928,
@@ -15383,13 +15386,13 @@
   "stream_id": 70865,
   "name": "Discovery Channel HD",
   "group": "🇵🇹 | PORTUGAL",
-  "epg": "a:Playlist.Logo.DiscoveryChannel.pt"
+  "epg": "l:portugal/DiscoveryChannel.pt"
  },
  {
   "stream_id": 71979,
   "name": "Discovery Channel 4K",
   "group": "🇵🇹 | PORTUGAL",
-  "epg": "a:Playlist.Logo.DiscoveryChannel.pt"
+  "epg": "l:portugal/DiscoveryChannel.pt"
  },
  {
   "stream_id": 71935,
