@@ -42,22 +42,6 @@
     <display-name>TR: BeIN Sports 4 HD Backup</display-name>
     <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/main/logos/bein_tr4.png" />
   </channel>
-  <channel id="beINSPORTSMAX1.tr">
-    <display-name lang="tr">beIN SPORTS MAX 1</display-name>
-    <display-name>BeIN Sports Max 1</display-name>
-    <display-name>BeIN Sports Max 1 HD</display-name>
-    <display-name>TR: BeIN Sports Max 1</display-name>
-    <display-name>TR: BeIN Sports Max 1 HD</display-name>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/main/logos/bein_trmax1.png" />
-  </channel>
-  <channel id="beINSPORTSMAX2.tr">
-    <display-name lang="tr">beIN SPORTS MAX 2</display-name>
-    <display-name>BeIN Sports Max 2</display-name>
-    <display-name>BeIN Sports Max 2 HD</display-name>
-    <display-name>TR: BeIN Sports Max 2</display-name>
-    <display-name>TR: BeIN Sports Max 2 HD</display-name>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/main/logos/bein_trmax2.png" />
-  </channel>
   <channel id="beINSPORTSHABER.tr">
     <display-name lang="tr">beIN SPORTS HABER</display-name>
     <display-name>BeIN Sports Haber</display-name>
@@ -176,77 +160,56 @@
     <display-name lang="en">TR: beIN SPORTS VIP 5</display-name>
     <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/main/logos/bein_vip5.png" />
   </channel>
-  <programme start="20261208210000 +0000" stop="20261208223000 +0000" channel="beINSPORTS1.tr">
-    <title lang="en">Bein 1.lig 26-27 13.bölüm / Bant</title>
-    <category lang="en">Sports</category>
-  </programme>
-  <programme start="20261208223000 +0000" stop="20261209000000 +0000" channel="beINSPORTS1.tr">
-    <title lang="en">Bein Avrupa (26-27) 15.bölüm / Bant</title>
-    <category lang="en">Sports</category>
-  </programme>
-  <programme start="20261209000000 +0000" stop="20261209014500 +0000" channel="beINSPORTS1.tr">
-    <title lang="en">Super Lig (26-27) 14. Hafta Amedspor - Alanyaspor - Bant -</title>
-    <category lang="en">Sports</category>
-  </programme>
-  <programme start="20261209014500 +0000" stop="20261209033000 +0000" channel="beINSPORTS1.tr">
-    <title lang="en">Super Lig (26-27) 14. Hafta Konyaspor - Gaziantep Fk - Bant -</title>
-    <category lang="en">Sports</category>
-  </programme>
-  <programme start="20261209033000 +0000" stop="20261209051500 +0000" channel="beINSPORTS1.tr">
-    <title lang="en">Super Lig (26-27) 14. Hafta Genclerbirligi - Eyupspor - Bant -</title>
-    <category lang="en">Sports</category>
-  </programme>
-  <programme start="20261209051500 +0000" stop="20261209070000 +0000" channel="beINSPORTS1.tr">
-    <title lang="en">Super Lig (26-27) 14. Hafta Kasimpasa - Goztepe - Bant -</title>
-    <category lang="en">Sports</category>
-  </programme>
   <programme start="20261209070000 +0000" stop="20261209084500 +0000" channel="beINSPORTS1.tr">
-    <title lang="en">Super Lig (26-27) 14. Hafta Erzurumspor - Kocaelispor - Bant -</title>
+    <title lang="en">Erzurumspor FK - Kocaelispor</title>
     <category lang="en">Sports</category>
   </programme>
   <programme start="20261209084500 +0000" stop="20261209090000 +0000" channel="beINSPORTS1.tr">
-    <title lang="en">Tff 1.lig Haftanın Golleri (26-27) 17.hafta</title>
+    <title lang="en">TFF 1.Lig Haftanın Golleri</title>
     <category lang="en">Sports</category>
   </programme>
   <programme start="20261209090000 +0000" stop="20261209100000 +0000" channel="beINSPORTS1.tr">
-    <title lang="en">Süper Lig Maç Özetleri (26-27) 14.hafta</title>
+    <title lang="en">Süper Lig Maç Özetleri</title>
     <category lang="en">Sports</category>
   </programme>
   <programme start="20261209100000 +0000" stop="20261209103000 +0000" channel="beINSPORTS1.tr">
-    <title lang="en">Süper Lig Raporu (26-27) 14.hafta / Bant</title>
+    <title lang="en">Süper Lig Raporu</title>
     <category lang="en">Sports</category>
   </programme>
   <programme start="20261209103000 +0000" stop="20261209120000 +0000" channel="beINSPORTS1.tr">
-    <title lang="en">Bein Avrupa (26-27) 15.bölüm / Bant</title>
+    <title lang="en">beIN Avrupa</title>
     <category lang="en">Sports</category>
   </programme>
   <programme start="20261209120000 +0000" stop="20261209133000 +0000" channel="beINSPORTS1.tr">
-    <title lang="en">Bein 1.lig 26-27 13.bölüm / Bant</title>
+    <title lang="en">beIN 1.Lig</title>
     <category lang="en">Sports</category>
   </programme>
   <programme start="20261209133000 +0000" stop="20261209140000 +0000" channel="beINSPORTS1.tr">
-    <title lang="en">Tff 1.lig Maç Özetleri (26-27) 17.hafta</title>
+    <title lang="en">TFF 1.Lig Maç Özetleri</title>
     <category lang="en">Sports</category>
   </programme>
   <programme start="20261209140000 +0000" stop="20261209154500 +0000" channel="beINSPORTS1.tr">
-    <title lang="en">Super Lig (26-27) 14. Hafta Besiktas - Samsunspor - Bant -</title>
+    <title lang="en">Beşiktaş - Samsunspor</title>
     <category lang="en">Sports</category>
   </programme>
   <programme start="20261209154500 +0000" stop="20261209160000 +0000" channel="beINSPORTS1.tr">
-    <title lang="en">Süper Lig Haftanın Golleri (26-27) 14.hafta</title>
+    <title lang="en">Süper Lig Haftanın Golleri</title>
     <category lang="en">Sports</category>
   </programme>
   <programme start="20261209160000 +0000" stop="20261209170000 +0000" channel="beINSPORTS1.tr">
-    <title lang="en">Muhabir Masası (26-27) 18.bölüm / Canlı ‎• Live 🔵‎</title>
+    <title lang="en">Muhabir Masası</title>
     <category lang="en">Sports</category>
-    <category lang="en">Live</category>
   </programme>
   <programme start="20261209170000 +0000" stop="20261209173000 +0000" channel="beINSPORTS1.tr">
-    <title lang="en">Taraftar (26-27) 18.bölüm</title>
+    <title lang="en">Taraftar</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261209173000 +0000" stop="20261209190000 +0000" channel="beINSPORTS1.tr">
-    <title lang="en">Kadro Tercihi Fb - Ts (26-27) 15.hafta</title>
+  <programme start="20261209173000 +0000" stop="20261209180000 +0000" channel="beINSPORTS1.tr">
+    <title lang="en">Kadro Tercihi</title>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20261209180000 +0000" stop="20261209190000 +0000" channel="beINSPORTS1.tr">
+    <title lang="en">Geçmişten Günümüze</title>
     <category lang="en">Sports</category>
   </programme>
   <programme start="20261209190000 +0000" stop="20261209191500 +0000" channel="beINSPORTS1.tr">
@@ -445,52 +408,36 @@
     <title lang="en">beIN Süper Lig</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261208213000 +0000" stop="20261208231500 +0000" channel="beINSPORTS2.tr">
-    <title lang="en">Tff 1.lig (26-27) 17. Hafta Batman Petrolspor - Keciorengucu - Bant -</title>
-    <category lang="en">Sports</category>
-  </programme>
-  <programme start="20261208231500 +0000" stop="20261209010000 +0000" channel="beINSPORTS2.tr">
-    <title lang="en">Tff 1.lig (26-27) 17. Hafta Muglaspor - Antalyaspor - Bant -</title>
-    <category lang="en">Sports</category>
-  </programme>
-  <programme start="20261209010000 +0000" stop="20261209024500 +0000" channel="beINSPORTS2.tr">
-    <title lang="en">Tff 1.lig (26-27) 17. Hafta Bursaspor - Boluspor - Bant -</title>
-    <category lang="en">Sports</category>
-  </programme>
-  <programme start="20261209024500 +0000" stop="20261209043000 +0000" channel="beINSPORTS2.tr">
-    <title lang="en">Tff 1.lig (26-27) 17. Hafta Igdir Fk - Sivasspor - Bant -</title>
-    <category lang="en">Sports</category>
-  </programme>
   <programme start="20261209043000 +0000" stop="20261209061500 +0000" channel="beINSPORTS2.tr">
-    <title lang="en">Tff 1.lig (26-27) 17. Hafta Esenler Erokspor - Pendikspor - Bant -</title>
+    <title lang="en">E. Erokspor - Pendikspor</title>
     <category lang="en">Sports</category>
   </programme>
   <programme start="20261209061500 +0000" stop="20261209080000 +0000" channel="beINSPORTS2.tr">
-    <title lang="en">Tff 1.lig (26-27) 17. Hafta Fatih Karagumruk - Vanspor Fk - Bant -</title>
+    <title lang="en">F. Karagümrük - Vanspor FK</title>
     <category lang="en">Sports</category>
   </programme>
   <programme start="20261209080000 +0000" stop="20261209094500 +0000" channel="beINSPORTS2.tr">
-    <title lang="en">Tff 1.lig (26-27) 17. Hafta Manisa Fk - Bandirmaspor - Bant -</title>
+    <title lang="en">Manisa FK - Bandırmaspor</title>
     <category lang="en">Sports</category>
   </programme>
   <programme start="20261209094500 +0000" stop="20261209113100 +0000" channel="beINSPORTS2.tr">
-    <title lang="en">Tff 1.lig (26-27) 17. Hafta Istanbulspor - Umraniyespor - Bant -</title>
+    <title lang="en">İstanbulspor - Ümraniyespor</title>
     <category lang="en">Sports</category>
   </programme>
   <programme start="20261209113100 +0000" stop="20261209131500 +0000" channel="beINSPORTS2.tr">
-    <title lang="en">Tff 1.lig (26-27) 17. Hafta Kayserispor - Bodrumspor - Bant -</title>
+    <title lang="en">Kayserispor - Bodrum FK</title>
     <category lang="en">Sports</category>
   </programme>
   <programme start="20261209131500 +0000" stop="20261209150000 +0000" channel="beINSPORTS2.tr">
-    <title lang="en">Tff 1.lig (26-27) 17. Hafta Batman Petrolspor - Keciorengucu - Bant -</title>
+    <title lang="en">Batman P. - A. Keçiörengücü</title>
     <category lang="en">Sports</category>
   </programme>
   <programme start="20261209150000 +0000" stop="20261209164500 +0000" channel="beINSPORTS2.tr">
-    <title lang="en">Tff 1.lig (26-27) 17. Hafta Muglaspor - Antalyaspor - Bant -</title>
+    <title lang="en">Muğlaspor - Antalyaspor</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261209164500 +0000" stop="20261209181500 +0000" channel="beINSPORTS2.tr">
-    <title lang="en">Tff 1.lig (26-27) 17. Hafta Bursaspor - Boluspor - Bant -</title>
+  <programme start="20261209164500 +0000" stop="20261209183000 +0000" channel="beINSPORTS2.tr">
+    <title lang="en">Bursaspor - Boluspor</title>
     <category lang="en">Sports</category>
   </programme>
   <programme start="20261209183000 +0000" stop="20261209201500 +0000" channel="beINSPORTS2.tr">
@@ -641,56 +588,40 @@
     <title lang="en">Maç Önü</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261208210100 +0000" stop="20261208224500 +0000" channel="beINSPORTS3.tr">
-    <title lang="en">Premier League (26-27) 14. Hafta Forest - Brighton - Bant -</title>
-    <category lang="en">Sports</category>
-  </programme>
-  <programme start="20261208224500 +0000" stop="20261209003000 +0000" channel="beINSPORTS3.tr">
-    <title lang="en">Premier League (26-27) 14. Hafta Brentford - Man City - Bant -</title>
-    <category lang="en">Sports</category>
-  </programme>
-  <programme start="20261209003000 +0000" stop="20261209021700 +0000" channel="beINSPORTS3.tr">
-    <title lang="en">Premier League (26-27) 14. Hafta Newcastle - Sunderland - Bant -</title>
-    <category lang="en">Sports</category>
-  </programme>
-  <programme start="20261209021700 +0000" stop="20261209040000 +0000" channel="beINSPORTS3.tr">
-    <title lang="en">Premier League (26-27) 14. Hafta Everton - Fulham - Bant -</title>
-    <category lang="en">Sports</category>
-  </programme>
   <programme start="20261209040000 +0000" stop="20261209054500 +0000" channel="beINSPORTS3.tr">
-    <title lang="en">Premier League (26-27) 14. Hafta Tottenham - Arsenal - Bant -</title>
+    <title lang="en">Tottenham - Arsenal</title>
     <category lang="en">Sports</category>
   </programme>
   <programme start="20261209054500 +0000" stop="20261209073000 +0000" channel="beINSPORTS3.tr">
-    <title lang="en">Premier League (26-27) 14. Hafta Chelsea - Liverpool - Bant -</title>
+    <title lang="en">Chelsea - Liverpool</title>
     <category lang="en">Sports</category>
   </programme>
   <programme start="20261209073000 +0000" stop="20261209091500 +0000" channel="beINSPORTS3.tr">
-    <title lang="en">Premier League (26-27) 14. Hafta Bournemouth - Hull - Bant -</title>
+    <title lang="en">Bournemouth - Hull City</title>
     <category lang="en">Sports</category>
   </programme>
   <programme start="20261209091500 +0000" stop="20261209110000 +0000" channel="beINSPORTS3.tr">
-    <title lang="en">Premier League (26-27) 14. Hafta Man Utd - Coventry - Bant -</title>
+    <title lang="en">Man Utd - Coventry</title>
     <category lang="en">Sports</category>
   </programme>
   <programme start="20261209110000 +0000" stop="20261209124500 +0000" channel="beINSPORTS3.tr">
-    <title lang="en">Premier League (26-27) 14. Hafta Forest - Brighton - Bant -</title>
+    <title lang="en">Nott'm Forest - Brighton</title>
     <category lang="en">Sports</category>
   </programme>
   <programme start="20261209124500 +0000" stop="20261209143000 +0000" channel="beINSPORTS3.tr">
-    <title lang="en">Premier League (26-27) 14. Hafta Brentford - Man City - Bant -</title>
+    <title lang="en">Brentford - Man City</title>
     <category lang="en">Sports</category>
   </programme>
   <programme start="20261209143000 +0000" stop="20261209161600 +0000" channel="beINSPORTS3.tr">
-    <title lang="en">Premier League (26-27) 14. Hafta Newcastle - Sunderland - Bant -</title>
+    <title lang="en">Newcastle - Sunderland</title>
     <category lang="en">Sports</category>
   </programme>
   <programme start="20261209161600 +0000" stop="20261209163000 +0000" channel="beINSPORTS3.tr">
-    <title lang="en">Premier League Haftanın Golleri (26-27) 14.hafta</title>
+    <title lang="en">Premier League Golleri</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261209163000 +0000" stop="20261209180000 +0000" channel="beINSPORTS3.tr">
-    <title lang="en">Premier League (26-27) 14. Hafta Everton - Fulham - Bant -</title>
+  <programme start="20261209163000 +0000" stop="20261209181500 +0000" channel="beINSPORTS3.tr">
+    <title lang="en">Everton - Fulham</title>
     <category lang="en">Sports</category>
   </programme>
   <programme start="20261209181500 +0000" stop="20261209200000 +0000" channel="beINSPORTS3.tr">
@@ -985,220 +916,85 @@
     <title lang="en">Ligue 1 Preview</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261208210000 +0000" stop="20261208230000 +0000" channel="beINSPORTSMAX1.tr">
-    <title lang="en">Bein Sports Max 1</title>
-    <category lang="en">Sports</category>
-  </programme>
-  <programme start="20261208230000 +0000" stop="20261209010000 +0000" channel="beINSPORTSMAX1.tr">
-    <title lang="en">Bein Sports Max 1</title>
-    <category lang="en">Sports</category>
-  </programme>
-  <programme start="20261209010000 +0000" stop="20261209030000 +0000" channel="beINSPORTSMAX1.tr">
-    <title lang="en">Bein Sports Max 1</title>
-    <category lang="en">Sports</category>
-  </programme>
-  <programme start="20261209030000 +0000" stop="20261209050000 +0000" channel="beINSPORTSMAX1.tr">
-    <title lang="en">Bein Sports Max 1</title>
-    <category lang="en">Sports</category>
-  </programme>
-  <programme start="20261209050000 +0000" stop="20261209070000 +0000" channel="beINSPORTSMAX1.tr">
-    <title lang="en">Bein Sports Max 1</title>
-    <category lang="en">Sports</category>
-  </programme>
-  <programme start="20261209070000 +0000" stop="20261209090000 +0000" channel="beINSPORTSMAX1.tr">
-    <title lang="en">Bein Sports Max 1</title>
-    <category lang="en">Sports</category>
-  </programme>
-  <programme start="20261209090000 +0000" stop="20261209110000 +0000" channel="beINSPORTSMAX1.tr">
-    <title lang="en">Bein Sports Max 1</title>
-    <category lang="en">Sports</category>
-  </programme>
-  <programme start="20261209110000 +0000" stop="20261209130000 +0000" channel="beINSPORTSMAX1.tr">
-    <title lang="en">Bein Sports Max 1</title>
-    <category lang="en">Sports</category>
-  </programme>
-  <programme start="20261209130000 +0000" stop="20261209150000 +0000" channel="beINSPORTSMAX1.tr">
-    <title lang="en">Bein Sports Max 1</title>
-    <category lang="en">Sports</category>
-  </programme>
-  <programme start="20261209150000 +0000" stop="20261209170000 +0000" channel="beINSPORTSMAX1.tr">
-    <title lang="en">Bein Sports Max 1</title>
-    <category lang="en">Sports</category>
-  </programme>
-  <programme start="20261209170000 +0000" stop="20261209183000 +0000" channel="beINSPORTSMAX1.tr">
-    <title lang="en">Bein Sports Max 1</title>
-    <category lang="en">Sports</category>
-  </programme>
-  <programme start="20261208210000 +0000" stop="20261208230000 +0000" channel="beINSPORTSMAX2.tr">
-    <title lang="en">Bein Sports Max 2</title>
-    <category lang="en">Sports</category>
-  </programme>
-  <programme start="20261208230000 +0000" stop="20261209010000 +0000" channel="beINSPORTSMAX2.tr">
-    <title lang="en">Bein Sports Max 2</title>
-    <category lang="en">Sports</category>
-  </programme>
-  <programme start="20261209010000 +0000" stop="20261209030000 +0000" channel="beINSPORTSMAX2.tr">
-    <title lang="en">Bein Sports Max 2</title>
-    <category lang="en">Sports</category>
-  </programme>
-  <programme start="20261209030000 +0000" stop="20261209050000 +0000" channel="beINSPORTSMAX2.tr">
-    <title lang="en">Bein Sports Max 2</title>
-    <category lang="en">Sports</category>
-  </programme>
-  <programme start="20261209050000 +0000" stop="20261209070000 +0000" channel="beINSPORTSMAX2.tr">
-    <title lang="en">Bein Sports Max 2</title>
-    <category lang="en">Sports</category>
-  </programme>
-  <programme start="20261209070000 +0000" stop="20261209090000 +0000" channel="beINSPORTSMAX2.tr">
-    <title lang="en">Bein Sports Max 2</title>
-    <category lang="en">Sports</category>
-  </programme>
-  <programme start="20261209090000 +0000" stop="20261209110000 +0000" channel="beINSPORTSMAX2.tr">
-    <title lang="en">Bein Sports Max 2</title>
-    <category lang="en">Sports</category>
-  </programme>
-  <programme start="20261209110000 +0000" stop="20261209130000 +0000" channel="beINSPORTSMAX2.tr">
-    <title lang="en">Bein Sports Max 2</title>
-    <category lang="en">Sports</category>
-  </programme>
-  <programme start="20261209130000 +0000" stop="20261209150000 +0000" channel="beINSPORTSMAX2.tr">
-    <title lang="en">Bein Sports Max 2</title>
-    <category lang="en">Sports</category>
-  </programme>
-  <programme start="20261209150000 +0000" stop="20261209170000 +0000" channel="beINSPORTSMAX2.tr">
-    <title lang="en">Bein Sports Max 2</title>
-    <category lang="en">Sports</category>
-  </programme>
-  <programme start="20261209170000 +0000" stop="20261209183000 +0000" channel="beINSPORTSMAX2.tr">
-    <title lang="en">Bein Sports Max 2</title>
-    <category lang="en">Sports</category>
-  </programme>
-  <programme start="20261208210000 +0000" stop="20261208220000 +0000" channel="beINSPORTSHABER.tr">
-    <title lang="en">Süper Lig Maç Özetleri (26-27) 14.hafta</title>
-    <category lang="en">Sports</category>
-  </programme>
   <programme start="20261208220000 +0000" stop="20261208230000 +0000" channel="beINSPORTSHABER.tr">
-    <title lang="en">Spor Gecesi 55 Dk / Canlı ‎• Live 🔵‎</title>
-    <category lang="en">Sports</category>
-    <category lang="en">Live</category>
-  </programme>
-  <programme start="20261208230000 +0000" stop="20261208231500 +0000" channel="beINSPORTSHABER.tr">
-    <title lang="en">Keşfettik - 375.bölüm / Bant</title>
+    <title lang="en">Spor Gecesi</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261208231500 +0000" stop="20261208233000 +0000" channel="beINSPORTSHABER.tr">
-    <title lang="en">Süper Lig Haftanın Golleri (26-27) 13.hafta</title>
+  <programme start="20261208230000 +0000" stop="20261209000000 +0000" channel="beINSPORTSHABER.tr">
+    <title lang="en">Trendyol Süper Lig Maç Özetleri</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261208233000 +0000" stop="20261208234500 +0000" channel="beINSPORTSHABER.tr">
-    <title lang="en">Tff 1.lig Haftanın Golleri (26-27) 17.hafta</title>
+  <programme start="20261209000000 +0000" stop="20261209010000 +0000" channel="beINSPORTSHABER.tr">
+    <title lang="en">Spor Gecesi</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261208234500 +0000" stop="20261209000100 +0000" channel="beINSPORTSHABER.tr">
-    <title lang="en">Premier League Haftanın Golleri (26-27) 14.hafta</title>
+  <programme start="20261209010000 +0000" stop="20261209020000 +0000" channel="beINSPORTSHABER.tr">
+    <title lang="en">Trendyol Süper Lig Maç Özetleri</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261209000100 +0000" stop="20261209010000 +0000" channel="beINSPORTSHABER.tr">
-    <title lang="en">Spor Gecesi 55 Dk / Bant</title>
+  <programme start="20261209020000 +0000" stop="20261209030000 +0000" channel="beINSPORTSHABER.tr">
+    <title lang="en">Spor Gecesi</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261209010000 +0000" stop="20261209011500 +0000" channel="beINSPORTSHABER.tr">
-    <title lang="en">Keşfettik - 375.bölüm / Bant</title>
-    <category lang="en">Sports</category>
-  </programme>
-  <programme start="20261209011500 +0000" stop="20261209013000 +0000" channel="beINSPORTSHABER.tr">
-    <title lang="en">Süper Lig Haftanın Golleri (26-27) 13.hafta</title>
-    <category lang="en">Sports</category>
-  </programme>
-  <programme start="20261209013000 +0000" stop="20261209014500 +0000" channel="beINSPORTSHABER.tr">
-    <title lang="en">Tff 1.lig Haftanın Golleri (26-27) 17.hafta</title>
-    <category lang="en">Sports</category>
-  </programme>
-  <programme start="20261209014500 +0000" stop="20261209020100 +0000" channel="beINSPORTSHABER.tr">
-    <title lang="en">Premier League Haftanın Golleri (26-27) 14.hafta</title>
-    <category lang="en">Sports</category>
-  </programme>
-  <programme start="20261209020100 +0000" stop="20261209030000 +0000" channel="beINSPORTSHABER.tr">
-    <title lang="en">Spor Gecesi 55 Dk / Bant</title>
-    <category lang="en">Sports</category>
-  </programme>
-  <programme start="20261209030000 +0000" stop="20261209031500 +0000" channel="beINSPORTSHABER.tr">
-    <title lang="en">Keşfettik - 375.bölüm / Bant</title>
-    <category lang="en">Sports</category>
-  </programme>
-  <programme start="20261209031500 +0000" stop="20261209033000 +0000" channel="beINSPORTSHABER.tr">
-    <title lang="en">Süper Lig Haftanın Golleri (26-27) 13.hafta</title>
-    <category lang="en">Sports</category>
-  </programme>
-  <programme start="20261209033000 +0000" stop="20261209034500 +0000" channel="beINSPORTSHABER.tr">
-    <title lang="en">Tff 1.lig Haftanın Golleri (26-27) 17.hafta</title>
-    <category lang="en">Sports</category>
-  </programme>
-  <programme start="20261209034500 +0000" stop="20261209040000 +0000" channel="beINSPORTSHABER.tr">
-    <title lang="en">Premier League Haftanın Golleri (26-27) 14.hafta</title>
+  <programme start="20261209030000 +0000" stop="20261209040000 +0000" channel="beINSPORTSHABER.tr">
+    <title lang="en">Premier League Maç Özetleri</title>
     <category lang="en">Sports</category>
   </programme>
   <programme start="20261209040000 +0000" stop="20261209043000 +0000" channel="beINSPORTSHABER.tr">
-    <title lang="en">Süper Lig Raporu (26-27) 14.hafta / Bant</title>
+    <title lang="en">Süper Lig Raporu</title>
     <category lang="en">Sports</category>
   </programme>
   <programme start="20261209043000 +0000" stop="20261209060000 +0000" channel="beINSPORTSHABER.tr">
-    <title lang="en">Bein 1.lig 26-27 13.bölüm / Bant</title>
+    <title lang="en">beIN 1.Lig</title>
     <category lang="en">Sports</category>
   </programme>
   <programme start="20261209060000 +0000" stop="20261209073000 +0000" channel="beINSPORTSHABER.tr">
-    <title lang="en">Bein Sabah / Canlı ‎• Live 🔵‎</title>
+    <title lang="en">beIN Sabah</title>
     <category lang="en">Sports</category>
-    <category lang="en">Live</category>
   </programme>
   <programme start="20261209073000 +0000" stop="20261209080000 +0000" channel="beINSPORTSHABER.tr">
-    <title lang="en">Tff 1.lig Maç Özetleri (26-27) 17.hafta</title>
+    <title lang="en">TFF 1.Lig Maç Özetleri</title>
     <category lang="en">Sports</category>
   </programme>
   <programme start="20261209080000 +0000" stop="20261209090000 +0000" channel="beINSPORTSHABER.tr">
-    <title lang="en">Bein Manşet / Canlı ‎• Live 🔵‎</title>
+    <title lang="en">beIN Manşet</title>
     <category lang="en">Sports</category>
-    <category lang="en">Live</category>
   </programme>
   <programme start="20261209090000 +0000" stop="20261209100000 +0000" channel="beINSPORTSHABER.tr">
-    <title lang="en">Süper Lig Maç Özetleri (26-27) 14.hafta</title>
+    <title lang="en">Süper Lig Maç Özetleri</title>
     <category lang="en">Sports</category>
   </programme>
   <programme start="20261209100000 +0000" stop="20261209120000 +0000" channel="beINSPORTSHABER.tr">
-    <title lang="en">Gün Ortası / Canlı ‎• Live 🔵‎</title>
+    <title lang="en">Gün Ortası</title>
     <category lang="en">Sports</category>
-    <category lang="en">Live</category>
   </programme>
   <programme start="20261209120000 +0000" stop="20261209134500 +0000" channel="beINSPORTSHABER.tr">
-    <title lang="en">Super Lig (26-27) 14. Hafta Trabzonspor - Corum Fk - Bant -</title>
+    <title lang="en">Trabzonspor - A. Çorum FK</title>
     <category lang="en">Sports</category>
   </programme>
   <programme start="20261209134500 +0000" stop="20261209140000 +0000" channel="beINSPORTSHABER.tr">
-    <title lang="en">Liga Portugal Haftanın Golleri (26-27) 13.hafta</title>
+    <title lang="en">Portekiz Ligi Haftanın Golleri</title>
     <category lang="en">Sports</category>
   </programme>
   <programme start="20261209140000 +0000" stop="20261209143000 +0000" channel="beINSPORTSHABER.tr">
-    <title lang="en">Süper Lig Raporu (26-27) 14.hafta / Bant</title>
+    <title lang="en">Süper Lig Raporu</title>
     <category lang="en">Sports</category>
   </programme>
   <programme start="20261209143000 +0000" stop="20261209150000 +0000" channel="beINSPORTSHABER.tr">
-    <title lang="en">Basketbol Süper Ligi Raporu (26-27) 10.bölüm</title>
+    <title lang="en">Basketbol Süper Ligi Raporu</title>
     <category lang="en">Sports</category>
   </programme>
   <programme start="20261209150000 +0000" stop="20261209160000 +0000" channel="beINSPORTSHABER.tr">
-    <title lang="en">Haber 56 Dk - Canlı ‎• Live 🔵‎</title>
+    <title lang="en">Haber</title>
     <category lang="en">Sports</category>
-    <category lang="en">Live</category>
   </programme>
   <programme start="20261209160000 +0000" stop="20261209170000 +0000" channel="beINSPORTSHABER.tr">
-    <title lang="en">Muhabir Masası (26-27) 18.bölüm / Canlı ‎• Live 🔵‎</title>
+    <title lang="en">Muhabir Masası</title>
     <category lang="en">Sports</category>
-    <category lang="en">Live</category>
   </programme>
-  <programme start="20261209170000 +0000" stop="20261209183000 +0000" channel="beINSPORTSHABER.tr">
-    <title lang="en">Bein Akşam / Canlı ‎• Live 🔵‎</title>
+  <programme start="20261209170000 +0000" stop="20261209190000 +0000" channel="beINSPORTSHABER.tr">
+    <title lang="en">beIN Akşam</title>
     <category lang="en">Sports</category>
-    <category lang="en">Live</category>
   </programme>
   <programme start="20261209190000 +0000" stop="20261209191500 +0000" channel="beINSPORTSHABER.tr">
     <title lang="en">Keşfet</title>
@@ -1864,10 +1660,6 @@
     <title lang="en">Skor</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261208205000 +0000" stop="20261208210000 +0000" channel="TivibuSpor.tr">
-    <title lang="en">Orta Nokta</title>
-    <category lang="en">Spor</category>
-  </programme>
   <programme start="20261208210000 +0000" stop="20261208220000 +0000" channel="TivibuSpor.tr">
     <title lang="en">Women Tour Down Under</title>
     <category lang="en">Spor</category>
@@ -2122,10 +1914,6 @@
   </programme>
   <programme start="20261211190000 +0000" stop="20261211210000 +0000" channel="TivibuSpor.tr">
     <title lang="en">Kulis</title>
-    <category lang="en">Spor</category>
-  </programme>
-  <programme start="20261208204316 +0000" stop="20261208210849 +0000" channel="TivibuSpor1.tr">
-    <title lang="ar">لم يُعلن البث — No listing published</title>
     <category lang="en">Spor</category>
   </programme>
   <programme start="20261208210849 +0000" stop="20261208214332 +0000" channel="TivibuSpor1.tr">
@@ -2512,14 +2300,6 @@
     <title lang="en">Spartan Race Hvar</title>
     <category lang="en">Spor</category>
   </programme>
-  <programme start="20261208204316 +0000" stop="20261208210000 +0000" channel="TivibuSpor2.tr">
-    <title lang="ar">لم يُعلن البث — No listing published</title>
-    <category lang="en">Spor</category>
-  </programme>
-  <programme start="20261208210000 +0000" stop="20261208210849 +0000" channel="TivibuSpor2.tr">
-    <title lang="en">Tivibu Spor Tanıtım</title>
-    <category lang="en">Spor</category>
-  </programme>
   <programme start="20261208210849 +0000" stop="20261208214332 +0000" channel="TivibuSpor2.tr">
     <title lang="ar">لم يُعلن البث — No listing published</title>
     <category lang="en">Spor</category>
@@ -2761,14 +2541,6 @@
     <category lang="en">Spor</category>
   </programme>
   <programme start="20261212170000 +0000" stop="20261212210000 +0000" channel="TivibuSpor2.tr">
-    <title lang="en">Tivibu Spor Tanıtım</title>
-    <category lang="en">Spor</category>
-  </programme>
-  <programme start="20261208204316 +0000" stop="20261208210000 +0000" channel="TivibuSpor3.tr">
-    <title lang="ar">لم يُعلن البث — No listing published</title>
-    <category lang="en">Spor</category>
-  </programme>
-  <programme start="20261208210000 +0000" stop="20261208210849 +0000" channel="TivibuSpor3.tr">
     <title lang="en">Tivibu Spor Tanıtım</title>
     <category lang="en">Spor</category>
   </programme>
@@ -3208,10 +2980,6 @@
     <title lang="en">Tivibu Spor Tanıtım</title>
     <category lang="en">Spor</category>
   </programme>
-  <programme start="20261208170000 +0000" stop="20261208210000 +0000" channel="TivibuSpor4.tr">
-    <title lang="en">Tivibu Spor Tanıtım</title>
-    <category lang="en">Spor</category>
-  </programme>
   <programme start="20261208210000 +0000" stop="20261209020000 +0000" channel="TivibuSpor4.tr">
     <title lang="en">Tivibu Spor Tanıtım</title>
     <category lang="en">Spor</category>
@@ -3295,46 +3063,6 @@
   <programme start="20261212170000 +0000" stop="20261212210000 +0000" channel="TivibuSpor4.tr">
     <title lang="en">Tivibu Spor Tanıtım</title>
     <category lang="en">Spor</category>
-  </programme>
-  <programme start="20261207210000 +0000" stop="20261208000000 +0000" channel="Mozaik.bein.tr">
-    <title lang="en">4 Channel live</title>
-    <desc lang="ar">Mozaik — بث مستمر ٢٤/٧.
-هذه ليست مواعيد برامج: القناة لا تنشر جدولاً، وهذا الحقل موجود ليملأ الشبكة فقط.</desc>
-  </programme>
-  <programme start="20261208000000 +0000" stop="20261208030000 +0000" channel="Mozaik.bein.tr">
-    <title lang="en">4 Channel live</title>
-    <desc lang="ar">Mozaik — بث مستمر ٢٤/٧.
-هذه ليست مواعيد برامج: القناة لا تنشر جدولاً، وهذا الحقل موجود ليملأ الشبكة فقط.</desc>
-  </programme>
-  <programme start="20261208030000 +0000" stop="20261208060000 +0000" channel="Mozaik.bein.tr">
-    <title lang="en">4 Channel live</title>
-    <desc lang="ar">Mozaik — بث مستمر ٢٤/٧.
-هذه ليست مواعيد برامج: القناة لا تنشر جدولاً، وهذا الحقل موجود ليملأ الشبكة فقط.</desc>
-  </programme>
-  <programme start="20261208060000 +0000" stop="20261208090000 +0000" channel="Mozaik.bein.tr">
-    <title lang="en">4 Channel live</title>
-    <desc lang="ar">Mozaik — بث مستمر ٢٤/٧.
-هذه ليست مواعيد برامج: القناة لا تنشر جدولاً، وهذا الحقل موجود ليملأ الشبكة فقط.</desc>
-  </programme>
-  <programme start="20261208090000 +0000" stop="20261208120000 +0000" channel="Mozaik.bein.tr">
-    <title lang="en">4 Channel live</title>
-    <desc lang="ar">Mozaik — بث مستمر ٢٤/٧.
-هذه ليست مواعيد برامج: القناة لا تنشر جدولاً، وهذا الحقل موجود ليملأ الشبكة فقط.</desc>
-  </programme>
-  <programme start="20261208120000 +0000" stop="20261208150000 +0000" channel="Mozaik.bein.tr">
-    <title lang="en">4 Channel live</title>
-    <desc lang="ar">Mozaik — بث مستمر ٢٤/٧.
-هذه ليست مواعيد برامج: القناة لا تنشر جدولاً، وهذا الحقل موجود ليملأ الشبكة فقط.</desc>
-  </programme>
-  <programme start="20261208150000 +0000" stop="20261208180000 +0000" channel="Mozaik.bein.tr">
-    <title lang="en">4 Channel live</title>
-    <desc lang="ar">Mozaik — بث مستمر ٢٤/٧.
-هذه ليست مواعيد برامج: القناة لا تنشر جدولاً، وهذا الحقل موجود ليملأ الشبكة فقط.</desc>
-  </programme>
-  <programme start="20261208180000 +0000" stop="20261208210000 +0000" channel="Mozaik.bein.tr">
-    <title lang="en">4 Channel live</title>
-    <desc lang="ar">Mozaik — بث مستمر ٢٤/٧.
-هذه ليست مواعيد برامج: القناة لا تنشر جدولاً، وهذا الحقل موجود ليملأ الشبكة فقط.</desc>
   </programme>
   <programme start="20261208210000 +0000" stop="20261209000000 +0000" channel="Mozaik.bein.tr">
     <title lang="en">4 Channel live</title>
@@ -3616,44 +3344,44 @@
     <desc lang="ar">Mozaik — بث مستمر ٢٤/٧.
 هذه ليست مواعيد برامج: القناة لا تنشر جدولاً، وهذا الحقل موجود ليملأ الشبكة فقط.</desc>
   </programme>
-  <programme start="20261207210000 +0000" stop="20261208000000 +0000" channel="Guide.bein.tr">
-    <title lang="en">Program 24/7</title>
-    <desc lang="ar">Guide — بث مستمر ٢٤/٧.
+  <programme start="20261215210000 +0000" stop="20261216000000 +0000" channel="Mozaik.bein.tr">
+    <title lang="en">4 Channel live</title>
+    <desc lang="ar">Mozaik — بث مستمر ٢٤/٧.
 هذه ليست مواعيد برامج: القناة لا تنشر جدولاً، وهذا الحقل موجود ليملأ الشبكة فقط.</desc>
   </programme>
-  <programme start="20261208000000 +0000" stop="20261208030000 +0000" channel="Guide.bein.tr">
-    <title lang="en">Program 24/7</title>
-    <desc lang="ar">Guide — بث مستمر ٢٤/٧.
+  <programme start="20261216000000 +0000" stop="20261216030000 +0000" channel="Mozaik.bein.tr">
+    <title lang="en">4 Channel live</title>
+    <desc lang="ar">Mozaik — بث مستمر ٢٤/٧.
 هذه ليست مواعيد برامج: القناة لا تنشر جدولاً، وهذا الحقل موجود ليملأ الشبكة فقط.</desc>
   </programme>
-  <programme start="20261208030000 +0000" stop="20261208060000 +0000" channel="Guide.bein.tr">
-    <title lang="en">Program 24/7</title>
-    <desc lang="ar">Guide — بث مستمر ٢٤/٧.
+  <programme start="20261216030000 +0000" stop="20261216060000 +0000" channel="Mozaik.bein.tr">
+    <title lang="en">4 Channel live</title>
+    <desc lang="ar">Mozaik — بث مستمر ٢٤/٧.
 هذه ليست مواعيد برامج: القناة لا تنشر جدولاً، وهذا الحقل موجود ليملأ الشبكة فقط.</desc>
   </programme>
-  <programme start="20261208060000 +0000" stop="20261208090000 +0000" channel="Guide.bein.tr">
-    <title lang="en">Program 24/7</title>
-    <desc lang="ar">Guide — بث مستمر ٢٤/٧.
+  <programme start="20261216060000 +0000" stop="20261216090000 +0000" channel="Mozaik.bein.tr">
+    <title lang="en">4 Channel live</title>
+    <desc lang="ar">Mozaik — بث مستمر ٢٤/٧.
 هذه ليست مواعيد برامج: القناة لا تنشر جدولاً، وهذا الحقل موجود ليملأ الشبكة فقط.</desc>
   </programme>
-  <programme start="20261208090000 +0000" stop="20261208120000 +0000" channel="Guide.bein.tr">
-    <title lang="en">Program 24/7</title>
-    <desc lang="ar">Guide — بث مستمر ٢٤/٧.
+  <programme start="20261216090000 +0000" stop="20261216120000 +0000" channel="Mozaik.bein.tr">
+    <title lang="en">4 Channel live</title>
+    <desc lang="ar">Mozaik — بث مستمر ٢٤/٧.
 هذه ليست مواعيد برامج: القناة لا تنشر جدولاً، وهذا الحقل موجود ليملأ الشبكة فقط.</desc>
   </programme>
-  <programme start="20261208120000 +0000" stop="20261208150000 +0000" channel="Guide.bein.tr">
-    <title lang="en">Program 24/7</title>
-    <desc lang="ar">Guide — بث مستمر ٢٤/٧.
+  <programme start="20261216120000 +0000" stop="20261216150000 +0000" channel="Mozaik.bein.tr">
+    <title lang="en">4 Channel live</title>
+    <desc lang="ar">Mozaik — بث مستمر ٢٤/٧.
 هذه ليست مواعيد برامج: القناة لا تنشر جدولاً، وهذا الحقل موجود ليملأ الشبكة فقط.</desc>
   </programme>
-  <programme start="20261208150000 +0000" stop="20261208180000 +0000" channel="Guide.bein.tr">
-    <title lang="en">Program 24/7</title>
-    <desc lang="ar">Guide — بث مستمر ٢٤/٧.
+  <programme start="20261216150000 +0000" stop="20261216180000 +0000" channel="Mozaik.bein.tr">
+    <title lang="en">4 Channel live</title>
+    <desc lang="ar">Mozaik — بث مستمر ٢٤/٧.
 هذه ليست مواعيد برامج: القناة لا تنشر جدولاً، وهذا الحقل موجود ليملأ الشبكة فقط.</desc>
   </programme>
-  <programme start="20261208180000 +0000" stop="20261208210000 +0000" channel="Guide.bein.tr">
-    <title lang="en">Program 24/7</title>
-    <desc lang="ar">Guide — بث مستمر ٢٤/٧.
+  <programme start="20261216180000 +0000" stop="20261216210000 +0000" channel="Mozaik.bein.tr">
+    <title lang="en">4 Channel live</title>
+    <desc lang="ar">Mozaik — بث مستمر ٢٤/٧.
 هذه ليست مواعيد برامج: القناة لا تنشر جدولاً، وهذا الحقل موجود ليملأ الشبكة فقط.</desc>
   </programme>
   <programme start="20261208210000 +0000" stop="20261209000000 +0000" channel="Guide.bein.tr">
@@ -3936,44 +3664,44 @@
     <desc lang="ar">Guide — بث مستمر ٢٤/٧.
 هذه ليست مواعيد برامج: القناة لا تنشر جدولاً، وهذا الحقل موجود ليملأ الشبكة فقط.</desc>
   </programme>
-  <programme start="20261207210000 +0000" stop="20261208000000 +0000" channel="beINSportsVIP1.bein.tr">
-    <title lang="en">VIP Match</title>
-    <desc lang="ar">beIN SPORTS VIP 1 — بث مستمر ٢٤/٧.
+  <programme start="20261215210000 +0000" stop="20261216000000 +0000" channel="Guide.bein.tr">
+    <title lang="en">Program 24/7</title>
+    <desc lang="ar">Guide — بث مستمر ٢٤/٧.
 هذه ليست مواعيد برامج: القناة لا تنشر جدولاً، وهذا الحقل موجود ليملأ الشبكة فقط.</desc>
   </programme>
-  <programme start="20261208000000 +0000" stop="20261208030000 +0000" channel="beINSportsVIP1.bein.tr">
-    <title lang="en">VIP Match</title>
-    <desc lang="ar">beIN SPORTS VIP 1 — بث مستمر ٢٤/٧.
+  <programme start="20261216000000 +0000" stop="20261216030000 +0000" channel="Guide.bein.tr">
+    <title lang="en">Program 24/7</title>
+    <desc lang="ar">Guide — بث مستمر ٢٤/٧.
 هذه ليست مواعيد برامج: القناة لا تنشر جدولاً، وهذا الحقل موجود ليملأ الشبكة فقط.</desc>
   </programme>
-  <programme start="20261208030000 +0000" stop="20261208060000 +0000" channel="beINSportsVIP1.bein.tr">
-    <title lang="en">VIP Match</title>
-    <desc lang="ar">beIN SPORTS VIP 1 — بث مستمر ٢٤/٧.
+  <programme start="20261216030000 +0000" stop="20261216060000 +0000" channel="Guide.bein.tr">
+    <title lang="en">Program 24/7</title>
+    <desc lang="ar">Guide — بث مستمر ٢٤/٧.
 هذه ليست مواعيد برامج: القناة لا تنشر جدولاً، وهذا الحقل موجود ليملأ الشبكة فقط.</desc>
   </programme>
-  <programme start="20261208060000 +0000" stop="20261208090000 +0000" channel="beINSportsVIP1.bein.tr">
-    <title lang="en">VIP Match</title>
-    <desc lang="ar">beIN SPORTS VIP 1 — بث مستمر ٢٤/٧.
+  <programme start="20261216060000 +0000" stop="20261216090000 +0000" channel="Guide.bein.tr">
+    <title lang="en">Program 24/7</title>
+    <desc lang="ar">Guide — بث مستمر ٢٤/٧.
 هذه ليست مواعيد برامج: القناة لا تنشر جدولاً، وهذا الحقل موجود ليملأ الشبكة فقط.</desc>
   </programme>
-  <programme start="20261208090000 +0000" stop="20261208120000 +0000" channel="beINSportsVIP1.bein.tr">
-    <title lang="en">VIP Match</title>
-    <desc lang="ar">beIN SPORTS VIP 1 — بث مستمر ٢٤/٧.
+  <programme start="20261216090000 +0000" stop="20261216120000 +0000" channel="Guide.bein.tr">
+    <title lang="en">Program 24/7</title>
+    <desc lang="ar">Guide — بث مستمر ٢٤/٧.
 هذه ليست مواعيد برامج: القناة لا تنشر جدولاً، وهذا الحقل موجود ليملأ الشبكة فقط.</desc>
   </programme>
-  <programme start="20261208120000 +0000" stop="20261208150000 +0000" channel="beINSportsVIP1.bein.tr">
-    <title lang="en">VIP Match</title>
-    <desc lang="ar">beIN SPORTS VIP 1 — بث مستمر ٢٤/٧.
+  <programme start="20261216120000 +0000" stop="20261216150000 +0000" channel="Guide.bein.tr">
+    <title lang="en">Program 24/7</title>
+    <desc lang="ar">Guide — بث مستمر ٢٤/٧.
 هذه ليست مواعيد برامج: القناة لا تنشر جدولاً، وهذا الحقل موجود ليملأ الشبكة فقط.</desc>
   </programme>
-  <programme start="20261208150000 +0000" stop="20261208180000 +0000" channel="beINSportsVIP1.bein.tr">
-    <title lang="en">VIP Match</title>
-    <desc lang="ar">beIN SPORTS VIP 1 — بث مستمر ٢٤/٧.
+  <programme start="20261216150000 +0000" stop="20261216180000 +0000" channel="Guide.bein.tr">
+    <title lang="en">Program 24/7</title>
+    <desc lang="ar">Guide — بث مستمر ٢٤/٧.
 هذه ليست مواعيد برامج: القناة لا تنشر جدولاً، وهذا الحقل موجود ليملأ الشبكة فقط.</desc>
   </programme>
-  <programme start="20261208180000 +0000" stop="20261208210000 +0000" channel="beINSportsVIP1.bein.tr">
-    <title lang="en">VIP Match</title>
-    <desc lang="ar">beIN SPORTS VIP 1 — بث مستمر ٢٤/٧.
+  <programme start="20261216180000 +0000" stop="20261216210000 +0000" channel="Guide.bein.tr">
+    <title lang="en">Program 24/7</title>
+    <desc lang="ar">Guide — بث مستمر ٢٤/٧.
 هذه ليست مواعيد برامج: القناة لا تنشر جدولاً، وهذا الحقل موجود ليملأ الشبكة فقط.</desc>
   </programme>
   <programme start="20261208210000 +0000" stop="20261209000000 +0000" channel="beINSportsVIP1.bein.tr">
@@ -4256,44 +3984,44 @@
     <desc lang="ar">beIN SPORTS VIP 1 — بث مستمر ٢٤/٧.
 هذه ليست مواعيد برامج: القناة لا تنشر جدولاً، وهذا الحقل موجود ليملأ الشبكة فقط.</desc>
   </programme>
-  <programme start="20261207210000 +0000" stop="20261208000000 +0000" channel="beINSportsVIP2.bein.tr">
+  <programme start="20261215210000 +0000" stop="20261216000000 +0000" channel="beINSportsVIP1.bein.tr">
     <title lang="en">VIP Match</title>
-    <desc lang="ar">beIN SPORTS VIP 2 — بث مستمر ٢٤/٧.
+    <desc lang="ar">beIN SPORTS VIP 1 — بث مستمر ٢٤/٧.
 هذه ليست مواعيد برامج: القناة لا تنشر جدولاً، وهذا الحقل موجود ليملأ الشبكة فقط.</desc>
   </programme>
-  <programme start="20261208000000 +0000" stop="20261208030000 +0000" channel="beINSportsVIP2.bein.tr">
+  <programme start="20261216000000 +0000" stop="20261216030000 +0000" channel="beINSportsVIP1.bein.tr">
     <title lang="en">VIP Match</title>
-    <desc lang="ar">beIN SPORTS VIP 2 — بث مستمر ٢٤/٧.
+    <desc lang="ar">beIN SPORTS VIP 1 — بث مستمر ٢٤/٧.
 هذه ليست مواعيد برامج: القناة لا تنشر جدولاً، وهذا الحقل موجود ليملأ الشبكة فقط.</desc>
   </programme>
-  <programme start="20261208030000 +0000" stop="20261208060000 +0000" channel="beINSportsVIP2.bein.tr">
+  <programme start="20261216030000 +0000" stop="20261216060000 +0000" channel="beINSportsVIP1.bein.tr">
     <title lang="en">VIP Match</title>
-    <desc lang="ar">beIN SPORTS VIP 2 — بث مستمر ٢٤/٧.
+    <desc lang="ar">beIN SPORTS VIP 1 — بث مستمر ٢٤/٧.
 هذه ليست مواعيد برامج: القناة لا تنشر جدولاً، وهذا الحقل موجود ليملأ الشبكة فقط.</desc>
   </programme>
-  <programme start="20261208060000 +0000" stop="20261208090000 +0000" channel="beINSportsVIP2.bein.tr">
+  <programme start="20261216060000 +0000" stop="20261216090000 +0000" channel="beINSportsVIP1.bein.tr">
     <title lang="en">VIP Match</title>
-    <desc lang="ar">beIN SPORTS VIP 2 — بث مستمر ٢٤/٧.
+    <desc lang="ar">beIN SPORTS VIP 1 — بث مستمر ٢٤/٧.
 هذه ليست مواعيد برامج: القناة لا تنشر جدولاً، وهذا الحقل موجود ليملأ الشبكة فقط.</desc>
   </programme>
-  <programme start="20261208090000 +0000" stop="20261208120000 +0000" channel="beINSportsVIP2.bein.tr">
+  <programme start="20261216090000 +0000" stop="20261216120000 +0000" channel="beINSportsVIP1.bein.tr">
     <title lang="en">VIP Match</title>
-    <desc lang="ar">beIN SPORTS VIP 2 — بث مستمر ٢٤/٧.
+    <desc lang="ar">beIN SPORTS VIP 1 — بث مستمر ٢٤/٧.
 هذه ليست مواعيد برامج: القناة لا تنشر جدولاً، وهذا الحقل موجود ليملأ الشبكة فقط.</desc>
   </programme>
-  <programme start="20261208120000 +0000" stop="20261208150000 +0000" channel="beINSportsVIP2.bein.tr">
+  <programme start="20261216120000 +0000" stop="20261216150000 +0000" channel="beINSportsVIP1.bein.tr">
     <title lang="en">VIP Match</title>
-    <desc lang="ar">beIN SPORTS VIP 2 — بث مستمر ٢٤/٧.
+    <desc lang="ar">beIN SPORTS VIP 1 — بث مستمر ٢٤/٧.
 هذه ليست مواعيد برامج: القناة لا تنشر جدولاً، وهذا الحقل موجود ليملأ الشبكة فقط.</desc>
   </programme>
-  <programme start="20261208150000 +0000" stop="20261208180000 +0000" channel="beINSportsVIP2.bein.tr">
+  <programme start="20261216150000 +0000" stop="20261216180000 +0000" channel="beINSportsVIP1.bein.tr">
     <title lang="en">VIP Match</title>
-    <desc lang="ar">beIN SPORTS VIP 2 — بث مستمر ٢٤/٧.
+    <desc lang="ar">beIN SPORTS VIP 1 — بث مستمر ٢٤/٧.
 هذه ليست مواعيد برامج: القناة لا تنشر جدولاً، وهذا الحقل موجود ليملأ الشبكة فقط.</desc>
   </programme>
-  <programme start="20261208180000 +0000" stop="20261208210000 +0000" channel="beINSportsVIP2.bein.tr">
+  <programme start="20261216180000 +0000" stop="20261216210000 +0000" channel="beINSportsVIP1.bein.tr">
     <title lang="en">VIP Match</title>
-    <desc lang="ar">beIN SPORTS VIP 2 — بث مستمر ٢٤/٧.
+    <desc lang="ar">beIN SPORTS VIP 1 — بث مستمر ٢٤/٧.
 هذه ليست مواعيد برامج: القناة لا تنشر جدولاً، وهذا الحقل موجود ليملأ الشبكة فقط.</desc>
   </programme>
   <programme start="20261208210000 +0000" stop="20261209000000 +0000" channel="beINSportsVIP2.bein.tr">
@@ -4576,44 +4304,44 @@
     <desc lang="ar">beIN SPORTS VIP 2 — بث مستمر ٢٤/٧.
 هذه ليست مواعيد برامج: القناة لا تنشر جدولاً، وهذا الحقل موجود ليملأ الشبكة فقط.</desc>
   </programme>
-  <programme start="20261207210000 +0000" stop="20261208000000 +0000" channel="beINSportsVIP3.bein.tr">
+  <programme start="20261215210000 +0000" stop="20261216000000 +0000" channel="beINSportsVIP2.bein.tr">
     <title lang="en">VIP Match</title>
-    <desc lang="ar">beIN SPORTS VIP 3 — بث مستمر ٢٤/٧.
+    <desc lang="ar">beIN SPORTS VIP 2 — بث مستمر ٢٤/٧.
 هذه ليست مواعيد برامج: القناة لا تنشر جدولاً، وهذا الحقل موجود ليملأ الشبكة فقط.</desc>
   </programme>
-  <programme start="20261208000000 +0000" stop="20261208030000 +0000" channel="beINSportsVIP3.bein.tr">
+  <programme start="20261216000000 +0000" stop="20261216030000 +0000" channel="beINSportsVIP2.bein.tr">
     <title lang="en">VIP Match</title>
-    <desc lang="ar">beIN SPORTS VIP 3 — بث مستمر ٢٤/٧.
+    <desc lang="ar">beIN SPORTS VIP 2 — بث مستمر ٢٤/٧.
 هذه ليست مواعيد برامج: القناة لا تنشر جدولاً، وهذا الحقل موجود ليملأ الشبكة فقط.</desc>
   </programme>
-  <programme start="20261208030000 +0000" stop="20261208060000 +0000" channel="beINSportsVIP3.bein.tr">
+  <programme start="20261216030000 +0000" stop="20261216060000 +0000" channel="beINSportsVIP2.bein.tr">
     <title lang="en">VIP Match</title>
-    <desc lang="ar">beIN SPORTS VIP 3 — بث مستمر ٢٤/٧.
+    <desc lang="ar">beIN SPORTS VIP 2 — بث مستمر ٢٤/٧.
 هذه ليست مواعيد برامج: القناة لا تنشر جدولاً، وهذا الحقل موجود ليملأ الشبكة فقط.</desc>
   </programme>
-  <programme start="20261208060000 +0000" stop="20261208090000 +0000" channel="beINSportsVIP3.bein.tr">
+  <programme start="20261216060000 +0000" stop="20261216090000 +0000" channel="beINSportsVIP2.bein.tr">
     <title lang="en">VIP Match</title>
-    <desc lang="ar">beIN SPORTS VIP 3 — بث مستمر ٢٤/٧.
+    <desc lang="ar">beIN SPORTS VIP 2 — بث مستمر ٢٤/٧.
 هذه ليست مواعيد برامج: القناة لا تنشر جدولاً، وهذا الحقل موجود ليملأ الشبكة فقط.</desc>
   </programme>
-  <programme start="20261208090000 +0000" stop="20261208120000 +0000" channel="beINSportsVIP3.bein.tr">
+  <programme start="20261216090000 +0000" stop="20261216120000 +0000" channel="beINSportsVIP2.bein.tr">
     <title lang="en">VIP Match</title>
-    <desc lang="ar">beIN SPORTS VIP 3 — بث مستمر ٢٤/٧.
+    <desc lang="ar">beIN SPORTS VIP 2 — بث مستمر ٢٤/٧.
 هذه ليست مواعيد برامج: القناة لا تنشر جدولاً، وهذا الحقل موجود ليملأ الشبكة فقط.</desc>
   </programme>
-  <programme start="20261208120000 +0000" stop="20261208150000 +0000" channel="beINSportsVIP3.bein.tr">
+  <programme start="20261216120000 +0000" stop="20261216150000 +0000" channel="beINSportsVIP2.bein.tr">
     <title lang="en">VIP Match</title>
-    <desc lang="ar">beIN SPORTS VIP 3 — بث مستمر ٢٤/٧.
+    <desc lang="ar">beIN SPORTS VIP 2 — بث مستمر ٢٤/٧.
 هذه ليست مواعيد برامج: القناة لا تنشر جدولاً، وهذا الحقل موجود ليملأ الشبكة فقط.</desc>
   </programme>
-  <programme start="20261208150000 +0000" stop="20261208180000 +0000" channel="beINSportsVIP3.bein.tr">
+  <programme start="20261216150000 +0000" stop="20261216180000 +0000" channel="beINSportsVIP2.bein.tr">
     <title lang="en">VIP Match</title>
-    <desc lang="ar">beIN SPORTS VIP 3 — بث مستمر ٢٤/٧.
+    <desc lang="ar">beIN SPORTS VIP 2 — بث مستمر ٢٤/٧.
 هذه ليست مواعيد برامج: القناة لا تنشر جدولاً، وهذا الحقل موجود ليملأ الشبكة فقط.</desc>
   </programme>
-  <programme start="20261208180000 +0000" stop="20261208210000 +0000" channel="beINSportsVIP3.bein.tr">
+  <programme start="20261216180000 +0000" stop="20261216210000 +0000" channel="beINSportsVIP2.bein.tr">
     <title lang="en">VIP Match</title>
-    <desc lang="ar">beIN SPORTS VIP 3 — بث مستمر ٢٤/٧.
+    <desc lang="ar">beIN SPORTS VIP 2 — بث مستمر ٢٤/٧.
 هذه ليست مواعيد برامج: القناة لا تنشر جدولاً، وهذا الحقل موجود ليملأ الشبكة فقط.</desc>
   </programme>
   <programme start="20261208210000 +0000" stop="20261209000000 +0000" channel="beINSportsVIP3.bein.tr">
@@ -4896,44 +4624,44 @@
     <desc lang="ar">beIN SPORTS VIP 3 — بث مستمر ٢٤/٧.
 هذه ليست مواعيد برامج: القناة لا تنشر جدولاً، وهذا الحقل موجود ليملأ الشبكة فقط.</desc>
   </programme>
-  <programme start="20261207210000 +0000" stop="20261208000000 +0000" channel="beINSportsVIP4.bein.tr">
+  <programme start="20261215210000 +0000" stop="20261216000000 +0000" channel="beINSportsVIP3.bein.tr">
     <title lang="en">VIP Match</title>
-    <desc lang="ar">beIN SPORTS VIP 4 — بث مستمر ٢٤/٧.
+    <desc lang="ar">beIN SPORTS VIP 3 — بث مستمر ٢٤/٧.
 هذه ليست مواعيد برامج: القناة لا تنشر جدولاً، وهذا الحقل موجود ليملأ الشبكة فقط.</desc>
   </programme>
-  <programme start="20261208000000 +0000" stop="20261208030000 +0000" channel="beINSportsVIP4.bein.tr">
+  <programme start="20261216000000 +0000" stop="20261216030000 +0000" channel="beINSportsVIP3.bein.tr">
     <title lang="en">VIP Match</title>
-    <desc lang="ar">beIN SPORTS VIP 4 — بث مستمر ٢٤/٧.
+    <desc lang="ar">beIN SPORTS VIP 3 — بث مستمر ٢٤/٧.
 هذه ليست مواعيد برامج: القناة لا تنشر جدولاً، وهذا الحقل موجود ليملأ الشبكة فقط.</desc>
   </programme>
-  <programme start="20261208030000 +0000" stop="20261208060000 +0000" channel="beINSportsVIP4.bein.tr">
+  <programme start="20261216030000 +0000" stop="20261216060000 +0000" channel="beINSportsVIP3.bein.tr">
     <title lang="en">VIP Match</title>
-    <desc lang="ar">beIN SPORTS VIP 4 — بث مستمر ٢٤/٧.
+    <desc lang="ar">beIN SPORTS VIP 3 — بث مستمر ٢٤/٧.
 هذه ليست مواعيد برامج: القناة لا تنشر جدولاً، وهذا الحقل موجود ليملأ الشبكة فقط.</desc>
   </programme>
-  <programme start="20261208060000 +0000" stop="20261208090000 +0000" channel="beINSportsVIP4.bein.tr">
+  <programme start="20261216060000 +0000" stop="20261216090000 +0000" channel="beINSportsVIP3.bein.tr">
     <title lang="en">VIP Match</title>
-    <desc lang="ar">beIN SPORTS VIP 4 — بث مستمر ٢٤/٧.
+    <desc lang="ar">beIN SPORTS VIP 3 — بث مستمر ٢٤/٧.
 هذه ليست مواعيد برامج: القناة لا تنشر جدولاً، وهذا الحقل موجود ليملأ الشبكة فقط.</desc>
   </programme>
-  <programme start="20261208090000 +0000" stop="20261208120000 +0000" channel="beINSportsVIP4.bein.tr">
+  <programme start="20261216090000 +0000" stop="20261216120000 +0000" channel="beINSportsVIP3.bein.tr">
     <title lang="en">VIP Match</title>
-    <desc lang="ar">beIN SPORTS VIP 4 — بث مستمر ٢٤/٧.
+    <desc lang="ar">beIN SPORTS VIP 3 — بث مستمر ٢٤/٧.
 هذه ليست مواعيد برامج: القناة لا تنشر جدولاً، وهذا الحقل موجود ليملأ الشبكة فقط.</desc>
   </programme>
-  <programme start="20261208120000 +0000" stop="20261208150000 +0000" channel="beINSportsVIP4.bein.tr">
+  <programme start="20261216120000 +0000" stop="20261216150000 +0000" channel="beINSportsVIP3.bein.tr">
     <title lang="en">VIP Match</title>
-    <desc lang="ar">beIN SPORTS VIP 4 — بث مستمر ٢٤/٧.
+    <desc lang="ar">beIN SPORTS VIP 3 — بث مستمر ٢٤/٧.
 هذه ليست مواعيد برامج: القناة لا تنشر جدولاً، وهذا الحقل موجود ليملأ الشبكة فقط.</desc>
   </programme>
-  <programme start="20261208150000 +0000" stop="20261208180000 +0000" channel="beINSportsVIP4.bein.tr">
+  <programme start="20261216150000 +0000" stop="20261216180000 +0000" channel="beINSportsVIP3.bein.tr">
     <title lang="en">VIP Match</title>
-    <desc lang="ar">beIN SPORTS VIP 4 — بث مستمر ٢٤/٧.
+    <desc lang="ar">beIN SPORTS VIP 3 — بث مستمر ٢٤/٧.
 هذه ليست مواعيد برامج: القناة لا تنشر جدولاً، وهذا الحقل موجود ليملأ الشبكة فقط.</desc>
   </programme>
-  <programme start="20261208180000 +0000" stop="20261208210000 +0000" channel="beINSportsVIP4.bein.tr">
+  <programme start="20261216180000 +0000" stop="20261216210000 +0000" channel="beINSportsVIP3.bein.tr">
     <title lang="en">VIP Match</title>
-    <desc lang="ar">beIN SPORTS VIP 4 — بث مستمر ٢٤/٧.
+    <desc lang="ar">beIN SPORTS VIP 3 — بث مستمر ٢٤/٧.
 هذه ليست مواعيد برامج: القناة لا تنشر جدولاً، وهذا الحقل موجود ليملأ الشبكة فقط.</desc>
   </programme>
   <programme start="20261208210000 +0000" stop="20261209000000 +0000" channel="beINSportsVIP4.bein.tr">
@@ -5216,44 +4944,44 @@
     <desc lang="ar">beIN SPORTS VIP 4 — بث مستمر ٢٤/٧.
 هذه ليست مواعيد برامج: القناة لا تنشر جدولاً، وهذا الحقل موجود ليملأ الشبكة فقط.</desc>
   </programme>
-  <programme start="20261207210000 +0000" stop="20261208000000 +0000" channel="beINSportsVIP5.bein.tr">
+  <programme start="20261215210000 +0000" stop="20261216000000 +0000" channel="beINSportsVIP4.bein.tr">
     <title lang="en">VIP Match</title>
-    <desc lang="ar">beIN SPORTS VIP 5 — بث مستمر ٢٤/٧.
+    <desc lang="ar">beIN SPORTS VIP 4 — بث مستمر ٢٤/٧.
 هذه ليست مواعيد برامج: القناة لا تنشر جدولاً، وهذا الحقل موجود ليملأ الشبكة فقط.</desc>
   </programme>
-  <programme start="20261208000000 +0000" stop="20261208030000 +0000" channel="beINSportsVIP5.bein.tr">
+  <programme start="20261216000000 +0000" stop="20261216030000 +0000" channel="beINSportsVIP4.bein.tr">
     <title lang="en">VIP Match</title>
-    <desc lang="ar">beIN SPORTS VIP 5 — بث مستمر ٢٤/٧.
+    <desc lang="ar">beIN SPORTS VIP 4 — بث مستمر ٢٤/٧.
 هذه ليست مواعيد برامج: القناة لا تنشر جدولاً، وهذا الحقل موجود ليملأ الشبكة فقط.</desc>
   </programme>
-  <programme start="20261208030000 +0000" stop="20261208060000 +0000" channel="beINSportsVIP5.bein.tr">
+  <programme start="20261216030000 +0000" stop="20261216060000 +0000" channel="beINSportsVIP4.bein.tr">
     <title lang="en">VIP Match</title>
-    <desc lang="ar">beIN SPORTS VIP 5 — بث مستمر ٢٤/٧.
+    <desc lang="ar">beIN SPORTS VIP 4 — بث مستمر ٢٤/٧.
 هذه ليست مواعيد برامج: القناة لا تنشر جدولاً، وهذا الحقل موجود ليملأ الشبكة فقط.</desc>
   </programme>
-  <programme start="20261208060000 +0000" stop="20261208090000 +0000" channel="beINSportsVIP5.bein.tr">
+  <programme start="20261216060000 +0000" stop="20261216090000 +0000" channel="beINSportsVIP4.bein.tr">
     <title lang="en">VIP Match</title>
-    <desc lang="ar">beIN SPORTS VIP 5 — بث مستمر ٢٤/٧.
+    <desc lang="ar">beIN SPORTS VIP 4 — بث مستمر ٢٤/٧.
 هذه ليست مواعيد برامج: القناة لا تنشر جدولاً، وهذا الحقل موجود ليملأ الشبكة فقط.</desc>
   </programme>
-  <programme start="20261208090000 +0000" stop="20261208120000 +0000" channel="beINSportsVIP5.bein.tr">
+  <programme start="20261216090000 +0000" stop="20261216120000 +0000" channel="beINSportsVIP4.bein.tr">
     <title lang="en">VIP Match</title>
-    <desc lang="ar">beIN SPORTS VIP 5 — بث مستمر ٢٤/٧.
+    <desc lang="ar">beIN SPORTS VIP 4 — بث مستمر ٢٤/٧.
 هذه ليست مواعيد برامج: القناة لا تنشر جدولاً، وهذا الحقل موجود ليملأ الشبكة فقط.</desc>
   </programme>
-  <programme start="20261208120000 +0000" stop="20261208150000 +0000" channel="beINSportsVIP5.bein.tr">
+  <programme start="20261216120000 +0000" stop="20261216150000 +0000" channel="beINSportsVIP4.bein.tr">
     <title lang="en">VIP Match</title>
-    <desc lang="ar">beIN SPORTS VIP 5 — بث مستمر ٢٤/٧.
+    <desc lang="ar">beIN SPORTS VIP 4 — بث مستمر ٢٤/٧.
 هذه ليست مواعيد برامج: القناة لا تنشر جدولاً، وهذا الحقل موجود ليملأ الشبكة فقط.</desc>
   </programme>
-  <programme start="20261208150000 +0000" stop="20261208180000 +0000" channel="beINSportsVIP5.bein.tr">
+  <programme start="20261216150000 +0000" stop="20261216180000 +0000" channel="beINSportsVIP4.bein.tr">
     <title lang="en">VIP Match</title>
-    <desc lang="ar">beIN SPORTS VIP 5 — بث مستمر ٢٤/٧.
+    <desc lang="ar">beIN SPORTS VIP 4 — بث مستمر ٢٤/٧.
 هذه ليست مواعيد برامج: القناة لا تنشر جدولاً، وهذا الحقل موجود ليملأ الشبكة فقط.</desc>
   </programme>
-  <programme start="20261208180000 +0000" stop="20261208210000 +0000" channel="beINSportsVIP5.bein.tr">
+  <programme start="20261216180000 +0000" stop="20261216210000 +0000" channel="beINSportsVIP4.bein.tr">
     <title lang="en">VIP Match</title>
-    <desc lang="ar">beIN SPORTS VIP 5 — بث مستمر ٢٤/٧.
+    <desc lang="ar">beIN SPORTS VIP 4 — بث مستمر ٢٤/٧.
 هذه ليست مواعيد برامج: القناة لا تنشر جدولاً، وهذا الحقل موجود ليملأ الشبكة فقط.</desc>
   </programme>
   <programme start="20261208210000 +0000" stop="20261209000000 +0000" channel="beINSportsVIP5.bein.tr">
@@ -5536,4 +5264,44 @@
     <desc lang="ar">beIN SPORTS VIP 5 — بث مستمر ٢٤/٧.
 هذه ليست مواعيد برامج: القناة لا تنشر جدولاً، وهذا الحقل موجود ليملأ الشبكة فقط.</desc>
   </programme>
-<programme start="20261209181500 +0000" stop="20261209183000 +0000" channel="beINSPORTS2.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261209180000 +0000" stop="20261209181500 +0000" channel="beINSPORTS3.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261211180000 +0000" stop="20261211191500 +0000" channel="beINSPORTS4.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261211194500 +0000" stop="20261211205409 +0000" channel="beINSPORTS4.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261209183000 +0000" stop="20261211205409 +0000" channel="beINSPORTSMAX1.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261209183000 +0000" stop="20261211205409 +0000" channel="beINSPORTSMAX2.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261209183000 +0000" stop="20261209190000 +0000" channel="beINSPORTSHABER.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261214201500 +0000" stop="20261214210000 +0000" channel="beINSPORTSHABER.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme></tv>
+  <programme start="20261215210000 +0000" stop="20261216000000 +0000" channel="beINSportsVIP5.bein.tr">
+    <title lang="en">VIP Match</title>
+    <desc lang="ar">beIN SPORTS VIP 5 — بث مستمر ٢٤/٧.
+هذه ليست مواعيد برامج: القناة لا تنشر جدولاً، وهذا الحقل موجود ليملأ الشبكة فقط.</desc>
+  </programme>
+  <programme start="20261216000000 +0000" stop="20261216030000 +0000" channel="beINSportsVIP5.bein.tr">
+    <title lang="en">VIP Match</title>
+    <desc lang="ar">beIN SPORTS VIP 5 — بث مستمر ٢٤/٧.
+هذه ليست مواعيد برامج: القناة لا تنشر جدولاً، وهذا الحقل موجود ليملأ الشبكة فقط.</desc>
+  </programme>
+  <programme start="20261216030000 +0000" stop="20261216060000 +0000" channel="beINSportsVIP5.bein.tr">
+    <title lang="en">VIP Match</title>
+    <desc lang="ar">beIN SPORTS VIP 5 — بث مستمر ٢٤/٧.
+هذه ليست مواعيد برامج: القناة لا تنشر جدولاً، وهذا الحقل موجود ليملأ الشبكة فقط.</desc>
+  </programme>
+  <programme start="20261216060000 +0000" stop="20261216090000 +0000" channel="beINSportsVIP5.bein.tr">
+    <title lang="en">VIP Match</title>
+    <desc lang="ar">beIN SPORTS VIP 5 — بث مستمر ٢٤/٧.
+هذه ليست مواعيد برامج: القناة لا تنشر جدولاً، وهذا الحقل موجود ليملأ الشبكة فقط.</desc>
+  </programme>
+  <programme start="20261216090000 +0000" stop="20261216120000 +0000" channel="beINSportsVIP5.bein.tr">
+    <title lang="en">VIP Match</title>
+    <desc lang="ar">beIN SPORTS VIP 5 — بث مستمر ٢٤/٧.
+هذه ليست مواعيد برامج: القناة لا تنشر جدولاً، وهذا الحقل موجود ليملأ الشبكة فقط.</desc>
+  </programme>
+  <programme start="20261216120000 +0000" stop="20261216150000 +0000" channel="beINSportsVIP5.bein.tr">
+    <title lang="en">VIP Match</title>
+    <desc lang="ar">beIN SPORTS VIP 5 — بث مستمر ٢٤/٧.
+هذه ليست مواعيد برامج: القناة لا تنشر جدولاً، وهذا الحقل موجود ليملأ الشبكة فقط.</desc>
+  </programme>
+  <programme start="20261216150000 +0000" stop="20261216180000 +0000" channel="beINSportsVIP5.bein.tr">
+    <title lang="en">VIP Match</title>
+    <desc lang="ar">beIN SPORTS VIP 5 — بث مستمر ٢٤/٧.
+هذه ليست مواعيد برامج: القناة لا تنشر جدولاً، وهذا الحقل موجود ليملأ الشبكة فقط.</desc>
+  </programme>
+  <programme start="20261216180000 +0000" stop="20261216210000 +0000" channel="beINSportsVIP5.bein.tr">
+    <title lang="en">VIP Match</title>
+    <desc lang="ar">beIN SPORTS VIP 5 — بث مستمر ٢٤/٧.
+هذه ليست مواعيد برامج: القناة لا تنشر جدولاً، وهذا الحقل موجود ليملأ الشبكة فقط.</desc>
+  </programme>
+<programme start="20261211180000 +0000" stop="20261211191500 +0000" channel="beINSPORTS4.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261211194500 +0000" stop="20261211210854 +0000" channel="beINSPORTS4.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261214201500 +0000" stop="20261214210000 +0000" channel="beINSPORTSHABER.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261211210000 +0000" stop="20261211210854 +0000" channel="TivibuSpor.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme></tv>
