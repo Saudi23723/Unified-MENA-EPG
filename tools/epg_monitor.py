@@ -188,6 +188,24 @@ def listing(xd, epg):
 IDS = {}   # every guide id the apps can be given, with how far it reaches (for the admin site's "change guide")
 
 
+_R_FILES = None
+
+
+def real_id(kind, name):
+    """the guide id as a channel is given it, from its file's name (where "/" became "_"): "combined_X.uk" is the
+    owner's link "combined/X.uk", "now_hk_epg_NowSports630.hk" is the repository's file now_hk_epg + "/" + its id"""
+    global _R_FILES
+    if kind == "l" and "_" in name:
+        return name.replace("_", "/", 1)
+    if kind == "r":
+        if _R_FILES is None:
+            _R_FILES = sorted((os.path.basename(x)[:-4] for x in glob.glob(os.path.join(ROOT, "*.xml"))), key=len, reverse=True)
+        for stem in _R_FILES:
+            if name.startswith(stem + "_"):
+                return stem + "/" + name[len(stem) + 1:]
+    return name
+
+
 def kinds(xd):
     out = []
     for k, name in KINDS.items():
@@ -204,8 +222,7 @@ def kinds(xd):
                 last = max(int(x.get("stop_timestamp") or 0) for x in l)
                 newest = max(newest, last)
                 if k != "f" and last > NOW:
-                    cid = os.path.basename(f)[:-5]
-                    IDS.setdefault(k, []).append([cid, round((last - NOW) / 3600)])
+                    IDS.setdefault(k, []).append([real_id(k, os.path.basename(f)[:-5]), round((last - NOW) / 3600)])
                 if k == "l":  # the owner's links one by one
                     src = os.path.basename(f).split("_", 1)[0]
                     g = groups.setdefault(src, [0, 0]); g[0] += 1; g[1] = max(g[1], last)

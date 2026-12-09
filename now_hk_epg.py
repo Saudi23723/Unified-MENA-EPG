@@ -31,7 +31,7 @@ DAYS = 3
 CHANNELS = {
     620: "NOW Sports Premier League", 621: "NOW Sports Premier League 1", 622: "NOW Sports Premier League 2",
     623: "NOW Sports Premier League 3", 624: "NOW Sports Premier League 4", 625: "NOW Sports Premier League 5",
-    626: "NOW Sports Premier League 6", 630: "NOW Sports Prime", 631: "NOW Sports 1", 632: "NOW Sports 2",
+    626: "NOW Sports Premier League 6", 627: "NOW Sports Premier League 7", 630: "NOW Sports Prime", 631: "NOW Sports 1", 632: "NOW Sports 2",
     633: "NOW Sports 3", 634: "NOW Sports 4", 635: "NOW Sports 5", 636: "NOW Sports 6", 637: "NOW Sports 7",
     683: "NOW Golf 2", 684: "NOW Golf 3",
 }
