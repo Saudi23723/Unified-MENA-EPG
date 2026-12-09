@@ -117,6 +117,7 @@ GENERATORS: list[tuple[str, str, str]] = [
     ("tabii Spor",          "update_tabii_epg.py",             "tabii_spor_1_10_epg.xml"),
     ("Thmanyah",            "update_thmanyah_epg.py",          "thmanyah_epg.xml"),
     ("Hub Premier",         "starhub_epg.py",                  "starhub_epg.xml"),
+    ("NOW Sports HK",       "now_hk_epg.py",                   "now_hk_epg.xml"),
 ]
 
 # مباريات اليوم is deliberately NOT in the list above, and that is the fix
