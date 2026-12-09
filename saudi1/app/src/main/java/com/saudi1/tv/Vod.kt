@@ -23,11 +23,11 @@ object Vod {
     // came from GitHub's copy (read every 10 minutes). Now the device asks the provider itself, as TiviMate does: the
     // groups and each group's titles come straight from the provider. The owner's rules for the groups (the hidden ones,
     // his order) are applied here the same way the relay applies them; GitHub's copy stays as the fallback.
-    private val DIRECT = setOf("strong", "dream4k")
+    // (owner, 8 Dec 2026: "not only Strong: every playlist, every user, every device, fast like TiviMate")
     @Volatile private var directFail = 0L
     private fun direct(): String? {
         val pl = Prefs.playlist
-        if (pl !in DIRECT || Prefs.server.isEmpty() || System.currentTimeMillis() - directFail < 10 * 60_000L) return null
+        if (pl.isEmpty() || Prefs.server.isEmpty() || System.currentTimeMillis() - directFail < 10 * 60_000L) return null
         val k = "prov_" + pl + "_" + Integer.toHexString(Prefs.server.hashCode())
         val have = App.prefs.getString(k, "") ?: ""
         if (have.isNotEmpty() && System.currentTimeMillis() - App.prefs.getLong(k + "_t", 0) < 86400_000L) return have
