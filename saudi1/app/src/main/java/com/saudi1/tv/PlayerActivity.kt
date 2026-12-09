@@ -109,6 +109,13 @@ class PlayerActivity : BaseActivity() {
                 // the connection dropped (provider or internet): carry on from the same second by itself, up to 6 times,
                 // instead of stopping the film (owner, 21 Nov 2026)
                 val net = error.errorCode in 2000..2999
+                val cur = player.currentMediaItem?.localConfiguration?.uri?.toString() ?: ""
+                if (origUrl.isNotEmpty() && cur != origUrl && reconnects == 0) {
+                    val at = player.currentPosition; reconnects++
+                    android.util.Log.w("SAUDI", "vod: provider link failed (${error.errorCodeName}), the relay's link again")
+                    player.setMediaItem(MediaItem.fromUri(origUrl)); player.prepare(); if (at > 0) player.seekTo(at); player.playWhenReady = true
+                    return
+                }
                 if (net && reconnects < 6) {
                     reconnects++
                     val at = player.currentPosition
@@ -118,7 +125,10 @@ class PlayerActivity : BaseActivity() {
                 }
                 android.widget.Toast.makeText(this@PlayerActivity, "Could not play this (${error.errorCodeName})", android.widget.Toast.LENGTH_LONG).show()
             }
-            override fun onIsPlayingChanged(isPlaying: Boolean) { if (isPlaying) reconnects = 0; sessionState() }
+            override fun onIsPlayingChanged(isPlaying: Boolean) {
+                if (isPlaying) { reconnects = 0; player.setSeekParameters(androidx.media3.exoplayer.SeekParameters.DEFAULT) }
+                sessionState()
+            }
             override fun onVideoSizeChanged(videoSize: androidx.media3.common.VideoSize) { applyMode() }
             override fun onPlaybackStateChanged(state: Int) {
                 if (state == Player.STATE_ENDED) { save(); if (nextUrls.isNotEmpty()) askNext() else finish() }
@@ -154,9 +164,13 @@ class PlayerActivity : BaseActivity() {
         android.widget.Toast.makeText(this, "Decoder: " + if (Players.softwareVideo) "Software" else "Hardware", android.widget.Toast.LENGTH_SHORT).show()
     }
 
+    private var origUrl = ""
     private fun load(u: String, from: Long) {
-        player.setMediaItem(MediaItem.fromUri(u))
-        if (from > 0) player.seekTo(from)
+        // straight to the provider (one trip less), and going on from the nearest key picture (the exact frame took
+        // a second more to find); the relay's link again if the provider's own one fails
+        origUrl = u
+        player.setMediaItem(MediaItem.fromUri(if (u.startsWith("http")) Vod.fastUrl(u) else u))
+        if (from > 0) { player.setSeekParameters(androidx.media3.exoplayer.SeekParameters.CLOSEST_SYNC); player.seekTo(from) }
         player.prepare(); player.playWhenReady = true
     }
 
