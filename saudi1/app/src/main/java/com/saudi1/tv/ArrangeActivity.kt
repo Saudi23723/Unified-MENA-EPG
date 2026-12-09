@@ -49,7 +49,9 @@ class ArrangeActivity : BaseActivity() {
         listOf("📺  Live TV", "🎬  Movies", "🎞  Series").forEachIndexed { i, t ->
             val v = TextView(this).apply {
                 text = t; textSize = 17f; isFocusable = true; setBackgroundResource(R.drawable.item_bg)
-                setTextColor(getColorStateList(R.color.on_focus)); setPadding(px(18), px(8), px(18), px(8))
+                // the open tab stays readable on a tablet too (it was dark text on a dark tab without the remote's focus)
+                setTextColor(android.content.res.ColorStateList(arrayOf(intArrayOf(android.R.attr.state_focused), intArrayOf()),
+                    intArrayOf(getColor(R.color.textOnFocus), getColor(R.color.text)))); setPadding(px(18), px(8), px(18), px(8))
                 setOnClickListener { pick(i) }
                 // a tab switches on focus only when the remote really goes there, never while a jump scrolls the list
                 setOnFocusChangeListener { _, f -> if (f && tab != i && !jumping) pick(i) }
@@ -80,7 +82,7 @@ class ArrangeActivity : BaseActivity() {
 
     private fun pick(t: Int) {
         tab = t; open = -1; gMove = -1; cMove = -1; chans = emptyList(); cAd.notifyDataSetChanged()
-        tabs.forEachIndexed { i, v -> v.isSelected = i == t; v.alpha = if (i == t) 1f else 0.6f }
+        tabs.forEachIndexed { i, v -> v.isSelected = i == t; v.isActivated = i == t; v.alpha = if (i == t) 1f else 0.6f }
         cTitle.text = if (t == 0) "Pick a group to see its channels" else "Movies and series: groups can be moved or hidden"
         lifecycleScope.launch {
             groups = withContext(Dispatchers.IO) {
@@ -88,7 +90,8 @@ class ArrangeActivity : BaseActivity() {
                     if (t == 0) {
                         if (Api.rawGroups.isEmpty()) Api.load(true)
                         Arrange.apply(Api.rawGroups, all = true).map { it.id to it.name }
-                    } else Arrange.vod(t == 2, Vod.cats(t == 2), all = true).map { it.id to it.name }
+                    } else Arrange.vod(t == 2, (if (Vod.catsAge(t == 2) > 10 * 60_000L) try { Vod.cats(t == 2, true) } catch (e: Exception) { null } else null)
+                        ?: Vod.cats(t == 2), all = true).map { it.id to it.name }
                 } catch (e: Exception) { emptyList() }
             }
             if (tab != t) return@launch

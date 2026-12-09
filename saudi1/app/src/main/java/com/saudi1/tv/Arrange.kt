@@ -103,6 +103,10 @@ object Arrange {
         return if (nm.isEmpty()) l else l.map { namedVod(it, nm) }
     }
     private fun vodRaw(series: Boolean, cats: List<VodCat>, all: Boolean): List<VodCat> {
+        // (owner, 8 Dec 2026: "open the movies and series on all Strong and the others"): the groups that came hidden
+        // by themselves are shown again, once on every device; a group the provider adds now shows at once (at the end)
+        val mk = "vu1_" + vk(series)
+        if (!App.prefs.getBoolean(mk, false)) App.prefs.edit().putBoolean(mk, true).remove("vh_" + vk(series)).remove("vl_" + vk(series)).apply()
         var o = vodOrder(series); val pos = HashMap<String, Int>(); o.forEachIndexed { i, id -> pos[id] = i }
         // the groups this device has seen (owner, 26 Nov 2026): one the provider adds later goes to the END, hidden, even
         // when the viewer never arranged the list; the first list seen is taken as it is
@@ -114,7 +118,6 @@ object Arrange {
                 val fresh = cats.map { it.id }.filter { it !in seen && it !in pos }
                 if (fresh.isNotEmpty()) {
                     App.prefs.edit().putStringSet(kk, HashSet(seen + fresh)).apply()
-                    setVodHidden(series, vodHidden(series) + fresh)
                     // an arranged list takes them at its end (below); an unarranged one keeps the playlist's own order
                     // (the owner's later changes to it still reach this device) with the late groups after it
                     if (o.isEmpty()) App.prefs.edit().putString("vl_" + vk(series), JSONArray(late(series) + fresh).toString()).apply()
@@ -133,7 +136,7 @@ object Arrange {
             val fresh = cats.filter { it.id !in pos }.map { it.id }
             if (fresh.isNotEmpty()) {
                 o = o + fresh; fresh.forEachIndexed { i, id -> pos[id] = o.size - fresh.size + i }
-                setVodOrder(series, o); setVodHidden(series, vodHidden(series) + fresh)
+                setVodOrder(series, o)
             }
         }
         val sorted = if (o.isEmpty()) cats else {
