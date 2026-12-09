@@ -177,6 +177,11 @@ object Api {
      *  else what the relay's extra event groups (91xx) are, never a bare "Other" twice */
     fun unlisted(cat: String, name: String) = name.trim().ifEmpty { if (EXTRA.matches(cat)) "🔥 PPV ᴇᴠᴇɴᴛꜱ" else "Other" }
     private val EXTRA = Regex("^91\\d\\d$")
+    private val SLOT = Regex("\\d+")
+    /** a channel's name without the invisible right-to-left marks the provider leaves in (":MLS 12") and without an
+     *  empty ":" / "|" at the end when no game is on */
+    fun clean(n: String) = n.replace(Regex("[\\u200E\\u200F\\u202A-\\u202E\\u2066-\\u2069\\u061C\\uFEFF]"), "")
+        .replace(Regex("[\\s:|]+$"), "").trim()
     /** the US packages carry the US flag like ESPN's group (owner, 26 Nov 2026: "FOX ONE with the US flag") */
     private fun flagged(n: String): String {
         val t = n.removePrefix("🔥").trim()
@@ -233,10 +238,23 @@ object Api {
                 if (id == 0 || ids.containsKey(id)) continue
                 val g = map[cat] ?: map.getOrPut(cat) { Group(cat, unlisted(cat, catName)).also { order.add(it) } }
                 if (NewGroups.OUR_EVENT.containsMatchIn(g.name)) evn[id] = name.trim()
-                val ch = Channel(id, if (num > 0) num else all.size + 1, (today[id] ?: name).trim(), logo, epg, g.id)
+                val ch = Channel(id, if (num > 0) num else all.size + 1, clean(today[id] ?: name), logo, epg, g.id)
                 ids[id] = ch; all.add(ch); g.channels.add(ch)
             }
             j.endArray()
+        }
+        // event / PPV groups in the order of their slots (owner, 9 Dec 2026: "MLS 12, 14 ... 20, then Live 1" was
+        // wrong): sorted by the slot's number in the playlist's own name, the group's numbers handed out again in order
+        for (g in map.values) {
+            if (g.channels.size < 2 || !(g.id.startsWith("px") || NewGroups.OUR_EVENT.containsMatchIn(g.name))) continue
+            val slot = g.channels.associate { c -> c.id to (SLOT.find(evn[c.id] ?: c.name)?.value?.toIntOrNull()) }
+            if (slot.values.count { it != null } * 2 < g.channels.size) continue
+            val sorted = g.channels.withIndex().sortedWith(compareBy({ slot[it.value.id] ?: Int.MAX_VALUE }, { it.index })).map { it.value }
+            if (sorted == g.channels) continue
+            val nums = g.channels.map { it.num }.sorted()
+            val fresh = sorted.mapIndexed { i, c -> Channel(c.id, nums[i], c.name, c.logo, c.epgId, c.group, c.url) }
+            for (c in fresh) { ids[c.id] = c; val k = all.indexOfFirst { it.id == c.id }; if (k >= 0) all[k] = c }
+            g.channels.clear(); g.channels.addAll(fresh)
         }
         // the hidden-by-default groups at the end (only when this list belongs to the playlist they were built for)
         val dh = HashSet<String>()
