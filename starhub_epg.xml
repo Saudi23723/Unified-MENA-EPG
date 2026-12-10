@@ -24,11 +24,6 @@
     <display-name lang="en">Hub Premier 6</display-name>
     <icon src="https://poster.starhubgo.com/Linear_Channels2/226_1920x1080_HTV.png?w=272" />
   </channel>
-  <programme start="20261209033000 +0000" stop="20261209040000 +0000" channel="HubPremier1.sg">
-    <title lang="en">PL REWIND</title>
-    <desc lang="en">Arriving in England on a scholarship at the age of 15, Harry Kewell went on to become one of the greatest Australian footballers to have played the game. He looks back at some of his most memorable Premier League moments at Leeds United and Liverpool.</desc>
-    <category lang="en">Sport</category>
-  </programme>
   <programme start="20261209040000 +0000" stop="20261209043000 +0000" channel="HubPremier1.sg">
     <title lang="en">PL REWIND</title>
     <desc lang="en">2007/08 saw Manchester United crowned both Premier League and European champions. Owen Hargreaves played a pivotal role in that success, in his debut season at Old Trafford. He recalls the drama and glory of an unforgettable campaign.</desc>
@@ -669,8 +664,9 @@
     <desc lang="en">Each Premier League game from the 2026/27 season condensed into an individual 26-minute highlights show.</desc>
     <category lang="en">Sport</category>
   </programme>
-  <programme start="20261208220000 +0000" stop="20261209040000 +0000" channel="HubPremier2.sg">
-    <title lang="en">End of Transmission</title>
+  <programme start="20261213040000 +0000" stop="20261213043000 +0000" channel="HubPremier1.sg">
+    <title lang="en">MATCH HIGHLIGHTS 26/27 MW15 Fulham v Brentford</title>
+    <desc lang="en">Each Premier League game from the 2026/27 season condensed into an individual 26-minute highlights show.</desc>
     <category lang="en">Sport</category>
   </programme>
   <programme start="20261209040000 +0000" stop="20261209100000 +0000" channel="HubPremier2.sg">
@@ -826,8 +822,9 @@
     <desc lang="en">Premier League 2026/27 · The 35th season of the Premier League sees Arsenal defend its title against a host of teams keen for glory themselves. 20 teams are in the mix but only 1 champion will emerge ultimately.</desc>
     <category lang="en">Sport</category>
   </programme>
-  <programme start="20261208220000 +0000" stop="20261209040000 +0000" channel="HubPremier3.sg">
-    <title lang="en">End of Transmission</title>
+  <programme start="20261213040000 +0000" stop="20261213060000 +0000" channel="HubPremier2.sg">
+    <title lang="en">Ipswich Town vs Newcastle United (MW15)</title>
+    <desc lang="en">Premier League 2026/27 · The 35th season of the Premier League sees Arsenal defend its title against a host of teams keen for glory themselves. 20 teams are in the mix but only 1 champion will emerge ultimately.</desc>
     <category lang="en">Sport</category>
   </programme>
   <programme start="20261209040000 +0000" stop="20261209100000 +0000" channel="HubPremier3.sg">
@@ -899,7 +896,7 @@
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
-  <programme start="20261208220000 +0000" stop="20261209040000 +0000" channel="HubPremier4.sg">
+  <programme start="20261213040000 +0000" stop="20261213100000 +0000" channel="HubPremier3.sg">
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
@@ -972,7 +969,7 @@
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
-  <programme start="20261208220000 +0000" stop="20261209040000 +0000" channel="HubPremier5.sg">
+  <programme start="20261213040000 +0000" stop="20261213100000 +0000" channel="HubPremier4.sg">
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
@@ -1040,7 +1037,7 @@
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
-  <programme start="20261208220000 +0000" stop="20261209040000 +0000" channel="HubPremier6.sg">
+  <programme start="20261213040000 +0000" stop="20261213100000 +0000" channel="HubPremier5.sg">
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
@@ -1105,6 +1102,10 @@
     <category lang="en">Sport</category>
   </programme>
   <programme start="20261212220000 +0000" stop="20261213040000 +0000" channel="HubPremier6.sg">
+    <title lang="en">End of Transmission</title>
+    <category lang="en">Sport</category>
+  </programme>
+  <programme start="20261213040000 +0000" stop="20261213100000 +0000" channel="HubPremier6.sg">
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
