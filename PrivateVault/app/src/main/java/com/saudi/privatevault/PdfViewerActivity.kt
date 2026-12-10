@@ -717,7 +717,7 @@ class PdfViewerActivity : BaseActivity(), NeonHost {
         // A long press on the highlighter: straight or free hand, square or rounded ends.
         p.straightMarker = VaultLock.prefs(this).getBoolean("straight_marker", true)
         p.straighten = VaultLock.prefs(this).getBoolean("pen_straighten", false)
-        p.roundMarker = VaultLock.prefs(this).getBoolean("round_marker", false)
+        p.roundMarker = VaultLock.prefs(this).getBoolean("round_marker", true)
         // The pen: a long press, or a tap when it is already in hand, picks the kind of pen.
         p.penStyle = VaultLock.prefs(this).getInt("pen_style", 0)
         fun penKinds() = PenInk.choose(this, p.penStyle, onNeon = { NeonLayer.start(this, fade = true) }) { i ->

@@ -2082,16 +2082,42 @@ class StudyBookActivity : BaseActivity() {
             .put("figk", JSONObject().apply { for (n in figures) figAt[n]?.let { put(n, it) } })
             .put("u", prefs.getString("study_last_url", "") ?: "")
             .put("at", System.currentTimeMillis())
-        val topic = topicOf(q + " " + page.optString("why") + " " + page.optString("acs") + " " + mine.text.toString())
-        page.put("t", topic)
         val pages = load()
+        val detected = topicOf(q + " " + page.optString("head") + " " + page.optString("why") + " " + page.optString("acs") + " " + mine.text.toString())
+        // Whether this page carries on from the one before it: the same numbered section (1.1 and
+        // 1.1 again, or a heading-less part of it), a figure on its own, or the same unit and
+        // subunit of the bank. If so it stays with that page's subject instead of being filed anew.
+        val prev = if (pages.length() > 0) pages.optJSONObject(pages.length() - 1) else null
+        val same = prev != null && continues(prev, page)
+        val topic = if (same && prev != null) prev.optString("t", detected) else detected
+        page.put("t", topic)
+        if (same && prev != null && page.optString("head").isEmpty() && prev.optString("head").isNotEmpty() && page.optString("kind") != "qa")
+            page.put("head", prev.optString("head"))
         pages.put(page)
         prefs.edit().putString(KEY, pages.toString()).apply()
+        if (same) Toast.makeText(this, "Same topic as the page before — kept under $topic", Toast.LENGTH_SHORT).show()
         question.setText(""); mine.setText("")
         clipFile = null; showClip()
         pending = null; figures.clear(); showPending()
         Toast.makeText(this, "Page ${pages.length()} · filed under $topic", Toast.LENGTH_SHORT).show()
         StudyBookSync.soon(this)
+    }
+
+    /** Whether [now] is more of the same subject as [prev], the page added just before it. */
+    private fun continues(prev: JSONObject, now: JSONObject): Boolean {
+        val sec = Regex("^\\s*(\\d+)\\.(\\d+)")
+        val a = sec.find(prev.optString("head"))
+        val b = sec.find(now.optString("head"))
+        if (a != null && b != null) return a.groupValues[1] == b.groupValues[1] && a.groupValues[2] == b.groupValues[2]
+        // A lesson part with no heading of its own, or only a figure, taken right after: the same lesson.
+        val recent = System.currentTimeMillis() - prev.optLong("at") < 30 * 60_000L
+        val bare = now.optString("head").isEmpty() && (now.optString("q").let { it.isEmpty() || it == "(a figure)" } || now.optString("kind") == "note")
+        if (bare && recent && prev.optString("kind") == now.optString("kind", "note")) return true
+        // Questions from the same unit and subunit of the bank.
+        val u1 = prev.optString("unit"); val u2 = now.optString("unit")
+        val s1 = prev.optString("sub"); val s2 = now.optString("sub")
+        if (u1.isNotEmpty() && u1 == u2 && s1.isNotEmpty() && s1 == s2) return true
+        return false
     }
 
     private fun load(): JSONArray =
@@ -2138,6 +2164,8 @@ class StudyBookActivity : BaseActivity() {
                 any("61.", "91.", "far ", "regulation", "medical", "logbook", "currency", "endorsement") -> "REGULATIONS"
                 any("emergency", "fire", "failure", "ditching", "forced landing", "121.5", "7700") -> "EMERGENCIES"
                 any("hypoxia", "vertigo", "illusion", "aeromedical", "scuba", "carbon monoxide") -> "AEROMEDICAL"
+                any("flight control", "aileron", "elevator", "stabilator", "rudder", "trim tab", "flaps", "axes of",
+                    "pitch", "roll", "yaw", "lift", "drag", "thrust", "aerodynamic", "airfoil", "stability", "torque", "p-factor") -> "AERODYNAMICS"
                 else -> "GENERAL"
             }
         }

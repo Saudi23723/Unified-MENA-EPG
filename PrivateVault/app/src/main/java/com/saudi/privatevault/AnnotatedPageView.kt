@@ -34,7 +34,7 @@ class AnnotatedPageView @JvmOverloads constructor(
     var textSize = 0.028f
 
     /** Highlights get rounded ends. */
-    var roundMarker = false
+    var roundMarker = true
 
     /** The highlighter draws a straight band, level with the line of text, unless set free. */
     var straightMarker = true

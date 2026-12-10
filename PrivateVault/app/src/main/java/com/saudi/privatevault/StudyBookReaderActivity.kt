@@ -41,6 +41,7 @@ class StudyBookReaderActivity : BaseActivity() {
     private var drawing = false
     private var ink = 0xFFFF375F.toInt()
     private var nib = 3.5f
+    private var marker = false
     private fun dp(v: Int) = EfbUi.dp(this, v)
 
     override fun onCreate(b: Bundle?) {
@@ -190,7 +191,8 @@ class StudyBookReaderActivity : BaseActivity() {
         head.addView(chip("‹", 0xFF2A3B4D.toInt()) { if (pos > 0) go(vis[pos - 1]) else finish() },
             LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(6) })
         val mid = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER }
-        mid.addView(EfbUi.text(this, p.optString("t", "GENERAL"), 13f, 0xFFFFD60A.toInt(), bold = true).apply { gravity = Gravity.CENTER })
+        mid.addView(EfbUi.text(this, p.optString("t", "GENERAL") + " ✎", 13f, 0xFFFFD60A.toInt(), bold = true).apply { gravity = Gravity.CENTER })
+        mid.setOnClickListener { titles() }
         mid.addView(EfbUi.text(this, if (pos >= 0) "page ${pos + 1} of ${vis.size}" else "page ${at + 1} of ${pages.length()}", 11f, 0xFFA9B6C3.toInt()).apply { gravity = Gravity.CENTER })
         head.addView(mid, LinearLayout.LayoutParams(0, -2, 1f))
         head.addView(chip("📑", 0xFF8E5CF7.toInt()) { contents() },
@@ -230,6 +232,7 @@ class StudyBookReaderActivity : BaseActivity() {
         val sk = SketchView(this).also { sketch = it }
         sk.load(p.optJSONArray("ink"))
         sk.live = drawing
+        sk.marker = marker
         sheet.addView(sk, android.widget.FrameLayout.LayoutParams(-1, -1))
         body.addView(sheet, LinearLayout.LayoutParams(-1, 0, 1f))
 
@@ -895,6 +898,9 @@ class StudyBookReaderActivity : BaseActivity() {
                 nib = w; sketch?.nibDp = w; paint()
             }, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(5) })
         }
+        row.addView(chip("🖍", if (marker) 0xFFFFB020.toInt() else 0xFF2A313B.toInt()) {
+            marker = !marker; sketch?.marker = marker; paint()
+        }, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(5) })
         row.addView(View(this), LinearLayout.LayoutParams(0, dp(1), 1f))
         row.addView(chip("↶", 0xFF2A313B.toInt()) { sketch?.undo() },
             LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(5) })
@@ -963,6 +969,7 @@ class StudyBookReaderActivity : BaseActivity() {
         items.add("↑  Move this page earlier" to { move(-1) })
         items.add("↓  Move this page later" to { move(1) })
         items.add("🏷  Change the subject" to { retopic() })
+        items.add("✏  Titles: rename the subject or the heading" to { titles() })
         Maneuvers.byId(StudyBookActivity.maneuverFor(page().optString("t")))?.let { m ->
             items.add("▶  ${m.title}" to { ManeuversActivity.open(this, m.id) })
         }
@@ -999,10 +1006,58 @@ class StudyBookReaderActivity : BaseActivity() {
         Toast.makeText(this, "Now page ${at + 1}", Toast.LENGTH_SHORT).show()
     }
 
+    /** Every subject the book has: the standard ones and any the pilot named. */
+    private fun allTopics(): List<String> {
+        val own = (0 until pages.length()).mapNotNull { pages.optJSONObject(it)?.optString("t")?.takeIf { t -> t.isNotBlank() } }
+        return (TOPICS.toList() + own).distinct()
+    }
+
     private fun retopic() {
-        val all = TOPICS
+        val all = allTopics() + "＋ New subject…"
         MaterialAlertDialogBuilder(this).setTitle("File this page under")
-            .setItems(all) { _, i -> page().put("t", all[i]); save(); paint() }
+            .setItems(all.toTypedArray()) { _, i ->
+                if (i == all.size - 1) askText("New subject", "") { t -> page().put("t", t.uppercase()); save(); paint() }
+                else { page().put("t", all[i]); save(); paint() }
+            }
+            .setNegativeButton(R.string.cancel, null).show()
+    }
+
+    private fun askText(title: String, now: String, done: (String) -> Unit) {
+        val e = EditText(this).apply {
+            setText(now); setSelectAllOnFocus(true); setSingleLine()
+            setPadding(dp(20), dp(12), dp(20), dp(12))
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_CAP_WORDS
+        }
+        MaterialAlertDialogBuilder(this).setTitle(title).setView(e)
+            .setPositiveButton(R.string.ok) { _, _ -> e.text.toString().trim().takeIf { it.isNotEmpty() }?.let(done) }
+            .setNegativeButton(R.string.cancel, null).show()
+    }
+
+    /**
+     * The titles: the subject at the top of the page (moved to another, or renamed for every page
+     * under it) and the page's own heading.
+     */
+    private fun titles() {
+        save()
+        val p = page()
+        val subject = p.optString("t", "GENERAL")
+        val items = arrayOf(
+            "✏  Rename the subject \"$subject\" (all its pages)",
+            "🏷  Move this page to another subject",
+            "✏  Edit this page's heading" + (p.optString("head").takeIf { it.isNotEmpty() }?.let { ": $it" } ?: ""),
+        )
+        MaterialAlertDialogBuilder(this).setTitle("Titles")
+            .setItems(items) { _, w ->
+                when (w) {
+                    0 -> askText("Rename \"$subject\"", subject) { nt ->
+                        val up = nt.uppercase()
+                        for (k in 0 until pages.length()) pages.optJSONObject(k)?.let { if (it.optString("t", "GENERAL") == subject) it.put("t", up) }
+                        save(); paint()
+                    }
+                    1 -> retopic()
+                    else -> askText("Page heading", p.optString("head")) { h -> p.put("head", h); save(); paint() }
+                }
+            }
             .setNegativeButton(R.string.cancel, null).show()
     }
 
@@ -1042,6 +1097,21 @@ class StudyBookReaderActivity : BaseActivity() {
         var live = false
         var colour = ink
         var nibDp = nib
+        /** The highlighter: a wide see-through band with round ends, drawn under the pen's ink. */
+        var marker = false
+        private val hold = android.os.Handler(android.os.Looper.getMainLooper())
+        private var holdX = 0f; private var holdY = 0f
+        /** Held still while drawing: the stroke has become a straight line, and follows the finger as one. */
+        private var straight = false
+        private val straighten = Runnable {
+            val cur = current ?: return@Runnable
+            if (cur.size < 6) return@Runnable
+            val x0 = cur[0]; val y0 = cur[1]; val x1 = cur[cur.size - 2]; val y1 = cur[cur.size - 1]
+            cur.clear(); cur.add(x0); cur.add(y0); cur.add(x1); cur.add(y1)
+            straight = true
+            performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
+            invalidate()
+        }
         private val strokes = ArrayList<Triple<Int, Float, ArrayList<Float>>>()
         private var current: ArrayList<Float>? = null
         private val brush = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -1087,16 +1157,38 @@ class StudyBookReaderActivity : BaseActivity() {
                 invalidate()
                 return true
             }
+            val d = resources.displayMetrics.density
             when (e.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
                     current = ArrayList<Float>().apply { add(x); add(y) }
-                    strokes.add(Triple(colour, nibDp, current!!))
+                    straight = false
+                    // The highlighter keeps its colour see-through and its band wide.
+                    val c = if (marker) (colour and 0x00FFFFFF) or 0x66000000 else colour
+                    strokes.add(Triple(c, if (marker) maxOf(nibDp * 4f, 12f) else nibDp, current!!))
                     parent?.requestDisallowInterceptTouchEvent(true)
+                    holdX = e.x; holdY = e.y
+                    hold.removeCallbacks(straighten)
+                    hold.postDelayed(straighten, 550)
                 }
-                MotionEvent.ACTION_MOVE -> current?.apply { add(x); add(y) }
+                MotionEvent.ACTION_MOVE -> current?.apply {
+                    if (straight) {
+                        // A straight line: only its far end moves.
+                        set(size - 2, x); set(size - 1, y)
+                    } else {
+                        add(x); add(y)
+                        // Still drawing: the hold that straightens it starts again from here.
+                        if (Math.hypot((e.x - holdX).toDouble(), (e.y - holdY).toDouble()) > 6 * d) {
+                            holdX = e.x; holdY = e.y
+                            hold.removeCallbacks(straighten)
+                            hold.postDelayed(straighten, 550)
+                        }
+                    }
+                }
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    hold.removeCallbacks(straighten)
                     if ((current?.size ?: 0) < 4) strokes.removeAll { it.third === current }
                     current = null
+                    straight = false
                     commit()
                 }
             }
@@ -1109,7 +1201,9 @@ class StudyBookReaderActivity : BaseActivity() {
         override fun onDraw(c: Canvas) {
             val w = pxWidth().toFloat()
             val d = resources.displayMetrics.density
-            for ((col2, wid, pts) in strokes) {
+            // Highlighter bands first, under the ink, like a real marker on paper.
+            val order = strokes.filter { (it.first ushr 24) < 0xFF } + strokes.filter { (it.first ushr 24) == 0xFF }
+            for ((col2, wid, pts) in order) {
                 if (pts.size < 4) continue
                 brush.color = col2
                 brush.strokeWidth = wid * d
@@ -1136,7 +1230,7 @@ class StudyBookReaderActivity : BaseActivity() {
         val TOPICS = arrayOf(
             "STALLS", "CROSSWIND", "TAKEOFF & LANDING", "PATTERN & RADIO", "AIRSPACE", "WEATHER",
             "NAVIGATION", "WEIGHT & BALANCE", "PERFORMANCE", "SYSTEMS", "REGULATIONS",
-            "EMERGENCIES", "AEROMEDICAL", "GENERAL",
+            "EMERGENCIES", "AEROMEDICAL", "AERODYNAMICS", "GENERAL",
         )
 
         fun open(ctx: Context, at: Int = -1) = ctx.startActivity(
