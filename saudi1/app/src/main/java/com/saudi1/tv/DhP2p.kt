@@ -180,7 +180,8 @@ class DhP2p(private val sn: String, private val user: String, private val pass: 
                 dhSend(ps, pa, "/probe/device/$sn")
                 val pc = try { dhRead(ps, 4000).code } catch (e: Exception) { 0 }
                 trace += "probe $tag $pc"
-                if (pc in 200..299) {
+                run {
+                    // the salt asked of every server, answered or not to the probe (the owner's NVR: DS silent, US 404)
                     dhSend(ps, pa, "/info/device/$sn")
                     try { val r = dhRead(ps, 4000); trace += "info $tag ${r.code}"; if (r.code < 300) salt = info(r.body["body/Info"]) } catch (e: Exception) { trace += "info $tag -" }
                 }
@@ -205,8 +206,8 @@ class DhP2p(private val sn: String, private val user: String, private val pass: 
         dhSend(m, agent, "/relay/start/$token", "<body><Client>:0</Client></body>"); dhOk(m)
 
         step = "NVR channel"
-        var r = try { dhRead(dev, 10000) } catch (e: SocketTimeoutException) { throw Exception("the NVR did not answer (${trace.joinToString(", ")})") }
-        if (r.code < 200) r = try { dhRead(dev, 10000) } catch (e: SocketTimeoutException) { throw Exception("the NVR did not answer (${trace.joinToString(", ")})") }
+        var r = try { dhRead(dev, 7000) } catch (e: SocketTimeoutException) { throw Exception("the NVR did not answer (${trace.joinToString(", ")})") }
+        if (r.code < 200) r = try { dhRead(dev, 7000) } catch (e: SocketTimeoutException) { throw Exception("the NVR did not answer (${trace.joinToString(", ")})") }
         trace += "channel ${r.code}"
         if (r.code == 403 || r.code == 401) throw Exception(if (login) "wrong NVR user or password (" + (if (salt.isEmpty()) "no salt" else "salt") + ", ${trace.joinToString(", ")})" else "the NVR wants its login")
         if (r.code >= 400) throw Exception("NVR answered ${r.code} ${r.status} (${trace.joinToString(", ")})")
