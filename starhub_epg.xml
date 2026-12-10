@@ -24,11 +24,6 @@
     <display-name lang="en">Hub Premier 6</display-name>
     <icon src="https://poster.starhubgo.com/Linear_Channels2/226_1920x1080_HTV.png?w=272" />
   </channel>
-  <programme start="20261209150000 +0000" stop="20261209160000 +0000" channel="HubPremier1.sg">
-    <title lang="en">THE CATCH-UP SHOW</title>
-    <desc lang="en">The Catch-Up Show is your chance to relive the 'best bits'  from across the Premier League week with a compilation of all PLP content and programming.</desc>
-    <category lang="en">Sport</category>
-  </programme>
   <programme start="20261209160000 +0000" stop="20261209180000 +0000" channel="HubPremier1.sg">
     <title lang="en">CLASSIC MATCH</title>
     <desc lang="en">CRY v MUN · We delve into the Premier League archive to bring you a Classic Match from the 2014/2015 season.</desc>
@@ -669,8 +664,9 @@
     <desc lang="en">Having lost just one of their first 14 Premier League meetings with Bournemouth (W11 D2), Arsenal have now lost three of their last four against the Cherries (W1).</desc>
     <category lang="en">Sport</category>
   </programme>
-  <programme start="20261209100000 +0000" stop="20261209160000 +0000" channel="HubPremier2.sg">
-    <title lang="en">End of Transmission</title>
+  <programme start="20261213162000 +0000" stop="20261213185000 +0000" channel="HubPremier1.sg">
+    <title lang="en">Coventry City v Aston Villa (MW15)</title>
+    <desc lang="en">This is the first league meeting between Coventry and Aston Villa since May 2001, and a 3-2 win for the Villans which confirmed Coventry's relegation from the Premier League.</desc>
     <category lang="en">Sport</category>
   </programme>
   <programme start="20261209160000 +0000" stop="20261209220000 +0000" channel="HubPremier2.sg">
@@ -853,8 +849,9 @@
     <desc lang="en">Premier League 2026/27 · Brighton have failed to score in each of their last four Premier League games, last having a longer run in March/April 2019 (6).</desc>
     <category lang="en">Sport</category>
   </programme>
-  <programme start="20261209100000 +0000" stop="20261209160000 +0000" channel="HubPremier3.sg">
-    <title lang="en">End of Transmission</title>
+  <programme start="20261213160000 +0000" stop="20261213170000 +0000" channel="HubPremier2.sg">
+    <title lang="en">PL Moments 2026/27</title>
+    <desc lang="en">Premier League and World Cup winner Emmanuel Petit counts down his ten favourite Premier League moments. From Highbury to Stamford Bridge, the French midfielder shares the stories behind his picks and recalls what made each one special during his time with Arsenal and Chelsea.</desc>
     <category lang="en">Sport</category>
   </programme>
   <programme start="20261209160000 +0000" stop="20261209220000 +0000" channel="HubPremier3.sg">
@@ -931,7 +928,7 @@
     <desc lang="en">Premier League 2026/27 · Sunderland are the lowest scorers in the Premier League this season (10), but have netted more penalties than any other side (4). Indeed, their last two victories have come via goals from the spot (1-0 v Chelsea, 1-0 v Newcastle).</desc>
     <category lang="en">Sport</category>
   </programme>
-  <programme start="20261209100000 +0000" stop="20261209160000 +0000" channel="HubPremier4.sg">
+  <programme start="20261213160000 +0000" stop="20261213220000 +0000" channel="HubPremier3.sg">
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
@@ -1009,7 +1006,7 @@
     <desc lang="en">Premier League 2026/27 · Having lost just one of their first 14 Premier League meetings with Bournemouth (W11 D2), Arsenal have now lost three of their last four against the Cherries (W1).</desc>
     <category lang="en">Sport</category>
   </programme>
-  <programme start="20261209100000 +0000" stop="20261209160000 +0000" channel="HubPremier5.sg">
+  <programme start="20261213160000 +0000" stop="20261213220000 +0000" channel="HubPremier4.sg">
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
@@ -1077,7 +1074,7 @@
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
-  <programme start="20261209100000 +0000" stop="20261209160000 +0000" channel="HubPremier6.sg">
+  <programme start="20261213160000 +0000" stop="20261213220000 +0000" channel="HubPremier5.sg">
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
@@ -1142,6 +1139,10 @@
     <category lang="en">Sport</category>
   </programme>
   <programme start="20261213100000 +0000" stop="20261213160000 +0000" channel="HubPremier6.sg">
+    <title lang="en">End of Transmission</title>
+    <category lang="en">Sport</category>
+  </programme>
+  <programme start="20261213160000 +0000" stop="20261213220000 +0000" channel="HubPremier6.sg">
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
