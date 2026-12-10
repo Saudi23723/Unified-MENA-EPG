@@ -124,7 +124,7 @@ class HomeActivity : BaseActivity() {
 
     /** a shortcut in the bottom row */
     // the small buttons (owner, 1 Dec 2026: no emoji, room between them, the whole name shown): a line icon above the name
-    private fun chip(row: LinearLayout, icon: Int, label: String, last: Boolean = false, go: () -> Unit) {
+    private fun chip(row: LinearLayout, icon: Int, label: String, last: Boolean = false, go: () -> Unit): View {
         val v = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = android.view.Gravity.CENTER; isFocusable = true; isClickable = true }
         val ic = android.widget.ImageView(this).apply { setImageResource(icon); imageTintList = android.content.res.ColorStateList.valueOf(0xFFFFFFFF.toInt()) }
         val lb = tv(label, 13.5f, 0xFFE6E9F0.toInt(), true).apply { gravity = android.view.Gravity.CENTER }
@@ -135,8 +135,10 @@ class HomeActivity : BaseActivity() {
         focusFx(v, solid(t.tile, 14f, Theme.edge(t)), solid(t.focus, 14f), 14f) { f ->
             lb.setTextColor(if (f) t.ink else 0xFFE6E9F0.toInt()); ic.imageTintList = android.content.res.ColorStateList.valueOf(if (f) t.ink else 0xFFFFFFFF.toInt()) }
         row.addView(v, LinearLayout.LayoutParams(0, dp(68f * k), 1f).apply { if (!last) marginEnd = dp(CHIP_GAP * k) })
+        return v
     }
     private val CHIP_GAP = 16f
+    private var homeBtn: View? = null
 
     // VPN ON / OFF on Home, only on a device that has a VPN (owner, 11 Nov 2026): green ON, grey OFF
     private var vpnBtn: LinearLayout? = null
@@ -159,6 +161,7 @@ class HomeActivity : BaseActivity() {
         vpnShow()
     }
     private fun vpnShow() {
+        homeBtn?.visibility = if (HomeCams.conf() != null) View.VISIBLE else View.GONE
         val b = vpnBtn ?: return
         b.visibility = if (Vpn.conf.isBlank()) View.GONE else View.VISIBLE
         vpnLb?.text = when { vpnBusy -> "VPN …"; Vpn.up -> "VPN ON"; else -> "VPN OFF" }
@@ -266,7 +269,8 @@ class HomeActivity : BaseActivity() {
         chip(row, R.drawable.hp_ic_epg, "Update EPG") { updateEpg() }
         vpnChip(row)
         // the owner's home cameras, only on the devices he gave them to (Live Home, 9 Dec 2026)
-        if (HomeCams.conf() != null) chip(row, R.drawable.hp_ic_home, "Live Home") { open(LiveHomeActivity::class.java) }
+        // always made, shown as soon as the admin site gives this device cameras (no restart needed)
+        homeBtn = chip(row, R.drawable.hp_ic_home, "Live Home") { open(LiveHomeActivity::class.java) }
         chip(row, R.drawable.hp_ic_settings, "Settings", last = true) { startActivity(Intent(this, SettingsActivity::class.java)) }
         (small.layoutParams as? LinearLayout.LayoutParams)?.topMargin = dp(26f * k)
         live.requestFocus()
@@ -478,6 +482,7 @@ class HomeActivity : BaseActivity() {
                 if (r && !switching) for (sr in listOf(false, true)) try { Arrange.vod(sr, Vod.cats(sr, true)) } catch (e: Exception) { }
                 r
             }
+            vpnShow()   // a VPN or home cameras given on the admin site show at once
             if (ok && switching) launch(Dispatchers.IO) { for (sr in listOf(false, true)) try { Arrange.vod(sr, Vod.cats(sr, true)) } catch (e: Exception) { } }
             if (!Prefs.ready) { startActivity(Intent(this@HomeActivity, SetupActivity::class.java)); return@launch }
             val n = Api.groups.firstOrNull { it.id == Api.ALL }?.channels?.size ?: 0
