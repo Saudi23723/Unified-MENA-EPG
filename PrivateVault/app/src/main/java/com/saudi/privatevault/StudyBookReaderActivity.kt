@@ -42,6 +42,8 @@ class StudyBookReaderActivity : BaseActivity() {
     private var ink = 0xFFFF375F.toInt()
     private var nib = 3.5f
     private var marker = false
+    /** The hand: take hold of a stroke to move it, or make it thicker or thinner. */
+    private var picking = false
     private fun dp(v: Int) = EfbUi.dp(this, v)
 
     override fun onCreate(b: Bundle?) {
@@ -233,6 +235,7 @@ class StudyBookReaderActivity : BaseActivity() {
         sk.load(p.optJSONArray("ink"))
         sk.live = drawing
         sk.marker = marker
+        sk.picking = picking
         sheet.addView(sk, android.widget.FrameLayout.LayoutParams(-1, -1))
         body.addView(sheet, LinearLayout.LayoutParams(-1, 0, 1f))
 
@@ -898,8 +901,26 @@ class StudyBookReaderActivity : BaseActivity() {
                 nib = w; sketch?.nibDp = w; paint()
             }, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(5) })
         }
-        row.addView(chip("🖍", if (marker) 0xFFFFB020.toInt() else 0xFF2A313B.toInt()) {
-            marker = !marker; sketch?.marker = marker; paint()
+        row.addView(chip("🖍", if (marker && !picking) 0xFFFFB020.toInt() else 0xFF2A313B.toInt()) {
+            marker = !marker; picking = false; sketch?.marker = marker; sketch?.picking = false; paint()
+        }, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(5) })
+        // The hand: tap a line or a highlight to take hold of it, drag to move it.
+        row.addView(chip("✋", if (picking) 0xFF64D2FF.toInt() else 0xFF2A313B.toInt()) {
+            picking = !picking; sketch?.picking = picking; sketch?.picked = -1
+            if (picking) Toast.makeText(this, "Tap a line or highlight, then drag it — or make it thicker or thinner", Toast.LENGTH_SHORT).show()
+            paint()
+        }, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(5) })
+        // Thinner and thicker: the one taken hold of, or the next one drawn.
+        for ((label, by) in listOf("A−" to 0.75f, "A＋" to 1.33f)) {
+            row.addView(chip(label, 0xFF2A313B.toInt()) {
+                if (sketch?.resizePicked(by) != true) {
+                    nib = (nib * by).coerceIn(1f, 15f); sketch?.nibDp = nib
+                    Toast.makeText(this, "Pen %.1f".format(nib), Toast.LENGTH_SHORT).show()
+                }
+            }, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(5) })
+        }
+        row.addView(chip("🗑", 0xFF3A2A2A.toInt()) {
+            if (sketch?.deletePicked() != true) Toast.makeText(this, "Take hold of a line with ✋ first", Toast.LENGTH_SHORT).show()
         }, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(5) })
         row.addView(View(this), LinearLayout.LayoutParams(0, dp(1), 1f))
         row.addView(chip("↶", 0xFF2A313B.toInt()) { sketch?.undo() },
@@ -1100,17 +1121,56 @@ class StudyBookReaderActivity : BaseActivity() {
         /** The highlighter: a wide see-through band with round ends, drawn under the pen's ink. */
         var marker = false
         private val hold = android.os.Handler(android.os.Looper.getMainLooper())
-        private var holdX = 0f; private var holdY = 0f
-        /** Held still while drawing: the stroke has become a straight line, and follows the finger as one. */
-        private var straight = false
-        private val straighten = Runnable {
-            val cur = current ?: return@Runnable
-            if (cur.size < 6) return@Runnable
-            val x0 = cur[0]; val y0 = cur[1]; val x1 = cur[cur.size - 2]; val y1 = cur[cur.size - 1]
-            cur.clear(); cur.add(x0); cur.add(y0); cur.add(x1); cur.add(y1)
-            straight = true
+        private var downX = 0f; private var downY = 0f
+        /**
+         * Every stroke is a straight line, the pen's and the highlighter's, from where it starts to
+         * where the finger is. Held still at the start a moment, it is set free and draws freehand.
+         */
+        private var free = false
+        private var moved = false
+        private val setFree = Runnable {
+            if (current == null || moved) return@Runnable
+            free = true
             performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
-            invalidate()
+        }
+        /** Picking mode: a tap takes hold of a stroke, a drag moves it, and its thickness can be changed. */
+        var picking = false
+        var picked = -1
+        private var lastX = 0f; private var lastY = 0f
+        private val pickBox = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE; color = 0xFF64D2FF.toInt(); strokeWidth = 2f
+            pathEffect = android.graphics.DashPathEffect(floatArrayOf(12f, 8f), 0f)
+        }
+
+        /** Thicker or thinner: the picked stroke, by a step. True when there was one to change. */
+        fun resizePicked(by: Float): Boolean {
+            val st = strokes.getOrNull(picked) ?: return false
+            strokes[picked] = Triple(st.first, (st.second * by).coerceIn(1f, 60f), st.third)
+            commit(); invalidate(); return true
+        }
+
+        fun deletePicked(): Boolean {
+            if (picked !in strokes.indices) return false
+            strokes.removeAt(picked); picked = -1; commit(); invalidate(); return true
+        }
+
+        private fun nearest(x: Float, y: Float, r: Float): Int {
+            var best = -1; var bd = r.toDouble()
+            for ((i, st) in strokes.withIndex()) {
+                val pts = st.third
+                var k = 0
+                while (k + 3 < pts.size) {
+                    // Distance to each piece of the stroke, not only its points: a straight line has two.
+                    val ax = pts[k]; val ay = pts[k + 1]; val bx = pts[k + 2]; val by = pts[k + 3]
+                    val dx = bx - ax; val dy = by - ay
+                    val len2 = dx * dx + dy * dy
+                    val u = if (len2 <= 0f) 0f else (((x - ax) * dx + (y - ay) * dy) / len2).coerceIn(0f, 1f)
+                    val dd = Math.hypot((ax + u * dx - x).toDouble(), (ay + u * dy - y).toDouble())
+                    if (dd < bd) { bd = dd; best = i }
+                    k += 2
+                }
+            }
+            return best
         }
         private val strokes = ArrayList<Triple<Int, Float, ArrayList<Float>>>()
         private var current: ArrayList<Float>? = null
@@ -1158,43 +1218,61 @@ class StudyBookReaderActivity : BaseActivity() {
                 return true
             }
             val d = resources.displayMetrics.density
+            if (picking) {
+                when (e.actionMasked) {
+                    MotionEvent.ACTION_DOWN -> {
+                        picked = nearest(x, y, 20 * d / w)
+                        lastX = x; lastY = y
+                        parent?.requestDisallowInterceptTouchEvent(true)
+                        onPick?.invoke(picked >= 0)
+                    }
+                    MotionEvent.ACTION_MOVE -> strokes.getOrNull(picked)?.let { st ->
+                        val dx = x - lastX; val dy = y - lastY
+                        for (k in 0 until st.third.size / 2) { st.third[2 * k] += dx; st.third[2 * k + 1] += dy }
+                        lastX = x; lastY = y
+                    }
+                    MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> commit()
+                }
+                invalidate()
+                return true
+            }
             when (e.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
-                    current = ArrayList<Float>().apply { add(x); add(y) }
-                    straight = false
+                    // Starts as a straight line: its two ends, the far one following the finger.
+                    current = ArrayList<Float>().apply { add(x); add(y); add(x); add(y) }
+                    free = false; moved = false
                     // The highlighter keeps its colour see-through and its band wide.
                     val c = if (marker) (colour and 0x00FFFFFF) or 0x66000000 else colour
                     strokes.add(Triple(c, if (marker) maxOf(nibDp * 4f, 12f) else nibDp, current!!))
                     parent?.requestDisallowInterceptTouchEvent(true)
-                    holdX = e.x; holdY = e.y
-                    hold.removeCallbacks(straighten)
-                    hold.postDelayed(straighten, 550)
+                    downX = e.x; downY = e.y
+                    hold.removeCallbacks(setFree)
+                    hold.postDelayed(setFree, 450)
                 }
                 MotionEvent.ACTION_MOVE -> current?.apply {
-                    if (straight) {
-                        // A straight line: only its far end moves.
-                        set(size - 2, x); set(size - 1, y)
-                    } else {
-                        add(x); add(y)
-                        // Still drawing: the hold that straightens it starts again from here.
-                        if (Math.hypot((e.x - holdX).toDouble(), (e.y - holdY).toDouble()) > 6 * d) {
-                            holdX = e.x; holdY = e.y
-                            hold.removeCallbacks(straighten)
-                            hold.postDelayed(straighten, 550)
-                        }
+                    if (!moved && Math.hypot((e.x - downX).toDouble(), (e.y - downY).toDouble()) > 8 * d) {
+                        moved = true; hold.removeCallbacks(setFree)
                     }
+                    if (free) { add(x); add(y) }
+                    else { set(size - 2, x); set(size - 1, y) }
                 }
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                    hold.removeCallbacks(straighten)
-                    if ((current?.size ?: 0) < 4) strokes.removeAll { it.third === current }
+                    hold.removeCallbacks(setFree)
+                    current?.let { cur ->
+                        // A tap with no length is no stroke.
+                        val len = Math.hypot((cur[cur.size - 2] - cur[0]).toDouble(), (cur[cur.size - 1] - cur[1]).toDouble())
+                        if (!free && len * w < 4 * d) strokes.removeAll { it.third === cur }
+                    }
                     current = null
-                    straight = false
+                    free = false
                     commit()
                 }
             }
             invalidate()
             return true
         }
+
+        var onPick: ((Boolean) -> Unit)? = null
 
         private fun pxWidth() = if (getWidth() > 0) getWidth() else resources.displayMetrics.widthPixels
 
@@ -1212,6 +1290,15 @@ class StudyBookReaderActivity : BaseActivity() {
                 var i = 2
                 while (i + 1 < pts.size) { path.lineTo(pts[i] * w, pts[i + 1] * w); i += 2 }
                 c.drawPath(path, brush)
+            }
+            strokes.getOrNull(picked)?.takeIf { picking }?.let { st ->
+                var l = Float.MAX_VALUE; var t = Float.MAX_VALUE; var r = -Float.MAX_VALUE; var bm = -Float.MAX_VALUE
+                for (k in 0 until st.third.size / 2) {
+                    l = minOf(l, st.third[2 * k]); r = maxOf(r, st.third[2 * k])
+                    t = minOf(t, st.third[2 * k + 1]); bm = maxOf(bm, st.third[2 * k + 1])
+                }
+                val pad = st.second * d / 2 + 8 * d
+                c.drawRect(l * w - pad, t * w - pad, r * w + pad, bm * w + pad, pickBox)
             }
         }
     }
