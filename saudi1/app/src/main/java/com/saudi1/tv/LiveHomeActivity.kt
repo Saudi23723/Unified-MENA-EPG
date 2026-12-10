@@ -64,6 +64,9 @@ class LiveHomeActivity : BaseActivity() {
     private var snaps: Job? = null
     private var tiles = ArrayList<Pair<ImageView, TextView>>()
     private var http: okhttp3.OkHttpClient? = null
+    private var quran: ExoPlayer? = null
+    private var quranJob: Job? = null
+    private fun quranOn() = App.prefs.getBoolean("home_quran", true)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -85,6 +88,7 @@ class LiveHomeActivity : BaseActivity() {
         stage.addView(hint, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.END).apply { setMargins(0, (14 * d).toInt(), (14 * d).toInt(), 0) })
         setContentView(stage)
         connect()
+        startQuran()
     }
 
     private fun connect() {
@@ -181,6 +185,7 @@ class LiveHomeActivity : BaseActivity() {
         val v = PlayerView(this).apply { useController = false; setShutterBackgroundColor(0xFF000000.toInt()); player = p }
         stage.addView(v, 0, FrameLayout.LayoutParams(-1, -1)); pv = v; player = p
         hint.text = "Camera ${cam + 1}/$count   ·   ◀ ▶  camera   ·   BACK  all cameras"
+        p.volume = if (quran != null) 0f else 1f
         play(t, cam, 0)
         p.addListener(object : Player.Listener {
             override fun onPlayerError(error: PlaybackException) {
@@ -206,11 +211,46 @@ class LiveHomeActivity : BaseActivity() {
 
     private fun layouts() {
         val opts = listOf(1, 4, 9).filter { it == 1 || count > 1 }
-        AlertDialog.Builder(this).setTitle("Cameras on the screen")
-            .setItems(opts.map { if (it == 1) "1 camera" else "$it cameras" }.toTypedArray()) { _, w ->
+        val items = opts.map { if (it == 1) "1 camera" else "$it cameras" } + ("Quran sound: " + if (quranOn()) "ON" else "OFF")
+        AlertDialog.Builder(this).setTitle("Live Home")
+            .setItems(items.toTypedArray()) { _, w ->
+                if (w == opts.size) { App.prefs.edit().putBoolean("home_quran", !quranOn()).apply(); if (quranOn()) startQuran() else stopQuran(); return@setItems }
                 per = opts[w]; App.prefs.edit().putInt("home_per", per).apply(); page = 0
                 if (per == 1) showFull(0) else showGrid()
             }.show()
+    }
+
+    /** the Quran, live, while the cameras are on (owner, 9 Dec 2026: "24/7, never sleeps, never cuts"): the sound only of
+     *  the playlist's Quran channel (no picture decoder taken from the cameras), started again by itself whenever it
+     *  stops; the cameras' own sound is off meanwhile. MENU › Quran sound turns it off and on. */
+    private fun startQuran() {
+        if (!quranOn() || quranJob?.isActive == true) return
+        quranJob = lifecycleScope.launch {
+            val ch = withContext(Dispatchers.IO) {
+                if (Api.byId.isEmpty()) try { Api.load(true) || Api.load(false) } catch (e: Exception) { }
+                findQuran()
+            } ?: return@launch
+            var stuck = 0
+            while (isActive && quranOn()) {
+                val p = quran ?: Players.make(this@LiveHomeActivity, live = true, audioFocus = false).also { np ->
+                    np.trackSelectionParameters = np.trackSelectionParameters.buildUpon().setTrackTypeDisabled(androidx.media3.common.C.TRACK_TYPE_VIDEO, true).build()
+                    quran = np; player?.volume = 0f
+                }
+                if (!p.isPlaying && p.playbackState != Player.STATE_BUFFERING) stuck++ else stuck = 0
+                if (p.playbackState == Player.STATE_IDLE || p.playbackState == Player.STATE_ENDED || p.playerError != null || stuck >= 3) {
+                    p.setMediaItem(MediaItem.fromUri(Api.streamUrl(ch))); p.prepare(); p.playWhenReady = true; stuck = 0
+                }
+                delay(5000)
+            }
+        }
+    }
+    private fun stopQuran() { quranJob?.cancel(); quranJob = null; quran?.release(); quran = null; player?.volume = 1f }
+    private fun findQuran(): Channel? {
+        val all = Api.groups.filter { it.id != Api.FAV && it.id != Api.ALL }.flatMap { it.channels }.filter { it.id > 0 }
+        val ranks = listOf(Regex("saudi.{0,3}quran|quran.{0,3}saudi|القرآن.{0,6}السعود", RegexOption.IGNORE_CASE), Regex("makkah|mecca|مكة", RegexOption.IGNORE_CASE),
+            Regex("\\bquran\\b|القرآن", RegexOption.IGNORE_CASE))
+        for (rx in ranks) all.firstOrNull { rx.containsMatchIn(it.name) && !Regex("radio|24/7 ", RegexOption.IGNORE_CASE).containsMatchIn(it.name) }?.let { return it }
+        return null
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
@@ -228,9 +268,10 @@ class LiveHomeActivity : BaseActivity() {
         return super.onKeyDown(keyCode, event)
     }
 
-    override fun onStop() { super.onStop(); snaps?.cancel(); stopPlayer() }
-    override fun onRestart() { super.onRestart(); if (full >= 0) showFull(full) else showGrid() }
-    override fun onDestroy() { super.onDestroy(); snaps?.cancel(); stopPlayer(); if (isFinishing) HomeCams.closeTunnel() }
+    override fun onStop() { super.onStop(); snaps?.cancel(); stopPlayer(); stopQuranOnly() }
+    override fun onRestart() { super.onRestart(); if (full >= 0) showFull(full) else showGrid(); startQuran() }
+    override fun onDestroy() { super.onDestroy(); snaps?.cancel(); stopPlayer(); stopQuranOnly(); if (isFinishing) HomeCams.closeTunnel() }
+    private fun stopQuranOnly() { quranJob?.cancel(); quranJob = null; quran?.release(); quran = null }
 
     /** the NVR's web pictures ask for Digest login */
     private class Digest(val user: String, val pass: String) : okhttp3.Authenticator {
