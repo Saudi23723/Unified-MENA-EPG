@@ -46,8 +46,8 @@ object HomeCams {
 
 /**
  * Live Home (owner, 9 Dec 2026: "like DMSS on the phone, inside our app, 1 - 4 - 9 screens, live 24/7, no recording"):
- * the cameras of the owner's Dahua NVR. A Chromecast decodes 2 videos at most, so the 4 and 9 screens are the NVR's
- * own pictures, fresh every moment; OK on a camera = that camera live, full screen (its video). ◀ ▶ in full screen =
+ * the cameras of the owner's Dahua NVR. The 4 and 9 screens are live video (each camera's small stream; a screen the
+ * TV cannot play shows the NVR's pictures, fresh every moment); OK on a camera = that camera live, full screen. ◀ ▶ in full screen =
  * the camera before / after; BACK = the screens again. MENU (or hold OK) = 1, 4 or 9 screens.
  */
 class LiveHomeActivity : BaseActivity() {
@@ -63,6 +63,10 @@ class LiveHomeActivity : BaseActivity() {
     private var count = 4
     private var snaps: Job? = null
     private var tiles = ArrayList<Pair<ImageView, TextView>>()
+    private val boxes = ArrayList<FrameLayout>()
+    private val gridPlayers = HashMap<Int, ExoPlayer>()
+    /** the screens whose video does not play here (too many for the TV): the NVR's pictures there instead */
+    private val stills = HashSet<Int>()
     private var http: okhttp3.OkHttpClient? = null
     private var quran: ExoPlayer? = null
     private var quranJob: Job? = null
@@ -108,8 +112,14 @@ class LiveHomeActivity : BaseActivity() {
     private fun pass() = HomeCams.conf()?.optString("pass") ?: ""
     private fun pages() = (count + per - 1) / per
 
+    private fun stopGrid() {
+        for ((_, p) in gridPlayers) p.release()
+        gridPlayers.clear()
+        for (b in boxes) for (k in b.childCount - 1 downTo 0) if (b.getChildAt(k) is PlayerView) b.removeViewAt(k)
+    }
+
     private fun showGrid() {
-        stopPlayer(); full = -1
+        stopPlayer(); stopGrid(); full = -1; stills.clear(); boxes.clear()
         page = page.coerceIn(0, (pages() - 1).coerceAtLeast(0))
         grid.removeAllViews(); tiles.clear()
         val side = when (per) { 1 -> 1; 4 -> 2; else -> 3 }
@@ -132,13 +142,41 @@ class LiveHomeActivity : BaseActivity() {
             box.addView(iv, FrameLayout.LayoutParams(-1, -1)); box.addView(lb, FrameLayout.LayoutParams(-2, -2))
             if (cam < count) { box.setOnClickListener { showFull(cam) }; box.setOnLongClickListener { layouts(); true } }
             grid.addView(box, GridLayout.LayoutParams(GridLayout.spec(i / side, 1f), GridLayout.spec(i % side, 1f)).apply { width = 0; height = 0 })
-            tiles.add(iv to lb)
+            tiles.add(iv to lb); boxes.add(box)
         }
         grid.visibility = View.VISIBLE
         grid.getChildAt(0)?.requestFocus()
         hint.text = "OK  full screen   ·   MENU  1 · 4 · 9" + (if (pages() > 1) "   ·   CH ▲▼  page ${page + 1}/${pages()}" else "")
         snaps?.cancel()
-        snaps = lifecycleScope.launch { snapLoop() }
+        snaps = lifecycleScope.launch { gridVideo(); snapLoop() }
+    }
+
+    /** every screen live (owner, 9 Dec 2026: "live video, not pictures"): each camera's small stream; the TV's chip
+     *  plays the first two (a Chromecast has two), the others go to the processor (the software decoder); a screen the
+     *  TV cannot play falls back to the NVR's pictures, fresh every moment */
+    private suspend fun gridVideo() {
+        val t = try { withContext(Dispatchers.IO) { HomeCams.tunnel() } } catch (e: Exception) { return }
+        if (per == 1) return
+        for (i in tiles.indices) {
+            val cam = page * per + i
+            if (cam >= count || full >= 0) continue
+            val rf = androidx.media3.exoplayer.DefaultRenderersFactory(this).setEnableDecoderFallback(true)
+                .setExtensionRendererMode(if (i < 2) androidx.media3.exoplayer.DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON else androidx.media3.exoplayer.DefaultRenderersFactory.EXTENSION_RENDERER_MODE_PREFER)
+            val p = ExoPlayer.Builder(this, rf).build().apply { volume = 0f }
+            val v = PlayerView(this).apply { useController = false; setShutterBackgroundColor(0); resizeMode = androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT; player = p; isFocusable = false }
+            boxes.getOrNull(i)?.addView(v, 1, FrameLayout.LayoutParams(-1, -1))
+            gridPlayers[i] = p
+            val enc = { s: String -> java.net.URLEncoder.encode(s, "UTF-8").replace("+", "%20") }
+            p.setMediaSource(RtspMediaSource.Factory().setForceUseRtpTcp(true).setTimeoutMs(10_000)
+                .createMediaSource(MediaItem.fromUri("rtsp://${enc(user())}:${enc(pass())}@127.0.0.1:${t.rtspPort}/cam/realmonitor?channel=${cam + 1}&subtype=1")))
+            p.addListener(object : Player.Listener {
+                override fun onPlayerError(error: PlaybackException) {
+                    gridPlayers.remove(i)?.release(); boxes.getOrNull(i)?.removeView(v); stills.add(i)
+                }
+            })
+            p.prepare(); p.playWhenReady = true
+            delay(400)   // one at a time: the NVR and the way here are not asked for all at once
+        }
     }
 
     /** the NVR's pictures, one camera after another, two at a time */
@@ -147,7 +185,7 @@ class LiveHomeActivity : BaseActivity() {
         val t = try { withContext(Dispatchers.IO) { HomeCams.tunnel() } } catch (e: Exception) { return }
         while (isActiveScope()) {
             val start = System.currentTimeMillis()
-            val jobs = tiles.indices.filter { page * per + it < count }.chunked(2).map { pair ->
+            val jobs = tiles.indices.filter { page * per + it < count && (per == 1 || it in stills || gridPlayers[it]?.isPlaying != true) }.chunked(2).map { pair ->
                 pair.map { i ->
                     lifecycleScope.launch {
                         val cam = page * per + i + 1
@@ -171,7 +209,7 @@ class LiveHomeActivity : BaseActivity() {
     private fun isActiveScope() = full < 0 && !isFinishing
 
     private fun showFull(cam: Int) {
-        snaps?.cancel(); full = cam
+        snaps?.cancel(); stopGrid(); full = cam
         grid.visibility = View.GONE
         lifecycleScope.launch {
             val t = try { withContext(Dispatchers.IO) { HomeCams.tunnel() } } catch (e: Exception) { connect(); return@launch }
@@ -268,7 +306,7 @@ class LiveHomeActivity : BaseActivity() {
         return super.onKeyDown(keyCode, event)
     }
 
-    override fun onStop() { super.onStop(); snaps?.cancel(); stopPlayer(); stopQuranOnly() }
+    override fun onStop() { super.onStop(); snaps?.cancel(); stopPlayer(); stopGrid(); stopQuranOnly() }
     override fun onRestart() { super.onRestart(); if (full >= 0) showFull(full) else showGrid(); startQuran() }
     override fun onDestroy() { super.onDestroy(); snaps?.cancel(); stopPlayer(); stopQuranOnly(); if (isFinishing) HomeCams.closeTunnel() }
     private fun stopQuranOnly() { quranJob?.cancel(); quranJob = null; quran?.release(); quran = null }
