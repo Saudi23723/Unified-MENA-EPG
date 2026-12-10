@@ -35,7 +35,9 @@ import kotlin.random.Random
  * UDP. Each TCP connection made to [rtspPort] / [httpPort] on this device (127.0.0.1) is carried to the NVR's own
  * RTSP (554) / web (80) port, so the player and the pictures speak to the NVR as on the home network.
  */
-class DhP2p(private val sn: String, private val user: String, private val pass: String, cloud: String = "easy4ip") {
+class DhP2p(private val sn: String, private val user: String, private val pass: String, cloud: String = "easy4ip",
+            /** older firmware (the owner's XVR, 2021) opens the channel without the login; newer asks for it */
+            private val login: Boolean = true) {
     private val host: String; private val port: Int; private val cUser: String; private val cKey: String
     init {
         if (cloud == "amcrest") { host = "p2p.amcrestview.com"; port = 8800; cUser = "default\\1ee97e027b2140a19b08606dcede9b9e"; cKey = "da16f30fd0af413d97921ce0d24e165c" }
@@ -179,10 +181,12 @@ class DhP2p(private val sn: String, private val user: String, private val pass: 
         val dev = udp()
         val key = md5("$user:Login to $salt:$pass")
         val nonce = Random.nextInt(0, Int.MAX_VALUE).toString()
-        val laddr = enc(key, nonce, "127.0.0.1:${dev.localPort}")
+        val laddr = if (login) enc(key, nonce, "127.0.0.1:${dev.localPort}") else "127.0.0.1:${dev.localPort}"
         val aid = Random.nextBytes(8)
+        val ident = "<Identify>${aid.joinToString(" ") { "%x".format(it.toInt() and 0xFF) }}</Identify>"
         dhSend(dev, main, "/device/$sn/p2p-channel",
-            "<body>${auth(key, nonce, salt, laddr)}<Identify>${aid.joinToString(" ") { "%x".format(it.toInt() and 0xFF) }}</Identify><IpEncrptV2>true</IpEncrptV2><LocalAddr>$laddr</LocalAddr><version>5.0.0</version></body>")
+            if (login) "<body>${auth(key, nonce, salt, laddr)}$ident<IpEncrptV2>true</IpEncrptV2><LocalAddr>$laddr</LocalAddr><version>5.0.0</version></body>"
+            else "<body>$ident<IpEncrpt>true</IpEncrpt><LocalAddr>$laddr</LocalAddr><version>5.0.0</version></body>")
 
         step = "relay agent"; dhSend(m, addr(relay), "/relay/agent"); val ag = dhOk(m).body
         val token = ag["body/Token"] ?: throw Exception("no relay token"); val agent = addr(ag["body/Agent"] ?: throw Exception("no relay agent"))
@@ -192,13 +196,13 @@ class DhP2p(private val sn: String, private val user: String, private val pass: 
         var r = try { dhRead(dev, 10000) } catch (e: SocketTimeoutException) { throw Exception("the NVR did not answer (${trace.joinToString(", ")})") }
         if (r.code < 200) r = try { dhRead(dev, 10000) } catch (e: SocketTimeoutException) { throw Exception("the NVR did not answer (${trace.joinToString(", ")})") }
         trace += "channel ${r.code}"
-        if (r.code == 403 || r.code == 401) throw Exception("wrong NVR user or password")
+        if (r.code == 403 || r.code == 401) throw Exception(if (login) "wrong NVR user or password (" + (if (salt.isEmpty()) "no salt" else "salt") + ", ${trace.joinToString(", ")})" else "the NVR wants its login")
         if (r.code >= 400) throw Exception("NVR answered ${r.code} ${r.status} (${trace.joinToString(", ")})")
         val devNonce = r.body["body/Nonce"] ?: nonce
-        val devLocal = try { dec(key, devNonce, r.body["body/LocalAddr"] ?: "") } catch (e: Exception) { "" }
+        val devLocal = if (!login) (r.body["body/LocalAddr"] ?: "") else try { dec(key, devNonce, r.body["body/LocalAddr"] ?: "") } catch (e: Exception) { "" }
         val pub = addr(r.body["body/PubAddr"] ?: throw Exception("the NVR gave no address"))
 
-        dhSend(m, main, "/device/$sn/relay-channel", "<body>${auth(key, devNonce, salt)}<agentAddr>${agent.address.hostAddress}:${agent.port}</agentAddr></body>")
+        dhSend(m, main, "/device/$sn/relay-channel", "<body>${if (login) auth(key, devNonce, salt) else ""}<agentAddr>${agent.address.hostAddress}:${agent.port}</agentAddr></body>")
         dhRead(m, 10000)
 
         // the cloud's relay answers first; the NVR is then asked straight (the hole punch). When the punch does not get
@@ -241,9 +245,11 @@ class DhP2p(private val sn: String, private val user: String, private val pass: 
         val rtrans = buf.copyOfRange(8, 20)
         val b = hx(0xfe, 0xfe, 0xff, 0xe7) + cookie + rtrans + hx(0x7f, 0xd6, 0xff, 0xf7) + aid + hx(0xff, 0xfb, 0xff, 0xf7, 0xff, 0xfe) + (if (devLocal.contains(':')) eaddr(devLocal, false) else ByteArray(6))
         dev.send(DatagramPacket(b, b.size, pub))
-        dp = DatagramPacket(buf, buf.size); dev.receive(dp)
-        val c = hx(0xfe, 0xfe, 0xff, 0xf3) + cookie + rtrans + hx(0x7f, 0xd6, 0xff, 0xf7) + aid + hx(0xff, 0xfb, 0xff, 0xf7, 0xff, 0xfe) + hx(0xa8, 0x13, 0x3f, 0x57, 0xfe, 0x37)
-        repeat(5) { dev.send(DatagramPacket(c, c.size, pub)) }
+        if (login) {
+            dp = DatagramPacket(buf, buf.size); dev.receive(dp)
+            val c = hx(0xfe, 0xfe, 0xff, 0xf3) + cookie + rtrans + hx(0x7f, 0xd6, 0xff, 0xf7) + aid + hx(0xff, 0xfb, 0xff, 0xf7, 0xff, 0xfe) + hx(0xa8, 0x13, 0x3f, 0x57, 0xfe, 0x37)
+            repeat(5) { dev.send(DatagramPacket(c, c.size, pub)) }
+        }
         repeat(5) { try { dp = DatagramPacket(buf, buf.size); dev.soTimeout = 2000; dev.receive(dp) } catch (e: SocketTimeoutException) { } }
         return true
     }

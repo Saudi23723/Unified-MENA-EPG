@@ -39,13 +39,18 @@ object HomeCams {
         p2p = null
         // the cloud the NVR is on: Dahua's (easy4ip) first, then the other one; the one that knew it is kept
         val first = App.prefs.getString("home_cloud", c.optString("cloud", "easy4ip")) ?: "easy4ip"
-        var err: Exception? = null
-        for (cl in listOf(first, if (first == "easy4ip") "amcrest" else "easy4ip")) {
-            val t = DhP2p(c.optString("sn").uppercase(), c.optString("user", "admin"), c.optString("pass"), cl)
-            try { t.start(); p2p = t; forKey = k; App.prefs.edit().putString("home_cloud", cl).apply(); return t }
-            catch (e: Exception) { t.close(); if (err == null || e.message?.contains("404") != true) err = Exception("${e.message} [$cl]") }
+        // and with the NVR's login first, then without it (older firmware); what worked is kept for the next time
+        val errs = ArrayList<String>()
+        val lg0 = App.prefs.getBoolean("home_login", true)
+        for (cl in listOf(first, if (first == "easy4ip") "amcrest" else "easy4ip")) for (lg in listOf(lg0, !lg0)) {
+            val t = DhP2p(c.optString("sn").uppercase(), c.optString("user", "admin"), c.optString("pass"), cl, lg)
+            try { t.start(); p2p = t; forKey = k; App.prefs.edit().putString("home_cloud", cl).putBoolean("home_login", lg).apply(); return t }
+            catch (e: Exception) {
+                t.close(); errs += "[$cl${if (lg) "" else ", no login"}] ${e.message}"
+                if (e.message?.contains("does not know") == true) break   // this cloud has not got the NVR: the other one
+            }
         }
-        throw err ?: Exception("not reached")
+        throw Exception(errs.joinToString("\n"))
     }
     fun closeTunnel() { p2p?.close(); p2p = null }
 }
