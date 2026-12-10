@@ -257,7 +257,7 @@ class LiveHomeActivity : BaseActivity() {
         }
     }
 
-    private fun startFull(t: DhP2p, cam: Int) {
+    private fun startFull(t: Link, cam: Int) {
         stopPlayer()
         val p = ExoPlayer.Builder(this).build()
         val v = PlayerView(this).apply { useController = false; setShutterBackgroundColor(0xFF000000.toInt()); player = p }
@@ -274,7 +274,7 @@ class LiveHomeActivity : BaseActivity() {
         })
     }
 
-    private fun play(t: DhP2p, cam: Int, sub: Int) {
+    private fun play(t: Link, cam: Int, sub: Int) {
         val p = player ?: return
         val enc = { s: String -> java.net.URLEncoder.encode(s, "UTF-8").replace("+", "%20") }
         val uri = "rtsp://${enc(user())}:${enc(pass())}@${t.rtspHost}:${t.rtspPort}/cam/realmonitor?channel=${cam + 1}&subtype=$sub"
