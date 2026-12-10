@@ -882,10 +882,22 @@ class StudyBookReaderActivity : BaseActivity() {
 
     /** The colours, the nib, and the ways to take ink back off the page. */
     private fun tray(): View {
-        val row = LinearLayout(this).apply {
+        val bar = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
             setBackgroundColor(0xFF121820.toInt()); setPadding(dp(8), dp(7), dp(8), dp(7))
         }
+        // One round button for the tool: pen, highlighter, or the hand that moves and resizes.
+        val icon = when { picking -> "✋"; marker -> "🖍"; else -> "🖊" }
+        bar.addView(TextView(this).apply {
+            text = icon; textSize = 20f; gravity = Gravity.CENTER
+            background = android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.OVAL
+                setColor(0xFF2A313B.toInt()); setStroke(dp(2), if (picking) 0xFF64D2FF.toInt() else ink)
+            }
+            setOnClickListener { v -> toolPicker(v) }
+        }, LinearLayout.LayoutParams(dp(44), dp(44)).apply { marginEnd = dp(10) })
+        // The colours, as they were.
+        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         for (c in COLOURS) {
             row.addView(View(this).apply {
                 background = android.graphics.drawable.GradientDrawable().apply {
@@ -896,41 +908,43 @@ class StudyBookReaderActivity : BaseActivity() {
                 setOnClickListener { ink = c; sketch?.colour = c; paintTray(row) }
             }, LinearLayout.LayoutParams(dp(26), dp(26)).apply { marginEnd = dp(7) })
         }
-        for ((label, w) in listOf("·" to 2f, "•" to 3.5f, "●" to 6f)) {
-            row.addView(chip(label, if (nib == w) 0xFF2D7FF9.toInt() else 0xFF2A313B.toInt()) {
-                nib = w; sketch?.nibDp = w; paint()
-            }, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(5) })
-        }
-        row.addView(chip("🖍", if (marker && !picking) 0xFFFFB020.toInt() else 0xFF2A313B.toInt()) {
-            marker = !marker; picking = false; sketch?.marker = marker; sketch?.picking = false; paint()
-        }, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(5) })
-        // The hand: tap a line or a highlight to take hold of it, drag to move it.
-        row.addView(chip("✋", if (picking) 0xFF64D2FF.toInt() else 0xFF2A313B.toInt()) {
-            picking = !picking; sketch?.picking = picking; sketch?.picked = -1
-            if (picking) Toast.makeText(this, "Tap a line or highlight, then drag it — or make it thicker or thinner", Toast.LENGTH_SHORT).show()
-            paint()
-        }, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(5) })
-        // Thinner and thicker: the one taken hold of, or the next one drawn.
-        for ((label, by) in listOf("A−" to 0.75f, "A＋" to 1.33f)) {
-            row.addView(chip(label, 0xFF2A313B.toInt()) {
-                if (sketch?.resizePicked(by) != true) {
-                    nib = (nib * by).coerceIn(1f, 15f); sketch?.nibDp = nib
-                    Toast.makeText(this, "Pen %.1f".format(nib), Toast.LENGTH_SHORT).show()
-                }
-            }, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(5) })
-        }
-        row.addView(chip("🗑", 0xFF3A2A2A.toInt()) {
-            if (sketch?.deletePicked() != true) Toast.makeText(this, "Take hold of a line with ✋ first", Toast.LENGTH_SHORT).show()
-        }, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(5) })
-        row.addView(View(this), LinearLayout.LayoutParams(0, dp(1), 1f))
-        row.addView(chip("↶", 0xFF2A313B.toInt()) { sketch?.undo() },
-            LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(5) })
-        row.addView(chip("🧹", 0xFF3A2A2A.toInt()) {
+        bar.addView(HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(row) },
+            LinearLayout.LayoutParams(0, -2, 1f))
+        bar.addView(chip("↶", 0xFF2A313B.toInt()) { sketch?.undo() },
+            LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(6); marginEnd = dp(5) })
+        bar.addView(chip("🧹", 0xFF3A2A2A.toInt()) {
             MaterialAlertDialogBuilder(this).setMessage("Take all the ink off this page?")
                 .setPositiveButton(R.string.delete) { _, _ -> sketch?.clearAll() }
                 .setNegativeButton(R.string.cancel, null).show()
         })
-        return HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(row) }
+        return bar
+    }
+
+    /** The round button's choices, in a small bubble above it: the three tools and the three thicknesses. */
+    private fun toolPicker(anchor: View) {
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            background = EfbUi.cardBg(this@StudyBookReaderActivity, 0xFF1E2630.toInt(), 28)
+            setPadding(dp(8), dp(8), dp(8), dp(8)); elevation = dp(10).toFloat()
+        }
+        val pop = android.widget.PopupWindow(box, -2, -2, true)
+        fun round(label: String, on: Boolean, go: () -> Unit) = box.addView(TextView(this).apply {
+            text = label; textSize = 19f; gravity = Gravity.CENTER; setTextColor(0xFFFFFFFF.toInt())
+            background = android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.OVAL
+                setColor(if (on) 0xFF2D7FF9.toInt() else 0xFF2A313B.toInt())
+            }
+            setOnClickListener { pop.dismiss(); go() }
+        }, LinearLayout.LayoutParams(dp(44), dp(44)).apply { marginEnd = dp(6) })
+        round("🖊", !marker && !picking) { marker = false; picking = false; paint() }
+        round("🖍", marker && !picking) { marker = true; picking = false; paint() }
+        round("✋", picking) {
+            picking = true; paint()
+            Toast.makeText(this, "Drag a line to move it · drag its end (or corner) to make it bigger or smaller", Toast.LENGTH_SHORT).show()
+        }
+        box.addView(View(this).apply { setBackgroundColor(0xFF3A4350.toInt()) }, LinearLayout.LayoutParams(dp(1), dp(30)).apply { marginEnd = dp(6) })
+        for ((label, w) in listOf("·" to 2f, "•" to 3.5f, "●" to 6f)) round(label, nib == w) { nib = w; picking = false; paint() }
+        pop.showAsDropDown(anchor, 0, -anchor.height - dp(64))
     }
 
     private fun paintTray(row: LinearLayout) {
@@ -1137,6 +1151,7 @@ class StudyBookReaderActivity : BaseActivity() {
         var picking = false
         var picked = -1
         private var lastX = 0f; private var lastY = 0f
+        private val handle = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF64D2FF.toInt(); style = Paint.Style.FILL }
         private val pickBox = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.STROKE; color = 0xFF64D2FF.toInt(); strokeWidth = 2f
             pathEffect = android.graphics.DashPathEffect(floatArrayOf(12f, 8f), 0f)
@@ -1221,14 +1236,43 @@ class StudyBookReaderActivity : BaseActivity() {
             if (picking) {
                 when (e.actionMasked) {
                     MotionEvent.ACTION_DOWN -> {
-                        picked = nearest(x, y, 20 * d / w)
+                        val r = 24 * d / w
+                        grab = -1
+                        // The one already held: its end or its corner makes it bigger or smaller.
+                        strokes.getOrNull(picked)?.let { st ->
+                            val pts = st.third
+                            if (pts.size == 4) {
+                                if (Math.hypot((pts[0] - x).toDouble(), (pts[1] - y).toDouble()) < r) grab = 0
+                                else if (Math.hypot((pts[2] - x).toDouble(), (pts[3] - y).toDouble()) < r) grab = 2
+                            } else {
+                                val bb = bounds(pts)
+                                if (Math.hypot((bb[2] - x).toDouble(), (bb[3] - y).toDouble()) < r) { grab = 9; scaleFrom = bb }
+                            }
+                        }
+                        if (grab < 0) picked = nearest(x, y, 20 * d / w)
                         lastX = x; lastY = y
                         parent?.requestDisallowInterceptTouchEvent(true)
                         onPick?.invoke(picked >= 0)
                     }
                     MotionEvent.ACTION_MOVE -> strokes.getOrNull(picked)?.let { st ->
-                        val dx = x - lastX; val dy = y - lastY
-                        for (k in 0 until st.third.size / 2) { st.third[2 * k] += dx; st.third[2 * k + 1] += dy }
+                        val pts = st.third
+                        when (grab) {
+                            0, 2 -> { pts[grab] = x; pts[grab + 1] = y }
+                            9 -> {
+                                // Bigger or smaller from the top-left corner, keeping its shape.
+                                val bb = bounds(pts)
+                                val ow = (bb[2] - bb[0]).coerceAtLeast(1e-4f); val oh = (bb[3] - bb[1]).coerceAtLeast(1e-4f)
+                                val f = (maxOf((x - bb[0]) / ow, (y - bb[1]) / oh)).coerceIn(0.2f, 5f)
+                                for (k in 0 until pts.size / 2) {
+                                    pts[2 * k] = bb[0] + (pts[2 * k] - bb[0]) * f
+                                    pts[2 * k + 1] = bb[1] + (pts[2 * k + 1] - bb[1]) * f
+                                }
+                            }
+                            else -> {
+                                val dx = x - lastX; val dy = y - lastY
+                                for (k in 0 until pts.size / 2) { pts[2 * k] += dx; pts[2 * k + 1] += dy }
+                            }
+                        }
                         lastX = x; lastY = y
                     }
                     MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> commit()
@@ -1281,6 +1325,18 @@ class StudyBookReaderActivity : BaseActivity() {
         }
 
         var onPick: ((Boolean) -> Unit)? = null
+        /** What the finger holds of the picked stroke: an end (0, 2), the corner (9), or the whole of it (-1). */
+        private var grab = -1
+        private var scaleFrom: FloatArray? = null
+
+        /** left, top, right, bottom of a stroke, as fractions of the page width. */
+        private fun bounds(pts: List<Float>): FloatArray {
+            var l = Float.MAX_VALUE; var t = Float.MAX_VALUE; var r = -Float.MAX_VALUE; var b = -Float.MAX_VALUE
+            for (k in 0 until pts.size / 2) {
+                l = minOf(l, pts[2 * k]); r = maxOf(r, pts[2 * k]); t = minOf(t, pts[2 * k + 1]); b = maxOf(b, pts[2 * k + 1])
+            }
+            return floatArrayOf(l, t, r, b)
+        }
 
         private fun pxWidth() = if (getWidth() > 0) getWidth() else resources.displayMetrics.widthPixels
 
@@ -1300,13 +1356,16 @@ class StudyBookReaderActivity : BaseActivity() {
                 c.drawPath(path, brush)
             }
             strokes.getOrNull(picked)?.takeIf { picking }?.let { st ->
-                var l = Float.MAX_VALUE; var t = Float.MAX_VALUE; var r = -Float.MAX_VALUE; var bm = -Float.MAX_VALUE
-                for (k in 0 until st.third.size / 2) {
-                    l = minOf(l, st.third[2 * k]); r = maxOf(r, st.third[2 * k])
-                    t = minOf(t, st.third[2 * k + 1]); bm = maxOf(bm, st.third[2 * k + 1])
+                val pts = st.third
+                if (pts.size == 4) {
+                    // A line: a handle on each end, to pull it longer or shorter.
+                    c.drawCircle(pts[0] * w, pts[1] * w, 9 * d, handle); c.drawCircle(pts[2] * w, pts[3] * w, 9 * d, handle)
+                } else {
+                    val bb = bounds(pts)
+                    val pad = st.second * d / 2 + 8 * d
+                    c.drawRect(bb[0] * w - pad, bb[1] * w - pad, bb[2] * w + pad, bb[3] * w + pad, pickBox)
+                    c.drawCircle(bb[2] * w, bb[3] * w, 9 * d, handle)
                 }
-                val pad = st.second * d / 2 + 8 * d
-                c.drawRect(l * w - pad, t * w - pad, r * w + pad, bm * w + pad, pickBox)
             }
         }
     }
