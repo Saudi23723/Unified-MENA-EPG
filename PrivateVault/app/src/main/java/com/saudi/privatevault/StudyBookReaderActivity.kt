@@ -44,6 +44,9 @@ class StudyBookReaderActivity : BaseActivity() {
     private var marker = false
     /** The hand: take hold of a stroke to move it, or make it thicker or thinner. */
     private var picking = false
+    /** Where the page is scrolled to, kept while the same page is drawn again (the pen put out or away). */
+    private var pageScroll = 0
+    private var pageScrollAt = -1
     private fun dp(v: Int) = EfbUi.dp(this, v)
 
     override fun onCreate(b: Bundle?) {
@@ -229,9 +232,22 @@ class StudyBookReaderActivity : BaseActivity() {
             maxLines = 2; setPadding(0, dp(16), 0, 0)
         })
         col.addView(View(this), LinearLayout.LayoutParams(-1, dp(360)))
-        sheet.addView(ScrollView(this).apply { addView(col); isFillViewport = true },
-            android.widget.FrameLayout.LayoutParams(-1, -1))
         val sk = SketchView(this).also { sketch = it }
+        // The highlights lie under the words, as a marker does on paper, so the letters stay crisp
+        // on top of the colour; the pen's ink lies over them.
+        val under = object : View(this) {
+            override fun onDraw(c: Canvas) { sk.drawInk(c, highlights = true) }
+        }
+        sk.under = under
+        sheet.addView(under, android.widget.FrameLayout.LayoutParams(-1, -1))
+        val scroller = ScrollView(this).apply { addView(col); isFillViewport = true }
+        // The ink is fixed to the words: it scrolls with them.
+        scroller.setOnScrollChangeListener { _, _, sy, _, _ -> sk.off = sy.toFloat(); pageScroll = sy; sk.invalidate() }
+        sheet.addView(scroller, android.widget.FrameLayout.LayoutParams(-1, -1))
+        val keep = if (pageScrollAt == at) pageScroll else 0
+        pageScrollAt = at; pageScroll = keep
+        sk.off = keep.toFloat()
+        if (keep > 0) scroller.post { scroller.scrollTo(0, keep) }
         sk.load(p.optJSONArray("ink"))
         sk.live = drawing
         sk.marker = marker
@@ -1151,7 +1167,7 @@ class StudyBookReaderActivity : BaseActivity() {
         var picking = false
         var picked = -1
         private var lastX = 0f; private var lastY = 0f
-        private val handle = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF64D2FF.toInt(); style = Paint.Style.FILL }
+        private val handle = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF64D2FF.toInt(); style = Paint.Style.STROKE; strokeWidth = 5f }
         private val pickBox = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.STROKE; color = 0xFF64D2FF.toInt(); strokeWidth = 2f
             pathEffect = android.graphics.DashPathEffect(floatArrayOf(12f, 8f), 0f)
@@ -1220,7 +1236,7 @@ class StudyBookReaderActivity : BaseActivity() {
         override fun onTouchEvent(e: MotionEvent): Boolean {
             if (!live) return false
             val w = pxWidth().toFloat()
-            val x = e.x / w; val y = e.y / w
+            val x = e.x / w; val y = (e.y + off) / w
             // The pen's side button rubs out what it passes over.
             if (Stylus.erasing(e)) {
                 if (current != null) { strokes.removeAll { it.third === current }; current = null }
@@ -1347,20 +1363,24 @@ class StudyBookReaderActivity : BaseActivity() {
 
         private fun pxWidth() = if (getWidth() > 0) getWidth() else resources.displayMetrics.widthPixels
 
-        override fun onDraw(c: Canvas) {
+        /** How far the page is scrolled, in pixels: the ink moves up with the words. */
+        var off = 0f
+        /** The view under the words that the highlights are drawn in. */
+        var under: View? = null
+
+        override fun invalidate() { super.invalidate(); under?.invalidate() }
+
+        /** The highlights (under the words) or the pen's ink (over them). */
+        fun drawInk(c: Canvas, highlights: Boolean) {
             val w = pxWidth().toFloat()
             val d = resources.displayMetrics.density
-            // Highlighter bands first, under the ink, like a real marker on paper.
-            val order = strokes.filter { (it.first ushr 24) < 0xFF } + strokes.filter { (it.first ushr 24) == 0xFF }
-            for ((col2, wid, pts) in order) {
+            c.save(); c.translate(0f, -off)
+            for ((col2, wid, pts) in strokes) {
                 if (pts.size < 4) continue
-                // A highlight on the dark page: the colour lightened and laid on stronger, so it
-                // reads as that colour over black instead of a muddy shade of it.
-                brush.color = if ((col2 ushr 24) < 0xFF) {
-                    val r = (col2 shr 16) and 0xFF; val g = (col2 shr 8) and 0xFF; val b = col2 and 0xFF
-                    fun lift(v: Int) = v + (255 - v) * 35 / 100
-                    (0x8C shl 24) or (lift(r) shl 16) or (lift(g) shl 8) or lift(b)
-                } else col2
+                val isMark = (col2 ushr 24) < 0xFF
+                if (isMark != highlights) continue
+                // A highlight: the colour itself, strong enough to read as that colour on the dark page.
+                brush.color = if (isMark) (col2 and 0x00FFFFFF) or (0xB3 shl 24) else col2
                 brush.strokeWidth = wid * d
                 path.reset()
                 path.moveTo(pts[0] * w, pts[1] * w)
@@ -1368,18 +1388,27 @@ class StudyBookReaderActivity : BaseActivity() {
                 while (i + 1 < pts.size) { path.lineTo(pts[i] * w, pts[i + 1] * w); i += 2 }
                 c.drawPath(path, brush)
             }
+            c.restore()
+        }
+
+        override fun onDraw(c: Canvas) {
+            val w = pxWidth().toFloat()
+            val d = resources.displayMetrics.density
+            drawInk(c, highlights = false)
+            c.save(); c.translate(0f, -off)
             strokes.getOrNull(picked)?.takeIf { picking }?.let { st ->
                 val pts = st.third
                 if (pts.size == 4) {
-                    // A line: a handle on each end, to pull it longer or shorter.
-                    c.drawCircle(pts[0] * w, pts[1] * w, 9 * d, handle); c.drawCircle(pts[2] * w, pts[3] * w, 9 * d, handle)
+                    // A line: a small ring on each end, to pull it longer or shorter, that hides no words.
+                    c.drawCircle(pts[0] * w, pts[1] * w, 5 * d, handle); c.drawCircle(pts[2] * w, pts[3] * w, 5 * d, handle)
                 } else {
                     val bb = bounds(pts)
                     val pad = st.second * d / 2 + 8 * d
                     c.drawRect(bb[0] * w - pad, bb[1] * w - pad, bb[2] * w + pad, bb[3] * w + pad, pickBox)
-                    c.drawCircle(bb[2] * w, bb[3] * w, 9 * d, handle)
+                    c.drawCircle(bb[2] * w + pad, bb[3] * w + pad, 5 * d, handle)
                 }
             }
+            c.restore()
         }
     }
 
