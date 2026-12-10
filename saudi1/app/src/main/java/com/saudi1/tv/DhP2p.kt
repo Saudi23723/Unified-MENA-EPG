@@ -110,7 +110,13 @@ class DhP2p(private val sn: String, private val user: String, private val pass: 
         val st = head.substringBefore("\r\n").split(" ", limit = 3)
         return Res(st.getOrNull(1)?.toIntOrNull() ?: 0, st.getOrNull(2) ?: "", xml(body))
     }
-    private fun dhOk(s: DatagramSocket): Res { val r = dhRead(s); if (r.code >= 300) throw Exception("cloud ${r.code} ${r.status}"); return r }
+    /** what is being asked, for the message on the screen when it fails */
+    private var step = ""
+    private fun dhOk(s: DatagramSocket): Res {
+        val r = try { dhRead(s) } catch (e: SocketTimeoutException) { throw Exception("$step: no answer") }
+        if (r.code >= 300) throw Exception(if (r.code == 404 && step == "find NVR") "the cloud does not know this serial number (404)" else "$step: ${r.code} ${r.status}")
+        return r
+    }
     private fun xml(body: String): Map<String, String> {
         val out = HashMap<String, String>()
         if (body.isBlank()) return out
@@ -152,8 +158,9 @@ class DhP2p(private val sn: String, private val user: String, private val pass: 
         state = "Finding the NVR…"
         val main = InetSocketAddress(InetAddress.getByName(host), port)
         val m = udp()
-        dhSend(m, main, "/probe/p2psrv"); dhOk(m)
-        dhSend(m, main, "/online/p2psrv/$sn"); val p2psrv = dhOk(m).body["body/US"] ?: throw Exception("the NVR is not online")
+        step = "cloud"; dhSend(m, main, "/probe/p2psrv"); dhOk(m)
+        step = "find NVR"; dhSend(m, main, "/online/p2psrv/$sn"); val p2psrv = dhOk(m).body["body/US"] ?: throw Exception("the NVR is not online")
+        step = "NVR"
         var salt = ""
         udp().use { ps ->
             val pa = addr(p2psrv)
@@ -161,7 +168,7 @@ class DhP2p(private val sn: String, private val user: String, private val pass: 
             dhSend(ps, pa, "/info/device/$sn")
             try { val r = dhRead(ps); if (r.code < 300) salt = info(r.body["body/Info"]) } catch (e: Exception) { }
         }
-        dhSend(m, main, "/online/relay"); val relay = dhOk(m).body["body/Address"] ?: throw Exception("no relay")
+        step = "relay"; dhSend(m, main, "/online/relay"); val relay = dhOk(m).body["body/Address"] ?: throw Exception("no relay")
 
         val dev = udp()
         val key = md5("$user:Login to $salt:$pass")
@@ -171,7 +178,7 @@ class DhP2p(private val sn: String, private val user: String, private val pass: 
         dhSend(dev, main, "/device/$sn/p2p-channel",
             "<body>${auth(key, nonce, salt, laddr)}<Identify>${aid.joinToString(" ") { "%x".format(it.toInt() and 0xFF) }}</Identify><IpEncrptV2>true</IpEncrptV2><LocalAddr>$laddr</LocalAddr><version>5.0.0</version></body>")
 
-        dhSend(m, addr(relay), "/relay/agent"); val ag = dhOk(m).body
+        step = "relay agent"; dhSend(m, addr(relay), "/relay/agent"); val ag = dhOk(m).body
         val token = ag["body/Token"] ?: throw Exception("no relay token"); val agent = addr(ag["body/Agent"] ?: throw Exception("no relay agent"))
         dhSend(m, agent, "/relay/start/$token", "<body><Client>:0</Client></body>"); dhOk(m)
 

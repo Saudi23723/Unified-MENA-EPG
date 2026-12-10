@@ -37,9 +37,15 @@ object HomeCams {
         val k = c.optString("sn") + "|" + c.optString("user") + "|" + c.optString("pass").hashCode()
         p2p?.let { if (it.alive && forKey == k && it.rtspPort > 0) return it; it.close() }
         p2p = null
-        val t = DhP2p(c.optString("sn"), c.optString("user", "admin"), c.optString("pass"), c.optString("cloud", "easy4ip"))
-        t.start(); p2p = t; forKey = k
-        return t
+        // the cloud the NVR is on: Dahua's (easy4ip) first, then the other one; the one that knew it is kept
+        val first = App.prefs.getString("home_cloud", c.optString("cloud", "easy4ip")) ?: "easy4ip"
+        var err: Exception? = null
+        for (cl in listOf(first, if (first == "easy4ip") "amcrest" else "easy4ip")) {
+            val t = DhP2p(c.optString("sn").uppercase(), c.optString("user", "admin"), c.optString("pass"), cl)
+            try { t.start(); p2p = t; forKey = k; App.prefs.edit().putString("home_cloud", cl).apply(); return t }
+            catch (e: Exception) { t.close(); if (err == null || e.message?.contains("404") != true) err = Exception("${e.message} [$cl]") }
+        }
+        throw err ?: Exception("not reached")
     }
     fun closeTunnel() { p2p?.close(); p2p = null }
 }
