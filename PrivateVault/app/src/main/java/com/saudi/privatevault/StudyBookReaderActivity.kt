@@ -44,6 +44,8 @@ class StudyBookReaderActivity : BaseActivity() {
     private var marker = false
     /** The hand: take hold of a stroke to move it, or make it thicker or thinner. */
     private var picking = false
+    /** The pen draws freehand instead of its usual straight line. */
+    private var freePen = false
     /** Where the page is scrolled to, kept while the same page is drawn again (the pen put out or away). */
     private var pageScroll = 0
     private var pageScrollAt = -1
@@ -251,7 +253,7 @@ class StudyBookReaderActivity : BaseActivity() {
         sk.load(p.optJSONArray("ink"))
         sk.live = drawing
         sk.marker = marker
-        sk.picking = picking
+        sk.freePen = freePen
         sheet.addView(sk, android.widget.FrameLayout.LayoutParams(-1, -1))
         body.addView(sheet, LinearLayout.LayoutParams(-1, 0, 1f))
 
@@ -903,12 +905,12 @@ class StudyBookReaderActivity : BaseActivity() {
             setBackgroundColor(0xFF121820.toInt()); setPadding(dp(8), dp(7), dp(8), dp(7))
         }
         // One round button for the tool: pen, highlighter, or the hand that moves and resizes.
-        val icon = when { picking -> "✋"; marker -> "🖍"; else -> "🖊" }
+        val icon = when { marker -> "🖍"; freePen -> "✍"; else -> "📏" }
         bar.addView(TextView(this).apply {
             text = icon; textSize = 20f; gravity = Gravity.CENTER
             background = android.graphics.drawable.GradientDrawable().apply {
                 shape = android.graphics.drawable.GradientDrawable.OVAL
-                setColor(0xFF2A313B.toInt()); setStroke(dp(2), if (picking) 0xFF64D2FF.toInt() else ink)
+                setColor(0xFF2A313B.toInt()); setStroke(dp(2), ink)
             }
             setOnClickListener { v -> toolPicker(v) }
         }, LinearLayout.LayoutParams(dp(44), dp(44)).apply { marginEnd = dp(10) })
@@ -952,14 +954,12 @@ class StudyBookReaderActivity : BaseActivity() {
             }
             setOnClickListener { pop.dismiss(); go() }
         }, LinearLayout.LayoutParams(dp(44), dp(44)).apply { marginEnd = dp(6) })
-        round("🖊", !marker && !picking) { marker = false; picking = false; paint() }
-        round("🖍", marker && !picking) { marker = true; picking = false; paint() }
-        round("✋", picking) {
-            picking = true; paint()
-            Toast.makeText(this, "Drag a line to move it · drag its end (or corner) to make it bigger or smaller", Toast.LENGTH_SHORT).show()
-        }
+        // The pen as it usually is: a straight line. Freehand for writing and circling. The highlighter.
+        round("📏", !marker && !freePen) { marker = false; freePen = false; paint() }
+        round("✍", !marker && freePen) { marker = false; freePen = true; paint() }
+        round("🖍", marker) { marker = true; paint() }
         box.addView(View(this).apply { setBackgroundColor(0xFF3A4350.toInt()) }, LinearLayout.LayoutParams(dp(1), dp(30)).apply { marginEnd = dp(6) })
-        for ((label, w) in listOf("·" to 2f, "•" to 3.5f, "●" to 6f)) round(label, nib == w) { nib = w; picking = false; paint() }
+        for ((label, w) in listOf("·" to 2f, "•" to 3.5f, "●" to 6f)) round(label, nib == w) { nib = w; paint() }
         pop.showAsDropDown(anchor, 0, -anchor.height - dp(64))
     }
 
@@ -1153,17 +1153,28 @@ class StudyBookReaderActivity : BaseActivity() {
         private val hold = android.os.Handler(android.os.Looper.getMainLooper())
         private var downX = 0f; private var downY = 0f
         /**
-         * Every stroke is a straight line, the pen's and the highlighter's, from where it starts to
-         * where the finger is. Held still at the start a moment, it is set free and draws freehand.
+         * The pen draws straight lines (its usual way) or freehand; the highlighter always straight.
+         * A straight line or a highlight pressed and held is taken hold of: dragged to move it, its
+         * end pulled to make it longer or shorter. A tap anywhere else lets it go.
          */
+        var freePen = false
         private var free = false
         private var moved = false
-        private val setFree = Runnable {
-            if (current == null || moved) return@Runnable
-            free = true
+        /** True while the finger is moving a stroke that was taken hold of, not drawing. */
+        private var handling = false
+        private var candidate = -1
+        private val takeHold = Runnable {
+            val cur = current ?: return@Runnable
+            if (moved || candidate !in strokes.indices) return@Runnable
+            strokes.removeAll { it.third === cur }
+            current = null
+            picked = strokes.indexOfFirst { it.third === candidateStroke } 
+            handling = picked >= 0; grab = -1
             performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
+            invalidate()
         }
-        /** Picking mode: a tap takes hold of a stroke, a drag moves it, and its thickness can be changed. */
+        private var candidateStroke: ArrayList<Float>? = null
+        /** Kept for the tray: true when a stroke is held. */
         var picking = false
         var picked = -1
         private var lastX = 0f; private var lastY = 0f
@@ -1249,97 +1260,97 @@ class StudyBookReaderActivity : BaseActivity() {
                 return true
             }
             val d = resources.displayMetrics.density
-            if (picking) {
-                when (e.actionMasked) {
-                    MotionEvent.ACTION_DOWN -> {
-                        val r = 24 * d / w
-                        grab = -1
-                        // The one already held: its end or its corner makes it bigger or smaller.
-                        strokes.getOrNull(picked)?.let { st ->
-                            val pts = st.third
-                            if (pts.size == 4) {
-                                if (Math.hypot((pts[0] - x).toDouble(), (pts[1] - y).toDouble()) < r) grab = 0
-                                else if (Math.hypot((pts[2] - x).toDouble(), (pts[3] - y).toDouble()) < r) grab = 2
-                            } else {
-                                val bb = bounds(pts)
-                                if (Math.hypot((bb[2] - x).toDouble(), (bb[3] - y).toDouble()) < r) { grab = 9; scaleFrom = bb }
-                            }
-                        }
-                        if (grab < 0) picked = nearest(x, y, 20 * d / w)
-                        lastX = x; lastY = y
-                        parent?.requestDisallowInterceptTouchEvent(true)
-                        onPick?.invoke(picked >= 0)
-                    }
-                    MotionEvent.ACTION_MOVE -> strokes.getOrNull(picked)?.let { st ->
-                        val pts = st.third
-                        when (grab) {
-                            0, 2 -> {
-                                // Pulled longer or shorter, a level line stays level and an upright one upright.
-                                val ox = pts[2 - grab]; val oy = pts[3 - grab]
-                                var ex = x; var ey = y
-                                val ang = Math.toDegrees(Math.atan2(Math.abs((y - oy).toDouble()), Math.abs((x - ox).toDouble())))
-                                if (ang < 12) ey = oy else if (ang > 78) ex = ox
-                                pts[grab] = ex; pts[grab + 1] = ey
-                            }
-                            9 -> {
-                                // Bigger or smaller from the top-left corner, keeping its shape.
-                                val bb = bounds(pts)
-                                val ow = (bb[2] - bb[0]).coerceAtLeast(1e-4f); val oh = (bb[3] - bb[1]).coerceAtLeast(1e-4f)
-                                val f = (maxOf((x - bb[0]) / ow, (y - bb[1]) / oh)).coerceIn(0.2f, 5f)
-                                for (k in 0 until pts.size / 2) {
-                                    pts[2 * k] = bb[0] + (pts[2 * k] - bb[0]) * f
-                                    pts[2 * k + 1] = bb[1] + (pts[2 * k + 1] - bb[1]) * f
-                                }
-                            }
-                            else -> {
-                                val dx = x - lastX; val dy = y - lastY
-                                for (k in 0 until pts.size / 2) { pts[2 * k] += dx; pts[2 * k + 1] += dy }
-                            }
-                        }
-                        lastX = x; lastY = y
-                    }
-                    MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> commit()
-                }
-                invalidate()
-                return true
-            }
+            val r = 24 * d / w
             when (e.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
-                    // Starts as a straight line: its two ends, the far one following the finger.
+                    parent?.requestDisallowInterceptTouchEvent(true)
+                    handling = false; grab = -1
+                    lastX = x; lastY = y
+                    // A stroke already held: its end (or corner) resizes it, the stroke itself moves it.
+                    strokes.getOrNull(picked)?.let { st ->
+                        val pts = st.third
+                        if (pts.size == 4) {
+                            if (Math.hypot((pts[0] - x).toDouble(), (pts[1] - y).toDouble()) < r) grab = 0
+                            else if (Math.hypot((pts[2] - x).toDouble(), (pts[3] - y).toDouble()) < r) grab = 2
+                        } else {
+                            val bb = bounds(pts)
+                            if (Math.hypot((bb[2] - x).toDouble(), (bb[3] - y).toDouble()) < r * 1.5f) grab = 9
+                        }
+                        if (grab >= 0 || nearest(x, y, 20 * d / w) == picked) handling = true
+                    }
+                    if (handling) { invalidate(); return true }
+                    // A tap away from it lets it go, and the pen carries on as usual.
+                    picked = -1
+                    // Pressed and held on a straight line or a highlight: take hold of it.
+                    candidate = -1; candidateStroke = null
+                    val near = nearest(x, y, 18 * d / w)
+                    strokes.getOrNull(near)?.takeIf { it.third.size == 4 }?.let {
+                        candidate = near; candidateStroke = it.third
+                        hold.removeCallbacks(takeHold); hold.postDelayed(takeHold, 450)
+                    }
                     current = ArrayList<Float>().apply { add(x); add(y); add(x); add(y) }
-                    free = false; moved = false
+                    free = freePen && !marker; moved = false
                     // The highlighter keeps its colour see-through and its band wide.
                     val c = if (marker) (colour and 0x00FFFFFF) or 0x66000000 else colour
                     strokes.add(Triple(c, if (marker) maxOf(nibDp * 4f, 12f) else nibDp, current!!))
-                    parent?.requestDisallowInterceptTouchEvent(true)
                     downX = e.x; downY = e.y
-                    hold.removeCallbacks(setFree)
-                    hold.postDelayed(setFree, 450)
                 }
-                MotionEvent.ACTION_MOVE -> current?.apply {
-                    if (!moved && Math.hypot((e.x - downX).toDouble(), (e.y - downY).toDouble()) > 8 * d) {
-                        moved = true; hold.removeCallbacks(setFree)
-                    }
-                    if (free) { add(x); add(y) }
-                    else {
-                        // Near level or near upright, it is laid exactly level or upright: a line
-                        // under the words runs true along them, not a hair off.
-                        var ex = x; var ey = y
-                        val dx = x - get(0); val dy = y - get(1)
-                        val ang = Math.toDegrees(Math.atan2(Math.abs(dy).toDouble(), Math.abs(dx).toDouble()))
-                        if (ang < 12) ey = get(1) else if (ang > 78) ex = get(0)
-                        set(size - 2, ex); set(size - 1, ey)
+                MotionEvent.ACTION_MOVE -> {
+                    if (handling) {
+                        strokes.getOrNull(picked)?.let { st ->
+                            val pts = st.third
+                            when (grab) {
+                                0, 2 -> {
+                                    // Pulled longer or shorter, a level line stays level and an upright one upright.
+                                    val ox = pts[2 - grab]; val oy = pts[3 - grab]
+                                    var ex = x; var ey = y
+                                    val ang = Math.toDegrees(Math.atan2(Math.abs((y - oy).toDouble()), Math.abs((x - ox).toDouble())))
+                                    if (ang < 12) ey = oy else if (ang > 78) ex = ox
+                                    pts[grab] = ex; pts[grab + 1] = ey
+                                }
+                                9 -> {
+                                    // Bigger or smaller from the top-left corner, keeping its shape.
+                                    val bb = bounds(pts)
+                                    val ow = (bb[2] - bb[0]).coerceAtLeast(1e-4f); val oh = (bb[3] - bb[1]).coerceAtLeast(1e-4f)
+                                    val f = (maxOf((x - bb[0]) / ow, (y - bb[1]) / oh)).coerceIn(0.2f, 5f)
+                                    for (k in 0 until pts.size / 2) {
+                                        pts[2 * k] = bb[0] + (pts[2 * k] - bb[0]) * f
+                                        pts[2 * k + 1] = bb[1] + (pts[2 * k + 1] - bb[1]) * f
+                                    }
+                                }
+                                else -> {
+                                    val dx = x - lastX; val dy = y - lastY
+                                    for (k in 0 until pts.size / 2) { pts[2 * k] += dx; pts[2 * k + 1] += dy }
+                                }
+                            }
+                        }
+                        lastX = x; lastY = y
+                    } else current?.apply {
+                        if (!moved && Math.hypot((e.x - downX).toDouble(), (e.y - downY).toDouble()) > 8 * d) {
+                            moved = true; hold.removeCallbacks(takeHold)
+                        }
+                        if (free) { add(x); add(y) }
+                        else {
+                            // Near level or near upright, it is laid exactly level or upright: a line
+                            // under the words runs true along them, not a hair off.
+                            var ex = x; var ey = y
+                            val dx = x - get(0); val dy = y - get(1)
+                            val ang = Math.toDegrees(Math.atan2(Math.abs(dy).toDouble(), Math.abs(dx).toDouble()))
+                            if (ang < 12) ey = get(1) else if (ang > 78) ex = get(0)
+                            set(size - 2, ex); set(size - 1, ey)
+                        }
                     }
                 }
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                    hold.removeCallbacks(setFree)
+                    hold.removeCallbacks(takeHold)
                     current?.let { cur ->
                         // A tap with no length is no stroke.
-                        val len = Math.hypot((cur[cur.size - 2] - cur[0]).toDouble(), (cur[cur.size - 1] - cur[1]).toDouble())
-                        if (!free && len * w < 4 * d) strokes.removeAll { it.third === cur }
+                        val bb = bounds(cur)
+                        if (Math.max(bb[2] - bb[0], bb[3] - bb[1]) * w < 4 * d) strokes.removeAll { it.third === cur }
                     }
                     current = null
                     free = false
+                    handling = false
                     commit()
                 }
             }
@@ -1396,7 +1407,7 @@ class StudyBookReaderActivity : BaseActivity() {
             val d = resources.displayMetrics.density
             drawInk(c, highlights = false)
             c.save(); c.translate(0f, -off)
-            strokes.getOrNull(picked)?.takeIf { picking }?.let { st ->
+            strokes.getOrNull(picked)?.let { st ->
                 val pts = st.third
                 if (pts.size == 4) {
                     // A line: a small ring on each end, to pull it longer or shorter, that hides no words.
