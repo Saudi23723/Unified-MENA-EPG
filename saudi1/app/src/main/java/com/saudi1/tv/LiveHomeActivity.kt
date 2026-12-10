@@ -42,12 +42,14 @@ object HomeCams {
         // and with the NVR's login first, then without it (older firmware); what worked is kept for the next time
         val errs = ArrayList<String>()
         val lg0 = App.prefs.getBoolean("home_login", true)
-        for (cl in listOf(first, if (first == "easy4ip") "amcrest" else "easy4ip")) for (lg in listOf(lg0, !lg0)) {
-            val t = DhP2p(c.optString("sn").uppercase(), c.optString("user", "admin"), c.optString("pass"), cl, lg)
+        val sn = c.optString("sn").uppercase()
+        val tries = listOf(Pair(lg0, ""), Pair(true, sn), Pair(!lg0, "")).distinct()
+        clouds@ for (cl in listOf(first, if (first == "easy4ip") "amcrest" else "easy4ip")) for ((lg, guess) in tries) {
+            val t = DhP2p(sn, c.optString("user", "admin"), c.optString("pass"), cl, lg, guess)
             try { t.start(); p2p = t; forKey = k; App.prefs.edit().putString("home_cloud", cl).putBoolean("home_login", lg).apply(); return t }
             catch (e: Exception) {
-                t.close(); errs += "[$cl${if (lg) "" else ", no login"}] ${e.message}"
-                if (e.message?.contains("does not know") == true) break   // this cloud has not got the NVR: the other one
+                t.close(); errs += "[$cl${if (!lg) ", no login" else if (guess.isNotEmpty()) ", realm SN" else ""}] ${e.message}"
+                if (e.message?.contains("does not know") == true) continue@clouds   // this cloud has not got the NVR
             }
         }
         throw Exception(errs.joinToString("\n"))

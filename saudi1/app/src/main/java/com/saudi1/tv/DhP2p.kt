@@ -37,7 +37,9 @@ import kotlin.random.Random
  */
 class DhP2p(private val sn: String, private val user: String, private val pass: String, cloud: String = "easy4ip",
             /** older firmware (the owner's XVR, 2021) opens the channel without the login; newer asks for it */
-            private val login: Boolean = true) {
+            private val login: Boolean = true,
+            /** the realm to try when no P2P server gives the NVR's salt (Dahua's web login uses "Login to <serial>") */
+            private val saltGuess: String = "") {
     private val host: String; private val port: Int; private val cUser: String; private val cKey: String
     init {
         if (cloud == "amcrest") { host = "p2p.amcrestview.com"; port = 8800; cUser = "default\\1ee97e027b2140a19b08606dcede9b9e"; cKey = "da16f30fd0af413d97921ce0d24e165c" }
@@ -164,18 +166,28 @@ class DhP2p(private val sn: String, private val user: String, private val pass: 
         val main = InetSocketAddress(InetAddress.getByName(host), port)
         val m = udp()
         step = "cloud"; dhSend(m, main, "/probe/p2psrv"); dhOk(m)
-        step = "find NVR"; dhSend(m, main, "/online/p2psrv/$sn"); val p2psrv = dhOk(m).body["body/US"] ?: throw Exception("the NVR is not online")
+        step = "find NVR"; dhSend(m, main, "/online/p2psrv/$sn"); val found = dhOk(m).body
+        // the NVR's P2P servers by region (US, EU, AS…): the one that knows the NVR gives its salt (the password's
+        // realm); asking only the US one answered 404 for the owner's NVR (9 Dec 2026)
+        val srvs = found.filter { (k, v) -> k.startsWith("body/") && Regex("^[\\w.-]+:\\d+$").matches(v) }
+        if (srvs.isEmpty()) throw Exception("the NVR is not online")
         step = "NVR"
         var salt = ""
-        udp().use { ps ->
-            val pa = addr(p2psrv)
-            // the NVR's own P2P server: asked for the device's salt; a 404 here (seen 9 Dec 2026 on the owner's NVR,
-            // which the cloud does know) does not stop the rest: the channel to the NVR answers for itself
-            dhSend(ps, pa, "/probe/device/$sn")
-            try { trace += "probe ${dhRead(ps).code}" } catch (e: Exception) { trace += "probe -" }
-            dhSend(ps, pa, "/info/device/$sn")
-            try { val r = dhRead(ps); trace += "info ${r.code}"; if (r.code < 300) salt = info(r.body["body/Info"]) } catch (e: Exception) { trace += "info -" }
+        for ((k, v) in srvs.entries.sortedBy { if (it.key == "body/US") 1 else 0 }) {
+            val tag = k.removePrefix("body/")
+            udp().use { ps ->
+                val pa = try { addr(v) } catch (e: Exception) { return@use }
+                dhSend(ps, pa, "/probe/device/$sn")
+                val pc = try { dhRead(ps, 4000).code } catch (e: Exception) { 0 }
+                trace += "probe $tag $pc"
+                if (pc in 200..299) {
+                    dhSend(ps, pa, "/info/device/$sn")
+                    try { val r = dhRead(ps, 4000); trace += "info $tag ${r.code}"; if (r.code < 300) salt = info(r.body["body/Info"]) } catch (e: Exception) { trace += "info $tag -" }
+                }
+            }
+            if (salt.isNotEmpty()) break
         }
+        if (salt.isEmpty() && saltGuess.isNotEmpty()) { salt = saltGuess; trace += "salt guess" }
         step = "relay"; dhSend(m, main, "/online/relay"); val relay = dhOk(m).body["body/Address"] ?: throw Exception("no relay")
 
         val dev = udp()
