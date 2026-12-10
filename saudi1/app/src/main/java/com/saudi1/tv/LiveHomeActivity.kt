@@ -27,16 +27,31 @@ import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
 /** The NVR of this device's home cameras (owner, 9 Dec 2026), set on the admin site; null when it has none. */
+/** a way to the NVR: either a direct address (DDNS or IP, forwarded on the home router, no cloud at all) or, when the
+ *  owner gave none, the P2P tunnel through Dahua's cloud (DhP2p). The screen uses this the same way either way. */
+class Link(val rtspHost: String, val rtspPort: Int, val httpHost: String, val httpPort: Int, val p2p: DhP2p?) {
+    val alive: Boolean get() = p2p?.alive ?: true
+    fun close() { p2p?.close() }
+}
+
 object HomeCams {
-    fun conf(): JSONObject? = try { Secure.get("cams").takeIf { it.isNotBlank() }?.let { JSONObject(it) }?.takeIf { it.optString("sn").isNotEmpty() } } catch (e: Exception) { null }
+    fun conf(): JSONObject? = try { Secure.get("cams").takeIf { it.isNotBlank() }?.let { JSONObject(it) }?.takeIf { it.optString("sn").isNotEmpty() || it.optString("host").isNotEmpty() } } catch (e: Exception) { null }
     @Volatile private var p2p: DhP2p? = null
     @Volatile private var forKey = ""
-    /** the tunnel to the NVR, made once and kept while it answers (blocking: call off the main thread) */
-    @Synchronized fun tunnel(): DhP2p {
+    @Volatile private var link: Link? = null
+    /** the way to the NVR, made once and kept while it answers (blocking: call off the main thread) */
+    @Synchronized fun tunnel(): Link {
         val c = conf() ?: throw Exception("No cameras on this device")
+        // a direct address: straight RTSP, no cloud, no tunnel (the clean way; needs the port forwarded at home)
+        val host = c.optString("host").trim()
+        if (host.isNotEmpty()) {
+            val rp = c.optInt("rport", 554).let { if (it in 1..65535) it else 554 }
+            val wp = c.optInt("wport", 80).let { if (it in 1..65535) it else 80 }
+            return Link(host, rp, host, wp, null).also { link = it }
+        }
         val k = c.optString("sn") + "|" + c.optString("user") + "|" + c.optString("pass").hashCode()
-        p2p?.let { if (it.alive && forKey == k && it.rtspPort > 0) return it; it.close() }
-        p2p = null
+        link?.let { if (it.p2p?.alive == true && forKey == k && it.rtspPort > 0) return it }
+        p2p?.close(); p2p = null
         // the cloud the NVR is on: Dahua's (easy4ip) first, then the other one; the one that knew it is kept
         val first = App.prefs.getString("home_cloud", c.optString("cloud", "easy4ip")) ?: "easy4ip"
         // and with the NVR's login first, then without it (older firmware); what worked is kept for the next time
@@ -46,7 +61,7 @@ object HomeCams {
         val tries = listOf(Pair(lg0, ""), Pair(true, sn), Pair(!lg0, "")).distinct()
         clouds@ for (cl in listOf(first, if (first == "easy4ip") "amcrest" else "easy4ip")) for ((lg, guess) in tries) {
             val t = DhP2p(sn, c.optString("user", "admin"), c.optString("pass"), cl, lg, guess)
-            try { t.start(); p2p = t; forKey = k; App.prefs.edit().putString("home_cloud", cl).putBoolean("home_login", lg).apply(); return t }
+            try { t.start(); p2p = t; forKey = k; App.prefs.edit().putString("home_cloud", cl).putBoolean("home_login", lg).apply(); return Link("127.0.0.1", t.rtspPort, "127.0.0.1", t.httpPort, t).also { link = it } }
             catch (e: Exception) {
                 t.close(); errs += "[$cl${if (!lg) ", no login" else if (guess.isNotEmpty()) ", realm SN" else ""}] ${e.message}"
                 if (e.message?.contains("does not know") == true) continue@clouds   // this cloud has not got the NVR
@@ -54,7 +69,7 @@ object HomeCams {
         }
         throw Exception(errs.joinToString("\n"))
     }
-    fun closeTunnel() { p2p?.close(); p2p = null }
+    fun closeTunnel() { p2p?.close(); p2p = null; link = null }
 }
 
 /**
@@ -193,7 +208,7 @@ class LiveHomeActivity : BaseActivity() {
             gridPlayers[i] = p
             val enc = { s: String -> java.net.URLEncoder.encode(s, "UTF-8").replace("+", "%20") }
             p.setMediaSource(RtspMediaSource.Factory().setForceUseRtpTcp(true).setTimeoutMs(10_000)
-                .createMediaSource(MediaItem.fromUri("rtsp://${enc(user())}:${enc(pass())}@127.0.0.1:${t.rtspPort}/cam/realmonitor?channel=${cam + 1}&subtype=1")))
+                .createMediaSource(MediaItem.fromUri("rtsp://${enc(user())}:${enc(pass())}@${t.rtspHost}:${t.rtspPort}/cam/realmonitor?channel=${cam + 1}&subtype=1")))
             p.addListener(object : Player.Listener {
                 override fun onPlayerError(error: PlaybackException) {
                     gridPlayers.remove(i)?.release(); boxes.getOrNull(i)?.removeView(v); stills.add(i)
@@ -216,7 +231,7 @@ class LiveHomeActivity : BaseActivity() {
                         val cam = page * per + i + 1
                         val bmp = withContext(Dispatchers.IO) {
                             try {
-                                c.newCall(okhttp3.Request.Builder().url("http://127.0.0.1:${t.httpPort}/cgi-bin/snapshot.cgi?channel=$cam&subtype=1").build()).execute().use { r ->
+                                c.newCall(okhttp3.Request.Builder().url("http://${t.httpHost}:${t.httpPort}/cgi-bin/snapshot.cgi?channel=$cam&subtype=1").build()).execute().use { r ->
                                     if (!r.isSuccessful) null else r.body?.bytes()?.let { b -> BitmapFactory.decodeByteArray(b, 0, b.size) }
                                 }
                             } catch (e: Exception) { null }
@@ -262,7 +277,7 @@ class LiveHomeActivity : BaseActivity() {
     private fun play(t: DhP2p, cam: Int, sub: Int) {
         val p = player ?: return
         val enc = { s: String -> java.net.URLEncoder.encode(s, "UTF-8").replace("+", "%20") }
-        val uri = "rtsp://${enc(user())}:${enc(pass())}@127.0.0.1:${t.rtspPort}/cam/realmonitor?channel=${cam + 1}&subtype=$sub"
+        val uri = "rtsp://${enc(user())}:${enc(pass())}@${t.rtspHost}:${t.rtspPort}/cam/realmonitor?channel=${cam + 1}&subtype=$sub"
         p.setMediaSource(RtspMediaSource.Factory().setForceUseRtpTcp(true).setTimeoutMs(10_000).createMediaSource(MediaItem.fromUri(uri)))
         p.prepare(); p.playWhenReady = true
     }
