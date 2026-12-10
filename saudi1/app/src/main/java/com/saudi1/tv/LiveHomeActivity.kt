@@ -112,6 +112,9 @@ class LiveHomeActivity : BaseActivity() {
         status.visibility = View.VISIBLE; status.text = "🏠  Live Home\n\nConnecting to the cameras…"
         lifecycleScope.launch {
             val t = try { withContext(Dispatchers.IO) { HomeCams.tunnel() } } catch (e: Exception) {
+                // the NVR the owner's app (DMSS) reaches but ours cannot (its cloud answers only DMSS's own app): our
+                // Live Home button opens DMSS itself, signed in once on this TV (owner, 9 Dec 2026)
+                if (dmssPkg() != null) { status.text = "🏠  Live Home\n\nOpening DMSS…"; status.tag = "dmss"; openDmss(); return@launch }
                 status.text = "🏠  Live Home\n\nCould not reach the cameras\n${e.message ?: e}\n\nOK = try again"; status.tag = "retry"; return@launch
             }
             status.tag = null
@@ -119,6 +122,15 @@ class LiveHomeActivity : BaseActivity() {
             status.visibility = View.GONE
             if (full >= 0) showFull(full) else showGrid()
         }
+    }
+
+    /** the owner's camera app on this TV, if it is installed (DMSS, then gDMSS Plus / Lite) */
+    private fun dmssPkg(): String? = listOf("com.mm.android.dmss", "com.mm.android.direct.gdmssphone", "com.mm.android.direct.gdmssphoneLite")
+        .firstOrNull { try { packageManager.getLaunchIntentForPackage(it) != null } catch (e: Exception) { false } }
+    private fun openDmss() {
+        val pkg = dmssPkg() ?: return
+        try { packageManager.getLaunchIntentForPackage(pkg)?.let { startActivity(it); finish() } } catch (e: Exception) {
+            status.text = "🏠  Live Home\n\nCould not open DMSS\n${e.message ?: e}"; status.tag = "retry" }
     }
 
     private fun user() = HomeCams.conf()?.optString("user", "admin") ?: "admin"
@@ -305,7 +317,10 @@ class LiveHomeActivity : BaseActivity() {
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
-        if (status.visibility == View.VISIBLE && status.tag == "retry" && (keyCode == KeyEvent.KEYCODE_DPAD_CENTER || keyCode == KeyEvent.KEYCODE_ENTER)) { connect(); return true }
+        if (status.visibility == View.VISIBLE && (keyCode == KeyEvent.KEYCODE_DPAD_CENTER || keyCode == KeyEvent.KEYCODE_ENTER)) {
+            when (status.tag) { "dmss" -> openDmss(); "retry" -> connect(); else -> {} }
+            if (status.tag != null) return true
+        }
         when (keyCode) {
             KeyEvent.KEYCODE_MENU -> { layouts(); return true }
             KeyEvent.KEYCODE_BACK -> if (full >= 0 && per > 1) { showGrid(); grid.getChildAt(full % per)?.requestFocus(); return true }

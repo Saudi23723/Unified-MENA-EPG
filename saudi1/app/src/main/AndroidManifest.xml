@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- so Live Home can see and open the owner's camera app on this TV (DMSS / gDMSS) -->
+    <queries>
+        <package android:name="com.mm.android.dmss" />
+        <package android:name="com.mm.android.direct.gdmssphone" />
+        <package android:name="com.mm.android.direct.gdmssphoneLite" />
+    </queries>
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
