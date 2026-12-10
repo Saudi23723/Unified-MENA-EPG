@@ -624,7 +624,19 @@ class StudyBookReaderActivity : BaseActivity() {
      * for paper and handed to the phone's printer, where "Save as PDF" keeps it.
      */
     private fun exportPdf() {
+        val names = arrayOf("📘 Lessons only", "❓ Questions only", "📚 All together")
+        MaterialAlertDialogBuilder(this).setTitle("PDF — what to put in it")
+            .setItems(names) { _, w -> exportPdf(w) }
+            .setNegativeButton(R.string.cancel, null).show()
+    }
+
+    /** [which]: 0 lessons only, 1 questions only, 2 everything. */
+    private fun exportPdf(which: Int) {
         save()
+        fun wanted(p: org.json.JSONObject) = when (which) { 0 -> p.optString("kind") != "qa"; 1 -> p.optString("kind") == "qa"; else -> true }
+        val count = (0 until pages.length()).count { pages.optJSONObject(it)?.let(::wanted) == true }
+        if (count == 0) { Toast.makeText(this, "Nothing of that kind in the book yet", Toast.LENGTH_SHORT).show(); return }
+        val title = when (which) { 0 -> "Study book — lessons"; 1 -> "Study book — questions"; else -> "Study book" }
         fun e(x: String) = x.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\n", "<br>")
         val dir = java.io.File(filesDir, "studybook")
         val sb = StringBuilder()
@@ -633,9 +645,10 @@ class StudyBookReaderActivity : BaseActivity() {
             ".meta{color:#666;font-size:9pt}.q{font-weight:bold;margin:6px 0}.ch{margin:3px 0;padding:4px 8px;border-radius:6px;background:#f3f3f5}" +
             ".ok{background:#e3f4e8;font-weight:bold}.why{color:#2e6b40;font-size:10pt;margin-left:22px}.note{background:#fff7d6;padding:6px 8px;border-radius:6px;margin-top:6px}" +
             "img{max-width:100%;max-height:420px;display:block;margin:6px 0;border:1px solid #ddd}li{margin:2px 0}table.tb{border-collapse:collapse;margin:6px 0 6px 28px}table.tb td{padding:2px 10px}</style></head><body>")
-        sb.append("<h1>Study book</h1><div class='meta'>${pages.length()} pages</div>")
+        sb.append("<h1>${e(title)}</h1><div class='meta'>$count pages</div>")
         for (i in 0 until pages.length()) {
             val p = pages.optJSONObject(i) ?: continue
+            if (!wanted(p)) continue
             val inlined = HashSet<String>()
             sb.append("<div class='pg'><div class='meta'>${e(listOf(p.optString("unit"), p.optString("sub"), p.optString("t")).filter { it.isNotEmpty() }.joinToString(" · "))}</div>")
             val head = p.optString("head")
@@ -688,8 +701,8 @@ class StudyBookReaderActivity : BaseActivity() {
         web.settings.allowFileAccess = true
         web.webViewClient = object : android.webkit.WebViewClient() {
             override fun onPageFinished(v: android.webkit.WebView, url: String) {
-                getSystemService(android.print.PrintManager::class.java).print("Study book",
-                    v.createPrintDocumentAdapter("Study book"),
+                getSystemService(android.print.PrintManager::class.java).print(title,
+                    v.createPrintDocumentAdapter(title),
                     android.print.PrintAttributes.Builder().setMediaSize(android.print.PrintAttributes.MediaSize.ISO_A4).build())
             }
         }
@@ -866,6 +879,50 @@ class StudyBookReaderActivity : BaseActivity() {
             }.start()
         }
         row.addView(chip(if (keptSolve.isEmpty()) "🧮 Solve step by step" else "🧮 Solve again", 0xFF1E8E5A.toInt()) { solve() },
+            LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(6) })
+        // The long way: the whole subject behind the page, taught properly, for real understanding.
+        val deepOut = EfbUi.text(this, "", 14.5f, 0xFFDCE8FA.toInt()).apply {
+            setPadding(dp(12), dp(10), dp(12), dp(10))
+            background = EfbUi.cardBg(this@StudyBookReaderActivity, 0xFF15213A.toInt(), 10)
+            setTextIsSelectable(true)
+            textDirection = out.textDirection
+        }
+        val keptDeep = p.optString("deep")
+        if (keptDeep.isNotEmpty()) { deepOut.text = MdText.render(keptDeep); col.addView(deepOut) }
+        var deepBusy = false
+        fun thorough() {
+            if (deepBusy) return
+            if (!Gemini.hasKey(this)) { AiKey.ask(this); return }
+            deepBusy = true
+            if (deepOut.parent == null) col.addView(deepOut, col.indexOfChild(rowBox))
+            deepOut.text = if (Gemini.english(this)) "Studying it in detail…" else "عم يدرسها بالتفصيل…"
+            val prompt = "Teach me this thoroughly so I truly understand it, not just memorise it, the way a good ground-school " +
+                "instructor would in a full lesson. Use headings. " +
+                "1) The big picture: what this topic is and why it matters to a pilot. " +
+                "2) The underlying principle, built up step by step from the basics (the physics, the rule, or the procedure), " +
+                "with the reason behind each step. " +
+                "3) Every term and number on the page explained, and where each number comes from. " +
+                "4) How it looks in the cockpit: two or three real flying situations, including what goes wrong when a pilot gets it wrong. " +
+                "5) Common misunderstandings and test traps, and how to tell them apart." +
+                (if (qa) " 6) This question worked through: why the right answer is right and exactly why each other choice is wrong. " else " 6) ") +
+                "7) How it connects to other PPL, Instrument and CFI topics. " +
+                "8) A short self-check: three questions with their answers at the end. " +
+                "9) Key terms as 'English — العربية' (the Arabic aviation term). " +
+                "Keep the book's facts and numbers exactly; never contradict the book.\n\n" + pageText(p)
+            val main = android.os.Handler(mainLooper)
+            Thread {
+                val ans = try {
+                    Gemini.chat(this, listOf(Gemini.Turn(true, prompt)), deep = true, system = Gemini.system(this) + "\n" + AvKnow.PRIMER) { t -> main.post { deepOut.text = MdText.render(t) } }
+                } catch (e: Exception) { null }
+                main.post {
+                    deepBusy = false
+                    val t = ans?.text
+                    if (t.isNullOrBlank()) deepOut.text = (if (Gemini.english(this)) "The assistant did not answer: " else "ما ردّ المساعد: ") + (ans?.problem ?: "no connection")
+                    else { deepOut.text = MdText.render(t); p.put("deep", t); save() }
+                }
+            }.start()
+        }
+        row.addView(chip(if (keptDeep.isEmpty()) "📖 Thorough explanation" else "📖 Explain thoroughly again", 0xFF2D5FB8.toInt()) { thorough() },
             LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(6) })
         // The animated explanation, made by the assistant on its own for every question in the book.
         if (qa) row.addView(chip(if (!animOld(p)) "🎬 Animated explanation" else "🎬 Make animation", 0xFFE0662B.toInt()) {
