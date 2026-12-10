@@ -1396,14 +1396,6 @@
     <display-name lang="ar">الرابعة قرآن</display-name>
     <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/main/logos/alrabiaa_quran.png" />
   </channel>
-  <programme start="20261209154000 +0000" stop="20261209173000 +0000" channel="beIN4K.qa">
-    <title lang="en">Newcastle United vs Sunderland - English Premier League 2026/2027</title>
-    <desc lang="en">All 380 fixtures from the English premier league are live and exclusive only on beIN SPORTS with a choice of Arabic or English commentary.
-The 2026–27 season consists of 33 weekend and five midweek rounds of matches.
-Arsenal are the defending Champions.</desc>
-    <category lang="ar">الدوري الإنجليزي الممتاز</category>
-    <category lang="en">English Premier League</category>
-  </programme>
   <programme start="20261209173000 +0000" stop="20261209193000 +0000" channel="beIN4K.qa">
     <title lang="en">F1 Abu Dhabi Grand Prix - 2026 - Main Race</title>
     <desc lang="en">24 Grand Prix from the Formula 1 Season are live and exclusive only on beIN.
@@ -2112,12 +2104,6 @@ Arsenal are the defending Champions.</desc>
     <category lang="ar">الدوري الإنجليزي الممتاز</category>
     <category lang="en">English Premier League</category>
   </programme>
-  <programme start="20261209154500 +0000" stop="20261209173000 +0000" channel="beINSports.qa">
-    <title lang="en">Limoges vs Tremblay - Daikin StarLigue - French Handball - 2026</title>
-    <desc lang="en">features the Liqui Moly StarLigue, France’s top men’s handball division. The competition brings together leading French clubs in a regular-season campaign, with teams battling for points, European qualification and the league title. The season showcases fast-paced action, tactical play and some of the country’s leading handball talent.</desc>
-    <category lang="ar">كرة اليد</category>
-    <category lang="en">Handball</category>
-  </programme>
   <programme start="20261209173000 +0000" stop="20261209211000 +0000" channel="beINSports.qa">
     <title lang="en">Evening Session - World Athletics Indoor Champions 2026</title>
     <desc lang="en">The World Athletics Indoor Championships bring together the world’s leading male and female athletes, representing over 100 nations, including Olympic and world medalists. Over three days of elite indoor competition, athletes compete for world titles while aiming to deliver outstanding performances and challenge global records.</desc>
@@ -2560,12 +2546,6 @@ Arsenal are the defending Champions.</desc>
     <desc lang="en">The Dakar 2026 Summer Youth Olympic Games take place from 31 October to 13 November 2026 in Senegal. The Dakar 2026 Summer Youth Olympic Games will be the first-ever Olympic event hosted in Africa.</desc>
     <category lang="ar">ترفيه</category>
     <category lang="en">Entertainment</category>
-  </programme>
-  <programme start="20261209153000 +0000" stop="20261209173000 +0000" channel="beINSports1.qa">
-    <title lang="en">Aston Villa vs Paris Saint-Germain - UEFA Champions League MD6</title>
-    <desc lang="en">This will be the fourth meeting between Aston Villa and Paris Saint-Germain since the start of 2025. Two of the previous three were won by the French side, although Aston Villa did win their only meeting at Villa Park. Paris Saint-Germain have already beaten Aston Villa this season, winning 2-1 in the UEFA Super Cup final in August. The French side</desc>
-    <category lang="ar">دوري أبطال أوروبا لكرة القدم</category>
-    <category lang="en">UEFA Champions League</category>
   </programme>
   <programme start="20261209173000 +0000" stop="20261209183000 +0000" channel="beINSports1.qa">
     <title lang="en">beIN Champions - UEFA Champions League 2026-2027</title>
@@ -4400,6 +4380,12 @@ Tammelan Stadion Stadium</desc>
     <category lang="ar">الدوري الإنجليزي الممتاز</category>
     <category lang="en">English Premier League</category>
   </programme>
+  <programme start="20261216173000 +0000" stop="20261216193000 +0000" channel="beINSports2.qa">
+    <title lang="en">Brighton &amp; Hove Albion vs Everton - English Premier League 2026/2027 - Week 15</title>
+    <desc lang="en">Brighton have won just one of their last seven Premier League games against Everton, a 3-0 away win in August 2024. Everton have won three of their last five Premier League away games against Brighton, having been winless in their first four visits to the Amex Stadium.</desc>
+    <category lang="ar">الدوري الإنجليزي الممتاز</category>
+    <category lang="en">English Premier League</category>
+  </programme>
   <programme start="20261209153000 +0000" stop="20261209185500 +0000" channel="beINSports3.qa">
     <title lang="en">Al Rayyan vs Al Taawoun - AFC Champions League Two 2026/2027 - MD 6 ‎• Live 🔵‎</title>
     <desc lang="en">Al Rayyan vs Al Taawoun
@@ -5067,11 +5053,11 @@ Riyadh Air Metropolitano Stadium</desc>
     <category lang="ar">الدوري الإسباني لكرة القدم</category>
     <category lang="en">Spanish League - Primera División</category>
   </programme>
-  <programme start="20261209163000 +0000" stop="20261209173000 +0000" channel="beINSports4.qa">
-    <title lang="en">UEL/UECL Magazine 2026/2027-UEL MD 6 +UECL MD5 Preview</title>
-    <desc lang="en">Highlights from the latest Round of UEFA Europa &amp; Conference League fixtures.</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Sports General</category>
+  <programme start="20261216173000 +0000" stop="20261216192000 +0000" channel="beINSports3.qa">
+    <title lang="en">AZ vs Sturm Graz - UEFA Europa League 2026/2027 - MD 6</title>
+    <desc lang="en">This is the first ever European meeting between AZ and Sturm Graz, with AZ winless in all five major European games against Austrian teams. Sturm Graz have lost six of their seven major European matches against sides from the Netherlands, winning the other 1-0 against Feyenoord in October 2022.</desc>
+    <category lang="ar">الدوري الأوروبي</category>
+    <category lang="en">UEFA Europa League</category>
   </programme>
   <programme start="20261209173000 +0000" stop="20261209200000 +0000" channel="beINSports4.qa">
     <title lang="en">Real Betis vs Como - UEFA Champions League MD6 ‎• Live 🔵‎</title>
@@ -5786,13 +5772,11 @@ Arsenal are the defending Champions.</desc>
     <category lang="ar">الدوري الفرنسي</category>
     <category lang="en">French League - Ligue 1</category>
   </programme>
-  <programme start="20261209161500 +0000" stop="20261209171500 +0000" channel="beINSports5.qa">
-    <title lang="en">EPL Stories  2026/2027 EP.21</title>
-    <desc lang="en">All 380 fixtures from the English premier league are live and exclusive only on beIN SPORTS with a choice of Arabic or English commentary.
-The 2026–27 season consists of 33 weekend and five midweek rounds of matches.
-Arsenal are the defending Champions.</desc>
-    <category lang="ar">الدوري الإنجليزي الممتاز</category>
-    <category lang="en">English Premier League</category>
+  <programme start="20261216173000 +0000" stop="20261216192000 +0000" channel="beINSports4.qa">
+    <title lang="en">Brest vs Troyes - French Ligue 1 2026/2027 - Week 14</title>
+    <desc lang="en">Brest have won each of their three Ligue 1 home matches against Troyes; the only side they have hosted more often in the top flight while maintaining a 100% winning record is Bastia. Brest have scored 23 goals after 13 matches in the 2026-27 Ligue 1 season, their highest total at this stage of a campaign.</desc>
+    <category lang="ar">الدوري الفرنسي</category>
+    <category lang="en">French League - Ligue 1</category>
   </programme>
   <programme start="20261209171500 +0000" stop="20261209194500 +0000" channel="beINSports5.qa">
     <title lang="en">Slovan Bratislava vs Shakhtar Donetsk - UEFA Champions League MD6 ‎• Live 🔵‎</title>
@@ -8844,6 +8828,12 @@ Daio Wasabi Stayen Stadium Stadium</desc>
     <category lang="ar">الفروسية</category>
     <category lang="en">Equestrian</category>
   </programme>
+  <programme start="20261216171500 +0000" stop="20261216190000 +0000" channel="beINSports9.qa">
+    <title lang="en">Longines Global Champions Tour – Verona Playoffs - GCL Super Cup Quarter Final</title>
+    <desc lang="en">The Longines Global Champions Tour 2026 is a premier international show jumping series featuring the world’s top horse-and-rider combinations. The season spans 17 stages across four continents, with riders competing for individual championship points at each Grand Prix. The tour also features the Global Champions League, bringing elite teams togeth</desc>
+    <category lang="ar">الفروسية</category>
+    <category lang="en">Equestrian</category>
+  </programme>
   <programme start="20261209170000 +0000" stop="20261209200000 +0000" channel="beINSportsEn1.qa">
     <title lang="en">Real Betis vs Como - UEFA Champions League MD6 ‎• Live 🔵‎</title>
     <desc lang="en">Real Betis and Como will meet for the first time, while Betis are unbeaten in their last seven games against Italian teams in major European competition. Of the last 16 times that Spanish teams have hosted Italian opponents in the UEFA Champions League, only one of them has been won by the Serie A outfit : Real Madrid 1-3 Milan in November 2024.</desc>
@@ -9920,13 +9910,6 @@ Estadio Bernabéu Stadium</desc>
     <category lang="ar">كرة قدم</category>
     <category lang="en">Live</category>
     <category lang="en">Football</category>
-  </programme>
-  <programme start="20261209170000 +0000" stop="20261209173000 +0000" channel="beINSportsEn2.qa">
-    <title lang="en">EN Fast Zone 2026</title>
-    <desc lang="en">Your weekly motor/racing update - distilled into one half-hour programme.
-Covering everything from prototypes to endurance racing, karting to airplanes and even some real oddities… With both tradition and a fresh take on motorsport, Fast/Zone is the ultimate resource for everything that's fast and fascinating!</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Sports General</category>
   </programme>
   <programme start="20261209173000 +0000" stop="20261209195000 +0000" channel="beINSportsEn2.qa">
     <title lang="en">Slovan Bratislava vs Shakhtar Donetsk - UEFA Champions League MD6 ‎• Live 🔵‎</title>
