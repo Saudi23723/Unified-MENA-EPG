@@ -1254,7 +1254,15 @@ class StudyBookReaderActivity : BaseActivity() {
                         moved = true; hold.removeCallbacks(setFree)
                     }
                     if (free) { add(x); add(y) }
-                    else { set(size - 2, x); set(size - 1, y) }
+                    else {
+                        // Near level or near upright, it is laid exactly level or upright: a line
+                        // under the words runs true along them, not a hair off.
+                        var ex = x; var ey = y
+                        val dx = x - get(0); val dy = y - get(1)
+                        val ang = Math.toDegrees(Math.atan2(Math.abs(dy).toDouble(), Math.abs(dx).toDouble()))
+                        if (ang < 12) ey = get(1) else if (ang > 78) ex = get(0)
+                        set(size - 2, ex); set(size - 1, ey)
+                    }
                 }
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                     hold.removeCallbacks(setFree)
