@@ -1257,7 +1257,14 @@ class StudyBookReaderActivity : BaseActivity() {
                     MotionEvent.ACTION_MOVE -> strokes.getOrNull(picked)?.let { st ->
                         val pts = st.third
                         when (grab) {
-                            0, 2 -> { pts[grab] = x; pts[grab + 1] = y }
+                            0, 2 -> {
+                                // Pulled longer or shorter, a level line stays level and an upright one upright.
+                                val ox = pts[2 - grab]; val oy = pts[3 - grab]
+                                var ex = x; var ey = y
+                                val ang = Math.toDegrees(Math.atan2(Math.abs((y - oy).toDouble()), Math.abs((x - ox).toDouble())))
+                                if (ang < 12) ey = oy else if (ang > 78) ex = ox
+                                pts[grab] = ex; pts[grab + 1] = ey
+                            }
                             9 -> {
                                 // Bigger or smaller from the top-left corner, keeping its shape.
                                 val bb = bounds(pts)
@@ -1347,7 +1354,13 @@ class StudyBookReaderActivity : BaseActivity() {
             val order = strokes.filter { (it.first ushr 24) < 0xFF } + strokes.filter { (it.first ushr 24) == 0xFF }
             for ((col2, wid, pts) in order) {
                 if (pts.size < 4) continue
-                brush.color = col2
+                // A highlight on the dark page: the colour lightened and laid on stronger, so it
+                // reads as that colour over black instead of a muddy shade of it.
+                brush.color = if ((col2 ushr 24) < 0xFF) {
+                    val r = (col2 shr 16) and 0xFF; val g = (col2 shr 8) and 0xFF; val b = col2 and 0xFF
+                    fun lift(v: Int) = v + (255 - v) * 35 / 100
+                    (0x8C shl 24) or (lift(r) shl 16) or (lift(g) shl 8) or lift(b)
+                } else col2
                 brush.strokeWidth = wid * d
                 path.reset()
                 path.moveTo(pts[0] * w, pts[1] * w)
