@@ -112,9 +112,12 @@ class DhP2p(private val sn: String, private val user: String, private val pass: 
     }
     /** what is being asked, for the message on the screen when it fails */
     private var step = ""
+    /** the answers so far (codes only), shown with a failure */
+    val trace = ArrayList<String>()
     private fun dhOk(s: DatagramSocket): Res {
         val r = try { dhRead(s) } catch (e: SocketTimeoutException) { throw Exception("$step: no answer") }
-        if (r.code >= 300) throw Exception(if (r.code == 404 && step == "find NVR") "the cloud does not know this serial number (404)" else "$step: ${r.code} ${r.status}")
+        if (r.code >= 300) throw Exception(if (r.code == 404 && step == "find NVR") "the cloud does not know this serial number (404)" else "$step: ${r.code} ${r.status}  (${trace.joinToString(", ")})")
+        trace += "$step ${r.code}"
         return r
     }
     private fun xml(body: String): Map<String, String> {
@@ -164,9 +167,12 @@ class DhP2p(private val sn: String, private val user: String, private val pass: 
         var salt = ""
         udp().use { ps ->
             val pa = addr(p2psrv)
-            dhSend(ps, pa, "/probe/device/$sn"); dhOk(ps)
+            // the NVR's own P2P server: asked for the device's salt; a 404 here (seen 9 Dec 2026 on the owner's NVR,
+            // which the cloud does know) does not stop the rest: the channel to the NVR answers for itself
+            dhSend(ps, pa, "/probe/device/$sn")
+            try { trace += "probe ${dhRead(ps).code}" } catch (e: Exception) { trace += "probe -" }
             dhSend(ps, pa, "/info/device/$sn")
-            try { val r = dhRead(ps); if (r.code < 300) salt = info(r.body["body/Info"]) } catch (e: Exception) { }
+            try { val r = dhRead(ps); trace += "info ${r.code}"; if (r.code < 300) salt = info(r.body["body/Info"]) } catch (e: Exception) { trace += "info -" }
         }
         step = "relay"; dhSend(m, main, "/online/relay"); val relay = dhOk(m).body["body/Address"] ?: throw Exception("no relay")
 
@@ -182,9 +188,12 @@ class DhP2p(private val sn: String, private val user: String, private val pass: 
         val token = ag["body/Token"] ?: throw Exception("no relay token"); val agent = addr(ag["body/Agent"] ?: throw Exception("no relay agent"))
         dhSend(m, agent, "/relay/start/$token", "<body><Client>:0</Client></body>"); dhOk(m)
 
-        var r = dhRead(dev, 10000); if (r.code < 200) r = dhRead(dev, 10000)
+        step = "NVR channel"
+        var r = try { dhRead(dev, 10000) } catch (e: SocketTimeoutException) { throw Exception("the NVR did not answer (${trace.joinToString(", ")})") }
+        if (r.code < 200) r = try { dhRead(dev, 10000) } catch (e: SocketTimeoutException) { throw Exception("the NVR did not answer (${trace.joinToString(", ")})") }
+        trace += "channel ${r.code}"
         if (r.code == 403 || r.code == 401) throw Exception("wrong NVR user or password")
-        if (r.code >= 400) throw Exception("NVR answered ${r.code} ${r.status}")
+        if (r.code >= 400) throw Exception("NVR answered ${r.code} ${r.status} (${trace.joinToString(", ")})")
         val devNonce = r.body["body/Nonce"] ?: nonce
         val devLocal = try { dec(key, devNonce, r.body["body/LocalAddr"] ?: "") } catch (e: Exception) { "" }
         val pub = addr(r.body["body/PubAddr"] ?: throw Exception("the NVR gave no address"))
