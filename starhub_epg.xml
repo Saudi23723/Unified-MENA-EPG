@@ -24,11 +24,6 @@
     <display-name lang="en">Hub Premier 6</display-name>
     <icon src="https://poster.starhubgo.com/Linear_Channels2/226_1920x1080_HTV.png?w=272" />
   </channel>
-  <programme start="20261209090000 +0000" stop="20261209100000 +0000" channel="HubPremier1.sg">
-    <title lang="en">REVIEW - MW14</title>
-    <desc lang="en">An extensive recap of Matchweek 14, showcasing the thrills, spills and major talking points from each Premier League fixture.</desc>
-    <category lang="en">Sport</category>
-  </programme>
   <programme start="20261209100000 +0000" stop="20261209103000 +0000" channel="HubPremier1.sg">
     <title lang="en">THE BIG INTERVIEW</title>
     <desc lang="en">A lifelong Fulham supporter who rose through the club's academy to become a Premier League star, Josh King recently earned his first senior England call-up aged just 19. One of the country's most exciting young talents explains how being spotted in a Sout</desc>
@@ -674,8 +669,9 @@
     <desc lang="en">Each Premier League game from the 2026/27 season condensed into an individual 26-minute highlights show.</desc>
     <category lang="en">Sport</category>
   </programme>
-  <programme start="20261209040000 +0000" stop="20261209100000 +0000" channel="HubPremier2.sg">
-    <title lang="en">End of Transmission</title>
+  <programme start="20261213100000 +0000" stop="20261213103000 +0000" channel="HubPremier1.sg">
+    <title lang="en">MATCH HIGHLIGHTS 26/27 MW15 Fulham v Brentford</title>
+    <desc lang="en">Each Premier League game from the 2026/27 season condensed into an individual 26-minute highlights show.</desc>
     <category lang="en">Sport</category>
   </programme>
   <programme start="20261209100000 +0000" stop="20261209160000 +0000" channel="HubPremier2.sg">
@@ -847,8 +843,9 @@
     <desc lang="en">Premier League 2026/27 · Brentford have lost three of their last four away league games against Fulham (W1), having lost just one of their previous 15 visits between 1981 and 2020 (W6 D8).</desc>
     <category lang="en">Sport</category>
   </programme>
-  <programme start="20261209040000 +0000" stop="20261209100000 +0000" channel="HubPremier3.sg">
-    <title lang="en">End of Transmission</title>
+  <programme start="20261213100000 +0000" stop="20261213115500 +0000" channel="HubPremier2.sg">
+    <title lang="en">Liverpool vs Leeds United (MW15)</title>
+    <desc lang="en">Premier League 2026/27 · Liverpool have lost just one of their last 14 Premier League games against Leeds (W8 D5), going down 2-1 at home in October 2022.</desc>
     <category lang="en">Sport</category>
   </programme>
   <programme start="20261209100000 +0000" stop="20261209160000 +0000" channel="HubPremier3.sg">
@@ -920,7 +917,7 @@
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
-  <programme start="20261209040000 +0000" stop="20261209100000 +0000" channel="HubPremier4.sg">
+  <programme start="20261213100000 +0000" stop="20261213135000 +0000" channel="HubPremier3.sg">
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
@@ -993,7 +990,7 @@
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
-  <programme start="20261209040000 +0000" stop="20261209100000 +0000" channel="HubPremier5.sg">
+  <programme start="20261213100000 +0000" stop="20261213135000 +0000" channel="HubPremier4.sg">
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
@@ -1061,7 +1058,7 @@
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
-  <programme start="20261209040000 +0000" stop="20261209100000 +0000" channel="HubPremier6.sg">
+  <programme start="20261213100000 +0000" stop="20261213160000 +0000" channel="HubPremier5.sg">
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
@@ -1126,6 +1123,10 @@
     <category lang="en">Sport</category>
   </programme>
   <programme start="20261213040000 +0000" stop="20261213100000 +0000" channel="HubPremier6.sg">
+    <title lang="en">End of Transmission</title>
+    <category lang="en">Sport</category>
+  </programme>
+  <programme start="20261213100000 +0000" stop="20261213160000 +0000" channel="HubPremier6.sg">
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
