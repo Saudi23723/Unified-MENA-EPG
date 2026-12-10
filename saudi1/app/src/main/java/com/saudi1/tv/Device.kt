@@ -164,6 +164,9 @@ object Device {
                 val vc = o.optString("vpn")
                 if (vc.isNotBlank()) { if (vc != Vpn.conf) { Vpn.conf = vc; Vpn.wanted = true } }
                 else if (Vpn.conf.isNotBlank()) { Vpn.stop(App.app); Vpn.conf = ""; Vpn.wanted = false }
+                // the home cameras the owner gave this device (Live Home, 9 Dec 2026); none = the button goes
+                val cams = o.optJSONObject("cams")
+                Secure.put("cams", cams?.toString() ?: "")
                 manual = false
                 if (changed) Api.groups = emptyList()
             } else if (!manual && (st == "stopped" || st == "expired")) {

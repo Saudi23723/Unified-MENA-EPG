@@ -265,6 +265,8 @@ class HomeActivity : BaseActivity() {
         chip(row, R.drawable.hp_ic_reload, "Reload") { reload() }
         chip(row, R.drawable.hp_ic_epg, "Update EPG") { updateEpg() }
         vpnChip(row)
+        // the owner's home cameras, only on the devices he gave them to (Live Home, 9 Dec 2026)
+        if (HomeCams.conf() != null) chip(row, R.drawable.hp_ic_home, "Live Home") { open(LiveHomeActivity::class.java) }
         chip(row, R.drawable.hp_ic_settings, "Settings", last = true) { startActivity(Intent(this, SettingsActivity::class.java)) }
         (small.layoutParams as? LinearLayout.LayoutParams)?.topMargin = dp(26f * k)
         live.requestFocus()
