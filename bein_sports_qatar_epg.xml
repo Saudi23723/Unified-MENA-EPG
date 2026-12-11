@@ -1396,14 +1396,6 @@
     <display-name lang="ar">الرابعة قرآن</display-name>
     <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/main/logos/alrabiaa_quran.png" />
   </channel>
-  <programme start="20261210122000 +0000" stop="20261210141000 +0000" channel="beIN4K.qa">
-    <title lang="en">Tottenham Hotspur vs Arsenal - English Premier League 2026/2027 - Week 14</title>
-    <desc lang="en">All 380 fixtures from the English premier league are live and exclusive only on beIN SPORTS with a choice of Arabic or English commentary.
-The 2026–27 season consists of 33 weekend and five midweek rounds of matches.
-Arsenal are the defending Champions.</desc>
-    <category lang="ar">الدوري الإنجليزي الممتاز</category>
-    <category lang="en">English Premier League</category>
-  </programme>
   <programme start="20261210141000 +0000" stop="20261210160000 +0000" channel="beIN4K.qa">
     <title lang="en">Newcastle United vs Sunderland - English Premier League 2026/2027</title>
     <desc lang="en">All 380 fixtures from the English premier league are live and exclusive only on beIN SPORTS with a choice of Arabic or English commentary.
@@ -2525,18 +2517,6 @@ Arsenal are the defending Champions.</desc>
     <desc lang="en">The Dakar 2026 Summer Youth Olympic Games take place from 31 October to 13 November 2026 in Senegal. The Dakar 2026 Summer Youth Olympic Games will be the first-ever Olympic event hosted in Africa.</desc>
     <category lang="ar">ترفيه</category>
     <category lang="en">Entertainment</category>
-  </programme>
-  <programme start="20261210140000 +0000" stop="20261210142000 +0000" channel="beINSports1.qa">
-    <title lang="en">Liverpool vs Porto - UEFA Champions League MD6</title>
-    <desc lang="en">Liverpool are unbeaten in their 10 games against Porto, winning seven of them. They are the opponent the Reds have faced the most times in major European competition without ever losing, while the seven wins are their joint-most against an opponent. Porto have only won one of their 26 away games against English teams in major European competition,</desc>
-    <category lang="ar">دوري أبطال أوروبا لكرة القدم</category>
-    <category lang="en">UEFA Champions League</category>
-  </programme>
-  <programme start="20261210142000 +0000" stop="20261210143200 +0000" channel="beINSports1.qa">
-    <title lang="en">Al Ahli vs Shabab Al Ahli - AFC Champions League Elite 2026/2027 - MD 6</title>
-    <desc lang="en">Al-Ahli are unbeaten in each of their six games played against Shabab Al Ahli in the AFC Champions League Elite, including their win in their most recent game in February 2026 ; a win in this game would mark the first time Al-Ahli have won back-to-back games in this fixture in the competition. Al-Ahli are unbeaten in 18 out of their last 19 home ga</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Sports General</category>
   </programme>
   <programme start="20261210143200 +0000" stop="20261210150000 +0000" channel="beINSports1.qa">
     <title lang="en">Al Gharafa vs Al Nassr - AFC Champions League Elite 2026/2027 - MD 6</title>
@@ -5534,6 +5514,12 @@ Parc des Princes Stadium</desc>
     <category lang="ar">الدوري الفرنسي</category>
     <category lang="en">French League - Ligue 1</category>
   </programme>
+  <programme start="20261217143000 +0000" stop="20261217150000 +0000" channel="beINSports4.qa">
+    <title lang="en">Ligue 1 Weekly Review - 2026/2027</title>
+    <desc lang="en">Every game, goal, penalty, red card and everything in between is squeezed into this Ligue 1 weekly show to ensure no football fan misses a kick across the game season.</desc>
+    <category lang="ar">الدوري الفرنسي</category>
+    <category lang="en">French League - Ligue 1</category>
+  </programme>
   <programme start="20261210131400 +0000" stop="20261210150000 +0000" channel="beINSports5.qa">
     <title lang="en">PSV vs Atlético de Madrid - UEFA Champions League MD6</title>
     <desc lang="en">PSV have never beaten Atlético Madrid in seven previous attempts in major European competition  – it’s the most they have ever faced a team without winning, while they have only lost more games against Bayern Munich. Atlético Madrid have only faced Celtic  more often in major European competition without losing than PSV, while against no side have</desc>
@@ -7524,6 +7510,12 @@ The world’s best players return to the clay courts of Paris for the 125th edit
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
+  <programme start="20261217143000 +0000" stop="20261217150000 +0000" channel="beINSports7.qa">
+    <title lang="en">NBA Action 2026/2027</title>
+    <desc lang="en">NBA ACTION keeps pace with the competition on the court while offering viewers an inside look at teams and players from around the League, including several popular weekly segments</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
   <programme start="20261210135000 +0000" stop="20261210154500 +0000" channel="beINSports8.qa">
     <title lang="en">Al Nahda vs Al Faisaly - AFC Champions League Two 2026/2027 - MD 6</title>
     <desc lang="en">Al Nahda vs Al-Faisaly (JOR)
@@ -8190,6 +8182,12 @@ Joie Stadium Stadium</desc>
   </programme>
   <programme start="20261217132500 +0000" stop="20261217142000 +0000" channel="beINSports8.qa">
     <title lang="en">Race 2 - Montreal Round - F1 Academy 2026</title>
+    <desc lang="en">F1 Academy is a woman-only single-seater championship created to develop and accelerate the careers of female drivers in motorsport. The 2026 season features seven rounds and 14 races, with young talents competing in identical cars across a global calendar. The series provides a competitive platform to develop speed, race craft and technical experi</desc>
+    <category lang="ar">رياضة السيارات</category>
+    <category lang="en">MotorSports</category>
+  </programme>
+  <programme start="20261217142000 +0000" stop="20261217151000 +0000" channel="beINSports8.qa">
+    <title lang="en">Feature Race - Montreal Round - F1 Academy 2026</title>
     <desc lang="en">F1 Academy is a woman-only single-seater championship created to develop and accelerate the careers of female drivers in motorsport. The 2026 season features seven rounds and 14 races, with young talents competing in identical cars across a global calendar. The series provides a competitive platform to develop speed, race craft and technical experi</desc>
     <category lang="ar">رياضة السيارات</category>
     <category lang="en">MotorSports</category>
@@ -8865,6 +8863,12 @@ Daio Wasabi Stayen Stadium Stadium</desc>
   </programme>
   <programme start="20261217133000 +0000" stop="20261217143000 +0000" channel="beINSports9.qa">
     <title lang="en">Longines Global Champions Tour - Mexico City Jumping - GCL R2 – Competition Team</title>
+    <desc lang="en">Held at Campo Marte in Mexico City, featuring CSI5* show jumping with fences up to 1.60m. The program includes the Global Champions League team competition and the Grand Prix, where riders earn ranking points toward the season standings. Competition takes place at altitude, impacting horse performance and pace.</desc>
+    <category lang="ar">الفروسية</category>
+    <category lang="en">Equestrian</category>
+  </programme>
+  <programme start="20261217143000 +0000" stop="20261217171500 +0000" channel="beINSports9.qa">
+    <title lang="en">Longines Global Champions Tour - Mexico City Jumping - Trofeo banorte Against the clock with Jump Of</title>
     <desc lang="en">Held at Campo Marte in Mexico City, featuring CSI5* show jumping with fences up to 1.60m. The program includes the Global Champions League team competition and the Grand Prix, where riders earn ranking points toward the season standings. Competition takes place at altitude, impacting horse performance and pace.</desc>
     <category lang="ar">الفروسية</category>
     <category lang="en">Equestrian</category>
@@ -10531,11 +10535,11 @@ Papara Park Stadium</desc>
     <category lang="ar">ترفيه</category>
     <category lang="en">Entertainment</category>
   </programme>
-  <programme start="20261210134500 +0000" stop="20261210143000 +0000" channel="beINSportsFr1.qa">
-    <title lang="en">Documentaire</title>
-    <desc lang="en">Sport.</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Sports General</category>
+  <programme start="20261217143000 +0000" stop="20261217163000 +0000" channel="beINSportsEn2.qa">
+    <title lang="en">San Antonio vs Cleveland - NBA Season - 2026</title>
+    <desc lang="en">The 2026–27 NBA season is the 81st season of the National Basketball Association. The current NBA champions are the New York Knicks. The regular season runs from October 20, 2026, to April 11, 2027.</desc>
+    <category lang="ar">الدوري الأميركي لكرة السلة</category>
+    <category lang="en">Basketball - NBA</category>
   </programme>
   <programme start="20261210143000 +0000" stop="20261210163000 +0000" channel="beINSportsFr1.qa">
     <title lang="en">Liverpool vs FC Porto - Champions League - J06 - FOOTBALL 2026-2027</title>
@@ -12678,13 +12682,6 @@ Papara Park Stadium</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20261210140000 +0000" stop="20261210143000 +0000" channel="beINSportsNews.qa">
-    <title lang="en">News Bulletin ‎• Live 🔵‎</title>
-    <desc lang="en">Latest news from the beIn SPORTS News room, previewing and reviewing developments and scores with contribution from around the world from beIN's reporters.</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Live</category>
-    <category lang="en">Sports General</category>
-  </programme>
   <programme start="20261210143000 +0000" stop="20261210144500 +0000" channel="beINSportsNews.qa">
     <title lang="en">The summary 1 - 10/12/26</title>
     <desc lang="en">'"Daily Highlights" is a brief highlight of the previous days action. A look at the goals and talking points that have taken place in the world of sport.</desc>
@@ -14479,6 +14476,12 @@ he 2027 FIFA Women's World Cup Final takes place in Brazil between the 24th June
     <desc lang="en">Latest news from the beIn SPORTS News room, previewing and reviewing developments and scores with contribution from around the world from beIN's reporters.</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Live</category>
+    <category lang="en">Sports General</category>
+  </programme>
+  <programme start="20261217143000 +0000" stop="20261217144500 +0000" channel="beINSportsNews.qa">
+    <title lang="en">The summary 1 - 17/12/26</title>
+    <desc lang="en">'"Daily Highlights" is a brief highlight of the previous days action. A look at the goals and talking points that have taken place in the world of sport.</desc>
+    <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
   <programme start="20261210140000 +0000" stop="20261210150000 +0000" channel="beINSportsXtra1.qa">
