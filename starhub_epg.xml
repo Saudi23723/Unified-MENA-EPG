@@ -24,11 +24,6 @@
     <display-name lang="en">Hub Premier 6</display-name>
     <icon src="https://poster.starhubgo.com/Linear_Channels2/226_1920x1080_HTV.png?w=272" />
   </channel>
-  <programme start="20261210090000 +0000" stop="20261210110000 +0000" channel="HubPremier1.sg">
-    <title lang="en">CLASSIC MATCH</title>
-    <desc lang="en">MCI v CHE · We delve into the Premier League archive to bring you a Classic Match from the 2018/2019 season.</desc>
-    <category lang="en">Sport</category>
-  </programme>
   <programme start="20261210110000 +0000" stop="20261210120000 +0000" channel="HubPremier1.sg">
     <title lang="en">REVIEW - MW14</title>
     <desc lang="en">An extensive recap of Matchweek 14, showcasing the thrills, spills and major talking points from each Premier League fixture.</desc>
@@ -684,6 +679,11 @@
     <desc lang="en">Each Premier League game from the 2026/27 season condensed into an individual 26-minute highlights show.</desc>
     <category lang="en">Sport</category>
   </programme>
+  <programme start="20261214110000 +0000" stop="20261214113000 +0000" channel="HubPremier1.sg">
+    <title lang="en">MATCH HIGHLIGHTS 26/27 MW15 Brighton and Hove Albion v Everton</title>
+    <desc lang="en">Each Premier League game from the 2026/27 season condensed into an individual 26-minute highlights show.</desc>
+    <category lang="en">Sport</category>
+  </programme>
   <programme start="20261210100000 +0000" stop="20261210160000 +0000" channel="HubPremier2.sg">
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
@@ -910,6 +910,11 @@
   <programme start="20261214090000 +0000" stop="20261214110000 +0000" channel="HubPremier2.sg">
     <title lang="en">Brighton and Hove Albion vs Everton (MW15)</title>
     <desc lang="en">Premier League 2026/27 · Brighton have failed to score in each of their last four Premier League games, last having a longer run in March/April 2019 (6).</desc>
+    <category lang="en">Sport</category>
+  </programme>
+  <programme start="20261214110000 +0000" stop="20261214113000 +0000" channel="HubPremier2.sg">
+    <title lang="en">PL Stories 2026/27</title>
+    <desc lang="en">From the tragic loss of his parents in a car accident to financial ruin, Acun Ilicali's extraordinary journey is one of resilience and reinvention. Overcoming adversity to build a global television empire, the Turkish media mogul is now embracing his passion for football as the owner of Hull City. PL Stories explores his remarkable life and his ambitions for the club in the Premier League.</desc>
     <category lang="en">Sport</category>
   </programme>
   <programme start="20261210100000 +0000" stop="20261210160000 +0000" channel="HubPremier3.sg">
