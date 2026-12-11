@@ -38,6 +38,12 @@ class StudyBookReaderActivity : BaseActivity() {
     private var at = 0
     private lateinit var body: LinearLayout
     private var sketch: SketchView? = null
+    /** The page's sheet, the pen palette on it, and the bar of actions under it: changed in place, not rebuilt. */
+    private var curSheet: android.widget.FrameLayout? = null
+    private var palView: View? = null
+    private var actsBar: LinearLayout? = null
+    /** A shape being drawn: 0 none, 1 circle, 2 square. */
+    private var shapeTool = 0
     private var drawing = false
     private var ink = 0xFFFF375F.toInt()
     private var nib = 3.5f
@@ -245,11 +251,6 @@ class StudyBookReaderActivity : BaseActivity() {
         val sk = SketchView(this).also { sketch = it }
         // The highlights lie under the words, as a marker does on paper, so the letters stay crisp
         // on top of the colour; the pen's ink lies over them.
-        val under = object : View(this) {
-            override fun onDraw(c: Canvas) { sk.drawInk(c, highlights = true) }
-        }
-        sk.under = under
-        sheet.addView(under, android.widget.FrameLayout.LayoutParams(-1, -1))
         val scroller = ScrollView(this).apply { addView(col); isFillViewport = true }
         // The ink is fixed to the words: it scrolls with them.
         scroller.setOnScrollChangeListener { _, _, sy, _, _ -> sk.off = sy.toFloat(); pageScroll = sy; sk.invalidate() }
@@ -262,10 +263,13 @@ class StudyBookReaderActivity : BaseActivity() {
         sk.live = drawing
         sk.marker = marker
         sk.freePen = freePen
+        sk.shape = shapeTool
+        curSheet = sheet
         sheet.addView(sk, android.widget.FrameLayout.LayoutParams(-1, -1))
         body.addView(sheet, LinearLayout.LayoutParams(-1, 0, 1f))
 
         // ---- the pen tray, when the pen is out ----
+        palView = null
         if (drawing) palette(sheet)
 
         // ---- what can be done with this page ----
@@ -273,9 +277,8 @@ class StudyBookReaderActivity : BaseActivity() {
             orientation = LinearLayout.HORIZONTAL; setBackgroundColor(0xFF161D25.toInt())
             setPadding(dp(8), dp(7), dp(8), dp(7))
         }
-        acts.addView(chip(if (drawing) "✓ Done drawing" else "✎ Draw", if (drawing) 0xFF30D158.toInt() else 0xFF2D7FF9.toInt()) {
-            sketch?.commit(); drawing = !drawing; paint()
-        }, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(6) })
+        actsBar = acts
+        acts.addView(drawButton(), LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(6) })
         acts.addView(chip("✏ Write", 0xFF2A3B4D.toInt()) { editPage() },
             LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(6) })
         acts.addView(chip("⋯", 0xFF2A3B4D.toInt()) { more() })
@@ -1128,10 +1131,41 @@ class StudyBookReaderActivity : BaseActivity() {
      * in it (the one in use raised), undo, clear, and the colour. Dragged anywhere by its grip; a tap
      * on the grip folds it into a small round button that remembers where it was put.
      */
+    private fun drawButton(): View = chip(if (drawing) "✓ Done drawing" else "✎ Draw",
+        if (drawing) 0xFF30D158.toInt() else 0xFF2D7FF9.toInt()) { toggleDraw() }
+
+    /**
+     * The pen out or put away, in place: the page, its scroll and its explanations stay exactly as
+     * they are; only the ink layer wakes or sleeps, the palette comes or goes, and the button changes.
+     */
+    private fun toggleDraw() {
+        val sk = sketch; val sheet = curSheet; val acts = actsBar
+        if (sk == null || sheet == null || acts == null) { sketch?.commit(); drawing = !drawing; paint(); return }
+        sk.commit()
+        drawing = !drawing
+        sk.live = drawing
+        if (!drawing) { sk.picked = -1; sk.invalidate() }
+        palView?.let { sheet.removeView(it) }; palView = null
+        if (drawing) palette(sheet)
+        val lp = acts.getChildAt(0).layoutParams
+        acts.removeViewAt(0)
+        acts.addView(drawButton(), 0, lp)
+    }
+
+    /** The palette redrawn after a choice, and the ink layer told of it, without touching the page. */
+    private fun refreshPalette() {
+        sketch?.apply { marker = this@StudyBookReaderActivity.marker; freePen = this@StudyBookReaderActivity.freePen; shape = shapeTool; colour = ink; nibDp = nib }
+        save()
+        val sheet = curSheet ?: return paint()
+        palView?.let { sheet.removeView(it) }; palView = null
+        if (drawing) palette(sheet)
+    }
+
     private fun palette(sheet: android.widget.FrameLayout) {
         val folded = prefs.getBoolean("sb_pal_min", false)
         val panel: View = if (folded) paletteDot() else paletteBar()
         sheet.addView(panel, android.widget.FrameLayout.LayoutParams(-2, -2))
+        palView = panel
         // Where it was left, kept as a share of the page so it lands in the same place on any screen.
         panel.visibility = View.INVISIBLE
         panel.post {
@@ -1185,45 +1219,67 @@ class StudyBookReaderActivity : BaseActivity() {
         }
         dot.addView(PenIcon(currentTool()).apply { on = true; tint = ink; isClickable = false },
             android.widget.FrameLayout.LayoutParams(dp(30), dp(40), Gravity.CENTER))
-        dragger(dot, dot) { prefs.edit().putBoolean("sb_pal_min", false).apply(); paint() }
+        dragger(dot, dot) { prefs.edit().putBoolean("sb_pal_min", false).apply(); refreshPalette() }
         return dot
     }
 
-    private fun currentTool() = when { marker -> 2; freePen -> 1; else -> 0 }
+    private fun currentTool() = when { shapeTool == 1 -> 3; shapeTool == 2 -> 4; marker -> 2; freePen -> 1; else -> 0 }
 
-    /** Open: the grip, the three pens, undo, clear, and the colour well. */
+    /**
+     * Open: the grip, the pens and the shapes, undo, clear, the colour well, and the switch that
+     * stands the palette up the side of the page or lays it along it.
+     */
     private fun paletteBar(): View {
+        val vert = prefs.getBoolean("sb_pal_vert", false)
+        // Sizes given as they are for the bar lying along the page; stood up, they turn with it.
+        fun lp(along: Int, across: Int) = if (vert) LinearLayout.LayoutParams(dp(across), dp(along)) else LinearLayout.LayoutParams(dp(along), dp(across))
         val bar = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.BOTTOM
+            orientation = if (vert) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
+            gravity = if (vert) Gravity.START or Gravity.CENTER_HORIZONTAL else Gravity.BOTTOM or Gravity.CENTER_VERTICAL
             background = paletteBg(22); elevation = dp(10).toFloat()
-            setPadding(dp(6), 0, dp(10), 0)
+            if (vert) setPadding(0, dp(6), 0, dp(10)) else setPadding(dp(6), 0, dp(10), 0)
             clipChildren = true; clipToOutline = true
         }
         fun glyph(t: String, size: Float, go: () -> Unit) = TextView(this).apply {
             text = t; textSize = size; gravity = Gravity.CENTER; setTextColor(0xFF3A3A3C.toInt())
             setOnClickListener { go() }
         }
+        fun divider() = bar.addView(View(this).apply { setBackgroundColor(0x22000000) },
+            (if (vert) LinearLayout.LayoutParams(dp(30), dp(1)) else LinearLayout.LayoutParams(dp(1), dp(30))).apply {
+                gravity = Gravity.CENTER
+                if (vert) { topMargin = dp(6); bottomMargin = dp(4) } else { marginStart = dp(6); marginEnd = dp(4) }
+            })
         // The grip: drag to move the palette; tap to fold it away.
-        val grip = glyph("⠿", 18f) {}
-        bar.addView(grip, LinearLayout.LayoutParams(dp(30), dp(56)))
-        dragger(grip, bar) { prefs.edit().putBoolean("sb_pal_min", true).apply(); paint() }
+        val grip = glyph(if (vert) "⠿" else "⠿", 18f) {}
+        bar.addView(grip, lp(30, 56))
+        dragger(grip, bar) { prefs.edit().putBoolean("sb_pal_min", true).apply(); refreshPalette() }
         // The pens, standing in the bar; the one in use stands up out of it.
         val names = listOf("Straight pen", "Pen", "Highlighter")
         for (k in 0..2) bar.addView(PenIcon(k).apply {
-            on = currentTool() == k; tint = ink; contentDescription = names[k]
+            on = currentTool() == k; tint = ink; sideways = vert; contentDescription = names[k]
             setOnClickListener {
+                shapeTool = 0
                 when (k) { 0 -> { marker = false; freePen = false }; 1 -> { marker = false; freePen = true }; else -> marker = true }
-                paint()
+                refreshPalette()
             }
-        }, LinearLayout.LayoutParams(dp(34), dp(56)).apply { marginStart = dp(4); marginEnd = dp(4) })
-        bar.addView(View(this).apply { setBackgroundColor(0x22000000) },
-            LinearLayout.LayoutParams(dp(1), dp(30)).apply { gravity = Gravity.CENTER_VERTICAL; marginStart = dp(8); marginEnd = dp(4) })
-        bar.addView(glyph("↶", 20f) { sketch?.undo() }, LinearLayout.LayoutParams(dp(38), dp(56)))
+        }, lp(34, 56).apply { if (vert) { topMargin = dp(3); bottomMargin = dp(3) } else { marginStart = dp(3); marginEnd = dp(3) } })
+        divider()
+        // The shapes: a circle and a square, drawn by dragging corner to corner, in the pen or the highlighter.
+        for ((k, t) in listOf(1 to "◯", 2 to "▢")) bar.addView(glyph(t, 19f) {
+            shapeTool = if (shapeTool == k) 0 else k
+            refreshPalette()
+        }.apply {
+            if (shapeTool == k) { setTextColor(0xFFFFFFFF.toInt()); background = android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(0xFF2D7FF9.toInt()) } }
+            contentDescription = if (k == 1) "Circle" else "Square"
+        }, lp(36, 36).apply { gravity = Gravity.CENTER; if (vert) { topMargin = dp(3); bottomMargin = dp(3) } else { marginStart = dp(3); marginEnd = dp(3) } })
+        divider()
+        bar.addView(glyph("↶", 20f) { sketch?.undo() }, lp(38, 56))
         bar.addView(glyph("⌫", 18f) {
             MaterialAlertDialogBuilder(this).setMessage("Take all the ink off this page?")
                 .setPositiveButton(R.string.delete) { _, _ -> sketch?.clearAll() }
                 .setNegativeButton(R.string.cancel, null).show()
-        }, LinearLayout.LayoutParams(dp(38), dp(56)))
+        }, lp(38, 56))
         // The colour well: the colour in use; tap for the colours and the thickness.
         val well = View(this).apply {
             background = android.graphics.drawable.GradientDrawable().apply {
@@ -1232,7 +1288,13 @@ class StudyBookReaderActivity : BaseActivity() {
             elevation = dp(2).toFloat()
             setOnClickListener { v -> colourPop(v) }
         }
-        bar.addView(well, LinearLayout.LayoutParams(dp(30), dp(30)).apply { gravity = Gravity.CENTER_VERTICAL; marginStart = dp(6) })
+        bar.addView(well, LinearLayout.LayoutParams(dp(30), dp(30)).apply {
+            gravity = Gravity.CENTER; if (vert) { topMargin = dp(6); bottomMargin = dp(6) } else { marginStart = dp(6); marginEnd = dp(4) }
+        })
+        // Lay it along the page, or stand it up the side.
+        bar.addView(glyph(if (vert) "⇆" else "⇅", 17f) {
+            prefs.edit().putBoolean("sb_pal_vert", !vert).apply(); refreshPalette()
+        }.apply { contentDescription = if (vert) "Lay the palette along" else "Stand the palette up" }, lp(34, 56))
         return bar
     }
 
@@ -1243,14 +1305,14 @@ class StudyBookReaderActivity : BaseActivity() {
             setPadding(dp(12), dp(12), dp(12), dp(10))
         }
         val pop = android.widget.PopupWindow(box, -2, -2, true)
-        for (r in 0..1) {
+        for (r in 0 until (COLOURS.size + 3) / 4) {
             val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-            for (c in COLOURS.copyOfRange(r * 4, r * 4 + 4)) row.addView(View(this).apply {
+            for (c in COLOURS.copyOfRange(r * 4, minOf(r * 4 + 4, COLOURS.size))) row.addView(View(this).apply {
                 background = android.graphics.drawable.GradientDrawable().apply {
                     shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(c)
                     if (c == ink) setStroke(dp(3), 0xFF2D7FF9.toInt()) else setStroke(dp(1), 0x33000000)
                 }
-                setOnClickListener { ink = c; sketch?.colour = c; pop.dismiss(); paint() }
+                setOnClickListener { ink = c; pop.dismiss(); refreshPalette() }
             }, LinearLayout.LayoutParams(dp(34), dp(34)).apply { setMargins(dp(5), dp(5), dp(5), dp(5)) })
             box.addView(row)
         }
@@ -1264,20 +1326,27 @@ class StudyBookReaderActivity : BaseActivity() {
                     shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(0xFF3A3A3C.toInt())
                 }
             }, android.widget.FrameLayout.LayoutParams(dp((w * 2.6f).toInt()), dp((w * 2.6f).toInt()), Gravity.CENTER))
-            setOnClickListener { nib = w; pop.dismiss(); paint() }
+            setOnClickListener { nib = w; pop.dismiss(); refreshPalette() }
         }, LinearLayout.LayoutParams(dp(44), dp(36)).apply { marginEnd = dp(6) })
         box.addView(nibs)
         box.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED)
-        pop.showAsDropDown(anchor, -box.measuredWidth / 2, -anchor.height - box.measuredHeight - dp(14))
+        // Shown beside the well where there is room: above it, or below it near the top of the page.
+        val loc = IntArray(2); anchor.getLocationOnScreen(loc)
+        val above = loc[1] > box.measuredHeight + dp(40)
+        pop.showAsDropDown(anchor, -box.measuredWidth / 2 + anchor.width / 2,
+            if (above) -anchor.height - box.measuredHeight - dp(14) else dp(10))
     }
 
     /** A pen drawn as it stands in the palette: 0 the straight pen (a ruler on it), 1 the pen, 2 the highlighter. */
     private inner class PenIcon(val kind: Int) : View(this@StudyBookReaderActivity) {
         var on = false
         var tint = 0xFF000000.toInt()
+        /** Lying on its side, pointing into the page, for the palette stood up the side. */
+        var sideways = false
         private val pp = Paint(Paint.ANTI_ALIAS_FLAG)
         override fun onDraw(c: Canvas) {
-            val w = width.toFloat(); val h = height.toFloat(); val cx = w / 2
+            if (sideways) { c.save(); c.translate(0f, height.toFloat()); c.rotate(-90f) }
+            val w = (if (sideways) height else width).toFloat(); val h = (if (sideways) width else height).toFloat(); val cx = w / 2
             val bw = w * 0.62f
             val top = h * 0.40f + if (on) 0f else h * 0.16f
             val tipH = if (kind == 2) h * 0.20f else h * 0.28f
@@ -1312,6 +1381,7 @@ class StudyBookReaderActivity : BaseActivity() {
                 var i = 0
                 while (y < h) { c.drawLine(cx - bw / 2, y, cx - bw / 2 + if (i % 2 == 0) bw * 0.45f else bw * 0.25f, y, pp); y += h * 0.06f; i++ }
             }
+            if (sideways) c.restore()
         }
     }
 
@@ -1502,6 +1572,11 @@ class StudyBookReaderActivity : BaseActivity() {
          * end pulled to make it longer or shorter. A tap anywhere else lets it go.
          */
         var freePen = false
+        /** 1 a circle, 2 a square: dragged out from where the pen came down to where it is. */
+        var shape = 0
+        private var sx0 = 0f; private var sy0 = 0f
+        /** Highlights laid over the page as light is: the colour shows on the dark page, and the words stay white. */
+        private val glow = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.SCREEN)
         private var free = false
         private var moved = false
         /** True while the finger is moving a stroke that was taken hold of, not drawing. */
@@ -1631,12 +1706,13 @@ class StudyBookReaderActivity : BaseActivity() {
                     // Pressed and held on a straight line or a highlight: take hold of it.
                     candidate = -1; candidateStroke = null
                     val near = nearest(x, y, 18 * d / w)
-                    strokes.getOrNull(near)?.takeIf { it.third.size == 4 }?.let {
+                    strokes.getOrNull(near)?.let {
                         candidate = near; candidateStroke = it.third
                         hold.removeCallbacks(takeHold); hold.postDelayed(takeHold, 450)
                     }
                     current = ArrayList<Float>().apply { add(x); add(y); add(x); add(y) }
-                    free = freePen && !marker; moved = false
+                    free = freePen && !marker && shape == 0; moved = false
+                    sx0 = x; sy0 = y
                     // The highlighter keeps its colour see-through and its band wide.
                     val c = if (marker) (colour and 0x00FFFFFF) or 0x66000000 else colour
                     strokes.add(Triple(c, if (marker) maxOf(nibDp * 4f, 12f) else nibDp, current!!))
@@ -1677,7 +1753,19 @@ class StudyBookReaderActivity : BaseActivity() {
                             moved = true; hold.removeCallbacks(takeHold)
                         }
                         if (free) { add(x); add(y) }
-                        else {
+                        else if (shape != 0) {
+                            clear()
+                            if (shape == 2) {
+                                for ((px, py) in listOf(sx0 to sy0, x to sy0, x to y, sx0 to y, sx0 to sy0)) { add(px); add(py) }
+                            } else {
+                                val cx = (sx0 + x) / 2; val cy = (sy0 + y) / 2
+                                val rx = Math.abs(x - sx0) / 2; val ry = Math.abs(y - sy0) / 2
+                                for (k in 0..48) {
+                                    val t = k * Math.PI * 2 / 48
+                                    add(cx + (rx * Math.cos(t)).toFloat()); add(cy + (ry * Math.sin(t)).toFloat())
+                                }
+                            }
+                        } else {
                             // Near level or near upright, it is laid exactly level or upright: a line
                             // under the words runs true along them, not a hair off.
                             var ex = x; var ey = y
@@ -1739,6 +1827,7 @@ class StudyBookReaderActivity : BaseActivity() {
                 if (isMark != highlights) continue
                 // A highlight: the colour itself, strong enough to read as that colour on the dark page.
                 brush.color = if (isMark) (col2 and 0x00FFFFFF) or (0xB3 shl 24) else col2
+                brush.xfermode = if (isMark) glow else null
                 brush.strokeWidth = wid * d
                 path.reset()
                 path.moveTo(pts[0] * w, pts[1] * w)
@@ -1752,7 +1841,9 @@ class StudyBookReaderActivity : BaseActivity() {
         override fun onDraw(c: Canvas) {
             val w = pxWidth().toFloat()
             val d = resources.displayMetrics.density
+            drawInk(c, highlights = true)
             drawInk(c, highlights = false)
+            brush.xfermode = null
             c.save(); c.translate(0f, -off)
             strokes.getOrNull(picked)?.let { st ->
                 val pts = st.third
@@ -1781,6 +1872,8 @@ class StudyBookReaderActivity : BaseActivity() {
         val COLOURS = intArrayOf(
             0xFFFF375F.toInt(), 0xFFFF9F0A.toInt(), 0xFFFFD60A.toInt(), 0xFF30D158.toInt(),
             0xFF64D2FF.toInt(), 0xFF2D7FF9.toInt(), 0xFFBF5AF2.toInt(), 0xFFFFFFFF.toInt(),
+            0xFFFF6FD8.toInt(), 0xFFB4F000.toInt(), 0xFF00C7BE.toInt(), 0xFF5E5CE6.toInt(),
+            0xFFA2845E.toInt(), 0xFF8E8E93.toInt(), 0xFFFFB3A7.toInt(), 0xFF000000.toInt(),
         )
 
         val TOPICS = arrayOf(
