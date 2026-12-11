@@ -40,7 +40,7 @@ import kotlin.math.sin
  */
 object SketchCards {
     /** The way cards are made now; older ones are made again. */
-    const val V = 3
+    const val V = 4
     private const val SAVED = "sb_cards_saved"
 
     private const val INK = 0xFF1F3AA8.toInt()
@@ -48,6 +48,9 @@ object SketchCards {
     private const val GREEN = 0xFF1E7B45.toInt()
     private const val BLACK = 0xFF23262B.toInt()
     private const val PURPLE = 0xFF7B3FA0.toInt()
+    private const val ORANGE = 0xFFE0661B.toInt()
+    private const val TEAL = 0xFF0E8C8C.toInt()
+    private const val BROWN = 0xFF8A5A2B.toInt()
     private const val PAPER = 0xFFFBFAF4.toInt()
     private const val RULE = 0xFFB9CBE6.toInt()
     private const val MARGIN = 0xFFE7A1A8.toInt()
@@ -67,8 +70,9 @@ EACH CARD (clear English, correct FAA terms):
  "title": 2 to 5 words;
  "big": the big idea in ONE sentence;
  "ar": the same big idea in one Arabic sentence, technical terms kept in English;
- "explain": 3 to 5 sentences that teach it properly — what it is, how it works and WHY, how a pilot uses it, what goes wrong if
+ "explain": 4 to 6 sentences that teach it properly — what it is, how it works and WHY, how a pilot uses it, what goes wrong if
             it is misunderstood. Precise and detailed, no filler;
+ "explain_ar": the same full explanation in clear, professional Arabic (4 to 6 sentences), FAA terms kept in English;
  "steps": only for a calculation or procedure — the ordered steps with the page's numbers, e.g. "1. …", "2. …";
  "notes": 1 to 3 short exam facts or traps (exact values from the page);
  "simple": one line "in plain words" — an everyday comparison;
@@ -84,6 +88,7 @@ idea is about it; never build an instrument or these scenes yourself from circle
     relative arrow lengths, e.g. "thrust":1.3,"drag":1 for accelerating)
  {"k":"airfoil","aoa":6,"stall":false}  wing section, chord line, relative wind, angle of attack, lift; "stall":true shows separation
  {"k":"pattern","dir":"left","rwy":"09","alt":1000}  traffic pattern seen from above with all legs and the 45° entry
+ {"k":"groundeffect"}  the wing high and within one wingspan of the ground: downwash, wingtip vortices, lift tilt, induced drag
  {"k":"altimeter","x":0.3,"y":0.5,"r":0.32,"alt":4500,"set":"29.92"}  three-pointer altimeter showing that exact altitude
  {"k":"airspeed","x":…,"y":…,"r":0.32,"v":95,"vso":40,"vfe":85,"vs1":48,"vno":127,"vne":160}  arcs only from the page's own speeds
  {"k":"attitude","x":…,"y":…,"r":0.32,"pitch":5,"bank":20}   {"k":"heading","x":…,"y":…,"r":0.32,"hdg":270}
@@ -92,7 +97,7 @@ idea is about it; never build an instrument or these scenes yourself from circle
 Then add 2 to 5 CALLOUTS that explain the parts — the app places the words where they are clear and draws the arrow:
  {"k":"note","t":"short explanation (2 to 7 words)","to":"plane"}   "to" is a named spot, or [x,y] in the box
  named spots: altitudes: plane, sea, ground, true, absolute, sdp, pressure, density; forces: lift, weight, thrust, drag, cg;
- airfoil: le, te, chord, upper, lower, lift, aoa, wind; pattern: runway, upwind, crosswind, downwind, base, final, entry;
+ airfoil: le, te, chord, upper, lower, lift, aoa, wind; groundeffect: high, low, downwash, vortex, lift, lowlift, ground; pattern: runway, upwind, crosswind, downwind, base, final, entry;
  instruments: altimeter, 100s, 1000s, 10000s, kollsman, airspeed, vso, vfe, vs1, vno, vne, attitude, horizon, miniature, bank,
  heading, lubber, vsi, gauge.
 Only when no scene fits, draw it yourself SIMPLY (6 to 16 items) in a box where x runs 0..1 left to right and y 0..1 top to bottom:
@@ -102,14 +107,15 @@ Only when no scene fits, draw it yourself SIMPLY (6 to 16 items) in a box where 
  {"k":"mountain","p":[x1,x2],"h":0.4,"y":0.85} {"k":"ground","y":0.85} {"k":"sea","y":0.94} {"k":"runway","p":[x1,y,x2]}
  {"k":"check","x":…,"y":…} {"k":"cross","x":…,"y":…}
  Keep free drawings clean: a few big shapes, nothing crowded, everything measured from the right reference.
-Any item may add "c":"red" (key point / warning), "c":"green" (correct, safe) or "c":"black"; text or a note may add "hl":true.
+Colour with meaning — any item may add "c": "red" (key point, warning, danger), "green" (correct, safe, airflow), "purple",
+"orange", "teal", "brown" (terrain) or "black"; use 3 or more colours on a card so the parts stand apart. Text or a note may add "hl":true.
 
 ACCURACY FIRST: every fact, number, unit and term must match the page and FAA sources (PHAK, AFH, AIM, 14 CFR); use the page's
 own numbers; never invent aircraft figures. If the page shows a figure, teach what it shows, correctly. Check each drawing: is every
 height measured from the right reference, is every instrument reading exactly the value in the text?
 
 Reply with ONLY this JSON, no prose, no code fences:
-{"title":"…","cards":[{"title":"…","big":"…","ar":"…","explain":"…","steps":["…"],"notes":["…"],"simple":"…","remember":"…","sketch":[…]}]}
+{"title":"…","cards":[{"title":"…","big":"…","ar":"…","explain":"…","explain_ar":"…","steps":["…"],"notes":["…"],"simple":"…","remember":"…","sketch":[…]}]}
 
 THE PAGE:
 $pageText"""
@@ -169,13 +175,16 @@ $pageText"""
         if (a.length() == 0) { Toast.makeText(act, "No saved cards yet — tap ☆ on a card to keep it", Toast.LENGTH_LONG).show(); return }
         val cards = JSONArray(); val froms = ArrayList<String>(); val ars = ArrayList<Boolean>()
         for (i in 0 until a.length()) a.optJSONObject(i)?.let { cards.put(it.optJSONObject("card")); froms.add(it.optString("from")); ars.add(it.optBoolean("ar")) }
-        show(act, JSONObject().put("title", "My cards").put("cards", cards), "My cards", froms, ars)
+        // Writing on a kept card is kept with it.
+        show(act, JSONObject().put("title", "My cards").put("cards", cards), "My cards", froms, ars) {
+            VaultLock.prefs(act).edit().putString(SAVED, a.toString()).apply()
+        }
     }
 
     // ---------------------------------------------------------------- the viewer
 
     /** The cards, one at a time on a notebook page: swipe or ‹ › to turn, ☆ to keep, ↻ to draw it again. */
-    fun show(act: Activity, deck: JSONObject, from: String, froms: List<String>? = null, ars: List<Boolean>? = null) {
+    fun show(act: Activity, deck: JSONObject, from: String, froms: List<String>? = null, ars: List<Boolean>? = null, onChange: (() -> Unit)? = null) {
         val cards = deck.optJSONArray("cards") ?: return
         if (cards.length() == 0) return
         val d = act.resources.displayMetrics.density
@@ -200,6 +209,8 @@ $pageText"""
         top.addView(count)
         val star = topBtn("☆") {}
         val redraw = topBtn("↻") {}
+        val penBtn = topBtn("✎") {}
+        top.addView(penBtn, LinearLayout.LayoutParams(dp(42f), dp(38f)).apply { marginEnd = dp(6f) })
         top.addView(redraw, LinearLayout.LayoutParams(dp(42f), dp(38f)).apply { marginEnd = dp(6f) })
         top.addView(star, LinearLayout.LayoutParams(dp(42f), dp(38f)).apply { marginEnd = dp(6f) })
         val saveAll = topBtn("★ All") {}
@@ -208,9 +219,36 @@ $pageText"""
         top.addView(topBtn("✕") { dlg.dismiss() }, LinearLayout.LayoutParams(dp(42f), dp(38f)))
         root.addView(top)
 
-        // The page.
+        // The pen: write on the card in a few colours, a highlighter, undo and clear.
+        val layer = InkLayer(act).apply { changed = onChange }
+        val tools = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(12f), 0, dp(8f), dp(6f)); visibility = View.GONE }
+        val swatches = ArrayList<Pair<TextView, Int>>()
+        fun paintTools() { for ((v, c) in swatches) v.alpha = if ((layer.hl && c == 0) || (!layer.hl && c == layer.colour)) 1f else 0.45f }
+        for (c in listOf(INK, RED, GREEN, BLACK, ORANGE, PURPLE, TEAL)) {
+            val v = TextView(act).apply { text = "●"; textSize = 26f; setTextColor(c); gravity = Gravity.CENTER
+                setOnClickListener { layer.colour = c; layer.hl = false; paintTools() } }
+            swatches.add(v to c); tools.addView(v, LinearLayout.LayoutParams(dp(40f), dp(40f)))
+        }
+        val hlBtn = topBtn("🖍") { layer.hl = true; paintTools() }
+        swatches.add(hlBtn to 0)
+        tools.addView(hlBtn, LinearLayout.LayoutParams(dp(44f), dp(36f)).apply { marginStart = dp(6f) })
+        tools.addView(topBtn("↶") { layer.undo() }, LinearLayout.LayoutParams(dp(44f), dp(36f)).apply { marginStart = dp(10f) })
+        tools.addView(topBtn("🗑") { layer.clear() }, LinearLayout.LayoutParams(dp(44f), dp(36f)).apply { marginStart = dp(6f) })
+        paintTools()
+        root.addView(tools)
+        penBtn.setOnClickListener {
+            layer.on = !layer.on
+            tools.visibility = if (layer.on) View.VISIBLE else View.GONE
+            penBtn.background = EfbUi.cardBg(act, if (layer.on) 0xFF2F6FE0.toInt() else 0x33FFFFFF, 18)
+            Toast.makeText(act, if (layer.on) "✎ Pen on — write on the card; tap ✎ again to scroll" else "Pen off", Toast.LENGTH_SHORT).show()
+        }
+
+        // The page, with the pen's layer over it.
         val paper = Paper(act)
-        val scroll = ScrollView(act).apply { isFillViewport = true; addView(paper) }
+        val sheetFrame = FrameLayout(act)
+        sheetFrame.addView(paper, FrameLayout.LayoutParams(-1, -2))
+        sheetFrame.addView(layer, FrameLayout.LayoutParams(-1, -1))
+        val scroll = ScrollView(act).apply { isFillViewport = true; addView(sheetFrame) }
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f).apply { setMargins(dp(10f), dp(2f), dp(10f), dp(6f)) })
 
         // The bottom: back, the dots, on.
@@ -238,6 +276,7 @@ $pageText"""
             dots.text = (0 until cards.length()).joinToString(" ") { if (it == i) "●" else "○" }
             prev.alpha = if (i > 0) 1f else 0.35f; next.alpha = if (i < cards.length() - 1) 1f else 0.35f
             paintStar()
+            layer.load(card)
             paper.removeAllViews()
             fun ink(t: CharSequence, size: Float, colour: Int = INK, bold: Boolean = false, rtl: Boolean = false) = TextView(act).apply {
                 text = t; textSize = size; setTextColor(colour); typeface = if (bold) handBold else hand
@@ -257,6 +296,9 @@ $pageText"""
             paper.addView(sb, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12f) })
             card.optString("explain").takeIf { it.isNotBlank() }?.let {
                 paper.addView(ink(bidi(it, ar), 19f, BLACK, rtl = ar), LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10f) })
+            }
+            card.optString("explain_ar").takeIf { it.isNotBlank() && !ar }?.let {
+                paper.addView(ink(bidi(it, true), 18f, 0xFF3C4350.toInt(), rtl = true), LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10f) })
             }
             card.optJSONArray("steps")?.let { n ->
                 for (k in 0 until n.length()) n.optString(k).takeIf { it.isNotBlank() }?.let {
@@ -337,14 +379,76 @@ $pageText"""
             orientation = VERTICAL
             setWillNotDraw(false)
             background = EfbUi.cardBg(ctx, PAPER, 6)
-            setPadding((34 * d).toInt(), (22 * d).toInt(), (16 * d).toInt(), (28 * d).toInt())
+            setPadding((22 * d).toInt(), (22 * d).toInt(), (18 * d).toInt(), (28 * d).toInt())
         }
+        override fun onDraw(c: Canvas) { super.onDraw(c) }
+    }
+
+    /** The pilot's own writing over a card, kept with the card as fractions of its width. */
+    private class InkLayer(ctx: Context) : View(ctx) {
+        private val d = ctx.resources.displayMetrics.density
+        var on = false
+        var colour = INK
+        var hl = false
+        var changed: (() -> Unit)? = null
+        private var card: JSONObject? = null
+        private class Stroke(val c: Int, val w: Float, val p: ArrayList<Float>)
+        private val strokes = ArrayList<Stroke>()
+        private var cur: Stroke? = null
+        private val pen = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND }
+
+        fun load(c: JSONObject) {
+            card = c; strokes.clear(); cur = null
+            c.optJSONArray("ink")?.let { a ->
+                for (i in 0 until a.length()) a.optJSONObject(i)?.let { o ->
+                    val pts = ArrayList<Float>()
+                    o.optJSONArray("p")?.let { q -> for (k in 0 until q.length()) pts.add(q.optDouble(k).toFloat()) }
+                    strokes.add(Stroke(o.optInt("c", INK), o.optDouble("w", 2.6).toFloat(), pts))
+                }
+            }
+            invalidate()
+        }
+        private fun store() {
+            val a = JSONArray()
+            for (st in strokes) {
+                val q = JSONArray(); for (v in st.p) q.put(Math.round(v * 10000.0) / 10000.0)
+                a.put(JSONObject().put("c", st.c).put("w", st.w.toDouble()).put("p", q))
+            }
+            card?.put("ink", a)
+            changed?.invoke()
+        }
+        fun undo() { if (strokes.isNotEmpty()) { strokes.removeAt(strokes.size - 1); store(); invalidate() } }
+        fun clear() { if (strokes.isNotEmpty()) { strokes.clear(); store(); invalidate() } }
+
+        override fun onTouchEvent(e: MotionEvent): Boolean {
+            if (!on) return false
+            val w = width.toFloat().coerceAtLeast(1f)
+            when (e.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    parent?.requestDisallowInterceptTouchEvent(true)
+                    val st = Stroke(if (hl) 0x66FFD60A else colour, if (hl) 18f else 2.8f, arrayListOf(e.x / w, e.y / w))
+                    strokes.add(st); cur = st; invalidate()
+                }
+                MotionEvent.ACTION_MOVE -> cur?.let { st ->
+                    for (h in 0 until e.historySize) { st.p.add(e.getHistoricalX(h) / w); st.p.add(e.getHistoricalY(h) / w) }
+                    st.p.add(e.x / w); st.p.add(e.y / w); invalidate()
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> if (cur != null) { cur = null; store() }
+            }
+            return true
+        }
+
         override fun onDraw(c: Canvas) {
-            val step = 30 * d
-            var y = 52 * d
-            while (y < height - 6 * d) { c.drawLine(6 * d, y, width - 6 * d, y, rule); y += step }
-            c.drawLine(24 * d, 0f, 24 * d, height.toFloat(), margin)
-            super.onDraw(c)
+            val w = width.toFloat()
+            for (st in strokes) {
+                val p = st.p; if (p.size < 2) continue
+                pen.color = st.c; pen.strokeWidth = st.w * d
+                val path = Path(); path.moveTo(p[0] * w, p[1] * w)
+                var i = 2
+                while (i + 1 < p.size) { path.lineTo(p[i] * w, p[i + 1] * w); i += 2 }
+                if (p.size == 2) path.lineTo(p[0] * w + 0.5f, p[1] * w)
+                c.drawPath(path, pen)
+            }
         }
     }
 
@@ -390,7 +494,9 @@ $pageText"""
             setMeasuredDimension(width, minOf((width * 0.62f).toInt(), (screenH * 0.62f).toInt()).coerceAtLeast((220 * d).toInt()))
         }
 
-        private fun colourOf(o: JSONObject) = when (o.optString("c")) { "red" -> RED; "green" -> GREEN; "black" -> BLACK; else -> INK }
+        private fun colourOf(o: JSONObject) = when (o.optString("c").lowercase()) {
+            "red" -> RED; "green" -> GREEN; "black" -> BLACK; "purple" -> PURPLE; "orange" -> ORANGE; "teal" -> TEAL; "brown" -> BROWN; else -> INK
+        }
 
         /** A little unevenness, the same every time for the same drawing. */
         private val rnd = java.util.Random(items.toString().hashCode().toLong())
@@ -473,6 +579,7 @@ $pageText"""
         private val out = ArrayList<Op>()
         private val words = ArrayList<Word>()
         private val inkBoxes = ArrayList<RectF>()
+        private val solid = ArrayList<RectF>()
         private val textBoxes = ArrayList<RectF>()
         private val leaders = ArrayList<FloatArray>()
         private val anchors = HashMap<String, Pair<Float, Float>>()
@@ -535,7 +642,7 @@ $pageText"""
             bw = width.toFloat(); bh = height.toFloat()
             if (bw <= 0f) return
             kk = scaleOf()
-            out.clear(); words.clear(); inkBoxes.clear(); textBoxes.clear(); leaders.clear(); anchors.clear(); planes.clear(); surfaces.clear()
+            out.clear(); words.clear(); inkBoxes.clear(); solid.clear(); textBoxes.clear(); leaders.clear(); anchors.clear(); planes.clear(); surfaces.clear()
             val dims = ArrayList<JSONObject>()
             for (i in 0 until items.length()) {
                 val o = items.optJSONObject(i) ?: continue
@@ -546,6 +653,7 @@ $pageText"""
                     "forces" -> sceneForces(o, region(o))
                     "airfoil" -> sceneAirfoil(o, region(o))
                     "pattern" -> scenePattern(o, region(o))
+                    "groundeffect" -> sceneGroundEffect(o, region(o))
                     // Instruments.
                     "altimeter" -> altimeter(X(o.optDouble("x", 0.5 * kk)), Y(o.optDouble("y", 0.5 * kk)), S(o.optDouble("r", 0.3)),
                         o.optDouble("alt", 0.0), o.optString("set", "29.92"), col)
@@ -724,6 +832,7 @@ $pageText"""
                     if (r.left < 2 * d || r.right > bw - 2 * d || r.top < 2 * d || r.bottom > bh - 2 * d) return 1e9f
                     var c = 0f
                     for (b in textBoxes) if (RectF.intersects(b, r)) c += 5000f
+                    for (b in solid) if (RectF.intersects(b, r)) c += 4000f
                     for (b in inkBoxes) if (RectF.intersects(b, r)) c += 220f
                     return c
                 }
@@ -739,7 +848,10 @@ $pageText"""
                     val (tx, ty) = to
                     val cands = ArrayList<Pair<Float, Float>>()
                     if (w.toName == null) cands.add(w.x to w.y)
-                    for (rad in listOf(34f, 56f, 84f, 118f, 160f, 210f)) for (n in 0 until 16) {
+                    // Beside the page's edges too, so words can stand clear of a big dial.
+                    var yy = -6
+                    while (yy <= 6) { val y = ty + yy * sz * 1.2f + sz * 0.35f; cands.add(pad to y); cands.add(bw - pad - tw to y); yy++ }
+                    for (rad in listOf(34f, 56f, 84f, 118f, 160f, 210f, 270f, 340f)) for (n in 0 until 16) {
                         val a = n * Math.PI / 8; val ca = cos(a).toFloat(); val sa = sin(a).toFloat()
                         val px = tx + rad * d * ca; val py = ty + rad * d * sa
                         val x = when { ca > 0.35f -> px + 3 * d; ca < -0.35f -> px - tw - 3 * d; else -> px - tw / 2 }
@@ -908,6 +1020,55 @@ $pageText"""
             anchors["lift"] = cp; anchors["aoa"] = lx + 0.62f * c to ly; anchors["wind"] = R.left + 0.1f * R.width() to ly
         }
 
+        /** A curl of a wingtip vortex, turning down. */
+        private fun curl(x: Float, y: Float, r: Float, col: Int) {
+            val p = Path(); p.addArc(RectF(x - r, y - r, x + r, y + r), 180f, 200f)
+            val a = Math.toRadians(20.0); val ex = (x + r * cos(a)).toFloat(); val ey = (y + r * sin(a)).toFloat()
+            arrowHead(p, ex + r * 0.3f, ey - r * 0.4f, ex, ey, r * 0.45f)
+            ink(p, col, 2.2f * d)
+        }
+
+        /** Ground effect: the same wing high and near the ground — downwash, vortices, the tilt of lift, induced drag. */
+        private fun sceneGroundEffect(o: JSONObject, R: RectF) {
+            val half = R.height() / 2f
+            for (low in listOf(false, true)) {
+                val top = R.top + (if (low) half else 0f); val bot = top + half
+                val s = minOf(R.width() * 0.34f, half * 0.9f)
+                val cx = R.left + R.width() * 0.56f
+                val gy = bot - 10 * d
+                val cy = if (low) gy - s * 0.42f else top + half * 0.62f
+                if (low) {
+                    val g = shaky(listOf(R.left to gy, R.right to gy)); var x = R.left + 10 * d
+                    while (x < R.right) { g.moveTo(x, gy); g.lineTo(x - 6 * d, gy + 7 * d); x += 15 * d }
+                    ink(g, BROWN)
+                } else ink(shaky(listOf(R.left + 6 * d to bot - 2 * d, R.right - 6 * d to bot - 2 * d)), 0xFFB8BEC8.toInt(), 1f * d)
+                ink(plane(cx, cy, s, 0f, false), 0xFF8C96A6.toInt(), 2f * d)
+                val wx = cx + s * 0.05f; val wy = cy - s * 0.03f
+                // The airflow: over the wing and pushed down behind it — far less when the ground is close.
+                val drop = if (low) s * 0.12f else s * 0.5f
+                ink(smooth(listOf(R.right - 4 * d to wy + s * 0.12f, wx + s * 0.4f to wy + s * 0.02f, wx to wy - s * 0.04f,
+                    wx - s * 0.5f to wy + drop * 0.35f, R.left + R.width() * 0.08f to wy + drop)), GREEN, 2.4f * d)
+                arrowPx(R.left + R.width() * 0.12f, wy + drop * 0.97f, R.left + R.width() * 0.06f, wy + drop * 1.02f, GREEN, 2.4f * d)
+                val n = if (low) 3 else 5
+                for (k in 0 until n) {
+                    val f = (k + 1f) / (n + 1)
+                    val x = wx - f * s * 0.95f; val y = wy + drop * f * 0.7f
+                    curl(x, y + s * 0.04f, s * (if (low) 0.04f else 0.05f + 0.025f * k), RED)
+                }
+                // Lift: square to the relative wind it meets; tilted back by the downwash high up, nearly upright near the ground.
+                val tilt = Math.toRadians(if (low) 3.0 else 14.0); val L = s * 0.62f
+                arrowPx(wx, wy, wx, wy - L, BLACK, 1.8f * d, 9 * d)
+                val lx = wx - (L * sin(tilt)).toFloat(); val ly = wy - (L * cos(tilt)).toFloat()
+                arrowPx(wx, wy, lx, ly, GREEN, 3f * d, 11 * d)
+                words.add(Word(if (low) "Less induced drag near the ground" else "More induced drag (downwash)", R.left + 6 * d, top + 22 * d,
+                    if (low) GREEN else RED, 17f, true, 0))
+                if (low) {
+                    dimPx(cx + s * 0.85f, cy + s * 0.25f, gy, "within 1 wingspan", RED)
+                    anchors["ground"] = cx to gy; anchors["low"] = wx to wy; anchors["lowlift"] = lx to ly
+                } else { anchors["high"] = wx to wy; anchors["downwash"] = wx - s * 0.6f to wy + drop * 0.5f; anchors["vortex"] = wx - s * 0.5f to wy + drop * 0.4f; anchors["lift"] = lx to ly }
+            }
+        }
+
         /** A traffic pattern from above: the five legs flown round the runway, and the 45° entry to downwind. */
         private fun scenePattern(o: JSONObject, R: RectF) {
             val right = o.optString("dir").lowercase().startsWith("r")
@@ -946,9 +1107,11 @@ $pageText"""
 
         // ---------------------------------------------------------------- instruments
 
+        /** An instrument's case: a clean round bezel, and nothing written over its face. */
         private fun face(cx: Float, cy: Float, r: Float) {
-            ink(ring(cx, cy, r), BLACK, 2.2f * d)
-            inkBoxes.add(RectF(cx - r, cy - r, cx + r, cy + r))
+            val p = Path(); p.addCircle(cx, cy, r, Path.Direction.CW); p.addCircle(cx, cy, r * 1.04f, Path.Direction.CW)
+            out.add(Op(p, BLACK, 2f * d))
+            solid.add(RectF(cx - r * 1.06f, cy - r * 1.06f, cx + r * 1.06f, cy + r * 1.06f))
         }
 
         /** A true three-pointer: long hand the hundreds, short hand the thousands, thin hand the ten thousands. */
@@ -969,20 +1132,25 @@ $pageText"""
             // The Kollsman window, at three o'clock inside the numbers.
             out.add(Op(Path().apply { addRect(cx + r * 0.2f, cy - r * 0.09f, cx + r * 0.52f, cy + r * 0.09f, Path.Direction.CW) }, BLACK, 1.2f * d))
             fixedText(set, cx + r * 0.22f, cy + r * 0.05f, r * 0.11f)
-            fun hand(fr: Double, len: Float, w: Float, tri: Boolean) {
+            fun hand(fr: Double, len: Float, w: Float, tri: Boolean, hc: Int) {
                 val a = Math.toRadians(fr * 360 - 90)
                 val ex = (cx + len * r * cos(a)).toFloat(); val ey = (cy + len * r * sin(a)).toFloat()
                 val h = Path(); h.moveTo(cx, cy); h.lineTo(ex, ey)
                 if (tri) { val qx = (-sin(a)).toFloat() * r * 0.07f; val qy = cos(a).toFloat() * r * 0.07f
-                    h.moveTo(ex + qx, ey + qy); h.lineTo(ex + (cos(a)).toFloat() * r * 0.1f, ey + (sin(a)).toFloat() * r * 0.1f); h.lineTo(ex - qx, ey - qy) }
-                out.add(Op(h, col, w))
+                    h.moveTo(ex + qx, ey + qy); h.lineTo(ex + (cos(a)).toFloat() * r * 0.1f, ey + (sin(a)).toFloat() * r * 0.1f); h.lineTo(ex - qx, ey - qy); h.close() }
+                out.add(Op(h, hc, w))
             }
             val a = alt.coerceIn(0.0, 99999.0)
-            hand((a % 100000) / 100000.0, 0.88f, 1.2f * d, true)
-            hand((a % 10000) / 10000.0, 0.5f, 4.4f * d, false)
-            hand((a % 1000) / 1000.0, 0.8f, 2.2f * d, false)
+            // Each hand its own colour, so it is plain which is which.
+            hand((a % 100000) / 100000.0, 0.88f, 1.4f * d, true, PURPLE)
+            hand((a % 10000) / 10000.0, 0.5f, 4.6f * d, false, RED)
+            hand((a % 1000) / 1000.0, 0.8f, 2.4f * d, false, INK)
             out.add(Op(Path().apply { addCircle(cx, cy, r * 0.05f, Path.Direction.CW) }, col, 2f * d))
-            words.add(Word(String.format("%,d ft", a.toLong()), cx - r * 0.35f, cy + r + 24 * d, col, 18f, true, 0))
+            words.add(Word(String.format("%,d ft", a.toLong()), cx - r * 0.35f, cy + r + 26 * d, col, 19f, true, 0))
+            // A key to the hands, under the dial.
+            words.add(Word("━ 100 ft", cx - r * 1.05f, cy + r + 52 * d, INK, 15f, false, 0))
+            words.add(Word("━ 1,000 ft", cx - r * 0.3f, cy + r + 52 * d, RED, 15f, false, 0))
+            words.add(Word("━ 10,000 ft", cx + r * 0.55f, cy + r + 52 * d, PURPLE, 15f, false, 0))
             anchors["altimeter"] = cx to cy
             anchors["100s"] = (cx + 0.6f * r * cos(Math.toRadians((a % 1000) / 1000.0 * 360 - 90)).toFloat()) to (cy + 0.6f * r * sin(Math.toRadians((a % 1000) / 1000.0 * 360 - 90)).toFloat())
             anchors["1000s"] = (cx + 0.38f * r * cos(Math.toRadians((a % 10000) / 10000.0 * 360 - 90)).toFloat()) to (cy + 0.38f * r * sin(Math.toRadians((a % 10000) / 10000.0 * 360 - 90)).toFloat())
@@ -1128,7 +1296,7 @@ $pageText"""
                 val a = Math.toRadians(135.0 + n * 27)
                 p.moveTo((cx + r * 0.86f * cos(a)).toFloat(), (cy + r * 0.86f * sin(a)).toFloat()); p.lineTo((cx + r * cos(a)).toFloat(), (cy + r * sin(a)).toFloat())
             }
-            ink(p, BLACK, 1.8f * d); inkBoxes.add(RectF(cx - r, cy - r, cx + r, cy + r))
+            ink(p, BLACK, 1.8f * d); solid.add(RectF(cx - r, cy - r, cx + r, cy + r))
             for (n in 0..10 step 5) {
                 val a = Math.toRadians(135.0 + n * 27)
                 val num = mn + span * n / 10

@@ -1102,12 +1102,12 @@ class StudyBookReaderActivity : BaseActivity() {
             SketchCards.make(this, pageText(p)) { deck ->
                 if (deck == null) { Toast.makeText(this, "Could not draw them: ${SketchCards.lastProblem.ifEmpty { "try again" }}", Toast.LENGTH_LONG).show(); return@make }
                 p.put("cards", deck); save()
-                SketchCards.show(this, deck, p.optString("head").ifEmpty { p.optString("t", "Study book") })
+                SketchCards.show(this, deck, p.optString("head").ifEmpty { p.optString("t", "Study book") }) { save() }
             }
         }
         row.addView(chip(if (cardsReady() != null) "✏ Sketch cards" else "✏ Draw it as cards", 0xFFE0662B.toInt()) {
             val deck = cardsReady()
-            if (deck != null) SketchCards.show(this, deck, p.optString("head").ifEmpty { p.optString("t", "Study book") }) else makeCards()
+            if (deck != null) SketchCards.show(this, deck, p.optString("head").ifEmpty { p.optString("t", "Study book") }) { save() } else makeCards()
         }.apply {
             // Held: draw them again from scratch.
             setOnLongClickListener { makeCards(); true }
