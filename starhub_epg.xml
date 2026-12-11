@@ -24,11 +24,6 @@
     <display-name lang="en">Hub Premier 6</display-name>
     <icon src="https://poster.starhubgo.com/Linear_Channels2/226_1920x1080_HTV.png?w=272" />
   </channel>
-  <programme start="20261210033000 +0000" stop="20261210040000 +0000" channel="HubPremier1.sg">
-    <title lang="en">PL STORIES</title>
-    <desc lang="en">As Manchester City embark on a new chapter, we celebrate the extraordinary legacy of Pep Guardiola, the visionary who transformed not only a football club, but the Premier League itself. From his formative years as a player and coach to redefining excelle</desc>
-    <category lang="en">Sport</category>
-  </programme>
   <programme start="20261210040000 +0000" stop="20261210043000 +0000" channel="HubPremier1.sg">
     <title lang="en">PL STORIES</title>
     <desc lang="en">From the tragic loss of his parents in a car accident to financial ruin, Acun Ilicali's extraordinary journey is one of resilience and reinvention. Overcoming adversity to build a global television empire, the Turkish media mogul is now embracing his pass</desc>
@@ -654,8 +649,9 @@
     <desc lang="en">The Weekend Wrap features insightful debate and expert analysis from the Premier League Live pundits around the weekend's fixtures.</desc>
     <category lang="en">Sport</category>
   </programme>
-  <programme start="20261209220000 +0000" stop="20261210040000 +0000" channel="HubPremier2.sg">
-    <title lang="en">End of Transmission</title>
+  <programme start="20261214040000 +0000" stop="20261214043000 +0000" channel="HubPremier1.sg">
+    <title lang="en">THE BIG INTERVIEW</title>
+    <desc lang="en">From a fruit-and-veg stall to leading his hometown club to the Premier League, Hull City captain Lewie Coyle reflects on a journey built on hard work and an unbreakable bond with his late father.</desc>
     <category lang="en">Sport</category>
   </programme>
   <programme start="20261210040000 +0000" stop="20261210100000 +0000" channel="HubPremier2.sg">
@@ -870,8 +866,9 @@
     <desc lang="en">Premier League 2026/27 · This is Manchester United’s sixth consecutive Premier League game starting the day in the relegation zone. Just six of their first 1,313 games in the competition had been in the bottom three (or bottom four in 1994-95).</desc>
     <category lang="en">Sport</category>
   </programme>
-  <programme start="20261209220000 +0000" stop="20261210040000 +0000" channel="HubPremier3.sg">
-    <title lang="en">End of Transmission</title>
+  <programme start="20261214040000 +0000" stop="20261214060000 +0000" channel="HubPremier2.sg">
+    <title lang="en">Coventry City vs Aston Villa (MW15)</title>
+    <desc lang="en">Premier League 2026/27 · This is the first league meeting between Coventry and Aston Villa since May 2001, and a 3-2 win for the Villans which confirmed Coventry’s relegation from the Premier League.</desc>
     <category lang="en">Sport</category>
   </programme>
   <programme start="20261210040000 +0000" stop="20261210100000 +0000" channel="HubPremier3.sg">
@@ -948,7 +945,7 @@
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
-  <programme start="20261209220000 +0000" stop="20261210040000 +0000" channel="HubPremier4.sg">
+  <programme start="20261214040000 +0000" stop="20261214100000 +0000" channel="HubPremier3.sg">
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
@@ -1026,7 +1023,7 @@
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
-  <programme start="20261209220000 +0000" stop="20261210040000 +0000" channel="HubPremier5.sg">
+  <programme start="20261214040000 +0000" stop="20261214100000 +0000" channel="HubPremier4.sg">
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
@@ -1094,7 +1091,7 @@
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
-  <programme start="20261209220000 +0000" stop="20261210040000 +0000" channel="HubPremier6.sg">
+  <programme start="20261214040000 +0000" stop="20261214100000 +0000" channel="HubPremier5.sg">
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
@@ -1159,6 +1156,10 @@
     <category lang="en">Sport</category>
   </programme>
   <programme start="20261213220000 +0000" stop="20261214040000 +0000" channel="HubPremier6.sg">
+    <title lang="en">End of Transmission</title>
+    <category lang="en">Sport</category>
+  </programme>
+  <programme start="20261214040000 +0000" stop="20261214100000 +0000" channel="HubPremier6.sg">
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
