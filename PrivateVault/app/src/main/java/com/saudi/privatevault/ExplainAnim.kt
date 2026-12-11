@@ -41,7 +41,12 @@ object ExplainAnim {
     fun prompt(ctx: Context, pageText: String): String {
         // Spoken in English always: the voice reads English well and the test is in English.
         val lang = "clear, simple English"
-        return """Make a SHORT, SIMPLE animated explainer (4 to 6 scenes, about 30 to 50 seconds spoken) of the idea behind this test question,
+        // A lesson page gets a shorter clip, like a looping GIF of the one idea it teaches.
+        val qa = pageText.trimStart().startsWith("QUESTION:")
+        val what = if (qa) "of the idea behind this test question" else
+            "of the ONE main idea in this lesson section (it is a lesson, not a question: there are no choices — " +
+            "in place of \"compare\" show the common mistake beside the right way; keep it to 3 or 4 scenes, about 20 to 30 seconds)"
+        return """Make a SHORT, SIMPLE animated explainer (4 to 6 scenes, about 30 to 50 seconds spoken) $what,
 like a flight-training app animation: one clear idea per scene, a moving picture, a few key numbers, easy to remember.
 The student should understand the idea and remember it — so be simple and concrete, no long talk.
 

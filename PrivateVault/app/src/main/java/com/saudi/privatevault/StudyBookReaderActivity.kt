@@ -1093,7 +1093,8 @@ class StudyBookReaderActivity : BaseActivity() {
         },
             LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(6) })
         // The animated explanation, made by the assistant on its own for every question in the book.
-        if (qa) row.addView(chip(if (!animOld(p)) "🎬 Animated explanation" else "🎬 Make animation", 0xFFE0662B.toInt()) {
+        // Every page has one: a question's is made by itself when it is opened, a lesson's when asked for.
+        row.addView(chip(if (!animOld(p)) "🎬 Animated explanation" else "🎬 Make animation", 0xFFE0662B.toInt()) {
             if (!animOld(p)) p.optJSONObject("anim")?.let { ExplainAnim.play(this, it) { save() }; return@chip }
             if (!Gemini.hasKey(this)) { AiKey.ask(this); return@chip }
             Toast.makeText(this, "🎬 Making the animation… (about 20 s)", Toast.LENGTH_LONG).show()
@@ -1171,14 +1172,19 @@ class StudyBookReaderActivity : BaseActivity() {
         sheet.addView(panel, android.widget.FrameLayout.LayoutParams(-2, -2))
         palView = panel
         // Where it was left, kept as a share of the page so it lands in the same place on any screen.
+        // Placed once it has its real size, and kept on the page whatever was saved.
         panel.visibility = View.INVISIBLE
-        panel.post {
-            val fx = prefs.getFloat("sb_pal_x", 0.5f); val fy = prefs.getFloat("sb_pal_y", 0.92f)
-            val maxX = (sheet.width - panel.width).coerceAtLeast(0); val maxY = (sheet.height - panel.height).coerceAtLeast(0)
-            panel.x = (fx * sheet.width - panel.width / 2f).coerceIn(0f, maxX.toFloat())
-            panel.y = (fy * sheet.height - panel.height / 2f).coerceIn(0f, maxY.toFloat())
-            panel.visibility = View.VISIBLE
-        }
+        panel.addOnLayoutChangeListener(object : View.OnLayoutChangeListener {
+            override fun onLayoutChange(v: View, l: Int, t: Int, r: Int, b: Int, ol: Int, ot: Int, or: Int, ob: Int) {
+                if (v.width == 0 || sheet.width == 0) return
+                v.removeOnLayoutChangeListener(this)
+                val fx = prefs.getFloat("sb_pal_x", 0.5f); val fy = prefs.getFloat("sb_pal_y", 0.92f)
+                val maxX = (sheet.width - v.width).coerceAtLeast(0); val maxY = (sheet.height - v.height).coerceAtLeast(0)
+                v.x = (fx * sheet.width - v.width / 2f).coerceIn(0f, maxX.toFloat())
+                v.y = (fy * sheet.height - v.height / 2f).coerceIn(0f, maxY.toFloat())
+                v.visibility = View.VISIBLE
+            }
+        })
     }
 
     /** Moves [panel] with the finger; a touch that does not travel counts as a tap and runs [tap]. */
