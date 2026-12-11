@@ -29,7 +29,7 @@ import java.util.Locale
  */
 object ExplainAnim {
     /** Bumped when the way animations are made gets better, so older ones are made again. */
-    const val VERSION = 11
+    const val VERSION = 12
 
     private val SYSTEM = "You are a senior FAA Gold Seal flight instructor (CFI, CFII) and ground school teacher, precise and professional, making a short whiteboard explainer for a student pilot " +
         "preparing for the FAA knowledge test. Use correct FAA and ICAO aviation terminology exactly as in the FAR/AIM, PHAK, AFH and " +
@@ -114,12 +114,56 @@ Also give "terms": the 3 to 5 key aviation words of this topic, each {"en":"…"
 Keep the whole reply compact, valid JSON (no comments, no trailing commas, escape any quote inside a string).
 Get the facts right; if the book's explanation is given, follow it.
 
-Format: {"title":"...","terms":[...],"scenes":[{"cap":"short step label","say":"narration","ar":"الشرح بالعربي","strip":{"LBL":"value"},"vis":{...},"draw":[...]}]}
+FLIGHT FILMS — make it feel like a professional flight-training video (Jeppesen / King style), not a slideshow:
+whenever the idea is about flying the airplane (takeoff, climb, landing, flare, float, ground effect, go-around, slips,
+crosswind, the pattern, turns, steep turns, slow flight, stalls, emergencies, performance, wind drift), give 1 to 3 scenes
+a "clip": the real airplane flying it, with its altitude, airspeed, pitch and flaps shown live. Either
+ a ready film by id: {"id":"…"} — one of: ${clipIds()}
+ or your own side-view flight: {"keys":[[t,x,y,pitch,ias,flaps], …],"seconds":8,"runway":[x1,x2],"phases":[[0,"label"],[0.5,"label"]]}
+   where t runs 0..1, x is feet along the ground, y feet above it, pitch degrees nose-up, ias knots, flaps degrees;
+   at least 4 keys, realistic numbers for a light-sport trainer only where the page gives none, and phases of 2 to 5 words.
+A scene with a clip still has "cap", "say" and "ar"; its "say" talks over the film. Other scenes use "vis" or "draw" as before.
+Make 5 to 8 scenes for a full, connected story: open with the situation, build the idea, show it flown, end with the points.
+
+Format: {"title":"...","terms":[...],"scenes":[{"cap":"short step label","say":"narration","ar":"الشرح بالعربي","strip":{"LBL":"value"},"vis":{...},"draw":[...],"clip":{...}}]}
 
 $pageText"""
     }
 
     fun system() = SYSTEM + "\n" + AvKnow.PRIMER
+
+    /** The ready flight films the assistant may name, as "id (what it shows)". */
+    private fun clipIds() = Maneuvers.ALL.joinToString(", ") { "${it.id} (${it.title})" }
+
+    /**
+     * A scene's flight film: one of the maneuver films by id, or a side view flown through the
+     * assistant's own keys. Null when the scene has none or it cannot be flown.
+     */
+    fun clipOf(sc: JSONObject): ManeuverAnim? {
+        val c = sc.optJSONObject("clip") ?: return null
+        c.optString("id").takeIf { it.isNotEmpty() }?.let { id ->
+            return Maneuvers.ALL.firstOrNull { it.id == id }?.let { m -> try { m.anim() } catch (e: Exception) { null } }
+        }
+        val ks = c.optJSONArray("keys") ?: return null
+        val keys = ArrayList<ProfileKeys.Key>()
+        for (i in 0 until ks.length()) {
+            val k = ks.optJSONArray(i) ?: continue
+            if (k.length() < 5) continue
+            keys.add(ProfileKeys.Key(k.optDouble(0).toFloat().coerceIn(0f, 1f), k.optDouble(1).toFloat(), k.optDouble(2).toFloat().coerceAtLeast(0f),
+                k.optDouble(3).toFloat().coerceIn(-30f, 40f), k.optDouble(4).toFloat().coerceIn(0f, 250f), k.optInt(5, 0)))
+        }
+        if (keys.size < 2) return null
+        keys.sortBy { it.t }
+        return try {
+            ProfileKeys(c.optDouble("seconds", 8.0).toFloat().coerceIn(4f, 20f), keys).apply {
+                c.optJSONArray("runway")?.let { r -> if (r.length() >= 2) scene.runway = floatArrayOf(r.optDouble(0).toFloat(), r.optDouble(1).toFloat()) }
+                if (scene.runway == null && keys.all { it.y > 200f }) scene.horizonOnly = true
+                val ph = ArrayList<Pair<Float, String>>()
+                c.optJSONArray("phases")?.let { a -> for (i in 0 until a.length()) a.optJSONArray(i)?.let { ph.add(it.optDouble(0).toFloat() to it.optString(1)) } }
+                phases = ph.sortedBy { it.first }
+            }
+        } catch (e: Exception) { null }
+    }
 
     /** The story from the assistant's reply, or null when it is not a usable one. */
     fun parse(raw: String?): JSONObject? {
@@ -273,7 +317,12 @@ $pageText"""
         }
         colm.addView(title, LinearLayout.LayoutParams(-1, -2))
         val board = Board(act)
-        colm.addView(board, LinearLayout.LayoutParams(-1, 0, 1f))
+        // The flight film plays over the board for scenes that have one, the airplane flying the idea.
+        val stage = FrameLayout(act)
+        stage.addView(board, FrameLayout.LayoutParams(-1, -1))
+        val film = ManeuverAnimationView(act).apply { visibility = View.GONE; setBackgroundColor(0xFF0B1220.toInt()) }
+        stage.addView(film, FrameLayout.LayoutParams(-1, -1))
+        colm.addView(stage, LinearLayout.LayoutParams(-1, 0, 1f))
         val subs = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(0xF2000000.toInt()) }
         val cap = TextView(act).apply {
             setTextColor(0xFFFFFFFF.toInt()); textSize = 19f; gravity = Gravity.CENTER
@@ -341,6 +390,15 @@ $pageText"""
             board.start(withPicture(sc), est, visOf(sc))
             board.label(sc.optString("cap"), sc.optJSONObject("strip"), i, scenes.length())
             board.theme(sc.optString("theme"))
+            // A flight film for the scene, faded in; otherwise the drawn picture, faded in.
+            val clip = clipOf(sc)
+            if (clip != null) {
+                film.anim = clip; film.speed = speed; film.playing = !paused
+                film.visibility = View.VISIBLE; film.alpha = 0f; film.animate().alpha(1f).setDuration(450).start()
+            } else {
+                film.animate().cancel(); film.visibility = View.GONE; film.anim = null
+                board.alpha = 0f; board.animate().alpha(1f).setDuration(380).start()
+            }
             val t = tts
             if (!speak) return
             // The next sentence is made while this one plays.
@@ -411,6 +469,7 @@ $pageText"""
             paused = !paused
             pp.text = if (paused) "▶" else "⏸"
             board.frozen = paused
+            if (film.anim != null) film.playing = !paused
             if (paused) { gen++; hush() } else show(at)
         }
         // Dragging the bar: the picture follows the finger; let go and it plays on from there.
@@ -487,7 +546,7 @@ $pageText"""
                 .setMessage(sc?.toString(2) ?: "—").setPositiveButton("OK", null).show()
         }, lp())
         bar.addView(btn("✕") { dlg.dismiss() }, LinearLayout.LayoutParams((44 * d).toInt(), (44 * d).toInt()))
-        dlg.setOnDismissListener { gen++; hush(); tts?.shutdown(); main.removeCallbacksAndMessages(null) }
+        dlg.setOnDismissListener { gen++; hush(); film.playing = false; tts?.shutdown(); main.removeCallbacksAndMessages(null) }
         dlg.setContentView(box)
         dlg.show()
         if (lang > 0) needArabic { }
