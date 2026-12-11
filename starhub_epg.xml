@@ -24,11 +24,6 @@
     <display-name lang="en">Hub Premier 6</display-name>
     <icon src="https://poster.starhubgo.com/Linear_Channels2/226_1920x1080_HTV.png?w=272" />
   </channel>
-  <programme start="20261210010000 +0000" stop="20261210020000 +0000" channel="HubPremier1.sg">
-    <title lang="en">THE CATCH-UP SHOW</title>
-    <desc lang="en">The Catch-Up Show is your chance to relive the 'best bits'  from across the Premier League week with a compilation of all PLP content and programming.</desc>
-    <category lang="en">Sport</category>
-  </programme>
   <programme start="20261210020000 +0000" stop="20261210030000 +0000" channel="HubPremier1.sg">
     <title lang="en">PL MOMENTS</title>
     <desc lang="en">Premier League and World Cup winner Emmanuel Petit counts down his ten favourite Premier League moments. From Highbury to Stamford Bridge, the French midfielder shares the stories behind his picks and recalls what made each one special during his time wit</desc>
@@ -654,6 +649,11 @@
     <desc lang="en">Each Premier League game from the 2026/27 season condensed into an individual 26-minute highlights show.</desc>
     <category lang="en">Sport</category>
   </programme>
+  <programme start="20261214020000 +0000" stop="20261214023000 +0000" channel="HubPremier1.sg">
+    <title lang="en">MATCH HIGHLIGHTS 26/27 MW15 Sunderland v Nottingham Forest</title>
+    <desc lang="en">Each Premier League game from the 2026/27 season condensed into an individual 26-minute highlights show.</desc>
+    <category lang="en">Sport</category>
+  </programme>
   <programme start="20261209220000 +0000" stop="20261210040000 +0000" channel="HubPremier2.sg">
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
@@ -863,6 +863,11 @@
   <programme start="20261214000000 +0000" stop="20261214020000 +0000" channel="HubPremier2.sg">
     <title lang="en">Arsenal vs Bournemouth (MW15)</title>
     <desc lang="en">Premier League 2026/27 · Having lost just one of their first 14 Premier League meetings with Bournemouth (W11 D2), Arsenal have now lost three of their last four against the Cherries (W1).</desc>
+    <category lang="en">Sport</category>
+  </programme>
+  <programme start="20261214020000 +0000" stop="20261214040000 +0000" channel="HubPremier2.sg">
+    <title lang="en">Crystal Palace vs Manchester United (MW15)</title>
+    <desc lang="en">Premier League 2026/27 · This is Manchester United’s sixth consecutive Premier League game starting the day in the relegation zone. Just six of their first 1,313 games in the competition had been in the bottom three (or bottom four in 1994-95).</desc>
     <category lang="en">Sport</category>
   </programme>
   <programme start="20261209220000 +0000" stop="20261210040000 +0000" channel="HubPremier3.sg">
