@@ -202,6 +202,13 @@ class StudyBookReaderActivity : BaseActivity() {
         mid.setOnClickListener { titles() }
         mid.addView(EfbUi.text(this, if (pos >= 0) "page ${pos + 1} of ${vis.size}" else "page ${at + 1} of ${pages.length()}", 11f, 0xFFA9B6C3.toInt()).apply { gravity = Gravity.CENTER })
         head.addView(mid, LinearLayout.LayoutParams(0, -2, 1f))
+        // Translation on the page: off until it is wanted, so the text reads and selects as normal.
+        val tr = prefs.getBoolean("sb_translate", false)
+        head.addView(chip("🌐", if (tr) 0xFF30A46C.toInt() else 0xFF2A3B4D.toInt()) {
+            prefs.edit().putBoolean("sb_translate", !tr).apply()
+            Toast.makeText(this, if (!tr) "🌐 Translate on — rest the pen on a word, or select text" else "Translate off", Toast.LENGTH_SHORT).show()
+            paint()
+        }, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(6) })
         head.addView(chip("📑", 0xFF8E5CF7.toInt()) { contents() },
             LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(6) })
         head.addView(chip("PDF", 0xFF2D7FF9.toInt()) { exportPdf() },
@@ -229,7 +236,7 @@ class StudyBookReaderActivity : BaseActivity() {
         figure(col, p)
         aiBlock(col, p)
         myNote(col, p)
-        wordTranslate(col, col)
+        if (prefs.getBoolean("sb_translate", false)) wordTranslate(col, col)
         val src = p.optString("u")
         if (src.isNotEmpty()) col.addView(EfbUi.text(this, src, 10.5f, 0xFF5D6873.toInt()).apply {
             maxLines = 2; setPadding(0, dp(16), 0, 0)
@@ -259,7 +266,7 @@ class StudyBookReaderActivity : BaseActivity() {
         body.addView(sheet, LinearLayout.LayoutParams(-1, 0, 1f))
 
         // ---- the pen tray, when the pen is out ----
-        if (drawing) body.addView(tray())
+        if (drawing) palette(sheet)
 
         // ---- what can be done with this page ----
         val acts = LinearLayout(this).apply {
@@ -1116,75 +1123,194 @@ class StudyBookReaderActivity : BaseActivity() {
             14.5f, if (mineTx.isBlank()) 0xFF6E7681.toInt() else 0xFFA5D6A7.toInt()))
     }
 
-    /** The colours, the nib, and the ways to take ink back off the page. */
-    private fun tray(): View {
-        val bar = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            setBackgroundColor(0xFF121820.toInt()); setPadding(dp(8), dp(7), dp(8), dp(7))
+    /**
+     * The pen palette, as on an iPad: a light, floating bar over the page with the three pens standing
+     * in it (the one in use raised), undo, clear, and the colour. Dragged anywhere by its grip; a tap
+     * on the grip folds it into a small round button that remembers where it was put.
+     */
+    private fun palette(sheet: android.widget.FrameLayout) {
+        val folded = prefs.getBoolean("sb_pal_min", false)
+        val panel: View = if (folded) paletteDot() else paletteBar()
+        sheet.addView(panel, android.widget.FrameLayout.LayoutParams(-2, -2))
+        // Where it was left, kept as a share of the page so it lands in the same place on any screen.
+        panel.visibility = View.INVISIBLE
+        panel.post {
+            val fx = prefs.getFloat("sb_pal_x", 0.5f); val fy = prefs.getFloat("sb_pal_y", 0.92f)
+            val maxX = (sheet.width - panel.width).coerceAtLeast(0); val maxY = (sheet.height - panel.height).coerceAtLeast(0)
+            panel.x = (fx * sheet.width - panel.width / 2f).coerceIn(0f, maxX.toFloat())
+            panel.y = (fy * sheet.height - panel.height / 2f).coerceIn(0f, maxY.toFloat())
+            panel.visibility = View.VISIBLE
         }
-        // One round button for the tool: pen, highlighter, or the hand that moves and resizes.
-        val icon = when { marker -> "🖍"; freePen -> "✍"; else -> "📏" }
-        bar.addView(TextView(this).apply {
-            text = icon; textSize = 20f; gravity = Gravity.CENTER
-            background = android.graphics.drawable.GradientDrawable().apply {
-                shape = android.graphics.drawable.GradientDrawable.OVAL
-                setColor(0xFF2A313B.toInt()); setStroke(dp(2), ink)
-            }
-            setOnClickListener { v -> toolPicker(v) }
-        }, LinearLayout.LayoutParams(dp(44), dp(44)).apply { marginEnd = dp(10) })
-        // The colours, as they were.
-        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        for (c in COLOURS) {
-            row.addView(View(this).apply {
-                background = android.graphics.drawable.GradientDrawable().apply {
-                    shape = android.graphics.drawable.GradientDrawable.OVAL
-                    setColor(c)
-                    if (c == ink) setStroke(dp(3), 0xFFFFFFFF.toInt()) else setStroke(dp(1), 0x44FFFFFF)
+    }
+
+    /** Moves [panel] with the finger; a touch that does not travel counts as a tap and runs [tap]. */
+    @android.annotation.SuppressLint("ClickableViewAccessibility")
+    private fun dragger(handle: View, panel: View, tap: () -> Unit) {
+        var dx = 0f; var dy = 0f; var sx = 0f; var sy = 0f; var moved = false
+        val slop = dp(6)
+        handle.setOnTouchListener { _, e ->
+            val host = panel.parent as? View ?: return@setOnTouchListener false
+            when (e.actionMasked) {
+                MotionEvent.ACTION_DOWN -> { dx = panel.x - e.rawX; dy = panel.y - e.rawY; sx = e.rawX; sy = e.rawY; moved = false }
+                MotionEvent.ACTION_MOVE -> {
+                    if (!moved && (kotlin.math.abs(e.rawX - sx) > slop || kotlin.math.abs(e.rawY - sy) > slop)) moved = true
+                    if (moved) {
+                        panel.x = (e.rawX + dx).coerceIn(0f, (host.width - panel.width).coerceAtLeast(0).toFloat())
+                        panel.y = (e.rawY + dy).coerceIn(0f, (host.height - panel.height).coerceAtLeast(0).toFloat())
+                    }
                 }
-                setOnClickListener { ink = c; sketch?.colour = c; paintTray(row) }
-            }, LinearLayout.LayoutParams(dp(26), dp(26)).apply { marginEnd = dp(7) })
+                MotionEvent.ACTION_UP -> {
+                    if (moved) prefs.edit()
+                        .putFloat("sb_pal_x", (panel.x + panel.width / 2f) / host.width.coerceAtLeast(1))
+                        .putFloat("sb_pal_y", (panel.y + panel.height / 2f) / host.height.coerceAtLeast(1)).apply()
+                    else tap()
+                }
+            }
+            true
         }
-        bar.addView(HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(row) },
-            LinearLayout.LayoutParams(0, -2, 1f))
-        bar.addView(chip("↶", 0xFF2A313B.toInt()) { sketch?.undo() },
-            LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(6); marginEnd = dp(5) })
-        bar.addView(chip("🧹", 0xFF3A2A2A.toInt()) {
+    }
+
+    private fun paletteBg(radius: Int) = android.graphics.drawable.GradientDrawable().apply {
+        cornerRadius = dp(radius).toFloat(); setColor(0xF5F4F4F7.toInt()); setStroke(dp(1), 0x22000000)
+    }
+
+    /** Folded: a small white round button showing the pen in use, ringed in its colour. */
+    private fun paletteDot(): View {
+        val dot = android.widget.FrameLayout(this).apply {
+            background = android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(0xF5F4F4F7.toInt()); setStroke(dp(3), ink)
+            }
+            elevation = dp(8).toFloat()
+            minimumWidth = dp(54); minimumHeight = dp(54)
+        }
+        dot.addView(PenIcon(currentTool()).apply { on = true; tint = ink; isClickable = false },
+            android.widget.FrameLayout.LayoutParams(dp(30), dp(40), Gravity.CENTER))
+        dragger(dot, dot) { prefs.edit().putBoolean("sb_pal_min", false).apply(); paint() }
+        return dot
+    }
+
+    private fun currentTool() = when { marker -> 2; freePen -> 1; else -> 0 }
+
+    /** Open: the grip, the three pens, undo, clear, and the colour well. */
+    private fun paletteBar(): View {
+        val bar = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.BOTTOM
+            background = paletteBg(22); elevation = dp(10).toFloat()
+            setPadding(dp(6), 0, dp(10), 0)
+            clipChildren = true; clipToOutline = true
+        }
+        fun glyph(t: String, size: Float, go: () -> Unit) = TextView(this).apply {
+            text = t; textSize = size; gravity = Gravity.CENTER; setTextColor(0xFF3A3A3C.toInt())
+            setOnClickListener { go() }
+        }
+        // The grip: drag to move the palette; tap to fold it away.
+        val grip = glyph("⠿", 18f) {}
+        bar.addView(grip, LinearLayout.LayoutParams(dp(30), dp(56)))
+        dragger(grip, bar) { prefs.edit().putBoolean("sb_pal_min", true).apply(); paint() }
+        // The pens, standing in the bar; the one in use stands up out of it.
+        val names = listOf("Straight pen", "Pen", "Highlighter")
+        for (k in 0..2) bar.addView(PenIcon(k).apply {
+            on = currentTool() == k; tint = ink; contentDescription = names[k]
+            setOnClickListener {
+                when (k) { 0 -> { marker = false; freePen = false }; 1 -> { marker = false; freePen = true }; else -> marker = true }
+                paint()
+            }
+        }, LinearLayout.LayoutParams(dp(34), dp(56)).apply { marginStart = dp(4); marginEnd = dp(4) })
+        bar.addView(View(this).apply { setBackgroundColor(0x22000000) },
+            LinearLayout.LayoutParams(dp(1), dp(30)).apply { gravity = Gravity.CENTER_VERTICAL; marginStart = dp(8); marginEnd = dp(4) })
+        bar.addView(glyph("↶", 20f) { sketch?.undo() }, LinearLayout.LayoutParams(dp(38), dp(56)))
+        bar.addView(glyph("⌫", 18f) {
             MaterialAlertDialogBuilder(this).setMessage("Take all the ink off this page?")
                 .setPositiveButton(R.string.delete) { _, _ -> sketch?.clearAll() }
                 .setNegativeButton(R.string.cancel, null).show()
-        })
+        }, LinearLayout.LayoutParams(dp(38), dp(56)))
+        // The colour well: the colour in use; tap for the colours and the thickness.
+        val well = View(this).apply {
+            background = android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(ink); setStroke(dp(3), 0xFFFFFFFF.toInt())
+            }
+            elevation = dp(2).toFloat()
+            setOnClickListener { v -> colourPop(v) }
+        }
+        bar.addView(well, LinearLayout.LayoutParams(dp(30), dp(30)).apply { gravity = Gravity.CENTER_VERTICAL; marginStart = dp(6) })
         return bar
     }
 
-    /** The round button's choices, in a small bubble above it: the three tools and the three thicknesses. */
-    private fun toolPicker(anchor: View) {
+    /** The colours and the three thicknesses, in a small light card by the well. */
+    private fun colourPop(anchor: View) {
         val box = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            background = EfbUi.cardBg(this@StudyBookReaderActivity, 0xFF1E2630.toInt(), 28)
-            setPadding(dp(8), dp(8), dp(8), dp(8)); elevation = dp(10).toFloat()
+            orientation = LinearLayout.VERTICAL; background = paletteBg(18); elevation = dp(12).toFloat()
+            setPadding(dp(12), dp(12), dp(12), dp(10))
         }
         val pop = android.widget.PopupWindow(box, -2, -2, true)
-        fun round(label: String, on: Boolean, go: () -> Unit) = box.addView(TextView(this).apply {
-            text = label; textSize = 19f; gravity = Gravity.CENTER; setTextColor(0xFFFFFFFF.toInt())
+        for (r in 0..1) {
+            val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+            for (c in COLOURS.copyOfRange(r * 4, r * 4 + 4)) row.addView(View(this).apply {
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(c)
+                    if (c == ink) setStroke(dp(3), 0xFF2D7FF9.toInt()) else setStroke(dp(1), 0x33000000)
+                }
+                setOnClickListener { ink = c; sketch?.colour = c; pop.dismiss(); paint() }
+            }, LinearLayout.LayoutParams(dp(34), dp(34)).apply { setMargins(dp(5), dp(5), dp(5), dp(5)) })
+            box.addView(row)
+        }
+        val nibs = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; setPadding(0, dp(8), 0, 0) }
+        for (w in listOf(2f, 3.5f, 6f)) nibs.addView(android.widget.FrameLayout(this).apply {
             background = android.graphics.drawable.GradientDrawable().apply {
-                shape = android.graphics.drawable.GradientDrawable.OVAL
-                setColor(if (on) 0xFF2D7FF9.toInt() else 0xFF2A313B.toInt())
+                cornerRadius = dp(10).toFloat(); setColor(if (nib == w) 0x332D7FF9 else 0x00000000)
             }
-            setOnClickListener { pop.dismiss(); go() }
-        }, LinearLayout.LayoutParams(dp(44), dp(44)).apply { marginEnd = dp(6) })
-        // The pen as it usually is: a straight line. Freehand for writing and circling. The highlighter.
-        round("📏", !marker && !freePen) { marker = false; freePen = false; paint() }
-        round("✍", !marker && freePen) { marker = false; freePen = true; paint() }
-        round("🖍", marker) { marker = true; paint() }
-        box.addView(View(this).apply { setBackgroundColor(0xFF3A4350.toInt()) }, LinearLayout.LayoutParams(dp(1), dp(30)).apply { marginEnd = dp(6) })
-        for ((label, w) in listOf("·" to 2f, "•" to 3.5f, "●" to 6f)) round(label, nib == w) { nib = w; paint() }
-        pop.showAsDropDown(anchor, 0, -anchor.height - dp(64))
+            addView(View(this@StudyBookReaderActivity).apply {
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(0xFF3A3A3C.toInt())
+                }
+            }, android.widget.FrameLayout.LayoutParams(dp((w * 2.6f).toInt()), dp((w * 2.6f).toInt()), Gravity.CENTER))
+            setOnClickListener { nib = w; pop.dismiss(); paint() }
+        }, LinearLayout.LayoutParams(dp(44), dp(36)).apply { marginEnd = dp(6) })
+        box.addView(nibs)
+        box.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED)
+        pop.showAsDropDown(anchor, -box.measuredWidth / 2, -anchor.height - box.measuredHeight - dp(14))
     }
 
-    private fun paintTray(row: LinearLayout) {
-        for (i in COLOURS.indices) {
-            (row.getChildAt(i).background as? android.graphics.drawable.GradientDrawable)?.apply {
-                if (COLOURS[i] == ink) setStroke(dp(3), 0xFFFFFFFF.toInt()) else setStroke(dp(1), 0x44FFFFFF)
+    /** A pen drawn as it stands in the palette: 0 the straight pen (a ruler on it), 1 the pen, 2 the highlighter. */
+    private inner class PenIcon(val kind: Int) : View(this@StudyBookReaderActivity) {
+        var on = false
+        var tint = 0xFF000000.toInt()
+        private val pp = Paint(Paint.ANTI_ALIAS_FLAG)
+        override fun onDraw(c: Canvas) {
+            val w = width.toFloat(); val h = height.toFloat(); val cx = w / 2
+            val bw = w * 0.62f
+            val top = h * 0.40f + if (on) 0f else h * 0.16f
+            val tipH = if (kind == 2) h * 0.20f else h * 0.28f
+            val r = dp(3).toFloat()
+            // The body, white with a soft edge, running down out of the bar.
+            pp.style = Paint.Style.FILL; pp.color = 0xFFFFFFFF.toInt()
+            c.drawRoundRect(cx - bw / 2, top, cx + bw / 2, h + r * 2, r, r, pp)
+            pp.style = Paint.Style.STROKE; pp.strokeWidth = dp(1).toFloat(); pp.color = 0x33000000
+            c.drawRoundRect(cx - bw / 2, top, cx + bw / 2, h + r * 2, r, r, pp)
+            // The tip.
+            val tip = Path()
+            if (kind == 2) { // a chisel
+                tip.moveTo(cx - bw / 2, top); tip.lineTo(cx - bw * 0.32f, top - tipH * 0.6f)
+                tip.lineTo(cx + bw * 0.32f, top - tipH); tip.lineTo(cx + bw / 2, top); tip.close()
+                pp.style = Paint.Style.FILL; pp.color = (tint and 0x00FFFFFF) or 0xDD000000.toInt(); c.drawPath(tip, pp)
+            } else {
+                tip.moveTo(cx - bw / 2, top); tip.lineTo(cx, top - tipH); tip.lineTo(cx + bw / 2, top); tip.close()
+                pp.style = Paint.Style.FILL; pp.color = if (kind == 1) 0xFFE8D9BC.toInt() else 0xFFD9DCE1.toInt(); c.drawPath(tip, pp)
+                // The coloured point.
+                val pt = Path(); val f = 0.38f
+                pt.moveTo(cx - bw / 2 * f, top - tipH * (1 - f)); pt.lineTo(cx, top - tipH); pt.lineTo(cx + bw / 2 * f, top - tipH * (1 - f)); pt.close()
+                pp.color = tint; c.drawPath(pt, pp)
+            }
+            pp.style = Paint.Style.STROKE; pp.color = 0x33000000; c.drawPath(tip, pp)
+            // A band of the colour round the body.
+            pp.style = Paint.Style.FILL; pp.color = tint
+            c.drawRect(cx - bw / 2, top + h * 0.10f, cx + bw / 2, top + h * 0.15f, pp)
+            // The straight pen carries a ruler's marks.
+            if (kind == 0) {
+                pp.color = 0xFF8E8E93.toInt(); pp.strokeWidth = dp(1).toFloat()
+                var y = top + h * 0.22f
+                var i = 0
+                while (y < h) { c.drawLine(cx - bw / 2, y, cx - bw / 2 + if (i % 2 == 0) bw * 0.45f else bw * 0.25f, y, pp); y += h * 0.06f; i++ }
             }
         }
     }
