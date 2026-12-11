@@ -24,11 +24,6 @@
     <display-name lang="en">Hub Premier 6</display-name>
     <icon src="https://poster.starhubgo.com/Linear_Channels2/226_1920x1080_HTV.png?w=272" />
   </channel>
-  <programme start="20261210193000 +0000" stop="20261210200000 +0000" channel="HubPremier1.sg">
-    <title lang="en">PL STORIES</title>
-    <desc lang="en">The centrepiece of the Premier League Originals strand, PL Stories showcases the personalities who have shaped the Premier League era, and tells their stories with location interviews and high-end filming styles.</desc>
-    <category lang="en">Sport</category>
-  </programme>
   <programme start="20261210200000 +0000" stop="20261210210000 +0000" channel="HubPremier1.sg">
     <title lang="en">PL MOMENTS</title>
     <desc lang="en">Premier League and World Cup winner Emmanuel Petit counts down his ten favourite Premier League moments. From Highbury to Stamford Bridge, the French midfielder shares the stories behind his picks and recalls what made each one special during his time with Arsenal and Chelsea.</desc>
@@ -687,6 +682,11 @@
   <programme start="20261214193000 +0000" stop="20261214195000 +0000" channel="HubPremier1.sg">
     <title lang="en">PREMIER LEAGUE LIVE</title>
     <desc lang="en">Premier League Live is our flagship programme, providing a fully wrapped studio show with debate, analysis and reaction from every Premier League matchday.</desc>
+    <category lang="en">Sport</category>
+  </programme>
+  <programme start="20261214195000 +0000" stop="20261214220000 +0000" channel="HubPremier1.sg">
+    <title lang="en">Hull City v Tottenham Hotspur (MW15)</title>
+    <desc lang="en">Having won their first ever Premier League meeting with Spurs in October 2008, Hull are now winless in their last nine (D2 L7).</desc>
     <category lang="en">Sport</category>
   </programme>
   <programme start="20261210160000 +0000" stop="20261210220000 +0000" channel="HubPremier2.sg">
