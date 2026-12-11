@@ -195,7 +195,7 @@ class StudyBookReaderActivity : BaseActivity() {
         body.removeAllViews()
         val p = page()
         // Every question gets its animation without being asked, the first time it is opened.
-        if (p.optString("kind") == "qa" && animOld(p) && Gemini.hasKey(this)) makeAnim(p)
+        // (Animations are no longer made by themselves: the sketch cards are made when asked for.)
 
         // ---- the head: where we are in the book, and the way through it ----
         val head = LinearLayout(this).apply {
@@ -970,20 +970,21 @@ class StudyBookReaderActivity : BaseActivity() {
             if (out.parent == null) col.addView(out, col.indexOfChild(rowBox))
             out.text = if (Gemini.english(this)) "Thinking…" else "عم يفكّر…"
             val prompt = (if (qa) "Explain this knowledge-test question clearly and concisely, in the style of a professional " +
-                    "ground-school textbook. Use exactly these headings: " +
-                    "## The question — what is being tested, in one or two sentences. " +
-                    "## The answer — the correct choice and the reason for it, precisely, citing the source (PHAK, AFH, AIM, 14 CFR) where one applies. " +
-                    "## The other choices — one short bullet each stating why it is incorrect. " +
-                    "## In the aircraft — one or two sentences on what it means in practice. " +
-                    "## Key point — one sentence to retain for the test. " +
-                    "## Terms — 3 to 5 terms as 'English — العربية'. " +
+                    "ground-school textbook, in five sections. Each section starts with a heading line that is ONLY the heading's name, " +
+                    "as given here, and never the guidance after the colon: " +
+                    "'## The answer': the correct choice and the reason for it, precisely, citing the source (PHAK, AFH, AIM, 14 CFR) where one applies; " +
+                    "'## The other choices': one short bullet each stating why it is incorrect; " +
+                    "'## In the aircraft': one or two sentences on what it means in practice; " +
+                    "'## Key point': one sentence to retain for the test; " +
+                    "'## Terms': 3 to 5 bullets, each an English term, a dash, then its Arabic aviation term. " +
                     "If it relies on a figure, state what to read on it. Base everything on the book's explanation below and never contradict it.\n\n"
                 else "Explain this lesson section clearly and concisely, in the style of a professional ground-school textbook. " +
-                    "Use exactly these headings: ## Summary — the main idea in two or three sentences. " +
-                    "## Explanation — the principle, step by step, keeping the book's numbers and terms exactly. " +
-                    "## In the aircraft — one or two sentences on the practical meaning. " +
-                    "## Key point — one sentence to retain for the test. " +
-                    "## Terms — 3 to 5 terms as 'English — العربية'.\n\n") + pageText(p)
+                    "Five sections; each starts with a heading line that is ONLY the heading's name, never the guidance after the colon: " +
+                    "'## Summary': the main idea in two or three sentences; " +
+                    "'## Explanation': the principle, step by step, keeping the book's numbers and terms exactly; " +
+                    "'## In the aircraft': one or two sentences on the practical meaning; " +
+                    "'## Key point': one sentence to retain for the test; " +
+                    "'## Terms': 3 to 5 bullets, each an English term, a dash, then its Arabic aviation term.\n\n") + pageText(p)
             val main = android.os.Handler(mainLooper)
             Thread {
                 val ans = try {
@@ -1063,16 +1064,17 @@ class StudyBookReaderActivity : BaseActivity() {
             deepOut.text = if (Gemini.english(this)) "Studying it in detail…" else "عم يدرسها بالتفصيل…"
             val prompt = "Write a thorough study lesson on this page, in the style of a professional ground-school textbook " +
                 "(FAA PHAK / AFH level): formal, precise and well organised, with no casual language, no stories and no filler. " +
-                "Use exactly these headings, in this order, each with short paragraphs or bullets: " +
-                "## Overview — what the topic is and why it matters to a pilot. " +
-                "## Principle — the underlying theory or rule, developed step by step, with the reason for each step. " +
-                "## Terms and values — each term and number on the page defined, with where each value comes from. " +
-                "## Practical application — how it appears in flight operations, and the consequence of getting it wrong. " +
-                "## Common errors — the usual misconceptions and test traps, and how to distinguish them." +
-                (if (qa) " ## This question — why the correct answer is correct and why each other choice is incorrect." else "") +
-                " ## Related topics — links to other PPL, Instrument and CFI material. " +
-                "## Self-check — three questions, each followed by its answer. " +
-                "## Terms — key terms as 'English — العربية'. " +
+                "Sections in this order, each with short paragraphs or bullets. Each starts with a heading line that is ONLY the " +
+                "heading's name as given here, never the guidance after the colon: " +
+                "'## Overview': what the topic is and why it matters to a pilot; " +
+                "'## Principle': the underlying theory or rule, developed step by step, with the reason for each step; " +
+                "'## Terms and values': each term and number on the page defined, with where each value comes from; " +
+                "'## Practical application': how it appears in flight operations, and the consequence of getting it wrong; " +
+                "'## Common errors': the usual misconceptions and test traps, and how to distinguish them; " +
+                (if (qa) "'## This question': why the correct answer is correct and why each other choice is incorrect; " else "") +
+                "'## Related topics': links to other PPL, Instrument and CFI material; " +
+                "'## Self-check': three questions, each followed by its answer; " +
+                "'## Terms': key terms, each an English term, a dash, then its Arabic aviation term. " +
                 "Cite sources (PHAK chapter, AIM paragraph, 14 CFR section) where they apply. " +
                 "Keep the book's facts and numbers exactly; never contradict the book.\n\n" + pageText(p)
             val main = android.os.Handler(mainLooper)
@@ -1092,21 +1094,23 @@ class StudyBookReaderActivity : BaseActivity() {
             if (keptDeep.isNotEmpty() && deepOut.parent == null && deepOut.text.isNotEmpty()) { col.addView(deepOut, col.indexOfChild(rowBox)); aiShut.remove(System.identityHashCode(p)) } else thorough()
         },
             LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(6) })
-        // The animated explanation, made by the assistant on its own for every question in the book.
-        // Every page has one: a question's is made by itself when it is opened, a lesson's when asked for.
-        row.addView(chip(if (!animOld(p)) "🎬 Animated explanation" else "🎬 Make animation", 0xFFE0662B.toInt()) {
-            if (!animOld(p)) p.optJSONObject("anim")?.let { ExplainAnim.play(this, it) { save() }; return@chip }
-            if (!Gemini.hasKey(this)) { AiKey.ask(this); return@chip }
-            Toast.makeText(this, "🎬 Making the animation… (about 20 s)", Toast.LENGTH_LONG).show()
-            makeAnim(p) { st -> if (st != null) ExplainAnim.play(this, st) { save() } else Toast.makeText(this, "Could not make it: ${ExplainAnim.lastProblem.ifEmpty { "try again" }}", Toast.LENGTH_LONG).show() }
-        }.apply {
-            // Held: make it again from scratch.
-            setOnLongClickListener {
-                if (!Gemini.hasKey(this@StudyBookReaderActivity)) { AiKey.ask(this@StudyBookReaderActivity); return@setOnLongClickListener true }
-                Toast.makeText(this@StudyBookReaderActivity, "🎬 Making a new animation… (about 20 s)", Toast.LENGTH_LONG).show()
-                makeAnim(p) { st -> if (st != null) ExplainAnim.play(this@StudyBookReaderActivity, st) { save() } else Toast.makeText(this@StudyBookReaderActivity, "Could not make it: ${ExplainAnim.lastProblem.ifEmpty { "try again" }}", Toast.LENGTH_LONG).show() }
-                true
+        // The page told as sketch cards: drawn in ink on a notebook page, one big idea a card, kept with the page.
+        fun cardsReady() = p.optJSONObject("cards")?.takeIf { it.optInt("v") >= SketchCards.V }
+        fun makeCards() {
+            if (!Gemini.hasKey(this)) { AiKey.ask(this); return }
+            Toast.makeText(this, "✏ Drawing the cards… (about 20 s)", Toast.LENGTH_LONG).show()
+            SketchCards.make(this, pageText(p)) { deck ->
+                if (deck == null) { Toast.makeText(this, "Could not draw them: ${SketchCards.lastProblem.ifEmpty { "try again" }}", Toast.LENGTH_LONG).show(); return@make }
+                p.put("cards", deck); save()
+                SketchCards.show(this, deck, p.optString("head").ifEmpty { p.optString("t", "Study book") })
             }
+        }
+        row.addView(chip(if (cardsReady() != null) "✏ Sketch cards" else "✏ Draw it as cards", 0xFFE0662B.toInt()) {
+            val deck = cardsReady()
+            if (deck != null) SketchCards.show(this, deck, p.optString("head").ifEmpty { p.optString("t", "Study book") }) else makeCards()
+        }.apply {
+            // Held: draw them again from scratch.
+            setOnLongClickListener { makeCards(); true }
         }, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(6) })
         // Folds every open explanation away; each is kept, and comes back by its own button.
         row.addView(chip("✕ Close all", 0xFF3A2A2A.toInt()) {
@@ -1511,6 +1515,7 @@ class StudyBookReaderActivity : BaseActivity() {
         items.add("↑  Move this page earlier" to { move(-1) })
         items.add("↓  Move this page later" to { move(1) })
         items.add("🏷  Change the subject" to { retopic() })
+        items.add("⭐  My saved cards" to { SketchCards.showSaved(this) })
         items.add("✏  Titles: rename the subject or the heading" to { titles() })
         Maneuvers.byId(StudyBookActivity.maneuverFor(page().optString("t")))?.let { m ->
             items.add("▶  ${m.title}" to { ManeuversActivity.open(this, m.id) })
@@ -1963,7 +1968,7 @@ class StudyBookReaderActivity : BaseActivity() {
 
     companion object {
         /** The way explanations are written now; ones kept from before are asked again. */
-        const val AI_V = 2
+        const val AI_V = 3
         private const val ICON_LAY = 0
         private const val ICON_STAND = 1
         private const val ICON_PEN_ONLY = 2
