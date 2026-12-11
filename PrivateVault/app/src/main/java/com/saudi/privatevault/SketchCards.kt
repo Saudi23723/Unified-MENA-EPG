@@ -40,7 +40,7 @@ import kotlin.math.sin
  */
 object SketchCards {
     /** The way cards are made now; older ones are made again. */
-    const val V = 1
+    const val V = 2
     private const val SAVED = "sb_cards_saved"
 
     private const val INK = 0xFF1F3AA8.toInt()
@@ -55,50 +55,51 @@ object SketchCards {
     @Volatile var lastProblem = ""
 
     private fun prompt(pageText: String, arabic: Boolean): String {
-        val lang = if (arabic) "clear, simple Modern Standard Arabic, each aviation term kept in English in brackets once, e.g. الارتفاع الحقيقي (True altitude)"
-            else "clear, simple English"
-        return """Explain this study page as a short illustrated story of SKETCH CARDS, the way a good flight instructor explains it
-on a notebook page with a blue ballpoint pen: simple drawings, short notes, nothing fancy, and above all ACCURATE.
+        return """Explain this study page as a short story of SKETCH CARDS — exactly how a good flight instructor explains it on a
+notebook page with a blue ballpoint pen: THE DRAWING IS THE EXPLANATION. Each card is a full, accurate sketch with short
+labels and callouts written ON the drawing, so a student understands the idea just by looking at it. Text under it is minimal.
 
-THE STORY: 4 to 7 cards, in order, that together explain everything on the page simply and completely:
- card 1 — the big picture: what this is about and why a pilot cares;
- middle cards — one idea per card, built up step by step (a calculation is worked with the page's own numbers);
- last card — the summary: the few things to remember for the test.
+THE STORY: 3 to 6 cards, in order, together covering everything on the page:
+ card 1 — the big picture, drawn; middle cards — one idea per card, drawn step by step (a calculation worked with the page's own
+ numbers, written on the sketch); last card — a summary sketch of what to remember.
 
-EACH CARD:
- "title": 2 to 5 words, English;
+EACH CARD (all text in clear, simple English with correct FAA terms):
+ "title": 2 to 5 words;
  "big": the big idea in ONE short sentence;
- "notes": 2 to 4 short, plain lines that explain it (no long paragraphs);
- "simple": one line "in plain words" — an everyday comparison that makes it click;
- "remember": optional, a short memory aid or rule of thumb (only a real, correct one);
- "sketch": the drawing (below).
-Write "big", "notes", "simple" and "remember" in $lang. "title" and the labels in the sketch are always short English.
+ "ar": the same big idea in one short Arabic sentence, terms kept in English;
+ "notes": 0 to 2 very short lines, only if the drawing truly needs them;
+ "simple": one line "in plain words" — an everyday comparison;
+ "remember": optional short memory aid (only a real, correct one);
+ "sketch": THE DRAWING — 10 to 24 items. It must show the whole idea by itself, with 3 to 6 "note" callouts explaining the parts.
 
-THE SKETCH — a clean line drawing a teacher would make for THIS idea, in a box 4 wide by 3 high: x from 0 (left) to 1 (right),
-y from 0 (top) to 1 (bottom). 5 to 16 items, listed in the order a teacher would draw them. Label the parts that matter
-with short English words. Keep everything inside the box, labels clear of each other and of the lines.
-Items (all numbers are box fractions unless said):
- {"k":"line","p":[x1,y1,x2,y2,…]}   {"k":"curve","p":[x1,y1,x2,y2,x3,y3,…]} smooth through the points
- {"k":"dashed","p":[x1,y1,x2,y2,…]} {"k":"arrow","p":[x1,y1,x2,y2]}
- {"k":"dim","p":[x,y1,y2],"t":"label"}  a measured height between y1 and y2 at x, arrows at both ends, label beside it
- {"k":"rect","p":[x1,y1,x2,y2]}     {"k":"circle","x":…,"y":…,"r":…}
- {"k":"text","x":…,"y":…,"t":"label","s":1}  s = size (0.8 small, 1 normal, 1.4 big); x,y is the left of the baseline
- {"k":"plane","x":…,"y":…,"s":1,"r":0,"view":"side"}  view "side" or "top"; r = degrees nose-up (side) or heading (top)
- {"k":"cloud","x":…,"y":…,"s":1}   {"k":"sun","x":…,"y":…}   {"k":"mountain","p":[x1,x2],"h":0.4}  (peak height above the ground line)
- {"k":"ground","y":…}  the surface across the box     {"k":"sea","y":…}  sea level across the box (wavy, labelled MSL)
- {"k":"runway","p":[x1,y,x2]}
- {"k":"altimeter","x":…,"y":…,"r":…,"alt":3500,"set":"29.92"}  a real three-pointer altimeter: the long hand 100s, the
-    short hand 1,000s, the thin hand 10,000s — always use this to show an altimeter reading, with the exact altitude
- {"k":"gauge","x":…,"y":…,"r":…,"min":0,"max":200,"v":65,"t":"KIAS"}  any other dial
- {"k":"check","x":…,"y":…}  {"k":"cross","x":…,"y":…}
-Any item may add "c":"red" (a warning or the key point), "c":"green" (correct / safe) or "c":"black"; blue ink otherwise.
-Any text item may add "hl":true to highlight it.
+THE SKETCH lives in a box: x from 0 (left) to 1 (right), y from 0 (top) to 1 (bottom); the box is about 5 wide by 3 high.
+ALL coordinates and sizes are fractions 0..1 of the box. Keep labels short (1 to 5 words), spread out, never on top of each other
+or of a line; leave room between labels (at least 0.07 apart vertically). List items in the order a teacher draws them.
+Items:
+ {"k":"line","p":[x1,y1,x2,y2,…]}  {"k":"curve","p":[x1,y1,x2,y2,x3,y3,…]}  {"k":"dashed","p":[x1,y1,x2,y2,…]}
+ {"k":"arrow","p":[x1,y1,x2,y2]}  {"k":"rect","p":[x1,y1,x2,y2]}  {"k":"circle","x":…,"y":…,"r":0.08}
+ {"k":"dim","p":[x,y1,y2],"t":"label"}   a measured height between y1 and y2 at x, arrows both ends, label beside it
+ {"k":"text","x":…,"y":…,"t":"label","s":1}   s: 0.8 small, 1 normal, 1.4 big (titles inside the drawing)
+ {"k":"note","x":…,"y":…,"t":"short explanation","to":[x,y]}   a callout: the words at x,y with a pen arrow to the spot "to"
+ {"k":"plane","x":…,"y":…,"s":1,"r":0,"view":"side"}   view "side" or "top"; r = nose-up degrees (side) or heading (top)
+ {"k":"cloud","x":…,"y":…,"s":1}  {"k":"sun","x":…,"y":…}  {"k":"mountain","p":[x1,x2],"h":0.4,"y":0.85}
+ {"k":"ground","y":0.85}  {"k":"sea","y":0.95}  {"k":"runway","p":[x1,y,x2]}  {"k":"check","x":…,"y":…}  {"k":"cross","x":…,"y":…}
+ {"k":"altimeter","x":…,"y":…,"r":0.3,"alt":3500,"set":"29.92"}   a real three-pointer altimeter (long hand 100s, short 1,000s,
+    thin 10,000s) set to the EXACT altitude — always use it to show an altimeter reading
+ {"k":"gauge","x":…,"y":…,"r":0.3,"min":0,"max":200,"v":65,"t":"KIAS"}   any other dial
+Any item may add "c":"red" (the key point / a warning), "c":"green" (correct, safe) or "c":"black". Any text or note may add "hl":true.
 
-ACCURACY: every fact, number, unit, term and reference must match the page and FAA sources (PHAK, AFH, AIM, 14 CFR).
-Use the page's own numbers; never invent aircraft figures. If the page shows a figure, draw what it teaches, correctly.
+EXAMPLE of one good card's sketch (types of altitude):
+[{"k":"sea","y":0.94},{"k":"mountain","p":[0.45,0.95],"h":0.45,"y":0.94},{"k":"plane","x":0.68,"y":0.18,"s":1},
+ {"k":"dim","p":[0.6,0.2,0.94],"t":"True alt (MSL)","c":"red"},{"k":"dim","p":[0.76,0.2,0.56],"t":"Absolute (AGL)","c":"green"},
+ {"k":"dashed","p":[0.02,0.06,0.98,0.06]},{"k":"text","x":0.03,"y":0.05,"t":"29.92 standard datum"},
+ {"k":"note","x":0.03,"y":0.4,"t":"MSL: from sea level","to":[0.58,0.6]},{"k":"note","x":0.03,"y":0.7,"t":"AGL: from the ground below","to":[0.74,0.45]}]
+
+ACCURACY FIRST: every fact, number, unit and term must match the page and FAA sources (PHAK, AFH, AIM, 14 CFR); use the page's
+own numbers; never invent aircraft figures. If the page shows a figure, draw what it teaches, correctly.
 
 Reply with ONLY this JSON, no prose, no code fences:
-{"title":"…","cards":[{"title":"…","big":"…","notes":["…"],"simple":"…","remember":"…","sketch":[…]}]}
+{"title":"…","cards":[{"title":"…","big":"…","ar":"…","notes":["…"],"simple":"…","remember":"…","sketch":[…]}]}
 
 THE PAGE:
 $pageText"""
@@ -122,14 +123,14 @@ $pageText"""
             var deck: JSONObject? = null
             for (attempt in 0..1) {
                 val ans = try {
-                    Gemini.chat(ctx, listOf(Gemini.Turn(true, prompt(pageText, arabic))), deep = attempt == 0,
+                    Gemini.chat(ctx, listOf(Gemini.Turn(true, prompt(pageText, arabic))), deep = attempt == 1,
                         system = "You are a precise flight instructor (CFI) who explains with simple sketches. Reply with JSON only.\n" + AvKnow.PRIMER) { }
                 } catch (e: Exception) { null }
                 deck = parse(ans?.text)
                 if (deck != null) break
                 lastProblem = ans?.problem ?: "the reply could not be read"
             }
-            deck?.put("v", V)?.put("ar", arabic)
+            deck?.put("v", V)?.put("ar", false)
             main.post { done(deck) }
         }.start()
     }
@@ -233,28 +234,31 @@ $pageText"""
                 setLineSpacing(dp(4f).toFloat(), 1f)
                 textDirection = if (rtl) View.TEXT_DIRECTION_ANY_RTL else View.TEXT_DIRECTION_FIRST_STRONG
             }
-            paper.addView(ink(card.optString("title"), 24f, INK, bold = true), LinearLayout.LayoutParams(-1, -2))
+            paper.addView(ink(card.optString("title"), 28f, INK, bold = true), LinearLayout.LayoutParams(-1, -2))
             paper.addView(Squiggle(act), LinearLayout.LayoutParams(dp(150f), dp(10f)).apply { bottomMargin = dp(8f) })
             card.optString("big").takeIf { it.isNotBlank() }?.let {
-                paper.addView(ink(bidi(it, ar), 19f, BLACK, bold = true, rtl = ar), LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10f) })
+                paper.addView(ink(bidi(it, ar), 22f, BLACK, bold = true, rtl = ar), LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(4f) })
+            }
+            card.optString("ar").takeIf { it.isNotBlank() && !ar }?.let {
+                paper.addView(ink(bidi(it, true), 17f, 0xFF5A6270.toInt(), rtl = true), LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10f) })
             }
             val sb = SketchBoard(act, card.optJSONArray("sketch") ?: JSONArray(), hand)
             sketch = sb
             paper.addView(sb, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12f) })
             card.optJSONArray("notes")?.let { n ->
                 for (k in 0 until n.length()) n.optString(k).takeIf { it.isNotBlank() }?.let {
-                    paper.addView(ink(bidi("•  $it", ar), 17f, INK, rtl = ar), LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(6f) })
+                    paper.addView(ink(bidi("•  $it", ar), 20f, INK, rtl = ar), LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(6f) })
                 }
             }
             card.optString("simple").takeIf { it.isNotBlank() }?.let {
                 val lead = if (ar) "ببساطة: " else "Simply: "
                 val s = SpannableString(bidi(lead + it, ar))
                 s.setSpan(BackgroundColorSpan(HIGHLIGHT), 0, s.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                paper.addView(ink(s, 17.5f, BLACK, bold = true, rtl = ar), LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8f); bottomMargin = dp(6f) })
+                paper.addView(ink(s, 20f, BLACK, bold = true, rtl = ar), LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8f); bottomMargin = dp(6f) })
             }
             card.optString("remember").takeIf { it.isNotBlank() }?.let {
                 val lead = if (ar) "✎ تذكّر: " else "✎ Remember: "
-                paper.addView(ink(bidi(lead + it, ar), 16.5f, RED, rtl = ar), LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4f) })
+                paper.addView(ink(bidi(lead + it, ar), 19f, RED, rtl = ar), LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4f) })
             }
             scroll.scrollTo(0, 0)
             paper.alpha = 0f; paper.animate().alpha(1f).setDuration(260).start()
@@ -364,7 +368,8 @@ $pageText"""
 
         override fun onMeasure(w: Int, h: Int) {
             val width = MeasureSpec.getSize(w)
-            setMeasuredDimension(width, (width * 0.75f).toInt())
+            val screenH = resources.displayMetrics.heightPixels
+            setMeasuredDimension(width, minOf((width * 0.6f).toInt(), (screenH * 0.58f).toInt()).coerceAtLeast((200 * d).toInt()))
         }
 
         private fun colourOf(o: JSONObject) = when (o.optString("c")) { "red" -> RED; "green" -> GREEN; "black" -> BLACK; else -> INK }
@@ -428,22 +433,54 @@ $pageText"""
             }
         }
 
+        /** How the assistant's numbers map to the box: fractions as asked, or percent / pixels when it slipped. */
+        private fun scaleOf(): Double {
+            var mx = 0.0
+            fun see(v: Double) { if (!v.isNaN()) mx = maxOf(mx, abs(v)) }
+            for (i in 0 until items.length()) {
+                val o = items.optJSONObject(i) ?: continue
+                for (k in listOf("x", "y")) if (o.has(k)) see(o.optDouble(k))
+                o.optJSONArray("p")?.let { a -> for (n in 0 until a.length()) see(a.optDouble(n)) }
+                o.optJSONArray("to")?.let { a -> for (n in 0 until a.length()) see(a.optDouble(n)) }
+            }
+            return when { mx <= 1.6 -> 1.0; mx <= 100.0 -> 100.0; else -> mx / 0.98 }
+        }
+
         private fun build() {
             val W = width.toFloat(); val H = height.toFloat()
             if (W <= 0f) return
-            val pad = 8 * d
-            fun X(v: Double) = (pad + v.coerceIn(-0.05, 1.05) * (W - 2 * pad)).toFloat()
-            fun Y(v: Double) = (pad + v.coerceIn(-0.05, 1.05) * (H - 2 * pad)).toFloat()
-            fun S(v: Double) = (v * (W - 2 * pad)).toFloat()
-            val base = 2.3f * d
+            val pad = 10 * d
+            val k = scaleOf()
+            fun X(v: Double) = (pad + (v / k).coerceIn(-0.02, 1.02) * (W - 2 * pad)).toFloat()
+            fun Y(v: Double) = (pad + (v / k).coerceIn(-0.02, 1.02) * (H - 2 * pad)).toFloat()
+            // A size (a radius): a share of the box's smaller side, so a dial is round and fits.
+            fun S(v: Double) = ((if (v > 1.6) v / k else v).coerceIn(0.01, 0.6) * minOf(W, H) * 1.0).toFloat()
+            val base = 2.6f * d
+            val taken = ArrayList<RectF>()
             val out = ArrayList<Op>()
             fun pts(a: JSONArray?): List<Pair<Float, Float>> {
                 val l = ArrayList<Pair<Float, Float>>()
                 if (a != null) { var i = 0; while (i + 1 < a.length()) { l.add(X(a.optDouble(i)) to Y(a.optDouble(i + 1))); i += 2 } }
                 return l
             }
-            fun label(t: String, x: Float, y: Float, col: Int, size: Float = 15f, hl: Boolean = false) {
-                if (t.isNotBlank()) out.add(Op(null, col, 0f, text = t, tx = x, ty = y, size = size * d, hl = hl))
+            // Words never written over other words: moved down (then up) until they sit clear, and kept in the box.
+            fun label(t: String, x0: Float, y0: Float, col: Int, size: Float = 18f, hl: Boolean = false): RectF? {
+                if (t.isBlank()) return null
+                txt.textSize = size * d
+                val w = txt.measureText(t)
+                var x = x0.coerceIn(pad, (W - pad - w).coerceAtLeast(pad))
+                var y = y0.coerceIn(pad + size * d, H - pad)
+                fun box() = RectF(x - 2 * d, y - size * d * 0.95f, x + w + 2 * d, y + size * d * 0.3f)
+                var r = box(); var tries = 0
+                while (taken.any { RectF.intersects(it, r) } && tries < 16) {
+                    val step = size * d * 1.15f
+                    y = y0 + step * ((tries / 2) + 1) * (if (tries % 2 == 0) 1 else -1)
+                    y = y.coerceIn(pad + size * d, H - pad); x = x.coerceIn(pad, (W - pad - w).coerceAtLeast(pad))
+                    r = box(); tries++
+                }
+                taken.add(r)
+                out.add(Op(null, col, 0f, text = t, tx = x, ty = y, size = size * d, hl = hl))
+                return r
             }
             for (i in 0 until items.length()) {
                 val o = items.optJSONObject(i) ?: continue
@@ -465,34 +502,50 @@ $pageText"""
                         arrowHead(p, x, y2, x, y1, 8 * d); arrowHead(p, x, y1, x, y2, 8 * d)
                         p.moveTo(x - 7 * d, y1); p.lineTo(x + 7 * d, y1); p.moveTo(x - 7 * d, y2); p.lineTo(x + 7 * d, y2)
                         out.add(Op(p, col, base))
-                        label(o.optString("t"), x + 8 * d, (y1 + y2) / 2 + 5 * d, col, 15f, o.optBoolean("hl"))
+                        label(o.optString("t"), x + 9 * d, (y1 + y2) / 2 + 6 * d, col, 17f, o.optBoolean("hl"))
                     }
                     "rect" -> {
                         val a = o.optJSONArray("p") ?: continue
                         val x1 = X(a.optDouble(0)); val y1 = Y(a.optDouble(1)); val x2 = X(a.optDouble(2)); val y2 = Y(a.optDouble(3))
                         out.add(Op(shaky(listOf(x1 to y1, x2 to y1, x2 to y2, x1 to y2, x1 to y1)), col, base))
                     }
-                    "circle" -> out.add(Op(ring(X(o.optDouble("x")), Y(o.optDouble("y")), S(o.optDouble("r", 0.08))), col, base))
-                    "text" -> label(o.optString("t"), X(o.optDouble("x")), Y(o.optDouble("y")), col, (15.0 * o.optDouble("s", 1.0)).toFloat().coerceIn(10f, 26f), o.optBoolean("hl"))
+                    "circle" -> out.add(Op(ring(X(o.optDouble("x")), Y(o.optDouble("y")), S(o.optDouble("r", 0.08)) * 0.8f), col, base))
+                    "text" -> label(o.optString("t"), X(o.optDouble("x")), Y(o.optDouble("y")), col, (18.0 * o.optDouble("s", 1.0)).toFloat().coerceIn(13f, 30f), o.optBoolean("hl"))
+                    "note" -> {
+                        // A callout: the words, and a pen arrow from them to what they explain.
+                        val r = label(o.optString("t"), X(o.optDouble("x")), Y(o.optDouble("y")), if (o.has("c")) col else BLACK, 17f, o.optBoolean("hl")) ?: continue
+                        val to = o.optJSONArray("to")
+                        if (to != null && to.length() >= 2) {
+                            val tx = X(to.optDouble(0)); val ty = Y(to.optDouble(1))
+                            val sx = if (tx > r.centerX()) r.right + 3 * d else r.left - 3 * d
+                            val sy = r.centerY()
+                            if (hypot(tx - sx, ty - sy) > 14 * d) {
+                                val p = smooth(listOf(sx to sy, (sx + tx) / 2 to (sy + ty) / 2 - 10 * d, tx to ty))
+                                val mx = (sx + tx) / 2; val my = (sy + ty) / 2 - 10 * d
+                                arrowHead(p, mx, my, tx, ty, 9 * d)
+                                out.add(Op(p, col, 1.8f * d))
+                            }
+                        }
+                    }
                     "check" -> { val x = X(o.optDouble("x")); val y = Y(o.optDouble("y"))
                         out.add(Op(shaky(listOf(x - 10 * d to y, x - 3 * d to y + 8 * d, x + 12 * d to y - 10 * d)), if (o.has("c")) col else GREEN, base * 1.3f)) }
                     "cross" -> { val x = X(o.optDouble("x")); val y = Y(o.optDouble("y"))
                         val p = shaky(listOf(x - 9 * d to y - 9 * d, x + 9 * d to y + 9 * d)); p.addPath(shaky(listOf(x + 9 * d to y - 9 * d, x - 9 * d to y + 9 * d)))
                         out.add(Op(p, if (o.has("c")) col else RED, base * 1.3f)) }
                     "ground" -> {
-                        val y = Y(o.optDouble("y", 0.9))
+                        val y = Y(o.optDouble("y", 0.9 * k))
                         val p = shaky(listOf(X(0.0) to y, X(1.0) to y))
                         var x = X(0.02)
                         while (x < X(1.0)) { p.moveTo(x, y); p.lineTo(x - 7 * d, y + 8 * d); x += 16 * d }
                         out.add(Op(p, col, base))
                     }
                     "sea" -> {
-                        val y = Y(o.optDouble("y", 0.92))
+                        val y = Y(o.optDouble("y", 0.94 * k))
                         val p = Path(); p.moveTo(X(0.0), y)
                         var x = X(0.0); var up = true
                         while (x < X(1.0)) { p.quadTo(x + 7 * d, if (up) y - 4 * d else y + 4 * d, x + 14 * d, y); x += 14 * d; up = !up }
                         out.add(Op(p, col, base))
-                        label("MSL", X(0.01), y - 7 * d, col, 13f)
+                        label("Sea level (MSL)", X(0.01), y - 8 * d, col, 15f)
                     }
                     "runway" -> {
                         val a = o.optJSONArray("p") ?: continue
@@ -505,7 +558,7 @@ $pageText"""
                     "mountain" -> {
                         val a = o.optJSONArray("p") ?: continue
                         val x1 = X(a.optDouble(0)); val x2 = X(a.optDouble(1))
-                        val gy = Y(o.optDouble("y", 0.9)); val h = S(o.optDouble("h", 0.35)) * 0.75f
+                        val gy = Y(o.optDouble("y", 0.9 * k)); val h = S(o.optDouble("h", 0.35))
                         val m = (x1 + x2) / 2
                         out.add(Op(shaky(listOf(x1 to gy, m - (x2 - x1) * 0.12f to gy - h * 0.7f, m to gy - h, m + (x2 - x1) * 0.18f to gy - h * 0.6f, x2 to gy)), col, base))
                     }
@@ -522,11 +575,11 @@ $pageText"""
                         for (k in 0 until 8) { val a = k * Math.PI / 4; p.moveTo((cx + 1.5f * r * cos(a)).toFloat(), (cy + 1.5f * r * sin(a)).toFloat()); p.lineTo((cx + 2.1f * r * cos(a)).toFloat(), (cy + 2.1f * r * sin(a)).toFloat()) }
                         out.add(Op(p, if (o.has("c")) col else 0xFFD08A00.toInt(), base))
                     }
-                    "plane" -> out.add(Op(plane(X(o.optDouble("x")), Y(o.optDouble("y")), (o.optDouble("s", 1.0) * 34 * d).toFloat(),
+                    "plane" -> out.add(Op(plane(X(o.optDouble("x")), Y(o.optDouble("y")), (o.optDouble("s", 1.0).coerceIn(0.4, 3.0) * minOf(W, H) * 0.16).toFloat(),
                         o.optDouble("r", 0.0).toFloat(), o.optString("view", "side") == "top"), col, base))
-                    "altimeter" -> altimeter(out, X(o.optDouble("x", 0.5)), Y(o.optDouble("y", 0.5)), S(o.optDouble("r", 0.2)),
+                    "altimeter" -> altimeter(out, X(o.optDouble("x", 0.5 * k)), Y(o.optDouble("y", 0.5 * k)), S(o.optDouble("r", 0.3)),
                         o.optDouble("alt", 0.0), o.optString("set", "29.92"), col)
-                    "gauge" -> gauge(out, X(o.optDouble("x", 0.5)), Y(o.optDouble("y", 0.5)), S(o.optDouble("r", 0.2)),
+                    "gauge" -> gauge(out, X(o.optDouble("x", 0.5 * k)), Y(o.optDouble("y", 0.5 * k)), S(o.optDouble("r", 0.3)),
                         o.optDouble("min", 0.0), o.optDouble("max", 100.0), o.optDouble("v", 0.0), o.optString("t"), col)
                 }
             }
@@ -534,8 +587,8 @@ $pageText"""
             var at = 0L
             for (op in out) {
                 op.start = at
-                op.dur = if (op.text != null) (op.text.length * 45L).coerceIn(250L, 900L) else (op.len / d * 4.2f).toLong().coerceIn(140L, 1100L)
-                at += op.dur + 60L
+                op.dur = if (op.text != null) (op.text.length * 14L).coerceIn(120L, 380L) else (op.len / d * 1.3f).toLong().coerceIn(90L, 420L)
+                at += op.dur + 15L
             }
             ops = out
             builtFor = width
