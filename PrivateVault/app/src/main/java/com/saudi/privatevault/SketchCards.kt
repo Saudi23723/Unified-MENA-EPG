@@ -40,13 +40,14 @@ import kotlin.math.sin
  */
 object SketchCards {
     /** The way cards are made now; older ones are made again. */
-    const val V = 2
+    const val V = 3
     private const val SAVED = "sb_cards_saved"
 
     private const val INK = 0xFF1F3AA8.toInt()
     private const val RED = 0xFFC8283C.toInt()
     private const val GREEN = 0xFF1E7B45.toInt()
     private const val BLACK = 0xFF23262B.toInt()
+    private const val PURPLE = 0xFF7B3FA0.toInt()
     private const val PAPER = 0xFFFBFAF4.toInt()
     private const val RULE = 0xFFB9CBE6.toInt()
     private const val MARGIN = 0xFFE7A1A8.toInt()
@@ -55,51 +56,60 @@ object SketchCards {
     @Volatile var lastProblem = ""
 
     private fun prompt(pageText: String, arabic: Boolean): String {
-        return """Explain this study page as a short story of SKETCH CARDS — exactly how a good flight instructor explains it on a
-notebook page with a blue ballpoint pen: THE DRAWING IS THE EXPLANATION. Each card is a full, accurate sketch with short
-labels and callouts written ON the drawing, so a student understands the idea just by looking at it. Text under it is minimal.
+        return """Explain this study page as a short story of SKETCH CARDS, the way an excellent flight instructor (CFI) teaches it on a
+notebook page with a blue pen: THE DRAWING IS THE EXPLANATION, and the text under it explains it precisely and in detail.
 
-THE STORY: 3 to 6 cards, in order, together covering everything on the page:
- card 1 — the big picture, drawn; middle cards — one idea per card, drawn step by step (a calculation worked with the page's own
- numbers, written on the sketch); last card — a summary sketch of what to remember.
+THE STORY: 3 to 6 cards, in order, together covering EVERYTHING on the page (every definition, rule, number and figure):
+ card 1 — the big picture; middle cards — one idea per card (a calculation worked step by step with the page's own numbers);
+ last card — what to remember, and the exam traps.
 
-EACH CARD (all text in clear, simple English with correct FAA terms):
+EACH CARD (clear English, correct FAA terms):
  "title": 2 to 5 words;
- "big": the big idea in ONE short sentence;
- "ar": the same big idea in one short Arabic sentence, terms kept in English;
- "notes": 0 to 2 very short lines, only if the drawing truly needs them;
+ "big": the big idea in ONE sentence;
+ "ar": the same big idea in one Arabic sentence, technical terms kept in English;
+ "explain": 3 to 5 sentences that teach it properly — what it is, how it works and WHY, how a pilot uses it, what goes wrong if
+            it is misunderstood. Precise and detailed, no filler;
+ "steps": only for a calculation or procedure — the ordered steps with the page's numbers, e.g. "1. …", "2. …";
+ "notes": 1 to 3 short exam facts or traps (exact values from the page);
  "simple": one line "in plain words" — an everyday comparison;
- "remember": optional short memory aid (only a real, correct one);
- "sketch": THE DRAWING — 10 to 24 items. It must show the whole idea by itself, with 3 to 6 "note" callouts explaining the parts.
+ "remember": optional real, correct memory aid;
+ "sketch": the drawing.
 
-THE SKETCH lives in a box: x from 0 (left) to 1 (right), y from 0 (top) to 1 (bottom); the box is about 5 wide by 3 high.
-ALL coordinates and sizes are fractions 0..1 of the box. Keep labels short (1 to 5 words), spread out, never on top of each other
-or of a line; leave room between labels (at least 0.07 apart vertically). List items in the order a teacher draws them.
-Items:
- {"k":"line","p":[x1,y1,x2,y2,…]}  {"k":"curve","p":[x1,y1,x2,y2,x3,y3,…]}  {"k":"dashed","p":[x1,y1,x2,y2,…]}
- {"k":"arrow","p":[x1,y1,x2,y2]}  {"k":"rect","p":[x1,y1,x2,y2]}  {"k":"circle","x":…,"y":…,"r":0.08}
- {"k":"dim","p":[x,y1,y2],"t":"label"}   a measured height between y1 and y2 at x, arrows both ends, label beside it
- {"k":"text","x":…,"y":…,"t":"label","s":1}   s: 0.8 small, 1 normal, 1.4 big (titles inside the drawing)
- {"k":"note","x":…,"y":…,"t":"short explanation","to":[x,y]}   a callout: the words at x,y with a pen arrow to the spot "to"
- {"k":"plane","x":…,"y":…,"s":1,"r":0,"view":"side"}   view "side" or "top"; r = nose-up degrees (side) or heading (top)
- {"k":"cloud","x":…,"y":…,"s":1}  {"k":"sun","x":…,"y":…}  {"k":"mountain","p":[x1,x2],"h":0.4,"y":0.85}
- {"k":"ground","y":0.85}  {"k":"sea","y":0.95}  {"k":"runway","p":[x1,y,x2]}  {"k":"check","x":…,"y":…}  {"k":"cross","x":…,"y":…}
- {"k":"altimeter","x":…,"y":…,"r":0.3,"alt":3500,"set":"29.92"}   a real three-pointer altimeter (long hand 100s, short 1,000s,
-    thin 10,000s) set to the EXACT altitude — always use it to show an altimeter reading
- {"k":"gauge","x":…,"y":…,"r":0.3,"min":0,"max":200,"v":65,"t":"KIAS"}   any other dial
-Any item may add "c":"red" (the key point / a warning), "c":"green" (correct, safe) or "c":"black". Any text or note may add "hl":true.
-
-EXAMPLE of one good card's sketch (types of altitude):
-[{"k":"sea","y":0.94},{"k":"mountain","p":[0.45,0.95],"h":0.45,"y":0.94},{"k":"plane","x":0.68,"y":0.18,"s":1},
- {"k":"dim","p":[0.6,0.2,0.94],"t":"True alt (MSL)","c":"red"},{"k":"dim","p":[0.76,0.2,0.56],"t":"Absolute (AGL)","c":"green"},
- {"k":"dashed","p":[0.02,0.06,0.98,0.06]},{"k":"text","x":0.03,"y":0.05,"t":"29.92 standard datum"},
- {"k":"note","x":0.03,"y":0.4,"t":"MSL: from sea level","to":[0.58,0.6]},{"k":"note","x":0.03,"y":0.7,"t":"AGL: from the ground below","to":[0.74,0.45]}]
+THE SKETCH — the app draws these SCENES and INSTRUMENTS exactly right, with their own labels and values. ALWAYS use one when the
+idea is about it; never build an instrument or these scenes yourself from circles, lines and numbers:
+ {"k":"altitudes","msl":5500,"terrain":2000,"pressure":6000,"density":8000}  true (MSL) and absolute (AGL) altitude over sea level and
+    the ground; "pressure" adds the standard datum plane and pressure altitude; "density" adds density altitude. Omit what the card
+    does not teach. Use the page's numbers, or simple round example numbers.
+ {"k":"forces","pitch":0,"path":0,"lift":1,"weight":1,"thrust":1,"drag":1}  the four forces (path = climb angle; the four values are
+    relative arrow lengths, e.g. "thrust":1.3,"drag":1 for accelerating)
+ {"k":"airfoil","aoa":6,"stall":false}  wing section, chord line, relative wind, angle of attack, lift; "stall":true shows separation
+ {"k":"pattern","dir":"left","rwy":"09","alt":1000}  traffic pattern seen from above with all legs and the 45° entry
+ {"k":"altimeter","x":0.3,"y":0.5,"r":0.32,"alt":4500,"set":"29.92"}  three-pointer altimeter showing that exact altitude
+ {"k":"airspeed","x":…,"y":…,"r":0.32,"v":95,"vso":40,"vfe":85,"vs1":48,"vno":127,"vne":160}  arcs only from the page's own speeds
+ {"k":"attitude","x":…,"y":…,"r":0.32,"pitch":5,"bank":20}   {"k":"heading","x":…,"y":…,"r":0.32,"hdg":270}
+ {"k":"vsi","x":…,"y":…,"r":0.32,"fpm":500}   {"k":"gauge","x":…,"y":…,"r":0.3,"min":0,"max":100,"v":60,"t":"unit"}
+ A scene fills the whole sketch unless it has "box":[x1,y1,x2,y2]. Two instruments side by side: x 0.27 and 0.73, r 0.3.
+Then add 2 to 5 CALLOUTS that explain the parts — the app places the words where they are clear and draws the arrow:
+ {"k":"note","t":"short explanation (2 to 7 words)","to":"plane"}   "to" is a named spot, or [x,y] in the box
+ named spots: altitudes: plane, sea, ground, true, absolute, sdp, pressure, density; forces: lift, weight, thrust, drag, cg;
+ airfoil: le, te, chord, upper, lower, lift, aoa, wind; pattern: runway, upwind, crosswind, downwind, base, final, entry;
+ instruments: altimeter, 100s, 1000s, 10000s, kollsman, airspeed, vso, vfe, vs1, vno, vne, attitude, horizon, miniature, bank,
+ heading, lubber, vsi, gauge.
+Only when no scene fits, draw it yourself SIMPLY (6 to 16 items) in a box where x runs 0..1 left to right and y 0..1 top to bottom:
+ {"k":"line","p":[x1,y1,x2,y2,…]} {"k":"dashed","p":[…]} {"k":"curve","p":[…]} {"k":"arrow","p":[x1,y1,x2,y2]} {"k":"rect","p":[x1,y1,x2,y2]}
+ {"k":"circle","x":…,"y":…,"r":0.08} {"k":"text","x":…,"y":…,"t":"label"} {"k":"dim","p":[x,y_top,y_bottom],"t":"label"}
+ {"k":"plane","x":…,"y":…,"s":1,"r":0,"view":"side"|"top"} {"k":"cloud","x":…,"y":…} {"k":"sun","x":…,"y":…}
+ {"k":"mountain","p":[x1,x2],"h":0.4,"y":0.85} {"k":"ground","y":0.85} {"k":"sea","y":0.94} {"k":"runway","p":[x1,y,x2]}
+ {"k":"check","x":…,"y":…} {"k":"cross","x":…,"y":…}
+ Keep free drawings clean: a few big shapes, nothing crowded, everything measured from the right reference.
+Any item may add "c":"red" (key point / warning), "c":"green" (correct, safe) or "c":"black"; text or a note may add "hl":true.
 
 ACCURACY FIRST: every fact, number, unit and term must match the page and FAA sources (PHAK, AFH, AIM, 14 CFR); use the page's
-own numbers; never invent aircraft figures. If the page shows a figure, draw what it teaches, correctly.
+own numbers; never invent aircraft figures. If the page shows a figure, teach what it shows, correctly. Check each drawing: is every
+height measured from the right reference, is every instrument reading exactly the value in the text?
 
 Reply with ONLY this JSON, no prose, no code fences:
-{"title":"…","cards":[{"title":"…","big":"…","ar":"…","notes":["…"],"simple":"…","remember":"…","sketch":[…]}]}
+{"title":"…","cards":[{"title":"…","big":"…","ar":"…","explain":"…","steps":["…"],"notes":["…"],"simple":"…","remember":"…","sketch":[…]}]}
 
 THE PAGE:
 $pageText"""
@@ -123,7 +133,7 @@ $pageText"""
             var deck: JSONObject? = null
             for (attempt in 0..1) {
                 val ans = try {
-                    Gemini.chat(ctx, listOf(Gemini.Turn(true, prompt(pageText, arabic))), deep = attempt == 1,
+                    Gemini.chat(ctx, listOf(Gemini.Turn(true, prompt(pageText, arabic))), deep = attempt == 0,
                         system = "You are a precise flight instructor (CFI) who explains with simple sketches. Reply with JSON only.\n" + AvKnow.PRIMER) { }
                 } catch (e: Exception) { null }
                 deck = parse(ans?.text)
@@ -245,6 +255,14 @@ $pageText"""
             val sb = SketchBoard(act, card.optJSONArray("sketch") ?: JSONArray(), hand)
             sketch = sb
             paper.addView(sb, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12f) })
+            card.optString("explain").takeIf { it.isNotBlank() }?.let {
+                paper.addView(ink(bidi(it, ar), 19f, BLACK, rtl = ar), LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10f) })
+            }
+            card.optJSONArray("steps")?.let { n ->
+                for (k in 0 until n.length()) n.optString(k).takeIf { it.isNotBlank() }?.let {
+                    paper.addView(ink(bidi(it, ar), 19f, INK, bold = true, rtl = ar), LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(5f); marginStart = dp(8f) })
+                }
+            }
             card.optJSONArray("notes")?.let { n ->
                 for (k in 0 until n.length()) n.optString(k).takeIf { it.isNotBlank() }?.let {
                     paper.addView(ink(bidi("•  $it", ar), 20f, INK, rtl = ar), LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(6f) })
@@ -369,7 +387,7 @@ $pageText"""
         override fun onMeasure(w: Int, h: Int) {
             val width = MeasureSpec.getSize(w)
             val screenH = resources.displayMetrics.heightPixels
-            setMeasuredDimension(width, minOf((width * 0.6f).toInt(), (screenH * 0.58f).toInt()).coerceAtLeast((200 * d).toInt()))
+            setMeasuredDimension(width, minOf((width * 0.62f).toInt(), (screenH * 0.62f).toInt()).coerceAtLeast((220 * d).toInt()))
         }
 
         private fun colourOf(o: JSONObject) = when (o.optString("c")) { "red" -> RED; "green" -> GREEN; "black" -> BLACK; else -> INK }
@@ -446,106 +464,146 @@ $pageText"""
             return when { mx <= 1.6 -> 1.0; mx <= 100.0 -> 100.0; else -> mx / 0.98 }
         }
 
+        // ---------------------------------------------------------------- building the drawing
+
+        /** Words wait until every line is down, then each is written where it is clear: [pr] 0 a part's own label, 1 free words, 2 a callout. */
+        private class Word(val t: String, val x: Float, val y: Float, val col: Int, val size: Float, val hl: Boolean, val pr: Int,
+                           val to: Pair<Float, Float>? = null, val toName: String? = null, val near: Boolean = false)
+
+        private val out = ArrayList<Op>()
+        private val words = ArrayList<Word>()
+        private val inkBoxes = ArrayList<RectF>()
+        private val textBoxes = ArrayList<RectF>()
+        private val leaders = ArrayList<FloatArray>()
+        private val anchors = HashMap<String, Pair<Float, Float>>()
+        private val planes = ArrayList<FloatArray>()
+        private val surfaces = ArrayList<(Float) -> Float?>()
+        private var bw = 0f; private var bh = 0f; private var kk = 1.0
+        private val pad get() = 10 * d
+        private val base get() = 2.6f * d
+
+        private fun X(v: Double) = (pad + (v / kk).coerceIn(-0.02, 1.02) * (bw - 2 * pad)).toFloat()
+        private fun Y(v: Double) = (pad + (v / kk).coerceIn(-0.02, 1.02) * (bh - 2 * pad)).toFloat()
+        /** A size (a radius): a share of the box's smaller side, so a dial is round and fits. */
+        private fun S(v: Double) = ((if (v > 1.6) v / kk else v).coerceIn(0.01, 0.6) * minOf(bw, bh)).toFloat()
+        private fun pts(a: JSONArray?): List<Pair<Float, Float>> {
+            val l = ArrayList<Pair<Float, Float>>()
+            if (a != null) { var i = 0; while (i + 1 < a.length()) { l.add(X(a.optDouble(i)) to Y(a.optDouble(i + 1))); i += 2 } }
+            return l
+        }
+
+        /** Puts a stroke down and remembers where the ink is, so no word is later written over it. */
+        private fun ink(p: Path, col: Int, w: Float = base, dashed: Boolean = false) {
+            out.add(Op(p, col, w, dashed)); markInk(p)
+        }
+        private fun markInk(p: Path) {
+            val m = PathMeasure(p, false); val xy = FloatArray(2); val r = 3 * d
+            do {
+                val l = m.length; var s = 0f
+                while (s <= l) { if (m.getPosTan(s, xy, null)) inkBoxes.add(RectF(xy[0] - r, xy[1] - r, xy[0] + r, xy[1] + r)); s += 7 * d }
+            } while (m.nextContour())
+        }
+        /** Words printed inside an instrument, at a fixed place. */
+        private fun fixedText(t: String, x: Float, y: Float, size: Float, col: Int = BLACK, hl: Boolean = false) {
+            out.add(Op(null, col, 0f, text = t, tx = x, ty = y, size = size, hl = hl))
+        }
+        private fun arrowPx(x1: Float, y1: Float, x2: Float, y2: Float, col: Int, w: Float = base, head: Float = 10 * d) {
+            val p = shaky(listOf(x1 to y1, x2 to y2)); arrowHead(p, x1, y1, x2, y2, head); ink(p, col, w)
+        }
+        private fun dimPx(x: Float, y1: Float, y2: Float, t: String, col: Int, hl: Boolean = false) {
+            val top = minOf(y1, y2); val bot = maxOf(y1, y2)
+            if (bot - top < 8 * d) return
+            val p = shaky(listOf(x to top, x to bot))
+            arrowHead(p, x, bot, x, top, 8 * d); arrowHead(p, x, top, x, bot, 8 * d)
+            p.moveTo(x - 7 * d, top); p.lineTo(x + 7 * d, top); p.moveTo(x - 7 * d, bot); p.lineTo(x + 7 * d, bot)
+            ink(p, col)
+            if (t.isNotBlank()) words.add(Word(t, x + 9 * d, (top + bot) / 2 + 6 * d, col, 17f, hl, 0))
+        }
+        private fun ft(v: Double) = String.format("%,d ft", Math.round(v))
+        private fun region(o: JSONObject): RectF {
+            val b = o.optJSONArray("box")
+            return if (b != null && b.length() >= 4) RectF(X(b.optDouble(0)), Y(b.optDouble(1)), X(b.optDouble(2)), Y(b.optDouble(3)))
+            else RectF(pad, pad, bw - pad, bh - pad)
+        }
+        private fun wave(x1: Float, x2: Float, y: Float): Path {
+            val p = Path(); p.moveTo(x1, y); var x = x1; var up = true
+            while (x < x2) { p.quadTo(x + 7 * d, if (up) y - 4 * d else y + 4 * d, x + 14 * d, y); x += 14 * d; up = !up }
+            return p
+        }
+
         private fun build() {
-            val W = width.toFloat(); val H = height.toFloat()
-            if (W <= 0f) return
-            val pad = 10 * d
-            val k = scaleOf()
-            fun X(v: Double) = (pad + (v / k).coerceIn(-0.02, 1.02) * (W - 2 * pad)).toFloat()
-            fun Y(v: Double) = (pad + (v / k).coerceIn(-0.02, 1.02) * (H - 2 * pad)).toFloat()
-            // A size (a radius): a share of the box's smaller side, so a dial is round and fits.
-            fun S(v: Double) = ((if (v > 1.6) v / k else v).coerceIn(0.01, 0.6) * minOf(W, H) * 1.0).toFloat()
-            val base = 2.6f * d
-            val taken = ArrayList<RectF>()
-            val out = ArrayList<Op>()
-            fun pts(a: JSONArray?): List<Pair<Float, Float>> {
-                val l = ArrayList<Pair<Float, Float>>()
-                if (a != null) { var i = 0; while (i + 1 < a.length()) { l.add(X(a.optDouble(i)) to Y(a.optDouble(i + 1))); i += 2 } }
-                return l
-            }
-            // Words never written over other words: moved down (then up) until they sit clear, and kept in the box.
-            fun label(t: String, x0: Float, y0: Float, col: Int, size: Float = 18f, hl: Boolean = false): RectF? {
-                if (t.isBlank()) return null
-                txt.textSize = size * d
-                val w = txt.measureText(t)
-                var x = x0.coerceIn(pad, (W - pad - w).coerceAtLeast(pad))
-                var y = y0.coerceIn(pad + size * d, H - pad)
-                fun box() = RectF(x - 2 * d, y - size * d * 0.95f, x + w + 2 * d, y + size * d * 0.3f)
-                var r = box(); var tries = 0
-                while (taken.any { RectF.intersects(it, r) } && tries < 16) {
-                    val step = size * d * 1.15f
-                    y = y0 + step * ((tries / 2) + 1) * (if (tries % 2 == 0) 1 else -1)
-                    y = y.coerceIn(pad + size * d, H - pad); x = x.coerceIn(pad, (W - pad - w).coerceAtLeast(pad))
-                    r = box(); tries++
-                }
-                taken.add(r)
-                out.add(Op(null, col, 0f, text = t, tx = x, ty = y, size = size * d, hl = hl))
-                return r
-            }
+            bw = width.toFloat(); bh = height.toFloat()
+            if (bw <= 0f) return
+            kk = scaleOf()
+            out.clear(); words.clear(); inkBoxes.clear(); textBoxes.clear(); leaders.clear(); anchors.clear(); planes.clear(); surfaces.clear()
+            val dims = ArrayList<JSONObject>()
             for (i in 0 until items.length()) {
                 val o = items.optJSONObject(i) ?: continue
                 val col = colourOf(o)
                 when (o.optString("k").lowercase()) {
-                    "line" -> out.add(Op(shaky(pts(o.optJSONArray("p"))), col, base))
-                    "dashed" -> out.add(Op(shaky(pts(o.optJSONArray("p"))), col, base, dashed = true))
-                    "curve" -> out.add(Op(smooth(pts(o.optJSONArray("p"))), col, base))
+                    // Whole scenes the app draws exactly right.
+                    "altitudes" -> sceneAltitudes(o, region(o))
+                    "forces" -> sceneForces(o, region(o))
+                    "airfoil" -> sceneAirfoil(o, region(o))
+                    "pattern" -> scenePattern(o, region(o))
+                    // Instruments.
+                    "altimeter" -> altimeter(X(o.optDouble("x", 0.5 * kk)), Y(o.optDouble("y", 0.5 * kk)), S(o.optDouble("r", 0.3)),
+                        o.optDouble("alt", 0.0), o.optString("set", "29.92"), col)
+                    "airspeed" -> airspeed(o, X(o.optDouble("x", 0.5 * kk)), Y(o.optDouble("y", 0.5 * kk)), S(o.optDouble("r", 0.3)), col)
+                    "attitude" -> attitude(X(o.optDouble("x", 0.5 * kk)), Y(o.optDouble("y", 0.5 * kk)), S(o.optDouble("r", 0.3)),
+                        o.optDouble("pitch", 0.0).toFloat(), o.optDouble("bank", 0.0).toFloat())
+                    "heading" -> heading(X(o.optDouble("x", 0.5 * kk)), Y(o.optDouble("y", 0.5 * kk)), S(o.optDouble("r", 0.3)), o.optDouble("hdg", 0.0).toFloat(), col)
+                    "vsi" -> vsi(X(o.optDouble("x", 0.5 * kk)), Y(o.optDouble("y", 0.5 * kk)), S(o.optDouble("r", 0.3)), o.optDouble("fpm", 0.0), col)
+                    "gauge" -> gauge(X(o.optDouble("x", 0.5 * kk)), Y(o.optDouble("y", 0.5 * kk)), S(o.optDouble("r", 0.3)),
+                        o.optDouble("min", 0.0), o.optDouble("max", 100.0), o.optDouble("v", 0.0), o.optString("t"), col)
+                    // Free drawing.
+                    "line", "dashed" -> {
+                        val l = pts(o.optJSONArray("p")); if (l.size < 2) continue
+                        ink(shaky(l), col, base, dashed = o.optString("k") == "dashed")
+                        // A level line is something a height can be measured to.
+                        if (l.size == 2 && abs(l[0].second - l[1].second) < 4 * d) {
+                            val y = l[0].second; val a = minOf(l[0].first, l[1].first); val b = maxOf(l[0].first, l[1].first)
+                            surfaces.add { x -> if (x in a - 20 * d..b + 20 * d) y else null }
+                        }
+                    }
+                    "curve" -> ink(smooth(pts(o.optJSONArray("p"))), col)
                     "arrow" -> {
                         val l = pts(o.optJSONArray("p")); if (l.size < 2) continue
                         val p = shaky(l)
                         arrowHead(p, l[l.size - 2].first, l[l.size - 2].second, l.last().first, l.last().second, 10 * d)
-                        out.add(Op(p, col, base))
+                        ink(p, col)
                     }
-                    "dim" -> {
-                        val a = o.optJSONArray("p") ?: continue
-                        val x = X(a.optDouble(0)); val y1 = Y(a.optDouble(1)); val y2 = Y(a.optDouble(2))
-                        val p = shaky(listOf(x to y1, x to y2))
-                        arrowHead(p, x, y2, x, y1, 8 * d); arrowHead(p, x, y1, x, y2, 8 * d)
-                        p.moveTo(x - 7 * d, y1); p.lineTo(x + 7 * d, y1); p.moveTo(x - 7 * d, y2); p.lineTo(x + 7 * d, y2)
-                        out.add(Op(p, col, base))
-                        label(o.optString("t"), x + 9 * d, (y1 + y2) / 2 + 6 * d, col, 17f, o.optBoolean("hl"))
-                    }
+                    "dim" -> dims.add(o)
                     "rect" -> {
                         val a = o.optJSONArray("p") ?: continue
                         val x1 = X(a.optDouble(0)); val y1 = Y(a.optDouble(1)); val x2 = X(a.optDouble(2)); val y2 = Y(a.optDouble(3))
-                        out.add(Op(shaky(listOf(x1 to y1, x2 to y1, x2 to y2, x1 to y2, x1 to y1)), col, base))
+                        ink(shaky(listOf(x1 to y1, x2 to y1, x2 to y2, x1 to y2, x1 to y1)), col)
                     }
-                    "circle" -> out.add(Op(ring(X(o.optDouble("x")), Y(o.optDouble("y")), S(o.optDouble("r", 0.08)) * 0.8f), col, base))
-                    "text" -> label(o.optString("t"), X(o.optDouble("x")), Y(o.optDouble("y")), col, (18.0 * o.optDouble("s", 1.0)).toFloat().coerceIn(13f, 30f), o.optBoolean("hl"))
+                    "circle" -> ink(ring(X(o.optDouble("x")), Y(o.optDouble("y")), S(o.optDouble("r", 0.08)) * 0.8f), col)
+                    "text" -> words.add(Word(o.optString("t"), X(o.optDouble("x")), Y(o.optDouble("y")), col,
+                        (18.0 * o.optDouble("s", 1.0)).toFloat().coerceIn(13f, 30f), o.optBoolean("hl"), 1))
                     "note" -> {
-                        // A callout: the words, and a pen arrow from them to what they explain.
-                        val r = label(o.optString("t"), X(o.optDouble("x")), Y(o.optDouble("y")), if (o.has("c")) col else BLACK, 17f, o.optBoolean("hl")) ?: continue
-                        val to = o.optJSONArray("to")
-                        if (to != null && to.length() >= 2) {
-                            val tx = X(to.optDouble(0)); val ty = Y(to.optDouble(1))
-                            val sx = if (tx > r.centerX()) r.right + 3 * d else r.left - 3 * d
-                            val sy = r.centerY()
-                            if (hypot(tx - sx, ty - sy) > 14 * d) {
-                                val p = smooth(listOf(sx to sy, (sx + tx) / 2 to (sy + ty) / 2 - 10 * d, tx to ty))
-                                val mx = (sx + tx) / 2; val my = (sy + ty) / 2 - 10 * d
-                                arrowHead(p, mx, my, tx, ty, 9 * d)
-                                out.add(Op(p, col, 1.8f * d))
-                            }
-                        }
+                        val to = o.opt("to")
+                        val tp = (to as? JSONArray)?.takeIf { it.length() >= 2 }?.let { X(it.optDouble(0)) to Y(it.optDouble(1)) }
+                        words.add(Word(o.optString("t"), X(o.optDouble("x", 0.05 * kk)), Y(o.optDouble("y", 0.1 * kk)), if (o.has("c")) col else BLACK,
+                            17f, o.optBoolean("hl"), 2, to = tp, toName = (to as? String)?.lowercase()))
                     }
                     "check" -> { val x = X(o.optDouble("x")); val y = Y(o.optDouble("y"))
-                        out.add(Op(shaky(listOf(x - 10 * d to y, x - 3 * d to y + 8 * d, x + 12 * d to y - 10 * d)), if (o.has("c")) col else GREEN, base * 1.3f)) }
+                        ink(shaky(listOf(x - 10 * d to y, x - 3 * d to y + 8 * d, x + 12 * d to y - 10 * d)), if (o.has("c")) col else GREEN, base * 1.3f) }
                     "cross" -> { val x = X(o.optDouble("x")); val y = Y(o.optDouble("y"))
                         val p = shaky(listOf(x - 9 * d to y - 9 * d, x + 9 * d to y + 9 * d)); p.addPath(shaky(listOf(x + 9 * d to y - 9 * d, x - 9 * d to y + 9 * d)))
-                        out.add(Op(p, if (o.has("c")) col else RED, base * 1.3f)) }
+                        ink(p, if (o.has("c")) col else RED, base * 1.3f) }
                     "ground" -> {
-                        val y = Y(o.optDouble("y", 0.9 * k))
-                        val p = shaky(listOf(X(0.0) to y, X(1.0) to y))
-                        var x = X(0.02)
-                        while (x < X(1.0)) { p.moveTo(x, y); p.lineTo(x - 7 * d, y + 8 * d); x += 16 * d }
-                        out.add(Op(p, col, base))
+                        val y = Y(o.optDouble("y", 0.9 * kk))
+                        val p = shaky(listOf(pad to y, bw - pad to y))
+                        var x = pad + 12 * d
+                        while (x < bw - pad) { p.moveTo(x, y); p.lineTo(x - 7 * d, y + 8 * d); x += 16 * d }
+                        ink(p, col); surfaces.add { y }; anchors["ground"] = bw / 2 to y
                     }
                     "sea" -> {
-                        val y = Y(o.optDouble("y", 0.94 * k))
-                        val p = Path(); p.moveTo(X(0.0), y)
-                        var x = X(0.0); var up = true
-                        while (x < X(1.0)) { p.quadTo(x + 7 * d, if (up) y - 4 * d else y + 4 * d, x + 14 * d, y); x += 14 * d; up = !up }
-                        out.add(Op(p, col, base))
-                        label("Sea level (MSL)", X(0.01), y - 8 * d, col, 15f)
+                        val y = Y(o.optDouble("y", 0.94 * kk))
+                        ink(wave(pad, bw - pad, y), col); surfaces.add { y }; anchors["sea"] = bw / 2 to y
+                        words.add(Word("Sea level (MSL)", pad + 4 * d, y + 20 * d, col, 15f, false, 0))
                     }
                     "runway" -> {
                         val a = o.optJSONArray("p") ?: continue
@@ -553,45 +611,534 @@ $pageText"""
                         val p = shaky(listOf(x1 to y, x2 to y)); p.addPath(shaky(listOf(x1 to y + 6 * d, x2 to y + 6 * d)))
                         var x = x1 + 10 * d
                         while (x < x2 - 10 * d) { p.moveTo(x, y + 3 * d); p.lineTo(x + 8 * d, y + 3 * d); x += 18 * d }
-                        out.add(Op(p, col, base))
+                        ink(p, col); surfaces.add { xx -> if (xx in x1..x2) y else null }; anchors["runway"] = (x1 + x2) / 2 to y
                     }
                     "mountain" -> {
                         val a = o.optJSONArray("p") ?: continue
                         val x1 = X(a.optDouble(0)); val x2 = X(a.optDouble(1))
-                        val gy = Y(o.optDouble("y", 0.9 * k)); val h = S(o.optDouble("h", 0.35))
+                        val gy = Y(o.optDouble("y", 0.9 * kk)); val h = S(o.optDouble("h", 0.35))
                         val m = (x1 + x2) / 2
-                        out.add(Op(shaky(listOf(x1 to gy, m - (x2 - x1) * 0.12f to gy - h * 0.7f, m to gy - h, m + (x2 - x1) * 0.18f to gy - h * 0.6f, x2 to gy)), col, base))
+                        val l = listOf(x1 to gy, m - (x2 - x1) * 0.12f to gy - h * 0.7f, m to gy - h, m + (x2 - x1) * 0.18f to gy - h * 0.6f, x2 to gy)
+                        ink(shaky(l), col)
+                        surfaces.add { x ->
+                            if (x < x1 || x > x2) null else {
+                                var y: Float? = null
+                                for (n in 0 until l.size - 1) if (x >= l[n].first && x <= l[n + 1].first) {
+                                    val f = (x - l[n].first) / (l[n + 1].first - l[n].first).coerceAtLeast(1f)
+                                    y = l[n].second + (l[n + 1].second - l[n].second) * f
+                                }
+                                y
+                            }
+                        }
+                        anchors["mountain"] = m to gy - h
                     }
                     "cloud" -> {
                         val cx = X(o.optDouble("x")); val cy = Y(o.optDouble("y")); val s = (o.optDouble("s", 1.0) * 14 * d).toFloat()
                         val p = Path()
                         p.addPath(ring(cx - s, cy, s * 0.9f, overshoot = false)); p.addPath(ring(cx, cy - s * 0.5f, s * 1.1f, overshoot = false))
                         p.addPath(ring(cx + s * 1.1f, cy, s * 0.85f, overshoot = false))
-                        out.add(Op(p, col, base * 0.9f))
+                        ink(p, col, base * 0.9f); anchors["cloud"] = cx to cy
                     }
                     "sun" -> {
                         val cx = X(o.optDouble("x")); val cy = Y(o.optDouble("y")); val r = 12 * d
                         val p = ring(cx, cy, r)
-                        for (k in 0 until 8) { val a = k * Math.PI / 4; p.moveTo((cx + 1.5f * r * cos(a)).toFloat(), (cy + 1.5f * r * sin(a)).toFloat()); p.lineTo((cx + 2.1f * r * cos(a)).toFloat(), (cy + 2.1f * r * sin(a)).toFloat()) }
-                        out.add(Op(p, if (o.has("c")) col else 0xFFD08A00.toInt(), base))
+                        for (n in 0 until 8) { val a = n * Math.PI / 4; p.moveTo((cx + 1.5f * r * cos(a)).toFloat(), (cy + 1.5f * r * sin(a)).toFloat()); p.lineTo((cx + 2.1f * r * cos(a)).toFloat(), (cy + 2.1f * r * sin(a)).toFloat()) }
+                        ink(p, if (o.has("c")) col else 0xFFD08A00.toInt())
                     }
-                    "plane" -> out.add(Op(plane(X(o.optDouble("x")), Y(o.optDouble("y")), (o.optDouble("s", 1.0).coerceIn(0.4, 3.0) * minOf(W, H) * 0.16).toFloat(),
-                        o.optDouble("r", 0.0).toFloat(), o.optString("view", "side") == "top"), col, base))
-                    "altimeter" -> altimeter(out, X(o.optDouble("x", 0.5 * k)), Y(o.optDouble("y", 0.5 * k)), S(o.optDouble("r", 0.3)),
-                        o.optDouble("alt", 0.0), o.optString("set", "29.92"), col)
-                    "gauge" -> gauge(out, X(o.optDouble("x", 0.5 * k)), Y(o.optDouble("y", 0.5 * k)), S(o.optDouble("r", 0.3)),
-                        o.optDouble("min", 0.0), o.optDouble("max", 100.0), o.optDouble("v", 0.0), o.optString("t"), col)
+                    "plane" -> {
+                        val x = X(o.optDouble("x")); val y = Y(o.optDouble("y"))
+                        val s = (o.optDouble("s", 1.0).coerceIn(0.4, 3.0) * minOf(bw, bh) * 0.16).toFloat()
+                        val top = o.optString("view", "side") == "top"; val r = o.optDouble("r", 0.0).toFloat()
+                        ink(plane(x, y, s, r, top), col)
+                        if (!top && abs(r) < 15f) planes.add(floatArrayOf(x, y, s))
+                        if (!anchors.containsKey("plane")) anchors["plane"] = x to y
+                    }
                 }
             }
-            // Timing: a stroke takes time by its length, a word a moment; the whole drawing about 4–9 s.
+            // Heights drawn by the assistant: their ends are set on the aeroplane and on the surface they measure from.
+            for (o in dims) {
+                val a = o.optJSONArray("p") ?: continue
+                val x = X(a.optDouble(0)); var y1 = Y(a.optDouble(1)); var y2 = Y(a.optDouble(2))
+                if (y1 > y2) { val t = y1; y1 = y2; y2 = t }
+                var level: FloatArray? = null
+                planes.minByOrNull { abs(it[1] - y1) + abs(it[0] - x) * 0.3f }?.let { pl ->
+                    if (abs(pl[0] - x) < bw * 0.4f && abs(pl[1] - y1) < bh * 0.18f) { y1 = pl[1] + 0.29f * pl[2]; level = pl }
+                }
+                surfaces.mapNotNull { it(x) }.minByOrNull { abs(it - y2) }?.let { sy -> if (abs(sy - y2) < bh * 0.14f && sy > y1) y2 = sy }
+                level?.let { pl ->
+                    val gap = abs(pl[0] - x)
+                    if (gap > pl[2] * 0.7f) {
+                        val from = if (x < pl[0]) pl[0] - pl[2] * 0.7f else pl[0] + pl[2] * 0.7f
+                        ink(shaky(listOf(from to y1, x to y1)), colourOf(o), 1.4f * d, dashed = true)
+                    }
+                }
+                dimPx(x, y1, y2, o.optString("t"), colourOf(o), o.optBoolean("hl"))
+            }
+            placeWords()
+            // Timing: a stroke takes time by its length, a word a moment; the whole drawing a few seconds.
             var at = 0L
             for (op in out) {
                 op.start = at
-                op.dur = if (op.text != null) (op.text.length * 14L).coerceIn(120L, 380L) else (op.len / d * 1.3f).toLong().coerceIn(90L, 420L)
-                at += op.dur + 15L
+                op.dur = if (op.text != null) (op.text.length * 12L).coerceIn(100L, 320L) else (op.len / d * 1.1f).toLong().coerceIn(80L, 360L)
+                at += op.dur + 12L
             }
-            ops = out
+            ops = ArrayList(out)
             builtFor = width
+        }
+
+        // ---------------------------------------------------------------- words in clear places
+
+        private fun crosses(a: FloatArray, b: FloatArray): Boolean {
+            fun o(ax: Float, ay: Float, bx: Float, by: Float, cx: Float, cy: Float) = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax)
+            val d1 = o(b[0], b[1], b[2], b[3], a[0], a[1]); val d2 = o(b[0], b[1], b[2], b[3], a[2], a[3])
+            val d3 = o(a[0], a[1], a[2], a[3], b[0], b[1]); val d4 = o(a[0], a[1], a[2], a[3], b[2], b[3])
+            return (d1 > 0) != (d2 > 0) && (d3 > 0) != (d4 > 0)
+        }
+        private fun crossInk(l: FloatArray): Int {
+            val len = hypot(l[2] - l[0], l[3] - l[1]); if (len < 1f) return 0
+            var n = 0; var s = len * 0.12f
+            while (s < len * 0.82f) {
+                val x = l[0] + (l[2] - l[0]) * s / len; val y = l[1] + (l[3] - l[1]) * s / len
+                if (inkBoxes.any { it.contains(x, y) }) n++
+                s += 6 * d
+            }
+            return n
+        }
+        /** The callout's line: from the nearest edge of its words to just short of the spot it explains. */
+        private fun leadFrom(r: RectF, tx: Float, ty: Float): FloatArray {
+            val sx = tx.coerceIn(r.left, r.right); val sy = if (tx in r.left..r.right) ty.coerceIn(r.top, r.bottom) else r.centerY()
+            val len = hypot(tx - sx, ty - sy).coerceAtLeast(1f)
+            val ex = tx - (tx - sx) / len * 3 * d; val ey = ty - (ty - sy) / len * 3 * d
+            return floatArrayOf(sx, sy, ex, ey)
+        }
+
+        private fun placeWords() {
+            txt.typeface = hand
+            for (w in words.sortedBy { it.pr }) {
+                if (w.t.isBlank()) continue
+                val sz = w.size * d
+                txt.textSize = sz
+                val tw = txt.measureText(w.t)
+                fun boxAt(x: Float, y: Float) = RectF(x - 2 * d, y - sz * 0.95f, x + tw + 2 * d, y + sz * 0.3f)
+                fun cost(r: RectF): Float {
+                    if (r.left < 2 * d || r.right > bw - 2 * d || r.top < 2 * d || r.bottom > bh - 2 * d) return 1e9f
+                    var c = 0f
+                    for (b in textBoxes) if (RectF.intersects(b, r)) c += 5000f
+                    for (b in inkBoxes) if (RectF.intersects(b, r)) c += 220f
+                    return c
+                }
+                val to = w.to ?: w.toName?.let { anchors[it] }
+                var bx = w.x; var by = w.y; var best = Float.MAX_VALUE; var lead: FloatArray? = null
+                if (to == null) {
+                    for (dy in listOf(0f, -1f, 1f, -2f, 2f, -3f, 3f, -4f, 4f, -5f, 5f)) for (dx in listOf(0f, -0.5f, 0.5f, -1f, 1f, -1.5f, 1.5f)) {
+                        val x = w.x + dx * tw; val y = w.y + dy * sz * 1.05f
+                        val c = cost(boxAt(x, y)) + abs(dx) * 60f + abs(dy) * 45f
+                        if (c < best) { best = c; bx = x; by = y }
+                    }
+                } else {
+                    val (tx, ty) = to
+                    val cands = ArrayList<Pair<Float, Float>>()
+                    if (w.toName == null) cands.add(w.x to w.y)
+                    for (rad in listOf(34f, 56f, 84f, 118f, 160f, 210f)) for (n in 0 until 16) {
+                        val a = n * Math.PI / 8; val ca = cos(a).toFloat(); val sa = sin(a).toFloat()
+                        val px = tx + rad * d * ca; val py = ty + rad * d * sa
+                        val x = when { ca > 0.35f -> px + 3 * d; ca < -0.35f -> px - tw - 3 * d; else -> px - tw / 2 }
+                        val y = when { sa > 0.35f -> py + sz; sa < -0.35f -> py - 3 * d; else -> py + sz * 0.35f }
+                        cands.add(x to y)
+                    }
+                    for ((x, y) in cands) {
+                        val r = boxAt(x, y)
+                        var c = cost(r); if (c >= 1e9f) continue
+                        val l = leadFrom(r, tx, ty)
+                        c += hypot(l[2] - l[0], l[3] - l[1]) / d * 0.7f
+                        for (o in leaders) if (crosses(o, l)) c += 3000f
+                        c += crossInk(l) * 60f
+                        if (c < best) { best = c; bx = x; by = y; lead = l }
+                    }
+                }
+                if (best == Float.MAX_VALUE) {
+                    bx = bx.coerceIn(pad, (bw - pad - tw).coerceAtLeast(pad)); by = by.coerceIn(pad + sz, bh - pad)
+                    to?.let { lead = leadFrom(boxAt(bx, by), it.first, it.second) }
+                }
+                textBoxes.add(boxAt(bx, by))
+                out.add(Op(null, w.col, 0f, text = w.t, tx = bx, ty = by, size = sz, hl = w.hl))
+                lead?.let { l ->
+                    if (hypot(l[2] - l[0], l[3] - l[1]) > 10 * d) {
+                        leaders.add(l)
+                        val p = shaky(listOf(l[0] to l[1], l[2] to l[3]))
+                        arrowHead(p, l[0], l[1], l[2], l[3], 9 * d)
+                        out.add(Op(p, w.col, 1.8f * d)); markInk(p)
+                    }
+                }
+            }
+        }
+
+        // ---------------------------------------------------------------- scenes drawn exactly
+
+        /** Sea level, the ground under the aeroplane, the aeroplane, and each altitude measured from its own reference. */
+        private fun sceneAltitudes(o: JSONObject, R: RectF) {
+            val msl = o.optDouble("msl", 5500.0).coerceAtLeast(100.0)
+            val terr = o.optDouble("terrain", 0.0).coerceIn(0.0, msl - 100.0)
+            val pa = o.optDouble("pressure", Double.NaN)
+            val da = o.optDouble("density", Double.NaN)
+            val sdp = if (pa.isNaN()) Double.NaN else msl - pa
+            val lo = minOf(0.0, if (sdp.isNaN()) 0.0 else sdp)
+            val hi = maxOf(msl, if (da.isNaN()) 0.0 else da).coerceAtLeast(lo + 100.0)
+            val s = minOf(R.width(), R.height()) * 0.16f
+            val top = R.top + s * 0.6f + 8 * d; val bot = R.bottom - 26 * d
+            fun ey(v: Double) = (bot - (v - lo) / (hi - lo) * (bot - top)).toFloat()
+            fun fx(f: Float) = R.left + R.width() * f
+            val sea = ey(0.0)
+            ink(wave(R.left, R.right, sea), INK)
+            words.add(Word("Sea level (MSL) = 0 ft", R.left + 4 * d, sea + 20 * d, INK, 15f, false, 0))
+            anchors["sea"] = fx(0.06f) to sea
+            val px = fx(0.48f); val ty = ey(terr)
+            if (terr > 0) {
+                val rise = sea - ty
+                val hill = listOf(fx(0.2f) to sea, fx(0.3f) to ty + rise * 0.3f, fx(0.37f) to ty, fx(0.6f) to ty, fx(0.68f) to ty + rise * 0.35f, fx(0.78f) to sea)
+                val p = shaky(hill)
+                var x = fx(0.38f) + 8 * d
+                while (x < fx(0.6f) - 4 * d) { p.moveTo(x, ty); p.lineTo(x - 6 * d, ty + 7 * d); x += 15 * d }
+                ink(p, INK)
+                words.add(Word("Ground ${ft(terr)} MSL", fx(0.6f) + 8 * d, ty + 22 * d, INK, 15f, false, 0))
+            }
+            anchors["terrain"] = fx(0.55f) to ty; anchors["ground"] = fx(0.55f) to ty
+            val alt = ey(msl)
+            ink(plane(px, alt - 0.29f * s, s, 0f, false), INK)
+            anchors["plane"] = px to alt - 0.29f * s
+            val trueX = fx(0.1f)
+            ink(shaky(listOf(trueX to alt, px - 0.7f * s to alt)), INK, 1.4f * d, dashed = true)
+            dimPx(trueX, alt, sea, "True altitude ${ft(msl)} MSL", RED)
+            dimPx(px, alt, ty, "Absolute altitude ${ft(msl - terr)} AGL", GREEN)
+            anchors["true"] = trueX to (alt + sea) / 2; anchors["absolute"] = px to (alt + ty) / 2
+            var lastX = px + 0.7f * s
+            if (!sdp.isNaN()) {
+                val sy = ey(sdp); val pX = fx(if (da.isNaN()) 0.86f else 0.76f)
+                ink(shaky(listOf(R.left to sy, R.right to sy)), BLACK, 1.8f * d, dashed = true)
+                words.add(Word("Standard datum plane (29.92\" Hg)", fx(0.5f), sy - 6 * d, BLACK, 15f, false, 0))
+                ink(shaky(listOf(lastX to alt, pX to alt)), INK, 1.4f * d, dashed = true); lastX = pX
+                dimPx(pX, alt, sy, "Pressure altitude ${ft(pa)}", BLACK)
+                anchors["sdp"] = fx(0.5f) to sy; anchors["pressure"] = pX to (alt + sy) / 2
+            }
+            if (!da.isNaN()) {
+                val dy = ey(da); val dX = fx(0.92f)
+                ink(plane(dX - 0.5f * s, dy - 0.2f * s, s * 0.7f, 0f, false), PURPLE, 1.6f * d, dashed = true)
+                dimPx(dX, dy, sea, "Density altitude ${ft(da)}", PURPLE)
+                words.add(Word("performs as if here", dX - 1.2f * s, dy - 0.6f * s, PURPLE, 14f, false, 0))
+                anchors["density"] = dX to dy
+            }
+        }
+
+        /** The four forces on an aeroplane: lift square to the flight path, weight straight down, thrust along the axis, drag back along the path. */
+        private fun sceneForces(o: JSONObject, R: RectF) {
+            val pitch = o.optDouble("pitch", 0.0).toFloat().coerceIn(-30f, 30f)
+            val path = o.optDouble("path", 0.0).toFloat().coerceIn(-30f, 30f)
+            val cx = R.centerX(); val cy = R.centerY() + R.height() * 0.03f
+            val s = minOf(R.width() * 0.36f, R.height() * 0.6f)
+            ink(plane(cx, cy, s, pitch, false), INK)
+            fun f(k: String) = o.optDouble(k, 1.0).toFloat().coerceIn(0.3f, 1.6f)
+            val v = R.height() * 0.38f; val hz = R.width() * 0.2f
+            val g = Math.toRadians(path.toDouble()); val fxv = cos(g).toFloat(); val fyv = -sin(g).toFloat()
+            val a = Math.toRadians(pitch.toDouble()); val ax = cos(a).toFloat(); val ay = -sin(a).toFloat()
+            val lx = cx + fyv * v * f("lift"); val ly = cy - fxv * v * f("lift")
+            arrowPx(cx, cy - s * 0.04f, lx, ly, GREEN, 3.4f * d, 13 * d); words.add(Word("Lift", lx + 8 * d, ly + 6 * d, GREEN, 19f, false, 0))
+            val wy = cy + v * f("weight")
+            arrowPx(cx, cy + s * 0.12f, cx, wy, RED, 3.4f * d, 13 * d); words.add(Word("Weight", cx + 8 * d, wy, RED, 19f, false, 0))
+            val nx = cx + 0.66f * s * ax; val ny = cy + 0.66f * s * ay
+            val tx = nx + hz * f("thrust") * ax; val tyy = ny + hz * f("thrust") * ay
+            arrowPx(nx, ny, tx, tyy, INK, 3.4f * d, 13 * d); words.add(Word("Thrust", tx - 20 * d, tyy - 14 * d, INK, 19f, false, 0))
+            val bx = cx - 0.7f * s * ax; val byy = cy - 0.7f * s * ay
+            val dx = bx - hz * f("drag") * fxv; val dyy = byy - hz * f("drag") * fyv
+            arrowPx(bx, byy, dx, dyy, BLACK, 3.4f * d, 13 * d); words.add(Word("Drag", dx, dyy - 14 * d, BLACK, 19f, false, 0))
+            if (path != 0f || pitch != 0f) {
+                ink(shaky(listOf(cx - fxv * R.width() * 0.45f to cy - fyv * R.width() * 0.45f, cx + fxv * R.width() * 0.45f to cy + fyv * R.width() * 0.45f)), BLACK, 1.3f * d, dashed = true)
+                words.add(Word("Flight path", cx + fxv * R.width() * 0.3f, cy + fyv * R.width() * 0.3f + 20 * d, BLACK, 15f, false, 0))
+            }
+            anchors["plane"] = cx to cy; anchors["cg"] = cx to cy; anchors["lift"] = lx to ly; anchors["weight"] = cx to wy
+            anchors["thrust"] = tx to tyy; anchors["drag"] = dx to dyy
+        }
+
+        /** A wing section in the airflow: chord line, relative wind, the angle of attack between them, and lift. */
+        private fun sceneAirfoil(o: JSONObject, R: RectF) {
+            val aoa = o.optDouble("aoa", 6.0).toFloat().coerceIn(-10f, 30f)
+            val stall = o.optBoolean("stall", false)
+            val c = R.width() * 0.48f
+            val lx = R.left + R.width() * 0.27f; val ly = R.centerY() + R.height() * 0.04f
+            val m = android.graphics.Matrix(); m.setRotate(aoa, lx, ly)
+            fun rot(x: Float, y: Float): Pair<Float, Float> { val q = floatArrayOf(x, y); m.mapPoints(q); return q[0] to q[1] }
+            val upper = ArrayList<Pair<Float, Float>>(); val lower = ArrayList<Pair<Float, Float>>()
+            for (i in 0..28) {
+                val xc = ((1 - cos(Math.PI * i / 28)) / 2)
+                val yt = 5 * 0.12 * (0.2969 * Math.sqrt(xc) - 0.1260 * xc - 0.3516 * xc * xc + 0.2843 * xc * xc * xc - 0.1015 * xc * xc * xc * xc)
+                val yc = if (xc < 0.4) 0.02 / 0.16 * (0.8 * xc - xc * xc) else 0.02 / 0.36 * (0.2 + 0.8 * xc - xc * xc)
+                upper.add(rot(lx + (xc * c).toFloat(), ly - ((yc + yt) * c).toFloat()))
+                lower.add(rot(lx + (xc * c).toFloat(), ly - ((yc - yt) * c).toFloat()))
+            }
+            val shape = Path(); shape.moveTo(upper.last().first, upper.last().second)
+            for (p in upper.reversed()) shape.lineTo(p.first, p.second)
+            for (p in lower) shape.lineTo(p.first, p.second)
+            ink(shape, INK, 2.8f * d)
+            val te = rot(lx + c, ly); val le = lx to ly
+            val c1 = rot(lx - 0.1f * c, ly); val c2 = rot(lx + 1.22f * c, ly)
+            ink(shaky(listOf(c1, c2)), BLACK, 1.6f * d, dashed = true)
+            // The relative wind: straight at the wing, opposite to the flight path.
+            ink(shaky(listOf(lx to ly, lx + 1.25f * c to ly)), INK, 1.2f * d, dashed = true)
+            for (k in listOf(-0.3f, 0f, 0.3f)) arrowPx(R.left + 4 * d, ly + k * c, lx - 0.16f * c, ly + k * c, INK, 2f * d)
+            words.add(Word("Relative wind", R.left + 4 * d, ly - 0.3f * c - 10 * d, INK, 16f, false, 0))
+            val arc = Path(); arc.addArc(RectF(lx - 0.62f * c, ly - 0.62f * c, lx + 0.62f * c, ly + 0.62f * c), 0f, aoa)
+            ink(arc, if (stall) RED else INK, 2.2f * d)
+            val mid = Math.toRadians(aoa / 2.0)
+            words.add(Word("AOA ${if (aoa % 1f == 0f) aoa.toInt().toString() else aoa.toString()}°", lx + 0.66f * c * cos(mid).toFloat() + 6 * d,
+                ly + 0.66f * c * sin(mid).toFloat() + 8 * d, if (stall) RED else INK, 18f, true, 0))
+            val cp = rot(lx + 0.25f * c, ly - 0.08f * c)
+            val lift = (if (stall) 0.32f else 0.6f) * c
+            arrowPx(cp.first, cp.second, cp.first, cp.second - lift, GREEN, 3.2f * d, 12 * d)
+            words.add(Word("Lift", cp.first + 8 * d, cp.second - lift + 6 * d, GREEN, 18f, false, 0))
+            if (stall) {
+                for (k in 0 until 4) {
+                    val b = upper[14 + k * 3]; val r = c * 0.045f * (1 + k * 0.25f)
+                    ink(ring(b.first + r, b.second - r * 1.4f, r, overshoot = false), RED, 1.6f * d)
+                }
+                words.add(Word("Airflow separates: stall", te.first - 0.3f * c, upper[20].second - c * 0.25f, RED, 16f, true, 0))
+            }
+            words.add(Word("Leading edge", 0f, 0f, BLACK, 15f, false, 0, to = le, toName = "le"))
+            words.add(Word("Trailing edge", 0f, 0f, BLACK, 15f, false, 0, to = te, toName = "te"))
+            words.add(Word("Chord line", 0f, 0f, BLACK, 15f, false, 0, to = c2, toName = "chord"))
+            anchors["le"] = le; anchors["te"] = te; anchors["chord"] = c2; anchors["upper"] = upper[10]; anchors["lower"] = lower[12]
+            anchors["lift"] = cp; anchors["aoa"] = lx + 0.62f * c to ly; anchors["wind"] = R.left + 0.1f * R.width() to ly
+        }
+
+        /** A traffic pattern from above: the five legs flown round the runway, and the 45° entry to downwind. */
+        private fun scenePattern(o: JSONObject, R: RectF) {
+            val right = o.optString("dir").lowercase().startsWith("r")
+            fun px(f: Float) = R.left + R.width() * f
+            fun py(f: Float) = R.top + R.height() * (if (right) 1f - f else f)
+            val ry = 0.74f
+            val rw = Path()
+            rw.addPath(shaky(listOf(px(0.3f) to py(ry) - 7 * d, px(0.64f) to py(ry) - 7 * d)))
+            rw.addPath(shaky(listOf(px(0.3f) to py(ry) + 7 * d, px(0.64f) to py(ry) + 7 * d)))
+            rw.addPath(shaky(listOf(px(0.3f) to py(ry) - 7 * d, px(0.3f) to py(ry) + 7 * d)))
+            rw.addPath(shaky(listOf(px(0.64f) to py(ry) - 7 * d, px(0.64f) to py(ry) + 7 * d)))
+            ink(rw, BLACK, 2f * d)
+            ink(shaky(listOf(px(0.33f) to py(ry), px(0.61f) to py(ry))), BLACK, 1.2f * d, dashed = true)
+            o.optString("rwy").takeIf { it.isNotBlank() }?.let { words.add(Word("RWY $it", px(0.3f), py(ry) + (if (right) -14 else 26) * d, BLACK, 15f, false, 0)) }
+            val route = listOf(0.44f to ry, 0.76f to ry, 0.84f to ry - 0.04f, 0.86f to ry - 0.12f, 0.86f to 0.33f, 0.84f to 0.25f, 0.77f to 0.21f,
+                0.22f to 0.21f, 0.14f to 0.25f, 0.12f to 0.33f, 0.12f to ry - 0.12f, 0.14f to ry - 0.04f, 0.21f to ry, 0.3f to ry)
+            ink(smooth(route.map { px(it.first) to py(it.second) }), INK, 2.6f * d)
+            fun mark(a: Pair<Float, Float>, b: Pair<Float, Float>) {
+                val p = Path(); arrowHead(p, px(a.first), py(a.second), px(b.first), py(b.second), 11 * d); ink(p, INK, 2.6f * d)
+            }
+            mark(0.6f to ry, 0.66f to ry); mark(0.86f to 0.5f, 0.86f to 0.46f); mark(0.52f to 0.21f, 0.48f to 0.21f)
+            mark(0.12f to 0.44f, 0.12f to 0.48f); mark(0.2f to ry, 0.24f to ry)
+            val side = if (right) 1 else -1
+            words.add(Word("Upwind", px(0.66f), py(ry) - side * 22 * d + (if (right) 0f else 12 * d), INK, 17f, false, 0))
+            words.add(Word("Crosswind", px(0.88f), py(0.5f), INK, 17f, false, 0))
+            words.add(Word("Downwind", px(0.42f), py(0.21f) + side * 14 * d, INK, 17f, false, 0))
+            words.add(Word("Base", px(0.01f), py(0.47f), INK, 17f, false, 0))
+            words.add(Word("Final", px(0.16f), py(ry) + (if (right) -14 else 26) * d, INK, 17f, false, 0))
+            arrowPx(px(0.74f), py(0.02f), px(0.6f), py(0.19f), GREEN, 2.2f * d)
+            words.add(Word("45° entry", px(0.75f), py(0.06f), GREEN, 16f, false, 0))
+            if (o.has("alt")) words.add(Word("Pattern altitude ${ft(o.optDouble("alt"))} AGL", px(0.3f), py(0.12f), BLACK, 15f, true, 0))
+            anchors["runway"] = px(0.47f) to py(ry); anchors["upwind"] = px(0.7f) to py(ry); anchors["crosswind"] = px(0.86f) to py(0.5f)
+            anchors["downwind"] = px(0.5f) to py(0.21f); anchors["base"] = px(0.12f) to py(0.47f); anchors["final"] = px(0.22f) to py(ry)
+            anchors["entry"] = px(0.67f) to py(0.1f)
+        }
+
+        // ---------------------------------------------------------------- instruments
+
+        private fun face(cx: Float, cy: Float, r: Float) {
+            ink(ring(cx, cy, r), BLACK, 2.2f * d)
+            inkBoxes.add(RectF(cx - r, cy - r, cx + r, cy + r))
+        }
+
+        /** A true three-pointer: long hand the hundreds, short hand the thousands, thin hand the ten thousands. */
+        private fun altimeter(cx: Float, cy: Float, r: Float, alt: Double, set: String, col: Int) {
+            face(cx, cy, r)
+            val p = Path()
+            for (n in 0 until 50) {
+                val a = Math.toRadians(n * 7.2 - 90)
+                val l = if (n % 5 == 0) 0.84f else 0.91f
+                p.moveTo((cx + r * l * cos(a)).toFloat(), (cy + r * l * sin(a)).toFloat()); p.lineTo((cx + r * 0.98f * cos(a)).toFloat(), (cy + r * 0.98f * sin(a)).toFloat())
+            }
+            out.add(Op(p, BLACK, 1.6f * d))
+            txt.textSize = r * 0.2f
+            for (n in 0..9) {
+                val a = Math.toRadians(n * 36.0 - 90)
+                fixedText("$n", (cx + r * 0.68f * cos(a)).toFloat() - txt.measureText("$n") / 2, (cy + r * 0.68f * sin(a)).toFloat() + r * 0.07f, r * 0.2f)
+            }
+            // The Kollsman window, at three o'clock inside the numbers.
+            out.add(Op(Path().apply { addRect(cx + r * 0.2f, cy - r * 0.09f, cx + r * 0.52f, cy + r * 0.09f, Path.Direction.CW) }, BLACK, 1.2f * d))
+            fixedText(set, cx + r * 0.22f, cy + r * 0.05f, r * 0.11f)
+            fun hand(fr: Double, len: Float, w: Float, tri: Boolean) {
+                val a = Math.toRadians(fr * 360 - 90)
+                val ex = (cx + len * r * cos(a)).toFloat(); val ey = (cy + len * r * sin(a)).toFloat()
+                val h = Path(); h.moveTo(cx, cy); h.lineTo(ex, ey)
+                if (tri) { val qx = (-sin(a)).toFloat() * r * 0.07f; val qy = cos(a).toFloat() * r * 0.07f
+                    h.moveTo(ex + qx, ey + qy); h.lineTo(ex + (cos(a)).toFloat() * r * 0.1f, ey + (sin(a)).toFloat() * r * 0.1f); h.lineTo(ex - qx, ey - qy) }
+                out.add(Op(h, col, w))
+            }
+            val a = alt.coerceIn(0.0, 99999.0)
+            hand((a % 100000) / 100000.0, 0.88f, 1.2f * d, true)
+            hand((a % 10000) / 10000.0, 0.5f, 4.4f * d, false)
+            hand((a % 1000) / 1000.0, 0.8f, 2.2f * d, false)
+            out.add(Op(Path().apply { addCircle(cx, cy, r * 0.05f, Path.Direction.CW) }, col, 2f * d))
+            words.add(Word(String.format("%,d ft", a.toLong()), cx - r * 0.35f, cy + r + 24 * d, col, 18f, true, 0))
+            anchors["altimeter"] = cx to cy
+            anchors["100s"] = (cx + 0.6f * r * cos(Math.toRadians((a % 1000) / 1000.0 * 360 - 90)).toFloat()) to (cy + 0.6f * r * sin(Math.toRadians((a % 1000) / 1000.0 * 360 - 90)).toFloat())
+            anchors["1000s"] = (cx + 0.38f * r * cos(Math.toRadians((a % 10000) / 10000.0 * 360 - 90)).toFloat()) to (cy + 0.38f * r * sin(Math.toRadians((a % 10000) / 10000.0 * 360 - 90)).toFloat())
+            anchors["10000s"] = (cx + 0.85f * r * cos(Math.toRadians((a % 100000) / 100000.0 * 360 - 90)).toFloat()) to (cy + 0.85f * r * sin(Math.toRadians((a % 100000) / 100000.0 * 360 - 90)).toFloat())
+            anchors["kollsman"] = cx + r * 0.52f to cy
+        }
+
+        /** An airspeed indicator with its coloured arcs, from the page's own speeds only. */
+        private fun airspeed(o: JSONObject, cx: Float, cy: Float, r: Float, col: Int) {
+            val vne = o.optDouble("vne", Double.NaN)
+            val max = o.optDouble("max", if (vne.isNaN()) 200.0 else Math.ceil(vne * 1.15 / 20) * 20)
+            fun ang(v: Double) = -90.0 + (v / max).coerceIn(0.0, 1.0) * 330.0
+            face(cx, cy, r)
+            fun band(a: Double, b: Double, rr: Float, colour: Int, w: Float) {
+                if (a.isNaN() || b.isNaN() || b <= a) return
+                val p = Path(); p.addArc(RectF(cx - rr, cy - rr, cx + rr, cy + rr), ang(a).toFloat(), (ang(b) - ang(a)).toFloat())
+                out.add(Op(p, colour, w))
+            }
+            band(o.optDouble("vso", Double.NaN), o.optDouble("vfe", Double.NaN), r * 0.78f, 0xFF9AA0A6.toInt(), r * 0.07f)
+            band(o.optDouble("vs1", Double.NaN), o.optDouble("vno", Double.NaN), r * 0.88f, GREEN, r * 0.08f)
+            band(o.optDouble("vno", Double.NaN), vne, r * 0.88f, 0xFFE0B000.toInt(), r * 0.08f)
+            if (!vne.isNaN()) { val a = Math.toRadians(ang(vne))
+                out.add(Op(Path().apply { moveTo((cx + r * 0.8f * cos(a)).toFloat(), (cy + r * 0.8f * sin(a)).toFloat()); lineTo((cx + r * 0.98f * cos(a)).toFloat(), (cy + r * 0.98f * sin(a)).toFloat()) }, RED, 3.4f * d)) }
+            val step = when { max <= 120 -> 20.0; max <= 260 -> 40.0; else -> 50.0 }
+            val p = Path(); var v = 0.0
+            txt.textSize = r * 0.15f
+            while (v <= max + 0.1) {
+                val a = Math.toRadians(ang(v))
+                p.moveTo((cx + r * 0.84f * cos(a)).toFloat(), (cy + r * 0.84f * sin(a)).toFloat()); p.lineTo((cx + r * 0.98f * cos(a)).toFloat(), (cy + r * 0.98f * sin(a)).toFloat())
+                if (v > 0) fixedText("${v.toLong()}", (cx + r * 0.62f * cos(a)).toFloat() - txt.measureText("${v.toLong()}") / 2, (cy + r * 0.62f * sin(a)).toFloat() + r * 0.05f, r * 0.15f)
+                v += step
+            }
+            out.add(Op(p, BLACK, 1.6f * d))
+            fixedText("KNOTS", cx - r * 0.2f, cy + r * 0.35f, r * 0.11f)
+            val now = o.optDouble("v", Double.NaN)
+            if (!now.isNaN()) {
+                val a = Math.toRadians(ang(now))
+                out.add(Op(Path().apply { moveTo(cx, cy); lineTo((cx + r * 0.82f * cos(a)).toFloat(), (cy + r * 0.82f * sin(a)).toFloat()) }, col, 2.6f * d))
+                words.add(Word("${now.toLong()} KIAS", cx - r * 0.3f, cy + r + 24 * d, col, 18f, true, 0))
+            }
+            anchors["airspeed"] = cx to cy
+            for ((k, n) in listOf("vso" to 0.78f, "vfe" to 0.78f, "vs1" to 0.88f, "vno" to 0.88f, "vne" to 0.9f)) {
+                val vv = o.optDouble(k, Double.NaN); if (vv.isNaN()) continue
+                val a = Math.toRadians(ang(vv)); anchors[k] = (cx + r * n * cos(a)).toFloat() to (cy + r * n * sin(a)).toFloat()
+            }
+        }
+
+        /** An attitude indicator: the horizon tilts with the bank and moves down as the nose comes up. */
+        private fun attitude(cx: Float, cy: Float, r: Float, pitch: Float, bank: Float) {
+            face(cx, cy, r)
+            val R0 = r * 0.92f
+            val b = Math.toRadians(bank.toDouble())
+            val ux = cos(b).toFloat(); val uy = -sin(b).toFloat()
+            val nx = sin(b).toFloat(); val ny = cos(b).toFloat()
+            fun chord(dist: Float): Pair<Pair<Float, Float>, Pair<Float, Float>>? {
+                if (abs(dist) >= R0) return null
+                val h = Math.sqrt((R0 * R0 - dist * dist).toDouble()).toFloat()
+                val mx = cx + nx * dist; val my = cy + ny * dist
+                return (mx - ux * h to my - uy * h) to (mx + ux * h to my + uy * h)
+            }
+            val off = (pitch / 25f).coerceIn(-0.85f, 0.85f) * r
+            chord(off)?.let { ink(shaky(listOf(it.first, it.second)), INK, 3f * d) }
+            val hatch = Path(); var dd = off + 9 * d
+            while (dd < R0) { chord(dd)?.let { hatch.moveTo(it.first.first, it.first.second); hatch.lineTo(it.second.first, it.second.second) }; dd += 9 * d }
+            out.add(Op(hatch, 0xFF8A5A2B.toInt(), 1.2f * d))
+            for (pl in listOf(-10f, 10f)) chord(off - pl / 25f * r)?.let {
+                val mxp = (it.first.first + it.second.first) / 2; val myp = (it.first.second + it.second.second) / 2
+                out.add(Op(Path().apply { moveTo(mxp - ux * r * 0.2f, myp - uy * r * 0.2f); lineTo(mxp + ux * r * 0.2f, myp + uy * r * 0.2f) }, INK, 1.2f * d))
+            }
+            val ticks = Path()
+            for (t in listOf(-60, -45, -30, -20, -10, 0, 10, 20, 30, 45, 60)) {
+                val a = Math.toRadians(-90.0 + t); val l = if (t % 30 == 0) 0.8f else 0.87f
+                ticks.moveTo((cx + r * l * cos(a)).toFloat(), (cy + r * l * sin(a)).toFloat()); ticks.lineTo((cx + r * 0.97f * cos(a)).toFloat(), (cy + r * 0.97f * sin(a)).toFloat())
+            }
+            out.add(Op(ticks, BLACK, 1.6f * d))
+            val pa = Math.toRadians(-90.0 - bank); val tipx = (cx + r * 0.78f * cos(pa)).toFloat(); val tipy = (cy + r * 0.78f * sin(pa)).toFloat()
+            out.add(Op(Path().apply { moveTo(tipx, tipy); lineTo((cx + r * 0.66f * cos(pa - 0.07)).toFloat(), (cy + r * 0.66f * sin(pa - 0.07)).toFloat())
+                lineTo((cx + r * 0.66f * cos(pa + 0.07)).toFloat(), (cy + r * 0.66f * sin(pa + 0.07)).toFloat()); close() }, RED, 2f * d))
+            val wing = Path()
+            wing.moveTo(cx - r * 0.5f, cy); wing.lineTo(cx - r * 0.18f, cy); wing.lineTo(cx, cy + r * 0.1f); wing.lineTo(cx + r * 0.18f, cy); wing.lineTo(cx + r * 0.5f, cy)
+            wing.addCircle(cx, cy, r * 0.03f, Path.Direction.CW)
+            out.add(Op(wing, 0xFFE07A00.toInt(), 3.4f * d))
+            val bankTxt = when { bank > 0.5f -> "${bank.toInt()}° right"; bank < -0.5f -> "${(-bank).toInt()}° left"; else -> "wings level" }
+            val pitchTxt = when { pitch > 0.5f -> "${pitch.toInt()}° nose up"; pitch < -0.5f -> "${(-pitch).toInt()}° nose down"; else -> "level" }
+            words.add(Word("$pitchTxt, $bankTxt", cx - r * 0.8f, cy + r + 24 * d, INK, 17f, true, 0))
+            anchors["attitude"] = cx to cy; anchors["horizon"] = cx + nx * off + ux * r * 0.6f to cy + ny * off + uy * r * 0.6f
+            anchors["miniature"] = cx + r * 0.4f to cy; anchors["bank"] = tipx to tipy
+        }
+
+        /** A heading indicator, the card turned so the heading sits under the lubber line. */
+        private fun heading(cx: Float, cy: Float, r: Float, hdg: Float, col: Int) {
+            face(cx, cy, r)
+            val p = Path()
+            txt.textSize = r * 0.17f
+            for (h in 0 until 360 step 5) {
+                val a = Math.toRadians(-90.0 + (h - hdg)); val l = if (h % 10 == 0) 0.82f else 0.9f
+                p.moveTo((cx + r * l * cos(a)).toFloat(), (cy + r * l * sin(a)).toFloat()); p.lineTo((cx + r * 0.97f * cos(a)).toFloat(), (cy + r * 0.97f * sin(a)).toFloat())
+                if (h % 30 == 0) {
+                    val t = when (h) { 0 -> "N"; 90 -> "E"; 180 -> "S"; 270 -> "W"; else -> "${h / 10}" }
+                    fixedText(t, (cx + r * 0.64f * cos(a)).toFloat() - txt.measureText(t) / 2, (cy + r * 0.64f * sin(a)).toFloat() + r * 0.06f, r * 0.17f,
+                        if (t.length == 1 && t[0].isLetter()) RED else BLACK)
+                }
+            }
+            out.add(Op(p, BLACK, 1.4f * d))
+            out.add(Op(Path().apply { moveTo(cx, cy - r * 1.02f); lineTo(cx - r * 0.07f, cy - r * 1.16f); lineTo(cx + r * 0.07f, cy - r * 1.16f); close() }, col, 2.2f * d))
+            val wing = Path(); wing.moveTo(cx, cy - r * 0.3f); wing.lineTo(cx, cy + r * 0.25f); wing.moveTo(cx - r * 0.25f, cy - r * 0.05f); wing.lineTo(cx + r * 0.25f, cy - r * 0.05f)
+            wing.moveTo(cx - r * 0.1f, cy + r * 0.2f); wing.lineTo(cx + r * 0.1f, cy + r * 0.2f)
+            out.add(Op(wing, 0xFFE07A00.toInt(), 2.6f * d))
+            words.add(Word(String.format("Heading %03d°", Math.round(((hdg % 360) + 360) % 360)), cx - r * 0.55f, cy + r + 24 * d, col, 17f, true, 0))
+            anchors["heading"] = cx to cy; anchors["lubber"] = cx to cy - r * 1.05f
+        }
+
+        /** A vertical speed indicator: zero at nine o'clock, up above and down below, in hundreds of feet a minute. */
+        private fun vsi(cx: Float, cy: Float, r: Float, fpm: Double, col: Int) {
+            face(cx, cy, r)
+            fun ang(v: Double) = Math.toRadians(180.0 + (v / 2000.0).coerceIn(-1.0, 1.0) * 168.0)
+            val p = Path()
+            txt.textSize = r * 0.16f
+            for (v in -20..20) {
+                val a = ang(v * 100.0); val l = if (v % 5 == 0) 0.82f else 0.9f
+                if (abs(v) <= 10 || v % 5 == 0) { p.moveTo((cx + r * l * cos(a)).toFloat(), (cy + r * l * sin(a)).toFloat()); p.lineTo((cx + r * 0.97f * cos(a)).toFloat(), (cy + r * 0.97f * sin(a)).toFloat()) }
+                if (v % 5 == 0 && v >= 0) {
+                    val t = "${abs(v) / 1}"; val q = ang(v * 100.0)
+                    fixedText(t, (cx + r * 0.64f * cos(q)).toFloat() - txt.measureText(t) / 2, (cy + r * 0.64f * sin(q)).toFloat() + r * 0.06f, r * 0.16f)
+                    if (v != 0) { val q2 = ang(-v * 100.0); fixedText(t, (cx + r * 0.64f * cos(q2)).toFloat() - txt.measureText(t) / 2, (cy + r * 0.64f * sin(q2)).toFloat() + r * 0.06f, r * 0.16f) }
+                }
+            }
+            out.add(Op(p, BLACK, 1.4f * d))
+            fixedText("UP", cx - r * 0.1f, cy - r * 0.28f, r * 0.13f); fixedText("DOWN", cx - r * 0.2f, cy + r * 0.38f, r * 0.13f)
+            fixedText("×100 ft/min", cx - r * 0.02f, cy + r * 0.05f, r * 0.1f)
+            val a = ang(fpm)
+            out.add(Op(Path().apply { moveTo(cx, cy); lineTo((cx + r * 0.84f * cos(a)).toFloat(), (cy + r * 0.84f * sin(a)).toFloat()) }, col, 2.6f * d))
+            val t = when { fpm > 0 -> "${fpm.toLong()} fpm climb"; fpm < 0 -> "${(-fpm).toLong()} fpm descent"; else -> "level" }
+            words.add(Word(t, cx - r * 0.5f, cy + r + 24 * d, col, 17f, true, 0))
+            anchors["vsi"] = cx to cy
+        }
+
+        private fun gauge(cx: Float, cy: Float, r: Float, mn: Double, mx: Double, v: Double, t: String, col: Int) {
+            val span = (mx - mn).takeIf { it > 0 } ?: 1.0
+            val p = Path()
+            p.addArc(RectF(cx - r, cy - r, cx + r, cy + r), 135f, 270f)
+            for (n in 0..10) {
+                val a = Math.toRadians(135.0 + n * 27)
+                p.moveTo((cx + r * 0.86f * cos(a)).toFloat(), (cy + r * 0.86f * sin(a)).toFloat()); p.lineTo((cx + r * cos(a)).toFloat(), (cy + r * sin(a)).toFloat())
+            }
+            ink(p, BLACK, 1.8f * d); inkBoxes.add(RectF(cx - r, cy - r, cx + r, cy + r))
+            for (n in 0..10 step 5) {
+                val a = Math.toRadians(135.0 + n * 27)
+                val num = mn + span * n / 10
+                fixedText(if (num % 1.0 == 0.0) "${num.toLong()}" else String.format("%.1f", num),
+                    (cx + r * 0.62f * cos(a)).toFloat() - r * 0.15f, (cy + r * 0.62f * sin(a)).toFloat() + r * 0.06f, r * 0.17f)
+            }
+            val a = Math.toRadians(135.0 + ((v - mn) / span).coerceIn(0.0, 1.0) * 270)
+            out.add(Op(Path().apply { moveTo(cx, cy); lineTo((cx + r * 0.8f * cos(a)).toFloat(), (cy + r * 0.8f * sin(a)).toFloat()) }, col, 2.6f * d))
+            words.add(Word((if (v % 1.0 == 0.0) "${v.toLong()}" else "$v") + if (t.isNotEmpty()) " $t" else "", cx - r * 0.4f, cy + r * 0.75f, col, 17f, true, 0))
+            anchors["gauge"] = cx to cy
         }
 
         private fun plane(x: Float, y: Float, s: Float, r: Float, top: Boolean): Path {
@@ -627,57 +1174,6 @@ $pageText"""
             }
             p.transform(m)
             return p
-        }
-
-        /** A true three-pointer: long hand the hundreds, short hand the thousands, thin hand the ten thousands. */
-        private fun altimeter(out: ArrayList<Op>, cx: Float, cy: Float, r: Float, alt: Double, set: String, col: Int) {
-            val p = ring(cx, cy, r)
-            for (k in 0 until 50) {
-                val a = Math.toRadians(k * 7.2 - 90)
-                val l = if (k % 5 == 0) 0.84f else 0.91f
-                p.moveTo((cx + r * l * cos(a)).toFloat(), (cy + r * l * sin(a)).toFloat()); p.lineTo((cx + r * 0.98f * cos(a)).toFloat(), (cy + r * 0.98f * sin(a)).toFloat())
-            }
-            out.add(Op(p, BLACK, 1.8f * d))
-            for (n in 0..9) {
-                val a = Math.toRadians(n * 36.0 - 90)
-                out.add(Op(null, BLACK, 0f, text = "$n", tx = (cx + r * 0.7f * cos(a)).toFloat() - r * 0.06f, ty = (cy + r * 0.7f * sin(a)).toFloat() + r * 0.07f, size = r * 0.2f))
-            }
-            out.add(Op(null, BLACK, 0f, text = set, tx = cx + r * 0.25f, ty = cy + r * 0.08f, size = r * 0.13f))
-            fun hand(fr: Double, len: Float, w: Float, tri: Boolean) {
-                val a = Math.toRadians(fr * 360 - 90)
-                val ex = (cx + len * r * cos(a)).toFloat(); val ey = (cy + len * r * sin(a)).toFloat()
-                val h = Path(); h.moveTo(cx, cy); h.lineTo(ex, ey)
-                if (tri) { val px = (-sin(a)).toFloat() * r * 0.07f; val py = cos(a).toFloat() * r * 0.07f
-                    h.moveTo(ex + px, ey + py); h.lineTo(ex + (cos(a)).toFloat() * r * 0.1f, ey + (sin(a)).toFloat() * r * 0.1f); h.lineTo(ex - px, ey - py) }
-                out.add(Op(h, col, w))
-            }
-            val a = alt.coerceIn(0.0, 99999.0)
-            hand((a % 100000) / 100000.0, 0.9f, 1.2f * d, true)
-            hand((a % 10000) / 10000.0, 0.5f, 4.2f * d, false)
-            hand((a % 1000) / 1000.0, 0.82f, 2.2f * d, false)
-            out.add(Op(Path().apply { addCircle(cx, cy, r * 0.05f, Path.Direction.CW) }, col, 2f * d))
-            out.add(Op(null, col, 0f, text = String.format("%,d ft", a.toLong()), tx = cx - r * 0.45f, ty = cy + r * 1.32f, size = r * 0.2f, hl = true))
-        }
-
-        private fun gauge(out: ArrayList<Op>, cx: Float, cy: Float, r: Float, mn: Double, mx: Double, v: Double, t: String, col: Int) {
-            val span = (mx - mn).takeIf { it > 0 } ?: 1.0
-            val p = Path()
-            p.addArc(RectF(cx - r, cy - r, cx + r, cy + r), 135f, 270f)
-            for (k in 0..10) {
-                val a = Math.toRadians(135.0 + k * 27)
-                p.moveTo((cx + r * 0.86f * cos(a)).toFloat(), (cy + r * 0.86f * sin(a)).toFloat()); p.lineTo((cx + r * cos(a)).toFloat(), (cy + r * sin(a)).toFloat())
-            }
-            out.add(Op(p, BLACK, 1.8f * d))
-            for (k in 0..10 step 5) {
-                val a = Math.toRadians(135.0 + k * 27)
-                val n = mn + span * k / 10
-                out.add(Op(null, BLACK, 0f, text = if (n % 1.0 == 0.0) "${n.toLong()}" else String.format("%.1f", n),
-                    tx = (cx + r * 0.62f * cos(a)).toFloat() - r * 0.15f, ty = (cy + r * 0.62f * sin(a)).toFloat() + r * 0.06f, size = r * 0.17f))
-            }
-            val a = Math.toRadians(135.0 + ((v - mn) / span).coerceIn(0.0, 1.0) * 270)
-            out.add(Op(Path().apply { moveTo(cx, cy); lineTo((cx + r * 0.8f * cos(a)).toFloat(), (cy + r * 0.8f * sin(a)).toFloat()) }, col, 2.6f * d))
-            out.add(Op(null, col, 0f, text = (if (v % 1.0 == 0.0) "${v.toLong()}" else "$v") + if (t.isNotEmpty()) " $t" else "",
-                tx = cx - r * 0.4f, ty = cy + r * 0.55f, size = r * 0.2f, hl = true))
         }
 
         override fun onDraw(c: Canvas) {
