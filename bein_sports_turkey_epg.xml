@@ -1588,10 +1588,6 @@
     <title lang="en">Spor Gecesi</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261210164500 +0000" stop="20261210174500 +0000" channel="TivibuSpor.tr">
-    <title lang="en">Her Akşam Spor</title>
-    <category lang="en">Spor</category>
-  </programme>
   <programme start="20261210174500 +0000" stop="20261210193000 +0000" channel="TivibuSpor.tr">
     <title lang="en">İnegöl Kafkas Spor - Seza Çimento Elazığspor</title>
     <category lang="en">Spor</category>
@@ -2040,6 +2036,10 @@
     <title lang="ar">لم يُعلن البث — No listing published</title>
     <category lang="en">Spor</category>
   </programme>
+  <programme start="20261213170845 +0000" stop="20261213174005 +0000" channel="TivibuSpor.tr">
+    <title lang="ar">لم يُعلن البث — No listing published</title>
+    <category lang="en">Spor</category>
+  </programme>
   <programme start="20261210164500 +0000" stop="20261210183000 +0000" channel="TivibuSpor1.tr">
     <title lang="en">Halil Bayram İnşaat Karaköprü Belediyespor- Açıkalın Erciyes 38 Futbol</title>
     <category lang="en">Spor</category>
@@ -2212,8 +2212,12 @@
     <title lang="en">MKE Ankaragücü - Sakaryaspor</title>
     <category lang="en">Spor</category>
   </programme>
-  <programme start="20261213143000 +0000" stop="20261213160000 +0000" channel="TivibuSpor1.tr">
-    <title lang="en">Chasing Tyson</title>
+  <programme start="20261213143000 +0000" stop="20261213144500 +0000" channel="TivibuSpor1.tr">
+    <title lang="en">MKE Ankaragücü - Sakaryaspor Maç Sonu Yayını</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261213144500 +0000" stop="20261213160000 +0000" channel="TivibuSpor1.tr">
+    <title lang="en">Rallye du Maroc</title>
     <category lang="en">Spor</category>
   </programme>
   <programme start="20261213160000 +0000" stop="20261213180000 +0000" channel="TivibuSpor1.tr">
@@ -2226,6 +2230,62 @@
   </programme>
   <programme start="20261213194500 +0000" stop="20261213213000 +0000" channel="TivibuSpor1.tr">
     <title lang="en">SK Rapid- Ried</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261213213000 +0000" stop="20261213231500 +0000" channel="TivibuSpor1.tr">
+    <title lang="en">Adanaspor - Karaman Futbol</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261213231500 +0000" stop="20261214010000 +0000" channel="TivibuSpor1.tr">
+    <title lang="en">Çorlu Spor 1947 - Aliağa Futbol</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261214010000 +0000" stop="20261214024500 +0000" channel="TivibuSpor1.tr">
+    <title lang="en">Altay - Ayvalıkgücü Belediyespor</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261214024500 +0000" stop="20261214043000 +0000" channel="TivibuSpor1.tr">
+    <title lang="en">Seza Çimento Elazığspor - Muş Spor</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261214043000 +0000" stop="20261214061500 +0000" channel="TivibuSpor1.tr">
+    <title lang="en">Ağrı 1970 Spor - Eti Gübre Mazıdağı Fosfat Spor</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261214061500 +0000" stop="20261214080000 +0000" channel="TivibuSpor1.tr">
+    <title lang="en">Fethiyespor - Erzincan Futbol Yatırımları</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261214080000 +0000" stop="20261214094500 +0000" channel="TivibuSpor1.tr">
+    <title lang="en">Balıkesirspor - Karşıyaka</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261214094500 +0000" stop="20261214113000 +0000" channel="TivibuSpor1.tr">
+    <title lang="en">Austria Lustenau - Hartberg</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261214113000 +0000" stop="20261214131500 +0000" channel="TivibuSpor1.tr">
+    <title lang="en">LASK - Austia Wien</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261214131500 +0000" stop="20261214141500 +0000" channel="TivibuSpor1.tr">
+    <title lang="en">Saitama Criterium</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261214141500 +0000" stop="20261214160000 +0000" channel="TivibuSpor1.tr">
+    <title lang="en">SK Rapid- Ried</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261214160000 +0000" stop="20261214174500 +0000" channel="TivibuSpor1.tr">
+    <title lang="en">Bursa Yıldırım Spor- Eskişehir Anadolu Spor</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261214174500 +0000" stop="20261214193000 +0000" channel="TivibuSpor1.tr">
+    <title lang="en">Hatayspor - Adana Demirspor</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261214193000 +0000" stop="20261214211500 +0000" channel="TivibuSpor1.tr">
+    <title lang="en">Açıkalın Erciyes 38 Futbol - Malatya Yeşilyurt Spor</title>
     <category lang="en">Spor</category>
   </programme>
   <programme start="20261210170000 +0000" stop="20261210210000 +0000" channel="TivibuSpor2.tr">
@@ -2301,6 +2361,26 @@
     <category lang="en">Spor</category>
   </programme>
   <programme start="20261213170000 +0000" stop="20261213210000 +0000" channel="TivibuSpor2.tr">
+    <title lang="en">Tivibu Spor Tanıtım</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261213210000 +0000" stop="20261214020000 +0000" channel="TivibuSpor2.tr">
+    <title lang="en">Tivibu Spor Tanıtım</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261214020000 +0000" stop="20261214070000 +0000" channel="TivibuSpor2.tr">
+    <title lang="en">Tivibu Spor Tanıtım</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261214070000 +0000" stop="20261214120000 +0000" channel="TivibuSpor2.tr">
+    <title lang="en">Tivibu Spor Tanıtım</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261214120000 +0000" stop="20261214170000 +0000" channel="TivibuSpor2.tr">
+    <title lang="en">Tivibu Spor Tanıtım</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261214170000 +0000" stop="20261214210000 +0000" channel="TivibuSpor2.tr">
     <title lang="en">Tivibu Spor Tanıtım</title>
     <category lang="en">Spor</category>
   </programme>
@@ -2384,6 +2464,26 @@
     <title lang="en">Tivibu Spor Tanıtım</title>
     <category lang="en">Spor</category>
   </programme>
+  <programme start="20261213210000 +0000" stop="20261214020000 +0000" channel="TivibuSpor3.tr">
+    <title lang="en">Tivibu Spor Tanıtım</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261214020000 +0000" stop="20261214070000 +0000" channel="TivibuSpor3.tr">
+    <title lang="en">Tivibu Spor Tanıtım</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261214070000 +0000" stop="20261214120000 +0000" channel="TivibuSpor3.tr">
+    <title lang="en">Tivibu Spor Tanıtım</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261214120000 +0000" stop="20261214170000 +0000" channel="TivibuSpor3.tr">
+    <title lang="en">Tivibu Spor Tanıtım</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261214170000 +0000" stop="20261214210000 +0000" channel="TivibuSpor3.tr">
+    <title lang="en">Tivibu Spor Tanıtım</title>
+    <category lang="en">Spor</category>
+  </programme>
   <programme start="20261210170000 +0000" stop="20261210210000 +0000" channel="TivibuSpor4.tr">
     <title lang="en">Tivibu Spor Tanıtım</title>
     <category lang="en">Spor</category>
@@ -2461,6 +2561,26 @@
     <category lang="en">Spor</category>
   </programme>
   <programme start="20261213170000 +0000" stop="20261213210000 +0000" channel="TivibuSpor4.tr">
+    <title lang="en">Tivibu Spor Tanıtım</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261213210000 +0000" stop="20261214020000 +0000" channel="TivibuSpor4.tr">
+    <title lang="en">Tivibu Spor Tanıtım</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261214020000 +0000" stop="20261214070000 +0000" channel="TivibuSpor4.tr">
+    <title lang="en">Tivibu Spor Tanıtım</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261214070000 +0000" stop="20261214120000 +0000" channel="TivibuSpor4.tr">
+    <title lang="en">Tivibu Spor Tanıtım</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261214120000 +0000" stop="20261214170000 +0000" channel="TivibuSpor4.tr">
+    <title lang="en">Tivibu Spor Tanıtım</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261214170000 +0000" stop="20261214210000 +0000" channel="TivibuSpor4.tr">
     <title lang="en">Tivibu Spor Tanıtım</title>
     <category lang="en">Spor</category>
   </programme>
@@ -4704,4 +4824,4 @@
     <desc lang="ar">beIN SPORTS VIP 5 — بث مستمر ٢٤/٧.
 هذه ليست مواعيد برامج: القناة لا تنشر جدولاً، وهذا الحقل موجود ليملأ الشبكة فقط.</desc>
   </programme>
-<programme start="20261214201500 +0000" stop="20261214210000 +0000" channel="beINSPORTSHABER.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261215201500 +0000" stop="20261215210000 +0000" channel="beINSPORTSHABER.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261213170845 +0000" stop="20261213174005 +0000" channel="TivibuSpor.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme></tv>
+<programme start="20261214201500 +0000" stop="20261214210000 +0000" channel="beINSPORTSHABER.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261215201500 +0000" stop="20261215210000 +0000" channel="beINSPORTSHABER.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261213174005 +0000" stop="20261213180904 +0000" channel="TivibuSpor.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme></tv>
