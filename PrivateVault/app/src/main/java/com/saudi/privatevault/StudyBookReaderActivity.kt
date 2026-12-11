@@ -44,6 +44,8 @@ class StudyBookReaderActivity : BaseActivity() {
     private var actsBar: LinearLayout? = null
     /** A shape being drawn: 0 none, 1 circle, 2 square. */
     private var shapeTool = 0
+    /** Only the pen draws; a finger scrolls the page as if the ink were not there. */
+    private var penOnly = false
     private var drawing = false
     private var ink = 0xFFFF375F.toInt()
     private var nib = 3.5f
@@ -68,6 +70,7 @@ class StudyBookReaderActivity : BaseActivity() {
         visible().let { v -> if (v.isEmpty()) tab = "all" else if (at !in v) at = v.first() }
         ink = prefs.getInt("study_ink", ink)
         nib = prefs.getFloat("study_nib", nib)
+        penOnly = prefs.getBoolean("sb_pen_only", false)
         body = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL; setBackgroundColor(0xFF0F141A.toInt())
             layoutDirection = View.LAYOUT_DIRECTION_LTR
@@ -264,6 +267,7 @@ class StudyBookReaderActivity : BaseActivity() {
         sk.marker = marker
         sk.freePen = freePen
         sk.shape = shapeTool
+        sk.penOnly = penOnly
         curSheet = sheet
         sheet.addView(sk, android.widget.FrameLayout.LayoutParams(-1, -1))
         body.addView(sheet, LinearLayout.LayoutParams(-1, 0, 1f))
@@ -1154,7 +1158,7 @@ class StudyBookReaderActivity : BaseActivity() {
 
     /** The palette redrawn after a choice, and the ink layer told of it, without touching the page. */
     private fun refreshPalette() {
-        sketch?.apply { marker = this@StudyBookReaderActivity.marker; freePen = this@StudyBookReaderActivity.freePen; shape = shapeTool; colour = ink; nibDp = nib }
+        sketch?.apply { marker = this@StudyBookReaderActivity.marker; freePen = this@StudyBookReaderActivity.freePen; shape = shapeTool; colour = ink; nibDp = nib; penOnly = this@StudyBookReaderActivity.penOnly }
         save()
         val sheet = curSheet ?: return paint()
         palView?.let { sheet.removeView(it) }; palView = null
@@ -1291,10 +1295,21 @@ class StudyBookReaderActivity : BaseActivity() {
         bar.addView(well, LinearLayout.LayoutParams(dp(30), dp(30)).apply {
             gravity = Gravity.CENTER; if (vert) { topMargin = dp(6); bottomMargin = dp(6) } else { marginStart = dp(6); marginEnd = dp(4) }
         })
+        // Draw with the pen only, a finger scrolling; or with the finger too.
+        bar.addView(BarIcon(ICON_PEN_ONLY).apply {
+            on = penOnly; contentDescription = if (penOnly) "Pen only — finger scrolls" else "Pen and finger draw"
+            setOnClickListener {
+                penOnly = !penOnly
+                prefs.edit().putBoolean("sb_pen_only", penOnly).apply()
+                Toast.makeText(this@StudyBookReaderActivity, if (penOnly) "✏ Pen only — your finger scrolls the page" else "✍ Pen and finger both draw", Toast.LENGTH_SHORT).show()
+                refreshPalette()
+            }
+        }, lp(40, 56))
         // Lay it along the page, or stand it up the side.
-        bar.addView(glyph(if (vert) "⇆" else "⇅", 17f) {
-            prefs.edit().putBoolean("sb_pal_vert", !vert).apply(); refreshPalette()
-        }.apply { contentDescription = if (vert) "Lay the palette along" else "Stand the palette up" }, lp(34, 56))
+        bar.addView(BarIcon(if (vert) ICON_LAY else ICON_STAND).apply {
+            contentDescription = if (vert) "Lay the palette along" else "Stand the palette up"
+            setOnClickListener { prefs.edit().putBoolean("sb_pal_vert", !vert).apply(); refreshPalette() }
+        }, lp(40, 56))
         return bar
     }
 
@@ -1335,6 +1350,62 @@ class StudyBookReaderActivity : BaseActivity() {
         val above = loc[1] > box.measuredHeight + dp(40)
         pop.showAsDropDown(anchor, -box.measuredWidth / 2 + anchor.width / 2,
             if (above) -anchor.height - box.measuredHeight - dp(14) else dp(10))
+    }
+
+    /**
+     * The palette's small switches, drawn as clean line icons: the palette laid along or stood up
+     * (a small bar turning a quarter round), and pen-only (a stylus; filled blue while it is on).
+     */
+    private inner class BarIcon(val kind: Int) : View(this@StudyBookReaderActivity) {
+        var on = false
+        private val pp = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND }
+        override fun onDraw(c: Canvas) {
+            val cx = width / 2f; val cy = height / 2f; val u = dp(1).toFloat()
+            val ink = 0xFF3A3A3C.toInt()
+            when (kind) {
+                ICON_LAY, ICON_STAND -> {
+                    // The bar it will become, with its pens as three dots, and a quarter-turn arrow round it.
+                    val long = 18 * u; val short = 7 * u
+                    val hw = if (kind == ICON_LAY) long / 2 else short / 2
+                    val hh = if (kind == ICON_LAY) short / 2 else long / 2
+                    pp.style = Paint.Style.FILL; pp.color = 0x1F000000
+                    c.drawRoundRect(cx - hw, cy - hh, cx + hw, cy + hh, short / 2, short / 2, pp)
+                    pp.style = Paint.Style.STROKE; pp.strokeWidth = 1.6f * u; pp.color = ink
+                    c.drawRoundRect(cx - hw, cy - hh, cx + hw, cy + hh, short / 2, short / 2, pp)
+                    pp.style = Paint.Style.FILL
+                    for (k in -1..1) {
+                        if (kind == ICON_LAY) c.drawCircle(cx + k * 5 * u, cy, 1.3f * u, pp) else c.drawCircle(cx, cy + k * 5 * u, 1.3f * u, pp)
+                    }
+                    pp.style = Paint.Style.STROKE; pp.strokeWidth = 1.5f * u; pp.color = 0xFF2D7FF9.toInt()
+                    val rr = 13 * u
+                    val arc = android.graphics.RectF(cx - rr, cy - rr, cx + rr, cy + rr)
+                    c.drawArc(arc, -70f, 50f, false, pp)
+                    // The arrowhead at the end of the turn.
+                    val a = Math.toRadians(-20.0)
+                    val ex = cx + rr * Math.cos(a).toFloat(); val ey = cy + rr * Math.sin(a).toFloat()
+                    c.drawLine(ex, ey, ex - 3.5f * u, ey - 2.5f * u, pp)
+                    c.drawLine(ex, ey, ex + 1f * u, ey - 4f * u, pp)
+                }
+                ICON_PEN_ONLY -> {
+                    if (on) { pp.style = Paint.Style.FILL; pp.color = 0xFF2D7FF9.toInt(); c.drawCircle(cx, cy, 15 * u, pp) }
+                    val col = if (on) 0xFFFFFFFF.toInt() else ink
+                    // A stylus lying at an angle: its barrel, and its point.
+                    c.save(); c.rotate(-45f, cx, cy)
+                    pp.style = Paint.Style.STROKE; pp.strokeWidth = 1.6f * u; pp.color = col
+                    c.drawRoundRect(cx - 9 * u, cy - 2.6f * u, cx + 5 * u, cy + 2.6f * u, 1.5f * u, 1.5f * u, pp)
+                    val tip = Path().apply { moveTo(cx + 5 * u, cy - 2.6f * u); lineTo(cx + 10 * u, cy); lineTo(cx + 5 * u, cy + 2.6f * u) }
+                    c.drawPath(tip, pp)
+                    c.restore()
+                    if (!on) {
+                        // A small fingertip beside it: the finger draws too.
+                        pp.style = Paint.Style.STROKE; pp.strokeWidth = 1.4f * u; pp.color = ink
+                        c.drawArc(android.graphics.RectF(cx + 3 * u, cy + 4 * u, cx + 11 * u, cy + 13 * u), 180f, 180f, false, pp)
+                        c.drawLine(cx + 3 * u, cy + 8.5f * u, cx + 3 * u, cy + 14 * u, pp)
+                        c.drawLine(cx + 11 * u, cy + 8.5f * u, cx + 11 * u, cy + 14 * u, pp)
+                    }
+                }
+            }
+        }
     }
 
     /** A pen drawn as it stands in the palette: 0 the straight pen (a ruler on it), 1 the pen, 2 the highlighter. */
@@ -1574,6 +1645,8 @@ class StudyBookReaderActivity : BaseActivity() {
         var freePen = false
         /** 1 a circle, 2 a square: dragged out from where the pen came down to where it is. */
         var shape = 0
+        /** Only a pen (or its eraser end) draws; a finger goes through to the page and scrolls it. */
+        var penOnly = false
         private var sx0 = 0f; private var sy0 = 0f
         /** Highlights laid over the page as light is: the colour shows on the dark page, and the words stay white. */
         private val glow = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.SCREEN)
@@ -1668,6 +1741,8 @@ class StudyBookReaderActivity : BaseActivity() {
 
         override fun onTouchEvent(e: MotionEvent): Boolean {
             if (!live) return false
+            if (penOnly && e.actionMasked == MotionEvent.ACTION_DOWN && e.getToolType(0) != MotionEvent.TOOL_TYPE_STYLUS &&
+                e.getToolType(0) != MotionEvent.TOOL_TYPE_ERASER) return false
             val w = pxWidth().toFloat()
             val x = e.x / w; val y = (e.y + off) / w
             // The pen's side button rubs out what it passes over.
@@ -1696,7 +1771,13 @@ class StudyBookReaderActivity : BaseActivity() {
                             else if (Math.hypot((pts[2] - x).toDouble(), (pts[3] - y).toDouble()) < r) grab = 2
                         } else {
                             val bb = bounds(pts)
-                            if (Math.hypot((bb[2] - x).toDouble(), (bb[3] - y).toDouble()) < r * 1.5f) grab = 9
+                            // Any of the four corners, as drawn just outside the shape.
+                            val pad = (st.second * d / 2 + 8 * d) / w
+                            val corners = listOf(9 to (bb[2] + pad to bb[3] + pad), 10 to (bb[0] - pad to bb[3] + pad),
+                                11 to (bb[2] + pad to bb[1] - pad), 12 to (bb[0] - pad to bb[1] - pad))
+                            corners.minByOrNull { (_, p) -> Math.hypot((p.first - x).toDouble(), (p.second - y).toDouble()) }?.let { (g, p) ->
+                                if (Math.hypot((p.first - x).toDouble(), (p.second - y).toDouble()) < r * 1.5f) grab = g
+                            }
                         }
                         if (grab >= 0 || nearest(x, y, 20 * d / w) == picked) handling = true
                     }
@@ -1731,14 +1812,26 @@ class StudyBookReaderActivity : BaseActivity() {
                                     if (ang < 12) ey = oy else if (ang > 78) ex = ox
                                     pts[grab] = ex; pts[grab + 1] = ey
                                 }
-                                9 -> {
-                                    // Bigger or smaller from the top-left corner, keeping its shape.
+                                9, 10, 11, 12 -> {
+                                    // A corner pulled, the opposite corner held still. A circle or a square
+                                    // (a closed shape) stretches freely: wider, taller, an oval, an oblong.
+                                    // Handwriting keeps its proportions.
                                     val bb = bounds(pts)
-                                    val ow = (bb[2] - bb[0]).coerceAtLeast(1e-4f); val oh = (bb[3] - bb[1]).coerceAtLeast(1e-4f)
-                                    val f = (maxOf((x - bb[0]) / ow, (y - bb[1]) / oh)).coerceIn(0.2f, 5f)
+                                    val ax = if (grab == 9 || grab == 11) bb[0] else bb[2]
+                                    val ay = if (grab == 9 || grab == 10) bb[1] else bb[3]
+                                    val gx = if (grab == 9 || grab == 11) bb[2] else bb[0]
+                                    val gy = if (grab == 9 || grab == 10) bb[3] else bb[1]
+                                    val minW = 12 * d / w
+                                    val ow = gx - ax; val oh = gy - ay
+                                    var fx = if (Math.abs(ow) > 1e-5f) (x - ax) / ow else 1f
+                                    var fy = if (Math.abs(oh) > 1e-5f) (y - ay) / oh else 1f
+                                    fx = fx.coerceAtLeast(minW / Math.abs(ow).coerceAtLeast(1e-5f)).coerceAtMost(8f)
+                                    fy = fy.coerceAtLeast(minW / Math.abs(oh).coerceAtLeast(1e-5f)).coerceAtMost(8f)
+                                    val closed = pts.size >= 8 && Math.hypot((pts[0] - pts[pts.size - 2]).toDouble(), (pts[1] - pts[pts.size - 1]).toDouble()) < 1e-3
+                                    if (!closed) { val f = maxOf(fx, fy); fx = f; fy = f }
                                     for (k in 0 until pts.size / 2) {
-                                        pts[2 * k] = bb[0] + (pts[2 * k] - bb[0]) * f
-                                        pts[2 * k + 1] = bb[1] + (pts[2 * k + 1] - bb[1]) * f
+                                        pts[2 * k] = ax + (pts[2 * k] - ax) * fx
+                                        pts[2 * k + 1] = ay + (pts[2 * k + 1] - ay) * fy
                                     }
                                 }
                                 else -> {
@@ -1854,7 +1947,8 @@ class StudyBookReaderActivity : BaseActivity() {
                     val bb = bounds(pts)
                     val pad = st.second * d / 2 + 8 * d
                     c.drawRect(bb[0] * w - pad, bb[1] * w - pad, bb[2] * w + pad, bb[3] * w + pad, pickBox)
-                    c.drawCircle(bb[2] * w + pad, bb[3] * w + pad, 5 * d, handle)
+                    for ((hx, hy) in listOf(bb[2] * w + pad to bb[3] * w + pad, bb[0] * w - pad to bb[3] * w + pad,
+                            bb[2] * w + pad to bb[1] * w - pad, bb[0] * w - pad to bb[1] * w - pad)) c.drawCircle(hx, hy, 5 * d, handle)
                 }
             }
             c.restore()
@@ -1864,6 +1958,9 @@ class StudyBookReaderActivity : BaseActivity() {
     companion object {
         /** The way explanations are written now; ones kept from before are asked again. */
         const val AI_V = 2
+        private const val ICON_LAY = 0
+        private const val ICON_STAND = 1
+        private const val ICON_PEN_ONLY = 2
         private const val KEY = "study_book_pages"
         private const val KEY_AT = "study_book_at"
         private const val KEY_AUTO = "study_book_auto"
