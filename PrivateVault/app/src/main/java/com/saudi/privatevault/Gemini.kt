@@ -37,7 +37,8 @@ object Gemini {
         "If the page does not hold the answer, say so and answer from general aviation knowledge, clearly marked."
 
     fun system(ctx: Context) = BASE + if (english(ctx)) " Always answer in English."
-        else " Answer in clear Arabic (Levantine-friendly Modern Standard Arabic). Start every line and bullet with an Arabic word, " +
+        else " Answer in formal, professional Modern Standard Arabic, as written in an official ground-school textbook: precise, " +
+            "neutral and well organised, with no colloquial words. Start every line and bullet with an Arabic word, " +
             "never with an English term or a symbol; give each technical term in English once in brackets, e.g. قوة الرفع (Lift). " +
             "Keep formulas, numbers and units in English on their own lines."
 

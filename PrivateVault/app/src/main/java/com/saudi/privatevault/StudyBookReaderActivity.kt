@@ -81,7 +81,7 @@ class StudyBookReaderActivity : BaseActivity() {
         }
     }
 
-    override fun onPause() { super.onPause(); save(); StudyBookSync.soon(this) }
+    override fun onPause() { super.onPause(); hoverPop?.dismiss(); hoverWait.removeCallbacksAndMessages(null); save(); StudyBookSync.soon(this) }
 
     private fun save() {
         sketch?.commit()
@@ -229,6 +229,7 @@ class StudyBookReaderActivity : BaseActivity() {
         figure(col, p)
         aiBlock(col, p)
         myNote(col, p)
+        wordTranslate(col, col)
         val src = p.optString("u")
         if (src.isNotEmpty()) col.addView(EfbUi.text(this, src, 10.5f, 0xFF5D6873.toInt()).apply {
             maxLines = 2; setPadding(0, dp(16), 0, 0)
@@ -796,17 +797,154 @@ class StudyBookReaderActivity : BaseActivity() {
      * line to remember it by; for a lesson, the idea in simple words with an example. Kept with the
      * page once written, so it is there the next time without asking again.
      */
+    /** Which pages have had their explanations folded away by "Close all", until a button opens one again. */
+    private val aiShut = HashSet<Int>()
+
+    /**
+     * An explanation as it is shown: the markdown rendered, and in Arabic each English run (a term, a
+     * reference such as (PHAK ch. 4), a formula) set apart left-to-right, so its brackets and full stop
+     * stay where they belong instead of being thrown to the other end of the line.
+     */
+    private fun ar(t: String): CharSequence {
+        val r = MdText.render(t)
+        if (Gemini.english(this)) return r
+        val sb = r as? android.text.SpannableStringBuilder ?: android.text.SpannableStringBuilder(r)
+        val runs = Regex("\\(?[A-Za-z][^\\u0600-\\u06FF\\n]*").findAll(sb.toString()).toList()
+        for (m in runs.asReversed()) {
+            var end = m.range.last + 1
+            while (end > m.range.first && sb[end - 1] in " .,،:;؛!?") end--
+            if (end <= m.range.first) continue
+            sb.insert(end, "⁩"); sb.insert(m.range.first, "⁦")
+        }
+        return sb
+    }
+
+    /** The word under the pen, waiting to be translated once the pen rests on it. */
+    private var hoverWord: Triple<TextView, Int, Int>? = null
+    private var hoverPop: android.widget.PopupWindow? = null
+    private val hoverWait = android.os.Handler(android.os.Looper.getMainLooper())
+    private val wordAr = HashMap<String, String>()
+
+    /**
+     * Translation on the page, as on a Samsung tablet: rest the pen over an English word and its Arabic
+     * shows beside it, with the whole line or sentence a tap away; or select any text and choose
+     * "Translate" or "Translate sentence". Plain text only: buttons and choices keep their own taps.
+     */
+    private fun wordTranslate(v: View, root: View) {
+        if (v is android.view.ViewGroup) { for (i in 0 until v.childCount) wordTranslate(v.getChildAt(i), root); return }
+        val tv = v as? TextView ?: return
+        if (tv is EditText || tv.text.length < 2) return
+        var up: View? = tv
+        while (up != null) { if (up.hasOnClickListeners()) return; if (up === root) break; up = up.parent as? View }
+        if (!tv.isTextSelectable) tv.setTextIsSelectable(true)
+        tv.customSelectionActionModeCallback = object : android.view.ActionMode.Callback {
+            override fun onCreateActionMode(m: android.view.ActionMode, menu: android.view.Menu): Boolean {
+                menu.add(0, 0x7A01, 0, "🌐 Translate"); menu.add(0, 0x7A02, 1, "🌐 Translate sentence"); return true
+            }
+            override fun onPrepareActionMode(m: android.view.ActionMode, menu: android.view.Menu) = false
+            override fun onActionItemClicked(m: android.view.ActionMode, item: android.view.MenuItem): Boolean {
+                val s0 = minOf(tv.selectionStart, tv.selectionEnd).coerceAtLeast(0)
+                val e0 = maxOf(tv.selectionStart, tv.selectionEnd).coerceAtLeast(0)
+                val t = when (item.itemId) {
+                    0x7A01 -> tv.text.subSequence(s0, e0).toString()
+                    0x7A02 -> sentenceAt(tv.text, s0, e0)
+                    else -> return false
+                }
+                m.finish()
+                if (t.isNotBlank()) Translate.show(this@StudyBookReaderActivity, t)
+                return true
+            }
+            override fun onDestroyActionMode(m: android.view.ActionMode) {}
+        }
+        tv.setOnHoverListener { _, e ->
+            if (e.getToolType(0) != MotionEvent.TOOL_TYPE_STYLUS) return@setOnHoverListener false
+            when (e.actionMasked) {
+                MotionEvent.ACTION_HOVER_ENTER, MotionEvent.ACTION_HOVER_MOVE -> penOver(tv, e.x, e.y, e.rawX, e.rawY)
+                MotionEvent.ACTION_HOVER_EXIT -> { hoverWait.removeCallbacksAndMessages(null); hoverWord = null }
+            }
+            false
+        }
+    }
+
+    /** The sentence around a place in the text: back to the last full stop, on to the next one. */
+    private fun sentenceAt(t: CharSequence, s0: Int, e0: Int): String {
+        var a = s0; var b = e0
+        while (a > 0 && t[a - 1] !in ".!?\n") a--
+        while (b < t.length && t[b] !in ".!?\n") b++
+        if (b < t.length && t[b] != '\n') b++
+        return t.subSequence(a, b).toString().trim()
+    }
+
+    private fun penOver(tv: TextView, x: Float, y: Float, rx: Float, ry: Float) {
+        val txt = tv.text
+        val at = tv.getOffsetForPosition(x, y)
+        if (at < 0 || at >= txt.length || !txt[at].isLetter()) { hoverWait.removeCallbacksAndMessages(null); hoverWord = null; return }
+        var a = at; var b = at
+        while (a > 0 && (txt[a - 1].isLetter() || txt[a - 1] == '-' || txt[a - 1] == '\'')) a--
+        while (b < txt.length && (txt[b].isLetter() || txt[b] == '-' || txt[b] == '\'')) b++
+        val word = txt.subSequence(a, b).toString().trim('-', '\'')
+        if (word.length < 2 || !word.any { it in 'A'..'Z' || it in 'a'..'z' }) return
+        val h = hoverWord
+        if (h != null && h.first === tv && h.second == a) return
+        hoverWord = Triple(tv, a, b)
+        hoverWait.removeCallbacksAndMessages(null)
+        hoverWait.postDelayed({ if (hoverWord?.second == a) showWord(tv, word, a, b, rx, ry) }, 550)
+    }
+
+    /** The small bubble over the word: its Arabic, and the line or the sentence to translate in full. */
+    private fun showWord(tv: TextView, word: String, a: Int, b: Int, rx: Float, ry: Float) {
+        hoverPop?.dismiss()
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = EfbUi.cardBg(this@StudyBookReaderActivity, 0xFF1E2630.toInt(), 12)
+            setPadding(dp(12), dp(8), dp(12), dp(8)); elevation = dp(10).toFloat()
+        }
+        box.addView(EfbUi.text(this, word, 13f, 0xFF9FB3C8.toInt()))
+        val ar = EfbUi.text(this, "…", 18f, 0xFFFFFFFF.toInt()).apply { textDirection = View.TEXT_DIRECTION_RTL; maxWidth = dp(280) }
+        box.addView(ar)
+        val more = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, dp(6), 0, 0) }
+        val pop = android.widget.PopupWindow(box, -2, -2, false).apply { isOutsideTouchable = true }
+        more.addView(chip("Line", 0xFF2A3B4D.toInt()) {
+            pop.dismiss()
+            val l = tv.layout ?: return@chip
+            val ln = l.getLineForOffset(a)
+            Translate.show(this, tv.text.subSequence(l.getLineStart(ln), l.getLineEnd(ln)).toString())
+        }, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(6) })
+        more.addView(chip("Sentence", 0xFF2D5FB8.toInt()) { pop.dismiss(); Translate.show(this, sentenceAt(tv.text, a, b)) })
+        box.addView(more)
+        hoverPop = pop
+        pop.showAtLocation(tv, Gravity.NO_GRAVITY, (rx - dp(70)).toInt().coerceAtLeast(dp(8)), (ry - dp(130)).toInt().coerceAtLeast(dp(8)))
+        val key = word.lowercase()
+        wordAr[key]?.let { ar.text = it; return }
+        if (!Gemini.hasKey(this)) { ar.text = "Needs the Gemini key"; return }
+        val sent = sentenceAt(tv.text, a, b).take(300)
+        Thread {
+            val r = try {
+                Gemini.chat(this, listOf(Gemini.Turn(true, "Word: $word\nSentence: $sent")),
+                    system = "Give the Arabic meaning of the English word as it is used in this aviation sentence. " +
+                        "Output one short line only: the standard Arabic aviation term (one to five words); if it is an " +
+                        "abbreviation, the Arabic of what it stands for. No English, no explanation, no punctuation at the end.") { }
+            } catch (e: Exception) { null }
+            runOnUiThread {
+                val t = r?.text?.trim()?.lines()?.firstOrNull()?.trim()
+                if (!t.isNullOrEmpty()) { wordAr[key] = t; ar.text = t } else ar.text = "⚠ " + (r?.problem ?: "no connection")
+            }
+        }.start()
+    }
+
     private fun aiBlock(col: LinearLayout, p: org.json.JSONObject) {
         val qa = p.optString("kind") == "qa"
-        label(col, "EXPLAINED SIMPLY  ·  AI", 0xFFBF5AF2.toInt())
+        label(col, "EXPLANATION  ·  AI", 0xFFBF5AF2.toInt())
         val out = EfbUi.text(this, "", 14.5f, 0xFFE5DAF5.toInt()).apply {
             setPadding(dp(12), dp(10), dp(12), dp(10))
             background = EfbUi.cardBg(this@StudyBookReaderActivity, 0xFF1E1830.toInt(), 10)
             setTextIsSelectable(true)
             textDirection = if (Gemini.english(this@StudyBookReaderActivity)) View.TEXT_DIRECTION_FIRST_STRONG else View.TEXT_DIRECTION_ANY_RTL
         }
-        val kept = p.optString("ai")
-        if (kept.isNotEmpty()) { out.text = MdText.render(kept); col.addView(out) }
+        // Kept only when written the current, professional way; older ones are simply asked again.
+        val kept = if (p.optInt("aiv") >= AI_V) p.optString("ai") else ""
+        val shut = aiShut.contains(System.identityHashCode(p))
+        if (kept.isNotEmpty()) { out.text = ar(kept); if (!shut) col.addView(out) }
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, dp(8), 0, 0) }
         val rowBox = HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(row) }
         var busy = false
@@ -814,21 +952,28 @@ class StudyBookReaderActivity : BaseActivity() {
             if (busy) return
             if (!Gemini.hasKey(this)) { AiKey.ask(this); return }
             busy = true
+            aiShut.remove(System.identityHashCode(p))
             if (out.parent == null) col.addView(out, col.indexOfChild(rowBox))
             out.text = if (Gemini.english(this)) "Thinking…" else "عم يفكّر…"
-            val prompt = (if (qa) "Explain this test question to me simply, as a patient instructor would. " +
-                    "1) What the question is really asking, in one or two plain sentences. " +
-                    "2) Why the correct answer is correct, simply, with a small real-world example from flying. " +
-                    "3) Why each wrong choice is wrong, one short bullet each. " +
-                    "4) One line to remember it by. If it refers to a figure, say what to look at in it. " +
-                    "5) Key terms: 3 to 5 aviation words from it as 'English — العربية' (the Arabic aviation term). " +
-                    "Use the book's explanation below; do not contradict it.\n\n"
-                else "Explain this lesson section to me simply: the idea in plain words, a small example from flying, " +
-                    "and what to remember for the test. Keep the book's numbers exactly.\n\n") + pageText(p)
+            val prompt = (if (qa) "Explain this knowledge-test question clearly and concisely, in the style of a professional " +
+                    "ground-school textbook. Use exactly these headings: " +
+                    "## The question — what is being tested, in one or two sentences. " +
+                    "## The answer — the correct choice and the reason for it, precisely, citing the source (PHAK, AFH, AIM, 14 CFR) where one applies. " +
+                    "## The other choices — one short bullet each stating why it is incorrect. " +
+                    "## In the aircraft — one or two sentences on what it means in practice. " +
+                    "## Key point — one sentence to retain for the test. " +
+                    "## Terms — 3 to 5 terms as 'English — العربية'. " +
+                    "If it relies on a figure, state what to read on it. Base everything on the book's explanation below and never contradict it.\n\n"
+                else "Explain this lesson section clearly and concisely, in the style of a professional ground-school textbook. " +
+                    "Use exactly these headings: ## Summary — the main idea in two or three sentences. " +
+                    "## Explanation — the principle, step by step, keeping the book's numbers and terms exactly. " +
+                    "## In the aircraft — one or two sentences on the practical meaning. " +
+                    "## Key point — one sentence to retain for the test. " +
+                    "## Terms — 3 to 5 terms as 'English — العربية'.\n\n") + pageText(p)
             val main = android.os.Handler(mainLooper)
             Thread {
                 val ans = try {
-                    Gemini.chat(this, listOf(Gemini.Turn(true, prompt)), system = Gemini.system(this) + "\n" + AvKnow.PRIMER) { t -> main.post { out.text = MdText.render(t) } }
+                    Gemini.chat(this, listOf(Gemini.Turn(true, prompt)), system = Gemini.system(this) + "\n" + AvKnow.PRIMER) { t -> main.post { out.text = ar(t) } }
                 } catch (e: Exception) { null }
                 main.post {
                     busy = false
@@ -836,13 +981,15 @@ class StudyBookReaderActivity : BaseActivity() {
                     if (t.isNullOrBlank()) {
                         out.text = (if (Gemini.english(this)) "The assistant did not answer: " else "ما ردّ المساعد: ") + (ans?.problem ?: "no connection")
                     } else {
-                        out.text = MdText.render(t)
-                        p.put("ai", t); save()
+                        out.text = ar(t)
+                        p.put("ai", t); p.put("aiv", AI_V); save()
                     }
                 }
             }.start()
         }
-        row.addView(chip(if (kept.isEmpty()) "✨ Explain simply" else "↻ Explain again", 0xFF8E5CF7.toInt()) { ask() },
+        row.addView(chip(if (kept.isEmpty()) "✨ Explain simply" else "↻ Explain again", 0xFF8E5CF7.toInt()) {
+            if (kept.isNotEmpty() && out.parent == null && out.text.isNotEmpty()) { col.addView(out, col.indexOfChild(rowBox)); aiShut.remove(System.identityHashCode(p)) } else ask()
+        },
             LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(6) })
         // How to work it out: every step in order, with the numbers, the way it is done on the test.
         val solved = EfbUi.text(this, "", 14.5f, 0xFFDDF5E5.toInt()).apply {
@@ -852,12 +999,13 @@ class StudyBookReaderActivity : BaseActivity() {
             textDirection = out.textDirection
         }
         val keptSolve = p.optString("solve")
-        if (keptSolve.isNotEmpty()) { solved.text = MdText.render(keptSolve); col.addView(solved) }
+        if (keptSolve.isNotEmpty()) { solved.text = ar(keptSolve); if (!shut) col.addView(solved) }
         var solving = false
         fun solve() {
             if (solving) return
             if (!Gemini.hasKey(this)) { AiKey.ask(this); return }
             solving = true
+            aiShut.remove(System.identityHashCode(p))
             if (solved.parent == null) col.addView(solved, col.indexOfChild(rowBox))
             solved.text = if (Gemini.english(this)) "Working it out…" else "عم يحلّها…"
             val prompt = "Show me how to solve this, step by step, exactly as I would on the test. Number every step. " +
@@ -868,17 +1016,19 @@ class StudyBookReaderActivity : BaseActivity() {
             val main = android.os.Handler(mainLooper)
             Thread {
                 val ans = try {
-                    Gemini.chat(this, listOf(Gemini.Turn(true, prompt)), deep = true, system = Gemini.system(this) + "\n" + AvKnow.PRIMER) { t -> main.post { solved.text = MdText.render(t) } }
+                    Gemini.chat(this, listOf(Gemini.Turn(true, prompt)), deep = true, system = Gemini.system(this) + "\n" + AvKnow.PRIMER) { t -> main.post { solved.text = ar(t) } }
                 } catch (e: Exception) { null }
                 main.post {
                     solving = false
                     val t = ans?.text
                     if (t.isNullOrBlank()) solved.text = (if (Gemini.english(this)) "The assistant did not answer: " else "ما ردّ المساعد: ") + (ans?.problem ?: "no connection")
-                    else { solved.text = MdText.render(t); p.put("solve", t); save() }
+                    else { solved.text = ar(t); p.put("solve", t); save() }
                 }
             }.start()
         }
-        row.addView(chip(if (keptSolve.isEmpty()) "🧮 Solve step by step" else "🧮 Solve again", 0xFF1E8E5A.toInt()) { solve() },
+        row.addView(chip(if (keptSolve.isEmpty()) "🧮 Solve step by step" else "🧮 Solve again", 0xFF1E8E5A.toInt()) {
+            if (keptSolve.isNotEmpty() && solved.parent == null && solved.text.isNotEmpty()) { col.addView(solved, col.indexOfChild(rowBox)); aiShut.remove(System.identityHashCode(p)) } else solve()
+        },
             LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(6) })
         // The long way: the whole subject behind the page, taught properly, for real understanding.
         val deepOut = EfbUi.text(this, "", 14.5f, 0xFFDCE8FA.toInt()).apply {
@@ -887,42 +1037,46 @@ class StudyBookReaderActivity : BaseActivity() {
             setTextIsSelectable(true)
             textDirection = out.textDirection
         }
-        val keptDeep = p.optString("deep")
-        if (keptDeep.isNotEmpty()) { deepOut.text = MdText.render(keptDeep); col.addView(deepOut) }
+        val keptDeep = if (p.optInt("deepv") >= AI_V) p.optString("deep") else ""
+        if (keptDeep.isNotEmpty()) { deepOut.text = ar(keptDeep); if (!shut) col.addView(deepOut) }
         var deepBusy = false
         fun thorough() {
             if (deepBusy) return
             if (!Gemini.hasKey(this)) { AiKey.ask(this); return }
             deepBusy = true
+            aiShut.remove(System.identityHashCode(p))
             if (deepOut.parent == null) col.addView(deepOut, col.indexOfChild(rowBox))
             deepOut.text = if (Gemini.english(this)) "Studying it in detail…" else "عم يدرسها بالتفصيل…"
-            val prompt = "Teach me this thoroughly so I truly understand it, not just memorise it, the way a good ground-school " +
-                "instructor would in a full lesson. Use headings. " +
-                "1) The big picture: what this topic is and why it matters to a pilot. " +
-                "2) The underlying principle, built up step by step from the basics (the physics, the rule, or the procedure), " +
-                "with the reason behind each step. " +
-                "3) Every term and number on the page explained, and where each number comes from. " +
-                "4) How it looks in the cockpit: two or three real flying situations, including what goes wrong when a pilot gets it wrong. " +
-                "5) Common misunderstandings and test traps, and how to tell them apart." +
-                (if (qa) " 6) This question worked through: why the right answer is right and exactly why each other choice is wrong. " else " 6) ") +
-                "7) How it connects to other PPL, Instrument and CFI topics. " +
-                "8) A short self-check: three questions with their answers at the end. " +
-                "9) Key terms as 'English — العربية' (the Arabic aviation term). " +
+            val prompt = "Write a thorough study lesson on this page, in the style of a professional ground-school textbook " +
+                "(FAA PHAK / AFH level): formal, precise and well organised, with no casual language, no stories and no filler. " +
+                "Use exactly these headings, in this order, each with short paragraphs or bullets: " +
+                "## Overview — what the topic is and why it matters to a pilot. " +
+                "## Principle — the underlying theory or rule, developed step by step, with the reason for each step. " +
+                "## Terms and values — each term and number on the page defined, with where each value comes from. " +
+                "## Practical application — how it appears in flight operations, and the consequence of getting it wrong. " +
+                "## Common errors — the usual misconceptions and test traps, and how to distinguish them." +
+                (if (qa) " ## This question — why the correct answer is correct and why each other choice is incorrect." else "") +
+                " ## Related topics — links to other PPL, Instrument and CFI material. " +
+                "## Self-check — three questions, each followed by its answer. " +
+                "## Terms — key terms as 'English — العربية'. " +
+                "Cite sources (PHAK chapter, AIM paragraph, 14 CFR section) where they apply. " +
                 "Keep the book's facts and numbers exactly; never contradict the book.\n\n" + pageText(p)
             val main = android.os.Handler(mainLooper)
             Thread {
                 val ans = try {
-                    Gemini.chat(this, listOf(Gemini.Turn(true, prompt)), deep = true, system = Gemini.system(this) + "\n" + AvKnow.PRIMER) { t -> main.post { deepOut.text = MdText.render(t) } }
+                    Gemini.chat(this, listOf(Gemini.Turn(true, prompt)), deep = true, system = Gemini.system(this) + "\n" + AvKnow.PRIMER) { t -> main.post { deepOut.text = ar(t) } }
                 } catch (e: Exception) { null }
                 main.post {
                     deepBusy = false
                     val t = ans?.text
                     if (t.isNullOrBlank()) deepOut.text = (if (Gemini.english(this)) "The assistant did not answer: " else "ما ردّ المساعد: ") + (ans?.problem ?: "no connection")
-                    else { deepOut.text = MdText.render(t); p.put("deep", t); save() }
+                    else { deepOut.text = ar(t); p.put("deep", t); p.put("deepv", AI_V); save() }
                 }
             }.start()
         }
-        row.addView(chip(if (keptDeep.isEmpty()) "📖 Thorough explanation" else "📖 Explain thoroughly again", 0xFF2D5FB8.toInt()) { thorough() },
+        row.addView(chip(if (keptDeep.isEmpty()) "📖 Thorough explanation" else "📖 Explain thoroughly again", 0xFF2D5FB8.toInt()) {
+            if (keptDeep.isNotEmpty() && deepOut.parent == null && deepOut.text.isNotEmpty()) { col.addView(deepOut, col.indexOfChild(rowBox)); aiShut.remove(System.identityHashCode(p)) } else thorough()
+        },
             LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(6) })
         // The animated explanation, made by the assistant on its own for every question in the book.
         if (qa) row.addView(chip(if (!animOld(p)) "🎬 Animated explanation" else "🎬 Make animation", 0xFFE0662B.toInt()) {
@@ -938,6 +1092,13 @@ class StudyBookReaderActivity : BaseActivity() {
                 makeAnim(p) { st -> if (st != null) ExplainAnim.play(this@StudyBookReaderActivity, st) { save() } else Toast.makeText(this@StudyBookReaderActivity, "Could not make it: ${ExplainAnim.lastProblem.ifEmpty { "try again" }}", Toast.LENGTH_LONG).show() }
                 true
             }
+        }, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(6) })
+        // Folds every open explanation away; each is kept, and comes back by its own button.
+        row.addView(chip("✕ Close all", 0xFF3A2A2A.toInt()) {
+            val open = listOf(out, solved, deepOut).filter { it.parent === col }
+            if (open.isEmpty()) { Toast.makeText(this, "Nothing open", Toast.LENGTH_SHORT).show(); return@chip }
+            open.forEach { col.removeView(it) }
+            aiShut.add(System.identityHashCode(p))
         }, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(6) })
         row.addView(chip("💬 Ask more", 0xFF2A3B4D.toInt()) {
             AiChatActivity.open(this, null, pageText(p), p.optString("t", "Study Book"), 0)
@@ -1301,6 +1462,9 @@ class StudyBookReaderActivity : BaseActivity() {
         fun undo() { if (strokes.isNotEmpty()) { strokes.removeAt(strokes.size - 1); commit(); invalidate() } }
         fun clearAll() { strokes.clear(); commit(); invalidate() }
 
+        // The pen's hover goes on to the words beneath, for translating them.
+        override fun onHoverEvent(e: MotionEvent) = false
+
         override fun onTouchEvent(e: MotionEvent): Boolean {
             if (!live) return false
             val w = pxWidth().toFloat()
@@ -1481,6 +1645,8 @@ class StudyBookReaderActivity : BaseActivity() {
     }
 
     companion object {
+        /** The way explanations are written now; ones kept from before are asked again. */
+        const val AI_V = 2
         private const val KEY = "study_book_pages"
         private const val KEY_AT = "study_book_at"
         private const val KEY_AUTO = "study_book_auto"
