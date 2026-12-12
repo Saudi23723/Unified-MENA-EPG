@@ -40,7 +40,7 @@ import kotlin.math.sin
  */
 object SketchCards {
     /** The way cards are made now; older ones are made again. */
-    const val V = 4
+    const val V = 5
     private const val SAVED = "sb_cards_saved"
 
     private const val INK = 0xFF1F3AA8.toInt()
@@ -88,6 +88,9 @@ idea is about it; never build an instrument or these scenes yourself from circle
     relative arrow lengths, e.g. "thrust":1.3,"drag":1 for accelerating)
  {"k":"airfoil","aoa":6,"stall":false}  wing section, chord line, relative wind, angle of attack, lift; "stall":true shows separation
  {"k":"pattern","dir":"left","rwy":"09","alt":1000}  traffic pattern seen from above with all legs and the 45° entry
+ {"k":"gyro","show":"rigidity"|"precession"}  a gyroscope: rigidity in space (gimbals, fixed axis) or precession (force felt 90° on)
+ {"k":"pitotstatic"}  pitot tube and static port and which of ASI, ALT, VSI each one feeds
+ {"k":"turncoord","x":…,"y":…,"r":0.32,"rate":1,"ball":0}  turn coordinator (rate 1 = standard-rate right turn, -1 left; ball -1..1)
  {"k":"groundeffect"}  the wing high and within one wingspan of the ground: downwash, wingtip vortices, lift tilt, induced drag
  {"k":"altimeter","x":0.3,"y":0.5,"r":0.32,"alt":4500,"set":"29.92"}  three-pointer altimeter showing that exact altitude
  {"k":"airspeed","x":…,"y":…,"r":0.32,"v":95,"vso":40,"vfe":85,"vs1":48,"vno":127,"vne":160}  arcs only from the page's own speeds
@@ -97,7 +100,8 @@ idea is about it; never build an instrument or these scenes yourself from circle
 Then add 2 to 5 CALLOUTS that explain the parts — the app places the words where they are clear and draws the arrow:
  {"k":"note","t":"short explanation (2 to 7 words)","to":"plane"}   "to" is a named spot, or [x,y] in the box
  named spots: altitudes: plane, sea, ground, true, absolute, sdp, pressure, density; forces: lift, weight, thrust, drag, cg;
- airfoil: le, te, chord, upper, lower, lift, aoa, wind; groundeffect: high, low, downwash, vortex, lift, lowlift, ground; pattern: runway, upwind, crosswind, downwind, base, final, entry;
+ airfoil: le, te, chord, upper, lower, lift, aoa, wind; gyro: rotor, axis, gimbal, spin, force, precession;
+ pitotstatic: pitot, static, asi, alt, vsi; turncoord: turncoord, ball, wings; groundeffect: high, low, downwash, vortex, lift, lowlift, ground; pattern: runway, upwind, crosswind, downwind, base, final, entry;
  instruments: altimeter, 100s, 1000s, 10000s, kollsman, airspeed, vso, vfe, vs1, vno, vne, attitude, horizon, miniature, bank,
  heading, lubber, vsi, gauge.
 Only when no scene fits, draw it yourself SIMPLY (6 to 16 items) in a box where x runs 0..1 left to right and y 0..1 top to bottom:
@@ -219,37 +223,22 @@ $pageText"""
         top.addView(topBtn("✕") { dlg.dismiss() }, LinearLayout.LayoutParams(dp(42f), dp(38f)))
         root.addView(top)
 
-        // The pen: write on the card in a few colours, a highlighter, undo and clear.
+        // The page, with the pen's layer over it, and the floating palette over the page.
         val layer = InkLayer(act).apply { changed = onChange }
-        val tools = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(12f), 0, dp(8f), dp(6f)); visibility = View.GONE }
-        val swatches = ArrayList<Pair<TextView, Int>>()
-        fun paintTools() { for ((v, c) in swatches) v.alpha = if ((layer.hl && c == 0) || (!layer.hl && c == layer.colour)) 1f else 0.45f }
-        for (c in listOf(INK, RED, GREEN, BLACK, ORANGE, PURPLE, TEAL)) {
-            val v = TextView(act).apply { text = "●"; textSize = 26f; setTextColor(c); gravity = Gravity.CENTER
-                setOnClickListener { layer.colour = c; layer.hl = false; paintTools() } }
-            swatches.add(v to c); tools.addView(v, LinearLayout.LayoutParams(dp(40f), dp(40f)))
-        }
-        val hlBtn = topBtn("🖍") { layer.hl = true; paintTools() }
-        swatches.add(hlBtn to 0)
-        tools.addView(hlBtn, LinearLayout.LayoutParams(dp(44f), dp(36f)).apply { marginStart = dp(6f) })
-        tools.addView(topBtn("↶") { layer.undo() }, LinearLayout.LayoutParams(dp(44f), dp(36f)).apply { marginStart = dp(10f) })
-        tools.addView(topBtn("🗑") { layer.clear() }, LinearLayout.LayoutParams(dp(44f), dp(36f)).apply { marginStart = dp(6f) })
-        paintTools()
-        root.addView(tools)
-        penBtn.setOnClickListener {
-            layer.on = !layer.on
-            tools.visibility = if (layer.on) View.VISIBLE else View.GONE
-            penBtn.background = EfbUi.cardBg(act, if (layer.on) 0xFF2F6FE0.toInt() else 0x33FFFFFF, 18)
-            Toast.makeText(act, if (layer.on) "✎ Pen on — write on the card; tap ✎ again to scroll" else "Pen off", Toast.LENGTH_SHORT).show()
-        }
-
-        // The page, with the pen's layer over it.
         val paper = Paper(act)
         val sheetFrame = FrameLayout(act)
         sheetFrame.addView(paper, FrameLayout.LayoutParams(-1, -2))
         sheetFrame.addView(layer, FrameLayout.LayoutParams(-1, -1))
         val scroll = ScrollView(act).apply { isFillViewport = true; addView(sheetFrame) }
-        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f).apply { setMargins(dp(10f), dp(2f), dp(10f), dp(6f)) })
+        val stage = FrameLayout(act)
+        stage.addView(scroll, FrameLayout.LayoutParams(-1, -1))
+        root.addView(stage, LinearLayout.LayoutParams(-1, 0, 1f).apply { setMargins(dp(10f), dp(2f), dp(10f), dp(6f)) })
+        val palette = CardPalette(act, stage, layer)
+        penBtn.setOnClickListener {
+            layer.on = !layer.on
+            palette.show(layer.on)
+            penBtn.background = EfbUi.cardBg(act, if (layer.on) 0xFF2F6FE0.toInt() else 0x33FFFFFF, 18)
+        }
 
         // The bottom: back, the dots, on.
         val nav = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(10f), dp(4f), dp(10f), dp(10f)) }
@@ -388,13 +377,17 @@ $pageText"""
     private class InkLayer(ctx: Context) : View(ctx) {
         private val d = ctx.resources.displayMetrics.density
         var on = false
+        /** 0 the straight pen, 1 the pen, 2 the highlighter, 3 a circle, 4 a square. */
+        var tool = 0
         var colour = INK
-        var hl = false
+        var nib = 2.8f
+        var penOnly = false
         var changed: (() -> Unit)? = null
         private var card: JSONObject? = null
         private class Stroke(val c: Int, val w: Float, val p: ArrayList<Float>)
         private val strokes = ArrayList<Stroke>()
         private var cur: Stroke? = null
+        private var sx = 0f; private var sy = 0f
         private val pen = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND }
 
         fun load(c: JSONObject) {
@@ -420,20 +413,51 @@ $pageText"""
         fun undo() { if (strokes.isNotEmpty()) { strokes.removeAt(strokes.size - 1); store(); invalidate() } }
         fun clear() { if (strokes.isNotEmpty()) { strokes.clear(); store(); invalidate() } }
 
+        /** The points of the stroke being made, from where the pen went down to where it is now. */
+        private fun shape(st: Stroke, x: Float, y: Float, w: Float) {
+            st.p.clear()
+            when (tool) {
+                0, 2 -> {
+                    // Straight, and set level or upright when it is nearly so.
+                    var ex = x; var ey = y
+                    val ang = Math.toDegrees(Math.atan2((ey - sy).toDouble(), (ex - sx).toDouble()))
+                    val a = abs(ang) % 180
+                    if (a < 10 || a > 170) ey = sy else if (abs(a - 90) < 10) ex = sx
+                    st.p.addAll(listOf(sx / w, sy / w, ex / w, ey / w))
+                }
+                3 -> {
+                    val cx = (sx + x) / 2; val cy = (sy + y) / 2; val rx = abs(x - sx) / 2; val ry = abs(y - sy) / 2
+                    for (k in 0..48) { val t = k * Math.PI * 2 / 48; st.p.add((cx + rx * cos(t)).toFloat() / w); st.p.add((cy + ry * sin(t)).toFloat() / w) }
+                }
+                4 -> st.p.addAll(listOf(sx / w, sy / w, x / w, sy / w, x / w, y / w, sx / w, y / w, sx / w, sy / w))
+            }
+        }
+
         override fun onTouchEvent(e: MotionEvent): Boolean {
             if (!on) return false
+            // Pen only: a finger still scrolls the card.
+            if (penOnly && e.actionMasked == MotionEvent.ACTION_DOWN && e.getToolType(0) != MotionEvent.TOOL_TYPE_STYLUS) return false
             val w = width.toFloat().coerceAtLeast(1f)
             when (e.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
                     parent?.requestDisallowInterceptTouchEvent(true)
-                    val st = Stroke(if (hl) 0x66FFD60A else colour, if (hl) 18f else 2.8f, arrayListOf(e.x / w, e.y / w))
+                    sx = e.x; sy = e.y
+                    val hl = tool == 2
+                    val st = Stroke(if (hl) (colour and 0x00FFFFFF) or 0x59000000 else colour, if (hl) 16f else nib, arrayListOf(e.x / w, e.y / w))
                     strokes.add(st); cur = st; invalidate()
                 }
                 MotionEvent.ACTION_MOVE -> cur?.let { st ->
-                    for (h in 0 until e.historySize) { st.p.add(e.getHistoricalX(h) / w); st.p.add(e.getHistoricalY(h) / w) }
-                    st.p.add(e.x / w); st.p.add(e.y / w); invalidate()
+                    if (tool == 1) {
+                        for (h in 0 until e.historySize) { st.p.add(e.getHistoricalX(h) / w); st.p.add(e.getHistoricalY(h) / w) }
+                        st.p.add(e.x / w); st.p.add(e.y / w)
+                    } else shape(st, e.x, e.y, w)
+                    invalidate()
                 }
-                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> if (cur != null) { cur = null; store() }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> cur?.let { st ->
+                    // A tap with a drawing tool leaves a dot only for the pen; a shape too small to see is dropped.
+                    if (tool != 1 && hypot(e.x - sx, e.y - sy) < 6 * d) strokes.remove(st)
+                    cur = null; store(); invalidate()
+                }
             }
             return true
         }
@@ -443,12 +467,217 @@ $pageText"""
             for (st in strokes) {
                 val p = st.p; if (p.size < 2) continue
                 pen.color = st.c; pen.strokeWidth = st.w * d
+                // A highlight lies flat with square ends, like a real marker.
+                pen.strokeCap = if ((st.c ushr 24) < 0xFF) Paint.Cap.SQUARE else Paint.Cap.ROUND
                 val path = Path(); path.moveTo(p[0] * w, p[1] * w)
                 var i = 2
                 while (i + 1 < p.size) { path.lineTo(p[i] * w, p[i + 1] * w); i += 2 }
                 if (p.size == 2) path.lineTo(p[0] * w + 0.5f, p[1] * w)
                 c.drawPath(path, pen)
             }
+        }
+    }
+
+    /**
+     * The floating pen palette, the same as the study book's: a white bar that can be dragged anywhere,
+     * folded to a dot, laid along or stood up the side, with the pens, the shapes, undo, clear, the
+     * colour well (colours and thickness) and the pen-only switch.
+     */
+    private class CardPalette(val act: Activity, val host: FrameLayout, val layer: InkLayer) {
+        private val d = act.resources.displayMetrics.density
+        private fun dp(v: Int) = (v * d).toInt()
+        private val prefs = VaultLock.prefs(act)
+        private var view: View? = null
+        private val colours = intArrayOf(
+            0xFF1F3AA8.toInt(), 0xFF2D7FF9.toInt(), 0xFF64D2FF.toInt(), 0xFF00C7BE.toInt(),
+            0xFF1E7B45.toInt(), 0xFF30D158.toInt(), 0xFFB4F000.toInt(), 0xFFFFD60A.toInt(),
+            0xFFFF9F0A.toInt(), 0xFFE0661B.toInt(), 0xFFFF375F.toInt(), 0xFFC8283C.toInt(),
+            0xFFFF6FD8.toInt(), 0xFFBF5AF2.toInt(), 0xFFA2845E.toInt(), 0xFF000000.toInt(),
+        )
+
+        init {
+            layer.tool = prefs.getInt("sc_tool", 0)
+            layer.colour = prefs.getInt("sc_ink", INK)
+            layer.nib = prefs.getFloat("sc_nib", 2.8f)
+            layer.penOnly = prefs.getBoolean("sc_pen_only", false)
+        }
+
+        fun show(on: Boolean) { view?.let { host.removeView(it) }; view = null; if (on) build() }
+
+        private fun refresh() {
+            prefs.edit().putInt("sc_tool", layer.tool).putInt("sc_ink", layer.colour).putFloat("sc_nib", layer.nib)
+                .putBoolean("sc_pen_only", layer.penOnly).apply()
+            show(true)
+        }
+
+        private fun build() {
+            val panel = if (prefs.getBoolean("sc_pal_min", false)) dot() else bar()
+            host.addView(panel, FrameLayout.LayoutParams(-2, -2))
+            view = panel
+            panel.visibility = View.INVISIBLE
+            panel.addOnLayoutChangeListener(object : View.OnLayoutChangeListener {
+                override fun onLayoutChange(v: View, l: Int, t: Int, r: Int, b: Int, ol: Int, ot: Int, or: Int, ob: Int) {
+                    if (v.width == 0 || host.width == 0) return
+                    v.removeOnLayoutChangeListener(this)
+                    val fx = prefs.getFloat("sc_pal_x", 0.5f); val fy = prefs.getFloat("sc_pal_y", 0.9f)
+                    v.x = (fx * host.width - v.width / 2f).coerceIn(0f, (host.width - v.width).coerceAtLeast(0).toFloat())
+                    v.y = (fy * host.height - v.height / 2f).coerceIn(0f, (host.height - v.height).coerceAtLeast(0).toFloat())
+                    v.visibility = View.VISIBLE
+                }
+            })
+        }
+
+        @android.annotation.SuppressLint("ClickableViewAccessibility")
+        private fun dragger(handle: View, panel: View, tap: () -> Unit) {
+            var dx = 0f; var dy = 0f; var sx = 0f; var sy = 0f; var moved = false
+            handle.setOnTouchListener { _, e ->
+                when (e.actionMasked) {
+                    MotionEvent.ACTION_DOWN -> { dx = panel.x - e.rawX; dy = panel.y - e.rawY; sx = e.rawX; sy = e.rawY; moved = false }
+                    MotionEvent.ACTION_MOVE -> {
+                        if (!moved && (abs(e.rawX - sx) > dp(6) || abs(e.rawY - sy) > dp(6))) moved = true
+                        if (moved) {
+                            panel.x = (e.rawX + dx).coerceIn(0f, (host.width - panel.width).coerceAtLeast(0).toFloat())
+                            panel.y = (e.rawY + dy).coerceIn(0f, (host.height - panel.height).coerceAtLeast(0).toFloat())
+                        }
+                    }
+                    MotionEvent.ACTION_UP -> {
+                        if (moved) prefs.edit().putFloat("sc_pal_x", (panel.x + panel.width / 2f) / host.width.coerceAtLeast(1))
+                            .putFloat("sc_pal_y", (panel.y + panel.height / 2f) / host.height.coerceAtLeast(1)).apply()
+                        else tap()
+                    }
+                }
+                true
+            }
+        }
+
+        private fun bg(radius: Int) = android.graphics.drawable.GradientDrawable().apply {
+            cornerRadius = dp(radius).toFloat(); setColor(0xF5F4F4F7.toInt()); setStroke(dp(1), 0x22000000)
+        }
+        private fun oval(fill: Int, stroke: Int = 0, sw: Int = 0) = android.graphics.drawable.GradientDrawable().apply {
+            shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(fill); if (sw > 0) setStroke(dp(sw), stroke)
+        }
+
+        private fun dot(): View {
+            val f = FrameLayout(act).apply { background = oval(0xF5F4F4F7.toInt(), layer.colour, 3); elevation = dp(8).toFloat() }
+            f.addView(PenGlyph(act, minOf(layer.tool, 2)).apply { on = true; tint = layer.colour; isClickable = false },
+                FrameLayout.LayoutParams(dp(30), dp(40), Gravity.CENTER))
+            f.minimumWidth = dp(54); f.minimumHeight = dp(54)
+            dragger(f, f) { prefs.edit().putBoolean("sc_pal_min", false).apply(); refresh() }
+            return f
+        }
+
+        private fun bar(): View {
+            val vert = prefs.getBoolean("sc_pal_vert", false)
+            fun lp(along: Int, across: Int) = if (vert) LinearLayout.LayoutParams(dp(across), dp(along)) else LinearLayout.LayoutParams(dp(along), dp(across))
+            fun gap(lp: LinearLayout.LayoutParams, n: Int) = lp.apply { if (vert) { topMargin = dp(n); bottomMargin = dp(n) } else { marginStart = dp(n); marginEnd = dp(n) } }
+            val bar = LinearLayout(act).apply {
+                orientation = if (vert) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
+                gravity = if (vert) Gravity.START or Gravity.CENTER_HORIZONTAL else Gravity.BOTTOM or Gravity.CENTER_VERTICAL
+                background = bg(22); elevation = dp(10).toFloat()
+                if (vert) setPadding(0, dp(6), 0, dp(10)) else setPadding(dp(6), 0, dp(10), 0)
+                clipToOutline = true
+            }
+            fun glyph(t: String, size: Float, go: () -> Unit) = TextView(act).apply {
+                text = t; textSize = size; gravity = Gravity.CENTER; setTextColor(0xFF3A3A3C.toInt()); setOnClickListener { go() }
+            }
+            fun divider() = bar.addView(View(act).apply { setBackgroundColor(0x22000000) },
+                gap((if (vert) LinearLayout.LayoutParams(dp(30), dp(1)) else LinearLayout.LayoutParams(dp(1), dp(30))).apply { gravity = Gravity.CENTER }, 5))
+            val grip = glyph("⠿", 18f) {}
+            bar.addView(grip, lp(30, 56))
+            dragger(grip, bar) { prefs.edit().putBoolean("sc_pal_min", true).apply(); refresh() }
+            for (k in 0..2) bar.addView(PenGlyph(act, k).apply {
+                on = layer.tool == k; tint = layer.colour; sideways = vert
+                contentDescription = listOf("Straight pen", "Pen", "Highlighter")[k]
+                setOnClickListener { layer.tool = k; refresh() }
+            }, gap(lp(34, 56), 3))
+            divider()
+            for ((k, t) in listOf(3 to "◯", 4 to "▢")) bar.addView(glyph(t, 19f) { layer.tool = if (layer.tool == k) 0 else k; refresh() }.apply {
+                if (layer.tool == k) { setTextColor(0xFFFFFFFF.toInt()); background = oval(0xFF2D7FF9.toInt()) }
+            }, gap(lp(36, 36).apply { gravity = Gravity.CENTER }, 3))
+            divider()
+            bar.addView(glyph("↶", 20f) { layer.undo() }, lp(38, 56))
+            bar.addView(glyph("⌫", 18f) {
+                android.app.AlertDialog.Builder(act).setMessage("Take all your writing off this card?")
+                    .setPositiveButton("Clear") { _, _ -> layer.clear() }.setNegativeButton("Cancel", null).show()
+            }, lp(38, 56))
+            val well = View(act).apply {
+                background = oval(layer.colour, 0xFFFFFFFF.toInt(), 3); elevation = dp(2).toFloat()
+                setOnClickListener { v -> colourPop(v) }
+            }
+            bar.addView(well, gap(LinearLayout.LayoutParams(dp(30), dp(30)).apply { gravity = Gravity.CENTER }, 6))
+            bar.addView(glyph(if (layer.penOnly) "✏" else "✍", 18f) {
+                layer.penOnly = !layer.penOnly
+                Toast.makeText(act, if (layer.penOnly) "✏ Pen only — your finger scrolls" else "✍ Pen and finger both write", Toast.LENGTH_SHORT).show()
+                refresh()
+            }.apply { if (layer.penOnly) { setTextColor(0xFFFFFFFF.toInt()); background = oval(0xFF2D7FF9.toInt()) } }, gap(lp(36, 36).apply { gravity = Gravity.CENTER }, 3))
+            bar.addView(glyph(if (vert) "⇆" else "⇅", 18f) { prefs.edit().putBoolean("sc_pal_vert", !vert).apply(); refresh() }, lp(38, 56))
+            return bar
+        }
+
+        private fun colourPop(anchor: View) {
+            val box = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL; background = bg(18); elevation = dp(12).toFloat(); setPadding(dp(12), dp(12), dp(12), dp(10)) }
+            val pop = android.widget.PopupWindow(box, -2, -2, true)
+            for (r in 0 until 4) {
+                val row = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL }
+                for (c in colours.copyOfRange(r * 4, r * 4 + 4)) row.addView(View(act).apply {
+                    background = oval(c, if (c == layer.colour) 0xFF2D7FF9.toInt() else 0x33000000, if (c == layer.colour) 3 else 1)
+                    setOnClickListener { layer.colour = c; pop.dismiss(); refresh() }
+                }, LinearLayout.LayoutParams(dp(34), dp(34)).apply { setMargins(dp(5), dp(5), dp(5), dp(5)) })
+                box.addView(row)
+            }
+            val nibs = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; setPadding(0, dp(8), 0, 0) }
+            for (w in listOf(2f, 2.8f, 4.5f, 7f)) nibs.addView(FrameLayout(act).apply {
+                background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = dp(10).toFloat(); setColor(if (layer.nib == w) 0x332D7FF9 else 0) }
+                addView(View(act).apply { background = oval(0xFF3A3A3C.toInt()) }, FrameLayout.LayoutParams(dp((w * 2.4f).toInt()), dp((w * 2.4f).toInt()), Gravity.CENTER))
+                setOnClickListener { layer.nib = w; pop.dismiss(); refresh() }
+            }, LinearLayout.LayoutParams(dp(40), dp(36)).apply { marginEnd = dp(4) })
+            box.addView(nibs)
+            box.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED)
+            val loc = IntArray(2); anchor.getLocationOnScreen(loc)
+            val above = loc[1] > box.measuredHeight + dp(40)
+            pop.showAsDropDown(anchor, -box.measuredWidth / 2 + anchor.width / 2, if (above) -anchor.height - box.measuredHeight - dp(14) else dp(10))
+        }
+    }
+
+    /** A pen drawn as it stands in the palette: 0 the straight pen (a ruler on it), 1 the pen, 2 the highlighter. */
+    private class PenGlyph(ctx: Context, val kind: Int) : View(ctx) {
+        var on = false
+        var tint = 0xFF000000.toInt()
+        var sideways = false
+        private val u = ctx.resources.displayMetrics.density
+        private val pp = Paint(Paint.ANTI_ALIAS_FLAG)
+        override fun onDraw(c: Canvas) {
+            if (sideways) { c.save(); c.translate(0f, height.toFloat()); c.rotate(-90f) }
+            val w = (if (sideways) height else width).toFloat(); val h = (if (sideways) width else height).toFloat(); val cx = w / 2
+            val bw = w * 0.62f
+            val top = h * 0.40f + if (on) 0f else h * 0.16f
+            val tipH = if (kind == 2) h * 0.20f else h * 0.28f
+            val r = 3 * u
+            pp.style = Paint.Style.FILL; pp.color = 0xFFFFFFFF.toInt()
+            c.drawRoundRect(cx - bw / 2, top, cx + bw / 2, h + r * 2, r, r, pp)
+            pp.style = Paint.Style.STROKE; pp.strokeWidth = u; pp.color = 0x33000000
+            c.drawRoundRect(cx - bw / 2, top, cx + bw / 2, h + r * 2, r, r, pp)
+            val tip = Path()
+            if (kind == 2) {
+                tip.moveTo(cx - bw / 2, top); tip.lineTo(cx - bw * 0.32f, top - tipH * 0.6f)
+                tip.lineTo(cx + bw * 0.32f, top - tipH); tip.lineTo(cx + bw / 2, top); tip.close()
+                pp.style = Paint.Style.FILL; pp.color = (tint and 0x00FFFFFF) or 0xDD000000.toInt(); c.drawPath(tip, pp)
+            } else {
+                tip.moveTo(cx - bw / 2, top); tip.lineTo(cx, top - tipH); tip.lineTo(cx + bw / 2, top); tip.close()
+                pp.style = Paint.Style.FILL; pp.color = if (kind == 1) 0xFFE8D9BC.toInt() else 0xFFD9DCE1.toInt(); c.drawPath(tip, pp)
+                val pt = Path(); val f = 0.38f
+                pt.moveTo(cx - bw / 2 * f, top - tipH * (1 - f)); pt.lineTo(cx, top - tipH); pt.lineTo(cx + bw / 2 * f, top - tipH * (1 - f)); pt.close()
+                pp.color = tint; c.drawPath(pt, pp)
+            }
+            pp.style = Paint.Style.STROKE; pp.color = 0x33000000; c.drawPath(tip, pp)
+            pp.style = Paint.Style.FILL; pp.color = tint
+            c.drawRect(cx - bw / 2, top + h * 0.10f, cx + bw / 2, top + h * 0.15f, pp)
+            if (kind == 0) {
+                pp.color = 0xFF8E8E93.toInt(); pp.strokeWidth = u
+                var y = top + h * 0.22f; var i = 0
+                while (y < h) { c.drawLine(cx - bw / 2, y, cx - bw / 2 + if (i % 2 == 0) bw * 0.45f else bw * 0.25f, y, pp); y += h * 0.06f; i++ }
+            }
+            if (sideways) c.restore()
         }
     }
 
@@ -654,6 +883,10 @@ $pageText"""
                     "airfoil" -> sceneAirfoil(o, region(o))
                     "pattern" -> scenePattern(o, region(o))
                     "groundeffect" -> sceneGroundEffect(o, region(o))
+                    "gyro" -> sceneGyro(o, region(o))
+                    "pitotstatic" -> scenePitotStatic(o, region(o))
+                    "turncoord" -> turnCoordinator(X(o.optDouble("x", 0.5 * kk)), Y(o.optDouble("y", 0.5 * kk)), S(o.optDouble("r", 0.3)),
+                        o.optDouble("rate", 0.0).toFloat(), o.optDouble("ball", 0.0).toFloat())
                     // Instruments.
                     "altimeter" -> altimeter(X(o.optDouble("x", 0.5 * kk)), Y(o.optDouble("y", 0.5 * kk)), S(o.optDouble("r", 0.3)),
                         o.optDouble("alt", 0.0), o.optString("set", "29.92"), col)
@@ -824,9 +1057,13 @@ $pageText"""
             txt.typeface = hand
             for (w in words.sortedBy { it.pr }) {
                 if (w.t.isBlank()) continue
-                val sz = w.size * d
+                var sz = w.size * d
                 txt.textSize = sz
-                val tw = txt.measureText(w.t)
+                var tw = txt.measureText(w.t)
+                // Words too long for the drawing are written a little smaller, never cut off at the edge.
+                if (tw > bw - 2 * pad) { sz *= (bw - 2 * pad) / tw; txt.textSize = sz; tw = txt.measureText(w.t) }
+                fun clampX(x: Float) = x.coerceIn(pad, (bw - pad - tw).coerceAtLeast(pad))
+                fun clampY(y: Float) = y.coerceIn(pad + sz, bh - pad)
                 fun boxAt(x: Float, y: Float) = RectF(x - 2 * d, y - sz * 0.95f, x + tw + 2 * d, y + sz * 0.3f)
                 fun cost(r: RectF): Float {
                     if (r.left < 2 * d || r.right > bw - 2 * d || r.top < 2 * d || r.bottom > bh - 2 * d) return 1e9f
@@ -840,14 +1077,14 @@ $pageText"""
                 var bx = w.x; var by = w.y; var best = Float.MAX_VALUE; var lead: FloatArray? = null
                 if (to == null) {
                     for (dy in listOf(0f, -1f, 1f, -2f, 2f, -3f, 3f, -4f, 4f, -5f, 5f)) for (dx in listOf(0f, -0.5f, 0.5f, -1f, 1f, -1.5f, 1.5f)) {
-                        val x = w.x + dx * tw; val y = w.y + dy * sz * 1.05f
+                        val x = clampX(w.x + dx * tw); val y = clampY(w.y + dy * sz * 1.05f)
                         val c = cost(boxAt(x, y)) + abs(dx) * 60f + abs(dy) * 45f
                         if (c < best) { best = c; bx = x; by = y }
                     }
                 } else {
                     val (tx, ty) = to
                     val cands = ArrayList<Pair<Float, Float>>()
-                    if (w.toName == null) cands.add(w.x to w.y)
+                    if (w.toName == null) cands.add(clampX(w.x) to clampY(w.y))
                     // Beside the page's edges too, so words can stand clear of a big dial.
                     var yy = -6
                     while (yy <= 6) { val y = ty + yy * sz * 1.2f + sz * 0.35f; cands.add(pad to y); cands.add(bw - pad - tw to y); yy++ }
@@ -1069,6 +1306,81 @@ $pageText"""
             }
         }
 
+        /**
+         * A gyroscope. "rigidity": the spinning rotor in its gimbals, its axis held fixed in space while the case tilts.
+         * "precession": the rotor seen from above, a force pushed in at one point and felt 90° further round in the direction of spin.
+         */
+        private fun sceneGyro(o: JSONObject, R: RectF) {
+            val cx = R.centerX(); val cy = R.centerY() + R.height() * 0.04f
+            val r = minOf(R.width() * 0.22f, R.height() * 0.36f)
+            if (o.optString("show").lowercase().startsWith("p")) {
+                ink(ring(cx, cy, r, overshoot = false), INK, 3f * d)
+                ink(Path().apply { addCircle(cx, cy, r * 0.06f, Path.Direction.CW) }, INK, 2f * d)
+                // Spin: counter-clockwise seen from above.
+                val sp = Path(); sp.addArc(RectF(cx - r * 1.18f, cy - r * 1.18f, cx + r * 1.18f, cy + r * 1.18f), 200f, -100f)
+                arrowHead(sp, (cx + r * 1.18f * cos(Math.toRadians(103.0))).toFloat(), (cy + r * 1.18f * sin(Math.toRadians(103.0))).toFloat(),
+                    (cx + r * 1.18f * cos(Math.toRadians(100.0))).toFloat(), (cy + r * 1.18f * sin(Math.toRadians(100.0))).toFloat(), 10 * d)
+                ink(sp, TEAL, 2.4f * d)
+                words.add(Word("Direction of spin", cx - r * 1.9f, cy + r * 1.2f, TEAL, 16f, false, 0))
+                // The force goes in at the top of the rim; the rotor reacts 90° further round in the direction of spin (the left side).
+                arrowPx(cx, cy - r * 1.75f, cx, cy - r * 1.04f, RED, 3.2f * d, 12 * d)
+                words.add(Word("Force applied here", cx + 10 * d, cy - r * 1.5f, RED, 17f, true, 0))
+                val ex = cx - r; val ey = cy
+                ink(Path().apply { addCircle(ex, ey, 7 * d, Path.Direction.CW) }, GREEN, 3f * d)
+                arrowPx(ex - r * 0.1f, ey - r * 0.55f, ex - r * 0.1f, ey + r * 0.55f, GREEN, 3f * d, 12 * d)
+                words.add(Word("…acts here, 90° later", ex - r * 1.3f, ey - r * 0.7f, GREEN, 17f, true, 0))
+                anchors["rotor"] = cx to cy; anchors["force"] = cx to cy - r; anchors["precession"] = ex to ey; anchors["spin"] = cx - r * 1.18f to cy
+            } else {
+                // The rotor seen at an angle, its axle upright, inside two gimbal rings.
+                ink(ring(cx, cy, r * 1.25f, r * 1.25f, overshoot = false), 0xFF8C96A6.toInt(), 2f * d)
+                ink(ring(cx, cy, r * 1.25f, r * 0.42f, overshoot = false), 0xFF8C96A6.toInt(), 2f * d)
+                ink(ring(cx, cy, r * 0.8f, r * 0.26f, overshoot = false), INK, 3.2f * d)
+                ink(ring(cx, cy + r * 0.08f, r * 0.8f, r * 0.26f, overshoot = false), INK, 1.6f * d)
+                ink(shaky(listOf(cx to cy - r * 1.55f, cx to cy + r * 1.55f)), RED, 2.6f * d)
+                val sp = Path(); sp.addArc(RectF(cx - r * 0.95f, cy - r * 0.42f, cx + r * 0.95f, cy + r * 0.42f), 20f, 140f)
+                arrowHead(sp, cx - r * 0.85f, cy + r * 0.2f, cx - r * 0.9f, cy + r * 0.12f, 10 * d)
+                ink(sp, TEAL, 2.2f * d)
+                words.add(Word("Spin axis stays fixed in space", cx + 10 * d, cy - r * 1.4f, RED, 17f, true, 0))
+                // The aeroplane banks round it; the gyro does not follow.
+                ink(plane(R.left + R.width() * 0.13f, cy, minOf(R.width(), R.height()) * 0.16f, 0f, false), 0xFF8C96A6.toInt(), 1.8f * d)
+                ink(plane(R.right - R.width() * 0.13f, cy, minOf(R.width(), R.height()) * 0.16f, 25f, false), 0xFF8C96A6.toInt(), 1.8f * d)
+                words.add(Word("Aircraft moves around it", R.right - R.width() * 0.3f, cy + R.height() * 0.3f, BLACK, 15f, false, 0))
+                anchors["rotor"] = cx + r * 0.8f to cy; anchors["axis"] = cx to cy - r * 1.4f; anchors["gimbal"] = cx - r * 1.25f to cy; anchors["spin"] = cx to cy + r * 0.42f
+            }
+        }
+
+        /** The pitot-static system: ram air from the pitot tube to the airspeed indicator only; static air to all three. */
+        private fun scenePitotStatic(o: JSONObject, R: RectF) {
+            fun px(f: Float) = R.left + R.width() * f
+            fun py(f: Float) = R.top + R.height() * f
+            val ir = minOf(R.width() * 0.085f, R.height() * 0.15f)
+            val names = listOf("ASI", "ALT", "VSI"); val xs = listOf(0.5f, 0.68f, 0.86f)
+            for (k in 0..2) {
+                val cx = px(xs[k]); val cy = py(0.22f)
+                ink(Path().apply { addCircle(cx, cy, ir, Path.Direction.CW) }, BLACK, 2.2f * d)
+                solid.add(RectF(cx - ir, cy - ir, cx + ir, cy + ir))
+                txt.textSize = ir * 0.5f
+                fixedText(names[k], cx - txt.measureText(names[k]) / 2, cy + ir * 0.18f, ir * 0.5f)
+                anchors[names[k].lowercase()] = cx to cy + ir
+            }
+            // The pitot tube under the wing, facing into the airflow, and its line to the ASI only.
+            val tx = px(0.06f); val ty = py(0.78f)
+            val tube = Path(); tube.addRect(tx, ty - 5 * d, tx + R.width() * 0.12f, ty + 5 * d, Path.Direction.CW)
+            ink(tube, RED, 2.4f * d)
+            for (k in listOf(-0.06f, 0f, 0.06f)) arrowPx(R.left, ty + k * R.height() - 0f, tx - 3 * d, ty, RED, 1.6f * d, 7 * d)
+            ink(shaky(listOf(tx + R.width() * 0.12f to ty, px(0.5f) to ty, px(0.5f) to py(0.22f) + ir)), RED, 3f * d)
+            words.add(Word("Pitot tube: ram (total) pressure", px(0.04f), ty + 30 * d, RED, 16f, true, 0))
+            // The static port on the side of the fuselage, and its line to all three.
+            val sx = px(0.14f); val sy = py(0.5f)
+            ink(Path().apply { addCircle(sx, sy, 7 * d, Path.Direction.CW) }, INK, 2.4f * d)
+            ink(shaky(listOf(sx + 7 * d to sy, px(0.86f) to sy)), INK, 3f * d)
+            for (x in xs) ink(shaky(listOf(px(x) to sy, px(x) to py(0.22f) + ir)), INK, 3f * d)
+            words.add(Word("Static port: still air pressure", px(0.04f), sy - 16 * d, INK, 16f, true, 0))
+            words.add(Word("ASI = pitot − static", px(0.42f), py(0.22f) - ir - 10 * d, RED, 15f, false, 0))
+            words.add(Word("ALT and VSI: static only", px(0.62f), sy + 26 * d, INK, 15f, false, 0))
+            anchors["pitot"] = tx + R.width() * 0.06f to ty; anchors["static"] = sx to sy
+        }
+
         /** A traffic pattern from above: the five legs flown round the runway, and the 45° entry to downwind. */
         private fun scenePattern(o: JSONObject, R: RectF) {
             val right = o.optString("dir").lowercase().startsWith("r")
@@ -1286,6 +1598,41 @@ $pageText"""
             val t = when { fpm > 0 -> "${fpm.toLong()} fpm climb"; fpm < 0 -> "${(-fpm).toLong()} fpm descent"; else -> "level" }
             words.add(Word(t, cx - r * 0.5f, cy + r + 24 * d, col, 17f, true, 0))
             anchors["vsi"] = cx to cy
+        }
+
+        /** A turn coordinator: the little aeroplane banked by the rate of turn, the ball in its glass below. */
+        private fun turnCoordinator(cx: Float, cy: Float, r: Float, rate: Float, ball: Float) {
+            face(cx, cy, r)
+            // The standard-rate marks, level and about 20° each side.
+            val m = Path()
+            for (a in listOf(180.0, 0.0, 160.0, 20.0)) {
+                val t = Math.toRadians(a)
+                m.moveTo((cx + r * 0.78f * cos(t)).toFloat(), (cy + r * 0.78f * sin(t)).toFloat()); m.lineTo((cx + r * 0.97f * cos(t)).toFloat(), (cy + r * 0.97f * sin(t)).toFloat())
+            }
+            out.add(Op(m, BLACK, 2.6f * d))
+            txt.textSize = r * 0.15f
+            fixedText("L", cx - r * 0.86f, cy + r * 0.45f, r * 0.15f); fixedText("R", cx + r * 0.76f, cy + r * 0.45f, r * 0.15f)
+            fixedText("2 MIN", cx - txt.measureText("2 MIN") / 2, cy + r * 0.82f, r * 0.12f)
+            // The aeroplane, seen from behind, banked by the rate (1 = standard rate).
+            val bank = rate.coerceIn(-1.5f, 1.5f) * 20f
+            val pl = Path()
+            pl.moveTo(cx - r * 0.7f, cy); pl.lineTo(cx + r * 0.7f, cy)
+            pl.addCircle(cx, cy, r * 0.09f, Path.Direction.CW)
+            pl.moveTo(cx, cy - r * 0.09f); pl.lineTo(cx, cy - r * 0.24f)
+            pl.transform(android.graphics.Matrix().apply { setRotate(bank, cx, cy) })
+            out.add(Op(pl, 0xFFE07A00.toInt(), 3.6f * d))
+            // The inclinometer: a curved glass with the ball, and its two reference lines.
+            val gy = cy + r * 0.5f
+            val glass = Path(); glass.addArc(RectF(cx - r * 0.5f, gy - r * 0.42f, cx + r * 0.5f, gy + r * 0.2f), 30f, 120f)
+            out.add(Op(glass, BLACK, 1.6f * d))
+            out.add(Op(Path().apply { moveTo(cx - r * 0.09f, gy + 0.08f * r); lineTo(cx - r * 0.09f, gy + 0.22f * r); moveTo(cx + r * 0.09f, gy + 0.08f * r); lineTo(cx + r * 0.09f, gy + 0.22f * r) }, BLACK, 1.4f * d))
+            val bx = cx + ball.coerceIn(-1f, 1f) * r * 0.3f
+            out.add(Op(Path().apply { addCircle(bx, gy + r * 0.15f, r * 0.065f, Path.Direction.CW) }, BLACK, 4f * d))
+            val turn = when { rate > 0.05f -> "Turning right${if (abs(rate - 1f) < 0.1f) ", standard rate" else ""}"; rate < -0.05f -> "Turning left${if (abs(rate + 1f) < 0.1f) ", standard rate" else ""}"; else -> "Wings level" }
+            val slip = when { ball > 0.15f -> " · ball right: step on right rudder"; ball < -0.15f -> " · ball left: step on left rudder"; else -> " · ball centred: coordinated" }
+            words.add(Word(turn, cx - r * 0.8f, cy + r + 26 * d, INK, 17f, true, 0))
+            words.add(Word(slip.removePrefix(" · "), cx - r * 1.1f, cy + r + 50 * d, if (abs(ball) > 0.15f) RED else GREEN, 15f, false, 0))
+            anchors["turncoord"] = cx to cy; anchors["ball"] = bx to gy + r * 0.15f; anchors["wings"] = cx + r * 0.6f to cy
         }
 
         private fun gauge(cx: Float, cy: Float, r: Float, mn: Double, mx: Double, v: Double, t: String, col: Int) {
