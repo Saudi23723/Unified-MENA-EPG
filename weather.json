@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-12T21:45:05.355Z",
+  "updated_at": "2026-12-12T21:52:02.345Z",
   "source": "Open-Meteo",
   "cities": [
     {
@@ -291,27 +291,27 @@
       "country": "بريطانيا",
       "latitude": 51.5074,
       "longitude": -0.1278,
-      "temperature_c": 10.2,
+      "temperature_c": 10.3,
       "humidity": 95,
-      "wind_speed": 12.2,
+      "wind_speed": 10.1,
       "rain_chance": 12,
       "condition": "غائم",
       "weather_code": 3,
       "observed_at": "2026-12-12T21:45",
-      "feels_c": 8.3,
+      "feels_c": 8.8,
       "utc_offset": 0,
       "days": [
         {
           "date": "2026-12-12",
           "code": 51,
-          "max": 10.4,
+          "max": 10.6,
           "min": -0.0,
           "rain": 72
         },
         {
           "date": "2026-12-13",
           "code": 61,
-          "max": 10.8,
+          "max": 11.0,
           "min": 7.1,
           "rain": 92
         },
@@ -351,7 +351,7 @@
           "rain": 45
         }
       ],
-      "today_max": 10.4,
+      "today_max": 10.6,
       "today_min": -0.0,
       "sunrise": "07:56",
       "sunset": "15:51",
@@ -362,20 +362,20 @@
       "country": "بريطانيا",
       "latitude": 53.4808,
       "longitude": -2.2426,
-      "temperature_c": 9.1,
-      "humidity": 86,
+      "temperature_c": 9.7,
+      "humidity": 88,
       "wind_speed": 16.2,
       "rain_chance": 100,
-      "condition": "صافٍ غالباً",
-      "weather_code": 1,
+      "condition": "غائم جزئياً",
+      "weather_code": 2,
       "observed_at": "2026-12-12T21:45",
-      "feels_c": 6.0,
+      "feels_c": 6.7,
       "utc_offset": 0,
       "days": [
         {
           "date": "2026-12-12",
-          "code": 63,
-          "max": 10.2,
+          "code": 61,
+          "max": 10.1,
           "min": 0.5,
           "rain": 100
         },
@@ -422,7 +422,7 @@
           "rain": 55
         }
       ],
-      "today_max": 10.2,
+      "today_max": 10.1,
       "today_min": 0.5,
       "sunrise": "08:15",
       "sunset": "15:49",
