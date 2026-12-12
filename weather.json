@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-12T12:52:23.383Z",
+  "updated_at": "2026-12-12T12:57:59.777Z",
   "source": "Open-Meteo",
   "cities": [
     {
@@ -150,54 +150,54 @@
       "latitude": 24.4539,
       "longitude": 54.3773,
       "temperature_c": 22.6,
-      "humidity": 59,
+      "humidity": 58,
       "wind_speed": 21.7,
       "rain_chance": 0,
       "condition": "صافٍ",
       "weather_code": 0,
       "observed_at": "2026-12-12T16:45",
-      "feels_c": 20.8,
+      "feels_c": 20.7,
       "utc_offset": 14400,
       "days": [
         {
           "date": "2026-12-12",
           "code": 1,
-          "max": 23.8,
+          "max": 23.9,
           "min": 21.2,
           "rain": 0
         },
         {
           "date": "2026-12-13",
-          "code": 1,
-          "max": 24.9,
+          "code": 45,
+          "max": 24.8,
           "min": 19.7,
           "rain": 0
         },
         {
           "date": "2026-12-14",
-          "code": 0,
-          "max": 24.8,
+          "code": 45,
+          "max": 25.1,
           "min": 19.5,
           "rain": 0
         },
         {
           "date": "2026-12-15",
           "code": 45,
-          "max": 23.3,
+          "max": 24.0,
           "min": 17.3,
           "rain": 0
         },
         {
           "date": "2026-12-16",
           "code": 45,
-          "max": 25.3,
+          "max": 25.0,
           "min": 17.9,
           "rain": 0
         },
         {
           "date": "2026-12-17",
           "code": 45,
-          "max": 28.9,
+          "max": 29.1,
           "min": 18.2,
           "rain": 0
         },
@@ -209,7 +209,7 @@
           "rain": 2
         }
       ],
-      "today_max": 23.8,
+      "today_max": 23.9,
       "today_min": 21.2,
       "sunrise": "06:56",
       "sunset": "17:35",
