@@ -585,12 +585,29 @@ def add_playlist_guide_to(root, published: str) -> int:
         root.insert(at, ch)
         at += 1
         chosen.add(cid)
+    # Only rows that have not already ended. The source carries a full
+    # backlog (a whole past day of aired programmes is ~a third of it), and
+    # alkass_epg.xml rides to GitHub, which rejects a file over 100 MB — the
+    # backlog alone pushed it to 103 MB and the whole "Build every EPG" push
+    # failed (owner, 11 Dec 2026). Past rows help no viewer, so they are
+    # dropped; a row still running now (stop in the future) is kept.
+    now = datetime.now(timezone.utc)
     count = 0
+    dropped = 0
     for pr in source.findall("programme"):
         cid = own_id(pr.get("channel") or "")
-        if cid in chosen:
-            pr.set("channel", cid)
-            root.append(pr)
-            count += 1
-    log(f"playlist guide: {len(chosen)} channel(s), {count} programme(s)")
+        if cid not in chosen:
+            continue
+        try:
+            stop = datetime.strptime(pr.get("stop") or "", "%Y%m%d%H%M%S %z")
+        except ValueError:
+            stop = None
+        if stop is not None and stop <= now:
+            dropped += 1
+            continue
+        pr.set("channel", cid)
+        root.append(pr)
+        count += 1
+    log(f"playlist guide: {len(chosen)} channel(s), {count} programme(s)"
+        f"{f', {dropped} ended row(s) left out' if dropped else ''}")
     return count
