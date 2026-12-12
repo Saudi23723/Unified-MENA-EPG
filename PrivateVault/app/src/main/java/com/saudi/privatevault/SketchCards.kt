@@ -236,6 +236,7 @@ $pageText"""
         val palette = CardPalette(act, stage, layer)
         penBtn.setOnClickListener {
             layer.on = !layer.on
+            if (!layer.on) layer.drop()
             palette.show(layer.on)
             penBtn.background = EfbUi.cardBg(act, if (layer.on) 0xFF2F6FE0.toInt() else 0x33FFFFFF, 18)
         }
@@ -391,7 +392,7 @@ $pageText"""
         private val pen = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND }
 
         fun load(c: JSONObject) {
-            card = c; strokes.clear(); cur = null
+            card = c; strokes.clear(); cur = null; sel = null
             c.optJSONArray("ink")?.let { a ->
                 for (i in 0 until a.length()) a.optJSONObject(i)?.let { o ->
                     val pts = ArrayList<Float>()
@@ -433,6 +434,84 @@ $pageText"""
             }
         }
 
+        // Held on a line or shape: it is picked up. Drag it to move it, drag an end (a line) or a corner (anything else) to
+        // resize it; a tap anywhere else puts it down and the pen carries on.
+        private var sel: Stroke? = null
+        private var grab = 0          // 0 move, 1/2 a line's ends, 3..6 the corners
+        private var orig: List<Float> = emptyList()
+        private var ox = 0f; private var oy = 0f
+        private var swallow = false
+        private var pressStroke: Stroke? = null
+        private val hold = Runnable {
+            val st = cur ?: return@Runnable
+            val w = width.toFloat().coerceAtLeast(1f)
+            val hit = hitTest(sx, sy, w, except = st) ?: return@Runnable
+            strokes.remove(st); cur = null
+            sel = hit; grab = 0; orig = ArrayList(hit.p); ox = sx; oy = sy; pressStroke = hit
+            performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
+            invalidate()
+        }
+
+        private fun hitTest(x: Float, y: Float, w: Float, except: Stroke? = null): Stroke? {
+            var best: Stroke? = null; var bd = 18 * d
+            for (st in strokes.asReversed()) {
+                if (st === except || st.p.size < 4) continue
+                var i = 0
+                while (i + 3 < st.p.size) {
+                    val dd = segDist(x, y, st.p[i] * w, st.p[i + 1] * w, st.p[i + 2] * w, st.p[i + 3] * w) - st.w * d / 2
+                    if (dd < bd) { bd = dd; best = st }
+                    i += 2
+                }
+            }
+            return best
+        }
+        private fun segDist(px: Float, py: Float, x1: Float, y1: Float, x2: Float, y2: Float): Float {
+            val dx = x2 - x1; val dy = y2 - y1; val l = dx * dx + dy * dy
+            val t = if (l < 0.01f) 0f else (((px - x1) * dx + (py - y1) * dy) / l).coerceIn(0f, 1f)
+            return hypot(px - (x1 + t * dx), py - (y1 + t * dy))
+        }
+        private fun bounds(p: List<Float>, w: Float): RectF {
+            val r = RectF(Float.MAX_VALUE, Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE)
+            var i = 0
+            while (i + 1 < p.size) { r.union(p[i] * w, p[i + 1] * w); i += 2 }
+            return r
+        }
+        /** The handles: a line's two ends, or the four corners round anything else. */
+        private fun handles(st: Stroke, w: Float): List<Pair<Float, Float>> =
+            if (st.p.size == 4) listOf(st.p[0] * w to st.p[1] * w, st.p[2] * w to st.p[3] * w)
+            else bounds(st.p, w).let { b -> listOf(b.left to b.top, b.right to b.top, b.right to b.bottom, b.left to b.bottom) }
+
+        private fun dragSelected(x: Float, y: Float, w: Float) {
+            val st = sel ?: return
+            val o = orig
+            st.p.clear()
+            when {
+                grab == 1 || grab == 2 -> {
+                    // A line's end: the other end stays; kept level or upright when it is nearly so.
+                    val fx = if (grab == 1) o[2] * w else o[0] * w; val fy = if (grab == 1) o[3] * w else o[1] * w
+                    var ex = x; var ey = y
+                    val a = abs(Math.toDegrees(Math.atan2((ey - fy).toDouble(), (ex - fx).toDouble()))) % 180
+                    if (a < 8 || a > 172) ey = fy else if (abs(a - 90) < 8) ex = fx
+                    if (grab == 1) st.p.addAll(listOf(ex / w, ey / w, o[2], o[3])) else st.p.addAll(listOf(o[0], o[1], ex / w, ey / w))
+                }
+                grab >= 3 -> {
+                    // A corner: the opposite corner stays, and the drawing stretches to the finger.
+                    val b = bounds(o, w)
+                    val fxp = if (grab == 3 || grab == 6) b.right else b.left; val fyp = if (grab == 3 || grab == 4) b.bottom else b.top
+                    val sxp = if (grab == 3 || grab == 6) b.left else b.right; val syp = if (grab == 3 || grab == 4) b.top else b.bottom
+                    val kx = if (abs(sxp - fxp) < 1f) 1f else (x - fxp) / (sxp - fxp)
+                    val ky = if (abs(syp - fyp) < 1f) 1f else (y - fyp) / (syp - fyp)
+                    var i = 0
+                    while (i + 1 < o.size) { st.p.add((fxp + (o[i] * w - fxp) * kx) / w); st.p.add((fyp + (o[i + 1] * w - fyp) * ky) / w); i += 2 }
+                }
+                else -> {
+                    val dx = (x - ox) / w; val dy = (y - oy) / w
+                    var i = 0
+                    while (i + 1 < o.size) { st.p.add(o[i] + dx); st.p.add(o[i + 1] + dy); i += 2 }
+                }
+            }
+        }
+
         override fun onTouchEvent(e: MotionEvent): Boolean {
             if (!on) return false
             // Pen only: a finger still scrolls the card.
@@ -441,26 +520,51 @@ $pageText"""
             when (e.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
                     parent?.requestDisallowInterceptTouchEvent(true)
-                    sx = e.x; sy = e.y
+                    sx = e.x; sy = e.y; swallow = false; pressStroke = null
+                    sel?.let { st ->
+                        // Something is picked up: a handle, the thing itself, or a tap away that puts it down.
+                        val hs = handles(st, w)
+                        val h = hs.indexOfFirst { hypot(it.first - e.x, it.second - e.y) < 24 * d }
+                        val inside = bounds(st.p, w).apply { inset(-16 * d, -16 * d) }.contains(e.x, e.y)
+                        if (h >= 0 || inside || hitTest(e.x, e.y, w) === st) {
+                            grab = if (h < 0) 0 else if (hs.size == 2) h + 1 else h + 3
+                            orig = ArrayList(st.p); ox = e.x; oy = e.y
+                        } else { sel = null; swallow = true; store() }
+                        invalidate()
+                        return true
+                    }
                     val hl = tool == 2
                     val st = Stroke(if (hl) (colour and 0x00FFFFFF) or 0x59000000 else colour, if (hl) 16f else nib, arrayListOf(e.x / w, e.y / w))
                     strokes.add(st); cur = st; invalidate()
+                    postDelayed(hold, 450)
                 }
-                MotionEvent.ACTION_MOVE -> cur?.let { st ->
-                    if (tool == 1) {
-                        for (h in 0 until e.historySize) { st.p.add(e.getHistoricalX(h) / w); st.p.add(e.getHistoricalY(h) / w) }
-                        st.p.add(e.x / w); st.p.add(e.y / w)
-                    } else shape(st, e.x, e.y, w)
-                    invalidate()
+                MotionEvent.ACTION_MOVE -> {
+                    if (swallow) return true
+                    if (sel != null) { dragSelected(e.x, e.y, w); invalidate(); return true }
+                    if (hypot(e.x - sx, e.y - sy) > 8 * d) removeCallbacks(hold)
+                    cur?.let { st ->
+                        if (tool == 1) {
+                            for (h in 0 until e.historySize) { st.p.add(e.getHistoricalX(h) / w); st.p.add(e.getHistoricalY(h) / w) }
+                            st.p.add(e.x / w); st.p.add(e.y / w)
+                        } else shape(st, e.x, e.y, w)
+                        invalidate()
+                    }
                 }
-                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> cur?.let { st ->
-                    // A tap with a drawing tool leaves a dot only for the pen; a shape too small to see is dropped.
-                    if (tool != 1 && hypot(e.x - sx, e.y - sy) < 6 * d) strokes.remove(st)
-                    cur = null; store(); invalidate()
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    removeCallbacks(hold)
+                    if (swallow) { swallow = false; return true }
+                    if (sel != null) { store(); invalidate(); return true }
+                    cur?.let { st ->
+                        // A tap with a drawing tool leaves a dot only for the pen; a shape too small to see is dropped.
+                        if (tool != 1 && hypot(e.x - sx, e.y - sy) < 6 * d) strokes.remove(st)
+                        cur = null; store(); invalidate()
+                    }
                 }
             }
             return true
         }
+
+        private val selPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = 0xFF2D7FF9.toInt() }
 
         override fun onDraw(c: Canvas) {
             val w = width.toFloat()
@@ -475,7 +579,19 @@ $pageText"""
                 if (p.size == 2) path.lineTo(p[0] * w + 0.5f, p[1] * w)
                 c.drawPath(path, pen)
             }
+            // What is picked up: a light dashed box and small rings to grab.
+            sel?.let { st ->
+                if (st.p.size > 4) {
+                    val b = bounds(st.p, w).apply { inset(-6 * d, -6 * d) }
+                    selPaint.strokeWidth = 1.2f * d; selPaint.pathEffect = DashPathEffect(floatArrayOf(6 * d, 5 * d), 0f)
+                    c.drawRect(b, selPaint); selPaint.pathEffect = null
+                }
+                selPaint.strokeWidth = 2f * d
+                for ((hx, hy) in handles(st, w)) c.drawCircle(hx, hy, 6 * d, selPaint)
+            }
         }
+        /** Puts down whatever is picked up, e.g. when the pen is switched off. */
+        fun drop() { if (sel != null) { sel = null; store(); invalidate() } }
     }
 
     /**
