@@ -1,0 +1,122 @@
+name: Live names (providers that refuse Cloudflare)
+
+# Strong's and Dream4k's providers refuse the Cloudflare relay's live-list request (403, 28 Oct 2026). This job
+# reads their live lists every 15 minutes with the logins kept in the repository secrets (STRONG_URL, DREAM4K_URL:
+# the playlist links; never printed) and publishes only the names patch on the "live-patch" branch, which the
+# relay reads. A provider that refuses GitHub too is left alone for a day instead of being asked again.
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+    inputs:
+      force_vod:
+        description: "Rebuild movies / series now"
+        required: false
+        default: "0"
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: live-patch
+  cancel-in-progress: false
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    # one run keeps going for ~5 hours and refreshes every 10 minutes, then starts the next run: GitHub's own
+    # 15-minute timer was delivered only every few hours (29 Oct 2026: names hours old)
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+      - name: Last results (live-status) and last patches (live-patch)
+        run: |
+          mkdir -p _status _patch
+          git fetch -q --depth 1 origin live-status 2>/dev/null && git --work-tree=_status checkout FETCH_HEAD -- . 2>/dev/null || true
+          git fetch -q --depth 1 origin live-patch 2>/dev/null && git --work-tree=_patch checkout FETCH_HEAD -- . 2>/dev/null || true
+          git reset -q
+      - name: Build the names patches
+        env:
+          STRONG_HOST: ${{ secrets.STRONG_HOST }}
+          STRONG_USER: ${{ secrets.STRONG_USER }}
+          STRONG_PASS: ${{ secrets.STRONG_PASS }}
+          STRONG_URL: ${{ secrets.STRONG_URL }}
+          DREAM4K_URL: ${{ secrets.DREAM4K_URL }}
+          ARGON_URL: ${{ secrets.ARGON_URL }}
+          UP1_URL: ${{ secrets.UP1_URL }}
+          AROMA_URL: ${{ secrets.AROMA_URL }}
+          HYDRA_URL: ${{ secrets.HYDRA_URL }}
+          FAMILY4K_URL: ${{ secrets.FAMILY4K_URL }}
+          FORCE_VOD: ${{ github.event.inputs.force_vod }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set +e
+          end=$(( $(date +%s) + 5*3600 ))
+          # guide checks asked for in the 5 minutes before this run started still count; choices not yet written do too
+          LAST_CK=$(( ($(date +%s) - 300) * 1000 ))
+          LAST_CK_ALL=$LAST_CK; LAST_CK_CH=$LAST_CK
+          LAST_ED=$(python3 -c 'import json; print(int(json.load(open("xtream/epg_web_applied.json")).get("last") or 0))' 2>/dev/null || echo 0)
+          while :; do
+          for p in strong dream4k argon up1 aroma hydra family4k; do
+            P=$(echo "$p" | tr a-z A-Z)
+            # refused within the last day: do not ask that provider again yet
+            if [ -f "_status/$p.txt" ] && grep -q "^exit 3" "_status/$p.txt"; then
+              last=$(date -d "$(head -1 "_status/$p.txt")" +%s 2>/dev/null || echo 0)
+              if [ $(( $(date +%s) - last )) -lt 86400 ]; then echo "$p: refused recently, skipped"; continue; fi
+            fi
+            eval "export PROVIDER_HOST=\"\${${P}_HOST:-}\" PROVIDER_USER=\"\${${P}_USER:-}\" PROVIDER_PASS=\"\${${P}_PASS:-}\" PROVIDER_URL=\"\${${P}_URL:-}\""
+            [ -z "$PROVIDER_URL$PROVIDER_USER" ] && continue  # no login stored for this playlist
+            python tools/live_patch.py "$p" "_new/$p.json" > "_msg_$p.txt" 2>&1
+            c=$?
+            # what happened, without any login (the script never prints it)
+            { date -u; echo "exit $c"; tail -3 "_msg_$p.txt"; } > "_status/$p.txt"
+            [ "$c" = 0 ] && [ -f "_new/$p.json" ] && cp "_new/$p.json" "_patch/$p.json"
+            [ "$c" = 0 ] && [ -f "_new/$p.catalog.json" ] && mkdir -p _patch/catalog && cp "_new/$p.catalog.json" "_patch/catalog/$p.json"
+            # movies / series (the relay cannot read them either): read again every round, about every 10 minutes
+            # (owner, 8 Dec 2026: "movies and series don't update fast" - it was every 2 hours; four small requests)
+            age=999999; [ -f "_patch/$p/stamp" ] && [ -f "_patch/$p/full" ] && [ "$(stat -c %s "_patch/$p/vod_categories.json" 2>/dev/null || echo 0)" -gt 10 ] && age=$(( $(date +%s) - $(cat "_patch/$p/stamp") ))
+            # a movie / series group added or taken off by the provider: read again now, not within 2 hours
+            # (owner, 5 Dec 2026); only the two group lists are asked for to know it
+            if [ "$c" = 0 ] && [ "$age" -le 500 ] && [ -f "_patch/$p/vod_categories.json" ]; then
+              python tools/vod_patch.py --check "$p" "_patch/$p" >> "_status/$p.txt" 2>&1
+              [ "$?" = 10 ] && age=999999
+            fi
+            if [ "$c" = 0 ] && [ "$age" -gt 500 -o "${FORCE_VOD:-}" = 1 ]; then
+              rm -rf "_vod/$p" && KNOWN_DIR="_patch/$p" python tools/vod_patch.py "$p" "_vod/$p" > "_vmsg_$p.txt" 2>&1
+              v=$?
+              tail -2 "_vmsg_$p.txt" >> "_status/$p.txt"; echo "vod exit $v" >> "_status/$p.txt"
+              if [ "$v" = 0 ] && [ -f "_vod/$p/vod_categories.json" ]; then
+                rm -rf "_patch/$p" && mv "_vod/$p" "_patch/$p" && date +%s > "_patch/$p/stamp" && touch "_patch/$p/full"
+              fi
+            fi
+          done
+          # publish this round
+          for b in status patch; do
+            ( cd "_$b" && rm -rf .git && git init -q -b "live-$b" && git add -A \
+              && git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "live $b" \
+              && git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "live-$b" ) || true
+          done
+          FORCE_VOD=0
+          [ $(( $(date +%s) + 600 )) -gt "$end" ] && break
+          # the 10 minutes until the next round: every 30 seconds, ask the admin site whether the owner asked for a guide
+          # check or chose a channel's guide (owner, 8 Dec 2026: "fix a fault in seconds"); nothing private is read
+          for i in $(seq 20); do
+            sleep 30
+            a=$(curl -s -m 15 https://saudi1.1saifsaudi.workers.dev/api/epg-ask) || continue
+            ck=$(printf '%s' "$a" | python3 -c 'import json,sys; print(int(json.load(sys.stdin).get("check") or 0))' 2>/dev/null) || continue
+            ed=$(printf '%s' "$a" | python3 -c 'import json,sys; print(max([int(e["id"]) for e in json.load(sys.stdin).get("edits") or []] or [0]))' 2>/dev/null) || continue
+            if [ "${ck:-0}" -gt "$LAST_CK" ]; then LAST_CK=$ck; gh workflow run epg_monitor.yml -R "${{ github.repository }}" --ref main || true; fi
+            if [ "${ed:-0}" -gt "$LAST_ED" ]; then LAST_ED=$ed; gh workflow run epg_apply.yml -R "${{ github.repository }}" --ref main || true; fi
+            ra=$(printf '%s' "$a" | python3 -c 'import json,sys; print(int(json.load(sys.stdin).get("run_all") or 0))' 2>/dev/null || echo 0)
+            rc=$(printf '%s' "$a" | python3 -c 'import json,sys; print(int(json.load(sys.stdin).get("run_channels") or 0))' 2>/dev/null || echo 0)
+            if [ "${ra:-0}" -gt "$LAST_CK_ALL" ]; then LAST_CK_ALL=$ra; gh workflow run update_all_epg.yml -R "${{ github.repository }}" --ref main || true; fi
+            if [ "${rc:-0}" -gt "$LAST_CK_CH" ]; then LAST_CK_CH=$rc; gh workflow run update_argon_epg.yml -R "${{ github.repository }}" --ref main || true; fi
+          done
+          done
+          exit 0
+      - name: Start the next run (keeps the 10-minute refresh going)
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run live_patch.yml -R "${{ github.repository }}" --ref main || true

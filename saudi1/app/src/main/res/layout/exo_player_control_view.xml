@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The movie / series player's bar (preview, owner 1 Dec 2026): the title and the picture's details above a line
+     across the screen; under it the time on the left, five round buttons in the exact middle (Play / Pause the big
+     white one) with the ▼ options pill right under Play, and "start over" on the right.
+     The ids exo_* are Media3's own (the line moves, the time counts, Play / Pause and ◀◀ ▶▶ work by themselves);
+     tm_prev / tm_next are the app's (start of this episode / next episode). -->
+<merge xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <View android:id="@id/exo_controls_background" android:layout_width="match_parent" android:layout_height="260dp"
+        android:layout_gravity="bottom" android:background="@drawable/tm_player_fade"/>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="bottom"
+        android:orientation="vertical" android:paddingStart="48dp" android:paddingEnd="48dp" android:paddingBottom="16dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="bottom">
+            <TextView android:id="@+id/tm_title" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                android:singleLine="true" android:ellipsize="end" android:textColor="#FFFFFF" android:textSize="21sp" android:textStyle="bold"
+                android:shadowColor="#CC000000" android:shadowRadius="8" android:textDirection="firstStrong" android:textAlignment="viewStart"/>
+            <LinearLayout android:id="@+id/tm_info" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:orientation="horizontal" android:layout_marginStart="16dp"/>
+        </LinearLayout>
+        <androidx.media3.ui.DefaultTimeBar android:id="@id/exo_progress" android:layout_width="match_parent" android:layout_height="24dp"
+            android:layout_marginTop="8dp" android:focusable="false"
+            app:bar_height="4dp" app:played_color="#FFFFFFFF" app:scrubber_color="#FFFFFFFF" app:buffered_color="#66FFFFFF"
+            app:unplayed_color="#33FFFFFF" app:scrubber_enabled_size="12dp" app:scrubber_dragged_size="16dp"/>
+        <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp">
+            <!-- the time, level with the middle of Play -->
+            <LinearLayout android:layout_width="wrap_content" android:layout_height="60dp" android:layout_gravity="start|top" android:orientation="horizontal" android:gravity="center_vertical">
+                <TextView android:id="@id/exo_position" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#FFFFFF" android:textSize="16sp" android:textStyle="bold"/>
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="  /  " android:textColor="#80FFFFFF" android:textSize="16sp"/>
+                <TextView android:id="@id/exo_duration" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#B3FFFFFF" android:textSize="16sp" android:textStyle="bold"/>
+            </LinearLayout>
+            <!-- five buttons, the same on both sides, so Play is exactly in the middle of the screen -->
+            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center_horizontal|top" android:orientation="horizontal">
+                <ImageButton android:id="@+id/tm_prev" android:layout_width="44dp" android:layout_height="44dp" android:layout_marginTop="8dp" android:layout_marginEnd="18dp"
+                    android:background="@drawable/tm_round_btn" android:visibility="gone" android:focusable="false" android:src="@drawable/tm_ic_prev" android:scaleType="center"/>
+                <ImageButton android:id="@id/exo_rew" android:layout_width="44dp" android:layout_height="44dp" android:layout_marginTop="8dp" android:layout_marginEnd="18dp"
+                    android:background="@drawable/tm_round_btn" android:visibility="gone" android:focusable="false" android:src="@drawable/tm_ic_rew" android:scaleType="center"/>
+                <LinearLayout android:layout_width="60dp" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center_horizontal">
+                    <ImageButton android:id="@id/exo_play_pause" android:layout_width="60dp" android:layout_height="60dp" android:background="@drawable/tm_play_bg" android:focusable="false"
+                        android:tint="#0B0E14" android:scaleType="fitCenter" android:padding="17dp"/>
+                    <!-- ▼ = options: a small pill straight under Play -->
+                    <ImageView android:layout_width="36dp" android:layout_height="18dp" android:layout_marginTop="8dp" android:background="@drawable/tm_more_pill"
+                        android:src="@drawable/tm_ic_more" android:scaleType="fitCenter" android:padding="1dp"/>
+                </LinearLayout>
+                <ImageButton android:id="@id/exo_ffwd" android:layout_width="44dp" android:layout_height="44dp" android:layout_marginTop="8dp" android:layout_marginStart="18dp"
+                    android:background="@drawable/tm_round_btn" android:visibility="gone" android:focusable="false" android:src="@drawable/tm_ic_ffwd" android:scaleType="center"/>
+                <ImageButton android:id="@+id/tm_next" android:layout_width="44dp" android:layout_height="44dp" android:layout_marginTop="8dp" android:layout_marginStart="18dp"
+                    android:background="@drawable/tm_round_btn" android:visibility="gone" android:focusable="false" android:src="@drawable/tm_ic_next" android:scaleType="center"/>
+            </LinearLayout>
+            <ImageButton android:id="@+id/tm_restart" android:layout_width="44dp" android:layout_height="44dp" android:layout_gravity="end|top" android:layout_marginTop="8dp"
+                android:background="@drawable/tm_round_btn" android:visibility="gone" android:focusable="false" android:src="@drawable/tm_ic_restart" android:scaleType="center"/>
+        </FrameLayout>
+    </LinearLayout>
+</merge>

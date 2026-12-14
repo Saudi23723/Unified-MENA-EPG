@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- how far it got: amber on a dark track (green when finished, set in code) -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@android:id/background"><shape><solid android:color="#66000000"/></shape></item>
+    <item android:id="@android:id/progress"><clip><shape><solid android:color="#FFFFC83D"/></shape></clip></item>
+</layer-list>

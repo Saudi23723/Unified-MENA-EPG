@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- the groups of Movies / Series (owner, 1 Dec 2026: "a more modern selection than the green"): white when focused,
+     the open group a soft light fill with a short bar on its left -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true"><shape><solid android:color="#F4F6FB"/><corners android:radius="10dp"/></shape></item>
+    <item android:state_activated="true">
+        <layer-list>
+            <item><shape><solid android:color="#24FFFFFF"/><corners android:radius="10dp"/></shape></item>
+            <item android:gravity="start|center_vertical" android:width="4dp" android:height="22dp" android:left="6dp">
+                <shape><solid android:color="#F4F6FB"/><corners android:radius="2dp"/></shape></item>
+        </layer-list>
+    </item>
+    <item><shape><solid android:color="#0FFFFFFF"/><corners android:radius="10dp"/></shape></item>
+</selector>
