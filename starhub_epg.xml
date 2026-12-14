@@ -24,11 +24,6 @@
     <display-name lang="en">Hub Premier 6</display-name>
     <icon src="https://poster.starhubgo.com/Linear_Channels2/226_1920x1080_HTV.png?w=272" />
   </channel>
-  <programme start="20261213213000 +0000" stop="20261213223000 +0000" channel="HubPremier1.sg">
-    <title lang="en">THE WEEKEND WRAP - SUN 13 DEC</title>
-    <desc lang="en">The Weekend Wrap features insightful debate and expert analysis from the Premier League Live pundits around the weekend's fixtures.</desc>
-    <category lang="en">Sport</category>
-  </programme>
   <programme start="20261213223000 +0000" stop="20261213233000 +0000" channel="HubPremier1.sg">
     <title lang="en">PL MOMENTS</title>
     <desc lang="en">Premier League and World Cup winner Emmanuel Petit counts down his ten favourite Premier League moments. From Highbury to Stamford Bridge, the French midfielder shares the stories behind his picks and recalls what made each one special during his time with Arsenal and Chelsea.</desc>
@@ -722,6 +717,11 @@
   <programme start="20261217213000 +0000" stop="20261217223000 +0000" channel="HubPremier1.sg">
     <title lang="en">THE CATCH-UP SHOW</title>
     <desc lang="en">The Catch-Up Show is your chance to relive the 'best bits'  from across the Premier League week with a compilation of all PLP content and programming.</desc>
+    <category lang="en">Sport</category>
+  </programme>
+  <programme start="20261217223000 +0000" stop="20261217230000 +0000" channel="HubPremier1.sg">
+    <title lang="en">MATCH OFFICIALS MIC'D UP - TUE 15 DEC</title>
+    <desc lang="en">Pro Ref Chief Refereeing Officer Howard Webb joins Michael Owen to provide context and explanation behind refereeing decisions, using match footage and previously unreleased audio between the on-field officials and VAR teams.</desc>
     <category lang="en">Sport</category>
   </programme>
   <programme start="20261213220000 +0000" stop="20261214000000 +0000" channel="HubPremier2.sg">
