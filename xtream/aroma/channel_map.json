@@ -1498,7 +1498,8 @@
  {
   "stream_id": 585151,
   "name": "VIP France 24",
-  "group": "🇸🇦 | STC ᴇxᴄʟᴜѕɪᴠᴇ"
+  "group": "🇸🇦 | STC ᴇxᴄʟᴜѕɪᴠᴇ",
+  "epg": "a:Playlist.AE1France24Arabicae"
  },
  {
   "stream_id": 585152,
@@ -1775,7 +1776,8 @@
  {
   "stream_id": 585199,
   "name": "VIP Sama Dubai",
-  "group": "🇸🇦 | STC ᴇxᴄʟᴜѕɪᴠᴇ"
+  "group": "🇸🇦 | STC ᴇxᴄʟᴜѕɪᴠᴇ",
+  "epg": "a:Playlist.AE1SamaDubaiae"
  },
  {
   "stream_id": 585200,
@@ -11278,7 +11280,8 @@
  {
   "stream_id": 438029,
   "name": "AUTOMOTO HEVC",
-  "group": "🇫🇷 | FRANCE"
+  "group": "🇫🇷 | FRANCE",
+  "epg": "a:Playlist.Logo.Automotolachaine.fr"
  },
  {
   "stream_id": 438030,
@@ -11985,12 +11988,14 @@
  {
   "stream_id": 438148,
   "name": "NAT GEO WILD HD",
-  "group": "🇫🇷 | FRANCE"
+  "group": "🇫🇷 | FRANCE",
+  "epg": "a:Playlist.Logo.NationalGeographicWild.fr"
  },
  {
   "stream_id": 438149,
   "name": "NAT GEO HD",
-  "group": "🇫🇷 | FRANCE"
+  "group": "🇫🇷 | FRANCE",
+  "epg": "a:Playlist.Logo.NationalGeographic.fr"
  },
  {
   "stream_id": 438150,
@@ -12025,7 +12030,8 @@
  {
   "stream_id": 438155,
   "name": "CANAL+ 360 HD",
-  "group": "🇫🇷 | FRANCE"
+  "group": "🇫🇷 | FRANCE",
+  "epg": "a:Playlist.Logo.CanalPlusSport360.fr"
  },
  {
   "stream_id": 438156,
@@ -12070,7 +12076,8 @@
  {
   "stream_id": 438163,
   "name": "AUTOMOTO HD",
-  "group": "🇫🇷 | FRANCE"
+  "group": "🇫🇷 | FRANCE",
+  "epg": "a:Playlist.Logo.Automotolachaine.fr"
  },
  {
   "stream_id": 438164,
@@ -15621,7 +15628,7 @@
   "stream_id": 282966,
   "name": "CRIME & INVESTIGATION",
   "group": "🇨🇦 | CANADA",
-  "epg": ""
+  "epg": "a:Playlist.Logo.CrimePlusInvestigation.ca"
  },
  {
   "stream_id": 282967,
@@ -15732,7 +15739,8 @@
  {
   "stream_id": 282986,
   "name": "GLOBAL",
-  "group": "🇨🇦 | CANADA"
+  "group": "🇨🇦 | CANADA",
+  "epg": "a:Playlist.Logo.GlobalTelevisionNetwork.ca"
  },
  {
   "stream_id": 282987,
@@ -15812,7 +15820,7 @@
   "stream_id": 283000,
   "name": "NAT GEO",
   "group": "🇨🇦 | CANADA",
-  "epg": ""
+  "epg": "a:Playlist.Logo.NationalGeographic.ca"
  },
  {
   "stream_id": 283001,
@@ -15857,7 +15865,8 @@
  {
   "stream_id": 283008,
   "name": "SPACE",
-  "group": "🇨🇦 | CANADA"
+  "group": "🇨🇦 | CANADA",
+  "epg": "a:Playlist.Logo.CTVSciFiChannel.ca"
  },
  {
   "stream_id": 283009,
@@ -16124,7 +16133,8 @@
  {
   "stream_id": 283058,
   "name": "GLOBAL HD",
-  "group": "🇨🇦 | CANADA"
+  "group": "🇨🇦 | CANADA",
+  "epg": "a:Playlist.Logo.GlobalTelevisionNetwork.ca"
  },
  {
   "stream_id": 283059,
@@ -16378,7 +16388,7 @@
   "stream_id": 283102,
   "name": "NAT GEO HD",
   "group": "🇨🇦 | CANADA",
-  "epg": ""
+  "epg": "a:Playlist.Logo.NationalGeographic.ca"
  },
  {
   "stream_id": 283103,
