@@ -24,11 +24,6 @@
     <display-name lang="en">Hub Premier 6</display-name>
     <icon src="https://poster.starhubgo.com/Linear_Channels2/226_1920x1080_HTV.png?w=272" />
   </channel>
-  <programme start="20261213210000 +0000" stop="20261213213000 +0000" channel="HubPremier1.sg">
-    <title lang="en">PREMIER LEAGUE LIVE</title>
-    <desc lang="en">Highlight match action from the Premier League's 2026/27 season.</desc>
-    <category lang="en">Sport</category>
-  </programme>
   <programme start="20261213213000 +0000" stop="20261213223000 +0000" channel="HubPremier1.sg">
     <title lang="en">THE WEEKEND WRAP - SUN 13 DEC</title>
     <desc lang="en">The Weekend Wrap features insightful debate and expert analysis from the Premier League Live pundits around the weekend's fixtures.</desc>
@@ -722,6 +717,11 @@
   <programme start="20261217210000 +0000" stop="20261217213000 +0000" channel="HubPremier1.sg">
     <title lang="en">NETBUSTERS - MW15</title>
     <desc lang="en">A fast-paced music and commentary driven ISO angle highlights show featuring every game and every goal from each match round.</desc>
+    <category lang="en">Sport</category>
+  </programme>
+  <programme start="20261217213000 +0000" stop="20261217223000 +0000" channel="HubPremier1.sg">
+    <title lang="en">THE CATCH-UP SHOW</title>
+    <desc lang="en">The Catch-Up Show is your chance to relive the 'best bits'  from across the Premier League week with a compilation of all PLP content and programming.</desc>
     <category lang="en">Sport</category>
   </programme>
   <programme start="20261213200000 +0000" stop="20261213220000 +0000" channel="HubPremier2.sg">
