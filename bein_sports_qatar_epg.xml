@@ -1396,14 +1396,6 @@
     <display-name lang="ar">الرابعة قرآن</display-name>
     <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/main/logos/alrabiaa_quran.png" />
   </channel>
-  <programme start="20261214073000 +0000" stop="20261214093000 +0000" channel="beIN4K.qa">
-    <title lang="en">Tottenham Hotspur vs Arsenal - English Premier League 2026/2027 - Week 14</title>
-    <desc lang="en">All 380 fixtures from the English premier league are live and exclusive only on beIN SPORTS with a choice of Arabic or English commentary.
-The 2026–27 season consists of 33 weekend and five midweek rounds of matches.
-Arsenal are the defending Champions.</desc>
-    <category lang="ar">الدوري الإنجليزي الممتاز</category>
-    <category lang="en">English Premier League</category>
-  </programme>
   <programme start="20261214093000 +0000" stop="20261214113500 +0000" channel="beIN4K.qa">
     <title lang="en">Newcastle United vs Sunderland - English Premier League 2026/2027</title>
     <desc lang="en">All 380 fixtures from the English premier league are live and exclusive only on beIN SPORTS with a choice of Arabic or English commentary.
@@ -2084,6 +2076,14 @@ For the first time 11 Teams and 22 Drivers will compete to win the World Formula
   </programme>
   <programme start="20261221071500 +0000" stop="20261221091500 +0000" channel="beIN4K.qa">
     <title lang="en">Manchester City vs Chelsea - English Premier League 2026/2027 - Week 15</title>
+    <desc lang="en">All 380 fixtures from the English premier league are live and exclusive only on beIN SPORTS with a choice of Arabic or English commentary.
+The 2026–27 season consists of 33 weekend and five midweek rounds of matches.
+Arsenal are the defending Champions.</desc>
+    <category lang="ar">الدوري الإنجليزي الممتاز</category>
+    <category lang="en">English Premier League</category>
+  </programme>
+  <programme start="20261221091500 +0000" stop="20261221111500 +0000" channel="beIN4K.qa">
+    <title lang="en">Liverpool vs Tottenham Hotspur - English Premier League 2026/2027</title>
     <desc lang="en">All 380 fixtures from the English premier league are live and exclusive only on beIN SPORTS with a choice of Arabic or English commentary.
 The 2026–27 season consists of 33 weekend and five midweek rounds of matches.
 Arsenal are the defending Champions.</desc>
@@ -3334,12 +3334,6 @@ ABANCA-Riazor Stadium</desc>
     <category lang="ar">الدوري الأميركي لكرة السلة</category>
     <category lang="en">Live</category>
     <category lang="en">Basketball - NBA</category>
-  </programme>
-  <programme start="20261214073000 +0000" stop="20261214091500 +0000" channel="beINSports2.qa">
-    <title lang="en">Liverpool vs Leeds United - English Premier League 2026/2027 - Week 15</title>
-    <desc lang="en">Liverpool have lost just one of their last 14 Premier League games against Leeds, going down 2-1 at home in October 2022. Both Premier League meetings between Liverpool and Leeds last season ended in a draw, with Leeds last going three unbeaten against the Reds between November 2000 and October 2001.</desc>
-    <category lang="ar">الدوري الإنجليزي الممتاز</category>
-    <category lang="en">English Premier League</category>
   </programme>
   <programme start="20261214091500 +0000" stop="20261214111500 +0000" channel="beINSports2.qa">
     <title lang="en">Manchester City vs Chelsea - English Premier League 2026/2027 - Week 15</title>
@@ -5304,12 +5298,6 @@ Season 2026/2027
 Estadio Coliseum Stadium</desc>
     <category lang="ar">الدوري الإسباني لكرة القدم</category>
     <category lang="en">Spanish League - Primera División</category>
-  </programme>
-  <programme start="20261214073000 +0000" stop="20261214093000 +0000" channel="beINSports5.qa">
-    <title lang="en">Fenerbahçe vs Trabzonspor - Turkish Super League 2027 - MD15</title>
-    <desc lang="en">The Süper Lig is the top tier of Turkish professional football, featuring 18 competing clubs. The current Champions are Galatasaray.</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Sports General</category>
   </programme>
   <programme start="20261214093000 +0000" stop="20261214111500 +0000" channel="beINSports5.qa">
     <title lang="en">Ipswich Town vs Newcastle United - English Premier League 2026/2027 - Week 15</title>
@@ -7913,6 +7901,12 @@ S. Darius and S. Gireno Stadium Stadium</desc>
     <category lang="ar">دوري كرة القدم الأمريكية</category>
     <category lang="en">NFL- National Football League</category>
   </programme>
+  <programme start="20261221091500 +0000" stop="20261221121500 +0000" channel="beINSports8.qa">
+    <title lang="en">Denver Broncos @ Las Vegas Raiders - NFL -National Football League  - 2026/27</title>
+    <desc lang="en">The National Football League (NFL) is composed of 32 teams and it is divided equally between the American Football Conference (AFC) and the National Football Conference (NFC). The NFL season culminates in the Super Bowl which is played in early February between the winners of the AFC and NFC championship games.</desc>
+    <category lang="ar">دوري كرة القدم الأمريكية</category>
+    <category lang="en">NFL- National Football League</category>
+  </programme>
   <programme start="20261214090000 +0000" stop="20261214111000 +0000" channel="beINSports9.qa">
     <title lang="en">Longines Global Champions Tour - Riesenbeck  Jumping - Class 2</title>
     <desc lang="en">The Longines Global Champions Tour 2026 is a premier international show jumping series featuring the world’s top horse-and-rider combinations. The season spans 17 stages across four continents, with riders competing for individual championship points at each Grand Prix. The tour also features the Global Champions League, bringing elite teams togeth</desc>
@@ -8630,6 +8624,12 @@ Mestalla Stadium</desc>
   <programme start="20261221083500 +0000" stop="20261221093000 +0000" channel="beINSports9.qa">
     <title lang="en">HL – CSI5* - Against the Coolock with Jump Off</title>
     <desc lang="en">Day 2 of Longines Global Champions Tour</desc>
+    <category lang="ar">الفروسية</category>
+    <category lang="en">Equestrian</category>
+  </programme>
+  <programme start="20261221093000 +0000" stop="20261221100000 +0000" channel="beINSports9.qa">
+    <title lang="en">Against the clock with a Jump-Off – Week 3</title>
+    <desc lang="en">A major international championship with 240 male and female riders from elite levels, representing 32 countries.</desc>
     <category lang="ar">الفروسية</category>
     <category lang="en">Equestrian</category>
   </programme>
@@ -9858,12 +9858,6 @@ Season 2026/2027
 American Express Stadium Stadium</desc>
     <category lang="ar">الدوري الإنجليزي الممتاز</category>
     <category lang="en">English Premier League</category>
-  </programme>
-  <programme start="20261214074900 +0000" stop="20261214093500 +0000" channel="beINSportsEn2.qa">
-    <title lang="en">Stoke City vs West Bromwich Albion - EFL - English Football League  SkyBet - Championship 2026/2027</title>
-    <desc lang="en">The English Football League Championship is the highest division of the English Football League (EFL) and second-highest overall in the English football league system after the Premier League. The best of the week’s matches are live and exclusive only on beIN.</desc>
-    <category lang="ar">دوري البطولة الإنجليزية - الدرجة الأولى</category>
-    <category lang="en">English League - Championship</category>
   </programme>
   <programme start="20261214093500 +0000" stop="20261214112000 +0000" channel="beINSportsEn2.qa">
     <title lang="en">Charlton Athletic vs Swansea City - EFL - English Football League  SkyBet - Championship 2026/2027</title>
@@ -11179,12 +11173,6 @@ Covering everything from prototypes to endurance racing, karting to airplanes an
   </programme>
   <programme start="20261220023000 +0000" stop="20261220044000 +0000" channel="beINSportsFr1.qa">
     <title lang="en">Saint-Etienne vs Pontarlier - Coupe de France Hommes - FOOTBALL 2026-2027</title>
-    <desc lang="en">Sport.</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Sports General</category>
-  </programme>
-  <programme start="20261214071000 +0000" stop="20261214091500 +0000" channel="beINSportsFr2.qa">
-    <title lang="en">Fenerbahce vs Trabzonspor - Championnat de Turquie - J15 - FOOTBALL 2026-2027</title>
     <desc lang="en">Sport.</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
@@ -76221,4 +76209,4 @@ Big Ed draws a singing T-Rex.</desc>
     <title lang="en">24/7 Program</title>
     <desc lang="ar">IQ| Al Rabiaa Quran — الرابعة قرآن</desc>
   </programme>
-<programme start="20261218204000 +0000" stop="20261219120000 +0000" channel="beINSports1.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261220021500 +0000" stop="20261220133000 +0000" channel="beINSports1.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261216235959 +0000" stop="20261217090858 +0000" channel="beINBoxOffice1.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261216235959 +0000" stop="20261217090858 +0000" channel="beINBoxOffice2.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme></tv>
+<programme start="20261218204000 +0000" stop="20261219120000 +0000" channel="beINSports1.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261220021500 +0000" stop="20261220133000 +0000" channel="beINSports1.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261216235959 +0000" stop="20261217093820 +0000" channel="beINBoxOffice1.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261216235959 +0000" stop="20261217093820 +0000" channel="beINBoxOffice2.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme></tv>
