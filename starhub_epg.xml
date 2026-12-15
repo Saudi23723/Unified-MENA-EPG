@@ -24,11 +24,6 @@
     <display-name lang="en">Hub Premier 6</display-name>
     <icon src="https://poster.starhubgo.com/Linear_Channels2/226_1920x1080_HTV.png?w=272" />
   </channel>
-  <programme start="20261214093000 +0000" stop="20261214100000 +0000" channel="HubPremier1.sg">
-    <title lang="en">MATCH HIGHLIGHTS 26/27 MW15 Fulham v Brentford</title>
-    <desc lang="en">Each Premier League game from the 2026/27 season condensed into an individual 26-minute highlights show.</desc>
-    <category lang="en">Sport</category>
-  </programme>
   <programme start="20261214100000 +0000" stop="20261214103000 +0000" channel="HubPremier1.sg">
     <title lang="en">MATCH HIGHLIGHTS 26/27 MW15 Ipswich Town v Newcastle United</title>
     <desc lang="en">Each Premier League game from the 2026/27 season condensed into an individual 26-minute highlights show.</desc>
@@ -699,6 +694,11 @@
     <desc lang="en">Extended sit-downs and more informal 'out and about' interview with the Premier League's biggest stars, providing players with a platform to tell their story in their own words.</desc>
     <category lang="en">Sport</category>
   </programme>
+  <programme start="20261218100000 +0000" stop="20261218103000 +0000" channel="HubPremier1.sg">
+    <title lang="en">NETBUSTERS - MW15</title>
+    <desc lang="en">A fast-paced music and commentary driven ISO angle highlights show featuring every game and every goal from each match round.</desc>
+    <category lang="en">Sport</category>
+  </programme>
   <programme start="20261214090000 +0000" stop="20261214110000 +0000" channel="HubPremier2.sg">
     <title lang="en">Brighton and Hove Albion vs Everton (MW15)</title>
     <desc lang="en">Premier League 2026/27 · Brighton have failed to score in each of their last four Premier League games, last having a longer run in March/April 2019 (6).</desc>
@@ -789,7 +789,7 @@
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
-  <programme start="20261214040000 +0000" stop="20261214100000 +0000" channel="HubPremier3.sg">
+  <programme start="20261218100000 +0000" stop="20261218160000 +0000" channel="HubPremier2.sg">
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
@@ -857,7 +857,7 @@
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
-  <programme start="20261214040000 +0000" stop="20261214100000 +0000" channel="HubPremier4.sg">
+  <programme start="20261218100000 +0000" stop="20261218160000 +0000" channel="HubPremier3.sg">
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
@@ -925,7 +925,7 @@
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
-  <programme start="20261214040000 +0000" stop="20261214100000 +0000" channel="HubPremier5.sg">
+  <programme start="20261218100000 +0000" stop="20261218160000 +0000" channel="HubPremier4.sg">
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
@@ -993,7 +993,7 @@
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
-  <programme start="20261214040000 +0000" stop="20261214100000 +0000" channel="HubPremier6.sg">
+  <programme start="20261218100000 +0000" stop="20261218160000 +0000" channel="HubPremier5.sg">
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
@@ -1058,6 +1058,10 @@
     <category lang="en">Sport</category>
   </programme>
   <programme start="20261218040000 +0000" stop="20261218100000 +0000" channel="HubPremier6.sg">
+    <title lang="en">End of Transmission</title>
+    <category lang="en">Sport</category>
+  </programme>
+  <programme start="20261218100000 +0000" stop="20261218160000 +0000" channel="HubPremier6.sg">
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
