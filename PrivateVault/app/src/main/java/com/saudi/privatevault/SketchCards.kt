@@ -40,7 +40,7 @@ import kotlin.math.sin
  */
 object SketchCards {
     /** The way cards are made now; older ones are made again. */
-    const val V = 5
+    const val V = 6
     private const val SAVED = "sb_cards_saved"
 
     private const val INK = 0xFF1F3AA8.toInt()
@@ -58,29 +58,42 @@ object SketchCards {
 
     @Volatile var lastProblem = ""
 
-    private fun prompt(pageText: String, arabic: Boolean): String {
-        return """Explain this study page as a short story of SKETCH CARDS, the way an excellent flight instructor (CFI) teaches it on a
-notebook page with a blue pen: THE DRAWING IS THE EXPLANATION, and the text under it explains it precisely and in detail.
+    /** The pen's colours on white paper: 32, in families, light to dark. */
+    val PAPER_INKS = intArrayOf(
+        0xFF1F3AA8.toInt(), 0xFF2D7FF9.toInt(), 0xFF64D2FF.toInt(), 0xFF0A84FF.toInt(), 0xFF5E5CE6.toInt(), 0xFF3A2D9C.toInt(), 0xFF00C7BE.toInt(), 0xFF0E8C8C.toInt(),
+        0xFF1E7B45.toInt(), 0xFF30D158.toInt(), 0xFFB4F000.toInt(), 0xFF6B8E23.toInt(), 0xFFFFD60A.toInt(), 0xFFF2C200.toInt(), 0xFFFFB800.toInt(), 0xFFFF9F0A.toInt(),
+        0xFFE0661B.toInt(), 0xFFFF6B3D.toInt(), 0xFFFF375F.toInt(), 0xFFC8283C.toInt(), 0xFF8B0000.toInt(), 0xFFFF6FD8.toInt(), 0xFFD63384.toInt(), 0xFFBF5AF2.toInt(),
+        0xFF7B3FA0.toInt(), 0xFFA2845E.toInt(), 0xFF8A5A2B.toInt(), 0xFF5D4037.toInt(), 0xFF8E8E93.toInt(), 0xFF48484A.toInt(), 0xFF23262B.toInt(), 0xFF000000.toInt(),
+    )
 
-THE STORY: 3 to 6 cards, in order, together covering EVERYTHING on the page (every definition, rule, number and figure):
+    /** What makes a deck: how to teach it, every drawing the app can make, and the rules for words and Arabic. */
+    private const val CRAFT = """THINK LIKE THE BEST AVIATION ILLUSTRATOR AND CFI: before each card, decide what picture a great textbook would print to make
+this idea obvious — the REAL thing, drawn the way it really looks and works: a battery, alternator and bus wired together; the real runway
+markings in their real colours; the real airport signs; the wind sock; the propeller blade at its angle; the traffic pattern from above.
+Never a generic gauge, a box with words in it, or a few lines with labels when a real object explains it better. A drawing must teach
+MORE than the page's own figure: show cause and effect, what the pilot sees and what the pilot does.
+
+THE STORY: 4 to 7 cards, in order, together covering EVERYTHING on the page (every definition, rule, number and figure):
  card 1 — the big picture; middle cards — one idea per card (a calculation worked step by step with the page's own numbers);
+ ONE card is the PRACTICAL APPLICATION: a real flight situation drawn correctly and accurately (e.g. taxiing to runway 22 and stopping
+ before the solid lines; the wind cone and segmented circle seen on arrival), with what the pilot sees, decides and does;
  last card — what to remember, and the exam traps.
 
 EACH CARD (clear English, correct FAA terms):
  "title": 2 to 5 words;
  "big": the big idea in ONE sentence;
- "ar": the same big idea in one Arabic sentence, technical terms kept in English;
- "explain": 4 to 6 sentences that teach it properly — what it is, how it works and WHY, how a pilot uses it, what goes wrong if
+ "ar": the same big idea in one Arabic sentence;
+ "explain": 4 to 7 sentences that teach it properly — what it is, how it works and WHY, how a pilot uses it, what goes wrong if
             it is misunderstood. Precise and detailed, no filler;
- "explain_ar": the same full explanation in clear, professional Arabic (4 to 6 sentences), FAA terms kept in English;
+ "explain_ar": the same full explanation in Arabic (4 to 7 sentences) — see ARABIC below;
  "steps": only for a calculation or procedure — the ordered steps with the page's numbers, e.g. "1. …", "2. …";
  "notes": 1 to 3 short exam facts or traps (exact values from the page);
  "simple": one line "in plain words" — an everyday comparison;
  "remember": optional real, correct memory aid;
  "sketch": the drawing.
 
-THE SKETCH — the app draws these SCENES and INSTRUMENTS exactly right, with their own labels and values. ALWAYS use one when the
-idea is about it; never build an instrument or these scenes yourself from circles, lines and numbers:
+THE SKETCH — the app draws these SCENES, SIGNS and INSTRUMENTS exactly right, in their real colours, with their own labels. ALWAYS use
+one when the idea is about it; never build them yourself from circles, lines and numbers:
  {"k":"altitudes","msl":5500,"terrain":2000,"pressure":6000,"density":8000}  true (MSL) and absolute (AGL) altitude over sea level and
     the ground; "pressure" adds the standard datum plane and pressure altitude; "density" adds density altitude. Omit what the card
     does not teach. Use the page's numbers, or simple round example numbers.
@@ -90,39 +103,87 @@ idea is about it; never build an instrument or these scenes yourself from circle
  {"k":"pattern","dir":"left","rwy":"09","alt":1000}  traffic pattern seen from above with all legs and the 45° entry
  {"k":"gyro","show":"rigidity"|"precession"}  a gyroscope: rigidity in space (gimbals, fixed axis) or precession (force felt 90° on)
  {"k":"pitotstatic"}  pitot tube and static port and which of ASI, ALT, VSI each one feeds
+ {"k":"groundeffect"}  the wing within one wingspan of the ground: downwash, wingtip vortices, lift tilt, induced drag
+ {"k":"electrical","show":"normal"|"charging"|"discharging"|"altfail"}  battery, master switch, alternator, ammeter, bus bar, circuit
+    breakers and loads, wired as they really are; the ammeter shows charge or discharge; "altfail" crosses the alternator out
+ {"k":"prop","show":"pitch"}  constant-speed propeller: blade angle at low pitch / high RPM against high pitch / low RPM
+ {"k":"powerchange"}  throttle, propeller and mixture levers in their real colours and the order to move them to add or reduce power
+ {"k":"runwaymarks","num":"22","displaced":true,"blastpad":true}  a runway from above with its real markings: blast pad chevrons,
+    demarcation bar, displaced-threshold arrows, threshold bar, threshold stripes, runway number, centreline, aiming point
+ {"k":"holdshort","rwy":"4-22","twy":"A","ils":false}  a taxiway meeting a runway: the four yellow hold lines (solid on the taxiway side,
+    dashed on the runway side), the red runway holding position sign, the location sign, an aeroplane holding short
+ {"k":"signs","items":[{"type":"mandatory","t":"4-22"},{"type":"location","t":"A"},{"type":"direction","t":"← B"},{"type":"destination","t":"22 →"},
+    {"type":"distance","t":"3"},{"type":"info","t":"…"},{"type":"noentry"},{"type":"ending"},{"type":"rwyboundary"},{"type":"ilsboundary"},
+    {"type":"ils","t":"ILS"}]}  airport signs in their real colours (each item may add "c":"caption"; an item may be "parts":[…] for a sign array)
+ {"k":"segmentedcircle","rwy":["9-27"],"wind":300,"right":["27"]}  segmented circle from above: wind cone showing the wind, landing strip
+    indicators, L-shaped traffic pattern indicators (right traffic for the runways in "right", left for the rest), and the runway to use
+ {"k":"windsock","kt":10}  a wind sock on its pole at that wind speed (fully out at 15 kt or more)
+ {"k":"crosswind","rwy":26,"wind":315,"kt":15}  a runway from above with the wind arrow and its headwind and crosswind parts, worked out
  {"k":"turncoord","x":…,"y":…,"r":0.32,"rate":1,"ball":0}  turn coordinator (rate 1 = standard-rate right turn, -1 left; ball -1..1)
- {"k":"groundeffect"}  the wing high and within one wingspan of the ground: downwash, wingtip vortices, lift tilt, induced drag
  {"k":"altimeter","x":0.3,"y":0.5,"r":0.32,"alt":4500,"set":"29.92"}  three-pointer altimeter showing that exact altitude
  {"k":"airspeed","x":…,"y":…,"r":0.32,"v":95,"vso":40,"vfe":85,"vs1":48,"vno":127,"vne":160}  arcs only from the page's own speeds
  {"k":"attitude","x":…,"y":…,"r":0.32,"pitch":5,"bank":20}   {"k":"heading","x":…,"y":…,"r":0.32,"hdg":270}
- {"k":"vsi","x":…,"y":…,"r":0.32,"fpm":500}   {"k":"gauge","x":…,"y":…,"r":0.3,"min":0,"max":100,"v":60,"t":"unit"}
+ {"k":"vsi","x":…,"y":…,"r":0.32,"fpm":500}   {"k":"gauge","x":…,"y":…,"r":0.3,"min":0,"max":100,"v":60,"t":"unit"} (e.g. manifold
+    pressure in "Hg, tachometer in RPM, ammeter, oil pressure; only the page's numbers)
  A scene fills the whole sketch unless it has "box":[x1,y1,x2,y2]. Two instruments side by side: x 0.27 and 0.73, r 0.3.
 Then add 2 to 5 CALLOUTS that explain the parts — the app places the words where they are clear and draws the arrow:
  {"k":"note","t":"short explanation (2 to 7 words)","to":"plane"}   "to" is a named spot, or [x,y] in the box
  named spots: altitudes: plane, sea, ground, true, absolute, sdp, pressure, density; forces: lift, weight, thrust, drag, cg;
  airfoil: le, te, chord, upper, lower, lift, aoa, wind; gyro: rotor, axis, gimbal, spin, force, precession;
- pitotstatic: pitot, static, asi, alt, vsi; turncoord: turncoord, ball, wings; groundeffect: high, low, downwash, vortex, lift, lowlift, ground; pattern: runway, upwind, crosswind, downwind, base, final, entry;
+ pitotstatic: pitot, static, asi, alt, vsi; turncoord: turncoord, ball, wings; groundeffect: high, low, downwash, vortex, lift, lowlift, ground;
+ pattern: runway, upwind, crosswind, downwind, base, final, entry; electrical: battery, master, alternator, ammeter, bus, breakers, loads;
+ prop: lowpitch, highpitch; powerchange: throttle, prop, mixture; runwaymarks: blastpad, demarcation, displaced, arrows,
+ thresholdbar, threshold, number, centerline, aiming, landing; holdshort: solid, dashed, sign, location, runway, taxiway, plane;
+ segmentedcircle: cone, circle, strip, indicator, runway; windsock: sock, pole; crosswind: wind, headwind, crosswind, runway;
  instruments: altimeter, 100s, 1000s, 10000s, kollsman, airspeed, vso, vfe, vs1, vno, vne, attitude, horizon, miniature, bank,
  heading, lubber, vsi, gauge.
 Only when no scene fits, draw it yourself SIMPLY (6 to 16 items) in a box where x runs 0..1 left to right and y 0..1 top to bottom:
- {"k":"line","p":[x1,y1,x2,y2,…]} {"k":"dashed","p":[…]} {"k":"curve","p":[…]} {"k":"arrow","p":[x1,y1,x2,y2]} {"k":"rect","p":[x1,y1,x2,y2]}
- {"k":"circle","x":…,"y":…,"r":0.08} {"k":"text","x":…,"y":…,"t":"label"} {"k":"dim","p":[x,y_top,y_bottom],"t":"label"}
- {"k":"plane","x":…,"y":…,"s":1,"r":0,"view":"side"|"top"} {"k":"cloud","x":…,"y":…} {"k":"sun","x":…,"y":…}
- {"k":"mountain","p":[x1,x2],"h":0.4,"y":0.85} {"k":"ground","y":0.85} {"k":"sea","y":0.94} {"k":"runway","p":[x1,y,x2]}
- {"k":"check","x":…,"y":…} {"k":"cross","x":…,"y":…}
+ {"k":"line","p":[x1,y1,x2,y2,…]} {"k":"dashed","p":[…]} {"k":"curve","p":[…]} {"k":"arrow","p":[x1,y1,x2,y2]}
+ {"k":"rect","p":[x1,y1,x2,y2],"fill":"yellow"} (fill optional: yellow, red, black, white, gray, green, blue, orange)
+ {"k":"sign","x":…,"y":…,"type":"mandatory","t":"4-22"} {"k":"circle","x":…,"y":…,"r":0.08} {"k":"text","x":…,"y":…,"t":"label"}
+ {"k":"dim","p":[x,y_top,y_bottom],"t":"label"} {"k":"plane","x":…,"y":…,"s":1,"r":0,"view":"side"|"top"} {"k":"cloud","x":…,"y":…}
+ {"k":"sun","x":…,"y":…} {"k":"mountain","p":[x1,x2],"h":0.4,"y":0.85} {"k":"ground","y":0.85} {"k":"sea","y":0.94}
+ {"k":"runway","p":[x1,y,x2]} {"k":"check","x":…,"y":…} {"k":"cross","x":…,"y":…}
  Keep free drawings clean: a few big shapes, nothing crowded, everything measured from the right reference.
+WORDS AND LINES NEVER CROSS: no arrow or line may pass through words; never write a label on a line or inside a shape it does not fit
+ in; put explanations in CALLOUTS (notes), which the app places clear of the drawing. Labels are short (2 to 6 words).
 Colour with meaning — any item may add "c": "red" (key point, warning, danger), "green" (correct, safe, airflow), "purple",
 "orange", "teal", "brown" (terrain) or "black"; use 3 or more colours on a card so the parts stand apart. Text or a note may add "hl":true.
 
 ACCURACY FIRST: every fact, number, unit and term must match the page and FAA sources (PHAK, AFH, AIM, 14 CFR); use the page's
 own numbers; never invent aircraft figures. If the page shows a figure, teach what it shows, correctly. Check each drawing: is every
-height measured from the right reference, is every instrument reading exactly the value in the text?
+height measured from the right reference, is every instrument reading exactly the value in the text, is every colour the real one?
+
+ARABIC ("ar", "explain_ar"): fluent, professional Modern Standard Arabic, as written by an Arabic-speaking flight instructor in a
+published textbook — natural sentences, correct grammar, never word-for-word. Each FAA term in English in brackets right after its
+Arabic term the first time, e.g. «زاوية الهجوم (angle of attack)». Numbers, units, frequencies and references in English characters,
+each in its own brackets, e.g. (108.0 MHz), (14 CFR 91.171), (±4°). No English words in the middle of an Arabic phrase except terms.
+FORMULAS in plain text with the words written out: "Fuel = excess weight ÷ 6 lb per gal" — never LaTeX, underscores or subscripts.
 
 Reply with ONLY this JSON, no prose, no code fences:
-{"title":"…","cards":[{"title":"…","big":"…","ar":"…","explain":"…","explain_ar":"…","steps":["…"],"notes":["…"],"simple":"…","remember":"…","sketch":[…]}]}
+{"title":"…","cards":[{"title":"…","big":"…","ar":"…","explain":"…","explain_ar":"…","steps":["…"],"notes":["…"],"simple":"…","remember":"…","sketch":[…]}]}"""
 
-THE PAGE:
-$pageText"""
+    private fun prompt(pageText: String, deep: String): String {
+        val lesson = if (deep.isBlank()) "" else "\n\nTHE THOROUGH LESSON ON THIS PAGE (use it for depth, facts and the practical application; " +
+            "the page itself is the authority where they differ):\n" + deep.take(9000)
+        return "Explain this study page as a short story of SKETCH CARDS, the way an excellent flight instructor (CFI) teaches it with a pen: " +
+            "THE DRAWING IS THE EXPLANATION, and the text under it explains it precisely and in detail.\n\n" + CRAFT +
+            "\n\nTHE PAGE:\n" + pageText + lesson
+    }
+
+    /** The pilot pressed Improve: the deck goes back with the page, to be made better than it was. */
+    private fun improvePrompt(deck: JSONObject, pageText: String, deep: String): String {
+        val plain = JSONObject(deck.toString())
+        plain.optJSONArray("cards")?.let { a -> for (i in 0 until a.length()) a.optJSONObject(i)?.remove("ink") }
+        return "The pilot pressed IMPROVE on these sketch cards because they want them BETTER than this. Review every card as a strict " +
+            "examiner, an expert CFI and a professional illustrator, and rewrite the whole deck: fix every factual error; replace any weak, " +
+            "wrong or generic drawing with the right real-world picture (use the scenes below — real objects, real colours); remove any line or " +
+            "arrow that crosses words, and any label written on a line or squeezed into a shape; make each explanation deeper, clearer and more " +
+            "precise; fix every Arabic sentence that is awkward, literal or wrong; make sure one card is an accurate practical application. Keep " +
+            "the same number of cards in the same order unless a card is wrong or missing.\n\n" + CRAFT +
+            "\n\nTHE CARDS AS THEY ARE NOW:\n" + plain.toString().take(14000) +
+            (if (pageText.isBlank()) "" else "\n\nTHE PAGE:\n$pageText") +
+            (if (deep.isBlank()) "" else "\n\nTHE THOROUGH LESSON ON THIS PAGE:\n" + deep.take(7000))
     }
 
     private fun parse(raw: String?): JSONObject? {
@@ -134,25 +195,39 @@ $pageText"""
         } catch (e: Exception) { null }
     }
 
+    /** Asks for a deck and reads it: the careful model first, the quick one if that fails. Not on the main thread. */
+    private fun ask(ctx: Context, text: String): JSONObject? {
+        var deck: JSONObject? = null
+        for (attempt in 0..1) {
+            val ans = try {
+                Gemini.chat(ctx, listOf(Gemini.Turn(true, text)), deep = attempt == 0,
+                    system = "You are a precise flight instructor (CFI) and a professional aviation illustrator who teaches with exact drawings. " +
+                        "Reply with JSON only.\n" + AvKnow.PRIMER) { }
+            } catch (e: Exception) { null }
+            deck = parse(ans?.text)
+            if (deck != null) break
+            lastProblem = ans?.problem ?: "the reply could not be read"
+        }
+        deck?.put("v", V)?.put("ar", false)
+        return deck
+    }
+
+    /** The cards for a page, made now (not on the main thread), from the page and its thorough lesson. */
+    fun makeNow(ctx: Context, pageText: String, deep: String = ""): JSONObject? =
+        if (!Gemini.hasKey(ctx)) null else ask(ctx, prompt(pageText, deep))
+
     /** Makes the cards for a page in the background; [done] gets them (or null) on the main thread. */
-    fun make(ctx: Context, pageText: String, done: (JSONObject?) -> Unit) {
+    fun make(ctx: Context, pageText: String, deep: String = "", done: (JSONObject?) -> Unit) {
         val main = Handler(Looper.getMainLooper())
         if (!Gemini.hasKey(ctx)) { done(null); return }
-        val arabic = !Gemini.english(ctx)
-        Thread {
-            var deck: JSONObject? = null
-            for (attempt in 0..1) {
-                val ans = try {
-                    Gemini.chat(ctx, listOf(Gemini.Turn(true, prompt(pageText, arabic))), deep = attempt == 0,
-                        system = "You are a precise flight instructor (CFI) who explains with simple sketches. Reply with JSON only.\n" + AvKnow.PRIMER) { }
-                } catch (e: Exception) { null }
-                deck = parse(ans?.text)
-                if (deck != null) break
-                lastProblem = ans?.problem ?: "the reply could not be read"
-            }
-            deck?.put("v", V)?.put("ar", false)
-            main.post { done(deck) }
-        }.start()
+        Thread { val deck = makeNow(ctx, pageText, deep); main.post { done(deck) } }.start()
+    }
+
+    /** The deck made better, on the pilot's asking; [done] gets the new one (or null) on the main thread. */
+    fun improve(ctx: Context, deck: JSONObject, pageText: String, deep: String, done: (JSONObject?) -> Unit) {
+        val main = Handler(Looper.getMainLooper())
+        if (!Gemini.hasKey(ctx)) { done(null); return }
+        Thread { val better = ask(ctx, improvePrompt(deck, pageText, deep)); main.post { done(better) } }.start()
     }
 
     // ---------------------------------------------------------------- the saved deck
@@ -188,7 +263,8 @@ $pageText"""
     // ---------------------------------------------------------------- the viewer
 
     /** The cards, one at a time on a notebook page: swipe or ‹ › to turn, ☆ to keep, ↻ to draw it again. */
-    fun show(act: Activity, deck: JSONObject, from: String, froms: List<String>? = null, ars: List<Boolean>? = null, onChange: (() -> Unit)? = null) {
+    fun show(act: Activity, deck: JSONObject, from: String, froms: List<String>? = null, ars: List<Boolean>? = null,
+             pageText: String? = null, deep: String = "", onChange: (() -> Unit)? = null) {
         val cards = deck.optJSONArray("cards") ?: return
         if (cards.length() == 0) return
         val d = act.resources.displayMetrics.density
@@ -214,6 +290,9 @@ $pageText"""
         val star = topBtn("☆") {}
         val redraw = topBtn("↻") {}
         val penBtn = topBtn("✎") {}
+        // Improve: sent back to be made better — the drawing, the lines, the explanation and the Arabic.
+        val better = topBtn("✨") {}
+        top.addView(better, LinearLayout.LayoutParams(dp(42f), dp(38f)).apply { marginEnd = dp(6f) })
         top.addView(penBtn, LinearLayout.LayoutParams(dp(42f), dp(38f)).apply { marginEnd = dp(6f) })
         top.addView(redraw, LinearLayout.LayoutParams(dp(42f), dp(38f)).apply { marginEnd = dp(6f) })
         top.addView(star, LinearLayout.LayoutParams(dp(42f), dp(38f)).apply { marginEnd = dp(6f) })
@@ -315,6 +394,56 @@ $pageText"""
         }
 
         fun go(to: Int) { if (to in 0 until cards.length() && to != at) render(to) }
+        var improving = false
+        better.setOnClickListener {
+            if (improving) { Toast.makeText(act, "✨ Still making them better…", Toast.LENGTH_SHORT).show(); return@setOnClickListener }
+            if (!Gemini.hasKey(act)) {
+                (act as? androidx.appcompat.app.AppCompatActivity)?.let { AiKey.ask(it) }
+                    ?: Toast.makeText(act, "Add your Gemini key first", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            // The pilot's own deck mixes pages: only the card in view goes back. A page's deck goes back whole.
+            val single = froms != null
+            val send = if (single) JSONObject().put("title", deck.optString("title")).put("cards", JSONArray().put(cards.optJSONObject(at)))
+                else deck
+            improving = true
+            better.alpha = 0.4f
+            Toast.makeText(act, if (single) "✨ Making this card better… (about 30 s)" else "✨ Making these cards better — drawings, explanation and Arabic… (about a minute)",
+                Toast.LENGTH_LONG).show()
+            improve(act, send, pageText ?: "", deep) { nd ->
+                improving = false
+                better.alpha = 1f
+                val fresh = nd?.optJSONArray("cards")
+                if (fresh == null || fresh.length() == 0) {
+                    Toast.makeText(act, "Could not improve them: ${lastProblem.ifEmpty { "try again" }}", Toast.LENGTH_LONG).show()
+                    return@improve
+                }
+                // Each card changed where it is, keeping the pilot's own writing on it.
+                fun refill(old: JSONObject, nw: JSONObject) {
+                    val keep = old.opt("ink")
+                    val keys = old.keys().asSequence().toList()
+                    for (k in keys) old.remove(k)
+                    for (k in nw.keys().asSequence().toList()) old.put(k, nw.get(k))
+                    if (keep != null) old.put("ink", keep)
+                }
+                if (single) cards.optJSONObject(at)?.let { refill(it, fresh.optJSONObject(0) ?: return@let) }
+                else {
+                    for (i in 0 until fresh.length()) {
+                        val nw = fresh.optJSONObject(i) ?: continue
+                        val old = cards.optJSONObject(i)
+                        if (old != null) refill(old, nw) else cards.put(nw)
+                    }
+                    while (cards.length() > fresh.length()) cards.remove(cards.length() - 1)
+                    nd?.optString("title")?.takeIf { it.isNotBlank() }?.let { deck.put("title", it) }
+                    deck.put("v", V)
+                }
+                onChange?.invoke()
+                if (dlg.isShowing) {
+                    render(at.coerceIn(0, cards.length() - 1))
+                    Toast.makeText(act, "✨ Improved", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
         prev.setOnClickListener { go(at - 1) }
         next.setOnClickListener { go(at + 1) }
         redraw.setOnClickListener { sketch?.replay() }
@@ -353,11 +482,7 @@ $pageText"""
     /** English runs set apart in Arabic text, so brackets and full stops stay in place. */
     private fun bidi(t: String, ar: Boolean): String {
         if (!ar) return t
-        return Regex("\\(?[A-Za-z][^\\u0600-\\u06FF\\n]*").replace(t) { m ->
-            val v = m.value; var end = v.length
-            while (end > 0 && v[end - 1] in " .,،:;؛!?") end--
-            if (end == 0) v else "⁦" + v.substring(0, end) + "⁩" + v.substring(end)
-        }
+        return Bidi.text(t)
     }
 
     /** The notebook page: ruled blue lines, a red margin, a little shadow of paper on the desk. */
@@ -378,14 +503,17 @@ $pageText"""
     private class InkLayer(ctx: Context) : View(ctx) {
         private val d = ctx.resources.displayMetrics.density
         var on = false
-        /** 0 the straight pen, 1 the pen, 2 the highlighter, 3 a circle, 4 a square. */
+        /** 0 the straight pen, 1 the pen, 2 the highlighter, 3 a circle, 4 a square, 5 the eraser, 6 the double line. */
         var tool = 0
         var colour = INK
+        /** The double line's second colour; 0 means the same as the first. */
+        var colour2 = 0
         var nib = 2.8f
         var penOnly = false
         var changed: (() -> Unit)? = null
         private var card: JSONObject? = null
-        private class Stroke(val c: Int, val w: Float, val p: ArrayList<Float>)
+        /** [d2] set: a double line, its second line in that colour. */
+        private class Stroke(val c: Int, val w: Float, val p: ArrayList<Float>, val d2: Int = 0)
         private val strokes = ArrayList<Stroke>()
         private var cur: Stroke? = null
         private var sx = 0f; private var sy = 0f
@@ -397,7 +525,7 @@ $pageText"""
                 for (i in 0 until a.length()) a.optJSONObject(i)?.let { o ->
                     val pts = ArrayList<Float>()
                     o.optJSONArray("p")?.let { q -> for (k in 0 until q.length()) pts.add(q.optDouble(k).toFloat()) }
-                    strokes.add(Stroke(o.optInt("c", INK), o.optDouble("w", 2.6).toFloat(), pts))
+                    strokes.add(Stroke(o.optInt("c", INK), o.optDouble("w", 2.6).toFloat(), pts, o.optInt("d2", 0)))
                 }
             }
             invalidate()
@@ -406,7 +534,9 @@ $pageText"""
             val a = JSONArray()
             for (st in strokes) {
                 val q = JSONArray(); for (v in st.p) q.put(Math.round(v * 10000.0) / 10000.0)
-                a.put(JSONObject().put("c", st.c).put("w", st.w.toDouble()).put("p", q))
+                val so = JSONObject().put("c", st.c).put("w", st.w.toDouble()).put("p", q)
+                if (st.d2 != 0) so.put("d2", st.d2)
+                a.put(so)
             }
             card?.put("ink", a)
             changed?.invoke()
@@ -418,7 +548,7 @@ $pageText"""
         private fun shape(st: Stroke, x: Float, y: Float, w: Float) {
             st.p.clear()
             when (tool) {
-                0, 2 -> {
+                0, 2, 6 -> {
                     // Straight, and set level or upright when it is nearly so.
                     var ex = x; var ey = y
                     val ang = Math.toDegrees(Math.atan2((ey - sy).toDouble(), (ex - sx).toDouble()))
@@ -481,6 +611,20 @@ $pageText"""
             if (st.p.size == 4) listOf(st.p[0] * w to st.p[1] * w, st.p[2] * w to st.p[3] * w)
             else bounds(st.p, w).let { b -> listOf(b.left to b.top, b.right to b.top, b.right to b.bottom, b.left to b.bottom) }
 
+        /** The eraser: every stroke it passes over comes off. */
+        private fun rubOut(x: Float, y: Float, w: Float): Boolean {
+            val r = 14 * d
+            val gone = strokes.filter { st ->
+                if (st.p.size == 2) hypot(st.p[0] * w - x, st.p[1] * w - y) < r + st.w * d / 2
+                else (0 until st.p.size / 2 - 1).any { k ->
+                    segDist(x, y, st.p[2 * k] * w, st.p[2 * k + 1] * w, st.p[2 * k + 2] * w, st.p[2 * k + 3] * w) < r + st.w * d / 2 + (if (st.d2 != 0) st.w * d * 1.2f else 0f)
+                }
+            }
+            if (gone.isEmpty()) return false
+            strokes.removeAll(gone.toSet()); invalidate(); return true
+        }
+        private var rubbed = false
+
         private fun dragSelected(x: Float, y: Float, w: Float) {
             val st = sel ?: return
             val o = orig
@@ -515,8 +659,22 @@ $pageText"""
         override fun onTouchEvent(e: MotionEvent): Boolean {
             if (!on) return false
             // Pen only: a finger still scrolls the card.
-            if (penOnly && e.actionMasked == MotionEvent.ACTION_DOWN && e.getToolType(0) != MotionEvent.TOOL_TYPE_STYLUS) return false
+            if (penOnly && e.actionMasked == MotionEvent.ACTION_DOWN && !Stylus.isPen(e)) return false
             val w = width.toFloat().coerceAtLeast(1f)
+            // The eraser, or the pen's side button or its back end: rub out what it passes over.
+            if ((tool == 5 || Stylus.erasing(e)) && sel == null) {
+                removeCallbacks(hold)
+                cur?.let { strokes.remove(it); cur = null }
+                when (e.actionMasked) {
+                    MotionEvent.ACTION_DOWN -> { parent?.requestDisallowInterceptTouchEvent(true); rubbed = false; if (rubOut(e.x, e.y, w)) rubbed = true }
+                    MotionEvent.ACTION_MOVE -> {
+                        for (h in 0 until e.historySize) if (rubOut(e.getHistoricalX(h), e.getHistoricalY(h), w)) rubbed = true
+                        if (rubOut(e.x, e.y, w)) rubbed = true
+                    }
+                    MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> { if (rubbed) store(); rubbed = false }
+                }
+                return true
+            }
             when (e.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
                     parent?.requestDisallowInterceptTouchEvent(true)
@@ -534,7 +692,8 @@ $pageText"""
                         return true
                     }
                     val hl = tool == 2
-                    val st = Stroke(if (hl) (colour and 0x00FFFFFF) or 0x59000000 else colour, if (hl) 16f else nib, arrayListOf(e.x / w, e.y / w))
+                    val st = Stroke(if (hl) (colour and 0x00FFFFFF) or 0x59000000 else colour, if (hl) 16f else nib, arrayListOf(e.x / w, e.y / w),
+                        if (tool == 6) (if (colour2 != 0) colour2 else colour) else 0)
                     strokes.add(st); cur = st; invalidate()
                     postDelayed(hold, 450)
                 }
@@ -573,6 +732,18 @@ $pageText"""
                 pen.color = st.c; pen.strokeWidth = st.w * d
                 // A highlight lies flat with square ends, like a real marker.
                 pen.strokeCap = if ((st.c ushr 24) < 0xFF) Paint.Cap.SQUARE else Paint.Cap.ROUND
+                if (st.d2 != 0 && p.size >= 4) {
+                    // Two straight lines side by side, the first above (or left of) the second.
+                    val x1 = p[0] * w; val y1 = p[1] * w; val x2 = p[p.size - 2] * w; val y2 = p[p.size - 1] * w
+                    val len = hypot(x2 - x1, y2 - y1).coerceAtLeast(1f)
+                    var nx = -(y2 - y1) / len; var ny = (x2 - x1) / len
+                    if (ny > 0 || (ny == 0f && nx > 0)) { nx = -nx; ny = -ny }
+                    val g = st.w * d * 1.1f + 1.5f * d
+                    c.drawLine(x1 + nx * g, y1 + ny * g, x2 + nx * g, y2 + ny * g, pen)
+                    pen.color = st.d2
+                    c.drawLine(x1 - nx * g, y1 - ny * g, x2 - nx * g, y2 - ny * g, pen)
+                    continue
+                }
                 val path = Path(); path.moveTo(p[0] * w, p[1] * w)
                 var i = 2
                 while (i + 1 < p.size) { path.lineTo(p[i] * w, p[i + 1] * w); i += 2 }
@@ -604,25 +775,21 @@ $pageText"""
         private fun dp(v: Int) = (v * d).toInt()
         private val prefs = VaultLock.prefs(act)
         private var view: View? = null
-        private val colours = intArrayOf(
-            0xFF1F3AA8.toInt(), 0xFF2D7FF9.toInt(), 0xFF64D2FF.toInt(), 0xFF00C7BE.toInt(),
-            0xFF1E7B45.toInt(), 0xFF30D158.toInt(), 0xFFB4F000.toInt(), 0xFFFFD60A.toInt(),
-            0xFFFF9F0A.toInt(), 0xFFE0661B.toInt(), 0xFFFF375F.toInt(), 0xFFC8283C.toInt(),
-            0xFFFF6FD8.toInt(), 0xFFBF5AF2.toInt(), 0xFFA2845E.toInt(), 0xFF000000.toInt(),
-        )
+        private val colours = PAPER_INKS
 
         init {
             layer.tool = prefs.getInt("sc_tool", 0)
             layer.colour = prefs.getInt("sc_ink", INK)
             layer.nib = prefs.getFloat("sc_nib", 2.8f)
             layer.penOnly = prefs.getBoolean("sc_pen_only", false)
+            layer.colour2 = prefs.getInt("sc_ink2", 0)
         }
 
         fun show(on: Boolean) { view?.let { host.removeView(it) }; view = null; if (on) build() }
 
         private fun refresh() {
             prefs.edit().putInt("sc_tool", layer.tool).putInt("sc_ink", layer.colour).putFloat("sc_nib", layer.nib)
-                .putBoolean("sc_pen_only", layer.penOnly).apply()
+                .putBoolean("sc_pen_only", layer.penOnly).putInt("sc_ink2", layer.colour2).apply()
             show(true)
         }
 
@@ -675,7 +842,7 @@ $pageText"""
 
         private fun dot(): View {
             val f = FrameLayout(act).apply { background = oval(0xF5F4F4F7.toInt(), layer.colour, 3); elevation = dp(8).toFloat() }
-            f.addView(PenGlyph(act, minOf(layer.tool, 2)).apply { on = true; tint = layer.colour; isClickable = false },
+            f.addView(PenGlyph(act, if (layer.tool in 0..2) layer.tool else 0).apply { on = true; tint = layer.colour; isClickable = false },
                 FrameLayout.LayoutParams(dp(30), dp(40), Gravity.CENTER))
             f.minimumWidth = dp(54); f.minimumHeight = dp(54)
             dragger(f, f) { prefs.edit().putBoolean("sc_pal_min", false).apply(); refresh() }
@@ -707,15 +874,21 @@ $pageText"""
                 setOnClickListener { layer.tool = k; refresh() }
             }, gap(lp(34, 56), 3))
             divider()
-            for ((k, t) in listOf(3 to "◯", 4 to "▢")) bar.addView(glyph(t, 19f) { layer.tool = if (layer.tool == k) 0 else k; refresh() }.apply {
+            for ((k, t) in listOf(3 to "◯", 4 to "▢", 6 to (if (vert) "║" else "═"))) bar.addView(glyph(t, if (k == 6) 22f else 19f) { layer.tool = if (layer.tool == k) 0 else k; refresh() }.apply {
                 if (layer.tool == k) { setTextColor(0xFFFFFFFF.toInt()); background = oval(0xFF2D7FF9.toInt()) }
             }, gap(lp(36, 36).apply { gravity = Gravity.CENTER }, 3))
             divider()
             bar.addView(glyph("↶", 20f) { layer.undo() }, lp(38, 56))
-            bar.addView(glyph("⌫", 18f) {
-                android.app.AlertDialog.Builder(act).setMessage("Take all your writing off this card?")
-                    .setPositiveButton("Clear") { _, _ -> layer.clear() }.setNegativeButton("Cancel", null).show()
-            }, lp(38, 56))
+            // The eraser: tap to rub out with it; hold it to take everything off the card.
+            bar.addView(EraserGlyph(act).apply {
+                on = layer.tool == 5; contentDescription = "Eraser — hold to clear the card"
+                setOnClickListener { layer.tool = if (layer.tool == 5) 0 else 5; refresh() }
+                setOnLongClickListener {
+                    android.app.AlertDialog.Builder(act).setMessage("Take all your writing off this card?")
+                        .setPositiveButton("Clear") { _, _ -> layer.clear() }.setNegativeButton("Cancel", null).show()
+                    true
+                }
+            }, gap(lp(36, 44).apply { gravity = Gravity.CENTER }, 3))
             val well = View(act).apply {
                 background = oval(layer.colour, 0xFFFFFFFF.toInt(), 3); elevation = dp(2).toFloat()
                 setOnClickListener { v -> colourPop(v) }
@@ -733,14 +906,43 @@ $pageText"""
         private fun colourPop(anchor: View) {
             val box = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL; background = bg(18); elevation = dp(12).toFloat(); setPadding(dp(12), dp(12), dp(12), dp(10)) }
             val pop = android.widget.PopupWindow(box, -2, -2, true)
-            for (r in 0 until 4) {
-                val row = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL }
-                for (c in colours.copyOfRange(r * 4, r * 4 + 4)) row.addView(View(act).apply {
-                    background = oval(c, if (c == layer.colour) 0xFF2D7FF9.toInt() else 0x33000000, if (c == layer.colour) 3 else 1)
-                    setOnClickListener { layer.colour = c; pop.dismiss(); refresh() }
-                }, LinearLayout.LayoutParams(dp(34), dp(34)).apply { setMargins(dp(5), dp(5), dp(5), dp(5)) })
-                box.addView(row)
+            // The double line: which of its two lines the colour is for (the second can match the first).
+            var second = false
+            val grid = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL }
+            fun fill() {
+                grid.removeAllViews()
+                val now = if (second) (if (layer.colour2 != 0) layer.colour2 else layer.colour) else layer.colour
+                for (r in 0 until (colours.size + 7) / 8) {
+                    val row = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL }
+                    for (c in colours.copyOfRange(r * 8, minOf(r * 8 + 8, colours.size))) row.addView(View(act).apply {
+                        background = oval(c, if (c == now) 0xFF2D7FF9.toInt() else 0x33000000, if (c == now) 3 else 1)
+                        setOnClickListener { if (second) layer.colour2 = c else layer.colour = c; pop.dismiss(); refresh() }
+                    }, LinearLayout.LayoutParams(dp(30), dp(30)).apply { setMargins(dp(4), dp(4), dp(4), dp(4)) })
+                    grid.addView(row)
+                }
             }
+            if (layer.tool == 6) {
+                val tabs = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(0, 0, 0, dp(6)) }
+                val t1 = TextView(act); val t2 = TextView(act); val same = TextView(act)
+                fun paintTabs() {
+                    for ((tv, onIt) in listOf(t1 to !second, t2 to second)) {
+                        tv.setTextColor(if (onIt) 0xFFFFFFFF.toInt() else 0xFF3A3A3C.toInt())
+                        tv.background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = dp(12).toFloat(); setColor(if (onIt) 0xFF2D7FF9.toInt() else 0x14000000) }
+                    }
+                }
+                for ((tv, label) in listOf(t1 to "Line 1", t2 to "Line 2", same to "Same colour")) {
+                    tv.text = label; tv.textSize = 13f; tv.setPadding(dp(12), dp(6), dp(12), dp(6))
+                    tabs.addView(tv, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(6) })
+                }
+                same.setTextColor(0xFF2D7FF9.toInt())
+                t1.setOnClickListener { second = false; paintTabs(); fill() }
+                t2.setOnClickListener { second = true; paintTabs(); fill() }
+                same.setOnClickListener { layer.colour2 = 0; pop.dismiss(); refresh() }
+                paintTabs()
+                box.addView(tabs)
+            }
+            fill()
+            box.addView(grid)
             val nibs = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; setPadding(0, dp(8), 0, 0) }
             for (w in listOf(2f, 2.8f, 4.5f, 7f)) nibs.addView(FrameLayout(act).apply {
                 background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = dp(10).toFloat(); setColor(if (layer.nib == w) 0x332D7FF9 else 0) }
@@ -797,6 +999,27 @@ $pageText"""
         }
     }
 
+    /** The eraser, as it stands in a palette: a block with a band round it, ringed blue while in use. */
+    class EraserGlyph(ctx: Context) : View(ctx) {
+        var on = false
+            set(v) { field = v; invalidate() }
+        private val u = ctx.resources.displayMetrics.density
+        private val pp = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeJoin = Paint.Join.ROUND }
+        override fun onDraw(c: Canvas) {
+            val cx = width / 2f; val cy = height / 2f
+            if (on) { pp.style = Paint.Style.FILL; pp.color = 0xFF2D7FF9.toInt(); c.drawCircle(cx, cy, minOf(width, height) / 2f - u, pp) }
+            c.save(); c.rotate(-35f, cx, cy)
+            val bw = minOf(width, height) * 0.62f; val bh = bw * 0.46f
+            val r = RectF(cx - bw / 2, cy - bh / 2, cx + bw / 2, cy + bh / 2)
+            pp.style = Paint.Style.FILL; pp.color = 0xFFFF8FA3.toInt(); c.drawRoundRect(r, 3 * u, 3 * u, pp)
+            pp.color = 0xFFFFFFFF.toInt(); c.drawRoundRect(RectF(r.left, r.top, r.left + bw * 0.38f, r.bottom), 3 * u, 3 * u, pp)
+            pp.color = 0xFF2D7FF9.toInt(); c.drawRect(r.left + bw * 0.38f, r.top, r.left + bw * 0.48f, r.bottom, pp)
+            pp.style = Paint.Style.STROKE; pp.strokeWidth = 1.4f * u; pp.color = if (on) 0xFFFFFFFF.toInt() else 0xFF3A3A3C.toInt()
+            c.drawRoundRect(r, 3 * u, 3 * u, pp)
+            c.restore()
+        }
+    }
+
     /** A pen's quick underline under the card's title. */
     private class Squiggle(ctx: Context) : View(ctx) {
         private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = RED; style = Paint.Style.STROKE; strokeWidth = 2.4f * ctx.resources.displayMetrics.density; strokeCap = Paint.Cap.ROUND }
@@ -819,11 +1042,15 @@ $pageText"""
         private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
         private val txt = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = hand }
         private val mark = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = HIGHLIGHT; style = Paint.Style.FILL }
+        private val paperPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = (PAPER and 0x00FFFFFF) or (0xEE shl 24); style = Paint.Style.FILL }
 
         /** One stroke of the pen, or one word written. */
         private class Op(val path: Path?, val colour: Int, val width: Float, val dashed: Boolean = false,
                          val text: String? = null, val tx: Float = 0f, val ty: Float = 0f, val size: Float = 0f, val hl: Boolean = false,
-                         val filled: Boolean = false) {
+                         val filled: Boolean = false, val cap: Int = 0, val rot: Float = 0f, val face: Int = 0,
+                         val px: Float = 0f, val py: Float = 0f) {
+            /** Written over a line: the paper is cleared under the word first, so no line runs through it. */
+            var knock = false
             val len: Float = path?.let { PathMeasure(it, false).let { m -> var l = 0f; do { l += m.length } while (m.nextContour()); l } } ?: 0f
             var start = 0L; var dur = 0L
         }
@@ -840,7 +1067,14 @@ $pageText"""
         }
 
         private fun colourOf(o: JSONObject) = when (o.optString("c").lowercase()) {
-            "red" -> RED; "green" -> GREEN; "black" -> BLACK; "purple" -> PURPLE; "orange" -> ORANGE; "teal" -> TEAL; "brown" -> BROWN; else -> INK
+            "red" -> RED; "green" -> GREEN; "black" -> BLACK; "purple" -> PURPLE; "orange" -> ORANGE; "teal" -> TEAL; "brown" -> BROWN
+            "yellow" -> 0xFFB8860B.toInt(); "gray", "grey" -> 0xFF6B7280.toInt(); else -> INK
+        }
+        /** A fill for a free shape, in a real paint colour. */
+        private fun fillOf(c: String): Int? = when (c.lowercase()) {
+            "yellow" -> 0xFFF2C200.toInt(); "red" -> 0xFFC8102E.toInt(); "black" -> 0xFF15171A.toInt(); "white" -> 0xFFFFFFFF.toInt()
+            "gray", "grey", "asphalt" -> 0xFF555B63.toInt(); "green" -> 0xFF5DAE6B.toInt(); "blue" -> 0xFF5B8DEF.toInt(); "orange" -> 0xFFFF6A13.toInt()
+            "" -> null; else -> null
         }
 
         /** A little unevenness, the same every time for the same drawing. */
@@ -1001,6 +1235,19 @@ $pageText"""
                     "groundeffect" -> sceneGroundEffect(o, region(o))
                     "gyro" -> sceneGyro(o, region(o))
                     "pitotstatic" -> scenePitotStatic(o, region(o))
+                    "electrical", "battery", "alternator" -> sceneElectrical(o, region(o))
+                    "prop", "propeller" -> sceneProp(o, region(o))
+                    "powerchange", "levers" -> scenePowerChange(o, region(o))
+                    "runwaymarks", "runwaymarkings" -> sceneRunwayMarks(o, region(o))
+                    "holdshort", "holding" -> sceneHoldShort(o, region(o))
+                    "signs" -> sceneSigns(o, region(o))
+                    "segmentedcircle" -> sceneSegmentedCircle(o, region(o))
+                    "windsock", "windcone" -> sceneWindsock(o, region(o))
+                    "crosswind" -> sceneCrosswind(o, region(o))
+                    "sign" -> {
+                        val sh = minOf(bh * 0.13f, 34 * d)
+                        sign(o.optString("type", "info"), o.optString("t"), X(o.optDouble("x", 0.4 * kk)), Y(o.optDouble("y", 0.5 * kk)), sh)
+                    }
                     "turncoord" -> turnCoordinator(X(o.optDouble("x", 0.5 * kk)), Y(o.optDouble("y", 0.5 * kk)), S(o.optDouble("r", 0.3)),
                         o.optDouble("rate", 0.0).toFloat(), o.optDouble("ball", 0.0).toFloat())
                     // Instruments.
@@ -1034,6 +1281,7 @@ $pageText"""
                     "rect" -> {
                         val a = o.optJSONArray("p") ?: continue
                         val x1 = X(a.optDouble(0)); val y1 = Y(a.optDouble(1)); val x2 = X(a.optDouble(2)); val y2 = Y(a.optDouble(3))
+                        fillOf(o.optString("fill"))?.let { paintFill(rectPath(x1, y1, x2, y2), it, keepClear = false) }
                         ink(shaky(listOf(x1 to y1, x2 to y1, x2 to y2, x1 to y2, x1 to y1)), col)
                     }
                     "circle" -> ink(ring(X(o.optDouble("x")), Y(o.optDouble("y")), S(o.optDouble("r", 0.08)) * 0.8f), col)
@@ -1161,6 +1409,18 @@ $pageText"""
             }
             return n
         }
+        /** How much of a callout's line runs through words already written. */
+        private fun crossWords(l: FloatArray): Int {
+            val len = hypot(l[2] - l[0], l[3] - l[1]); if (len < 1f) return 0
+            var n = 0; var s = 6 * d
+            while (s < len - 4 * d) {
+                val x = l[0] + (l[2] - l[0]) * s / len; val y = l[1] + (l[3] - l[1]) * s / len
+                if (textBoxes.any { it.contains(x, y) }) n++
+                s += 5 * d
+            }
+            return n
+        }
+
         /** The callout's line: from the nearest edge of its words to just short of the spot it explains. */
         private fun leadFrom(r: RectF, tx: Float, ty: Float): FloatArray {
             val sx = tx.coerceIn(r.left, r.right); val sy = if (tx in r.left..r.right) ty.coerceIn(r.top, r.bottom) else r.centerY()
@@ -1192,7 +1452,7 @@ $pageText"""
                 val to = w.to ?: w.toName?.let { anchors[it] }
                 var bx = w.x; var by = w.y; var best = Float.MAX_VALUE; var lead: FloatArray? = null
                 if (to == null) {
-                    for (dy in listOf(0f, -1f, 1f, -2f, 2f, -3f, 3f, -4f, 4f, -5f, 5f)) for (dx in listOf(0f, -0.5f, 0.5f, -1f, 1f, -1.5f, 1.5f)) {
+                    for (dy in listOf(0f, -1f, 1f, -2f, 2f, -3f, 3f, -4f, 4f, -5f, 5f, -6f, 6f, -8f, 8f)) for (dx in listOf(0f, -0.5f, 0.5f, -1f, 1f, -1.5f, 1.5f, -2f, 2f)) {
                         val x = clampX(w.x + dx * tw); val y = clampY(w.y + dy * sz * 1.05f)
                         val c = cost(boxAt(x, y)) + abs(dx) * 60f + abs(dy) * 45f
                         if (c < best) { best = c; bx = x; by = y }
@@ -1218,6 +1478,7 @@ $pageText"""
                         c += hypot(l[2] - l[0], l[3] - l[1]) / d * 0.7f
                         for (o in leaders) if (crosses(o, l)) c += 3000f
                         c += crossInk(l) * 60f
+                        c += crossWords(l) * 900f
                         if (c < best) { best = c; bx = x; by = y; lead = l }
                     }
                 }
@@ -1225,8 +1486,11 @@ $pageText"""
                     bx = bx.coerceIn(pad, (bw - pad - tw).coerceAtLeast(pad)); by = by.coerceIn(pad + sz, bh - pad)
                     to?.let { lead = leadFrom(boxAt(bx, by), it.first, it.second) }
                 }
-                textBoxes.add(boxAt(bx, by))
-                out.add(Op(null, w.col, 0f, text = w.t, tx = bx, ty = by, size = sz, hl = w.hl))
+                val placed = boxAt(bx, by)
+                textBoxes.add(placed)
+                out.add(Op(null, w.col, 0f, text = w.t, tx = bx, ty = by, size = sz, hl = w.hl).apply {
+                    knock = inkBoxes.any { RectF.intersects(it, placed) } || solid.any { RectF.intersects(it, placed) }
+                })
                 lead?.let { l ->
                     if (hypot(l[2] - l[0], l[3] - l[1]) > 10 * d) {
                         leaders.add(l)
@@ -1533,6 +1797,610 @@ $pageText"""
             anchors["entry"] = px(0.67f) to py(0.1f)
         }
 
+        // ---------------------------------------------------------------- real things, in their real colours
+
+        private val ASPHALT = 0xFF555B63.toInt()
+        private val SIGN_RED = 0xFFC8102E.toInt()
+        private val SIGN_YELLOW = 0xFFF2C200.toInt()
+        private val PAINT_YELLOW = 0xFFF5C518.toInt()
+        private val SIGN_BLACK = 0xFF15171A.toInt()
+        private val WHITE = 0xFFFFFFFF.toInt()
+        private val CONE = 0xFFFF6A13.toInt()
+
+        /** A filled shape, drawn at once; words keep clear of it. */
+        private fun paintFill(p: Path, col: Int, keepClear: Boolean = true) {
+            out.add(Op(p, col, 0f, filled = true))
+            if (keepClear) { val r = RectF(); p.computeBounds(r, true); solid.add(r) }
+        }
+        private fun rectPath(l: Float, t: Float, r: Float, b: Float) = Path().apply { addRect(minOf(l, r), minOf(t, b), maxOf(l, r), maxOf(t, b), Path.Direction.CW) }
+        private fun poly(vararg xy: Float) = Path().apply {
+            moveTo(xy[0], xy[1]); var i = 2
+            while (i + 1 < xy.size) { lineTo(xy[i], xy[i + 1]); i += 2 }
+            close()
+        }
+        /** A straight painted line (a marking), crisp rather than drawn by hand. */
+        private fun stripe(x1: Float, y1: Float, x2: Float, y2: Float, col: Int, w: Float) {
+            out.add(Op(Path().apply { moveTo(x1, y1); lineTo(x2, y2) }, col, w, cap = 1))
+        }
+        /** Words set at a fixed place, centred on (cx, cy): a sign's legend, a marking's number. */
+        private fun centred(t: String, cx: Float, cy: Float, size: Float, col: Int, bold: Boolean = true, rot: Float = 0f) {
+            txt.textSize = size; txt.typeface = if (bold) Typeface.DEFAULT_BOLD else hand
+            val w = txt.measureText(t)
+            out.add(Op(null, col, 0f, text = t, tx = cx - w / 2, ty = cy + size * 0.36f, size = size, rot = rot, face = if (bold) 1 else 0, px = cx, py = cy))
+            txt.typeface = hand
+        }
+        /** An explanation with its arrow to the spot, placed where it is clear. */
+        private fun callout(t: String, x: Float, y: Float, col: Int = BLACK) {
+            val name = "_c" + words.size
+            anchors[name] = x to y
+            words.add(Word(t, x, y, col, 16f, false, 2, toName = name))
+        }
+        private fun dirX(bearing: Double) = sin(Math.toRadians(bearing)).toFloat()
+        private fun dirY(bearing: Double) = -cos(Math.toRadians(bearing)).toFloat()
+
+        /** One airport sign, its left side at [x], centred on [cy], [h] tall; returns how wide it is. */
+        private fun sign(type: String, t: String, x: Float, cy: Float, h: Float): Float {
+            val size = h * 0.6f
+            txt.textSize = size; txt.typeface = Typeface.DEFAULT_BOLD
+            val ty = type.lowercase()
+            val legend = t.ifBlank { if (ty == "ils") "ILS" else "" }
+            val w = when (ty) {
+                "noentry" -> h * 1.15f
+                "ending" -> h * 1.5f
+                "rwyboundary", "ilsboundary" -> h * 1.6f
+                else -> maxOf(h * 0.9f, txt.measureText(legend) + h * 0.55f)
+            }
+            txt.typeface = hand
+            val top = cy - h / 2; val bot = cy + h / 2; val r = x + w
+            val body = rectPath(x, top, r, bot)
+            when (ty) {
+                "mandatory", "ils" -> { paintFill(body, SIGN_RED); centred(legend, x + w / 2, cy, size, WHITE) }
+                "location" -> {
+                    paintFill(body, SIGN_BLACK)
+                    val inset = h * 0.1f
+                    out.add(Op(rectPath(x + inset, top + inset, r - inset, bot - inset), SIGN_YELLOW, h * 0.06f, cap = 1))
+                    centred(legend, x + w / 2, cy, size, SIGN_YELLOW)
+                }
+                "distance" -> { paintFill(body, SIGN_BLACK); centred(legend, x + w / 2, cy, size, WHITE) }
+                "noentry" -> {
+                    paintFill(body, SIGN_RED)
+                    out.add(Op(Path().apply { addCircle(x + w / 2, cy, h * 0.34f, Path.Direction.CW) }, WHITE, h * 0.08f, cap = 1))
+                    stripe(x + w / 2 - h * 0.3f, cy, x + w / 2 + h * 0.3f, cy, WHITE, h * 0.12f)
+                }
+                "ending" -> {
+                    paintFill(body, SIGN_YELLOW)
+                    val stripes = Path()
+                    var sx = x - h
+                    while (sx < r) { stripes.addPath(poly(sx, bot, sx + h * 0.3f, bot, sx + h * 0.3f + h, top, sx + h, top)); sx += h * 0.6f }
+                    stripes.op(body, Path.Op.INTERSECT)
+                    out.add(Op(stripes, SIGN_BLACK, 0f, filled = true))
+                }
+                "rwyboundary" -> {
+                    // The hold lines as a pilot leaving the runway sees them: dashed nearest (below), solid beyond.
+                    paintFill(body, SIGN_YELLOW)
+                    val lw = h * 0.07f
+                    for (k in 0..1) stripe(x + w * 0.12f, top + h * (0.22f + k * 0.16f), r - w * 0.12f, top + h * (0.22f + k * 0.16f), SIGN_BLACK, lw)
+                    for (k in 0..1) {
+                        val yy = top + h * (0.62f + k * 0.16f); var dx = x + w * 0.12f
+                        while (dx < r - w * 0.14f) { stripe(dx, yy, minOf(dx + w * 0.1f, r - w * 0.12f), yy, SIGN_BLACK, lw); dx += w * 0.17f }
+                    }
+                }
+                "ilsboundary" -> {
+                    // The ILS critical area's ladder.
+                    paintFill(body, SIGN_YELLOW)
+                    val lw = h * 0.07f
+                    stripe(x + w * 0.12f, top + h * 0.3f, r - w * 0.12f, top + h * 0.3f, SIGN_BLACK, lw)
+                    stripe(x + w * 0.12f, top + h * 0.7f, r - w * 0.12f, top + h * 0.7f, SIGN_BLACK, lw)
+                    var rx = x + w * 0.16f
+                    while (rx < r - w * 0.12f) { stripe(rx, top + h * 0.3f, rx, top + h * 0.7f, SIGN_BLACK, lw); rx += w * 0.12f }
+                }
+                else -> { paintFill(body, SIGN_YELLOW); centred(legend, x + w / 2, cy, size, SIGN_BLACK) }
+            }
+            return w
+        }
+        private fun signCaption(type: String) = when (type.lowercase()) {
+            "mandatory" -> "Runway holding position"; "ils" -> "ILS critical area holding position"; "location" -> "Location: you are here"
+            "direction" -> "Direction"; "destination" -> "Destination"; "distance" -> "Runway distance remaining (1,000s ft)"
+            "noentry" -> "No entry"; "ending" -> "Taxiway ending marker"; "rwyboundary" -> "Runway boundary"; "ilsboundary" -> "ILS critical area boundary"
+            else -> "Information"
+        }
+
+        /** Airport signs in a chart, each in its real colours with what it means under it. */
+        private fun sceneSigns(o: JSONObject, R: RectF) {
+            val items = o.optJSONArray("items") ?: JSONArray()
+            if (items.length() == 0) return
+            val h = minOf(R.height() * 0.17f, 40 * d)
+            val capSize = 12.5f * d
+            class Cell(val parts: List<Pair<String, String>>, val cap: String) { var w = 0f }
+            val cells = ArrayList<Cell>()
+            for (i in 0 until items.length()) {
+                val ob = items.optJSONObject(i) ?: continue
+                val parts = ArrayList<Pair<String, String>>()
+                val pa = ob.optJSONArray("parts")
+                if (pa != null) { for (k in 0 until pa.length()) pa.optJSONObject(k)?.let { q -> parts.add(q.optString("type", "info") to q.optString("t")) } }
+                else parts.add(ob.optString("type", "info") to ob.optString("t"))
+                if (parts.isEmpty()) continue
+                cells.add(Cell(parts, ob.optString("c").ifBlank { if (parts.size > 1) "Sign array" else signCaption(parts[0].first) }))
+            }
+            // Measure: the signs side by side, or the caption, whichever is wider.
+            txt.textSize = h * 0.6f; txt.typeface = Typeface.DEFAULT_BOLD
+            for (c in cells) {
+                var sw = 0f
+                for ((ty, t) in c.parts) sw += when (ty.lowercase()) {
+                    "noentry" -> h * 1.15f; "ending" -> h * 1.5f; "rwyboundary", "ilsboundary" -> h * 1.6f
+                    else -> maxOf(h * 0.9f, txt.measureText(t.ifBlank { if (ty == "ils") "ILS" else "" }) + h * 0.55f)
+                }
+                txt.typeface = hand; txt.textSize = capSize
+                c.w = maxOf(sw, minOf(txt.measureText(c.cap), R.width() * 0.45f))
+                txt.typeface = Typeface.DEFAULT_BOLD; txt.textSize = h * 0.6f
+            }
+            txt.typeface = hand
+            val gap = 18 * d
+            val rows = ArrayList<ArrayList<Cell>>(); var row = ArrayList<Cell>(); var used = 0f
+            for (c in cells) {
+                if (row.isNotEmpty() && used + gap + c.w > R.width()) { rows.add(row); row = ArrayList(); used = 0f }
+                used += (if (row.isEmpty()) 0f else gap) + c.w; row.add(c)
+            }
+            if (row.isNotEmpty()) rows.add(row)
+            val rowH = h + capSize * 2.6f + 10 * d
+            var y = R.centerY() - rows.size * rowH / 2 + h / 2
+            for (rw in rows) {
+                val tw = rw.sumOf { it.w.toDouble() }.toFloat() + gap * (rw.size - 1)
+                var x = R.centerX() - tw / 2
+                for (c in rw) {
+                    var sw = 0f
+                    for ((ty, t) in c.parts) {
+                        txt.typeface = Typeface.DEFAULT_BOLD; txt.textSize = h * 0.6f
+                        val one = when (ty.lowercase()) { "noentry" -> h * 1.15f; "ending" -> h * 1.5f; "rwyboundary", "ilsboundary" -> h * 1.6f
+                            else -> maxOf(h * 0.9f, txt.measureText(t.ifBlank { if (ty == "ils") "ILS" else "" }) + h * 0.55f) }
+                        sw += one
+                    }
+                    var sx = x + (c.w - sw) / 2
+                    for ((ty, t) in c.parts) sx += sign(ty, t, sx, y, h)
+                    // The caption, smaller and grey, under the sign (two lines when it is long).
+                    txt.typeface = hand; txt.textSize = capSize
+                    val capWords = c.cap.split(" ")
+                    val lines = ArrayList<String>(); var line = ""
+                    for (wd in capWords) { val tryL = if (line.isEmpty()) wd else "$line $wd"; if (txt.measureText(tryL) > c.w + 6 * d && line.isNotEmpty()) { lines.add(line); line = wd } else line = tryL }
+                    if (line.isNotEmpty()) lines.add(line)
+                    for ((n, l) in lines.take(2).withIndex()) centred(l, x + c.w / 2, y + h / 2 + capSize * (1.0f + n * 1.15f), capSize, 0xFF3C4350.toInt(), bold = false)
+                    solid.add(RectF(x - 4 * d, y - h / 2 - 4 * d, x + c.w + 4 * d, y + h / 2 + capSize * 2.6f))
+                    anchors[c.parts[0].first.lowercase()] = x + c.w / 2 to y
+                    x += c.w + gap
+                }
+                y += rowH
+            }
+        }
+
+        /** A taxiway meeting a runway from above: the hold lines, the holding position sign, an aeroplane holding short. */
+        private fun sceneHoldShort(o: JSONObject, R: RectF) {
+            fun px(f: Float) = R.left + R.width() * f
+            fun py(f: Float) = R.top + R.height() * f
+            val rwy = o.optString("rwy", "4-22").ifBlank { "4-22" }
+            val twy = o.optString("twy", "A").ifBlank { "A" }
+            val rTop = py(0.06f); val rBot = py(0.34f)
+            val tx = px(0.5f); val tw = R.width() * 0.13f
+            // Taxiway first, then the runway over its end.
+            paintFill(rectPath(tx - tw / 2, rBot - 2 * d, tx + tw / 2, R.bottom), ASPHALT, keepClear = false)
+            paintFill(rectPath(R.left, rTop, R.right, rBot), ASPHALT, keepClear = false)
+            stripe(R.left, rTop + 3 * d, R.right, rTop + 3 * d, WHITE, 1.6f * d)
+            stripe(R.left, rBot - 3 * d, tx - tw / 2, rBot - 3 * d, WHITE, 1.6f * d)
+            stripe(tx + tw / 2, rBot - 3 * d, R.right, rBot - 3 * d, WHITE, 1.6f * d)
+            var cx = R.left + 6 * d
+            while (cx < R.right - 20 * d) { stripe(cx, (rTop + rBot) / 2, cx + 22 * d, (rTop + rBot) / 2, WHITE, 2.2f * d); cx += 40 * d }
+            centred("RWY $rwy", px(0.84f), rTop + (rBot - rTop) * 0.28f, 12 * d, WHITE)
+            // The taxiway's yellow centreline, curving onto the runway.
+            out.add(Op(Path().apply { moveTo(tx, R.bottom); lineTo(tx, rBot + 8 * d); quadTo(tx, (rTop + rBot) / 2, tx + R.width() * 0.12f, (rTop + rBot) / 2) }, PAINT_YELLOW, 2.2f * d, cap = 1))
+            // The holding position marking: two solid lines on the taxiway side, two dashed on the runway side.
+            val hy = rBot + R.height() * 0.14f; val sp = 5.5f * d; val lw = 2.4f * d
+            val l = tx - tw / 2 + 2 * d; val r = tx + tw / 2 - 2 * d
+            for (k in 0..1) { val yy = hy - sp * 1.5f + k * sp; var dx = l; while (dx < r) { stripe(dx, yy, minOf(dx + 7 * d, r), yy, PAINT_YELLOW, lw); dx += 12 * d } }
+            for (k in 0..1) { val yy = hy + sp * 0.5f + k * sp; stripe(l, yy, r, yy, PAINT_YELLOW, lw) }
+            anchors["dashed"] = r - 6 * d to hy - sp; anchors["solid"] = r - 6 * d to hy + sp
+            // The red runway holding position sign, with the location sign, on the left of the taxiway.
+            val sh = minOf(26 * d, R.height() * 0.1f)
+            txt.textSize = sh * 0.6f; txt.typeface = Typeface.DEFAULT_BOLD
+            val wMand = maxOf(sh * 0.9f, txt.measureText(rwy) + sh * 0.55f); val wLoc = maxOf(sh * 0.9f, txt.measureText(twy) + sh * 0.55f)
+            txt.typeface = hand
+            var sx = tx - tw / 2 - 12 * d - wMand - wLoc
+            sx += sign("location", twy, sx, hy, sh)
+            sign("mandatory", rwy, sx, hy, sh)
+            anchors["location"] = sx - wLoc / 2 to hy; anchors["sign"] = sx + wMand / 2 to hy
+            var planeY = hy + sp * 2.5f
+            if (o.optBoolean("ils")) {
+                // The ILS critical area holding position: a yellow ladder across the taxiway, and its red ILS sign.
+                val iy = hy + R.height() * 0.2f
+                stripe(l, iy - 5 * d, r, iy - 5 * d, PAINT_YELLOW, lw); stripe(l, iy + 5 * d, r, iy + 5 * d, PAINT_YELLOW, lw)
+                var rx = l + 4 * d; while (rx < r) { stripe(rx, iy - 5 * d, rx, iy + 5 * d, PAINT_YELLOW, lw); rx += 10 * d }
+                sign("ils", "ILS", tx - tw / 2 - 12 * d - sh * 1.6f, iy, sh)
+                anchors["ils"] = tx to iy
+                planeY = iy + 8 * d
+            }
+            // The aeroplane on the taxiway, nose short of the solid lines.
+            val s = minOf(tw * 1.5f, R.height() * 0.24f)
+            val pcy = planeY + s * 0.55f + 4 * d
+            if (pcy + s * 0.6f < R.bottom + 4 * d) { ink(plane(tx, pcy, s, 0f, true), INK, 2.4f * d); anchors["plane"] = tx to pcy }
+            anchors["runway"] = px(0.2f) to (rTop + rBot) / 2; anchors["taxiway"] = tx to R.bottom - 10 * d
+            if (!o.optBoolean("quiet")) {
+                callout("Solid side: STOP here — hold short", anchors["solid"]!!.first, anchors["solid"]!!.second, RED)
+                callout("Dashed side: cross only to leave the runway", anchors["dashed"]!!.first, anchors["dashed"]!!.second, INK)
+                callout("Red sign: runway ahead — ATC clearance to cross", anchors["sign"]!!.first, anchors["sign"]!!.second - sh / 2, RED)
+                callout("You are on taxiway $twy", anchors["location"]!!.first, anchors["location"]!!.second + sh / 2, BLACK)
+            }
+        }
+
+        /** A runway from above, approached from the left, with its markings where and how they are painted. */
+        private fun sceneRunwayMarks(o: JSONObject, R: RectF) {
+            val num = o.optString("num", "22").ifBlank { "22" }
+            val displaced = o.optBoolean("displaced", true); val blast = o.optBoolean("blastpad", true)
+            val cy = R.centerY(); val hh = R.height() * 0.17f
+            val top = cy - hh; val bot = cy + hh
+            val xb = if (blast) R.left + R.width() * 0.14f else R.left
+            val xt = if (displaced) xb + R.width() * 0.25f else xb + R.width() * 0.02f
+            paintFill(rectPath(R.left, top, R.right, bot), ASPHALT, keepClear = false)
+            solid.add(RectF(R.left, top, R.right, bot))
+            if (blast) {
+                // Yellow chevrons, pointing toward the runway.
+                var x = R.left + 6 * d
+                while (x < xb - hh * 0.5f) {
+                    out.add(Op(Path().apply { moveTo(x, top + 4 * d); lineTo(x + hh * 0.55f, cy); lineTo(x, bot - 4 * d) }, PAINT_YELLOW, 3.2f * d, cap = 1))
+                    x += hh * 0.5f
+                }
+                anchors["blastpad"] = (R.left + xb) / 2 to cy
+                if (displaced) { stripe(xb, top, xb, bot, PAINT_YELLOW, 4 * d); anchors["demarcation"] = xb to top }
+            }
+            if (displaced) {
+                // Arrows down the centre toward the threshold, and arrowheads across the runway just before it.
+                val ax1 = xb + 10 * d; val ax2 = xt - hh * 0.75f
+                var x = ax1
+                while (x + 26 * d < ax2) {
+                    val p = Path(); p.moveTo(x, cy); p.lineTo(x + 22 * d, cy); arrowHead(p, x, cy, x + 24 * d, cy, 8 * d)
+                    out.add(Op(p, WHITE, 2.6f * d, cap = 1)); x += 36 * d
+                }
+                for (k in listOf(-0.62f, -0.21f, 0.21f, 0.62f)) {
+                    val yy = cy + hh * k; val xx = xt - hh * 0.55f
+                    out.add(Op(Path().apply { moveTo(xx, yy - hh * 0.14f); lineTo(xx + hh * 0.22f, yy); lineTo(xx, yy + hh * 0.14f) }, WHITE, 2.6f * d, cap = 1))
+                }
+                stripe(xt, top + 2 * d, xt, bot - 2 * d, WHITE, 5 * d)
+                anchors["displaced"] = (xb + xt) / 2 to cy; anchors["arrows"] = (xb + xt) / 2 to cy; anchors["thresholdbar"] = xt to bot
+            }
+            // Threshold stripes, either side of the centre.
+            val sx1 = xt + 6 * d; val sx2 = sx1 + R.width() * 0.07f
+            for (k in 0 until 4) {
+                val off = hh * (0.18f + k * 0.2f)
+                stripe(sx1, cy - off, sx2, cy - off, WHITE, hh * 0.1f); stripe(sx1, cy + off, sx2, cy + off, WHITE, hh * 0.1f)
+            }
+            anchors["threshold"] = (sx1 + sx2) / 2 to top
+            // The number, read by a pilot landing from the left.
+            val nx = sx2 + hh * 0.75f
+            centred(num, nx, cy, hh * 0.85f, WHITE, rot = 90f)
+            anchors["number"] = nx to bot
+            // The centreline, the aiming point and the edge lines.
+            var x = nx + hh * 0.8f
+            while (x < R.right - 10 * d) { stripe(x, cy, minOf(x + 24 * d, R.right), cy, WHITE, 2.4f * d); x += 40 * d }
+            val ap = minOf(xt + R.width() * 0.36f, R.right - R.width() * 0.12f)
+            stripe(ap, cy - hh * 0.55f, ap + R.width() * 0.07f, cy - hh * 0.55f, WHITE, hh * 0.22f)
+            stripe(ap, cy + hh * 0.55f, ap + R.width() * 0.07f, cy + hh * 0.55f, WHITE, hh * 0.22f)
+            stripe(xt, top + 2.5f * d, R.right, top + 2.5f * d, WHITE, 1.4f * d); stripe(xt, bot - 2.5f * d, R.right, bot - 2.5f * d, WHITE, 1.4f * d)
+            anchors["aiming"] = ap + R.width() * 0.035f to cy - hh * 0.55f; anchors["centerline"] = R.right - 30 * d to cy
+            anchors["landing"] = (xt + R.right) / 2 to cy
+            if (!o.optBoolean("quiet")) {
+                if (blast) callout("Blast pad: no taxi, takeoff or landing", anchors["blastpad"]!!.first, top, 0xFFB8860B.toInt())
+                if (displaced) callout("Displaced threshold: taxi & takeoff OK — no touchdown", anchors["displaced"]!!.first, bot, INK)
+                callout(if (displaced) "Threshold bar: the landing area begins" else "Threshold: the landing area begins", xt + 4 * d, top, BLACK)
+                callout("Rwy $num ≈ ${num.filter { it.isDigit() }.ifEmpty { "0" }}0° magnetic", nx, bot, BLACK)
+                callout("Aiming point", anchors["aiming"]!!.first, top, GREEN)
+            }
+        }
+
+        /** A segmented circle from above: the wind cone, the landing strip indicators and the L-shaped traffic pattern indicators. */
+        private fun sceneSegmentedCircle(o: JSONObject, R: RectF) {
+            val cx = R.centerX(); val cy = R.centerY() + R.height() * 0.02f
+            val r = minOf(R.width(), R.height()) * 0.19f
+            val wind = o.optDouble("wind", 300.0)
+            val rights = HashSet<String>()
+            o.optJSONArray("right")?.let { a -> for (i in 0 until a.length()) rights.add(a.optString(i).trimStart('0')) }
+            val rw = ArrayList<String>()
+            when (val v = o.opt("rwy")) {
+                is JSONArray -> for (i in 0 until v.length()) rw.add(v.optString(i))
+                is String -> rw.addAll(v.split(",", ";").map { it.trim() })
+            }
+            if (rw.isEmpty()) rw.add("9-27")
+            // The circle, in segments.
+            for (k in 0 until 12) {
+                val p = Path(); p.addArc(RectF(cx - r, cy - r, cx + r, cy + r), k * 30f + 4f, 22f)
+                out.add(Op(p, BLACK, 4.5f * d, cap = 1))
+            }
+            solid.add(RectF(cx - r, cy - r, cx + r, cy + r))
+            anchors["circle"] = cx + r * 0.7f to cy - r * 0.7f
+            // Each runway end: its landing strip indicator on the side it is approached from, the foot of the L toward its pattern.
+            var best = ""; var bestHead = -2.0; var bestFoot = cx to cy; var bestStrip = cx to cy
+            for (one in rw) {
+                val ends = one.split("-", "/").map { it.trim() }.filter { it.isNotEmpty() }
+                for (e in ends) {
+                    val n = e.filter { it.isDigit() }.toIntOrNull() ?: continue
+                    val hdg = n * 10.0
+                    val app = hdg + 180
+                    val x1 = cx + dirX(app) * r * 1.18f; val y1 = cy + dirY(app) * r * 1.18f
+                    val x2 = cx + dirX(app) * r * 1.9f; val y2 = cy + dirY(app) * r * 1.9f
+                    stripe(x1, y1, x2, y2, BLACK, 4.5f * d)
+                    val right = rights.contains(n.toString()) || rights.contains(e.trimStart('0'))
+                    val side = if (right) hdg + 90 else hdg - 90
+                    val fx = x2 + dirX(side) * r * 0.42f; val fy = y2 + dirY(side) * r * 0.42f
+                    stripe(x2, y2, fx, fy, BLACK, 4.5f * d)
+                    centred(e, cx + dirX(app) * r * 2.18f, cy + dirY(app) * r * 2.18f, 14 * d, BLACK)
+                    val head = cos(Math.toRadians(wind - hdg))
+                    if (head > bestHead) { bestHead = head; best = e + if (right) " — right traffic" else " — left traffic"; bestFoot = fx to fy; bestStrip = (x1 + x2) / 2 to (y1 + y2) / 2 }
+                }
+            }
+            anchors["strip"] = bestStrip; anchors["indicator"] = bestFoot; anchors["runway"] = bestStrip
+            // The wind cone on its pole at the centre, its tail blown downwind in orange and white bands.
+            val down = wind + 180
+            val len = r * 0.82f; val mouth = r * 0.17f; val tip = r * 0.06f
+            val ux = dirX(down); val uy = dirY(down); val nx = -uy; val ny = ux
+            for (k in 0 until 5) {
+                val a = k / 5f; val b = (k + 1) / 5f
+                val wa = mouth + (tip - mouth) * a; val wb = mouth + (tip - mouth) * b
+                val p = poly(cx + ux * len * a + nx * wa, cy + uy * len * a + ny * wa, cx + ux * len * b + nx * wb, cy + uy * len * b + ny * wb,
+                    cx + ux * len * b - nx * wb, cy + uy * len * b - ny * wb, cx + ux * len * a - nx * wa, cy + uy * len * a - ny * wa)
+                out.add(Op(p, if (k % 2 == 0) CONE else WHITE, 0f, filled = true))
+                out.add(Op(p, BLACK, 1.2f * d))
+            }
+            out.add(Op(Path().apply { addCircle(cx, cy, 3.5f * d, Path.Direction.CW) }, BLACK, 0f, filled = true))
+            anchors["cone"] = cx + ux * len * 0.6f to cy + uy * len * 0.6f
+            // North, and the wind arrow coming in from where the wind blows.
+            val nX = R.left + 16 * d; val nY = R.top + 34 * d
+            arrowPx(nX, nY + 18 * d, nX, nY - 14 * d, BLACK, 2f * d, 8 * d)
+            centred("N", nX, nY - 24 * d, 13 * d, BLACK)
+            val wx1 = cx + dirX(wind) * r * 2.75f; val wy1 = cy + dirY(wind) * r * 2.75f
+            val wx2 = cx + dirX(wind) * r * 2.25f; val wy2 = cy + dirY(wind) * r * 2.25f
+            if (wx1 in R.left..R.right && wy1 in R.top..R.bottom) arrowPx(wx1, wy1, wx2, wy2, GREEN, 3f * d, 11 * d)
+            if (!o.optBoolean("quiet")) {
+                callout("Wind from ${Math.round(wind)}°: the cone points downwind", anchors["cone"]!!.first, anchors["cone"]!!.second, 0xFFB34700.toInt())
+                callout("Land Rwy $best", bestStrip.first, bestStrip.second, GREEN)
+                callout("L shows the turn onto final", bestFoot.first, bestFoot.second, INK)
+            }
+        }
+
+        /** A wind sock on its pole, standing out as far as the wind blows it (all the way at 15 kt or more). */
+        private fun sceneWindsock(o: JSONObject, R: RectF) {
+            val kt = o.optDouble("kt", 10.0).coerceIn(0.0, 40.0)
+            val gy = R.bottom - R.height() * 0.08f
+            val px = R.left + R.width() * 0.3f; val topY = R.top + R.height() * 0.2f
+            ink(shaky(listOf(R.left to gy, R.right to gy)), GREEN, 2f * d)
+            stripe(px, gy, px, topY - 6 * d, BLACK, 3.5f * d)
+            val droop = 80.0 * (1 - minOf(kt, 15.0) / 15.0)
+            val len = R.width() * 0.42f; val mouth = R.height() * 0.1f; val tip = R.height() * 0.035f
+            val ux = cos(Math.toRadians(droop)).toFloat(); val uy = sin(Math.toRadians(droop)).toFloat(); val nx = -uy; val ny = ux
+            val sx = px; val sy = topY
+            for (k in 0 until 5) {
+                val a = k / 5f; val b = (k + 1) / 5f
+                val wa = mouth + (tip - mouth) * a; val wb = mouth + (tip - mouth) * b
+                val p = poly(sx + ux * len * a + nx * wa, sy + uy * len * a + ny * wa, sx + ux * len * b + nx * wb, sy + uy * len * b + ny * wb,
+                    sx + ux * len * b - nx * wb, sy + uy * len * b - ny * wb, sx + ux * len * a - nx * wa, sy + uy * len * a - ny * wa)
+                out.add(Op(p, if (k % 2 == 0) CONE else WHITE, 0f, filled = true))
+                out.add(Op(p, BLACK, 1.2f * d))
+            }
+            for (k in 0..2) { val yy = topY - 18 * d + k * 22 * d; arrowPx(R.left + 6 * d, yy, R.left + R.width() * 0.16f, yy, GREEN, 2.4f * d, 9 * d) }
+            anchors["sock"] = sx + ux * len * 0.6f to sy + uy * len * 0.6f; anchors["pole"] = px to (gy + topY) / 2
+            if (!o.optBoolean("quiet")) {
+                callout("Wind from the left: the sock points downwind", anchors["sock"]!!.first, anchors["sock"]!!.second, 0xFFB34700.toInt())
+                callout(if (kt >= 15) "Straight out: 15 kt or more" else "≈ ${Math.round(kt)} kt: straight out only at 15 kt", px, topY, BLACK)
+            }
+        }
+
+        /** A runway from above with the wind on it, split into the part along the runway and the part across it. */
+        private fun sceneCrosswind(o: JSONObject, R: RectF) {
+            val rn = o.optString("rwy", "26").filter { it.isDigit() }.toIntOrNull() ?: 26
+            val hdg = rn * 10.0
+            val wind = o.optDouble("wind", 315.0); val kt = o.optDouble("kt", 15.0)
+            var rel = wind - hdg
+            while (rel > 180) rel -= 360
+            while (rel <= -180) rel += 360
+            val head = kt * cos(Math.toRadians(rel)); val cross = kt * sin(Math.toRadians(rel))
+            // The runway, upright, landing up the page.
+            val rx = R.left + R.width() * 0.25f; val rwW = R.width() * 0.085f
+            val top = R.top + 6 * d; val bot = R.bottom - 6 * d
+            paintFill(rectPath(rx - rwW / 2, top, rx + rwW / 2, bot), ASPHALT)
+            var y = top + R.height() * 0.2f
+            while (y < bot - R.height() * 0.22f) { stripe(rx, y, rx, y + 16 * d, WHITE, 2f * d); y += 28 * d }
+            centred("$rn", rx, bot - R.height() * 0.1f, rwW * 0.55f, WHITE)
+            val opp = ((rn + 18 - 1) % 36) + 1
+            centred("$opp", rx, top + R.height() * 0.1f, rwW * 0.55f, WHITE, rot = 180f)
+            val s = minOf(rwW * 1.8f, R.height() * 0.22f)
+            ink(plane(rx, bot - R.height() * 0.32f, s, 0f, true), INK, 2.2f * d)
+            // The wind, coming in from its real direction relative to the runway.
+            val cyw = R.centerY()
+            val wl = minOf(R.width() * 0.2f, R.height() * 0.38f)
+            val wx1 = rx + dirX(rel) * wl * 1.25f; val wy1 = cyw + dirY(rel) * wl * 1.25f
+            arrowPx(wx1, wy1, rx + dirX(rel) * rwW, cyw + dirY(rel) * rwW, GREEN, 3.4f * d, 13 * d)
+            anchors["wind"] = wx1 to wy1; anchors["runway"] = rx to top + R.height() * 0.3f
+            // The wind split into its two parts, beside the runway.
+            val ox = R.left + R.width() * 0.72f; val oy = R.centerY() + R.height() * 0.18f
+            val sc = R.height() * 0.5f / maxOf(kt, 1.0).toFloat()
+            val hx = 0f; val hy = -(head * sc).toFloat(); val cxp = (cross * sc).toFloat()
+            // The full wind vector ends at the origin; it comes from (cross, -head) in screen terms.
+            val fx = ox + cxp; val fy = oy + hy
+            arrowPx(fx, fy, ox, oy, GREEN, 3f * d, 11 * d)
+            arrowPx(ox + hx, fy, ox, oy, if (head >= 0) INK else RED, 2.6f * d, 10 * d)
+            arrowPx(fx, oy, ox, oy, PURPLE, 2.6f * d, 10 * d)
+            ink(shaky(listOf(ox to fy, fx to fy, fx to oy)), 0xFF8C96A6.toInt(), 1.2f * d, dashed = true)
+            anchors["headwind"] = ox to (oy + fy) / 2; anchors["crosswind"] = (ox + fx) / 2 to oy
+            val side = if (cross >= 0) "right" else "left"
+            val kind = when {
+                abs(rel) < 10 -> "Headwind straight down the runway"
+                abs(rel) <= 80 -> "$side-quartering headwind".replaceFirstChar { it.uppercase() }
+                abs(rel) < 100 -> "Direct crosswind from the $side"
+                abs(rel) <= 170 -> "$side-quartering tailwind".replaceFirstChar { it.uppercase() }
+                else -> "Tailwind"
+            }
+            if (!o.optBoolean("quiet")) {
+                callout("Wind ${Math.round(wind)}° at ${Math.round(kt)} kt", wx1, wy1, GREEN)
+                callout((if (head >= 0) "Headwind " else "Tailwind ") + "${Math.round(abs(head))} kt", ox, (oy + fy) / 2, if (head >= 0) INK else RED)
+                callout("Crosswind ${Math.round(abs(cross))} kt from the $side", (ox + fx) / 2, oy, PURPLE)
+                words.add(Word("Rwy $rn: $kind", ox - R.width() * 0.2f, R.bottom - 8 * d, BLACK, 17f, true, 0))
+            }
+        }
+
+        /** The electrical system as it is wired: battery and master switch, ammeter, bus bar, breakers and loads, alternator. */
+        private fun sceneElectrical(o: JSONObject, R: RectF) {
+            fun px(f: Float) = R.left + R.width() * f
+            fun py(f: Float) = R.top + R.height() * f
+            val show = o.optString("show", "normal").lowercase()
+            val fail = show.startsWith("alt") || show.contains("fail")
+            val dis = show.startsWith("dis") || fail
+            val wire = 2.4f * d
+            // The battery: a case, its cells, + and − posts.
+            val bl = px(0.03f); val bt = py(0.6f); val br = px(0.21f); val bb = py(0.9f)
+            paintFill(rectPath(bl, bt, br, bb), 0xFFE9EDF2.toInt())
+            out.add(Op(rectPath(bl, bt, br, bb), BLACK, 2.2f * d, cap = 1))
+            for (k in 0 until 3) { val cxx = bl + (br - bl) * (0.25f + k * 0.25f); stripe(cxx, bt + (bb - bt) * 0.3f, cxx, bb - (bb - bt) * 0.3f, BLACK, 3 * d)
+                stripe(cxx + 5 * d, bt + (bb - bt) * 0.4f, cxx + 5 * d, bb - (bb - bt) * 0.4f, BLACK, 1.6f * d) }
+            val plusX = br - (br - bl) * 0.22f; val minusX = bl + (br - bl) * 0.22f
+            out.add(Op(rectPath(plusX - 5 * d, bt - 6 * d, plusX + 5 * d, bt), RED, 0f, filled = true))
+            out.add(Op(rectPath(minusX - 5 * d, bt - 6 * d, minusX + 5 * d, bt), BLACK, 0f, filled = true))
+            centred("+", plusX, bt + 10 * d, 13 * d, RED); centred("−", minusX, bt + 10 * d, 13 * d, BLACK)
+            centred("BATTERY", (bl + br) / 2, bb - (bb - bt) * 0.12f, 10 * d, BLACK)
+            anchors["battery"] = bl to (bt + bb) / 2
+            // The − post to ground.
+            val gy = bt - 22 * d
+            stripe(minusX, bt - 6 * d, minusX, gy, BLACK, wire)
+            for (k in 0..2) stripe(minusX - (9 - k * 3) * d, gy - k * 4 * d, minusX + (9 - k * 3) * d, gy - k * 4 * d, BLACK, 2 * d)
+            // The + post up through the master switch and the ammeter to the bus bar.
+            val busY = py(0.2f); val swB = py(0.48f); val swT = py(0.36f)
+            stripe(plusX, bt - 6 * d, plusX, swB, BLACK, wire)
+            out.add(Op(Path().apply { addCircle(plusX, swB, 3.5f * d, Path.Direction.CW); addCircle(plusX, swT, 3.5f * d, Path.Direction.CW) }, BLACK, 0f, filled = true))
+            stripe(plusX, swB, plusX - 3 * d, swT + 1 * d, BLACK, 3 * d)
+            centred("MASTER", plusX + 30 * d, (swB + swT) / 2, 10 * d, BLACK)
+            anchors["master"] = plusX to (swB + swT) / 2
+            stripe(plusX, swT, plusX, busY, BLACK, wire)
+            val amX = px(0.33f); val amR = minOf(R.height() * 0.09f, 22 * d)
+            stripe(plusX, busY, amX - amR, busY, BLACK, wire)
+            out.add(Op(Path().apply { addCircle(amX, busY, amR, Path.Direction.CW) }, WHITE, 0f, filled = true))
+            out.add(Op(Path().apply { addCircle(amX, busY, amR, Path.Direction.CW) }, BLACK, 2.2f * d, cap = 1))
+            solid.add(RectF(amX - amR, busY - amR, amX + amR, busY + amR))
+            centred("−", amX - amR * 0.55f, busY + amR * 0.45f, amR * 0.5f, BLACK); centred("+", amX + amR * 0.55f, busY + amR * 0.45f, amR * 0.5f, BLACK)
+            val needle = if (dis) -40.0 else if (show.startsWith("char")) 40.0 else 10.0
+            stripe(amX, busY + amR * 0.25f, amX + dirX(needle) * amR * 0.85f, busY + amR * 0.25f + dirY(needle) * amR * 0.85f, if (dis) RED else GREEN, 2.2f * d)
+            anchors["ammeter"] = amX to busY + amR
+            // The bus bar.
+            val b1 = amX + amR; val b2 = px(0.95f)
+            stripe(b1, busY, b2, busY, 0xFFB87333.toInt(), 7 * d)
+            anchors["bus"] = px(0.62f) to busY
+            // Breakers and loads hanging from the bus.
+            val loads = listOf("RADIOS", "LIGHTS", "PITOT HEAT")
+            val lx = listOf(0.47f, 0.61f, 0.75f)
+            for (k in loads.indices) {
+                val x = px(lx[k]); val cbY = py(0.34f)
+                stripe(x, busY, x, cbY - 6 * d, BLACK, wire)
+                out.add(Op(Path().apply { addArc(RectF(x - 6 * d, cbY - 6 * d, x + 6 * d, cbY + 6 * d), 270f, 180f) }, BLACK, 2 * d))
+                stripe(x, cbY + 6 * d, x, py(0.46f), BLACK, wire)
+                txt.textSize = 9.5f * d; txt.typeface = Typeface.DEFAULT_BOLD
+                val tw = txt.measureText(loads[k]) + 10 * d; txt.typeface = hand
+                out.add(Op(rectPath(x - tw / 2, py(0.46f), x + tw / 2, py(0.46f) + 20 * d), BLACK, 1.8f * d, cap = 1))
+                solid.add(RectF(x - tw / 2, py(0.46f), x + tw / 2, py(0.46f) + 20 * d))
+                centred(loads[k], x, py(0.46f) + 10 * d, 9.5f * d, BLACK)
+                if (k == 0) anchors["breakers"] = x + 6 * d to cbY
+                if (k == 1) anchors["loads"] = x to py(0.46f) + 20 * d
+            }
+            // The alternator, driven by the engine, feeding the bus.
+            val ax = px(0.88f); val ay = py(0.72f); val ar = minOf(R.height() * 0.12f, 28 * d)
+            stripe(ax, busY, ax, ay - ar, BLACK, wire)
+            out.add(Op(Path().apply { addCircle(ax, ay, ar, Path.Direction.CW) }, 0xFFE9EDF2.toInt(), 0f, filled = true))
+            out.add(Op(Path().apply { addCircle(ax, ay, ar, Path.Direction.CW) }, BLACK, 2.2f * d, cap = 1))
+            solid.add(RectF(ax - ar, ay - ar, ax + ar, ay + ar))
+            centred("ALT", ax, ay, ar * 0.55f, BLACK)
+            anchors["alternator"] = ax - ar to ay
+            if (fail) { stripe(ax - ar, ay - ar, ax + ar, ay + ar, RED, 3.5f * d); stripe(ax + ar, ay - ar, ax - ar, ay + ar, RED, 3.5f * d) }
+            // Which way the current flows.
+            if (dis) { arrowPx(plusX + 8 * d, py(0.56f), plusX + 8 * d, py(0.42f), RED, 2.6f * d, 9 * d) }
+            else {
+                arrowPx(ax - 10 * d, ay - ar - 6 * d, ax - 10 * d, busY + 14 * d, GREEN, 2.6f * d, 9 * d)
+                if (show.startsWith("char")) arrowPx(plusX + 8 * d, py(0.42f), plusX + 8 * d, py(0.56f), GREEN, 2.6f * d, 9 * d)
+            }
+            if (!o.optBoolean("quiet")) {
+                callout("Battery: starts the engine, backs up the alternator", anchors["battery"]!!.first, anchors["battery"]!!.second, INK)
+                callout(if (fail) "Alternator failed: the battery alone is running down" else "Alternator: powers the bus, recharges the battery",
+                    anchors["alternator"]!!.first, anchors["alternator"]!!.second, if (fail) RED else GREEN)
+                callout(if (dis) "Ammeter −: discharging" else "Ammeter +: charging", amX, busY + amR, if (dis) RED else GREEN)
+                callout("Circuit breakers protect each circuit", anchors["breakers"]!!.first, anchors["breakers"]!!.second, BLACK)
+            }
+        }
+
+        /** A constant-speed propeller blade, cut through, at low pitch and at high pitch. */
+        private fun sceneProp(o: JSONObject, R: RectF) {
+            for ((k, ang) in listOf(12.0, 32.0).withIndex()) {
+                val cx = R.left + R.width() * (0.25f + k * 0.5f); val cy = R.centerY() + R.height() * 0.06f
+                val half = R.width() * 0.17f
+                ink(shaky(listOf(cx - half * 1.15f to cy, cx + half * 1.15f to cy)), 0xFF8C96A6.toInt(), 1.4f * d, dashed = true)
+                // The blade section: leading edge to the left (the way it turns), raised by the blade angle.
+                val c = cos(Math.toRadians(ang)).toFloat(); val s = sin(Math.toRadians(ang)).toFloat()
+                // q runs along the chord, from the trailing edge (right, low) to the leading edge (left, raised); v across it.
+                fun at(q: Float, v: Float) = (cx + q * c + v * s) to (cy + q * s - v * c)
+                val p = Path()
+                val top = ArrayList<Pair<Float, Float>>(); val bot = ArrayList<Pair<Float, Float>>()
+                for (n in 0..20) {
+                    val t = n / 20f
+                    val q = half - 2 * half * t
+                    val th = half * 0.2f * Math.sqrt((4 * t * (1 - t)).toDouble()).toFloat() * (0.5f + 0.5f * t)
+                    top.add(at(q, th)); bot.add(at(q, -th * 0.35f))
+                }
+                p.moveTo(top[0].first, top[0].second); for (q in top) p.lineTo(q.first, q.second)
+                for (q in bot.asReversed()) p.lineTo(q.first, q.second); p.close()
+                out.add(Op(p, 0xFFDCE3EC.toInt(), 0f, filled = true)); ink(p, INK, 2.4f * d)
+                // The chord line and the blade angle between it and the plane of rotation.
+                val le = at(-half, 0f); val te = at(half, 0f)
+                anchors[if (k == 0) "lowpitch" else "highpitch"] = le
+                ink(shaky(listOf(te.first + (te.first - le.first) * 0.15f to te.second + (te.second - le.second) * 0.15f, le.first - (te.first - le.first) * 0.2f to le.second - (te.second - le.second) * 0.2f)), RED, 1.6f * d, dashed = true)
+                val arc = Path(); val rr = half * 0.9f
+                arc.addArc(RectF(cx - rr, cy - rr, cx + rr, cy + rr), 180f, ang.toFloat())
+                ink(arc, RED, 2.2f * d)
+                txt.textSize = 13 * d
+                centred("${ang.toInt()}°", cx - rr - 16 * d, cy - rr * 0.18f - 6 * d, 13 * d, RED, bold = false)
+                arrowPx(cx + half * 0.6f, cy + R.height() * 0.2f, cx - half * 0.6f, cy + R.height() * 0.2f, TEAL, 2.2f * d, 9 * d)
+                arrowPx(cx, cy - R.height() * 0.3f, cx, cy - R.height() * 0.42f, GREEN, 2.2f * d, 9 * d)
+            }
+            centred("Plane of rotation", R.centerX(), R.centerY() + R.height() * 0.06f, 11 * d, 0xFF8C96A6.toInt(), bold = false)
+            if (!o.optBoolean("quiet")) {
+                words.add(Word("Low pitch (fine): high RPM — takeoff, climb", R.left + 4 * d, R.bottom - 6 * d, INK, 15f, true, 0))
+                words.add(Word("High pitch (coarse): lower RPM — cruise", R.left + R.width() * 0.52f, R.top + 18 * d, INK, 15f, true, 0))
+                words.add(Word("Rotation", R.left + R.width() * 0.25f, R.centerY() + R.height() * 0.32f, TEAL, 14f, false, 0))
+                words.add(Word("Flight", R.left + R.width() * 0.25f + 10 * d, R.top + R.height() * 0.12f, GREEN, 14f, false, 0))
+            }
+        }
+
+        /** The power levers in their real colours, and the order to move them: up for more power, back for less. */
+        private fun scenePowerChange(o: JSONObject, R: RectF) {
+            val names = listOf("Throttle", "Prop", "Mixture")
+            val cols = listOf(SIGN_BLACK, 0xFF2D6CDF.toInt(), RED)
+            val orders = listOf(listOf(3, 2, 1), listOf(1, 2, 3))
+            for (panel in 0..1) {
+                val pl = R.left + R.width() * (if (panel == 0) 0.02f else 0.52f); val pw = R.width() * 0.46f
+                val slotT = R.top + R.height() * 0.24f; val slotB = R.bottom - R.height() * 0.2f
+                centred(if (panel == 0) "INCREASE POWER" else "DECREASE POWER", pl + pw / 2, R.top + 12 * d, 13 * d, if (panel == 0) GREEN else RED)
+                for (k in 0..2) {
+                    val x = pl + pw * (0.2f + k * 0.3f)
+                    out.add(Op(rectPath(x - 4 * d, slotT, x + 4 * d, slotB), 0xFF3C4350.toInt(), 0f, filled = true))
+                    val knobY = if (panel == 0) slotT + (slotB - slotT) * 0.15f else slotT + (slotB - slotT) * 0.7f
+                    val kr = 11 * d
+                    if (k == 2) out.add(Op(Path().apply { addCircle(x, knobY, kr, Path.Direction.CW) }, cols[k], 0f, filled = true))
+                    else if (k == 1) out.add(Op(poly(x - kr, knobY - kr * 0.6f, x + kr, knobY - kr * 0.6f, x + kr * 0.7f, knobY + kr * 0.7f, x - kr * 0.7f, knobY + kr * 0.7f), cols[k], 0f, filled = true))
+                    else out.add(Op(rectPath(x - kr * 1.1f, knobY - kr * 0.7f, x + kr * 1.1f, knobY + kr * 0.7f), cols[k], 0f, filled = true))
+                    solid.add(RectF(x - kr * 1.2f, slotT, x + kr * 1.2f, slotB))
+                    val ord = orders[panel][k]
+                    val oy = slotT - 16 * d
+                    out.add(Op(Path().apply { addCircle(x, oy, 10 * d, Path.Direction.CW) }, if (panel == 0) GREEN else RED, 0f, filled = true))
+                    centred("$ord", x, oy, 12 * d, WHITE)
+                    centred(names[k], x, slotB + 14 * d, 12 * d, BLACK)
+                    val ax = x + 16 * d
+                    if (panel == 0) arrowPx(ax, slotT + (slotB - slotT) * 0.6f, ax, slotT + (slotB - slotT) * 0.25f, GREEN, 2.4f * d, 8 * d)
+                    else arrowPx(ax, slotT + (slotB - slotT) * 0.3f, ax, slotT + (slotB - slotT) * 0.65f, RED, 2.4f * d, 8 * d)
+                    anchors[names[k].lowercase()] = x to knobY
+                }
+            }
+            if (!o.optBoolean("quiet")) words.add(Word("Up: RPM before MP. Down: MP before RPM.", R.left + R.width() * 0.18f, R.bottom - 2 * d, BLACK, 16f, true, 0))
+        }
+
         // ---------------------------------------------------------------- instruments
 
         /** An instrument's case: a clean round bezel, and nothing written over its face. */
@@ -1759,12 +2627,16 @@ $pageText"""
                 val a = Math.toRadians(135.0 + n * 27)
                 p.moveTo((cx + r * 0.86f * cos(a)).toFloat(), (cy + r * 0.86f * sin(a)).toFloat()); p.lineTo((cx + r * cos(a)).toFloat(), (cy + r * sin(a)).toFloat())
             }
-            ink(p, BLACK, 1.8f * d); solid.add(RectF(cx - r, cy - r, cx + r, cy + r))
+            ink(p, BLACK, 1.8f * d); solid.add(RectF(cx - r * 1.4f, cy - r * 1.3f, cx + r * 1.4f, cy + r * 1.05f))
+            // The numbers outside the scale, where the needle never crosses them.
             for (n in 0..10 step 5) {
                 val a = Math.toRadians(135.0 + n * 27)
                 val num = mn + span * n / 10
-                fixedText(if (num % 1.0 == 0.0) "${num.toLong()}" else String.format("%.1f", num),
-                    (cx + r * 0.62f * cos(a)).toFloat() - r * 0.15f, (cy + r * 0.62f * sin(a)).toFloat() + r * 0.06f, r * 0.17f)
+                val t = if (num % 1.0 == 0.0) "${num.toLong()}" else String.format("%.1f", num)
+                txt.textSize = r * 0.17f
+                val tw = txt.measureText(t)
+                val rx = (cx + r * 1.16f * cos(a)).toFloat(); val ry = (cy + r * 1.16f * sin(a)).toFloat()
+                fixedText(t, rx - tw / 2 + (cos(a) * tw * 0.35f).toFloat(), ry + r * 0.06f, r * 0.17f)
             }
             val a = Math.toRadians(135.0 + ((v - mn) / span).coerceIn(0.0, 1.0) * 270)
             out.add(Op(Path().apply { moveTo(cx, cy); lineTo((cx + r * 0.8f * cos(a)).toFloat(), (cy + r * 0.8f * sin(a)).toFloat()) }, col, 2.6f * d))
@@ -1818,16 +2690,27 @@ $pageText"""
                 if (f < 1f) busy = true
                 if (op.text != null) {
                     txt.textSize = op.size; txt.color = op.colour
+                    txt.typeface = if (op.face == 1) Typeface.DEFAULT_BOLD else hand
                     val shown = op.text.substring(0, (op.text.length * f).toInt().coerceAtLeast(if (f > 0f) 1 else 0))
-                    if (op.hl && shown.isNotEmpty()) {
-                        val w = txt.measureText(op.text)
+                    if (op.rot != 0f) { c.save(); c.rotate(op.rot, op.px, op.py) }
+                    val w = txt.measureText(op.text)
+                    if (op.knock && shown.isNotEmpty())
+                        c.drawRoundRect(op.tx - 3 * d, op.ty - op.size * 0.9f, op.tx + w + 3 * d, op.ty + op.size * 0.3f, 4 * d, 4 * d, paperPaint)
+                    if (op.hl && shown.isNotEmpty())
                         c.drawRoundRect(op.tx - 3 * d, op.ty - op.size * 0.85f, op.tx + w * f + 3 * d, op.ty + op.size * 0.25f, 4 * d, 4 * d, mark)
-                    }
                     c.drawText(shown, op.tx, op.ty, txt)
+                    if (op.rot != 0f) c.restore()
+                    continue
+                }
+                if (op.filled) {
+                    val fp = op.path ?: continue
+                    fill.color = op.colour; fill.alpha = (255 * f).toInt().coerceIn(0, 255)
+                    c.drawPath(fp, fill); fill.alpha = 255
                     continue
                 }
                 val path = op.path ?: continue
                 pen.color = op.colour; pen.strokeWidth = op.width
+                pen.strokeCap = if (op.cap == 1) Paint.Cap.BUTT else Paint.Cap.ROUND
                 pen.pathEffect = if (op.dashed) DashPathEffect(floatArrayOf(9 * d, 7 * d), 0f) else null
                 if (f >= 1f) { c.drawPath(path, pen); continue }
                 // Part way: only as much of the stroke as the pen has travelled.

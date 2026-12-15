@@ -54,6 +54,10 @@ class StudyBookReaderActivity : BaseActivity() {
     private var picking = false
     /** The pen draws freehand instead of its usual straight line. */
     private var freePen = false
+    /** The eraser in use, and the double line (two straight lines side by side) with its second colour (0 the same). */
+    private var eraserTool = false
+    private var doubleTool = false
+    private var ink2 = 0
     /** Where the page is scrolled to, kept while the same page is drawn again (the pen put out or away). */
     private var pageScroll = 0
     private var pageScrollAt = -1
@@ -70,6 +74,7 @@ class StudyBookReaderActivity : BaseActivity() {
         visible().let { v -> if (v.isEmpty()) tab = "all" else if (at !in v) at = v.first() }
         ink = prefs.getInt("study_ink", ink)
         nib = prefs.getFloat("study_nib", nib)
+        ink2 = prefs.getInt("study_ink2", 0)
         penOnly = prefs.getBoolean("sb_pen_only", false)
         body = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL; setBackgroundColor(0xFF0F141A.toInt())
@@ -81,6 +86,10 @@ class StudyBookReaderActivity : BaseActivity() {
             body.setPadding(0, bars.top, 0, bars.bottom); ins
         }
         paint()
+        // A page studied in the background while the book is open: kept in this copy too, so saving does not lose it.
+        CardPrep.onField = { stamp, k, v ->
+            for (i in 0 until pages.length()) pages.optJSONObject(i)?.let { if (it.optLong("at") == stamp) it.put(k, v) }
+        }
         // What the laptop holds that this phone has not got yet: taken, and the book shown again.
         StudyBookSync.soon(this) { n ->
             if (n > 0 && !isFinishing) {
@@ -89,6 +98,8 @@ class StudyBookReaderActivity : BaseActivity() {
             }
         }
     }
+
+    override fun onDestroy() { super.onDestroy(); CardPrep.onField = null }
 
     override fun onPause() { super.onPause(); hoverPop?.dismiss(); hoverWait.removeCallbacksAndMessages(null); save(); StudyBookSync.soon(this) }
 
@@ -268,6 +279,9 @@ class StudyBookReaderActivity : BaseActivity() {
         sk.freePen = freePen
         sk.shape = shapeTool
         sk.penOnly = penOnly
+        sk.erasing = eraserTool
+        sk.double = doubleTool
+        sk.colour2 = ink2
         curSheet = sheet
         sheet.addView(sk, android.widget.FrameLayout.LayoutParams(-1, -1))
         body.addView(sheet, LinearLayout.LayoutParams(-1, 0, 1f))
@@ -778,32 +792,7 @@ class StudyBookReaderActivity : BaseActivity() {
     }
 
     /** What the page says, as plain text for the assistant: the question, its choices and verdicts, or the lesson's points. */
-    private fun pageText(p: org.json.JSONObject): String {
-        val sb = StringBuilder()
-        if (p.optString("kind") == "qa") {
-            sb.append("QUESTION: ").append(p.optString("q")).append("\n")
-            val ans = p.optString("ans")
-            p.optJSONArray("ch")?.let { ch -> for (k in 0 until ch.length()) {
-                val o = ch.optJSONObject(k) ?: continue
-                val right = if (o.has("ok")) o.optBoolean("ok") else o.optString("l").equals(ans, true)
-                sb.append(o.optString("l")).append(". ").append(o.optString("t"))
-                if (ans.isNotEmpty() || o.has("ok")) sb.append(if (right) "   [CORRECT]" else "   [WRONG]")
-                sb.append("\n")
-                if (o.optString("why").isNotEmpty()) sb.append("   Book's reason: ").append(o.optString("why")).append("\n")
-            } }
-            if (p.optString("why").isNotEmpty()) sb.append("BOOK'S EXPLANATION: ").append(p.optString("why")).append("\n")
-        } else {
-            sb.append(p.optString("head")).append("\n")
-            val pl = p.optJSONArray("plist")
-            if (pl != null) for (k in 0 until pl.length()) pl.optJSONObject(k)?.let { o ->
-                if (o.has("t")) sb.append("  ".repeat(o.optInt("d"))).append(o.optString("m")).append(" ").append(o.optString("t")).append("\n")
-                o.optJSONArray("tb")?.let { rs -> for (r in 0 until rs.length()) rs.optJSONArray(r)?.let { row ->
-                    sb.append((0 until row.length()).joinToString("  |  ") { row.optJSONObject(it)?.optString("t").orEmpty() }).append("\n") } }
-            } else sb.append(p.optString("q"))
-        }
-        listOf("unit", "sub", "acs", "src").forEach { k -> p.optString(k).takeIf { it.isNotEmpty() }?.let { sb.append(k.uppercase()).append(": ").append(it).append("\n") } }
-        return sb.toString().take(12000)
-    }
+    private fun pageText(p: org.json.JSONObject): String = CardPrep.pageText(p)
 
     /**
      * The assistant's plain explanation of the page, under it: for a question, what it is really
@@ -823,14 +812,7 @@ class StudyBookReaderActivity : BaseActivity() {
         val r = MdText.render(t)
         if (Gemini.english(this)) return r
         val sb = r as? android.text.SpannableStringBuilder ?: android.text.SpannableStringBuilder(r)
-        val runs = Regex("\\(?[A-Za-z][^\\u0600-\\u06FF\\n]*").findAll(sb.toString()).toList()
-        for (m in runs.asReversed()) {
-            var end = m.range.last + 1
-            while (end > m.range.first && sb[end - 1] in " .,،:;؛!?") end--
-            if (end <= m.range.first) continue
-            sb.insert(end, "⁩"); sb.insert(m.range.first, "⁦")
-        }
-        return sb
+        return Bidi.spans(sb)
     }
 
     /** The word under the pen, waiting to be translated once the pen rests on it. */
@@ -977,14 +959,14 @@ class StudyBookReaderActivity : BaseActivity() {
                     "'## In the aircraft': one or two sentences on what it means in practice; " +
                     "'## Key point': one sentence to retain for the test; " +
                     "'## Terms': 3 to 5 bullets, each an English term, a dash, then its Arabic aviation term. " +
-                    "If it relies on a figure, state what to read on it. Base everything on the book's explanation below and never contradict it.\n\n"
+                    "If it relies on a figure, state what to read on it. Base everything on the book's explanation below and never contradict it." + CardPrep.WRITING + "\n\n"
                 else "Explain this lesson section clearly and concisely, in the style of a professional ground-school textbook. " +
                     "Five sections; each starts with a heading line that is ONLY the heading's name, never the guidance after the colon: " +
                     "'## Summary': the main idea in two or three sentences; " +
                     "'## Explanation': the principle, step by step, keeping the book's numbers and terms exactly; " +
                     "'## In the aircraft': one or two sentences on the practical meaning; " +
                     "'## Key point': one sentence to retain for the test; " +
-                    "'## Terms': 3 to 5 bullets, each an English term, a dash, then its Arabic aviation term.\n\n") + pageText(p)
+                    "'## Terms': 3 to 5 bullets, each an English term, a dash, then its Arabic aviation term." + CardPrep.WRITING + "\n\n") + pageText(p)
             val main = android.os.Handler(mainLooper)
             Thread {
                 val ans = try {
@@ -1027,7 +1009,7 @@ class StudyBookReaderActivity : BaseActivity() {
                 "For each step say what to do and why, which chart, table or formula to use and how to read it, and write the " +
                 "arithmetic out with the real numbers and units. If it needs a figure, say exactly where on the figure to look and " +
                 "what value to read; if a value must be interpolated, show the interpolation. End with the result and check it " +
-                "against the choices and the book's explanation below; never contradict the book's answer.\n\n" + pageText(p)
+                "against the choices and the book's explanation below; never contradict the book's answer." + CardPrep.WRITING + "\n\n" + pageText(p)
             val main = android.os.Handler(mainLooper)
             Thread {
                 val ans = try {
@@ -1053,7 +1035,8 @@ class StudyBookReaderActivity : BaseActivity() {
             textDirection = out.textDirection
         }
         val keptDeep = if (p.optInt("deepv") >= AI_V) p.optString("deep") else ""
-        if (keptDeep.isNotEmpty()) { deepOut.text = ar(keptDeep); if (!shut) col.addView(deepOut) }
+        // One studied in the background waits folded away until its button is pressed.
+        if (keptDeep.isNotEmpty()) { deepOut.text = ar(keptDeep); if (!shut && !p.optBoolean("deepbg")) col.addView(deepOut) }
         var deepBusy = false
         fun thorough() {
             if (deepBusy) return
@@ -1062,21 +1045,7 @@ class StudyBookReaderActivity : BaseActivity() {
             aiShut.remove(System.identityHashCode(p))
             if (deepOut.parent == null) col.addView(deepOut, col.indexOfChild(rowBox))
             deepOut.text = if (Gemini.english(this)) "Studying it in detail…" else "عم يدرسها بالتفصيل…"
-            val prompt = "Write a thorough study lesson on this page, in the style of a professional ground-school textbook " +
-                "(FAA PHAK / AFH level): formal, precise and well organised, with no casual language, no stories and no filler. " +
-                "Sections in this order, each with short paragraphs or bullets. Each starts with a heading line that is ONLY the " +
-                "heading's name as given here, never the guidance after the colon: " +
-                "'## Overview': what the topic is and why it matters to a pilot; " +
-                "'## Principle': the underlying theory or rule, developed step by step, with the reason for each step; " +
-                "'## Terms and values': each term and number on the page defined, with where each value comes from; " +
-                "'## Practical application': how it appears in flight operations, and the consequence of getting it wrong; " +
-                "'## Common errors': the usual misconceptions and test traps, and how to distinguish them; " +
-                (if (qa) "'## This question': why the correct answer is correct and why each other choice is incorrect; " else "") +
-                "'## Related topics': links to other PPL, Instrument and CFI material; " +
-                "'## Self-check': three questions, each followed by its answer; " +
-                "'## Terms': key terms, each an English term, a dash, then its Arabic aviation term. " +
-                "Cite sources (PHAK chapter, AIM paragraph, 14 CFR section) where they apply. " +
-                "Keep the book's facts and numbers exactly; never contradict the book.\n\n" + pageText(p)
+            val prompt = CardPrep.thoroughPrompt(qa, pageText(p))
             val main = android.os.Handler(mainLooper)
             Thread {
                 val ans = try {
@@ -1086,31 +1055,54 @@ class StudyBookReaderActivity : BaseActivity() {
                     deepBusy = false
                     val t = ans?.text
                     if (t.isNullOrBlank()) deepOut.text = (if (Gemini.english(this)) "The assistant did not answer: " else "ما ردّ المساعد: ") + (ans?.problem ?: "no connection")
-                    else { deepOut.text = ar(t); p.put("deep", t); p.put("deepv", AI_V); save() }
+                    else { deepOut.text = ar(t); p.put("deep", t); p.put("deepv", AI_V); p.remove("deepbg"); save() }
                 }
             }.start()
         }
-        row.addView(chip(if (keptDeep.isEmpty()) "📖 Thorough explanation" else "📖 Explain thoroughly again", 0xFF2D5FB8.toInt()) {
-            if (keptDeep.isNotEmpty() && deepOut.parent == null && deepOut.text.isNotEmpty()) { col.addView(deepOut, col.indexOfChild(rowBox)); aiShut.remove(System.identityHashCode(p)) } else thorough()
+        row.addView(chip(if (keptDeep.isEmpty() || p.optBoolean("deepbg")) "📖 Thorough explanation" else "📖 Explain thoroughly again", 0xFF2D5FB8.toInt()) {
+            if (keptDeep.isNotEmpty() && deepOut.parent == null && deepOut.text.isNotEmpty()) {
+                col.addView(deepOut, col.indexOfChild(rowBox)); aiShut.remove(System.identityHashCode(p))
+                if (p.optBoolean("deepbg")) { p.remove("deepbg"); save() }
+            } else thorough()
         },
             LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(6) })
         // The page told as sketch cards: drawn in ink on a notebook page, one big idea a card, kept with the page.
         fun cardsReady() = p.optJSONObject("cards")?.takeIf { it.optInt("v") >= SketchCards.V }
-        fun makeCards() {
+        fun openCards(deck: JSONObject) {
+            SketchCards.show(this, deck, p.optString("head").ifEmpty { p.optString("t", "Study book") }, pageText = pageText(p),
+                deep = if (p.optInt("deepv") >= AI_V) p.optString("deep") else "") { save() }
+        }
+        // Drawn from the page and its thorough lesson (studied first when there is none yet), in the background.
+        fun makeCards(force: Boolean = false) {
             if (!Gemini.hasKey(this)) { AiKey.ask(this); return }
-            Toast.makeText(this, "✏ Drawing the cards… (about 20 s)", Toast.LENGTH_LONG).show()
-            SketchCards.make(this, pageText(p)) { deck ->
-                if (deck == null) { Toast.makeText(this, "Could not draw them: ${SketchCards.lastProblem.ifEmpty { "try again" }}", Toast.LENGTH_LONG).show(); return@make }
-                p.put("cards", deck); save()
-                SketchCards.show(this, deck, p.optString("head").ifEmpty { p.optString("t", "Study book") }) { save() }
+            val stamp = p.optLong("at")
+            val landed: (JSONObject?) -> Unit = { deck ->
+                if (!isFinishing) {
+                    if (deck == null) Toast.makeText(this, "Could not draw them: ${SketchCards.lastProblem.ifEmpty { "try again" }}", Toast.LENGTH_LONG).show()
+                    else { p.put("cards", deck); save(); openCards(deck) }
+                }
             }
+            if (stamp == 0L) {
+                Toast.makeText(this, "✏ Drawing the cards… (about 30 s)", Toast.LENGTH_LONG).show()
+                SketchCards.make(this, pageText(p), if (p.optInt("deepv") >= AI_V) p.optString("deep") else "") { landed(it) }
+                return
+            }
+            if (CardPrep.isBusy(stamp)) {
+                Toast.makeText(this, "✏ Already drawing these cards — they open the moment they are ready", Toast.LENGTH_LONG).show()
+            } else {
+                val studied = p.optInt("deepv") >= AI_V && p.optString("deep").isNotBlank()
+                Toast.makeText(this, if (studied) "✏ Drawing the cards… (about 30 s)" else "✏ Studying the page, then drawing the cards… (about a minute)", Toast.LENGTH_LONG).show()
+                save()
+                CardPrep.queue(this, stamp, force)
+            }
+            CardPrep.whenDone(stamp, landed)
         }
         row.addView(chip(if (cardsReady() != null) "✏ Sketch cards" else "✏ Draw it as cards", 0xFFE0662B.toInt()) {
             val deck = cardsReady()
-            if (deck != null) SketchCards.show(this, deck, p.optString("head").ifEmpty { p.optString("t", "Study book") }) { save() } else makeCards()
+            if (deck != null) openCards(deck) else makeCards()
         }.apply {
             // Held: draw them again from scratch.
-            setOnLongClickListener { makeCards(); true }
+            setOnLongClickListener { makeCards(force = true); true }
         }, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(6) })
         // Folds every open explanation away; each is kept, and comes back by its own button.
         row.addView(chip("✕ Close all", 0xFF3A2A2A.toInt()) {
@@ -1163,7 +1155,9 @@ class StudyBookReaderActivity : BaseActivity() {
 
     /** The palette redrawn after a choice, and the ink layer told of it, without touching the page. */
     private fun refreshPalette() {
-        sketch?.apply { marker = this@StudyBookReaderActivity.marker; freePen = this@StudyBookReaderActivity.freePen; shape = shapeTool; colour = ink; nibDp = nib; penOnly = this@StudyBookReaderActivity.penOnly }
+        sketch?.apply { marker = this@StudyBookReaderActivity.marker; freePen = this@StudyBookReaderActivity.freePen; shape = shapeTool; colour = ink; nibDp = nib; penOnly = this@StudyBookReaderActivity.penOnly
+            erasing = eraserTool; double = doubleTool; colour2 = ink2 }
+        prefs.edit().putInt("study_ink2", ink2).apply()
         save()
         val sheet = curSheet ?: return paint()
         palView?.let { sheet.removeView(it) }; palView = null
@@ -1231,13 +1225,13 @@ class StudyBookReaderActivity : BaseActivity() {
             elevation = dp(8).toFloat()
             minimumWidth = dp(54); minimumHeight = dp(54)
         }
-        dot.addView(PenIcon(currentTool()).apply { on = true; tint = ink; isClickable = false },
+        dot.addView(PenIcon(currentTool().let { if (it > 4) 0 else it }).apply { on = true; tint = ink; isClickable = false },
             android.widget.FrameLayout.LayoutParams(dp(30), dp(40), Gravity.CENTER))
         dragger(dot, dot) { prefs.edit().putBoolean("sb_pal_min", false).apply(); refreshPalette() }
         return dot
     }
 
-    private fun currentTool() = when { shapeTool == 1 -> 3; shapeTool == 2 -> 4; marker -> 2; freePen -> 1; else -> 0 }
+    private fun currentTool() = when { eraserTool -> 5; doubleTool -> 6; shapeTool == 1 -> 3; shapeTool == 2 -> 4; marker -> 2; freePen -> 1; else -> 0 }
 
     /**
      * Open: the grip, the pens and the shapes, undo, clear, the colour well, and the switch that
@@ -1272,28 +1266,36 @@ class StudyBookReaderActivity : BaseActivity() {
         for (k in 0..2) bar.addView(PenIcon(k).apply {
             on = currentTool() == k; tint = ink; sideways = vert; contentDescription = names[k]
             setOnClickListener {
-                shapeTool = 0
+                shapeTool = 0; eraserTool = false; doubleTool = false
                 when (k) { 0 -> { marker = false; freePen = false }; 1 -> { marker = false; freePen = true }; else -> marker = true }
                 refreshPalette()
             }
         }, lp(34, 56).apply { if (vert) { topMargin = dp(3); bottomMargin = dp(3) } else { marginStart = dp(3); marginEnd = dp(3) } })
         divider()
         // The shapes: a circle and a square, drawn by dragging corner to corner, in the pen or the highlighter.
-        for ((k, t) in listOf(1 to "◯", 2 to "▢")) bar.addView(glyph(t, 19f) {
-            shapeTool = if (shapeTool == k) 0 else k
+        for ((k, t) in listOf(1 to "◯", 2 to "▢", 3 to (if (vert) "║" else "═"))) bar.addView(glyph(t, if (k == 3) 22f else 19f) {
+            eraserTool = false
+            if (k == 3) { doubleTool = !doubleTool; shapeTool = 0; if (doubleTool) marker = false }
+            else { doubleTool = false; shapeTool = if (shapeTool == k) 0 else k }
             refreshPalette()
         }.apply {
-            if (shapeTool == k) { setTextColor(0xFFFFFFFF.toInt()); background = android.graphics.drawable.GradientDrawable().apply {
+            if ((k == 3 && doubleTool) || (k != 3 && shapeTool == k)) { setTextColor(0xFFFFFFFF.toInt()); background = android.graphics.drawable.GradientDrawable().apply {
                 shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(0xFF2D7FF9.toInt()) } }
-            contentDescription = if (k == 1) "Circle" else "Square"
+            contentDescription = when (k) { 1 -> "Circle"; 2 -> "Square"; else -> "Double line" }
         }, lp(36, 36).apply { gravity = Gravity.CENTER; if (vert) { topMargin = dp(3); bottomMargin = dp(3) } else { marginStart = dp(3); marginEnd = dp(3) } })
         divider()
         bar.addView(glyph("↶", 20f) { sketch?.undo() }, lp(38, 56))
-        bar.addView(glyph("⌫", 18f) {
-            MaterialAlertDialogBuilder(this).setMessage("Take all the ink off this page?")
-                .setPositiveButton(R.string.delete) { _, _ -> sketch?.clearAll() }
-                .setNegativeButton(R.string.cancel, null).show()
-        }, lp(38, 56))
+        // The eraser: tap to rub out with it; hold it to take all the ink off the page.
+        bar.addView(SketchCards.EraserGlyph(this).apply {
+            on = eraserTool; contentDescription = "Eraser — hold to clear the page"
+            setOnClickListener { eraserTool = !eraserTool; if (eraserTool) { doubleTool = false; shapeTool = 0 }; refreshPalette() }
+            setOnLongClickListener {
+                MaterialAlertDialogBuilder(this@StudyBookReaderActivity).setMessage("Take all the ink off this page?")
+                    .setPositiveButton(R.string.delete) { _, _ -> sketch?.clearAll() }
+                    .setNegativeButton(R.string.cancel, null).show()
+                true
+            }
+        }, lp(36, 44).apply { gravity = Gravity.CENTER; if (vert) { topMargin = dp(3); bottomMargin = dp(3) } else { marginStart = dp(3); marginEnd = dp(3) } })
         // The colour well: the colour in use; tap for the colours and the thickness.
         val well = View(this).apply {
             background = android.graphics.drawable.GradientDrawable().apply {
@@ -1330,17 +1332,46 @@ class StudyBookReaderActivity : BaseActivity() {
             setPadding(dp(12), dp(12), dp(12), dp(10))
         }
         val pop = android.widget.PopupWindow(box, -2, -2, true)
-        for (r in 0 until (COLOURS.size + 3) / 4) {
-            val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-            for (c in COLOURS.copyOfRange(r * 4, minOf(r * 4 + 4, COLOURS.size))) row.addView(View(this).apply {
-                background = android.graphics.drawable.GradientDrawable().apply {
-                    shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(c)
-                    if (c == ink) setStroke(dp(3), 0xFF2D7FF9.toInt()) else setStroke(dp(1), 0x33000000)
-                }
-                setOnClickListener { ink = c; pop.dismiss(); refreshPalette() }
-            }, LinearLayout.LayoutParams(dp(34), dp(34)).apply { setMargins(dp(5), dp(5), dp(5), dp(5)) })
-            box.addView(row)
+        // The double line: which of its two lines the colour is for; the second can match the first.
+        var second = false
+        val grid = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        fun fill() {
+            grid.removeAllViews()
+            val now = if (second) (if (ink2 != 0) ink2 else ink) else ink
+            for (r in 0 until (COLOURS.size + 7) / 8) {
+                val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+                for (c in COLOURS.copyOfRange(r * 8, minOf(r * 8 + 8, COLOURS.size))) row.addView(View(this).apply {
+                    background = android.graphics.drawable.GradientDrawable().apply {
+                        shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(c)
+                        if (c == now) setStroke(dp(3), 0xFF2D7FF9.toInt()) else setStroke(dp(1), 0x33000000)
+                    }
+                    setOnClickListener { if (second) ink2 = c else ink = c; pop.dismiss(); refreshPalette() }
+                }, LinearLayout.LayoutParams(dp(30), dp(30)).apply { setMargins(dp(4), dp(4), dp(4), dp(4)) })
+                grid.addView(row)
+            }
         }
+        if (doubleTool) {
+            val tabs = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(0, 0, 0, dp(6)) }
+            val t1 = TextView(this); val t2 = TextView(this); val same = TextView(this)
+            fun paintTabs() {
+                for ((tv, onIt) in listOf(t1 to !second, t2 to second)) {
+                    tv.setTextColor(if (onIt) 0xFFFFFFFF.toInt() else 0xFF3A3A3C.toInt())
+                    tv.background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = dp(12).toFloat(); setColor(if (onIt) 0xFF2D7FF9.toInt() else 0x14000000) }
+                }
+            }
+            for ((tv, label) in listOf(t1 to "Line 1", t2 to "Line 2", same to "Same colour")) {
+                tv.text = label; tv.textSize = 13f; tv.setPadding(dp(12), dp(6), dp(12), dp(6))
+                tabs.addView(tv, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(6) })
+            }
+            same.setTextColor(0xFF2D7FF9.toInt())
+            t1.setOnClickListener { second = false; paintTabs(); fill() }
+            t2.setOnClickListener { second = true; paintTabs(); fill() }
+            same.setOnClickListener { ink2 = 0; pop.dismiss(); refreshPalette() }
+            paintTabs()
+            box.addView(tabs)
+        }
+        fill()
+        box.addView(grid)
         val nibs = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; setPadding(0, dp(8), 0, 0) }
         for (w in listOf(2f, 3.5f, 6f)) nibs.addView(android.widget.FrameLayout(this).apply {
             background = android.graphics.drawable.GradientDrawable().apply {
@@ -1640,7 +1671,14 @@ class StudyBookReaderActivity : BaseActivity() {
      * screen comes back the same shape on another. While the pen is away the layer takes no touch
      * at all, and the page scrolls and reads as if it were not there.
      */
+    /** One stroke of ink: colour, width, points; [twin] set, a double line whose second line has that colour. */
+    private data class Ink(val first: Int, val second: Float, val third: ArrayList<Float>, val twin: Int = 0)
+
     inner class SketchView(ctx: Context) : View(ctx) {
+        /** The eraser tool in use; the double line, and its second line's colour (0 the same as the first). */
+        var erasing = false
+        var double = false
+        var colour2 = 0
         var live = false
         var colour = ink
         var nibDp = nib
@@ -1690,7 +1728,7 @@ class StudyBookReaderActivity : BaseActivity() {
         /** Thicker or thinner: the picked stroke, by a step. True when there was one to change. */
         fun resizePicked(by: Float): Boolean {
             val st = strokes.getOrNull(picked) ?: return false
-            strokes[picked] = Triple(st.first, (st.second * by).coerceIn(1f, 60f), st.third)
+            strokes[picked] = st.copy(second = (st.second * by).coerceIn(1f, 60f))
             commit(); invalidate(); return true
         }
 
@@ -1717,7 +1755,7 @@ class StudyBookReaderActivity : BaseActivity() {
             }
             return best
         }
-        private val strokes = ArrayList<Triple<Int, Float, ArrayList<Float>>>()
+        private val strokes = ArrayList<Ink>()
         private var current: ArrayList<Float>? = null
         private val brush = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND
@@ -1731,15 +1769,17 @@ class StudyBookReaderActivity : BaseActivity() {
                 val o = a.optJSONObject(i) ?: continue
                 val pts = ArrayList<Float>()
                 o.optJSONArray("p")?.let { for (k in 0 until it.length()) pts.add(it.optDouble(k).toFloat()) }
-                if (pts.size >= 4) strokes.add(Triple(o.optInt("c"), o.optDouble("w", 3.5).toFloat(), pts))
+                if (pts.size >= 4) strokes.add(Ink(o.optInt("c"), o.optDouble("w", 3.5).toFloat(), pts, o.optInt("d2", 0)))
             }
         }
 
         fun commit() {
             val a = JSONArray()
-            for ((c, w, pts) in strokes) {
-                a.put(JSONObject().put("c", c).put("w", w.toDouble())
-                    .put("p", JSONArray().apply { for (v in pts) put(v.toDouble()) }))
+            for (st in strokes) {
+                val o = JSONObject().put("c", st.first).put("w", st.second.toDouble())
+                    .put("p", JSONArray().apply { for (v in st.third) put(v.toDouble()) })
+                if (st.twin != 0) o.put("d2", st.twin)
+                a.put(o)
             }
             if (a.length() > 0) page().put("ink", a) else page().remove("ink")
         }
@@ -1757,11 +1797,23 @@ class StudyBookReaderActivity : BaseActivity() {
             val w = pxWidth().toFloat()
             val x = e.x / w; val y = (e.y + off) / w
             // The pen's side button rubs out what it passes over.
-            if (Stylus.erasing(e)) {
+            if (Stylus.erasing(e) || erasing) {
                 if (current != null) { strokes.removeAll { it.third === current }; current = null }
+                hold.removeCallbacks(takeHold)
+                picked = -1
                 val r = 16 * resources.displayMetrics.density / w
                 val before = strokes.size
-                strokes.removeAll { st -> (0 until st.third.size / 2).any { k -> Math.hypot((st.third[2 * k] - x).toDouble(), (st.third[2 * k + 1] - y).toDouble()) < r } }
+                // Anywhere along a stroke, not only at its points: a straight line has only two.
+                strokes.removeAll { st ->
+                    val pts = st.third
+                    val reach = r + (if (st.twin != 0) st.second * resources.displayMetrics.density * 1.2f / w else 0f)
+                    (0 until pts.size / 2 - 1).any { k ->
+                        val ax = pts[2 * k]; val ay = pts[2 * k + 1]; val dx = pts[2 * k + 2] - ax; val dy = pts[2 * k + 3] - ay
+                        val l2 = dx * dx + dy * dy
+                        val u = if (l2 <= 0f) 0f else (((x - ax) * dx + (y - ay) * dy) / l2).coerceIn(0f, 1f)
+                        Math.hypot((ax + u * dx - x).toDouble(), (ay + u * dy - y).toDouble()) < reach
+                    }
+                }
                 if (strokes.size != before) commit()
                 parent?.requestDisallowInterceptTouchEvent(true)
                 invalidate()
@@ -1803,11 +1855,12 @@ class StudyBookReaderActivity : BaseActivity() {
                         hold.removeCallbacks(takeHold); hold.postDelayed(takeHold, 450)
                     }
                     current = ArrayList<Float>().apply { add(x); add(y); add(x); add(y) }
-                    free = freePen && !marker && shape == 0; moved = false
+                    free = freePen && !marker && shape == 0 && !double; moved = false
                     sx0 = x; sy0 = y
                     // The highlighter keeps its colour see-through and its band wide.
                     val c = if (marker) (colour and 0x00FFFFFF) or 0x66000000 else colour
-                    strokes.add(Triple(c, if (marker) maxOf(nibDp * 4f, 12f) else nibDp, current!!))
+                    strokes.add(Ink(c, if (marker) maxOf(nibDp * 4f, 12f) else nibDp, current!!,
+                        if (double && !marker && shape == 0) (if (colour2 != 0) colour2 else colour) else 0))
                     downX = e.x; downY = e.y
                 }
                 MotionEvent.ACTION_MOVE -> {
@@ -1925,7 +1978,8 @@ class StudyBookReaderActivity : BaseActivity() {
             val w = pxWidth().toFloat()
             val d = resources.displayMetrics.density
             c.save(); c.translate(0f, -off)
-            for ((col2, wid, pts) in strokes) {
+            for (st in strokes) {
+                val (col2, wid, pts) = st
                 if (pts.size < 4) continue
                 val isMark = (col2 ushr 24) < 0xFF
                 if (isMark != highlights) continue
@@ -1933,6 +1987,18 @@ class StudyBookReaderActivity : BaseActivity() {
                 brush.color = if (isMark) (col2 and 0x00FFFFFF) or (0xB3 shl 24) else col2
                 brush.xfermode = if (isMark) glow else null
                 brush.strokeWidth = wid * d
+                if (st.twin != 0) {
+                    // A double line: two straight lines side by side, the first above (or left of) the second.
+                    val x1 = pts[0] * w; val y1 = pts[1] * w; val x2 = pts[pts.size - 2] * w; val y2 = pts[pts.size - 1] * w
+                    val len = Math.hypot((x2 - x1).toDouble(), (y2 - y1).toDouble()).toFloat().coerceAtLeast(1f)
+                    var nx = -(y2 - y1) / len; var ny = (x2 - x1) / len
+                    if (ny > 0 || (ny == 0f && nx > 0)) { nx = -nx; ny = -ny }
+                    val g = wid * d * 1.1f + 1.5f * d
+                    c.drawLine(x1 + nx * g, y1 + ny * g, x2 + nx * g, y2 + ny * g, brush)
+                    brush.color = st.twin
+                    c.drawLine(x1 - nx * g, y1 - ny * g, x2 - nx * g, y2 - ny * g, brush)
+                    continue
+                }
                 path.reset()
                 path.moveTo(pts[0] * w, pts[1] * w)
                 var i = 2
@@ -1978,10 +2044,10 @@ class StudyBookReaderActivity : BaseActivity() {
         const val EXTRA_AT = "at"
 
         val COLOURS = intArrayOf(
-            0xFFFF375F.toInt(), 0xFFFF9F0A.toInt(), 0xFFFFD60A.toInt(), 0xFF30D158.toInt(),
-            0xFF64D2FF.toInt(), 0xFF2D7FF9.toInt(), 0xFFBF5AF2.toInt(), 0xFFFFFFFF.toInt(),
-            0xFFFF6FD8.toInt(), 0xFFB4F000.toInt(), 0xFF00C7BE.toInt(), 0xFF5E5CE6.toInt(),
-            0xFFA2845E.toInt(), 0xFF8E8E93.toInt(), 0xFFFFB3A7.toInt(), 0xFF000000.toInt(),
+            0xFFFF375F.toInt(), 0xFFFF6B6B.toInt(), 0xFFFFB3A7.toInt(), 0xFFFF9F0A.toInt(), 0xFFFFC46B.toInt(), 0xFFFFD60A.toInt(), 0xFFFFF27A.toInt(), 0xFFB4F000.toInt(),
+            0xFF30D158.toInt(), 0xFF7CF29C.toInt(), 0xFF00C7BE.toInt(), 0xFF6EF0E6.toInt(), 0xFF64D2FF.toInt(), 0xFFA8E4FF.toInt(), 0xFF2D7FF9.toInt(), 0xFF7AA8FF.toInt(),
+            0xFF5E5CE6.toInt(), 0xFF9E9CFF.toInt(), 0xFFBF5AF2.toInt(), 0xFFE0A6FF.toInt(), 0xFFFF6FD8.toInt(), 0xFFFFA8E8.toInt(), 0xFFA2845E.toInt(), 0xFFD9B98C.toInt(),
+            0xFFFFFFFF.toInt(), 0xFFE5E5EA.toInt(), 0xFFC7C7CC.toInt(), 0xFF8E8E93.toInt(), 0xFF636366.toInt(), 0xFF3A3A3C.toInt(), 0xFF1C1C1E.toInt(), 0xFF000000.toInt(),
         )
 
         val TOPICS = arrayOf(

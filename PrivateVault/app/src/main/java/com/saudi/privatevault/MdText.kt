@@ -30,16 +30,18 @@ object MdText {
                 out.setSpan(StyleSpan(Typeface.BOLD), s, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                 i = e + 2
             }
-            // C_L, V_so: the index small and low, as printed.
+            // C_L, V_so: a short index small and low, as printed. A longer one is a word (W_excess):
+            // it is written out after a space, never cut into a subscript and the rest of the word.
             var k = out.indexOf('_', start)
             while (k in start until out.length - 1) {
                 var e = k + 1
-                while (e < out.length && out[e].isLetterOrDigit() && e - k <= 3) e++
-                if (e > k + 1) {
+                while (e < out.length && out[e].isLetterOrDigit()) e++
+                val n = e - k - 1
+                if (n in 1..3 && k > start && out[k - 1].isLetterOrDigit()) {
                     out.delete(k, k + 1)
                     out.setSpan(android.text.style.SubscriptSpan(), k, e - 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                     out.setSpan(RelativeSizeSpan(0.75f), k, e - 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                }
+                } else if (n > 3) out.replace(k, k + 1, " ")
                 k = out.indexOf('_', k + 1)
             }
             if (heading) {

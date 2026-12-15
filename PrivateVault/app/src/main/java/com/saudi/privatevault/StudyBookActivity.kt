@@ -2095,6 +2095,8 @@ class StudyBookActivity : BaseActivity() {
             page.put("head", prev.optString("head"))
         pages.put(page)
         prefs.edit().putString(KEY, pages.toString()).apply()
+        // Studied and drawn as sketch cards in the background, ready when the page is opened.
+        CardPrep.queue(this, page.optLong("at"))
         if (same) Toast.makeText(this, "Same topic as the page before — kept under $topic", Toast.LENGTH_SHORT).show()
         question.setText(""); mine.setText("")
         clipFile = null; showClip()

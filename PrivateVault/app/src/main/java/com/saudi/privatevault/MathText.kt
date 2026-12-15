@@ -74,5 +74,10 @@ object MathText {
     }
 
     private fun sup(x: String) = if (x.all { it in SUP }) x.map { SUP[it] }.joinToString("") else "^($x)"
-    private fun sub(x: String) = if (x.all { it in SUB }) x.map { SUB[it] }.joinToString("") else "_$x"
+    private fun sub(x: String) = when {
+        x.all { it in SUB } -> x.map { SUB[it] }.joinToString("")
+        x.length <= 3 -> "_$x"
+        // A whole word as the index (W_{excess}): written out, not cut up.
+        else -> " " + x.replace('_', ' ')
+    }
 }
