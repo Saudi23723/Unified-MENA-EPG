@@ -263,13 +263,7 @@
     <display-name>VIP: AD SPORT FIGHT ᴿᴬᵂ</display-name>
     <icon src="https://starzplay-img-prod-ssl.akamaized.net/prd-peg-data/default/images/logos/live/v2/adfight/active/148e429d490678b682f11eb5046f99ca.png" />
   </channel>
-  <programme start="20261215182000 +0000" stop="20261215183000 +0000" channel="Starz_admnadsports1">
-    <title lang="en">Program : 90 Minutes 2026-2027</title>
-    <desc lang="en">Program : 90 Minutes 2026-2027</desc>
-    <category lang="en">Sport</category>
-    <icon src="http://mena-img-cdn-lb.aws.playco.com/admn-ingest-inhouse/ADMNADSPORTS1Y2025MAR/ADMNADSPORTS1Y2025MAR-landscape-poster-v1.jpg" />
-  </programme>
-  <programme start="20261215183000 +0000" stop="20261215190000 +0000" channel="Starz_admnadsports1">
+  <programme start="20261215184000 +0000" stop="20261215190000 +0000" channel="Starz_admnadsports1">
     <title lang="en">Sport Confidential (Ar) 2026</title>
     <desc lang="en">Sport Confidential (Ar) 2026</desc>
     <category lang="en">Sport</category>
@@ -683,7 +677,13 @@
     <category lang="en">Sport</category>
     <icon src="http://mena-img-cdn-lb.aws.playco.com/admn-ingest-inhouse/ADMNADSPORTS1Y2025MAR/ADMNADSPORTS1Y2025MAR-landscape-poster-v1.jpg" />
   </programme>
-  <programme start="20261215182000 +0000" stop="20261215190000 +0000" channel="Starz_admnadsports2">
+  <programme start="20261219183000 +0000" stop="20261220023000 +0000" channel="Starz_admnadsports1">
+    <title lang="en">Program: Full Time 2026-2027</title>
+    <desc lang="en">Program: Full Time 2026-2027</desc>
+    <category lang="en">Sport</category>
+    <icon src="http://mena-img-cdn-lb.aws.playco.com/admn-ingest-inhouse/ADMNADSPORTS1Y2025MAR/ADMNADSPORTS1Y2025MAR-landscape-poster-v1.jpg" />
+  </programme>
+  <programme start="20261215184000 +0000" stop="20261215190000 +0000" channel="Starz_admnadsports2">
     <title lang="en">Special Program: Liwa International Festival 2026</title>
     <desc lang="en">Special Program: Liwa International Festival 2026</desc>
     <category lang="en">Sport</category>
@@ -989,7 +989,7 @@
     <category lang="en">Sport</category>
     <icon src="http://mena-img-cdn-lb.aws.playco.com/admn-ingest-inhouse/ADMNADSPORTS2Y2025MAR/ADMNADSPORTS2Y2025MAR-landscape-poster-v1.jpg" />
   </programme>
-  <programme start="20261215182000 +0000" stop="20261215200000 +0000" channel="Starz_starzplaysports1">
+  <programme start="20261215184000 +0000" stop="20261215200000 +0000" channel="Starz_starzplaysports1">
     <title lang="en">Atalanta X Genoa - Serie A</title>
     <title lang="ar">أتالانتا × جنوى - الدوري الإيطالي</title>
     <desc lang="en">Get ready for the excitement of Serie A, as Italy’s top clubs battle for the Scudetto, European qualification, and survival in the fight against relegation.</desc>
@@ -1566,7 +1566,7 @@
     <category lang="en">Sport</category>
     <icon src="https://starzplay-epg-prod-ssl.akamaized.net/poster_streaming/EPG534880_landscape10-5cd11f7a-e3e3-4f71-b1b6-cd124a55b729.jpg" />
   </programme>
-  <programme start="20261215182000 +0000" stop="20261215210200 +0000" channel="Starz_golflife">
+  <programme start="20261215184000 +0000" stop="20261215210200 +0000" channel="Starz_golflife">
     <title lang="en">AfrAsia Bank Mauritius Open, Final Round - DP World Tour Golf</title>
     <title lang="ar">دي بي ورلد تور غولف</title>
     <desc lang="en">Professional golf players from around the world participate in the DP World Tour in order to achieve glory and win the coveted golf trophy.</desc>
@@ -1891,7 +1891,7 @@
     <category lang="en">Sport</category>
     <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/aVwv7lIK.jpg" />
   </programme>
-  <programme start="20261215182000 +0000" stop="20261215184300 +0000" channel="Starz_cricbuzz1">
+  <programme start="20261215184000 +0000" stop="20261215184300 +0000" channel="Starz_cricbuzz1">
     <title lang="en">South Africa vs Bangladesh: 3rd ODI - Cricket Highlights</title>
     <title lang="ar">كريكيت هايلايتس</title>
     <desc lang="en">Highlights of a cricket match wherein teams compete against each other in order to emerge victorious and win the coveted title.</desc>
@@ -2759,7 +2759,14 @@
     <category lang="en">Sport</category>
     <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/fWTPPMwI.jpg" />
   </programme>
-  <programme start="20261215182000 +0000" stop="20261215193000 +0000" channel="Starz_starzplaysports2">
+  <programme start="20261219182500 +0000" stop="20261219190300 +0000" channel="Starz_cricbuzz1">
+    <title lang="en">1st ODI: South Africa v Australia - One-Day International Cricket</title>
+    <title lang="ar">ون-داي إنترناشونال كريكيت</title>
+    <desc lang="en">An extensive and thorough coverage of one-day cricket matches contested by various international teams from across the globe.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p8509066_b_h10_ab.jpg" />
+  </programme>
+  <programme start="20261215184000 +0000" stop="20261215193000 +0000" channel="Starz_starzplaysports2">
     <title lang="en">Inter Milan X Torino - Serie A</title>
     <title lang="ar">إنتر ميلان × تورينو - الدوري الإيطالي</title>
     <desc lang="en">Get ready for the excitement of Serie A, as Italy’s top clubs battle for the Scudetto, European qualification, and survival in the fight against relegation.</desc>
@@ -3314,7 +3321,7 @@
     <category lang="en">Sport</category>
     <icon src="https://starzplay-epg-prod-ssl.akamaized.net/poster_streaming/EPG534883_landscape10-e05946c0-4a16-41e7-815a-fb6510e3c15b.jpg" />
   </programme>
-  <programme start="20261215182000 +0000" stop="20261215193500 +0000" channel="Starz_starzplaysport1">
+  <programme start="20261215184000 +0000" stop="20261215193500 +0000" channel="Starz_starzplaysport1">
     <title lang="en">Diani X Zouad - Main Card - PFL MENA</title>
     <title lang="ar">دياني × زواد - بطاقة رئيسية - مقاتلة محترفي الشرق الأوسط وشمال أفريقيا</title>
     <desc lang="en">Stay tuned for the professional fighters league matches in the Middle East and North Africa region.</desc>
@@ -3832,14 +3839,7 @@
     <category lang="en">Sport</category>
     <icon src="https://starzplay-epg-prod-ssl.akamaized.net/poster_streaming/EPG534901_landscape10-1111f53a-9d65-4bb1-a282-273643a14ebc.jpg" />
   </programme>
-  <programme start="20261215182000 +0000" stop="20261215183000 +0000" channel="Starz_adsportsasia01">
-    <title lang="en">Max Power</title>
-    <title lang="ar">ماكس باور</title>
-    <desc lang="en">This program features highlights and up-to-the-minute news from international motorsport events.</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://starzplay-epg-prod-ssl.akamaized.net/poster_streaming/EPG202614_landscape10_MASTER293380.jpg" />
-  </programme>
-  <programme start="20261215183000 +0000" stop="20261215193000 +0000" channel="Starz_adsportsasia01">
+  <programme start="20261215184000 +0000" stop="20261215193000 +0000" channel="Starz_adsportsasia01">
     <title lang="en">Final Score</title>
     <title lang="ar">فاينل سكور</title>
     <desc lang="en">This is your ultimate guide to the fixture, decisions and match schedules of the much-awaited ADNOC Premiere League, don't miss it!</desc>
@@ -4532,7 +4532,7 @@
     <category lang="en">Sport</category>
     <icon src="https://starzplay-epg-prod-ssl.akamaized.net/poster_streaming/EPG519746_landscape10-6f14e6aa-a693-4c54-8991-7b9457b51fa3.jpg" />
   </programme>
-  <programme start="20261215182000 +0000" stop="20261215185700 +0000" channel="Starz_criclife1">
+  <programme start="20261215184000 +0000" stop="20261215185700 +0000" channel="Starz_criclife1">
     <title lang="en">TATA IPL 2026: Sunrisers Hyderabad vs. Rajasthan Royals - Prime Time Smash</title>
     <desc lang="en">TATA IPL 2026: Sunrisers Hyderabad vs. Rajasthan Royals - Prime Time Smash</desc>
     <category lang="en">Sport</category>
@@ -4894,7 +4894,7 @@
     <category lang="en">Sport</category>
     <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/qhMTsLhi.jpg" />
   </programme>
-  <programme start="20261215182000 +0000" stop="20261215184200 +0000" channel="Starz_criclife3">
+  <programme start="20261215184000 +0000" stop="20261215184200 +0000" channel="Starz_criclife3">
     <title lang="en">South Africa vs Bangladesh: 3rd ODI - Cricket Highlights</title>
     <title lang="ar">كريكيت هايلايتس</title>
     <desc lang="en">Highlights of a cricket match wherein teams compete against each other in order to emerge victorious and win the coveted title.</desc>
@@ -5468,7 +5468,7 @@
     <category lang="en">Sport</category>
     <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/WklLHqAg.jpg" />
   </programme>
-  <programme start="20261215182000 +0000" stop="20261215184500 +0000" channel="Starz_adsportsasia02">
+  <programme start="20261215184000 +0000" stop="20261215184500 +0000" channel="Starz_adsportsasia02">
     <title lang="en">Shaikh Zayed Heritage Festival</title>
     <title lang="ar">مهرجان الشيخ زايد للتراث</title>
     <desc lang="en">A comprehensive coverage of activities carried out within Sheikh Zayed Heritage Festival that is held yearly in recognition of late Sheikh Zayed's pivotal role to preserve the nation's history.</desc>
@@ -6014,7 +6014,7 @@
     <category lang="en">Sport</category>
     <icon src="https://starzplay-epg-prod-ssl.akamaized.net/poster_streaming/EPG519745_landscape10-34aa5344-9cac-4b81-849f-3cf7e27b65cf.jpg" />
   </programme>
-  <programme start="20261215182000 +0000" stop="20261215190000 +0000" channel="Starz_redbulltv">
+  <programme start="20261215184000 +0000" stop="20261215190000 +0000" channel="Starz_redbulltv">
     <title lang="en">Red Bull TV</title>
     <desc lang="en">Red Bull TV takes you directly into the real-world communities, personalities and moments that push the boundaries of sports and culture.</desc>
     <category lang="en">Sport</category>
@@ -6596,7 +6596,7 @@
     <category lang="en">Sport</category>
     <icon src="https://evisioneand.com/image/catalog/user-8/Red Bull TV_1920x1080.jpg" />
   </programme>
-  <programme start="20261215182000 +0000" stop="20261215210000 +0000" channel="Starz_daznringside">
+  <programme start="20261215184000 +0000" stop="20261215210000 +0000" channel="Starz_daznringside">
     <title lang="en">To Be Announced</title>
     <desc lang="en">Program information is not yet available</desc>
     <category lang="en">Sport</category>
@@ -6794,7 +6794,7 @@
     <category lang="en">Sport</category>
     <icon src="https://d2fw02wfy9kwvd.cloudfront.net/evision/epg/920X1080/DAZN%20Ringside%201920x1080.jpg" />
   </programme>
-  <programme start="20261215182000 +0000" stop="20261215201007 +0000" channel="Starz_fifaplus">
+  <programme start="20261215184000 +0000" stop="20261215201007 +0000" channel="Starz_fifaplus">
     <title lang="en">Brazil v China PR | Group D | FIFA Women's World Cup China 2007™ | Full Match Replay</title>
     <desc lang="en">Watch the full match replay between Brazil and China PR played at Wuhan Five Rings Sports Center Stadium, Wuhan on Saturday, 15 September 2007 at 20:00.</desc>
     <category lang="en">Sport</category>
@@ -7124,13 +7124,7 @@
     <category lang="en">Sport</category>
     <icon src="https://partner-upload-assets.wurl.com/sysdata_s_p_a/72820.jpg" />
   </programme>
-  <programme start="20261215182000 +0000" stop="20261215183800 +0000" channel="Starz_criclifewoman">
-    <title lang="en">2026: Sri Lanka vs Bangladesh - Women's Asia Cup Highlights</title>
-    <desc lang="en">Highlights of the matches played during the 2024 edition of the Women's Asia Cup, an international cricket tournament wherein teams compete to win the trophy.</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/H9DhuVsS.jpg" />
-  </programme>
-  <programme start="20261215183800 +0000" stop="20261215190800 +0000" channel="Starz_criclifewoman">
+  <programme start="20261215184000 +0000" stop="20261215190800 +0000" channel="Starz_criclifewoman">
     <title lang="en">2026: Pakistan vs Hong Kong - Women's Asia Cup Highlights</title>
     <desc lang="en">Highlights of the matches played during the 2024 edition of the Women's Asia Cup, an international cricket tournament wherein teams compete to win the trophy.</desc>
     <category lang="en">Sport</category>
@@ -7821,13 +7815,14 @@
     <category lang="en">Sport</category>
     <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/H9DhuVsS.jpg" />
   </programme>
-  <programme start="20261215182000 +0000" stop="20261215183000 +0000" channel="Starz_abudhabisportshdr">
-    <title lang="en">Abu Dhabi Sports HDR</title>
-    <desc lang="en">Abu Dhabi Sports HDR</desc>
+  <programme start="20261219183000 +0000" stop="20261219203000 +0000" channel="Starz_criclifewoman">
+    <title lang="en">Sports Programme</title>
+    <title lang="ar">سبورتس بروغرام</title>
+    <desc lang="en">Bringing thrilling sports action, expert insights and key highlights from major tournaments, capturing the excitement of competitive athletics.</desc>
     <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/xVZXeYBL.jpg" />
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/H9DhuVsS.jpg" />
   </programme>
-  <programme start="20261215183000 +0000" stop="20261215193000 +0000" channel="Starz_abudhabisportshdr">
+  <programme start="20261215184000 +0000" stop="20261215193000 +0000" channel="Starz_abudhabisportshdr">
     <title lang="en">Abu Dhabi Sports HDR</title>
     <desc lang="en">Abu Dhabi Sports HDR</desc>
     <category lang="en">Sport</category>
@@ -8403,7 +8398,13 @@
     <category lang="en">Sport</category>
     <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/xVZXeYBL.jpg" />
   </programme>
-  <programme start="20261215182000 +0000" stop="20261215190000 +0000" channel="Starz_admnyastv">
+  <programme start="20261219183000 +0000" stop="20261219193000 +0000" channel="Starz_abudhabisportshdr">
+    <title lang="en">Abu Dhabi Sports HDR</title>
+    <desc lang="en">Abu Dhabi Sports HDR</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/xVZXeYBL.jpg" />
+  </programme>
+  <programme start="20261215184000 +0000" stop="20261215190000 +0000" channel="Starz_admnyastv">
     <title lang="en">Special Program: FEI Endurance World Championship</title>
     <desc lang="en">Special Program: FEI Endurance World Championship 2026</desc>
     <category lang="en">Sport</category>
@@ -8829,13 +8830,13 @@
     <category lang="en">Sport</category>
     <icon src="http://mena-img-cdn-lb.aws.playco.com/admn-ingest-inhouse/ADMNYASY2025MAR/ADMNYASY2025MAR-landscape-poster-v1.jpg" />
   </programme>
-  <programme start="20261218190000 +0000" stop="20261219182000 +0000" channel="Starz_admnyastv">
+  <programme start="20261218190000 +0000" stop="20261219184000 +0000" channel="Starz_admnyastv">
     <title lang="en">Program : Saheel 2026-2027</title>
     <desc lang="en">Program : Saheel 2026-2027</desc>
     <category lang="en">Sport</category>
     <icon src="http://mena-img-cdn-lb.aws.playco.com/admn-ingest-inhouse/ADMNYASY2025MAR/ADMNYASY2025MAR-landscape-poster-v1.jpg" />
   </programme>
-  <programme start="20261215182000 +0000" stop="20261215210000 +0000" channel="Starz_adfight">
+  <programme start="20261215184000 +0000" stop="20261215210000 +0000" channel="Starz_adfight">
     <title lang="en">UAE Kickboxing Championship 2026</title>
     <desc lang="en">UAE Kickboxing Championship 2026</desc>
     <category lang="en">Sport</category>
