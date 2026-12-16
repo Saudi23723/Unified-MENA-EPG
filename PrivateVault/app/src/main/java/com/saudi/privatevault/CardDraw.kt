@@ -121,7 +121,7 @@ You draw it as ONE complete SVG, the quality of a professional aviation textbook
             Gemini.chat(ctx, listOf(Gemini.Turn(true, ask, img)), deep = true,
                 system = "You are a meticulous aviation illustrator and editor. Reply with the corrected SVG only.") { }
         } catch (e: Exception) { null } ?: return null
-        val raw = ans.text
+        val raw = ans.text.orEmpty()
         val a = raw.indexOf("<svg"); val b = raw.lastIndexOf("</svg>")
         return if (a >= 0 && b > a) raw.substring(a, b + 6) else null
     }
