@@ -24,11 +24,6 @@
     <display-name lang="en">Hub Premier 6</display-name>
     <icon src="https://poster.starhubgo.com/Linear_Channels2/226_1920x1080_HTV.png?w=272" />
   </channel>
-  <programme start="20261215190000 +0000" stop="20261215193000 +0000" channel="HubPremier1.sg">
-    <title lang="en">MATCH HIGHLIGHTS 26/27 MW15 Hull City v Tottenham Hotspur</title>
-    <desc lang="en">Each Premier League game from the 2026/27 season condensed into an individual 26-minute highlights show.</desc>
-    <category lang="en">Sport</category>
-  </programme>
   <programme start="20261215193000 +0000" stop="20261215200000 +0000" channel="HubPremier1.sg">
     <title lang="en">THE FINAL WORD - MON 14 DEC</title>
     <desc lang="en">Linked to Monday night fixtures, Michael Owen and special guests will join Steve Bower to give the definitive verdict on the weekend's action.</desc>
@@ -639,6 +634,11 @@
     <desc lang="en">Live match action from the latest match round of the Premier League, with insight, analysis, and reaction from our expert panel of studio guests.</desc>
     <category lang="en">Sport</category>
   </programme>
+  <programme start="20261219193000 +0000" stop="20261219200000 +0000" channel="HubPremier1.sg">
+    <title lang="en">PREMIER LEAGUE LIVE</title>
+    <desc lang="en">Highlight match action from the Premier League's 2026/27 season.</desc>
+    <category lang="en">Sport</category>
+  </programme>
   <programme start="20261215160000 +0000" stop="20261215220000 +0000" channel="HubPremier2.sg">
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
@@ -773,6 +773,11 @@
   <programme start="20261219190000 +0000" stop="20261219193000 +0000" channel="HubPremier2.sg">
     <title lang="en">PL Rewind 2026/27</title>
     <desc lang="en">Martin Keown won three Premier League titles with Arsenal, making more than 400 appearances for the Gunners. Keown looks back at those three title seasons, including some memorable clashes with Manchester United.</desc>
+    <category lang="en">Sport</category>
+  </programme>
+  <programme start="20261219193000 +0000" stop="20261219200000 +0000" channel="HubPremier2.sg">
+    <title lang="en">PL Stories 2026/27</title>
+    <desc lang="en">PL Stories takes to the red carpet for a special evening celebrating the Premier League Hall of Fame, as two new inductees are unveiled and welcomed into one of football's most exclusive clubs. We meet the latest additions and hear what it means to have their extraordinary careers recognised alongside some of the greatest names in Premier League history.</desc>
     <category lang="en">Sport</category>
   </programme>
   <programme start="20261215160000 +0000" stop="20261215220000 +0000" channel="HubPremier3.sg">
