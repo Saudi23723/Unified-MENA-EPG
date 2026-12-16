@@ -51,7 +51,7 @@ object TvUi {
 
     /** every button each bar can have, in the app's own order (for Settings › Customize the player bar) */
     private val LIVE_KEYS = listOf("Search", "Settings", "Display", "Multiview", "Record", "Audio", "Night mode", "Subtitles", "Quality",
-        "TV Guide", "Decoder", "Small window", "Timeshift", "From the start", "Mute", "Sleep timer", "Audio sync", "Lock remote", "Report problem")
+        "TV Guide", "Decoder", "Small window", "From the start", "Mute", "Sleep timer", "Audio sync", "Lock remote", "Report problem")
     private val VOD_KEYS = listOf("Small window", "Episodes", "Story", "Display", "Audio", "Subtitles", "Audio sync", "Speed", "Mute", "My list",
         "Next episode", "From start", "Sleep timer", "Lock remote", "Report problem", "Decoder", "Night mode", "Info")
     fun savedOrder(a: Activity, screen: String): List<String> {

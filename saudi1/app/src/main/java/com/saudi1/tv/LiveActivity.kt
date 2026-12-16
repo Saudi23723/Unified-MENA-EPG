@@ -427,7 +427,6 @@ class LiveActivity : BaseActivity() {
             .setMimeType(androidx.media3.common.MimeTypes.APPLICATION_M3U8).setLiveConfiguration(liveCfg).build() else MediaItem.fromUri(u))
         lag = 0; bufStart = 0
         player.setPlaybackSpeed(1f)
-        if (!noShift && shiftAlways && canShift(c) && !usingHls) { playShift(c, u, paused = false); return }
         player.prepare()
         player.playWhenReady = true
     }
@@ -439,7 +438,7 @@ class LiveActivity : BaseActivity() {
     private var shifting = false
     private var shiftJob: Job? = null
     private var shiftTv: TextView? = null
-    private val shiftAlways get() = App.prefs.getBoolean("timeshift", false)
+    private val shiftAlways get() = false   // Timeshift taken out (owner, 16 Dec 2026)
     private fun canShift(c: Channel) = c.url.isEmpty()
 
     private fun stopShift() {
@@ -859,12 +858,6 @@ class LiveActivity : BaseActivity() {
             toast("Decoder: " + if (Players.softwareVideo) "Software" else "Hardware")
         }
         if (Pip.can(this) && playing != null) tiles += TvUi.Tile("⧉", "Small window", "") { menus.close(); optBar = null; if (!full) setFull(true); Pip.enter(this) }
-        tiles += TvUi.Tile("«", "Timeshift", if (shiftAlways) "On" else "Off") {
-            App.prefs.edit().putBoolean("timeshift", !shiftAlways).apply()
-            menus.close(); optBar = null
-            toast(if (shiftAlways) "Timeshift on: pause and go back up to an hour" else "Timeshift off: Pause still works")
-            playing?.let { if (!shifting || !shiftAlways) start(it) }
-        }
         playing?.takeIf { it.archive > 0 }?.let { c ->
             tiles += TvUi.Tile("↺", "From the start", "") {
                 val t = System.currentTimeMillis() / 1000
@@ -1156,11 +1149,6 @@ class LiveActivity : BaseActivity() {
                 if (e.keyCode == KeyEvent.KEYCODE_BACK) { if (e.action == KeyEvent.ACTION_UP) closeTs(); return true }
                 return super.dispatchKeyEvent(e)
             }
-            // ▼ on the options bar: the playback bar (Pause, back, LIVE), the last one down
-            if (top != null && top === optBar && full && e.keyCode == KeyEvent.KEYCODE_DPAD_DOWN && tsAvailable()) {
-                if (e.action == KeyEvent.ACTION_DOWN && e.repeatCount == 0) { menus.pop(); optBar = null; tsBar() }
-                return true
-            }
             // ▲ on the options bar: back up to what is on and the last channels (full screen)
             if (top != null && top === optBar && full && e.keyCode == KeyEvent.KEYCODE_DPAD_UP) {
                 if (e.action == KeyEvent.ACTION_DOWN && e.repeatCount == 0) { menus.pop(); optBar = null; okPanel() }
@@ -1197,12 +1185,7 @@ class LiveActivity : BaseActivity() {
                 KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_GUIDE -> { if (down) showEpgPanel(); return true }
                 KeyEvent.KEYCODE_INFO -> { if (down) showBanner(); return true }
                 KeyEvent.KEYCODE_MENU -> { if (down) options(); return true }
-                // the remote's own Play / Pause, ⏪ ⏩: Timeshift
-                KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE -> { if (down && e.repeatCount == 0) { if (player.playWhenReady) pauseLive() else playLive() }; return true }
-                KeyEvent.KEYCODE_MEDIA_PAUSE -> { if (down && e.repeatCount == 0) pauseLive(); return true }
-                KeyEvent.KEYCODE_MEDIA_PLAY -> { if (down && e.repeatCount == 0) playLive(); return true }
-                KeyEvent.KEYCODE_MEDIA_REWIND -> { if (down) seekShift(-30_000); return true }
-                KeyEvent.KEYCODE_MEDIA_FAST_FORWARD -> { if (down) seekShift(30_000); return true }
+
                 KeyEvent.KEYCODE_BACK -> { if (!down) setFull(false); return true }
             }
         }
