@@ -660,6 +660,63 @@ units.forEach(function(o){var r=rect(o);if(r.y<8)move(o,8-r.y);if(r.y+r.h>H-8)mo
 r=rect(o);if(!(o.box&&o.el===o.t)){if(r.x+r.w>W-8)move(o,0,W-8-r.x-r.w);r=rect(o);if(r.x<8)move(o,0,8-r.x);}});
 }catch(x){}}"""
 
+    /**
+     * The drawing's labels, set by the app: each in a white box with a dot on its part and a leader line, tried in many
+     * places around its point and put where it overlaps no other label, no other point and no other line, inside the picture.
+     */
+    private const val PLACE = """function place(s){try{
+var d=s.querySelector('#labels');if(!d)return;var L=JSON.parse(d.textContent||'[]');if(!L.length)return;
+var vb=s.viewBox&&s.viewBox.baseVal;var W=vb&&vb.width?vb.width:1600,H=vb&&vb.height?vb.height:900,X0=vb?vb.x:0,Y0=vb?vb.y:0;
+var NS='http://www.w3.org/2000/svg',M=18,P=W/1600;
+function mk(t,a){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);return e;}
+var lay=mk('g',{'class':'lbls'});s.appendChild(lay);
+var lines=mk('g',{});var dots=mk('g',{});var boxes=mk('g',{});lay.appendChild(lines);lay.appendChild(dots);lay.appendChild(boxes);
+var placed=[],legs=[];
+function hit(a,b,m){return a.x<b.x+b.w+m&&b.x<a.x+a.w+m&&a.y<b.y+b.h+m&&b.y<a.y+a.h+m;}
+function cross(p1,p2,p3,p4){function o(a,b,c){return (b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);}
+return o(p1,p2,p3)*o(p1,p2,p4)<0&&o(p3,p4,p1)*o(p3,p4,p2)<0;}
+function segBox(p,q,r){if(p.x>r.x&&p.x<r.x+r.w&&p.y>r.y&&p.y<r.y+r.h)return true;var c=[{x:r.x,y:r.y},{x:r.x+r.w,y:r.y},{x:r.x+r.w,y:r.y+r.h},{x:r.x,y:r.y+r.h}];
+for(var i=0;i<4;i++)if(cross(p,q,c[i],c[(i+1)%4]))return true;return false;}
+function edge(r,p){var cx=Math.max(r.x,Math.min(p.x,r.x+r.w)),cy=Math.max(r.y,Math.min(p.y,r.y+r.h));return {x:cx,y:cy};}
+var ctm=s.getScreenCTM();var big=W*H*0.6;
+function busy(r){if(!ctm)return 0;var n=0;for(var u=0;u<3;u++)for(var v=0;v<3;v++){var x=r.x+r.w*(0.15+0.35*u),y=r.y+r.h*(0.15+0.35*v);
+var q=s.createSVGPoint();q.x=x;q.y=y;q=q.matrixTransform(ctm);var es=document.elementsFromPoint(q.x,q.y);
+for(var m=0;m<es.length;m++){var e=es[m];if(e===s||!s.contains(e)||e.closest('.lbls'))continue;
+try{var b=e.getBBox();if(b.width*b.height>big)continue;}catch(z){continue;}n++;break;}}return n;}
+var pts=L.map(function(l){return {x:Math.max(X0,Math.min(X0+W,+l.x)),y:Math.max(Y0,Math.min(Y0+H,+l.y))};});
+L.forEach(function(l,i){var fs=40*P;var g=mk('g',{});var txt=mk('text',{'font-size':fs,'font-weight':'600','fill':'#1f2a44','font-family':'sans-serif'});
+var words=String(l.t).split(/\s+/);var lines2=[words.join(' ')];g.appendChild(txt);boxes.appendChild(g);
+txt.textContent=lines2[0];var tw=txt.getComputedTextLength();
+if(tw>W*0.34&&words.length>1){var h=Math.ceil(words.length/2);lines2=[words.slice(0,h).join(' '),words.slice(h).join(' ')];}
+while(txt.firstChild)txt.removeChild(txt.firstChild);
+lines2.forEach(function(t,k){var sp=mk('tspan',{x:0,dy:k?fs*1.15:0});sp.textContent=t;txt.appendChild(sp);});
+var bb=txt.getBBox();var pw=bb.width+28*P,ph=bb.height+18*P;
+var a=pts[i],best=null,bs=1e9;
+var dist=[170,240,320,410,500,130].map(function(v){return v*P;});
+for(var di=0;di<dist.length;di++)for(var k=0;k<16;k++){var an=k*Math.PI/8-Math.PI/2;
+var cx=a.x+Math.cos(an)*dist[di],cy=a.y+Math.sin(an)*dist[di]*0.75;
+var r={x:cx-pw/2,y:cy-ph/2,w:pw,h:ph};
+if(r.x<X0+M||r.y<Y0+M||r.x+r.w>X0+W-M||r.y+r.h>Y0+H-M)continue;
+var sc=dist[di]/P*0.6;var bad=false;
+placed.forEach(function(o){if(hit(r,o,16*P))bad=true;});if(bad)continue;
+pts.forEach(function(q,j){if(q.x>r.x-14*P&&q.x<r.x+r.w+14*P&&q.y>r.y-14*P&&q.y<r.y+r.h+14*P)sc+=j===i?2000:900;});
+var e=edge(r,a);legs.forEach(function(s2){if(cross(a,e,s2.a,s2.b))sc+=500;});
+placed.forEach(function(o){if(segBox(a,e,o))sc+=700;});
+if(sc<bs)sc+=busy(r)*90;
+legs.forEach(function(s2){if(segBox(s2.a,s2.b,r))sc+=600;});
+if(sc<bs){bs=sc;best=r;}}
+if(!best){var r0={x:Math.max(X0+M,Math.min(X0+W-M-pw,a.x-pw/2)),y:a.y<Y0+H/2?Y0+M:Y0+H-M-ph,w:pw,h:ph};
+for(var t=0;t<30&&placed.some(function(o){return hit(r0,o,12*P)});t++){r0.x+=(a.x<X0+W/2?1:-1)*(pw*0.5+10);
+if(r0.x<X0+M||r0.x+pw>X0+W-M){r0.x=Math.max(X0+M,Math.min(X0+W-M-pw,r0.x));r0.y+=(a.y<Y0+H/2?1:-1)*(ph+12*P);}}best=r0;}
+placed.push(best);var e=edge(best,a);legs.push({a:a,b:e});
+lines.appendChild(mk('line',{x1:a.x,y1:a.y,x2:e.x,y2:e.y,stroke:'#ffffff','stroke-width':7*P,'stroke-linecap':'round','opacity':'0.85'}));
+lines.appendChild(mk('line',{x1:a.x,y1:a.y,x2:e.x,y2:e.y,stroke:'#1f2a44','stroke-width':2.6*P,'stroke-linecap':'round'}));
+dots.appendChild(mk('circle',{cx:a.x,cy:a.y,r:8*P,fill:'#1f2a44',stroke:'#ffffff','stroke-width':3*P}));
+var rc=mk('rect',{x:best.x,y:best.y,width:best.w,height:best.h,rx:12*P,fill:'#ffffff','fill-opacity':'0.95',stroke:'#9fb0c8','stroke-width':2*P});
+g.insertBefore(rc,txt);
+txt.setAttribute('transform','translate('+(best.x+14*P-bb.x)+','+(best.y+9*P-bb.y)+')');});
+}catch(x){}}"""
+
     /** A card's table, laid out by the app: a coloured header, ruled rows, words that wrap inside their cells. */
     private fun tableView(act: Activity, tb: JSONObject): View? {
         val head = tb.optJSONArray("head"); val rows = tb.optJSONArray("rows") ?: return null
@@ -708,7 +765,7 @@ r=rect(o);if(!(o.box&&o.el===o.t)){if(r.x+r.w>W-8)move(o,0,W-8-r.x-r.w);r=rect(o
             settings.loadWithOverviewMode = true
             val page = "<!doctype html><html><head><meta name='viewport' content='width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=8,user-scalable=yes'>" +
                 "<style>html,body{margin:0;background:#fff;height:100%}body{display:flex;align-items:center}svg{width:100%;height:auto;font-family:sans-serif}</style>" +
-                "</head><body>" + svg + "<script>" + TIDY + ";var s=document.querySelector('svg');if(s)tidy(s);</script></body></html>"
+                "</head><body>" + svg + "<script>" + TIDY + ";" + PLACE + ";var s=document.querySelector('svg');if(s){tidy(s);place(s);}</script></body></html>"
             loadDataWithBaseURL(null, page, "text/html", "utf-8", null)
         }
         val frame = FrameLayout(act)
@@ -731,9 +788,10 @@ svg{width:100%;height:100%;display:block;font-family:sans-serif}
 .dr{animation:dr 1.1s ease forwards}.fd{opacity:0;animation:fd .7s ease forwards}
 @keyframes dr{to{stroke-dashoffset:0}}@keyframes fd{to{opacity:1}}</style></head><body>$svg
 <script>$TIDY
+$PLACE
 (function(){var s=document.querySelector('svg');if(!s)return;
 if(!s.getAttribute('preserveAspectRatio'))s.setAttribute('preserveAspectRatio','xMidYMid meet');
-tidy(s);
+tidy(s);place(s);
 var els=s.querySelectorAll('path,line,polyline,polygon,circle,ellipse,rect,text,g>use');var i=0;var n=els.length;var step=Math.min(45,1600/Math.max(1,n));
 els.forEach(function(e){if(e.closest('defs,marker,clipPath,mask,pattern'))return;var d=(i++)*step;
 if(e.tagName=='text'){e.classList.add('fd');e.style.animationDelay=(d+500)+'ms';return;}
