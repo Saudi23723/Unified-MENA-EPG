@@ -567,7 +567,7 @@ class LiveActivity : BaseActivity() {
             val num = TextView(this).apply { text = secs; textSize = 9f; typeface = android.graphics.Typeface.DEFAULT_BOLD; gravity = android.view.Gravity.CENTER; setTextColor(white) }
             if (secs.isNotEmpty()) b.addView(num, FrameLayout.LayoutParams(-1, -1).apply { topMargin = px(4f) })
             fun paint(f: Boolean) {
-                b.background = android.graphics.drawable.GradientDrawable().apply { shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(if (f || big) white else 0x2EFFFFFF) }
+                b.background = android.graphics.drawable.GradientDrawable().apply { shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(if (f) TvUi.FOCUS else if (big) white else 0x2EFFFFFF) }
                 val fg = if (f || big) 0xFF0B0E14.toInt() else white
                 ic.imageTintList = android.content.res.ColorStateList.valueOf(fg); num.setTextColor(fg)
                 b.animate().scaleX(if (f) 1.14f else 1f).scaleY(if (f) 1.14f else 1f).setDuration(110).start()
@@ -593,7 +593,7 @@ class LiveActivity : BaseActivity() {
                 compoundDrawableTintList = android.content.res.ColorStateList.valueOf(0xFFE50914.toInt())
             }
             fun paintL(f: Boolean) {
-                live.background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = px(30f).toFloat(); setColor(if (f) white else 0x2EFFFFFF) }
+                live.background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = px(30f).toFloat(); setColor(if (f) TvUi.FOCUS else 0x2EFFFFFF) }
                 live.setTextColor(if (f) 0xFF0B0E14.toInt() else white)
                 live.animate().scaleX(if (f) 1.08f else 1f).scaleY(if (f) 1.08f else 1f).setDuration(110).start()
             }
@@ -914,7 +914,7 @@ class LiveActivity : BaseActivity() {
     private var sleepAt = 0L
     private var sleepJob: Job? = null
     private fun liveCustomize(at: Int) {
-        TvUi.customize(this, "live", liveTiles, { menus.push(it) }, { i -> menus.close(); optBar = null; options(); liveCustomize(i) }, at)
+        menus.close(); optBar = null; TvUi.openCustomize(this, "live")
     }
 
     // ---- OK in full screen (owner, 5 Dec 2026, like TiviMate): the channel now (what it sends, the programme on and
@@ -939,12 +939,12 @@ class LiveActivity : BaseActivity() {
             orientation = android.widget.LinearLayout.VERTICAL
             background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
                 intArrayOf(0x00000000, 0xB3000000.toInt(), 0xF2000000.toInt()))
-            setPadding(px(40f), px(90f), px(40f), px(26f))
+            setPadding(px(40f), px(36f), px(40f), px(14f))
         }
         // the channel: number, name, what it sends (1080P · 50 FPS · STEREO)
         val head = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER_VERTICAL }
-        head.addView(TextView(this).apply { text = "${c.num}"; textSize = 24f; typeface = bold; setTextColor(white); setPadding(0, 0, px(14f), 0) })
-        head.addView(TextView(this).apply { text = c.name; textSize = 24f; typeface = medium; setTextColor(white); maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END },
+        head.addView(TextView(this).apply { text = "${c.num}"; textSize = 20f; typeface = bold; setTextColor(white); setPadding(0, 0, px(14f), 0) })
+        head.addView(TextView(this).apply { text = c.name; textSize = 20f; typeface = medium; setTextColor(white); maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END },
             android.widget.LinearLayout.LayoutParams(-2, -2).apply { weight = 0f })
         val v = player.videoFormat; val a = player.audioFormat
         listOfNotNull(
@@ -959,7 +959,7 @@ class LiveActivity : BaseActivity() {
         }
         box.addView(head)
         // the programme on now, its time, how far it is, and the next one
-        val prog = TextView(this).apply { textSize = 19f; typeface = medium; setTextColor(white); maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END }
+        val prog = TextView(this).apply { textSize = 17f; typeface = medium; setTextColor(white); maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END }
         val span = TextView(this).apply { textSize = 15f; setTextColor(soft) }
         val line = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
             max = 1000; progressDrawable = android.graphics.drawable.LayerDrawable(arrayOf(
@@ -968,7 +968,7 @@ class LiveActivity : BaseActivity() {
             )).apply { setId(0, android.R.id.background); setId(1, android.R.id.progress) }
         }
         val nxt = TextView(this).apply { textSize = 14f; setTextColor(0x99FFFFFF.toInt()); maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END }
-        box.addView(prog, android.widget.LinearLayout.LayoutParams(-1, -2).apply { topMargin = px(10f) })
+        box.addView(prog, android.widget.LinearLayout.LayoutParams(-1, -2).apply { topMargin = px(6f) })
         box.addView(span)
         box.addView(line, android.widget.LinearLayout.LayoutParams(-1, px(4f)).apply { topMargin = px(8f) })
         box.addView(nxt, android.widget.LinearLayout.LayoutParams(-1, -2).apply { topMargin = px(6f) })
@@ -990,14 +990,14 @@ class LiveActivity : BaseActivity() {
         // the last channels watched (up to 7), newest first
         val recents = History.ids().filter { it != c.id }.mapNotNull { Api.byId[it] }.take(7)
         box.addView(TextView(this).apply { text = if (recents.isEmpty()) "No other channel watched yet" else "Last channels"; textSize = 13f; setTextColor(0x99FFFFFF.toInt()) },
-            android.widget.LinearLayout.LayoutParams(-2, -2).apply { topMargin = px(18f); bottomMargin = px(8f) })
+            android.widget.LinearLayout.LayoutParams(-2, -2).apply { topMargin = px(10f); bottomMargin = px(6f) })
         val row = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.HORIZONTAL }
         val tileW = ((resources.displayMetrics.widthPixels - px(80f)) / 7) - px(10f)
         var first: View? = null
         recents.forEach { ch ->
             val tile = android.widget.LinearLayout(this).apply {
                 orientation = android.widget.LinearLayout.VERTICAL; isFocusable = true; isClickable = true
-                setPadding(px(10f), px(10f), px(10f), px(8f))
+                setPadding(px(8f), px(6f), px(8f), px(6f))
             }
             val logo = ImageView(this).apply { scaleType = ImageView.ScaleType.FIT_CENTER }
             LogoBadge.into(logo, ch, 160, 90)
@@ -1009,12 +1009,12 @@ class LiveActivity : BaseActivity() {
                     android.graphics.drawable.ClipDrawable(android.graphics.drawable.GradientDrawable().apply { setColor(0xFF10B981.toInt()) }, android.view.Gravity.START, android.graphics.drawable.ClipDrawable.HORIZONTAL)
                 )).apply { setId(0, android.R.id.background); setId(1, android.R.id.progress) }
             }
-            tile.addView(logo, android.widget.LinearLayout.LayoutParams(-1, px(44f)))
-            tile.addView(name, android.widget.LinearLayout.LayoutParams(-1, -2).apply { topMargin = px(8f) })
+            tile.addView(logo, android.widget.LinearLayout.LayoutParams(-1, px(30f)))
+            tile.addView(name, android.widget.LinearLayout.LayoutParams(-1, -2).apply { topMargin = px(4f) })
             tile.addView(now)
             tile.addView(bar, android.widget.LinearLayout.LayoutParams(-1, px(3f)).apply { topMargin = px(6f) })
             fun paint(f: Boolean) {
-                tile.background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = px(12f).toFloat(); setColor(if (f) white else 0x26FFFFFF) }
+                tile.background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = px(12f).toFloat(); setColor(if (f) TvUi.FOCUS else 0x26FFFFFF) }
                 name.setTextColor(if (f) 0xFF0B0E14.toInt() else white); now.setTextColor(if (f) 0xCC0B0E14.toInt() else soft)
                 tile.animate().scaleX(if (f) 1.06f else 1f).scaleY(if (f) 1.06f else 1f).setDuration(120).start()
             }
@@ -1028,7 +1028,7 @@ class LiveActivity : BaseActivity() {
         box.addView(row)
         stripRecents = row
         box.addView(TextView(this).apply { text = "▼  Options"; textSize = 12f; setTextColor(0x80FFFFFF.toInt()); gravity = android.view.Gravity.CENTER },
-            android.widget.LinearLayout.LayoutParams(-1, -2).apply { topMargin = px(14f) })
+            android.widget.LinearLayout.LayoutParams(-1, -2).apply { topMargin = px(6f) })
         root.addView(box, FrameLayout.LayoutParams(-1, -2, android.view.Gravity.BOTTOM))
         root.alpha = 0f; root.animate().alpha(1f).setDuration(160).start()
         strip = root

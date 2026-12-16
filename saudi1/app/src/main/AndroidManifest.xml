@@ -57,6 +57,7 @@
         <activity android:name=".MultiviewActivity" android:exported="false" android:screenOrientation="sensorLandscape" />
         <activity android:name=".LiveHomeActivity" android:exported="false" android:screenOrientation="sensorLandscape" />
         <activity android:name=".ArrangeActivity" android:exported="false" android:screenOrientation="sensorLandscape" />
+        <activity android:name=".BarArrangeActivity" android:exported="false" android:screenOrientation="sensorLandscape" />
         <activity android:name=".VodActivity" android:exported="false" android:screenOrientation="sensorLandscape" />
         <activity android:name=".VodDetailActivity" android:exported="false" android:screenOrientation="sensorLandscape" />
         <activity android:name=".PlayerActivity" android:exported="false" android:screenOrientation="sensorLandscape"

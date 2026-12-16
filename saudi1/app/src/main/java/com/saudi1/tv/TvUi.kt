@@ -16,6 +16,9 @@ import android.widget.TextView
  *  a bar of icons along the bottom of the picture, and the choices in a panel on the right with round radio marks,
  *  the focused row white. Only views: nothing here touches the player. */
 object TvUi {
+    /** the colour of what is chosen in the players (owner, 16 Dec 2026: "a professional colour", the app's green) */
+    const val FOCUS = 0xFF00D68F.toInt()
+
     /** id: the tile's name for Customize when its label changes (Record / Stop rec.); empty = the label */
     class Tile(val icon: String, val label: String, val value: String, val id: String = "", val action: () -> Unit) {
         val key get() = id.ifEmpty { label }
@@ -44,6 +47,26 @@ object TvUi {
         val out = known.toMutableList()
         base.forEachIndexed { i, t -> if (t.key !in order) { val before = base.getOrNull(i - 1); val at = before?.let { b -> out.indexOf(b) } ?: -1; out.add(at + 1, t) } }
         return out
+    }
+
+    /** every button each bar can have, in the app's own order (for Settings › Customize the player bar) */
+    private val LIVE_KEYS = listOf("Search", "Settings", "Display", "Multiview", "Record", "Audio", "Night mode", "Subtitles", "Quality",
+        "TV Guide", "Decoder", "Small window", "Timeshift", "From the start", "Mute", "Sleep timer", "Audio sync", "Lock remote", "Report problem")
+    private val VOD_KEYS = listOf("Small window", "Episodes", "Story", "Display", "Audio", "Subtitles", "Audio sync", "Speed", "Mute", "My list",
+        "Next episode", "From start", "Sleep timer", "Lock remote", "Report problem", "Decoder", "Night mode", "Info")
+    fun savedOrder(a: Activity, screen: String): List<String> {
+        val all = (if (screen == "live") LIVE_KEYS else VOD_KEYS).filter { (it != "Small window" || Pip.can(a)) && (it != "Lock remote" || !a.isTouch) }
+        return ordered(a, screen, all.map { Tile("", it, "") {} }).map { it.key }
+    }
+    fun savedHidden(screen: String) = hiddenOf(screen)
+    fun saveBar(screen: String, keys: List<String>, hidden: Set<String>) {
+        App.prefs.edit().putString("bar_order_$screen", org.json.JSONArray(keys).toString())
+            .putString("bar_hide_$screen", org.json.JSONArray(hidden.toList()).toString()).apply()
+    }
+    fun resetBar(screen: String) { App.prefs.edit().remove("bar_order_$screen").remove("bar_hide_$screen").apply() }
+    /** Customize opens the Arrange-like screen (Settings › Customize the player bar) */
+    fun openCustomize(a: Activity, screen: String) {
+        a.startActivity(android.content.Intent(a, BarArrangeActivity::class.java).putExtra("tab", if (screen == "live") 0 else 1))
     }
 
     /** the bar's tiles as the viewer arranged them, with "Customize" last */

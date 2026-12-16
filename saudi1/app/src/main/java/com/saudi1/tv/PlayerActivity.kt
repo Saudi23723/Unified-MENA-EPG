@@ -313,8 +313,8 @@ class PlayerActivity : BaseActivity() {
         setPadding((24 * d).toInt(), (12 * d).toInt(), (24 * d).toInt(), (12 * d).toInt())
         fun paint(f: Boolean) {
             background = android.graphics.drawable.GradientDrawable().apply {
-                cornerRadius = 30 * d; setColor(if (f) 0xFFFFFFFF.toInt() else 0xCC14181F.toInt())
-                setStroke((1.5f * d).toInt(), if (f) 0xFFFFFFFF.toInt() else 0x59FFFFFF)
+                cornerRadius = 30 * d; setColor(if (f) TvUi.FOCUS else 0xCC14181F.toInt())
+                setStroke((1.5f * d).toInt(), if (f) TvUi.FOCUS else 0x59FFFFFF)
             }
             setTextColor(if (f) 0xFF0B0E14.toInt() else 0xFFFFFFFF.toInt())
             animate().scaleX(if (f) 1.05f else 1f).scaleY(if (f) 1.05f else 1f).setDuration(120).start()
@@ -416,13 +416,26 @@ class PlayerActivity : BaseActivity() {
         }
         // ▼ once (the bar up): the buttons of the bar can be chosen; ◀ ▶ move, OK presses, ▼ the episodes / the story,
         // ▲ or Back back to the line (owner, 16 Dec 2026)
+        // paused with the bar up: ◀ ▶ go along the bar's buttons (owner, 16 Dec 2026), never seek
+        if (!rowMode && barShown && !player.playWhenReady && !overlayOpen && nextBox == null && skipBtn == null && askBox == null &&
+            (e.keyCode == KeyEvent.KEYCODE_DPAD_LEFT || e.keyCode == KeyEvent.KEYCODE_DPAD_RIGHT)) {
+            if (e.action == KeyEvent.ACTION_DOWN) { enterRow(); rowStep(if (e.keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) 1 else -1) }
+            return true
+        }
         if (rowMode && !overlayOpen && nextBox == null && skipBtn == null) {
             val down = e.action == KeyEvent.ACTION_DOWN
             when (e.keyCode) {
                 KeyEvent.KEYCODE_BACK -> { if (!down) leaveRow(); return true }
                 KeyEvent.KEYCODE_DPAD_UP -> { if (down && e.repeatCount == 0) leaveRow(); return true }
                 KeyEvent.KEYCODE_DPAD_DOWN -> { if (down && e.repeatCount == 0) { leaveRow(); tray() }; return true }
-                KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> { view.showController(); return super.dispatchKeyEvent(e) }
+                KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT -> {
+                    if (down) rowStep(if (e.keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) 1 else -1)
+                    return true
+                }
+                KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> {
+                    if (!down && !e.isCanceled) { view.showController(); currentFocus?.performClick() }
+                    return true
+                }
             }
         }
         // Back with "Next episode" showing: the button goes, the episode plays on
@@ -531,9 +544,7 @@ class PlayerActivity : BaseActivity() {
         pushMenu(TvUi.bar(this, title, TvUi.arranged(this, "vod", tiles) { customize(0) }))
     }
 
-    private fun customize(at: Int) {
-        TvUi.customize(this, "vod", vodTiles(), { pushMenu(it) }, { i -> closeMenus(); options(); customize(i) }, at)
-    }
+    private fun customize(at: Int) { closeMenus(); TvUi.openCustomize(this, "vod") }
 
     /** every tile of the options bar, in the app's own order (the viewer's order and choice: TvUi.arranged) */
     private fun vodTiles(): List<TvUi.Tile> {
@@ -740,8 +751,8 @@ class PlayerActivity : BaseActivity() {
         t.setPadding((16 * d).toInt(), (9 * d).toInt(), (16 * d).toInt(), (9 * d).toInt())
         fun paint(f: Boolean) {
             t.background = android.graphics.drawable.GradientDrawable().apply {
-                cornerRadius = 30 * d; setColor(if (f) 0xFFFFFFFF.toInt() else 0x2EFFFFFF)
-                setStroke((1 * d).toInt(), if (f) 0xFFFFFFFF.toInt() else 0x33FFFFFF)
+                cornerRadius = 30 * d; setColor(if (f) TvUi.FOCUS else 0x2EFFFFFF)
+                setStroke((1 * d).toInt(), if (f) TvUi.FOCUS else 0x33FFFFFF)
             }
             t.setTextColor(if (f) 0xFF0B0E14.toInt() else 0xFFFFFFFF.toInt())
             t.compoundDrawableTintList = android.content.res.ColorStateList.valueOf(t.currentTextColor)
@@ -765,10 +776,8 @@ class PlayerActivity : BaseActivity() {
             val b = view.findViewById<android.widget.ImageButton>(id) ?: continue
             val play = id == androidx.media3.ui.R.id.exo_play_pause
             b.setOnFocusChangeListener { v, f ->
-                if (!play) {
-                    b.backgroundTintList = if (f) android.content.res.ColorStateList.valueOf(0xFFFFFFFF.toInt()) else null
-                    if (f) b.setColorFilter(0xFF0B0E14.toInt()) else b.clearColorFilter()
-                }
+                b.backgroundTintList = if (f) android.content.res.ColorStateList.valueOf(TvUi.FOCUS) else null
+                if (!play) { if (f) b.setColorFilter(0xFF0B0E14.toInt()) else b.clearColorFilter() }
                 v.animate().scaleX(if (f) 1.16f else 1f).scaleY(if (f) 1.16f else 1f).setDuration(110).start()
             }
         }
@@ -843,6 +852,18 @@ class PlayerActivity : BaseActivity() {
         val vs = rowIds.toList().mapNotNull { view.findViewById<View>(it)?.takeIf { v -> v.visibility == View.VISIBLE } }
         vs.forEach { it.isFocusable = true }
         view.findViewById<View>(androidx.media3.ui.R.id.exo_play_pause)?.requestFocus()
+    }
+
+    /** one button along the bar (◀ −1, ▶ +1), from the one chosen (Play when none) */
+    private fun rowStep(dir: Int) {
+        val vs = rowIds.toList().mapNotNull { view.findViewById<View>(it)?.takeIf { v -> v.visibility == View.VISIBLE } }
+        if (vs.isEmpty()) return
+        vs.forEach { it.isFocusable = true }
+        val cur = vs.indexOf(currentFocus).takeIf { it >= 0 } ?: vs.indexOfFirst { it.id == androidx.media3.ui.R.id.exo_play_pause }.coerceAtLeast(0)
+        val first = currentFocus == null || vs.indexOf(currentFocus) < 0
+        val to = if (first) cur else (cur + dir).coerceIn(0, vs.size - 1)
+        vs[to].requestFocus()
+        view.showController()
     }
 
     private fun leaveRow() {
@@ -960,7 +981,7 @@ class PlayerActivity : BaseActivity() {
 
     private fun focusFrame(item: View, pic: View) {
         item.setOnFocusChangeListener { _, fo ->
-            pic.foreground = if (fo) android.graphics.drawable.GradientDrawable().apply { cornerRadius = 12 * d; setColor(0); setStroke((3 * d).toInt(), 0xFFFFFFFF.toInt()) } else null
+            pic.foreground = if (fo) android.graphics.drawable.GradientDrawable().apply { cornerRadius = 12 * d; setColor(0); setStroke((3 * d).toInt(), TvUi.FOCUS) } else null
             item.animate().scaleX(if (fo) 1.06f else 1f).scaleY(if (fo) 1.06f else 1f).setDuration(110).start()
         }
     }
@@ -993,7 +1014,7 @@ class PlayerActivity : BaseActivity() {
         head.addView(TextView(this).apply { text = nameOf(title); textSize = 20f; setTextColor(0xFFFFFFFF.toInt()); setTypeface(typeface, android.graphics.Typeface.BOLD); maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END },
             LinearLayout.LayoutParams(0, -2, 1f))
         // the seasons: a chip each, the one shown white
-        val chips = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val chips = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding((8 * d).toInt(), (8 * d).toInt(), (8 * d).toInt(), (8 * d).toInt()); clipChildren = false; clipToPadding = false }
         for (sn in se.keys) {
             val c = TextView(this).apply { text = "Season $sn"; isFocusable = true; isClickable = true }
             pillStyle(c); c.isFocusable = true
@@ -1002,7 +1023,8 @@ class PlayerActivity : BaseActivity() {
             chips.addView(c, LinearLayout.LayoutParams(-2, -2).apply { marginStart = (8 * d).toInt() })
             if (sn == s) trayChip = c
         }
-        val chipScroll = android.widget.HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(chips) }
+        val chipScroll = android.widget.HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; clipChildren = false; clipToPadding = false; addView(chips) }
+        head.clipChildren = false; head.clipToPadding = false
         head.addView(chipScroll, LinearLayout.LayoutParams(-2, -2))
         box.addView(head)
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding((6 * d).toInt(), (16 * d).toInt(), (6 * d).toInt(), (8 * d).toInt()); clipChildren = false; clipToPadding = false }

@@ -89,6 +89,7 @@ open class SettingsActivity : BaseActivity() {
         }
         val clock = App.prefs.getBoolean("clock", true)
         row("Clock on the picture", if (clock) "On" else "Off") { App.prefs.edit().putBoolean("clock", !clock).apply(); build() }
+        row("Customize the player bar", "Live TV and Movies & Series: which buttons the options bar shows, and their order") { startActivity(android.content.Intent(this, BarArrangeActivity::class.java)) }
         row("Arrange groups and channels", if (Arrange.any) "Your own order · ${Arrange.hiddenGroups.size} groups and ${Arrange.hiddenChannels.size} channels hidden" else "Live TV, Movies and Series: move or hide groups, hide channels") { startActivity(android.content.Intent(this, ArrangeActivity::class.java)) }
         val rs = Reminders.all()
         row("Reminders", if (rs.isEmpty()) "None" else "${rs.size} set") {
