@@ -78,4 +78,6 @@ dependencies {
     implementation("com.alphacephei:vosk-android:0.3.47@aar")
     implementation("net.java.dev.jna:jna:5.13.0@aar")
     implementation("com.google.mlkit:translate:17.0.3")
+    // Renders a card's drawing to a picture so the assistant can look at it and correct it.
+    implementation("com.caverock:androidsvg-aar:1.4")
 }

@@ -73,10 +73,51 @@ You draw it as ONE complete SVG, the quality of a professional aviation textbook
             } catch (e: Exception) { null }
             val raw = ans?.text.orEmpty()
             val a = raw.indexOf("<svg"); val b = raw.lastIndexOf("</svg>")
-            if (a >= 0 && b > a) { card.put("svg", raw.substring(a, b + 6)); return true }
+            if (a >= 0 && b > a) {
+                var svg = raw.substring(a, b + 6)
+                // It looks at what it drew and corrects it, twice at most.
+                for (round in 0..1) { val fixed = review(ctx, card, svg) ?: break; if (fixed == svg) break; svg = fixed }
+                card.put("svg", svg); return true
+            }
             lastProblem = ans?.problem ?: "no drawing in the reply"
         }
         return false
+    }
+
+    /** The drawing as it really looks, as a JPEG (null when it cannot be drawn here). */
+    private fun picture(svg: String): ByteArray? = try {
+        val doc = com.caverock.androidsvg.SVG.getFromString(svg)
+        val w = 1280; val h = 720
+        doc.setDocumentWidth(w.toFloat()); doc.setDocumentHeight(h.toFloat())
+        val bm = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
+        val c = android.graphics.Canvas(bm); c.drawColor(0xFFFFFFFF.toInt())
+        doc.renderToCanvas(c)
+        val out = java.io.ByteArrayOutputStream()
+        bm.compress(android.graphics.Bitmap.CompressFormat.JPEG, 85, out); bm.recycle()
+        out.toByteArray()
+    } catch (e: Throwable) { null }
+
+    /** Shows the assistant its own drawing and has it corrected; null when nothing came back. */
+    private fun review(ctx: Context, card: JSONObject, svg: String): String? {
+        val img = picture(svg) ?: return null
+        val c = JSONObject(card.toString()); for (k in listOf("ink", "svg", "ar", "explain_ar", "sketch")) c.remove(k)
+        val ask = "The image is how your SVG drawing below really renders. Inspect the IMAGE closely, like a strict editor and an FAA " +
+            "examiner, and list to yourself every fault:\n" +
+            "1. any text touching or overlapping other text, a label box, a line, an arrow or a shape; any line or arrow crossing a word;\n" +
+            "2. any text cut off at the picture's edge, or spilling out of its box or table cell;\n" +
+            "3. any table whose values sit in the wrong row or column, or whose columns are not aligned;\n" +
+            "4. any fact, number or term that is wrong for the card and FAA sources (PHAK, AIM, 14 CFR);\n" +
+            "5. anything drawn badly or unrecognisably (aircraft, instruments, clouds, terrain), or an empty, cluttered or confusing area.\n" +
+            "Then rewrite the SVG fixing every fault: move labels into clear space, shorten them, resize boxes and cells to fit, keep 30 units " +
+            "from every edge, redraw what is wrong. Keep what is good. Reply with ONLY the complete corrected SVG, from <svg to </svg>.\n\n" +
+            RULES + "\n\nTHE CARD:\n" + c.toString().take(4000) + "\n\nYOUR SVG:\n" + svg
+        val ans = try {
+            Gemini.chat(ctx, listOf(Gemini.Turn(true, ask, img)), deep = true,
+                system = "You are a meticulous aviation illustrator and editor. Reply with the corrected SVG only.") { }
+        } catch (e: Exception) { null } ?: return null
+        val raw = ans.text
+        val a = raw.indexOf("<svg"); val b = raw.lastIndexOf("</svg>")
+        return if (a >= 0 && b > a) raw.substring(a, b + 6) else null
     }
 
     /** Draws it in the background; [done] is told on the main thread. One drawing per card at a time. */
