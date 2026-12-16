@@ -585,13 +585,20 @@ def add_playlist_guide_to(root, published: str) -> int:
         root.insert(at, ch)
         at += 1
         chosen.add(cid)
-    # Only rows that have not already ended. The source carries a full
-    # backlog (a whole past day of aired programmes is ~a third of it), and
-    # alkass_epg.xml rides to GitHub, which rejects a file over 100 MB — the
-    # backlog alone pushed it to 103 MB and the whole "Build every EPG" push
-    # failed (owner, 11 Dec 2026). Past rows help no viewer, so they are
-    # dropped; a row still running now (stop in the future) is kept.
+    # Keep the carried rows lean. The source hands a multi-day schedule with
+    # long descriptions for ~14k channels, and alkass_epg.xml rides to GitHub,
+    # which rejects a file over 100 MB. Ended rows (11 Dec) were not enough: the
+    # future rows with their <desc> alone pushed it back to 102 MB and the whole
+    # "Build every EPG" push failed again (owner, 15 Dec 2026). So three cuts:
+    #   1. drop rows that already ended (stop in the past),
+    #   2. drop rows that start beyond ~1.5 days out (a now/next guide needs no more),
+    #   3. strip every heavy child, keeping only the show name (title/sub-title).
+    # This is a fallback guide for channels with no dedicated source, so name + time
+    # is what the player shows; a hard cap guards against any future source growth.
     now = datetime.now(timezone.utc)
+    horizon = now + timedelta(hours=36)
+    KEEP_CHILDREN = {"title", "sub-title"}
+    MAX_ROWS = 400_000  # ~130 bytes each when stripped -> well under 100 MB
     count = 0
     dropped = 0
     for pr in source.findall("programme"):
@@ -602,12 +609,22 @@ def add_playlist_guide_to(root, published: str) -> int:
             stop = datetime.strptime(pr.get("stop") or "", "%Y%m%d%H%M%S %z")
         except ValueError:
             stop = None
-        if stop is not None and stop <= now:
+        try:
+            start = datetime.strptime(pr.get("start") or "", "%Y%m%d%H%M%S %z")
+        except ValueError:
+            start = None
+        if (stop is not None and stop <= now) or (start is not None and start >= horizon):
+            dropped += 1
+            continue
+        if count >= MAX_ROWS:
             dropped += 1
             continue
         pr.set("channel", cid)
+        for child in list(pr):
+            if child.tag not in KEEP_CHILDREN:
+                pr.remove(child)
         root.append(pr)
         count += 1
     log(f"playlist guide: {len(chosen)} channel(s), {count} programme(s)"
-        f"{f', {dropped} ended row(s) left out' if dropped else ''}")
+        f"{f', {dropped} row(s) left out' if dropped else ''}")
     return count
