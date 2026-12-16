@@ -444,7 +444,10 @@ Reply with ONLY this JSON, no prose, no code fences:
                     settings.blockNetworkLoads = true
                     settings.allowFileAccess = false
                     isVerticalScrollBarEnabled = false; isHorizontalScrollBarEnabled = false
-                    setOnTouchListener { _, _ -> true }
+                    val tap = GestureDetector(act, object : GestureDetector.SimpleOnGestureListener() {
+                        override fun onSingleTapUp(e: MotionEvent): Boolean { zoomSvg(act, art); return true }
+                    })
+                    setOnTouchListener { _, e -> tap.onTouchEvent(e); true }
                     loadDataWithBaseURL(null, svgPage(art), "text/html", "utf-8", null)
                 }
                 artView = web
@@ -456,7 +459,7 @@ Reply with ONLY this JSON, no prose, no code fences:
             } else artView = null
             val sb = SketchBoard(act, rawSketch, hand)
             sketch = sb
-            if (rawSketch.length() > 0) paper.addView(sb, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12f) })
+            if (rawSketch.length() > 0 && art == null) paper.addView(sb, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12f) })
             card.optString("explain").takeIf { it.isNotBlank() }?.let {
                 paper.addView(ink(bidi(it, ar), 19f, BLACK, rtl = ar), LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10f) })
             }
@@ -603,16 +606,82 @@ Reply with ONLY this JSON, no prose, no code fences:
         return t
     }
 
+    /**
+     * Tidies the drawing before it shows: words too small to read made bigger (their label box refitted), and labels that
+     * collide pushed apart, up or down, until none overlaps another, all kept inside the picture.
+     */
+    private const val TIDY = """function tidy(s){try{
+var vb=s.viewBox&&s.viewBox.baseVal;var W=vb&&vb.width?vb.width:1600,H=vb&&vb.height?vb.height:900,minF=W*0.017;
+var ts=[].slice.call(s.querySelectorAll('text')).filter(function(t){return !t.closest('defs,marker,clipPath,mask,pattern')});
+var units=[];
+ts.forEach(function(t){var fs=parseFloat(getComputedStyle(t).fontSize)||16;if(fs<minF){t.style.fontSize=minF+'px';
+t.querySelectorAll('tspan').forEach(function(sp){sp.style.fontSize=minF+'px'});}
+var g=t.parentNode,u=t,box=null;
+if(g&&g.tagName=='g'&&g.querySelectorAll('text').length==1&&g.querySelectorAll('rect').length<=1&&g.children.length<=4){u=g;box=g.querySelector('rect');}
+else{var pr=t.previousElementSibling;if(pr&&pr.tagName=='rect'){var a=pr.getBBox(),b=t.getBBox();
+if(b.x>=a.x-20&&b.x+b.width<=a.x+a.width+400&&b.y>=a.y-20&&b.y+b.height<=a.y+a.height+40)box=pr;}}
+if(box){var bb=t.getBBox();if(bb.width>0){box.setAttribute('x',bb.x-14);box.setAttribute('y',bb.y-8);
+box.setAttribute('width',bb.width+28);box.setAttribute('height',bb.height+16);}}
+if(!units.some(function(q){return q.el===u}))units.push({el:u,box:box,t:t,dy:0});});
+function rect(o){var sr=s.getBoundingClientRect();var sc=W/(sr.width||W);var c=(o.box||o.t).getBoundingClientRect();
+return {x:(c.left-sr.left)*sc,y:(c.top-sr.top)*sc,w:c.width*sc,h:c.height*sc};}
+function move(o,dy){o.dy+=dy;if(o.el===o.t&&o.box){o.box.setAttribute('transform','translate(0,'+o.dy+')');}
+o.el.setAttribute('transform',(o.el.getAttribute('data-t0')||'')+' translate(0,'+o.dy+')');}
+units.forEach(function(o){o.el.setAttribute('data-t0',o.el.getAttribute('transform')||'');});
+for(var it=0;it<40;it++){var moved=false;
+for(var i=0;i<units.length;i++)for(var j=i+1;j<units.length;j++){var a=rect(units[i]),b=rect(units[j]);var m=8;
+if(a.x<b.x+b.w+m&&b.x<a.x+a.w+m&&a.y<b.y+b.h+m&&b.y<a.y+a.h+m){
+var down=(b.y+b.h/2)>=(a.y+a.h/2);var need=down?(a.y+a.h+m-b.y):(b.y+b.h+m-a.y);
+var o=units[j];var r=rect(o);var dy=down?need:-need;
+if(r.y+dy<10||r.y+r.h+dy>H-10){dy=-dy;}
+move(o,dy/2+ (dy>0?2:-2));moved=true;}}
+if(!moved)break;}
+units.forEach(function(o){var r=rect(o);if(r.y<8)move(o,8-r.y);if(r.y+r.h>H-8)move(o,H-8-r.y-r.h);});
+}catch(x){}}"""
+
+    /** The drawing full screen, to pinch and look closely. */
+    private fun zoomSvg(act: Activity, svg: String) {
+        val dlg = Dialog(act, android.R.style.Theme_Black_NoTitleBar_Fullscreen)
+        val web = WebView(act).apply {
+            setBackgroundColor(0xFFFFFFFF.toInt())
+            settings.javaScriptEnabled = true
+            settings.blockNetworkLoads = true
+            settings.allowFileAccess = false
+            settings.builtInZoomControls = true
+            settings.displayZoomControls = false
+            settings.setSupportZoom(true)
+            settings.useWideViewPort = true
+            settings.loadWithOverviewMode = true
+            val page = "<!doctype html><html><head><meta name='viewport' content='width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=8,user-scalable=yes'>" +
+                "<style>html,body{margin:0;background:#fff;height:100%}body{display:flex;align-items:center}svg{width:100%;height:auto;font-family:sans-serif}</style>" +
+                "</head><body>" + svg + "<script>" + TIDY + ";var s=document.querySelector('svg');if(s)tidy(s);</script></body></html>"
+            loadDataWithBaseURL(null, page, "text/html", "utf-8", null)
+        }
+        val frame = FrameLayout(act)
+        frame.addView(web, FrameLayout.LayoutParams(-1, -1))
+        val close = TextView(act).apply {
+            text = "✕"; textSize = 20f; setTextColor(0xFFFFFFFF.toInt()); gravity = Gravity.CENTER
+            background = EfbUi.cardBg(act, 0xCC2E3238.toInt(), 22); setOnClickListener { dlg.dismiss() }
+        }
+        val d = act.resources.displayMetrics.density
+        frame.addView(close, FrameLayout.LayoutParams((46 * d).toInt(), (46 * d).toInt(), Gravity.TOP or Gravity.END).apply {
+            topMargin = (36 * d).toInt(); marginEnd = (14 * d).toInt() })
+        dlg.setContentView(frame)
+        dlg.show()
+    }
+
     /** The page that shows the drawing: it fills the frame and draws itself in, outlines first, then colour, then words. */
     private fun svgPage(svg: String) = """<!doctype html><html><head><meta name='viewport' content='width=device-width,initial-scale=1'>
 <style>html,body{margin:0;padding:0;background:transparent;overflow:hidden;height:100%}
 svg{width:100%;height:100%;display:block;font-family:sans-serif}
 .dr{animation:dr 1.1s ease forwards}.fd{opacity:0;animation:fd .7s ease forwards}
 @keyframes dr{to{stroke-dashoffset:0}}@keyframes fd{to{opacity:1}}</style></head><body>$svg
-<script>(function(){var s=document.querySelector('svg');if(!s)return;
+<script>$TIDY
+(function(){var s=document.querySelector('svg');if(!s)return;
 if(!s.getAttribute('preserveAspectRatio'))s.setAttribute('preserveAspectRatio','xMidYMid meet');
-var els=s.querySelectorAll('path,line,polyline,polygon,circle,ellipse,rect,text,g>use');var i=0;
-els.forEach(function(e){if(e.closest('defs,marker,clipPath,mask,pattern'))return;var d=(i++)*45;
+tidy(s);
+var els=s.querySelectorAll('path,line,polyline,polygon,circle,ellipse,rect,text,g>use');var i=0;var n=els.length;var step=Math.min(45,1600/Math.max(1,n));
+els.forEach(function(e){if(e.closest('defs,marker,clipPath,mask,pattern'))return;var d=(i++)*step;
 if(e.tagName=='text'){e.classList.add('fd');e.style.animationDelay=(d+500)+'ms';return;}
 var st=getComputedStyle(e).stroke;
 if(st&&st!='none'&&e.getTotalLength){try{var L=e.getTotalLength();e.style.strokeDasharray=L;e.style.strokeDashoffset=L;

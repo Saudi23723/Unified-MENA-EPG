@@ -29,9 +29,15 @@ You draw it as ONE complete SVG, the quality of a professional aviation textbook
  objects), a clean outline (stroke #2b3442, 3 to 4 px), rounded joins; real proportions and real colours (FAA sign and marking colours,
  sectional chart colours, sky blues, cloud whites and greys, terrain greens and browns). A clear focal subject, a simple background
  that sets the scene, nothing crowded; use the full 1600 x 900.
- Labels: 2 to 5, English, font-size 34 to 44, font-weight 600, fill #1f2a44, each on a white rounded label box (rect rx 10, fill
+ IT IS A PICTURE, NOT AN INFOGRAPHIC: no panels, cards, tables, dashboards, title banners, captions, sentences or paragraphs of
+ text; no small print. The picture itself explains, and the card's own text below it does the talking. If a comparison is needed,
+ two scenes side by side, each with at most 2 labels. Leave clear sky or ground around the subject for the labels.
+ Labels: 2 to 5 in all, each 1 to 4 words, English, font-size 38 to 46 (never smaller), font-weight 600, font-weight 600, fill #1f2a44, each on a white rounded label box (rect rx 10, fill
  white, opacity 0.92) placed in clear space, with a thin leader line (stroke #1f2a44, 2.5 px) ending on the part with a small dot.
- No label sits on a line or over a shape it does not name; no line passes through any label. No title inside the picture.
+ Each label is a <g> holding exactly one rect and one text. Before writing each label, check its box against every other label
+ box you have placed: boxes must be at least 30 units apart and never overlap anything else's text; spread them around the picture
+ (corners and edges), never stacked on top of each other. No label sits on a line or over a shape it does not name; no line passes
+ through any label. No title inside the picture. Keep every label fully inside 1600 x 900 with 30 units of margin.
  Show cause and effect with arrows (marker-end arrowheads) and colour: red for danger, green for safe or airflow, blue for air and water.
  Use the page's numbers where a number is shown; never invent aircraft figures."""
 
