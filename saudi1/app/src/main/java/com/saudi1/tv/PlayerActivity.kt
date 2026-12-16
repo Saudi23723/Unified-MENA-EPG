@@ -391,6 +391,21 @@ class PlayerActivity : BaseActivity() {
         }
         // the menus (bottom bar, side panels): Back closes the top one, the other keys move in them
         if (menus.isNotEmpty()) {
+            val tv = trayView
+            if (tv != null && menus.lastOrNull() === tv) {
+                val f = currentFocus
+                val inChips = f != null && trayChips?.let { c -> generateSequence(f.parent) { it.parent }.any { it === c } } == true
+                if (e.keyCode == KeyEvent.KEYCODE_DPAD_UP) {
+                    if (e.action == KeyEvent.ACTION_DOWN && e.repeatCount == 0) {
+                        if (inChips || trayChips == null) { popMenu(); view.showController() } else trayChip?.requestFocus()
+                    }
+                    return true
+                }
+                if (e.keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {
+                    if (e.action == KeyEvent.ACTION_DOWN && e.repeatCount == 0 && inChips) trayCard?.requestFocus()
+                    return true
+                }
+            }
             if (e.keyCode == KeyEvent.KEYCODE_BACK) { if (e.action == KeyEvent.ACTION_UP) popMenu(); return true }
             // ▲ on the options bar goes back up to the Pause bar (owner, 1 Dec 2026)
             if (e.keyCode == KeyEvent.KEYCODE_DPAD_UP && menus.size == 1) {
@@ -448,8 +463,15 @@ class PlayerActivity : BaseActivity() {
                     // with the bar up it pauses / plays (owner, 17 Nov 2026) · hold: options
                     if (down && e.repeatCount == 1) options()
                     else if (!down && !e.isCanceled && e.eventTime - e.downTime < 500) {
-                        if (e.keyCode != KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE && !barShown && player.isPlaying) view.showController()
-                        else { if (player.isPlaying) player.pause() else player.play(); view.showController() }
+                        // (owner, 16 Dec 2026) the first OK only shows the bar, paused or not; the second pauses / plays,
+                        // and a pause puts the choice on the Play button: ◀ ▶ then go along the bar's buttons
+                        if (e.keyCode != KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE && !barShown) view.showController()
+                        else {
+                            val pausing = player.isPlaying || player.playWhenReady
+                            if (pausing) player.pause() else player.play()
+                            view.showController()
+                            if (pausing && e.keyCode != KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE) enterRow()
+                        }
                     }
                     return true
                 }
@@ -916,6 +938,11 @@ class PlayerActivity : BaseActivity() {
         return root to box
     }
 
+    private var trayView: View? = null
+    private var trayChips: ViewGroup? = null
+    private var trayChip: View? = null
+    private var trayCard: View? = null
+
     private fun episodesTray(season0: String?) {
         val se = seasons
         if (se == null || se.isEmpty()) { toastS("Loading the episodes…"); loadInfo(); return }
@@ -935,6 +962,7 @@ class PlayerActivity : BaseActivity() {
             if (sn == s) c.background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = 30 * d; setColor(0x59FFFFFF); setStroke((1 * d).toInt(), 0xFFFFFFFF.toInt()) }
             c.setOnClickListener { if (sn != s) { popMenu(); episodesTray(sn) } }
             chips.addView(c, LinearLayout.LayoutParams(-2, -2).apply { marginStart = (8 * d).toInt() })
+            if (sn == s) trayChip = c
         }
         val chipScroll = android.widget.HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(chips) }
         head.addView(chipScroll, LinearLayout.LayoutParams(-2, -2))
@@ -966,6 +994,7 @@ class PlayerActivity : BaseActivity() {
         val scroll = android.widget.HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; clipChildren = false; clipToPadding = false; addView(row) }
         box.addView(scroll, LinearLayout.LayoutParams(-1, -2))
         pushMenu(root)
+        trayView = root; trayChips = chips; trayCard = first
         val f = first
         root.post { f?.requestFocus(); f?.let { v -> scroll.smoothScrollTo((v.left - (80 * d).toInt()).coerceAtLeast(0), 0) } }
     }
