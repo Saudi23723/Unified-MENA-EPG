@@ -200,11 +200,64 @@ Reply with ONLY this JSON, no prose, no code fences:
 
     private fun parse(raw: String?): JSONObject? {
         if (raw.isNullOrBlank()) return null
-        val a = raw.indexOf('{'); val b = raw.lastIndexOf('}')
+        val clean = mend(raw.replace("```json", "").replace("```", ""))
+        val a = clean.indexOf('{'); val b = clean.lastIndexOf('}')
         if (a < 0 || b <= a) return null
-        return try {
-            JSONObject(raw.substring(a, b + 1)).takeIf { (it.optJSONArray("cards")?.length() ?: 0) > 0 }
-        } catch (e: Exception) { null }
+        try {
+            JSONObject(clean.substring(a, b + 1)).takeIf { (it.optJSONArray("cards")?.length() ?: 0) > 0 }?.let { return it }
+        } catch (e: Exception) { }
+        // A reply cut short or with a slip in it: every card that is whole is kept.
+        val at = clean.indexOf("\"cards\""); if (at < 0) return null
+        val open = clean.indexOf('[', at); if (open < 0) return null
+        val cards = JSONArray()
+        var i = open + 1
+        while (i < clean.length) {
+            val start = clean.indexOf('{', i); if (start < 0) break
+            val end = closing(clean, start); if (end < 0) break
+            try { cards.put(JSONObject(clean.substring(start, end + 1))) } catch (e: Exception) { }
+            i = end + 1
+            val next = clean.indexOfFirst(i) { it == ',' || it == ']' }
+            if (next < 0 || clean[next] == ']') break
+        }
+        if (cards.length() == 0) return null
+        val title = Regex("\"title\"\\s*:\\s*\"([^\"]*)\"").find(clean.substring(0, at))?.groupValues?.get(1).orEmpty()
+        return JSONObject().put("title", title).put("cards", cards)
+    }
+
+    private inline fun String.indexOfFirst(from: Int, ok: (Char) -> Boolean): Int {
+        for (k in from until length) if (ok(this[k])) return k
+        return -1
+    }
+
+    /** Where the object opened at [start] closes, minding strings; -1 when it never does. */
+    private fun closing(t: String, start: Int): Int {
+        var depth = 0; var inStr = false; var esc = false
+        for (k in start until t.length) {
+            val ch = t[k]
+            if (inStr) { if (esc) esc = false else if (ch == '\\') esc = true else if (ch == '"') inStr = false; continue }
+            when (ch) { '"' -> inStr = true; '{', '[' -> depth++; '}', ']' -> { depth--; if (depth == 0) return k } }
+        }
+        return -1
+    }
+
+    /** Line breaks and tabs written raw inside strings escaped, and commas before a closing bracket dropped. */
+    private fun mend(t: String): String {
+        val sb = StringBuilder(t.length + 64)
+        var inStr = false; var esc = false
+        for (ch in t) {
+            if (inStr) {
+                when {
+                    esc -> { esc = false; sb.append(ch) }
+                    ch == '\\' -> { esc = true; sb.append(ch) }
+                    ch == '"' -> { inStr = false; sb.append(ch) }
+                    ch == '\n' -> sb.append("\\n")
+                    ch == '\r' -> {}
+                    ch == '\t' -> sb.append(' ')
+                    else -> sb.append(ch)
+                }
+            } else { if (ch == '"') inStr = true; sb.append(ch) }
+        }
+        return sb.toString().replace(Regex(",\\s*([}\\]])"), "$1")
     }
 
     /** Asks for a deck and reads it: the careful model first, the quick one if that fails. Not on the main thread. */

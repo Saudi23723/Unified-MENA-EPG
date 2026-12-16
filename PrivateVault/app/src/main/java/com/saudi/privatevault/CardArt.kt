@@ -114,47 +114,121 @@ object CardArt {
         BitmapFactory.decodeFile(f.path, BitmapFactory.Options().apply { inSampleSize = s })
     } catch (e: Throwable) { null }
 
-    private fun ask(ctx: Context, text: String): ByteArray? {
-        val key = Gemini.key(ctx); if (key.isEmpty()) { lastProblem = "no Gemini key"; return null }
+    /** The image models this key can really use, asked of Google once a day: Gemini painters first, then Imagen. */
+    private fun painters(ctx: Context, key: String): List<String> {
         val prefs = VaultLock.prefs(ctx)
-        val order = MODELS.toMutableList()
-        prefs.getString("gemini_art_model2", null)?.let { if (order.remove(it)) order.add(0, it) }
-        val errors = ArrayList<String>()
-        for (model in order) for (withShape in listOf(true, false)) {
-            val cfg = JSONObject().put("responseModalities", JSONArray().put("TEXT").put("IMAGE"))
-            if (withShape) cfg.put("imageConfig", JSONObject().put("aspectRatio", "16:9"))
-            val req = JSONObject()
-                .put("contents", JSONArray().put(JSONObject().put("role", "user").put("parts", JSONArray().put(JSONObject().put("text", text)))))
-                .put("generationConfig", cfg)
-            val c = URL(FMT.format(model)).openConnection() as HttpURLConnection
-            try {
-                c.connectTimeout = 10000; c.readTimeout = 75000
-                c.requestMethod = "POST"; c.doOutput = true
-                c.setRequestProperty("Content-Type", "application/json")
-                c.setRequestProperty("x-goog-api-key", key)
-                c.outputStream.use { it.write(req.toString().toByteArray()) }
-                val code = c.responseCode
-                if (code == 200) {
-                    val o = JSONObject(c.inputStream.bufferedReader().readText())
-                    val parts = o.optJSONArray("candidates")?.optJSONObject(0)?.optJSONObject("content")?.optJSONArray("parts")
-                    if (parts != null) for (i in 0 until parts.length()) {
-                        val pt = parts.optJSONObject(i) ?: continue
-                        val inl = pt.optJSONObject("inlineData") ?: pt.optJSONObject("inline_data") ?: continue
-                        val data = inl.optString("data"); if (data.isEmpty()) continue
-                        prefs.edit().putString("gemini_art_model2", model).apply()
-                        return Base64.decode(data, Base64.DEFAULT)
-                    }
-                    errors.add("$model: no picture in the reply"); break
+        val at = prefs.getLong("art_models_at", 0)
+        val kept = prefs.getString("art_models", null)
+        if (kept != null && System.currentTimeMillis() - at < 24 * 3600_000L) return kept.split(",").filter { it.isNotBlank() }
+        val found = ArrayList<String>()
+        try {
+            val c = URL("https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000").openConnection() as HttpURLConnection
+            c.connectTimeout = 10000; c.readTimeout = 20000
+            c.setRequestProperty("x-goog-api-key", key)
+            if (c.responseCode == 200) {
+                val arr = JSONObject(c.inputStream.bufferedReader().readText()).optJSONArray("models") ?: JSONArray()
+                for (i in 0 until arr.length()) {
+                    val m = arr.optJSONObject(i) ?: continue
+                    val name = m.optString("name").removePrefix("models/")
+                    val how = m.optJSONArray("supportedGenerationMethods")?.toString() ?: ""
+                    if (name.contains("imagen") && how.contains("predict")) found.add("imagen:$name")
+                    else if (name.contains("image") && how.contains("generateContent")) found.add(name)
                 }
-                val msg = try { JSONObject(c.errorStream?.bufferedReader()?.readText() ?: "").optJSONObject("error")?.optString("message") ?: "" } catch (e: Exception) { "" }
-                errors.add("$model: HTTP $code ${msg.take(140)}")
-                // A setting the model does not take: the same model without it. Anything else: the next model.
-                if (!(code == 400 && withShape)) break
-            } catch (e: Exception) {
-                errors.add("$model: ${e.javaClass.simpleName}"); break
-            } finally { c.disconnect() }
+            }
+            c.disconnect()
+        } catch (e: Exception) { }
+        // The quick Gemini painter first, then the others, Imagen last.
+        found.sortBy { n -> when { n.contains("flash-image") && !n.contains("preview") -> 0; n.contains("flash-image") -> 1
+            n.startsWith("imagen:") -> 4; n.contains("pro-image") -> 2; else -> 3 } }
+        val list = if (found.isNotEmpty()) found else MODELS
+        prefs.edit().putString("art_models", list.joinToString(",")).putLong("art_models_at", System.currentTimeMillis()).apply()
+        return list
+    }
+
+    private fun post(url: String, key: String?, body: JSONObject): Pair<Int, String> {
+        val c = URL(url).openConnection() as HttpURLConnection
+        try {
+            c.connectTimeout = 10000; c.readTimeout = 75000
+            c.requestMethod = "POST"; c.doOutput = true
+            c.setRequestProperty("Content-Type", "application/json")
+            if (key != null) c.setRequestProperty("x-goog-api-key", key)
+            c.outputStream.use { it.write(body.toString().toByteArray()) }
+            val code = c.responseCode
+            val text = (if (code == 200) c.inputStream else c.errorStream)?.bufferedReader()?.readText() ?: ""
+            return code to text
+        } finally { c.disconnect() }
+    }
+
+    private fun errorOf(code: Int, text: String): String {
+        val msg = try { JSONObject(text).optJSONObject("error")?.optString("message") ?: "" } catch (e: Exception) { "" }
+        return when (code) {
+            429 -> "this Gemini key has no image quota (image models need billing on the Google AI Studio key)"
+            403 -> "this Gemini key is not allowed to make images"
+            else -> "HTTP $code ${msg.take(120)}"
         }
-        lastProblem = errors.lastOrNull() ?: "no picture"
+    }
+
+    private fun ask(ctx: Context, text: String): ByteArray? {
+        val key = Gemini.key(ctx)
+        val prefs = VaultLock.prefs(ctx)
+        val errors = ArrayList<String>()
+        if (key.isNotEmpty()) {
+            val order = painters(ctx, key).toMutableList()
+            prefs.getString("gemini_art_model2", null)?.let { if (order.remove(it)) order.add(0, it) }
+            for (model in order) {
+                try {
+                    if (model.startsWith("imagen:")) {
+                        val name = model.removePrefix("imagen:")
+                        val req = JSONObject().put("instances", JSONArray().put(JSONObject().put("prompt", text.take(3800))))
+                            .put("parameters", JSONObject().put("sampleCount", 1).put("aspectRatio", "16:9"))
+                        val (code, body) = post("https://generativelanguage.googleapis.com/v1beta/models/$name:predict", key, req)
+                        if (code == 200) {
+                            val data = JSONObject(body).optJSONArray("predictions")?.optJSONObject(0)?.optString("bytesBase64Encoded").orEmpty()
+                            if (data.isNotEmpty()) { prefs.edit().putString("gemini_art_model2", model).apply(); return Base64.decode(data, Base64.DEFAULT) }
+                            errors.add("$name: no picture"); continue
+                        }
+                        errors.add(errorOf(code, body)); continue
+                    }
+                    for (withShape in listOf(true, false)) {
+                        val cfg = JSONObject().put("responseModalities", JSONArray().put("TEXT").put("IMAGE"))
+                        if (withShape) cfg.put("imageConfig", JSONObject().put("aspectRatio", "16:9"))
+                        val req = JSONObject()
+                            .put("contents", JSONArray().put(JSONObject().put("role", "user").put("parts", JSONArray().put(JSONObject().put("text", text)))))
+                            .put("generationConfig", cfg)
+                        val (code, body) = post(FMT.format(model), key, req)
+                        if (code == 200) {
+                            val parts = JSONObject(body).optJSONArray("candidates")?.optJSONObject(0)?.optJSONObject("content")?.optJSONArray("parts")
+                            if (parts != null) for (i in 0 until parts.length()) {
+                                val pt = parts.optJSONObject(i) ?: continue
+                                val inl = pt.optJSONObject("inlineData") ?: pt.optJSONObject("inline_data") ?: continue
+                                val data = inl.optString("data"); if (data.isEmpty()) continue
+                                prefs.edit().putString("gemini_art_model2", model).apply()
+                                return Base64.decode(data, Base64.DEFAULT)
+                            }
+                            errors.add("$model: no picture in the reply"); break
+                        }
+                        if (code == 404) break
+                        errors.add(errorOf(code, body))
+                        if (!(code == 400 && withShape)) break
+                    }
+                } catch (e: Exception) { errors.add("$model: ${e.javaClass.simpleName}") }
+            }
+        }
+        // No Gemini painter open to this key: a free painter with no key, from the same brief.
+        try {
+            val p = java.net.URLEncoder.encode(text.replace(Regex("\\s+"), " ").take(1800), "UTF-8").replace("+", "%20")
+            val c = URL("https://image.pollinations.ai/prompt/$p?width=1280&height=720&nologo=true&model=flux&seed=" +
+                (System.currentTimeMillis() % 100000)).openConnection() as HttpURLConnection
+            try {
+                c.connectTimeout = 15000; c.readTimeout = 90000
+                if (c.responseCode == 200 && (c.contentType ?: "").startsWith("image")) {
+                    val bytes = c.inputStream.readBytes()
+                    if (bytes.size > 1000) return bytes
+                }
+                errors.add("free painter: HTTP ${c.responseCode}")
+            } finally { c.disconnect() }
+        } catch (e: Exception) { errors.add("free painter: ${e.javaClass.simpleName}") }
+        lastProblem = errors.firstOrNull { !it.startsWith("free painter") } ?: errors.lastOrNull() ?: "no picture"
         return null
     }
 }
