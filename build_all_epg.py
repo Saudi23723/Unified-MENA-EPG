@@ -352,6 +352,66 @@ def committed(path: str) -> tuple[int, int, int]:
         return 0, 0, 0
 
 
+
+# HARD SIZE CEILING (owner, 15 Dec 2026). GitHub rejects any file over 100 MB,
+# and one rejected file stops the whole push, so every guide goes stale. It
+# happened with alkass_epg.xml: alkass.net was unreachable, the generator kept
+# its old file, and closing the gaps of the ~13,500 carried playlist channels
+# grew it to 102 MB. So no file leaves this build over the ceiling, whatever
+# wrote it: the carried Playlist.Guide.* rows that start furthest out go first
+# (a now/next guide needs the soonest ones), then, only if that is not enough,
+# any rows furthest out; channels left with no row are dropped.
+SIZE_CEILING = 80_000_000
+
+
+def fit_under_ceiling(root, label: str) -> int:
+    """Trim root in place until it serialises under SIZE_CEILING. Returns rows dropped."""
+    dropped = 0
+    for _ in range(4):
+        size = len(ET.tostring(root, encoding="utf-8"))
+        if size <= SIZE_CEILING:
+            break
+        kids = list(root)
+        progs = [c for c in kids if c.tag == "programme"]
+        carried = [c for c in progs
+                   if (c.get("channel") or "").startswith("Playlist.Guide.")]
+        pool = carried if carried else progs
+        if not pool:
+            break
+        sample = pool[:3000]
+        avg = max(1.0, sum(len(ET.tostring(c, encoding="utf-8")) for c in sample)
+                  / len(sample))
+        need = min(len(pool), int((size - SIZE_CEILING) / avg) + 20000)
+        far = sorted(pool, key=lambda c: c.get("start") or "", reverse=True)[:need]
+        gone = {id(c) for c in far}
+        root[:] = [c for c in kids if id(c) not in gone]
+        dropped += len(gone)
+    if dropped:
+        alive = {c.get("channel") for c in root.findall("programme")}
+        root[:] = [c for c in root if not (
+            c.tag == "channel" and (c.get("id") or "").startswith("Playlist.Guide.")
+            and c.get("id") not in alive)]
+        print(f"::warning::{label}: over the {SIZE_CEILING // 1_000_000} MB ceiling — "
+              f"dropped {dropped} far-off carried row(s) -> "
+              f"{len(ET.tostring(root, encoding='utf-8')) // 1_000_000} MB")
+    return dropped
+
+
+def cap_file(label: str, path: str) -> None:
+    """Final pass on a finished file: only parsed when it is near the limit."""
+    try:
+        if not os.path.exists(path) or os.path.getsize(path) <= SIZE_CEILING:
+            return
+        tree = ET.parse(path)
+        if fit_under_ceiling(tree.getroot(), label):
+            tmp = f"{path}.cap"
+            tree.write(tmp, encoding="utf-8", xml_declaration=True)
+            ET.parse(tmp)
+            os.replace(tmp, path)
+    except Exception as exc:
+        print(f"::warning::{label}: size ceiling could not be applied ({exc})")
+
+
 def close_gaps_in(label: str, path: str) -> str | None:
     """Give every channel in a freshly built file something to show.
 
@@ -394,7 +454,8 @@ def close_gaps_in(label: str, path: str) -> str | None:
     except Exception as exc:
         print(f"::warning::{label}: could not add the playlist names ({exc})")
         named = 0
-    if not filled and not named:
+    trimmed = fit_under_ceiling(root, label)
+    if not filled and not named and not trimmed:
         return None
 
     try:
@@ -411,7 +472,8 @@ def close_gaps_in(label: str, path: str) -> str | None:
               f"kept the generator's own file")
         return None
     return ", ".join(x for x in (filled and f"closed {filled} gap(s)",
-                                 named and f"{named} playlist name(s)") if x)
+                                 named and f"{named} playlist name(s)",
+                                 trimmed and f"trimmed {trimmed} row(s) to fit") if x)
 
 
 def keep_published_if_collapsed(label: str, path: str,
@@ -645,6 +707,11 @@ def build_once() -> bool:
         print(f"::warning::{MERGED} is {ahead} after a merge that reported "
               f"success")
         return False
+
+    # last guard before anything is committed: no file may reach GitHub's limit
+    for label, _script, output in GENERATORS:
+        cap_file(label, output)
+    cap_file("merged guide", MERGED)
 
     return publish()
 
