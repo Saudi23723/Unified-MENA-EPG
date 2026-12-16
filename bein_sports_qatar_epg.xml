@@ -1396,15 +1396,6 @@
     <display-name lang="ar">الرابعة قرآن</display-name>
     <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/main/logos/alrabiaa_quran.png" />
   </channel>
-  <programme start="20261215183000 +0000" stop="20261215202800 +0000" channel="beIN4K.qa">
-    <title lang="en">F1 Abu Dhabi Grand Prix - 2026 - Main Race</title>
-    <desc lang="en">24 Grand Prix from the Formula 1 Season are live and exclusive only on beIN.
-All Practices, Qualifiers and Races are available live with a choice of Arabic or English commentary.
-The 2026 season will consist of 6 Sprint Races within the 24 weekends.
-For the first time 11 Teams and 22 Drivers will compete to win the World Formula 1 Championships for</desc>
-    <category lang="ar">بطولة العالم للفورمولا وان</category>
-    <category lang="en">Formula One World Championship</category>
-  </programme>
   <programme start="20261215202800 +0000" stop="20261215221500 +0000" channel="beIN4K.qa">
     <title lang="en">Hull City vs Tottenham Hotspur - English Premier League 2026/2027 - Week 15</title>
     <desc lang="en">All 380 fixtures from the English premier league are live and exclusive only on beIN SPORTS with a choice of Arabic or English commentary.
@@ -3035,12 +3026,6 @@ Rajko Mitic Stadium Stadium</desc>
     <category lang="en">Live</category>
     <category lang="en">English Premier League</category>
   </programme>
-  <programme start="20261215184000 +0000" stop="20261215203000 +0000" channel="beINSports2.qa">
-    <title lang="en">Gaziantep FK vs Beşiktaş - Turkish Super League 2027 - MD15</title>
-    <desc lang="en">The Süper Lig is the top tier of Turkish professional football, featuring 18 competing clubs. The current Champions are Galatasaray.</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Sports General</category>
-  </programme>
   <programme start="20261215203000 +0000" stop="20261215212000 +0000" channel="beINSports2.qa">
     <title lang="en">UEL/UECL Magazine 2026/2027-UEL MD 6 +UECL MD5 Review+  UECL MD6 Preview</title>
     <desc lang="en">Highlights from the latest Round of UEFA Europa &amp; Conference League fixtures.</desc>
@@ -4155,6 +4140,13 @@ The Final takes place on May 15th, 2027. The reigning champions are Lens who bea
   </programme>
   <programme start="20261222181500 +0000" stop="20261222201500 +0000" channel="beINSports3.qa">
     <title lang="en">Stade Bordelais vs Lorient - French Cup -  2026</title>
+    <desc lang="en">The French Cup, also known in France as The Coupe de France, is the premier knockout cup competition in French football.
+The Final takes place on May 15th, 2027. The reigning champions are Lens who beat Nice in the 2025-26 Final.</desc>
+    <category lang="ar">كأس فرنسا</category>
+    <category lang="en">French Cup</category>
+  </programme>
+  <programme start="20261222201500 +0000" stop="20261222205959 +0000" channel="beINSports3.qa">
+    <title lang="en">Oberlauterbach vs Strasbourg - French Cup -  2026</title>
     <desc lang="en">The French Cup, also known in France as The Coupe de France, is the premier knockout cup competition in French football.
 The Final takes place on May 15th, 2027. The reigning champions are Lens who beat Nice in the 2025-26 Final.</desc>
     <category lang="ar">كأس فرنسا</category>
@@ -5673,12 +5665,6 @@ U-Power Stadium Stadium</desc>
     <category lang="ar">دوري أبطال أوروبا - سيدات</category>
     <category lang="en">UEFA Champions League - (Women)</category>
   </programme>
-  <programme start="20261215181500 +0000" stop="20261215201500 +0000" channel="beINSports6.qa">
-    <title lang="en">Brest vs Troyes - French Ligue 1 2026/2027 - Week 14</title>
-    <desc lang="en">Brest have won each of their three Ligue 1 home matches against Troyes; the only side they have hosted more often in the top flight while maintaining a 100% winning record is Bastia. Brest have scored 23 goals after 13 matches in the 2026-27 Ligue 1 season, their highest total at this stage of a campaign.</desc>
-    <category lang="ar">الدوري الفرنسي</category>
-    <category lang="en">French League - Ligue 1</category>
-  </programme>
   <programme start="20261215201500 +0000" stop="20261215221500 +0000" channel="beINSports6.qa">
     <title lang="en">Cordoba vs Castellon - LaLiga Hypermotion 2026/2027</title>
     <desc lang="en">La Liga 2 is the men's second professional association football division of the Spanish football league system. It is contested by 22 teams, with the top two teams plus the winner of a play-off promoted to La Liga and replaced by the three lowest-placed teams in that division.</desc>
@@ -6810,12 +6796,6 @@ The Final takes place on May 15th, 2027. The reigning champions are Lens who bea
     <category lang="ar">الكرة الطائرة</category>
     <category lang="en">Live</category>
     <category lang="en">Volleyball</category>
-  </programme>
-  <programme start="20261215190500 +0000" stop="20261215201000 +0000" channel="beINSports8.qa">
-    <title lang="en">Trofeo Pirelli Race 1 - Ferrari Challenge - 2026 - Le Castellet Round</title>
-    <desc lang="en">Ferrari Challenge is Ferrari’s international one-make racing series, bringing together drivers competing in identical Ferrari 296 Challenge cars. The championship features separate Trofeo Pirelli and Coppa Shell categories, providing close and competitive racing for both experienced and amateur drivers. Across its regional championships, drivers ba</desc>
-    <category lang="ar">رياضة السيارات</category>
-    <category lang="en">MotorSports</category>
   </programme>
   <programme start="20261215201000 +0000" stop="20261215211500 +0000" channel="beINSports8.qa">
     <title lang="en">Coppa Shell  Race 1 - Ferrari Challenge - 2026 - Le Castellet Round</title>
@@ -9998,11 +9978,11 @@ Covering everything from prototypes to endurance racing, karting to airplanes an
     <category lang="ar">الدوري الأميركي لكرة السلة</category>
     <category lang="en">Basketball - NBA</category>
   </programme>
-  <programme start="20261215183000 +0000" stop="20261215203000 +0000" channel="beINSportsFr1.qa">
-    <title lang="en">Lyon OU vs Marseille - Ligue 1 - J14 - FOOTBALL 2026-2027</title>
-    <desc lang="en">Sport.</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Sports General</category>
+  <programme start="20261222203000 +0000" stop="20261222205959 +0000" channel="beINSportsEn2.qa">
+    <title lang="en">Premier Padel Highlights 2026 - Finals</title>
+    <desc lang="en">Highlights from the Miami P1, held in Miami, USA, from 22–29 March. Staged at the Miami Beach Convention Center, this Premier Padel P1 event features men’s and women’s main-draw action through to the finals. As a P1 tournament, it offers 1,000 ranking points to the winners and a total prize fund of €479,068.</desc>
+    <category lang="ar">ترفيه</category>
+    <category lang="en">Entertainment</category>
   </programme>
   <programme start="20261215203000 +0000" stop="20261215220000 +0000" channel="beINSportsFr1.qa">
     <title lang="en">Top But - Coupe du monde - Football 2026</title>
@@ -12390,13 +12370,6 @@ Covering everything from prototypes to endurance racing, karting to airplanes an
     <title lang="en">beIN SPORTS MAX</title>
     <desc lang="en">beIN SPORTS MAX Channel for exclusive coverage of major sporting tournaments.</desc>
     <category lang="ar">الرياضة العام</category>
-    <category lang="en">Sports General</category>
-  </programme>
-  <programme start="20261215200000 +0000" stop="20261215203000 +0000" channel="beINSportsNews.qa">
-    <title lang="en">News Bulletin ‎• Live 🔵‎</title>
-    <desc lang="en">Latest news from the beIn SPORTS News room, previewing and reviewing developments and scores with contribution from around the world from beIN's reporters.</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Live</category>
     <category lang="en">Sports General</category>
   </programme>
   <programme start="20261215203000 +0000" stop="20261215210000 +0000" channel="beINSportsNews.qa">
