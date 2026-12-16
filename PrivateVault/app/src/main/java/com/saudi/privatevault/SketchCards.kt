@@ -41,7 +41,7 @@ import kotlin.math.sin
  */
 object SketchCards {
     /** The way cards are made now; older ones are made again. */
-    const val V = 10
+    const val V = 11
     private const val SAVED = "sb_cards_saved"
 
     private const val INK = 0xFF1F3AA8.toInt()
@@ -92,6 +92,9 @@ EACH CARD (clear English, correct FAA terms):
  "simple": one line "in plain words" — an everyday comparison;
  "remember": optional real, correct memory aid;
  "sketch": an exact scene or instrument from the list below, when the card is about one; otherwise [];
+ "table": only when a comparison, a set of minimums or a rule with numbers is clearer as a table —
+          {"head":["…","…"],"rows":[["…","…"],…]}, 2 to 4 columns, at most 6 rows, each cell a few words or a number
+          (exact values from the page / FAA); omit it otherwise;
  "draw": 1 to 3 sentences — the illustration for this card (every card has one): what it shows, from what view, the parts to
         label. Be specific and correct (see DRAW).
 
@@ -159,7 +162,7 @@ each in its own brackets, e.g. (108.0 MHz), (14 CFR 91.171), (±4°). No English
 FORMULAS in plain text with the words written out: "Fuel = excess weight ÷ 6 lb per gal" — never LaTeX, underscores or subscripts.
 
 Reply with ONLY this JSON, no prose, no code fences:
-{"title":"…","cards":[{"title":"…","big":"…","ar":"…","explain":"…","explain_ar":"…","steps":["…"],"notes":["…"],"simple":"…","remember":"…","draw":"…","sketch":[…]}]}"""
+{"title":"…","cards":[{"title":"…","big":"…","ar":"…","explain":"…","explain_ar":"…","steps":["…"],"notes":["…"],"simple":"…","remember":"…","table":{"head":["…"],"rows":[["…"]]},"draw":"…","sketch":[…]}]}"""
 
     private fun prompt(pageText: String, deep: String): String {
         val lesson = if (deep.isBlank()) "" else "\n\nTHE THOROUGH LESSON ON THIS PAGE (use it for depth, facts and the practical application; " +
@@ -468,6 +471,8 @@ Reply with ONLY this JSON, no prose, no code fences:
             val sb = SketchBoard(act, rawSketch, hand)
             sketch = sb
             if (rawSketch.length() > 0 && art == null) paper.addView(sb, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12f) })
+            card.optJSONObject("table")?.let { tb -> tableView(act, tb)?.let { tv ->
+                paper.addView(tv, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12f) }) } }
             card.optString("explain").takeIf { it.isNotBlank() }?.let {
                 paper.addView(ink(bidi(it, ar), 19f, BLACK, rtl = ar), LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10f) })
             }
@@ -654,6 +659,39 @@ if(!moved)break;}
 units.forEach(function(o){var r=rect(o);if(r.y<8)move(o,8-r.y);if(r.y+r.h>H-8)move(o,H-8-r.y-r.h);
 r=rect(o);if(!(o.box&&o.el===o.t)){if(r.x+r.w>W-8)move(o,0,W-8-r.x-r.w);r=rect(o);if(r.x<8)move(o,0,8-r.x);}});
 }catch(x){}}"""
+
+    /** A card's table, laid out by the app: a coloured header, ruled rows, words that wrap inside their cells. */
+    private fun tableView(act: Activity, tb: JSONObject): View? {
+        val head = tb.optJSONArray("head"); val rows = tb.optJSONArray("rows") ?: return null
+        if (rows.length() == 0) return null
+        var cols = head?.length() ?: 0
+        for (r in 0 until rows.length()) cols = maxOf(cols, rows.optJSONArray(r)?.length() ?: 0)
+        if (cols == 0) return null
+        val d = act.resources.displayMetrics.density
+        val box = LinearLayout(act).apply {
+            orientation = LinearLayout.VERTICAL
+            background = EfbUi.cardBg(act, 0xFF9DB3D3.toInt(), 8); clipToOutline = true
+            setPadding((1 * d).toInt(), (1 * d).toInt(), (1 * d).toInt(), (1 * d).toInt())
+        }
+        fun row(cells: org.json.JSONArray?, header: Boolean, n: Int) {
+            val line = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL }
+            for (c in 0 until cols) {
+                val t = TextView(act).apply {
+                    text = cells?.optString(c).orEmpty(); textSize = if (header) 15f else 16f
+                    setTextColor(if (header) 0xFFFFFFFF.toInt() else 0xFF1F2A44.toInt())
+                    typeface = if (header || c == 0) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+                    setBackgroundColor(if (header) 0xFF1F3AA8.toInt() else if (n % 2 == 0) 0xFFFFFFFF.toInt() else 0xFFEEF3FA.toInt())
+                    setPadding((8 * d).toInt(), (7 * d).toInt(), (8 * d).toInt(), (7 * d).toInt())
+                }
+                line.addView(t, LinearLayout.LayoutParams(0, -1, if (c == 0) 1.2f else 1f).apply {
+                    if (c > 0) marginStart = (1 * d).toInt() })
+            }
+            box.addView(line, LinearLayout.LayoutParams(-1, -2).apply { if (box.childCount > 0) topMargin = (1 * d).toInt() })
+        }
+        if (head != null && head.length() > 0) row(head, true, 0)
+        for (r in 0 until rows.length()) row(rows.optJSONArray(r), false, r)
+        return box
+    }
 
     /** The drawing full screen, to pinch and look closely. */
     private fun zoomSvg(act: Activity, svg: String) {

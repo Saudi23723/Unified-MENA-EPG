@@ -29,12 +29,11 @@ You draw it as ONE complete SVG, the quality of a professional aviation textbook
  objects), a clean outline (stroke #2b3442, 3 to 4 px), rounded joins; real proportions and real colours (FAA sign and marking colours,
  sectional chart colours, sky blues, cloud whites and greys, terrain greens and browns). A clear focal subject, a simple background
  that sets the scene, nothing crowded; use the full 1600 x 900.
- PICTURE FIRST, AND A TABLE OR STEPS WHEN THEY TEACH: draw the real scene; when the idea is a comparison, a calculation, a rule
- with numbers or a procedure, add a clear table or numbered step boxes beside or under the picture (or make the whole figure a clean
- table / worked solution when that explains it best). Tables: at most 6 rows and 4 columns, a coloured header row, every cell's text
- at font-size 30 or more and fitting inside its cell, rows evenly spaced, nothing overlapping. Never tiny print, never a crowded
- dashboard, never sentences that belong in the card's text below.
- Labels on the picture: 2 to 6, each 1 to 5 words, English, font-size 36 to 46 (never smaller), font-weight 600, font-weight 600, fill #1f2a44, each on a white rounded label box (rect rx 10, fill
+ ONLY THE PICTURE: draw the real thing — the object, the scene, the aircraft, the instrument, the chart symbol, the weather.
+ NO text blocks of any kind: no tables, no step boxes, no panels, no cards, no titles, no captions, no rule or regulation text,
+ no sentences, no lists. The app shows the card's table, steps and explanation itself, neatly, under the picture — never draw them.
+ Words in the picture are ONLY its short labels (and real markings that belong on the object, e.g. a runway number, kept short).
+ Labels: 2 to 4, each 1 to 4 words, English, font-size 38 to 46 (never smaller), font-weight 600, font-weight 600, fill #1f2a44, each on a white rounded label box (rect rx 10, fill
  white, opacity 0.92) placed in clear space, with a thin leader line (stroke #1f2a44, 2.5 px) ending on the part with a small dot.
  Each label is a <g> holding exactly one rect and one text. Before writing each label, check its box against every other label
  box you have placed: boxes must be at least 30 units apart and never overlap anything else's text; spread them around the picture
@@ -43,8 +42,7 @@ You draw it as ONE complete SVG, the quality of a professional aviation textbook
  Show cause and effect with arrows (marker-end arrowheads) and colour: red for danger, green for safe or airflow, blue for air and water.
  Use the page's numbers where a number is shown; never invent aircraft figures.
  LAYOUT: plan the picture as a grid before drawing — give every object, table and step box its own area; no panel, table, card
- or object may lie on top of another or hide part of it; every text line must fit inside its box with 20 units to spare (write
- fewer words rather than let them run out); a figure has at most ONE table or ONE set of steps."""
+ or object may lie on top of another or hide part of it; every label must fit inside its box with 20 units to spare."""
 
     @Volatile var lastProblem = ""
     private val main = Handler(Looper.getMainLooper())
@@ -53,7 +51,7 @@ You draw it as ONE complete SVG, the quality of a professional aviation textbook
     private fun keyOf(card: JSONObject) = card.optString("title") + "|" + card.optString("big")
 
     /** The drawing's make: drawings from before the self-check are drawn again. */
-    const val REV = 2
+    const val REV = 3
     fun has(card: JSONObject) = card.optString("svg").contains("<svg") && card.optInt("svgv") >= REV
     fun drawing(card: JSONObject) = synchronized(busy) { busy.containsKey(keyOf(card)) }
 
@@ -81,7 +79,13 @@ You draw it as ONE complete SVG, the quality of a professional aviation textbook
             if (a >= 0 && b > a) {
                 var svg = raw.substring(a, b + 6)
                 // It looks at what it drew and corrects it, twice at most.
-                for (round in 0..1) { val fixed = review(ctx, card, svg) ?: break; if (fixed == svg) break; svg = fixed }
+                for (round in 0..2) {
+                    val wordy = wordy(svg)
+                    if (round == 2 && !wordy) break
+                    val fixed = review(ctx, card, svg, wordy) ?: break
+                    if (fixed == svg && !wordy) break
+                    svg = fixed
+                }
                 card.put("svg", svg).put("svgv", REV); return true
             }
             lastProblem = ans?.problem ?: "no drawing in the reply"
@@ -103,7 +107,14 @@ You draw it as ONE complete SVG, the quality of a professional aviation textbook
     } catch (e: Throwable) { null }
 
     /** Shows the assistant its own drawing and has it corrected; null when nothing came back. */
-    private fun review(ctx: Context, card: JSONObject, svg: String): String? {
+    /** Too many words for a picture: more than 6 pieces of text or 90 letters. */
+    private fun wordy(svg: String): Boolean {
+        val texts = Regex("(?is)<text[^>]*>(.*?)</text>").findAll(svg).map { it.groupValues[1].replace(Regex("<[^>]+>"), "").trim() }
+            .filter { it.isNotEmpty() }.toList()
+        return texts.size > 6 || texts.sumOf { it.length } > 90
+    }
+
+    private fun review(ctx: Context, card: JSONObject, svg: String, wordy: Boolean = false): String? {
         val img = picture(svg) ?: return null
         val c = JSONObject(card.toString()); for (k in listOf("ink", "svg", "ar", "explain_ar", "sketch")) c.remove(k)
         val ask = "The image is how your SVG drawing below really renders. Inspect the IMAGE closely, like a strict editor and an FAA " +
@@ -114,6 +125,8 @@ You draw it as ONE complete SVG, the quality of a professional aviation textbook
             "4. any fact, number or term that is wrong for the card and FAA sources (PHAK, AIM, 14 CFR);\n" +
             "5. any panel, table, box or object lying on top of another or hiding part of it;\n" +
             "6. anything drawn badly or unrecognisably (aircraft, instruments, clouds, terrain), or an empty, cluttered or confusing area.\n" +
+            (if (wordy) "FIRST FAULT: the picture has far too much text. Remove every table, step box, panel, title, caption and sentence; " +
+                "keep only 2 to 4 short labels (1 to 4 words each). The app shows tables and steps itself.\n" else "") +
             "Then rewrite the SVG fixing every fault: move labels into clear space, shorten them, resize boxes and cells to fit, keep 30 units " +
             "from every edge, redraw what is wrong. Keep what is good. Reply with ONLY the complete corrected SVG, from <svg to </svg>.\n\n" +
             RULES + "\n\nTHE CARD:\n" + c.toString().take(4000) + "\n\nYOUR SVG:\n" + svg
