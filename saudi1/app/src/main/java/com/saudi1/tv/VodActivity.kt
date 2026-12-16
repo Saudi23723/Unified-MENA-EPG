@@ -421,8 +421,10 @@ class VodActivity : BaseActivity() {
         return Resume.list().filter { it.optString("k").startsWith(if (series) "e" else "m") && it.optLong("at", 0) > cut }.take(20)
     }
 
+    private var badgeOf = HashMap<String, String>()
     private fun resumeItems() {
         val l = recentResume()
+        badgeOf = HashMap(); for (r in l) { val k = r.optString("k"); if (r.optBoolean("new")) badgeOf[k] = "new" else if (r.optBoolean("last")) badgeOf[k] = if (r.optBoolean("fin")) "lastdone" else "last" }
         sidOf = HashMap(); for (r in l) { val id = r.optString("k").drop(1).toIntOrNull() ?: 0; if (r.optInt("s", 0) != 0) sidOf[id] = r.optInt("s") }
         items = l.map { VodItem(it.optString("k").drop(1).toIntOrNull() ?: 0, it.optString("t"), it.optString("p"), Resume.now(it.optString("u")), "", "") }
     }
@@ -438,19 +440,35 @@ class VodActivity : BaseActivity() {
             val k = r.optString("k"); val sid = r.optInt("s", 0)
             if (!series || sid == 0) { Resume.replace(k, null); changed = true; continue }
             val j = try { VodInfo.get(true, sid) } catch (e: Exception) { null } ?: continue
-            val se = withContext(Dispatchers.Default) { VodInfo.episodes(sid, j) }
+            // a series waiting at its last episode reads the episodes again (the kept list would never show a new one)
+            val se = withContext(Dispatchers.Default) { if (r.optBoolean("last")) Vod.episodes(j) else VodInfo.episodes(sid, j) }
             val flat = se.flatMap { (s, l) -> l.map { s to it } }
             val i = flat.indexOfFirst { "e${it.second.id}" == k }
             if (i < 0) continue
             val rest = flat.drop(i + 1).dropWhile { Resume.done("e${it.second.id}") }
-            if (rest.isEmpty()) { Resume.replace(k, null); changed = true; continue }
+            // the last episode there is, watched: the card stays with LAST EPISODE until a new one comes (owner, 16 Dec 2026)
+            if (rest.isEmpty()) { if (!r.optBoolean("last")) { Resume.replace(k, org.json.JSONObject(r.toString()).put("last", true).put("fin", true).put("pos", 0)); changed = true }; continue }
             val name = r.optString("t").substringBefore(" · S")
             val (s, e) = rest[0]
             val n = org.json.JSONArray()
             rest.drop(1).take(40).forEach { (s2, e2) -> n.put(org.json.JSONArray().put(Vod.episodeUrl(e2.id, e2.ext)).put("$name · S$s2 E${e2.num}").put("e${e2.id}")) }
             Resume.replace(k, org.json.JSONObject().put("k", "e${e.id}").put("t", "$name · S$s E${e.num}").put("p", r.optString("p"))
-                .put("u", Vod.episodeUrl(e.id, e.ext)).put("pos", 0).put("dur", 0).put("s", sid).put("n", n).put("at", r.optLong("at", System.currentTimeMillis())))
+                .put("u", Vod.episodeUrl(e.id, e.ext)).put("pos", 0).put("dur", 0).put("s", sid).put("n", n).put("at", if (r.optBoolean("last")) System.currentTimeMillis() else r.optLong("at", System.currentTimeMillis()))
+                .apply { if (r.optBoolean("last")) put("new", true) })
             changed = true
+        }
+        // an episode half watched that is the last one there is: LAST EPISODE on its card (and off again when more come)
+        if (series) for (r in Resume.list()) {
+            if (current != RESUME) return
+            val k = r.optString("k"); val sid = r.optInt("s", 0)
+            if (!k.startsWith("e") || sid == 0 || r.optBoolean("fin") || r.optLong("pos") <= 0) continue
+            val nn = r.optJSONArray("n")
+            val isLast = if (nn != null && nn.length() > 0) false else {
+                val j = try { VodInfo.get(true, sid) } catch (e: Exception) { null } ?: continue
+                val flat = withContext(Dispatchers.Default) { VodInfo.episodes(sid, j) }.values.flatten()
+                flat.isNotEmpty() && "e${flat.last().id}" == k
+            }
+            if (isLast != r.optBoolean("last")) { Resume.replace(k, org.json.JSONObject(r.toString()).put("last", isLast)); changed = true }
         }
         // never under the hand: while the cards are being browsed the clean list waits for the next visit
         if (changed && current == RESUME && !grid.hasFocus()) { refreshMarks(); resumeItems(); show() }
@@ -553,6 +571,20 @@ class VodActivity : BaseActivity() {
             else -> fmtMin(pos / 60_000) + " watched"
         }
         h.left.setTextColor(if (next) 0xFF4ADE80.toInt() else 0xFFFFC83D.toInt())
+        // the badge on the card (owner, 16 Dec 2026): LAST EPISODE in gold while nothing comes after it, then NEXT
+        // EPISODE in green when the provider adds a new one (the gold goes)
+        val b = badgeOf[key]
+        h.badge?.let { t ->
+            if (b == null) t.visibility = View.GONE
+            else {
+                val gold = b != "new"
+                t.text = if (gold) "LAST EPISODE" else "NEXT EPISODE"
+                t.setTextColor(if (gold) 0xFF1A1200.toInt() else 0xFF04180B.toInt())
+                t.background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = 6 * resources.displayMetrics.density; setColor(if (gold) 0xFFE9B949.toInt() else 0xFF20C35A.toInt()) }
+                t.visibility = View.VISIBLE
+            }
+        }
+        if (b == "lastdone") { h.left.text = "✓  All watched · waiting for the next one"; h.left.setTextColor(0xB3FFFFFF.toInt()) }
         h.progress.visibility = if (!next && dur > 0) View.VISIBLE else View.GONE
         h.progress.progress = if (dur > 0) (pos * 1000 / dur).toInt().coerceIn(20, 1000) else 0
         val art = wideArt[key] ?: VodInfo.heroPeek(series, hid(it))?.art?.ifEmpty { null } ?: it.poster
@@ -671,6 +703,7 @@ class VodActivity : BaseActivity() {
             val poster: ImageView = v.findViewById(R.id.poster); val name: TextView = v.findViewById(R.id.name)
             val rating: TextView = v.findViewById(R.id.rating); val progress: ProgressBar = v.findViewById(R.id.progress)
             val left: TextView = v.findViewById(R.id.left); val shade: View = v.findViewById(R.id.shade)
+            val badge: TextView? = v.findViewById(R.id.badge)
         }
         override fun getItemCount() = items.size
         override fun getItemViewType(i: Int) = if (current == RESUME) 1 else 0

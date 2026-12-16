@@ -354,6 +354,22 @@ open class BaseActivity : AppCompatActivity() {
         }
     }
 
+    /** the remote locked (owner, 16 Dec 2026: so the children can't change the channel): every key is held back
+     *  except the volume; holding OK for 3 s unlocks. Called first by the player screens' own key handling. */
+    fun lockGate(e: KeyEvent): Boolean {
+        if (!RemoteLock.on) return false
+        when (e.keyCode) { KeyEvent.KEYCODE_VOLUME_UP, KeyEvent.KEYCODE_VOLUME_DOWN, KeyEvent.KEYCODE_VOLUME_MUTE -> return false }
+        val ok = e.keyCode == KeyEvent.KEYCODE_DPAD_CENTER || e.keyCode == KeyEvent.KEYCODE_ENTER
+        if (ok && e.action == KeyEvent.ACTION_DOWN && e.eventTime - e.downTime >= 3000) {
+            RemoteLock.on = false
+            android.widget.Toast.makeText(this, "Remote unlocked", android.widget.Toast.LENGTH_SHORT).show()
+            return true
+        }
+        if (e.action == KeyEvent.ACTION_DOWN && e.repeatCount == 0)
+            android.widget.Toast.makeText(this, "Remote locked · hold OK for 3 seconds to unlock", android.widget.Toast.LENGTH_SHORT).show()
+        return true
+    }
+
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (box != null && event.keyCode == KeyEvent.KEYCODE_BACK) {
             if (event.action == KeyEvent.ACTION_UP) {
@@ -365,3 +381,6 @@ open class BaseActivity : AppCompatActivity() {
         return super.dispatchKeyEvent(event)
     }
 }
+
+/** the remote's lock, for this run of the app */
+object RemoteLock { @Volatile var on = false }

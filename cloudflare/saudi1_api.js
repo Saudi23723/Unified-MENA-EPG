@@ -307,7 +307,8 @@ const app = {
       const now = Date.now();
       const n = await env.DB.prepare("SELECT COUNT(*) AS n FROM health WHERE code=? AND t>?").bind(code, now - 86400000).first();
       if ((n && n.n) >= 30) return json({ ok: true, kept: false });   // a device in a loop does not fill the table
-      const kind = String(b.kind || "") === "freeze" ? "freeze" : "crash";
+      // "report": the viewer's own Report problem from the player (owner, 16 Dec 2026)
+      const kind = ["freeze", "report"].includes(String(b.kind || "")) ? String(b.kind) : "crash";
       await env.DB.batch([
         env.DB.prepare("INSERT INTO health (code, t, kind, ver, info) VALUES (?,?,?,?,?)")
           .bind(code, now, kind, String(b.ver || "").slice(0, 20), String(b.info || "").slice(0, 6000)),

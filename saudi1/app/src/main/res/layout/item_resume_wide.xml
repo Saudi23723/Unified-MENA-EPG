@@ -19,6 +19,10 @@
                 android:textColor="#FFFFC83D" android:textSize="12sp" android:textStyle="bold"
                 android:shadowColor="#CC000000" android:shadowRadius="4" android:shadowDy="1"/>
         </LinearLayout>
+        <!-- LAST EPISODE (gold): no episode after this one yet · NEXT EPISODE (green): a new one came (owner, 16 Dec 2026) -->
+        <TextView android:id="@+id/badge" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="top|end"
+            android:layout_margin="8dp" android:paddingStart="7dp" android:paddingEnd="7dp" android:paddingTop="2dp" android:paddingBottom="2dp"
+            android:textSize="11sp" android:textStyle="bold" android:letterSpacing="0.06" android:visibility="gone"/>
         <ProgressBar android:id="@+id/progress" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent"
             android:layout_height="4dp" android:layout_gravity="bottom" android:max="1000" android:progressDrawable="@drawable/left_progress" android:visibility="gone"/>
     </FrameLayout>

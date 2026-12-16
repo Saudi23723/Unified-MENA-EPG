@@ -17,10 +17,13 @@ import androidx.media3.common.Player
 import androidx.media3.common.TrackSelectionOverride
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
+import coil.load
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.Locale
 
 /** Movies / episodes: ◀ ▶ = 10 s (hold = faster and faster), ⏪ ⏩ = 1 min, hold OK = options;
@@ -31,6 +34,11 @@ class PlayerActivity : BaseActivity() {
     private lateinit var seekLabel: TextView
     private lateinit var topTitle: TextView
     private lateinit var topClock: TextView
+    private lateinit var topSe: TextView
+    private lateinit var topSub: TextView
+    private lateinit var topChips: LinearLayout
+    private var topBarV: View? = null
+    private var barShown = false
     private var key = ""; private var title = ""; private var url = ""; private var poster = ""
     private val nextUrls = ArrayList<String>(); private val nextTitles = ArrayList<String>(); private val nextKeys = ArrayList<String>()
     private var pendingSeek: Long? = null
@@ -52,29 +60,41 @@ class PlayerActivity : BaseActivity() {
             textSize = 26f; setTypeface(typeface, android.graphics.Typeface.BOLD); setBackgroundResource(R.drawable.panel_bg)
             setPadding((26 * d).toInt(), (14 * d).toInt(), (26 * d).toInt(), (14 * d).toInt()); visibility = View.GONE
         }
-        // the top of the bar, as in TiviMate: the title (the episode, or the movie) and the time now
+        // the top of the bar (owner, 16 Dec 2026, "the full bar"): S4 · E8 in gold, the name, and the story while
+        // paused on the left; the time now and the picture's details (1080P · 5.1) on the right
         val topBar = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; alpha = 0f
-            background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(0xCC000000.toInt(), 0x00000000))
-            setPadding((40 * d).toInt(), (22 * d).toInt(), (40 * d).toInt(), (46 * d).toInt())
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.TOP; alpha = 0f; topBarV = this
+            background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(0xD9000000.toInt(), 0x00000000))
+            setPadding((40 * d).toInt(), (22 * d).toInt(), (40 * d).toInt(), (56 * d).toInt())
         }
-        topTitle = TextView(this).apply { textSize = 22f; setTextColor(0xFFFFFFFF.toInt()); typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL); maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END }
-        topClock = TextView(this).apply { textSize = 22f; setTextColor(0xFFFFFFFF.toInt()); typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL) }
-        topBar.addView(topTitle, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        topBar.addView(topClock)
+        val medium = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
+        val left = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        topSe = TextView(this).apply { textSize = 15f; setTextColor(0xFFE9B949.toInt()); typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.BOLD); letterSpacing = 0.05f }
+        topTitle = TextView(this).apply { textSize = 24f; setTextColor(0xFFFFFFFF.toInt()); typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.BOLD); maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END; textDirection = View.TEXT_DIRECTION_FIRST_STRONG; textAlignment = View.TEXT_ALIGNMENT_VIEW_START }
+        topSub = TextView(this).apply { textSize = 15f; setTextColor(0xD9FFFFFF.toInt()); maxLines = 3; ellipsize = android.text.TextUtils.TruncateAt.END; visibility = View.GONE; setLineSpacing(0f, 1.15f); textDirection = View.TEXT_DIRECTION_FIRST_STRONG; textAlignment = View.TEXT_ALIGNMENT_VIEW_START }
+        left.addView(topSe); left.addView(topTitle)
+        left.addView(topSub, LinearLayout.LayoutParams(-1, -2).apply { topMargin = (8 * d).toInt() })
+        val right = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.END }
+        topClock = TextView(this).apply { textSize = 22f; setTextColor(0xFFFFFFFF.toInt()); typeface = medium }
+        topChips = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.END }
+        right.addView(topClock); right.addView(topChips, LinearLayout.LayoutParams(-2, -2).apply { topMargin = (8 * d).toInt() })
+        topBar.addView(left, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = (40 * d).toInt() })
+        topBar.addView(right)
         setContentView(FrameLayout(this).apply {
             setBackgroundColor(0xFF000000.toInt()); addView(view)
             addView(topBar, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP))
             addView(seekLabel, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER))
         })
         view.setControllerVisibilityListener(androidx.media3.ui.PlayerView.ControllerVisibilityListener { v ->
+            // the bar's state as the app saw it (the player's own "fully visible" said no while it was up, so OK
+            // showed the bar again instead of pausing: owner, 16 Dec 2026)
+            barShown = v == View.VISIBLE
             if (v == View.VISIBLE) {
-                // TiviMate's bar (preview): the title sits above the line at the bottom, the date and time at the top right
-                topTitle.text = ""
-                topClock.text = java.text.SimpleDateFormat(if (android.text.format.DateFormat.is24HourFormat(this)) "EEE, MMM d, HH:mm" else "EEE, MMM d, h:mm a", Locale.ENGLISH).format(java.util.Date())
-                view.findViewById<TextView>(R.id.tm_title)?.text = title
-                fillChips()
-            }
+                topClock.text = hourF().format(java.util.Date())
+                topSe.text = seOf(title); topSe.visibility = if (topSe.text.isEmpty()) View.GONE else View.VISIBLE
+                topTitle.text = nameOf(title)
+                fillChips(); showPlot(); drawMarks(); tickLeft(); playIcon()
+            } else if (rowMode) leaveRow()
             topBar.animate().alpha(if (v == View.VISIBLE) 1f else 0f).setDuration(180).start()
         })
         // a series: its sound is listened to for the intro (IntroPrint); a film: the player as always
@@ -92,18 +112,22 @@ class PlayerActivity : BaseActivity() {
         view.setShowNextButton(nextUrls.isNotEmpty()); view.setShowPreviousButton(false)
         // the Pause bar shows Pause and the options arrow only; it appears and goes without sliding (the sliding moved
         // the time line down over the buttons, owner 1 Dec 2026)
-        view.setShowRewindButton(false); view.setShowFastForwardButton(false); view.setControllerAnimationEnabled(false)
+        view.setShowRewindButton(true); view.setShowFastForwardButton(true); view.setControllerAnimationEnabled(false)
         // the remote: ◀ ▶ always move 10 s (faster when held), OK = pause / play — the bar shows by itself only then
         view.controllerAutoShow = false; view.useController = true; view.controllerShowTimeoutMs = 3500
         // the ⚙ on the player's bar opens this app's options (picture, audio, subtitles, speed...), not the small built-in menu
         view.findViewById<View>(androidx.media3.ui.R.id.exo_settings)?.setOnClickListener { options() }
-        view.findViewById<View>(R.id.tm_restart)?.setOnClickListener { player.seekTo(0); player.play() }
         view.findViewById<View>(R.id.tm_prev)?.setOnClickListener { player.seekTo(0); player.play() }
         view.findViewById<View>(R.id.tm_next)?.apply { alpha = if (nextUrls.isNotEmpty()) 1f else 0.35f; setOnClickListener { if (nextUrls.isNotEmpty()) playNext() } }
+        setupBar()
         // the picture: TiviMate's display modes (owner, 15 Nov 2026), for this title or for all movies and shows
         applyMode()
         printBegin()
-        load(url, intent.getLongExtra("from", Resume.get(key)))
+        val from = intent.getLongExtra("from", Resume.get(key))
+        load(url, from)
+        // a film / an episode left in the middle: Resume or Start over, before it plays (owner, 16 Dec 2026)
+        if (from > 60_000 && (key.startsWith("m") || key.startsWith("e")) && !intent.getBooleanExtra("noSave", false)) resumeAsk(from)
+        loadInfo()
         player.addListener(object : Player.Listener {
             override fun onPlayerError(error: PlaybackException) {
                 // the connection dropped (provider or internet): carry on from the same second by itself, up to 6 times,
@@ -125,24 +149,26 @@ class PlayerActivity : BaseActivity() {
                 }
                 android.widget.Toast.makeText(this@PlayerActivity, "Could not play this (${error.errorCodeName})", android.widget.Toast.LENGTH_LONG).show()
             }
+            override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) { playIcon(); view.post { playIcon() } }
             override fun onIsPlayingChanged(isPlaying: Boolean) {
                 if (isPlaying) { reconnects = 0; player.setSeekParameters(androidx.media3.exoplayer.SeekParameters.DEFAULT) }
-                sessionState()
+                sessionState(); playIcon()
+                if (barShown) showPlot()
             }
             override fun onVideoSizeChanged(videoSize: androidx.media3.common.VideoSize) { applyMode() }
             override fun onPlaybackStateChanged(state: Int) {
-                if (state == Player.STATE_ENDED) { save(); if (nextUrls.isNotEmpty()) askNext() else finish() }
+                if (state == Player.STATE_ENDED) { save(); if (nextUrls.isNotEmpty()) nextCard(true) else finish() }
             }
         })
         lifecycleScope.launch { while (isActive) { tellNow(); delay(15_000); save() } }
-        lifecycleScope.launch { while (isActive) { delay(500); skipTick() } }
+        lifecycleScope.launch { while (isActive) { delay(500); skipTick(); if (barShown) tickLeft() } }
     }
 
     private var reconnects = 0
 
     /** the small white boxes over the line on the right: 1080P · 25 FPS · AAC 2.0 (as TiviMate shows them) */
     private fun fillChips() {
-        val box = view.findViewById<LinearLayout>(R.id.tm_info) ?: return
+        val box = topChips
         box.removeAllViews()
         val v = player.videoFormat; val a = player.audioFormat
         val chips = listOfNotNull(
@@ -175,6 +201,7 @@ class PlayerActivity : BaseActivity() {
     }
 
     private fun save() {
+        if (intent.getBooleanExtra("noSave", false)) return
         if (player.duration > 0) {
             val n = org.json.JSONArray(); for (i in nextUrls.indices.take(60)) n.put(org.json.JSONArray().put(nextUrls[i]).put(nextTitles.getOrElse(i) { "" }).put(nextKeys.getOrElse(i) { "" }))
             Resume.set(key, player.currentPosition, player.duration, title, poster, url, if (nextUrls.isEmpty()) null else n, intent.getIntExtra("sid", 0))
@@ -194,44 +221,11 @@ class PlayerActivity : BaseActivity() {
         load(url, Resume.get(key))
         creditsAsked = false; nextOff = false; hideSkip()
         android.widget.Toast.makeText(this, title, android.widget.Toast.LENGTH_SHORT).show()
+        showPlot()
     }
 
-    /** the episode ended: the next one starts in 10 s (Play now / Cancel) */
-    private fun askNext() {
-        closeNext()
-        val count = TextView(this).apply { textSize = 16f; setTextColor(getColor(R.color.text2)) }
-        fun btn(t: String, primary: Boolean, go: () -> Unit) = TextView(this).apply {
-            text = t; textSize = 17f; gravity = Gravity.CENTER; isFocusable = true; isClickable = true
-            setTypeface(typeface, android.graphics.Typeface.BOLD)
-            setBackgroundResource(if (primary) R.drawable.tile_bg else R.drawable.item_bg); setTextColor(getColorStateList(R.color.on_focus))
-            setPadding((22 * d).toInt(), (12 * d).toInt(), (22 * d).toInt(), (12 * d).toInt()); setOnClickListener { go() }
-        }
-        val playB = btn("▶  Play now", true) { playNext() }
-        val panel = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL; setBackgroundResource(R.drawable.panel_bg)
-            setPadding((26 * d).toInt(), (22 * d).toInt(), (26 * d).toInt(), (22 * d).toInt())
-            addView(TextView(this@PlayerActivity).apply { text = "Next episode"; textSize = 15f; setTextColor(getColor(R.color.accent)) })
-            addView(TextView(this@PlayerActivity).apply { text = nextTitles[0]; textSize = 22f; setTypeface(typeface, android.graphics.Typeface.BOLD) })
-            addView(count)
-            addView(LinearLayout(this@PlayerActivity).apply {
-                orientation = LinearLayout.HORIZONTAL; setPadding(0, (14 * d).toInt(), 0, 0)
-                addView(playB); addView(View(this@PlayerActivity), LinearLayout.LayoutParams((14 * d).toInt(), 1))
-                // at the credits (the episode still playing): Cancel = stay and watch them; at the end: close
-                addView(btn("Cancel", false) { closeNext(); if (player.playbackState == Player.STATE_ENDED) finish() })
-            })
-        }
-        val root = window.decorView as ViewGroup
-        root.addView(panel, FrameLayout.LayoutParams((520 * d).toInt(), ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.END).apply {
-            setMargins(0, 0, (48 * d).toInt(), (48 * d).toInt())
-        })
-        nextBox = panel
-        applyDim()
-        playB.requestFocus()
-        nextJob = lifecycleScope.launch {
-            for (left in 10 downTo 1) { count.text = "Starts in $left s"; delay(1000) }
-            playNext()
-        }
-    }
+    /** the episode ended (or its credits began): the next one starts in 10 s, on card A */
+    private fun askNext() = nextCard(true)
 
     // ---------------- skip intro / credits (owner, 25 Nov 2026) ----------------
     // Learnt per series, from what the viewer does once: jumping forward in the first minutes of an episode marks the
@@ -302,7 +296,7 @@ class PlayerActivity : BaseActivity() {
         // OK goes to the next episode, Back takes the button away and the episode plays to its end
         val nearEnd = dur > 0 && nextUrls.isNotEmpty() && nextBox == null && !nextOff && pos >= dur - 119_000L && pos < dur - 1500L
         if (st >= 0 && en > st && pos in (st - 3000).coerceAtLeast(0)..(en - 3000)) { if (skipIsNext) hideSkip(); showSkip(en) }
-        else if (nearEnd) { if (!skipIsNext) hideSkip(); showSkip(-1) }
+        else if (nearEnd) { if (skipBtn != null && !skipIsNext) hideSkip(); if (skipBtn == null) nextCard(false); tickRing(dur - pos) }
         else hideSkip()
         // the credits: the next episode is offered when they begin
         val cr = m.optLong("cr", -1)
@@ -313,7 +307,7 @@ class PlayerActivity : BaseActivity() {
 
     /** the round buttons of "Skip intro" / "Next episode" (owner, 4 Dec 2026: lower, with a Cancel, more professional):
      *  dark glass with a thin edge, white when chosen, as the streaming apps draw them */
-    private fun pill(label: String, go: () -> Unit) = TextView(this).apply {
+    private fun pill(label: String, icon: Int = 0, go: () -> Unit) = TextView(this).apply {
         text = label; textSize = 17f; isFocusable = true; isClickable = true; gravity = Gravity.CENTER; maxLines = 1
         typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.BOLD)
         setPadding((24 * d).toInt(), (12 * d).toInt(), (24 * d).toInt(), (12 * d).toInt())
@@ -325,7 +319,13 @@ class PlayerActivity : BaseActivity() {
             setTextColor(if (f) 0xFF0B0E14.toInt() else 0xFFFFFFFF.toInt())
             animate().scaleX(if (f) 1.05f else 1f).scaleY(if (f) 1.05f else 1f).setDuration(120).start()
         }
-        paint(false); setOnFocusChangeListener { _, f -> paint(f) }
+        paint(false); setOnFocusChangeListener { _, f -> paint(f); compoundDrawableTintList = android.content.res.ColorStateList.valueOf(currentTextColor) }
+        if (icon != 0) {
+            androidx.core.content.ContextCompat.getDrawable(context, icon)?.mutate()?.let { dr ->
+                val sz = (20 * d).toInt(); dr.setBounds(0, 0, sz, sz); setCompoundDrawablesRelative(dr, null, null, null); compoundDrawablePadding = (10 * d).toInt()
+                compoundDrawableTintList = android.content.res.ColorStateList.valueOf(currentTextColor)
+            }
+        }
         setOnClickListener { go() }
     }
 
@@ -333,7 +333,7 @@ class PlayerActivity : BaseActivity() {
         if (skipBtn != null || nextBox != null || menus.isNotEmpty()) return
         val box = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         // going on from this button teaches no credits mark (creditsAsked): the choice stays a choice
-        val main = pill(if (to < 0) "Next episode  ⏭" else "Skip intro  ⏭") {
+        val main = pill(if (to < 0) "Next episode" else "Skip intro", R.drawable.ic_tv_ffwd) {
             if (to < 0) { creditsAsked = true; playNext() } else { player.seekTo(to); hideSkip() }
         }
         if (to < 0) {
@@ -351,10 +351,10 @@ class PlayerActivity : BaseActivity() {
         main.requestFocus()
     }
 
-    private fun hideSkip() { skipBtn?.let { (window.decorView as ViewGroup).removeView(it) }; skipBtn = null; skipMain = null; skipIsNext = false }
+    private fun hideSkip() { skipBtn?.let { (window.decorView as ViewGroup).removeView(it) }; skipBtn = null; skipMain = null; skipIsNext = false; if (nextBox == null) ring = null }
 
     private fun closeNext() {
-        nextJob?.cancel(); nextBox?.let { (window.decorView as ViewGroup).removeView(it) }; nextBox = null
+        nextJob?.cancel(); nextBox?.let { (window.decorView as ViewGroup).removeView(it) }; nextBox = null; if (skipBtn == null) ring = null
     }
 
     // ---------------- keys ----------------
@@ -383,6 +383,12 @@ class PlayerActivity : BaseActivity() {
     }
 
     override fun dispatchKeyEvent(e: KeyEvent): Boolean {
+        if (lockGate(e)) return true
+        // Resume / Start over on screen: ◀ ▶ choose, OK presses, Back leaves the film
+        askBox?.let {
+            if (e.keyCode == KeyEvent.KEYCODE_BACK) { if (e.action == KeyEvent.ACTION_UP) { askJob?.cancel(); finish() }; return true }
+            return super.dispatchKeyEvent(e)
+        }
         // the menus (bottom bar, side panels): Back closes the top one, the other keys move in them
         if (menus.isNotEmpty()) {
             if (e.keyCode == KeyEvent.KEYCODE_BACK) { if (e.action == KeyEvent.ACTION_UP) popMenu(); return true }
@@ -393,12 +399,23 @@ class PlayerActivity : BaseActivity() {
             }
             return super.dispatchKeyEvent(e)
         }
+        // ▼ once (the bar up): the buttons of the bar can be chosen; ◀ ▶ move, OK presses, ▼ the episodes / the story,
+        // ▲ or Back back to the line (owner, 16 Dec 2026)
+        if (rowMode && !overlayOpen && nextBox == null && skipBtn == null) {
+            val down = e.action == KeyEvent.ACTION_DOWN
+            when (e.keyCode) {
+                KeyEvent.KEYCODE_BACK -> { if (!down) leaveRow(); return true }
+                KeyEvent.KEYCODE_DPAD_UP -> { if (down && e.repeatCount == 0) leaveRow(); return true }
+                KeyEvent.KEYCODE_DPAD_DOWN -> { if (down && e.repeatCount == 0) { leaveRow(); tray() }; return true }
+                KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> { view.showController(); return super.dispatchKeyEvent(e) }
+            }
+        }
         // Back with "Next episode" showing: the button goes, the episode plays on
         if (e.keyCode == KeyEvent.KEYCODE_BACK && skipIsNext && skipBtn != null && nextBox == null && !overlayOpen) {
             if (e.action == KeyEvent.ACTION_UP) { nextOff = true; hideSkip() }; return true
         }
         // Back with the bar (seek bar, buttons) showing: only the bar goes, the picture stays (owner, 17 Nov 2026)
-        if (e.keyCode == KeyEvent.KEYCODE_BACK && nextBox == null && !overlayOpen && view.isControllerFullyVisible) {
+        if (e.keyCode == KeyEvent.KEYCODE_BACK && nextBox == null && !overlayOpen && barShown) {
             if (e.action == KeyEvent.ACTION_UP) view.hideController(); return true
         }
         if (nextBox != null && e.keyCode == KeyEvent.KEYCODE_BACK) { if (e.action == KeyEvent.ACTION_UP) { closeNext(); if (player.playbackState == Player.STATE_ENDED) finish() }; return true }
@@ -407,10 +424,6 @@ class PlayerActivity : BaseActivity() {
         skipBtn?.let { sb -> if (!overlayOpen && nextBox == null) {
             if (e.keyCode == KeyEvent.KEYCODE_DPAD_CENTER || e.keyCode == KeyEvent.KEYCODE_ENTER) {
                 if (e.action == KeyEvent.ACTION_UP) { val f = currentFocus; (if (f != null && f.parent === sb) f else skipMain)?.performClick() }
-                return true
-            }
-            if (skipIsNext && sb is ViewGroup && sb.childCount > 1 && (e.keyCode == KeyEvent.KEYCODE_DPAD_LEFT || e.keyCode == KeyEvent.KEYCODE_DPAD_RIGHT)) {
-                if (e.action == KeyEvent.ACTION_DOWN) (if (e.keyCode == KeyEvent.KEYCODE_DPAD_LEFT) sb.getChildAt(0) else skipMain)?.requestFocus()
                 return true
             }
         } }
@@ -435,14 +448,14 @@ class PlayerActivity : BaseActivity() {
                     // with the bar up it pauses / plays (owner, 17 Nov 2026) · hold: options
                     if (down && e.repeatCount == 1) options()
                     else if (!down && !e.isCanceled && e.eventTime - e.downTime < 500) {
-                        if (e.keyCode != KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE && !view.isControllerFullyVisible && player.isPlaying) view.showController()
+                        if (e.keyCode != KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE && !barShown && player.isPlaying) view.showController()
                         else { if (player.isPlaying) player.pause() else player.play(); view.showController() }
                     }
                     return true
                 }
                 // ▲ / ▼ show the bar; ▼ again while the bar is up opens the options (remotes with no MENU key, owner 11 Nov 2026)
                 KeyEvent.KEYCODE_DPAD_UP -> { if (down) view.showController(); return true }
-                KeyEvent.KEYCODE_DPAD_DOWN -> { if (down && e.repeatCount == 0) { if (view.isControllerFullyVisible) options() else view.showController() }; return true }
+                KeyEvent.KEYCODE_DPAD_DOWN -> { if (down && e.repeatCount == 0) { if (barShown) enterRow() else view.showController() }; return true }
                 KeyEvent.KEYCODE_MENU, KeyEvent.KEYCODE_SETTINGS, KeyEvent.KEYCODE_INFO -> { if (down) options(); return true }
             }
         }
@@ -478,7 +491,7 @@ class PlayerActivity : BaseActivity() {
     // ---- the menus, TiviMate's way: a bar of icons at the bottom, the choices in a panel on the right ----
     private val menus = ArrayList<View>()
     private fun pushMenu(v: View) {
-        view.hideController()
+        view.hideController(); topBarV?.alpha = 0f
         (window.decorView as ViewGroup).addView(v, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         menus.add(v); applyDim()
     }
@@ -492,16 +505,36 @@ class PlayerActivity : BaseActivity() {
 
     private fun options() {
         if (menus.isNotEmpty()) return
-        val speeds = floatArrayOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f)
+        val tiles = vodTiles()
+        pushMenu(TvUi.bar(this, title, TvUi.arranged(this, "vod", tiles) { customize(0) }))
+    }
+
+    private fun customize(at: Int) {
+        TvUi.customize(this, "vod", vodTiles(), { pushMenu(it) }, { i -> closeMenus(); options(); customize(i) }, at)
+    }
+
+    /** every tile of the options bar, in the app's own order (the viewer's order and choice: TvUi.arranged) */
+    private fun vodTiles(): List<TvUi.Tile> {
         val sp = player.playbackParameters.speed
         val tiles = ArrayList<TvUi.Tile>()
+        if (Pip.can(this)) tiles += TvUi.Tile("⧉", "Small window", "") { closeMenus(); Pip.enter(this) }
+        if (sid != 0) tiles += TvUi.Tile("☰", "Episodes", "") { closeMenus(); tray() }
+        else if (key.startsWith("m")) tiles += TvUi.Tile("i", "Story", "") { closeMenus(); tray() }
         tiles += TvUi.Tile("▭", "Display", MODES[mode()]) { displayModes() }
         tiles += TvUi.Tile("♫", "Audio", trackNow(C.TRACK_TYPE_AUDIO)) { tracks(C.TRACK_TYPE_AUDIO) }
         tiles += TvUi.Tile("CC", "Subtitles", trackNow(C.TRACK_TYPE_TEXT)) { tracks(C.TRACK_TYPE_TEXT) }
-        if (Pip.can(this)) tiles += TvUi.Tile("⧉", "Small window", "") { closeMenus(); Pip.enter(this) }
-        tiles += TvUi.Tile("»", "Speed", if (sp == 1f) "Normal" else "${sp}x") {
-            pushMenu(TvUi.side(this, "Speed", speeds.map { if (it == 1f) "Normal" else "${it}x" }, speeds.indexOfFirst { it == sp }.coerceAtLeast(0), { k ->
-                player.setPlaybackSpeed(speeds[k]); closeMenus() }))
+        tiles += TvUi.Tile("⇆", "Audio sync", syncText()) { syncMenu() }
+        tiles += TvUi.Tile("»", "Speed", if (sp == 1f) "Normal" else "${sp}x") { speedMenu() }
+        tiles += TvUi.Tile(if (player.volume == 0f) "×" else "♪", if (player.volume == 0f) "Unmute" else "Mute", "", id = "Mute") {
+            player.volume = if (player.volume == 0f) 1f else 0f; closeMenus()
+            toastS(if (player.volume == 0f) "Muted" else "Sound on")
+        }
+        favId()?.let { (ser, id) ->
+            val on = VodFav.has(ser, id)
+            tiles += TvUi.Tile(if (on) "★" else "☆", "My list", if (on) "Added" else "") {
+                val now = VodFav.toggle(ser, id, nameOf(title), poster, if (ser) "" else url.substringAfterLast('.').substringBefore('?').take(5), "")
+                closeMenus(); toastS(if (now) "★  Added to My list" else "Removed from My list")
+            }
         }
         if (nextUrls.isNotEmpty()) tiles += TvUi.Tile("⇥", "Next episode", "") { closeMenus(); playNext() }
         tiles += TvUi.Tile("↺", "From start", "") { closeMenus(); player.seekTo(0); player.play() }
@@ -517,9 +550,12 @@ class PlayerActivity : BaseActivity() {
                 closeMenus()
             }))
         }
+        if (!isTouch) tiles += TvUi.Tile("⊘", "Lock remote", "") {
+            closeMenus(); RemoteLock.on = true; toastS("Remote locked · hold OK for 3 seconds to unlock")
+        }
+        tiles += TvUi.Tile("!", "Report problem", "") { report() }
         tiles += TvUi.Tile("⚙", "Decoder", if (Players.softwareVideo) "Software" else "Hardware") {
             closeMenus(); switchDecoder() }
-
         tiles += TvUi.Tile("☾", "Night mode", if (Dim.level > 0 || Dim.warm > 0) "On" else "Off") { closeMenus(); nightDialog() }
         tiles += TvUi.Tile("i", "Info", "") {
             val v = player.videoFormat; val a = player.audioFormat
@@ -529,7 +565,7 @@ class PlayerActivity : BaseActivity() {
                 if (player.duration > 0) "Length: ${player.duration / 60000} min" else null).ifEmpty { listOf("No details yet") }
             pushMenu(TvUi.side(this, title, listOf("Close"), -1, { closeMenus() }, lines = lines))
         }
-        pushMenu(TvUi.bar(this, title, tiles))
+        return tiles
     }
 
     /** what is chosen now, for the bar */
@@ -572,6 +608,495 @@ class PlayerActivity : BaseActivity() {
             player.trackSelectionParameters = b.build()
             closeMenus()
         }))
+    }
+
+    // ======================= the full bar (owner, 16 Dec 2026) =======================
+
+    private fun toastS(t: String) = android.widget.Toast.makeText(this, t, android.widget.Toast.LENGTH_SHORT).show()
+    private fun clockF() = java.text.SimpleDateFormat(if (android.text.format.DateFormat.is24HourFormat(this)) "EEE, MMM d, HH:mm" else "EEE, MMM d, h:mm a", Locale.ENGLISH)
+    private fun hourF() = java.text.SimpleDateFormat(if (android.text.format.DateFormat.is24HourFormat(this)) "HH:mm" else "h:mm a", Locale.ENGLISH)
+    /** "AR-SUBS - Tulsa King (2022) · S4 E8" -> "AR-SUBS - Tulsa King (2022)" */
+    private fun nameOf(t: String) = Vod.shown(t.substringBefore(" · S")).trim()
+    /** -> "S4 · E8" (a film: "") */
+    private fun seOf(t: String) = Regex("S(\\d+)\\s*E(\\d+)").find(t.substringAfterLast(" · ", ""))?.let { "S${it.groupValues[1]} · E${it.groupValues[2]}" } ?: ""
+
+    /** the series (true, id) or the film (false, id) this is, for My list */
+    private fun favId(): Pair<Boolean, Int>? = when {
+        sid != 0 -> true to sid
+        key.startsWith("m") -> key.drop(1).toIntOrNull()?.let { false to it }
+        else -> null
+    }
+
+    // ---- the story, the episodes' pictures: from the provider's details (kept by VodInfo) ----
+    private var seasons: Map<String, List<Episode>>? = null
+    private var movieJson: org.json.JSONObject? = null
+    private val epPlot = HashMap<String, String>()
+    private val epImg = HashMap<String, String>()
+    private fun loadInfo() {
+        lifecycleScope.launch {
+            try {
+                if (sid != 0) {
+                    val j = VodInfo.get(true, sid) ?: return@launch
+                    val se = withContext(Dispatchers.Default) { VodInfo.episodes(sid, j) }
+                    seasons = se
+                    for (l in se.values) for (ep in l) { epPlot["e${ep.id}"] = ep.plot; epImg["e${ep.id}"] = ep.image }
+                    if (nextUrls.isEmpty()) {
+                        val name = nameOf(title)
+                        val flat = se.flatMap { (sn, l) -> l.map { sn to it } }
+                        val i = flat.indexOfFirst { "e${it.second.id}" == key }
+                        if (i >= 0) flat.drop(i + 1).take(40).forEach { (s2, e2) -> nextUrls += Vod.episodeUrl(e2.id, e2.ext); nextTitles += "$name · S$s2 E${e2.num}"; nextKeys += "e${e2.id}" }
+                        view.findViewById<View>(R.id.tm_next)?.alpha = if (nextUrls.isNotEmpty()) 1f else 0.35f
+                    }
+                } else if (key.startsWith("m")) {
+                    movieJson = key.drop(1).toIntOrNull()?.let { VodInfo.get(false, it) }
+                }
+            } catch (e: Exception) {}
+            if (barShown) showPlot()
+        }
+    }
+    private fun plotNow(): String = (if (sid != 0) epPlot[key] else null)?.takeIf { it.isNotBlank() && it != "null" } ?: VodInfo.plot(movieJson)
+
+    /** paused with the bar up: the story under the name (owner, 16 Dec 2026) */
+    private fun showPlot() {
+        val p = if (!player.isPlaying) plotNow() else ""
+        topSub.text = p; topSub.visibility = if (p.isEmpty()) View.GONE else View.VISIBLE
+    }
+
+    /** "−29:31 · Ends 06:47" */
+    private fun tickLeft() {
+        val tv = view.findViewById<TextView>(R.id.tm_left) ?: return
+        val dur = player.duration; val pos = player.currentPosition
+        if (dur <= 0) { tv.text = ""; return }
+        val left = (dur - pos).coerceAtLeast(0)
+        val real = (left / player.playbackParameters.speed.coerceAtLeast(0.1f)).toLong()
+        tv.text = "−" + fmt(left) + "  ·  Ends " + hourF().format(java.util.Date(System.currentTimeMillis() + real))
+    }
+
+    /** the intro and the credits in gold on the line, with their names over them */
+    private fun drawMarks() {
+        val box = view.findViewById<FrameLayout>(R.id.tm_marks) ?: return
+        box.removeAllViews()
+        val dur = player.duration
+        if (sid == 0 || dur <= 0) { view.setExtraAdGroupMarkers(null, null); return }
+        val m = marks()
+        var st = m.optLong("is", -1)
+        try { if (introPrint.start() >= 0 && introPrint.end() > introPrint.start()) st = introPrint.start() } catch (e: Throwable) {}
+        val cr = m.optLong("cr", -1)
+        val at = ArrayList<Pair<Long, String>>()
+        if (st > 0 && st < dur) at += st to "Intro"
+        if (cr > 0 && cr < dur) at += (dur - cr) to "Credits"
+        view.setExtraAdGroupMarkers(at.map { it.first }.toLongArray(), BooleanArray(at.size))
+        val bar = view.findViewById<View>(androidx.media3.ui.R.id.exo_progress) ?: return
+        bar.post {
+            val w = bar.width - (14 * d).toInt()
+            for ((t, label) in at) {
+                val tv = TextView(this).apply { text = label; textSize = 11f; setTextColor(0xFFE9B949.toInt()); setTypeface(typeface, android.graphics.Typeface.BOLD) }
+                tv.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED)
+                val x = (7 * d) + w * (t.toFloat() / dur) - tv.measuredWidth / 2f
+                box.addView(tv, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.START))
+                tv.translationX = x.coerceIn(0f, (box.width - tv.measuredWidth).toFloat().coerceAtLeast(0f))
+            }
+        }
+    }
+
+    // ---- the buttons of the bar ----
+    private val rowIds by lazy { intArrayOf(R.id.tm_pill_eps, R.id.tm_pill_audio, R.id.tm_prev, androidx.media3.ui.R.id.exo_rew,
+        androidx.media3.ui.R.id.exo_play_pause, androidx.media3.ui.R.id.exo_ffwd, R.id.tm_next, R.id.tm_pill_speed, R.id.tm_pill_more) }
+    private var rowMode = false
+
+    /** a pill's icon, drawn (not a character): white, dark when the pill is chosen */
+    private fun pillIcon(t: TextView, icon: Int) {
+        val dr = androidx.core.content.ContextCompat.getDrawable(this, icon)?.mutate() ?: return
+        val sz = (18 * d).toInt(); dr.setBounds(0, 0, sz, sz)
+        t.setCompoundDrawablesRelative(dr, null, null, null); t.compoundDrawablePadding = (8 * d).toInt()
+        t.compoundDrawableTintList = android.content.res.ColorStateList.valueOf(t.currentTextColor)
+    }
+
+    private fun pillStyle(t: TextView) {
+        t.textSize = 15f; t.gravity = Gravity.CENTER; t.maxLines = 1; t.isClickable = true; t.isFocusable = false
+        t.typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.BOLD)
+        t.setPadding((16 * d).toInt(), (9 * d).toInt(), (16 * d).toInt(), (9 * d).toInt())
+        fun paint(f: Boolean) {
+            t.background = android.graphics.drawable.GradientDrawable().apply {
+                cornerRadius = 30 * d; setColor(if (f) 0xFFFFFFFF.toInt() else 0x2EFFFFFF)
+                setStroke((1 * d).toInt(), if (f) 0xFFFFFFFF.toInt() else 0x33FFFFFF)
+            }
+            t.setTextColor(if (f) 0xFF0B0E14.toInt() else 0xFFFFFFFF.toInt())
+            t.compoundDrawableTintList = android.content.res.ColorStateList.valueOf(t.currentTextColor)
+            t.animate().scaleX(if (f) 1.06f else 1f).scaleY(if (f) 1.06f else 1f).setDuration(110).start()
+        }
+        paint(false); t.setOnFocusChangeListener { _, f -> paint(f) }
+    }
+
+    private fun setupBar() {
+        view.findViewById<TextView>(R.id.tm_pill_eps)?.apply {
+            pillStyle(this)
+            when { sid != 0 -> { text = "Episodes"; pillIcon(this, R.drawable.ic_tv_list) }; key.startsWith("m") -> { text = "Story"; pillIcon(this, R.drawable.ic_tv_info) }; else -> visibility = View.GONE }
+            setOnClickListener { leaveRow(); tray() }
+        }
+        view.findViewById<TextView>(R.id.tm_pill_audio)?.apply { pillStyle(this); text = "Audio & Subs"; pillIcon(this, R.drawable.ic_tv_subs); setOnClickListener { leaveRow(); audioSubs() } }
+        view.findViewById<TextView>(R.id.tm_pill_speed)?.apply { pillStyle(this); setOnClickListener { leaveRow(); speedMenu() } }
+        view.findViewById<TextView>(R.id.tm_pill_more)?.apply { pillStyle(this); text = "More"; pillIcon(this, R.drawable.ic_tv_more); setOnClickListener { leaveRow(); options() } }
+        view.findViewById<View>(R.id.tm_down)?.setOnClickListener { tray() }
+        // the round buttons: white with a dark mark when chosen
+        for (id in intArrayOf(R.id.tm_prev, androidx.media3.ui.R.id.exo_rew, androidx.media3.ui.R.id.exo_ffwd, R.id.tm_next, androidx.media3.ui.R.id.exo_play_pause)) {
+            val b = view.findViewById<android.widget.ImageButton>(id) ?: continue
+            val play = id == androidx.media3.ui.R.id.exo_play_pause
+            b.setOnFocusChangeListener { v, f ->
+                if (!play) {
+                    b.backgroundTintList = if (f) android.content.res.ColorStateList.valueOf(0xFFFFFFFF.toInt()) else null
+                    if (f) b.setColorFilter(0xFF0B0E14.toInt()) else b.clearColorFilter()
+                }
+                v.animate().scaleX(if (f) 1.16f else 1f).scaleY(if (f) 1.16f else 1f).setDuration(110).start()
+            }
+        }
+        // ◀ ▶ go along the bar in its order, and stop at its ends
+        val vs = rowIds.toList().mapNotNull { view.findViewById<View>(it) }
+        vs.forEachIndexed { i, v ->
+            v.nextFocusLeftId = (vs.getOrNull(i - 1) ?: v).id
+            v.nextFocusRightId = (vs.getOrNull(i + 1) ?: v).id
+            v.nextFocusUpId = v.id; v.nextFocusDownId = v.id
+        }
+        refreshSpeedPill()
+        // the bar itself never cuts a button that grows when chosen
+        (view.findViewById<View>(androidx.media3.ui.R.id.exo_controller) as? ViewGroup)?.let { it.clipChildren = false; it.clipToPadding = false }
+        playIcon()
+    }
+
+    /** ▶ while paused, ❚❚ while playing (owner, 16 Dec 2026: it stayed ❚❚ after a pause) */
+    private fun playIcon() {
+        val b = view.findViewById<android.widget.ImageView>(androidx.media3.ui.R.id.exo_play_pause) ?: return
+        val playing = player.playWhenReady && player.playbackState != Player.STATE_ENDED
+        b.setImageResource(if (playing) androidx.media3.ui.R.drawable.exo_styled_controls_pause else androidx.media3.ui.R.drawable.exo_styled_controls_play)
+        b.contentDescription = if (playing) "Pause" else "Play"
+    }
+
+    private fun refreshSpeedPill() {
+        val sp = player.playbackParameters.speed
+        view.findViewById<TextView>(R.id.tm_pill_speed)?.text = if (sp == 1f) "1.0x" else "${sp}x"
+    }
+
+    private fun enterRow() {
+        rowMode = true
+        view.controllerShowTimeoutMs = 0
+        view.showController()
+        val vs = rowIds.toList().mapNotNull { view.findViewById<View>(it)?.takeIf { v -> v.visibility == View.VISIBLE } }
+        vs.forEach { it.isFocusable = true }
+        view.findViewById<View>(androidx.media3.ui.R.id.exo_play_pause)?.requestFocus()
+    }
+
+    private fun leaveRow() {
+        if (!rowMode) return
+        rowMode = false
+        rowIds.forEach { id -> view.findViewById<View>(id)?.let { it.clearFocus(); it.isFocusable = false } }
+        view.controllerShowTimeoutMs = 3500
+        if (barShown) view.showController()
+    }
+
+    // ---- Audio & Subs, speed, audio sync ----
+    private fun syncText() = Players.syncMs.let { if (it == 0) "0 ms" else (if (it > 0) "+" else "") + "$it ms" }
+
+    private fun audioSubs() {
+        val items = listOf("Audio  ·  " + trackNow(C.TRACK_TYPE_AUDIO).ifEmpty { "Default" },
+            "Subtitles  ·  " + trackNow(C.TRACK_TYPE_TEXT), "Audio sync  ·  " + syncText())
+        pushMenu(TvUi.side(this, "Audio & Subtitles", items, -1, { k ->
+            when (k) { 0 -> tracks(C.TRACK_TYPE_AUDIO); 1 -> tracks(C.TRACK_TYPE_TEXT); else -> syncMenu() }
+        }))
+    }
+
+    private fun syncMenu() {
+        val steps = (-10..10).map { it * 100 }
+        pushMenu(TvUi.side(this, "Audio sync", steps.map { when { it == 0 -> "0 ms  ·  as it comes"; it > 0 -> "+$it ms  ·  the sound is late"; else -> "$it ms  ·  the sound is early" } },
+            steps.indexOf((Players.syncMs / 100) * 100).coerceAtLeast(0), { k ->
+                Players.syncMs = steps[k]
+                // the sound's clock moves at once: a tiny seek lets the picture catch up with it
+                player.seekTo(player.currentPosition)
+                closeMenus(); toastS("Audio sync: " + syncText())
+            }))
+    }
+
+    private fun speedMenu() {
+        val speeds = floatArrayOf(0.75f, 1f, 1.25f, 1.5f, 2f)
+        val sp = player.playbackParameters.speed
+        pushMenu(TvUi.side(this, "Speed", speeds.map { if (it == 1f) "Normal  ·  1.0x" else "${it}x" }, speeds.indexOfFirst { it == sp }.coerceAtLeast(1), { k ->
+            val want = speeds[k]
+            player.setPlaybackSpeed(want); closeMenus(); refreshSpeedPill()
+            // the sound going straight to a sound bar (Dolby, DTS) can't change speed: the player stays on 1x
+            lifecycleScope.launch {
+                delay(600)
+                if (want != 1f && player.playbackParameters.speed != want) {
+                    player.setPlaybackSpeed(1f); refreshSpeedPill()
+                    toastS("This sound (${codec(player.audioFormat?.sampleMimeType)}) can't change speed")
+                }
+            }
+        }))
+    }
+
+    // ---- Report problem: to the admin site, with the device and what plays ----
+    private fun report() {
+        val why = listOf("Doesn't play", "No sound", "Stops / keeps loading", "Picture problem", "Wrong subtitles", "Wrong language", "Something else")
+        pushMenu(TvUi.side(this, "Report a problem", why, -1, { k ->
+            val pos = player.currentPosition / 1000
+            Health.report("report", "REPORT ${Prefs.playlist} · ${why[k]} · $title ($key) at ${pos / 60}:" + String.format(Locale.ENGLISH, "%02d", pos % 60))
+            closeMenus(); toastS("Thank you, sent to the admin")
+        }))
+    }
+
+    // ---- Resume / Start over (owner, 16 Dec 2026) ----
+    private var askBox: View? = null
+    private var askJob: Job? = null
+    private fun resumeAsk(from: Long) {
+        player.playWhenReady = false
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL
+            background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = 22 * d; setColor(0xE6101218.toInt()); setStroke((1 * d).toInt(), 0x26FFFFFF) }
+            setPadding((30 * d).toInt(), (24 * d).toInt(), (30 * d).toInt(), (24 * d).toInt())
+        }
+        box.addView(TextView(this).apply { text = nameOf(title); textSize = 20f; setTextColor(0xFFFFFFFF.toInt()); setTypeface(typeface, android.graphics.Typeface.BOLD); maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END })
+        seOf(title).takeIf { it.isNotEmpty() }?.let { se -> box.addView(TextView(this).apply { text = se; textSize = 14f; setTextColor(0xFFE9B949.toInt()) }) }
+        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding((8 * d).toInt(), (18 * d).toInt(), (8 * d).toInt(), (4 * d).toInt()); clipChildren = false; clipToPadding = false }
+        box.clipChildren = false; box.clipToPadding = false
+        fun go(start: Boolean) {
+            askJob?.cancel(); askBox?.let { (window.decorView as ViewGroup).removeView(it) }; askBox = null
+            if (start) player.seekTo(0)
+            player.playWhenReady = true
+        }
+        val res = pill("Resume from ${fmt(from)}", R.drawable.ic_tv_play) { go(false) }
+        row.addView(res)
+        row.addView(View(this), LinearLayout.LayoutParams((14 * d).toInt(), 1))
+        row.addView(pill("Start over", R.drawable.ic_tv_restart) { go(true) })
+        box.addView(row)
+        val count = TextView(this).apply { textSize = 13f; setTextColor(0x99FFFFFF.toInt()); setPadding(0, (12 * d).toInt(), 0, 0) }
+        box.addView(count)
+        (window.decorView as ViewGroup).addView(box, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
+        askBox = box
+        res.requestFocus()
+        askJob = lifecycleScope.launch { for (left in 10 downTo 1) { count.text = "Resumes by itself in $left s"; delay(1000) }; go(false) }
+    }
+
+    // ---- ▼▼: the episodes of the season (a series) or the story (a film) ----
+    private fun tray() {
+        if (sid != 0) { if (seasons.isNullOrEmpty()) { toastS("Loading the episodes…"); loadInfo(); return }; episodesTray(null) }
+        else if (key.startsWith("m")) storyTray()
+    }
+
+    private fun card(w: Int, h: Int, img: String, top: String?, topColor: Int, done: Float): Pair<FrameLayout, View> {
+        val f = FrameLayout(this).apply {
+            background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = 12 * d; setColor(0xFF1B2030.toInt()) }
+            clipToOutline = true
+        }
+        val iv = android.widget.ImageView(this).apply { scaleType = android.widget.ImageView.ScaleType.CENTER_CROP }
+        if (img.isNotEmpty()) iv.load(img) { crossfade(150); size(w, h) }
+        f.addView(iv, FrameLayout.LayoutParams(-1, -1))
+        if (top != null) f.addView(TextView(this).apply {
+            text = top; textSize = 11f; setTypeface(typeface, android.graphics.Typeface.BOLD); setTextColor(if (topColor == 0xFFFFFFFF.toInt()) 0xFF000000.toInt() else 0xFF1A1200.toInt())
+            background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = 6 * d; setColor(topColor) }
+            setPadding((8 * d).toInt(), (3 * d).toInt(), (8 * d).toInt(), (3 * d).toInt())
+        }, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.START).apply { setMargins((8 * d).toInt(), (8 * d).toInt(), 0, 0) })
+        val line = View(this).apply { setBackgroundColor(0xFFE50914.toInt()) }
+        if (done > 0f) f.addView(line, FrameLayout.LayoutParams((w * done.coerceIn(0.04f, 1f)).toInt(), (4 * d).toInt(), Gravity.BOTTOM or Gravity.START))
+        return f to iv
+    }
+
+    private fun focusFrame(item: View, pic: View) {
+        item.setOnFocusChangeListener { _, fo ->
+            pic.foreground = if (fo) android.graphics.drawable.GradientDrawable().apply { cornerRadius = 12 * d; setColor(0); setStroke((3 * d).toInt(), 0xFFFFFFFF.toInt()) } else null
+            item.animate().scaleX(if (fo) 1.06f else 1f).scaleY(if (fo) 1.06f else 1f).setDuration(110).start()
+        }
+    }
+
+    private fun trayRoot(): Pair<FrameLayout, LinearLayout> {
+        val root = FrameLayout(this).apply { isClickable = true }
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(0x00000000, 0xD9000000.toInt(), 0xF5000000.toInt()))
+            setPadding((40 * d).toInt(), (80 * d).toInt(), (40 * d).toInt(), (28 * d).toInt())
+        }
+        root.addView(box, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM))
+        return root to box
+    }
+
+    private fun episodesTray(season0: String?) {
+        val se = seasons
+        if (se == null || se.isEmpty()) { toastS("Loading the episodes…"); loadInfo(); return }
+        val cur = se.entries.firstOrNull { (_, l) -> l.any { "e${it.id}" == key } }?.key
+        val s = season0 ?: cur ?: se.keys.first()
+        val list = se[s] ?: return
+        val lastId = se.values.lastOrNull { it.isNotEmpty() }?.lastOrNull()?.id
+        val (root, box) = trayRoot()
+        val head = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        head.addView(TextView(this).apply { text = nameOf(title); textSize = 20f; setTextColor(0xFFFFFFFF.toInt()); setTypeface(typeface, android.graphics.Typeface.BOLD); maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END },
+            LinearLayout.LayoutParams(0, -2, 1f))
+        // the seasons: a chip each, the one shown white
+        val chips = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        for (sn in se.keys) {
+            val c = TextView(this).apply { text = "Season $sn"; isFocusable = true; isClickable = true }
+            pillStyle(c); c.isFocusable = true
+            if (sn == s) c.background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = 30 * d; setColor(0x59FFFFFF); setStroke((1 * d).toInt(), 0xFFFFFFFF.toInt()) }
+            c.setOnClickListener { if (sn != s) { popMenu(); episodesTray(sn) } }
+            chips.addView(c, LinearLayout.LayoutParams(-2, -2).apply { marginStart = (8 * d).toInt() })
+        }
+        val chipScroll = android.widget.HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(chips) }
+        head.addView(chipScroll, LinearLayout.LayoutParams(-2, -2))
+        box.addView(head)
+        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding((6 * d).toInt(), (16 * d).toInt(), (6 * d).toInt(), (8 * d).toInt()); clipChildren = false; clipToPadding = false }
+        val w = (196 * d).toInt(); val h = w * 9 / 16
+        var first: View? = null
+        for (ep in list) {
+            val k = "e${ep.id}"
+            val now = k == key
+            val done = Resume.done(k)
+            val pos = if (now) player.currentPosition else Resume.get(k)
+            val dur = if (now) player.duration else Resume.dur(k)
+            val frac = when { done -> 1f; dur > 0 && pos > 0 -> pos.toFloat() / dur; else -> 0f }
+            val badge = when { now -> "NOW"; ep.id == lastId -> "LAST EPISODE"; else -> null }
+            val (pic, _) = card(w, h, ep.image.ifEmpty { poster }, badge, if (now) 0xFFFFFFFF.toInt() else 0xFFE9B949.toInt(), frac)
+            val item = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; isFocusable = true; isClickable = true }
+            item.addView(pic, LinearLayout.LayoutParams(w, h))
+            item.addView(TextView(this).apply { text = "E${ep.num}"; textSize = 15f; setTextColor(0xFFFFFFFF.toInt()); setTypeface(typeface, android.graphics.Typeface.BOLD); setPadding(0, (8 * d).toInt(), 0, 0) })
+            item.addView(TextView(this).apply {
+                text = when { now -> fmt(pos) + " / " + (if (dur > 0) fmt(dur) else "…"); done -> "✓  Watched"; pos > 0 && dur > 0 -> fmt(dur - pos) + " left"; else -> ep.duration.ifEmpty { ep.title.substringAfterLast(" - ").take(30) } }
+                textSize = 13f; setTextColor(0xA6FFFFFF.toInt()); maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END
+            }, LinearLayout.LayoutParams(w, -2))
+            focusFrame(item, pic)
+            item.setOnClickListener { if (now) { closeMenus(); player.play() } else playEpisode(s, ep) }
+            row.addView(item, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = (16 * d).toInt() })
+            if (now || first == null) first = item
+        }
+        val scroll = android.widget.HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; clipChildren = false; clipToPadding = false; addView(row) }
+        box.addView(scroll, LinearLayout.LayoutParams(-1, -2))
+        pushMenu(root)
+        val f = first
+        root.post { f?.requestFocus(); f?.let { v -> scroll.smoothScrollTo((v.left - (80 * d).toInt()).coerceAtLeast(0), 0) } }
+    }
+
+    /** another episode from the tray: it plays here, and the ones after it follow */
+    private fun playEpisode(s: String, ep: Episode) {
+        val se = seasons ?: return
+        val name = nameOf(title)
+        val flat = se.flatMap { (sn, l) -> l.map { sn to it } }
+        val i = flat.indexOfFirst { it.second.id == ep.id }
+        save(); closeMenus(); closeNext(); hideSkip()
+        url = Vod.episodeUrl(ep.id, ep.ext); title = "$name · S$s E${ep.num}"; key = "e${ep.id}"
+        nextUrls.clear(); nextTitles.clear(); nextKeys.clear()
+        flat.drop(i + 1).take(40).forEach { (s2, e2) -> nextUrls += Vod.episodeUrl(e2.id, e2.ext); nextTitles += "$name · S$s2 E${e2.num}"; nextKeys += "e${e2.id}" }
+        printBegin()
+        view.findViewById<View>(R.id.tm_next)?.alpha = if (nextUrls.isNotEmpty()) 1f else 0.35f
+        load(url, Resume.get(key).takeIf { !Resume.done(key) } ?: 0)
+        creditsAsked = false; nextOff = false
+        toastS(title)
+    }
+
+    /** a film: its story, year, kind, cast, and other films of its group */
+    private fun storyTray() {
+        val j = movieJson
+        val (root, box) = trayRoot()
+        box.addView(TextView(this).apply { text = nameOf(title); textSize = 22f; setTextColor(0xFFFFFFFF.toInt()); setTypeface(typeface, android.graphics.Typeface.BOLD) })
+        VodInfo.line(j, false, "").takeIf { it.isNotBlank() }?.let { l -> box.addView(TextView(this).apply { text = l; textSize = 15f; setTextColor(0xFFE9B949.toInt()); setPadding(0, (4 * d).toInt(), 0, 0) }) }
+        VodInfo.plot(j).takeIf { it.isNotBlank() }?.let { p -> box.addView(TextView(this).apply { text = p; textSize = 15f; setTextColor(0xE6FFFFFF.toInt()); maxLines = 4; ellipsize = android.text.TextUtils.TruncateAt.END; setPadding(0, (10 * d).toInt(), 0, 0); textDirection = View.TEXT_DIRECTION_FIRST_STRONG; textAlignment = View.TEXT_ALIGNMENT_VIEW_START }, LinearLayout.LayoutParams((620 * d).toInt().coerceAtMost(resources.displayMetrics.widthPixels - (80 * d).toInt()), -2)) }
+        VodInfo.cast(j).takeIf { it.isNotEmpty() }?.let { c -> box.addView(TextView(this).apply { text = c; textSize = 13f; setTextColor(0xB3FFFFFF.toInt()); maxLines = 2; setPadding(0, (8 * d).toInt(), 0, 0) }) }
+        val more = TextView(this).apply { text = "More like this"; textSize = 16f; setTextColor(0xFFFFFFFF.toInt()); setTypeface(typeface, android.graphics.Typeface.BOLD); setPadding(0, (18 * d).toInt(), 0, (10 * d).toInt()); visibility = View.GONE }
+        box.addView(more)
+        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding((6 * d).toInt(), (6 * d).toInt(), (6 * d).toInt(), (6 * d).toInt()); clipChildren = false; clipToPadding = false }
+        val scroll = android.widget.HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; clipChildren = false; clipToPadding = false; addView(row) }
+        box.addView(scroll, LinearLayout.LayoutParams(-1, -2))
+        root.isFocusable = true
+        pushMenu(root)
+        root.post { root.requestFocus() }
+        val cat = j?.optJSONObject("movie_data")?.optString("category_id")?.takeIf { it.isNotBlank() } ?: return
+        val me = key.drop(1).toIntOrNull() ?: 0
+        lifecycleScope.launch {
+            val items = withContext(Dispatchers.IO) { try { Vod.list(false, cat) } catch (e: Exception) { emptyList() } }.filter { it.id != me }.take(14)
+            if (items.isEmpty() || menus.lastOrNull() !== root) return@launch
+            more.visibility = View.VISIBLE
+            val w = (104 * d).toInt(); val h = w * 3 / 2
+            var first: View? = null
+            for (mv in items) {
+                val (pic, _) = card(w, h, mv.poster, null, 0, 0f)
+                val item = LinearLayout(this@PlayerActivity).apply { orientation = LinearLayout.VERTICAL; isFocusable = true; isClickable = true }
+                item.addView(pic, LinearLayout.LayoutParams(w, h))
+                item.addView(TextView(this@PlayerActivity).apply { text = Vod.shown(mv.name); textSize = 12f; setTextColor(0xD9FFFFFF.toInt()); maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END; setPadding(0, (6 * d).toInt(), 0, 0) }, LinearLayout.LayoutParams(w, -2))
+                focusFrame(item, pic)
+                item.setOnClickListener {
+                    startActivity(android.content.Intent(this@PlayerActivity, VodDetailActivity::class.java).putExtra("t0", android.os.SystemClock.uptimeMillis())
+                        .putExtra("series", false).putExtra("id", mv.id).putExtra("name", mv.name).putExtra("poster", mv.poster).putExtra("ext", mv.ext))
+                    save(); finish()
+                }
+                row.addView(item, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = (14 * d).toInt() })
+                if (first == null) first = item
+            }
+            first?.requestFocus()
+        }
+    }
+
+    // ---- the next episode, card A (owner, 16 Dec 2026): its picture with a round count, S4 E9, the series, Play now ----
+    private class Ring(c: android.content.Context) : View(c) {
+        var frac = 1f; var label = ""
+        private val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+        private val oval = android.graphics.RectF()
+        override fun onDraw(cv: android.graphics.Canvas) {
+            val w = width.toFloat(); val st = w * 0.09f
+            p.style = android.graphics.Paint.Style.FILL; p.color = 0x99000000.toInt(); cv.drawCircle(w / 2, w / 2, w / 2, p)
+            p.style = android.graphics.Paint.Style.STROKE; p.strokeWidth = st; p.color = 0x40FFFFFF; cv.drawCircle(w / 2, w / 2, w / 2 - st, p)
+            p.color = 0xFFFFFFFF.toInt(); p.strokeCap = android.graphics.Paint.Cap.ROUND
+            oval.set(st, st, w - st, w - st); cv.drawArc(oval, -90f, 360f * frac.coerceIn(0f, 1f), false, p)
+            p.style = android.graphics.Paint.Style.FILL; p.textSize = w * (if (label.length > 2) 0.28f else 0.38f); p.textAlign = android.graphics.Paint.Align.CENTER
+            p.typeface = android.graphics.Typeface.DEFAULT_BOLD
+            cv.drawText(label, w / 2, w / 2 - (p.descent() + p.ascent()) / 2, p)
+        }
+    }
+    private var ring: Ring? = null
+
+    private fun tickRing(leftMs: Long) {
+        val r = ring ?: return
+        if (nextBox != null) return
+        val sec = (leftMs / 1000).coerceAtLeast(0)
+        r.frac = sec / 119f; r.label = "$sec"; r.invalidate()
+    }
+
+    /** auto = the episode ended (or its credits began): the next one starts after a 10 s count; else the last two
+     *  minutes: the card waits, OK goes on, Back takes it away */
+    private fun nextCard(auto: Boolean) {
+        if (nextUrls.isEmpty()) { if (auto) finish(); return }
+        if (auto) { hideSkip(); closeNext() } else if (skipBtn != null || nextBox != null || menus.isNotEmpty()) return
+        val nk = nextKeys.getOrNull(0) ?: ""; val nt = nextTitles.getOrNull(0) ?: ""
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = 18 * d; setColor(0xE0101218.toInt()); setStroke((1 * d).toInt(), 0x24FFFFFF) }
+            setPadding((12 * d).toInt(), (12 * d).toInt(), (20 * d).toInt(), (12 * d).toInt())
+            elevation = 12 * d
+        }
+        val pw = (150 * d).toInt(); val ph = pw * 9 / 16
+        val pic = FrameLayout(this).apply {
+            background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = 10 * d; setColor(0xFF1B2030.toInt()) }; clipToOutline = true
+        }
+        val iv = android.widget.ImageView(this).apply { scaleType = android.widget.ImageView.ScaleType.CENTER_CROP }
+        (epImg[nk]?.takeIf { it.isNotBlank() } ?: poster).takeIf { it.isNotEmpty() }?.let { iv.load(it) { crossfade(150); size(pw, ph) } }
+        pic.addView(iv, FrameLayout.LayoutParams(-1, -1))
+        val r = Ring(this).apply { label = if (auto) "10" else "" }
+        pic.addView(r, FrameLayout.LayoutParams((38 * d).toInt(), (38 * d).toInt(), Gravity.BOTTOM or Gravity.END).apply { setMargins(0, 0, (6 * d).toInt(), (6 * d).toInt()) })
+        card.addView(pic, LinearLayout.LayoutParams(pw, ph))
+        val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding((16 * d).toInt(), 0, 0, 0) }
+        col.addView(TextView(this).apply { text = "NEXT EPISODE"; textSize = 11f; letterSpacing = 0.15f; setTextColor(0xFF9AA3B2.toInt()); setTypeface(typeface, android.graphics.Typeface.BOLD) })
+        col.addView(TextView(this).apply { text = seOf(nt).replace(" · ", " ").ifEmpty { nt }; textSize = 20f; setTextColor(0xFFFFFFFF.toInt()); setTypeface(typeface, android.graphics.Typeface.BOLD); maxLines = 1 })
+        col.addView(TextView(this).apply { text = nameOf(nt); textSize = 13f; setTextColor(0xFFC3C8D0.toInt()); maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END }, LinearLayout.LayoutParams((210 * d).toInt(), -2))
+        val play = pill("Play now", R.drawable.ic_tv_play) { if (!auto) creditsAsked = true; playNext() }
+        play.textSize = 15f; play.setPadding((18 * d).toInt(), (8 * d).toInt(), (18 * d).toInt(), (8 * d).toInt())
+        col.addView(play, LinearLayout.LayoutParams(-2, -2).apply { topMargin = (10 * d).toInt() })
+        card.addView(col)
+        card.alpha = 0f; card.translationY = 18 * d
+        (window.decorView as ViewGroup).addView(card, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.END).apply { setMargins(0, 0, (36 * d).toInt(), (44 * d).toInt()) })
+        card.animate().alpha(1f).translationY(0f).setDuration(220).start()
+        ring = r
+        if (auto) {
+            nextBox = card; applyDim(); play.requestFocus()
+            nextJob = lifecycleScope.launch {
+                for (left in 10 downTo 1) { r.frac = left / 10f; r.label = "$left"; r.invalidate(); delay(1000) }
+                playNext()
+            }
+        } else {
+            skipBtn = card; skipMain = play; skipIsNext = true; play.requestFocus()
+        }
     }
 
     // the small window (phones and tablets) opens from the options only (Pip.kt); closed with its ✕: this screen ends

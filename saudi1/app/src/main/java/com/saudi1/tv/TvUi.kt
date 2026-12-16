@@ -16,7 +16,65 @@ import android.widget.TextView
  *  a bar of icons along the bottom of the picture, and the choices in a panel on the right with round radio marks,
  *  the focused row white. Only views: nothing here touches the player. */
 object TvUi {
-    class Tile(val icon: String, val label: String, val value: String, val action: () -> Unit)
+    /** id: the tile's name for Customize when its label changes (Record / Stop rec.); empty = the label */
+    class Tile(val icon: String, val label: String, val value: String, val id: String = "", val action: () -> Unit) {
+        val key get() = id.ifEmpty { label }
+    }
+
+    // ---- Customize (owner, 16 Dec 2026, like TiviMate): each viewer chooses which tiles the bar shows and their
+    // order, kept on this device for each screen (live / movies); Reset goes back to the app's own order ----
+    private fun keys(pref: String): List<String> = try {
+        val a = org.json.JSONArray(App.prefs.getString(pref, "[]")); (0 until a.length()).map { a.getString(it) }
+    } catch (e: Exception) { emptyList() }
+    private fun orderOf(screen: String) = keys("bar_order_$screen")
+    private fun hiddenOf(screen: String) = keys("bar_hide_$screen").toSet()
+
+    /** the app's own order: on phones and tablets "Small window" first (owner, 16 Dec 2026) */
+    private fun defaults(a: Activity, tiles: List<Tile>): List<Tile> {
+        val small = tiles.firstOrNull { it.key == "Small window" }
+        return if (small != null && Pip.can(a)) listOf(small) + (tiles - small) else tiles
+    }
+
+    /** every tile in the viewer's order (the hidden ones too, for Customize) */
+    fun ordered(a: Activity, screen: String, tiles: List<Tile>): List<Tile> {
+        val base = defaults(a, tiles); val order = orderOf(screen)
+        if (order.isEmpty()) return base
+        val known = base.filter { it.key in order }.sortedBy { order.indexOf(it.key) }
+        // a tile the viewer has not placed yet (new in the app) keeps its place after the one before it
+        val out = known.toMutableList()
+        base.forEachIndexed { i, t -> if (t.key !in order) { val before = base.getOrNull(i - 1); val at = before?.let { b -> out.indexOf(b) } ?: -1; out.add(at + 1, t) } }
+        return out
+    }
+
+    /** the bar's tiles as the viewer arranged them, with "Customize" last */
+    fun arranged(a: Activity, screen: String, tiles: List<Tile>, customize: () -> Unit): List<Tile> {
+        val hide = hiddenOf(screen)
+        return ordered(a, screen, tiles).filter { it.key !in hide } + Tile("✎", "Customize", "") { customize() }
+    }
+
+    /** the list of tiles: OK on one = show / hide, move up / down; reopen(i) draws the bar and this list again */
+    fun customize(a: Activity, screen: String, tiles: List<Tile>, push: (View) -> Unit, reopen: (Int) -> Unit, at: Int = 0) {
+        val list = ordered(a, screen, tiles); val hide = hiddenOf(screen)
+        val names = list.map { (if (it.key in hide) "✕   " else "✓   ") + it.key }
+        push(side(a, "Customize the bar", names, -1, { i ->
+            val t = list[i]; val shown = t.key !in hide
+            push(side(a, t.key, listOf(if (shown) "Hide from the bar" else "Show on the bar", "Move up", "Move down", "Move to the start"), -1, marks = false, onPick = { k ->
+                val keys = list.map { it.key }.toMutableList(); var to = i
+                val hid = hide.toMutableSet()
+                when (k) {
+                    0 -> if (shown) hid += t.key else hid -= t.key
+                    1 -> if (i > 0) { keys.removeAt(i); keys.add(i - 1, t.key); to = i - 1 }
+                    2 -> if (i < keys.size - 1) { keys.removeAt(i); keys.add(i + 1, t.key); to = i + 1 }
+                    3 -> { keys.removeAt(i); keys.add(0, t.key); to = 0 }
+                }
+                App.prefs.edit().putString("bar_order_$screen", org.json.JSONArray(keys).toString())
+                    .putString("bar_hide_$screen", org.json.JSONArray(hid.toList()).toString()).apply()
+                reopen(to)
+            }))
+        }, "Reset to the app's order", false, {
+            App.prefs.edit().remove("bar_order_$screen").remove("bar_hide_$screen").apply(); reopen(0)
+        }, focus = at, marks = false))
+    }
 
     // more sizes for different screens (owner, 25 Nov 2026), added at the end so saved choices keep their meaning
     val MODES = arrayOf("Normal", "Full", "Zoom", "Zoom · 2.35:1", "Reduced", "4:3", "16:9", "2.35:1",
@@ -127,7 +185,7 @@ object TvUi {
 
     /** the panel on the right: a title, the choices with radio marks, and an optional on/off row at the bottom */
     fun side(a: Activity, title: String, items: List<String>, checked: Int, onPick: (Int) -> Unit,
-             toggle: String? = null, toggleOn: Boolean = false, onToggle: (() -> Unit)? = null, lines: List<String> = emptyList()): View {
+             toggle: String? = null, toggleOn: Boolean = false, onToggle: (() -> Unit)? = null, lines: List<String> = emptyList(), focus: Int = -1, marks: Boolean = true): View {
         val root = FrameLayout(a).apply { isClickable = true; setBackgroundColor(0x33000000) }
         val card = LinearLayout(a).apply {
             orientation = LinearLayout.VERTICAL
@@ -153,6 +211,8 @@ object TvUi {
             if (isToggle) {
                 tv.text = (if (on) "✓  " else "   ") + text
                 r.addView(tv, LinearLayout.LayoutParams(0, -2, 1f))
+            } else if (!marks) {
+                r.addView(tv, LinearLayout.LayoutParams(0, -2, 1f))
             } else {
                 mark.background = radio(a, on, false)
                 r.addView(mark, LinearLayout.LayoutParams(dp(a, 22f), dp(a, 22f)))
@@ -161,7 +221,7 @@ object TvUi {
             r.setOnFocusChangeListener { _, f ->
                 r.background = if (f) round(0xFFFFFFFF.toInt(), dp(a, 12f).toFloat()) else null
                 tv.setTextColor(if (f) 0xFF111111.toInt() else 0xFFFFFFFF.toInt())
-                if (!isToggle) mark.background = radio(a, on, f)
+                if (!isToggle && marks) mark.background = radio(a, on, f)
             }
             r.setOnClickListener { click() }
             return r
@@ -169,7 +229,7 @@ object TvUi {
         items.forEachIndexed { i, s ->
             val r = row(s, i == checked, false) { onPick(i) }
             list.addView(r, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(a, 2f) })
-            if (i == checked || first == null) first = r
+            if (i == checked || first == null || i == focus) first = r
         }
         if (toggle != null && onToggle != null) {
             list.addView(View(a).apply { setBackgroundColor(0x22FFFFFF) }, LinearLayout.LayoutParams(-1, dp(a, 1f)).apply { setMargins(dp(a, 16f), dp(a, 8f), dp(a, 16f), dp(a, 8f)) })

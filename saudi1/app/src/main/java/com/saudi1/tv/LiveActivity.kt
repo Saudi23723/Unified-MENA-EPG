@@ -195,6 +195,7 @@ class LiveActivity : BaseActivity() {
         }
         findViewById<View>(R.id.root).addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> if (!full) previewBox.post { if (!full) place() } }
 
+        lifecycleScope.launch { while (isActive) { delay(1000); if (shifting) shiftLabel() } }
         lifecycleScope.launch {
             val clock = findViewById<TextView>(R.id.clock); val bClock = findViewById<TextView>(R.id.bClock)
             while (isActive) { val t = clockF.format(Date()); clock.text = t; bClock.text = t; fullClock.text = t; delay(5_000) }
@@ -206,7 +207,7 @@ class LiveActivity : BaseActivity() {
             while (isActive) {
                 delay(1000)
                 maybeBackUp()
-                if (playing == null || usingHls || player.playbackState != Player.STATE_READY || !player.isPlaying) continue
+                if (playing == null || usingHls || shifting || player.playbackState != Player.STATE_READY || !player.isPlaying) continue
                 val ahead = player.bufferedPosition - player.currentPosition
                 val fast = player.playbackParameters.speed > 1f
                 if (fast) lag = (lag - 50).coerceAtLeast(0)
@@ -409,7 +410,8 @@ class LiveActivity : BaseActivity() {
         jump(lower)
     }
 
-    private fun start(c: Channel, hls: Boolean = Hls.has(c.id)) {
+    private fun start(c: Channel, hls: Boolean = Hls.has(c.id), noShift: Boolean = false) {
+        stopShift()
         zapAt = android.os.SystemClock.elapsedRealtime()
         // a channel switched off at the provider plays from another stream of the same channel (OffAir)
         playedId = if (c.url.isEmpty()) OffAir.streamFor(c.id) else c.id
@@ -425,8 +427,204 @@ class LiveActivity : BaseActivity() {
             .setMimeType(androidx.media3.common.MimeTypes.APPLICATION_M3U8).setLiveConfiguration(liveCfg).build() else MediaItem.fromUri(u))
         lag = 0; bufStart = 0
         player.setPlaybackSpeed(1f)
+        if (!noShift && shiftAlways && canShift(c) && !usingHls) { playShift(c, u, paused = false); return }
         player.prepare()
         player.playWhenReady = true
+    }
+
+    // ======================= Timeshift (owner, 16 Dec 2026) =======================
+    // Pause the channel, go back, LIVE again: TimeShift keeps the channel on the device while it plays from there.
+    // Off (the default): Pause starts it at that moment. On (Options › Timeshift): from the moment the channel opens.
+    private var shift: TimeShift? = null
+    private var shifting = false
+    private var shiftJob: Job? = null
+    private var shiftTv: TextView? = null
+    private val shiftAlways get() = App.prefs.getBoolean("timeshift", false)
+    private fun canShift(c: Channel) = c.url.isEmpty()
+
+    private fun stopShift() {
+        shiftJob?.cancel(); shiftJob = null
+        shift?.stop(); shift = null; shifting = false
+        shiftTv?.visibility = View.GONE
+    }
+
+    private fun liveSrc(c: Channel): String = Recorder.localFor(c.id)
+        ?: if (playedId == c.id || playedId == 0) Api.streamUrl(c) else Api.streamUrl(Channel(playedId, c.num, c.name, c.logo, c.epgId, c.group))
+
+    /** the channel from the device's copy; paused = stays on its first second until Play */
+    private fun playShift(c: Channel, src: String, paused: Boolean) {
+        shift?.stop()
+        val s = TimeShift.open(this, src); shift = s; shifting = true
+        shiftJob = lifecycleScope.launch {
+            var waited = 0
+            while (!s.ready && !s.failed && waited < 15_000) { delay(150); waited += 150 }
+            if (shift !== s || playing !== c) return@launch
+            if (!s.ready) { stopShift(); toast("Timeshift could not start on this channel"); start(c, noShift = true); return@launch }
+            player.setMediaItem(MediaItem.Builder().setUri(s.uri).setMimeType(androidx.media3.common.MimeTypes.APPLICATION_M3U8)
+                .setLiveConfiguration(MediaItem.LiveConfiguration.Builder().setTargetOffsetMs(5_000).setMinOffsetMs(2_000)
+                    .setMinPlaybackSpeed(1f).setMaxPlaybackSpeed(1f).build()).build())
+            if (paused) player.seekTo(0)
+            player.prepare()
+            player.playWhenReady = !paused
+            shiftLabel()
+        }
+    }
+
+    private fun pauseLive() {
+        val c = playing ?: return
+        if (shifting || !canShift(c)) { player.pause(); shiftLabel(); return }
+        // the one connection moves to the copy: the picture stops on this second and the channel keeps coming in
+        player.stop()
+        playShift(c, liveSrc(c), paused = true)
+        toast("Paused · the channel keeps coming in on this TV")
+    }
+    private fun playLive() { player.play(); shiftLabel() }
+
+    private fun behindMs(): Long {
+        if (!shifting) return 0
+        val d = player.duration; if (d <= 0) return 0
+        return (d - player.currentPosition - 5_000).coerceAtLeast(0)
+    }
+
+    private fun seekShift(ms: Long) {
+        if (!shifting) { if (ms < 0) toast("Pause first (or turn Timeshift on in Options) to go back"); return }
+        val d = player.duration
+        player.seekTo((player.currentPosition + ms).coerceIn(0, if (d > 0) (d - 5_000).coerceAtLeast(0) else Long.MAX_VALUE))
+        shiftLabel()
+    }
+
+    private fun goLive() { if (shifting) { player.seekToDefaultPosition(); player.play(); shiftLabel(); toast("LIVE") } }
+
+    private fun fmtMs(ms: Long): String { val t = ms / 1000; return if (t >= 3600) "%d:%02d:%02d".format(t / 3600, t / 60 % 60, t % 60) else "%d:%02d".format(t / 60, t % 60) }
+
+    /** on the picture while paused or behind: "⏸  −05:32" */
+    private fun shiftLabel() {
+        val behind = behindMs()
+        val show = shifting && full && (!player.playWhenReady || behind > 8_000)
+        if (!show) { shiftTv?.visibility = View.GONE; return }
+        val tv = shiftTv ?: TextView(this).apply {
+            textSize = 17f; setTextColor(0xFFFFFFFF.toInt()); typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.BOLD)
+            background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = px(10f).toFloat(); setColor(0xB3000000.toInt()) }
+            setPadding(px(14f), px(8f), px(14f), px(8f))
+        }.also { (window.decorView as ViewGroup).addView(it, FrameLayout.LayoutParams(-2, -2, android.view.Gravity.TOP or android.view.Gravity.START).apply { setMargins(px(28f), px(24f), 0, 0) }); shiftTv = it }
+        tv.text = "−" + fmtMs(behind) + "   ·   ▼  LIVE"
+        tv.compoundDrawablePadding = px(10f)
+        tv.setCompoundDrawablesRelativeWithIntrinsicBounds(if (!player.playWhenReady) R.drawable.ic_tv_pause else R.drawable.ic_tv_rew, 0, 0, 0)
+        tv.compoundDrawableTintList = android.content.res.ColorStateList.valueOf(0xFFFFFFFF.toInt())
+        tv.visibility = View.VISIBLE; tv.bringToFront()
+    }
+
+    private fun tsAvailable() = playing?.let { canShift(it) || it.archive > 0 } == true
+
+    // ---- the playback bar (owner, 16 Dec 2026): OK = what is on and the last channels; ▼ = this bar, small along the
+    // bottom: the line of what is kept (− how far behind, LIVE), and round buttons drawn as icons:
+    // From the start · back 30 s · Pause / Play · on 30 s · LIVE. ▼ again the options; ▲ back to what is on ----
+    private var tsView: View? = null
+    private var tsJob: Job? = null
+    private var tsIdle: Job? = null
+    private fun stayTs() { tsIdle?.cancel(); tsIdle = lifecycleScope.launch { delay(8_000); if (menus.top === tsView) closeTs() } }
+    private fun closeTs() { tsJob?.cancel(); tsIdle?.cancel(); if (menus.top === tsView) menus.pop(); tsView = null }
+
+    private fun tsBar() {
+        val c = playing ?: return
+        if (menus.open) return
+        val white = 0xFFFFFFFF.toInt()
+        val root = FrameLayout(this).apply { isClickable = true }
+        val box = android.widget.LinearLayout(this).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(0x00000000, 0xCC000000.toInt(), 0xF2000000.toInt()))
+            setPadding(px(48f), px(60f), px(48f), px(26f)); clipChildren = false; clipToPadding = false
+        }
+        val t0 = System.currentTimeMillis() / 1000
+        val cur = Api.guideHeld(c).firstOrNull { it.now(t0) }
+        box.addView(TextView(this).apply {
+            text = "${c.num}   ${c.name}" + (cur?.let { "   ·   ${it.title}" } ?: ""); textSize = 17f; setTextColor(0xD9FFFFFF.toInt()); maxLines = 1
+            ellipsize = android.text.TextUtils.TruncateAt.END; typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
+        })
+        val line = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
+            max = 1000; progressDrawable = android.graphics.drawable.LayerDrawable(arrayOf(
+                android.graphics.drawable.GradientDrawable().apply { setColor(0x40FFFFFF); cornerRadius = px(2f).toFloat() },
+                android.graphics.drawable.ClipDrawable(android.graphics.drawable.GradientDrawable().apply { setColor(white); cornerRadius = px(2f).toFloat() }, android.view.Gravity.START, android.graphics.drawable.ClipDrawable.HORIZONTAL)
+            )).apply { setId(0, android.R.id.background); setId(1, android.R.id.progress) }
+        }
+        box.addView(line, android.widget.LinearLayout.LayoutParams(-1, px(4f)).apply { topMargin = px(12f) })
+        val times = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.HORIZONTAL }
+        val leftT = TextView(this).apply { textSize = 15f; setTextColor(white) }
+        val liveT = TextView(this).apply { textSize = 13f; setTextColor(white); typeface = android.graphics.Typeface.DEFAULT_BOLD; setPadding(px(8f), px(2f), px(8f), px(2f)) }
+        times.addView(leftT, android.widget.LinearLayout.LayoutParams(0, -2, 1f)); times.addView(liveT)
+        box.addView(times, android.widget.LinearLayout.LayoutParams(-1, -2).apply { topMargin = px(6f) })
+        val row = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER; clipChildren = false; clipToPadding = false }
+        fun btn(icon: Int, big: Boolean, go: () -> Unit): ImageView {
+            val size = px(if (big) 60f else 48f)
+            val b = ImageView(this).apply {
+                setImageResource(icon); isFocusable = true; isClickable = true; scaleType = ImageView.ScaleType.CENTER_INSIDE
+                setPadding(px(if (big) 16f else 13f), px(if (big) 16f else 13f), px(if (big) 16f else 13f), px(if (big) 16f else 13f))
+            }
+            fun paint(f: Boolean) {
+                b.background = android.graphics.drawable.GradientDrawable().apply { shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(if (f || big) white else 0x2EFFFFFF) }
+                b.imageTintList = android.content.res.ColorStateList.valueOf(if (f || big) 0xFF0B0E14.toInt() else white)
+                b.animate().scaleX(if (f) 1.14f else 1f).scaleY(if (f) 1.14f else 1f).setDuration(110).start()
+            }
+            paint(false); b.setOnFocusChangeListener { _, f -> paint(f) }
+            b.setOnClickListener { stayTs(); go() }
+            row.addView(b, android.widget.LinearLayout.LayoutParams(size, size).apply { marginStart = px(12f); marginEnd = px(12f) })
+            return b
+        }
+        if (c.archive > 0 && cur != null) btn(R.drawable.ic_tv_restart, false) { closeTs(); fromStart(c, cur) }
+        var play: ImageView? = null
+        if (canShift(c)) {
+            btn(R.drawable.ic_tv_rew, false) { seekShift(-30_000) }
+            play = btn(if (player.playWhenReady) R.drawable.ic_tv_pause else R.drawable.ic_tv_play, true) { if (player.playWhenReady) pauseLive() else playLive() }
+            btn(R.drawable.ic_tv_ffwd, false) { seekShift(30_000) }
+            // LIVE: a pill with a red dot
+            val live = TextView(this).apply {
+                text = "LIVE"; textSize = 15f; typeface = android.graphics.Typeface.DEFAULT_BOLD; isFocusable = true; isClickable = true; gravity = android.view.Gravity.CENTER
+                setPadding(px(18f), px(10f), px(18f), px(10f)); compoundDrawablePadding = px(8f)
+                setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_tv_live, 0, 0, 0)
+                compoundDrawableTintList = android.content.res.ColorStateList.valueOf(0xFFE50914.toInt())
+            }
+            fun paintL(f: Boolean) {
+                live.background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = px(30f).toFloat(); setColor(if (f) white else 0x2EFFFFFF) }
+                live.setTextColor(if (f) 0xFF0B0E14.toInt() else white)
+                live.animate().scaleX(if (f) 1.08f else 1f).scaleY(if (f) 1.08f else 1f).setDuration(110).start()
+            }
+            paintL(false); live.setOnFocusChangeListener { _, f -> paintL(f) }
+            live.setOnClickListener { stayTs(); goLive() }
+            row.addView(live, android.widget.LinearLayout.LayoutParams(-2, -2).apply { marginStart = px(24f) })
+        }
+        box.addView(row, android.widget.LinearLayout.LayoutParams(-1, -2).apply { topMargin = px(14f) })
+        box.addView(TextView(this).apply { text = "▼  Options"; textSize = 12f; setTextColor(0x80FFFFFF.toInt()); gravity = android.view.Gravity.CENTER },
+            android.widget.LinearLayout.LayoutParams(-1, -2).apply { topMargin = px(12f) })
+        root.addView(box, FrameLayout.LayoutParams(-1, -2, android.view.Gravity.BOTTOM))
+        root.alpha = 0f; root.animate().alpha(1f).setDuration(160).start()
+        tsView = root
+        menus.push(root)
+        val first: View? = play ?: (if (row.childCount > 0) row.getChildAt(0) else null)
+        if (first == null) root.isFocusable = true
+        root.post { (first ?: root).requestFocus() }
+        stayTs()
+        fun tick() {
+            val behind = behindMs(); val d = player.duration
+            line.progress = if (shifting && d > 0) ((player.currentPosition * 1000) / d).toInt().coerceIn(0, 1000) else 1000
+            leftT.text = if (!shifting) "Pause to keep the channel on this TV" else if (behind > 3_000) "−" + fmtMs(behind) + "   ·   kept " + fmtMs(shift?.bufferedMs ?: 0) else "Kept " + fmtMs(shift?.bufferedMs ?: 0)
+            val atLive = !shifting || (behind <= 3_000 && player.playWhenReady)
+            liveT.text = if (atLive) "LIVE" else "BEHIND"
+            liveT.background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = px(4f).toFloat(); setColor(if (atLive) 0xFFE50914.toInt() else 0x59FFFFFF) }
+            play?.setImageResource(if (player.playWhenReady) R.drawable.ic_tv_pause else R.drawable.ic_tv_play)
+        }
+        tick()
+        tsJob = lifecycleScope.launch { while (isActive && tsView === root) { delay(500); tick() } }
+    }
+
+    /** "From the start" (catch-up): the programme from its beginning from the provider's archive of the channel */
+    private fun fromStart(c: Channel, p: Program) {
+        lifecycleScope.launch {
+            val u = withContext(Dispatchers.IO) { try { Api.archiveUrl(c, p.start, p.stop) } catch (e: Exception) { null } }
+            if (u == null) { toast("The provider keeps no copy of this programme"); return@launch }
+            closeStrip(); menus.close(); optBar = null
+            startActivity(Intent(this@LiveActivity, PlayerActivity::class.java).putExtra("url", u).putExtra("title", "${c.name} · ${p.title}")
+                .putExtra("key", "a${c.id}").putExtra("noSave", true))
+        }
     }
 
     // ---------------- full screen ----------------
@@ -630,7 +828,7 @@ class LiveActivity : BaseActivity() {
             side("Display mode", TvUi.MODES.toList(), mode()) { k -> App.prefs.edit().putInt("dm_live", k).apply(); applyMode() }
         }
         tiles += TvUi.Tile("▦", "Multiview", "") { menus.close(); optBar = null; startActivity(Intent(this, MultiviewActivity::class.java).putExtra("channel", playing?.id ?: -1)) }
-        tiles += TvUi.Tile(if (recording) "■" else "●", if (recording) "Stop rec." else "Record", if (recording) "On" else "") {
+        tiles += TvUi.Tile(if (recording) "■" else "●", if (recording) "Stop rec." else "Record", if (recording) "On" else "", id = "Record") {
             menus.close(); optBar = null; if (recording) { Recorder.stop(this); toast("Recording stopped") } else record()
         }
         tiles += TvUi.Tile("♫", "Audio", trackNow(C.TRACK_TYPE_AUDIO)) { tracks(C.TRACK_TYPE_AUDIO) }
@@ -645,15 +843,70 @@ class LiveActivity : BaseActivity() {
             toast("Decoder: " + if (Players.softwareVideo) "Software" else "Hardware")
         }
         if (Pip.can(this) && playing != null) tiles += TvUi.Tile("⧉", "Small window", "") { menus.close(); optBar = null; if (!full) setFull(true); Pip.enter(this) }
-        val bar = TvUi.bar(this, (playing?.let { "${it.num}   ${it.name}" } ?: "Options"), tiles)
+        tiles += TvUi.Tile("«", "Timeshift", if (shiftAlways) "On" else "Off") {
+            App.prefs.edit().putBoolean("timeshift", !shiftAlways).apply()
+            menus.close(); optBar = null
+            toast(if (shiftAlways) "Timeshift on: pause and go back up to an hour" else "Timeshift off: Pause still works")
+            playing?.let { if (!shifting || !shiftAlways) start(it) }
+        }
+        playing?.takeIf { it.archive > 0 }?.let { c ->
+            tiles += TvUi.Tile("↺", "From the start", "") {
+                val t = System.currentTimeMillis() / 1000
+                val cur = Api.guideHeld(c).firstOrNull { it.now(t) }
+                if (cur == null) toast("No guide for this programme") else fromStart(c, cur)
+            }
+        }
+        tiles += TvUi.Tile(if (player.volume == 0f) "×" else "♪", if (player.volume == 0f) "Unmute" else "Mute", "", id = "Mute") {
+            player.volume = if (player.volume == 0f) 1f else 0f; menus.close(); optBar = null
+            toast(if (player.volume == 0f) "Muted" else "Sound on")
+        }
+        tiles += TvUi.Tile("◷", "Sleep timer", if (sleepAt > 0) "${((sleepAt - System.currentTimeMillis()) / 60000 + 1)} min" else "Off") {
+            val mins = intArrayOf(0, 15, 30, 45, 60, 90, 120)
+            side("Stop playing after", mins.map { if (it == 0) "Off" else "$it minutes" }, if (sleepAt > 0) -1 else 0) { k ->
+                sleepJob?.cancel(); sleepAt = 0; optBar = null
+                if (mins[k] > 0) {
+                    sleepAt = System.currentTimeMillis() + mins[k] * 60_000L
+                    sleepJob = lifecycleScope.launch { delay(mins[k] * 60_000L); player.stop(); finish() }
+                    toast("Stops in ${mins[k]} minutes")
+                }
+            }
+        }
+        tiles += TvUi.Tile("⇆", "Audio sync", Players.syncMs.let { if (it == 0) "0 ms" else (if (it > 0) "+" else "") + "$it ms" }) {
+            val steps = (-10..10).map { it * 100 }
+            side("Audio sync", steps.map { when { it == 0 -> "0 ms  ·  as it comes"; it > 0 -> "+$it ms  ·  the sound is late"; else -> "$it ms  ·  the sound is early" } },
+                steps.indexOf((Players.syncMs / 100) * 100).coerceAtLeast(0)) { k -> Players.syncMs = steps[k]; optBar = null; toast("Audio sync: ${steps[k]} ms") }
+        }
+        if (!isTouch) tiles += TvUi.Tile("⊘", "Lock remote", "") {
+            menus.close(); optBar = null; RemoteLock.on = true; toast("Remote locked · hold OK for 3 seconds to unlock")
+        }
+        tiles += TvUi.Tile("!", "Report problem", "") {
+            val c = playing
+            val why = listOf("No picture", "No sound", "Freezing / buffering", "Wrong channel", "Guide (EPG) is wrong", "Wrong language / subtitles", "Something else")
+            side("Report a problem", why, -1) { k ->
+                optBar = null
+                Health.report("report", "REPORT ${Prefs.playlist} · ${why[k]} · ${c?.name} (${c?.id})")
+                toast("Thank you, sent to the admin")
+            }
+        }
+        liveTiles = tiles
+        val bar = TvUi.bar(this, (playing?.let { "${it.num}   ${it.name}" } ?: "Options"), TvUi.arranged(this, "live", tiles) { liveCustomize(0) })
         optBar = bar
         menus.push(bar)
+    }
+
+    private var liveTiles: List<TvUi.Tile> = emptyList()
+    private var sleepAt = 0L
+    private var sleepJob: Job? = null
+    private fun liveCustomize(at: Int) {
+        TvUi.customize(this, "live", liveTiles, { menus.push(it) }, { i -> menus.close(); optBar = null; options(); liveCustomize(i) }, at)
     }
 
     // ---- OK in full screen (owner, 5 Dec 2026, like TiviMate): the channel now (what it sends, the programme on and
     // how far it is) and the last channels watched along the bottom. ◀ ▶ move along them, OK goes to one, ▼ the options
     // bar, ▲ or Back away. It goes by itself after 10 s without a key ----
     private var strip: View? = null
+    private var stripPills: android.widget.LinearLayout? = null
+    private var stripRecents: android.widget.LinearLayout? = null
     private var stripJob: Job? = null
     private fun px(v: Float) = (v * resources.displayMetrics.density).toInt()
     private fun stayStrip() { stripJob?.cancel(); stripJob = lifecycleScope.launch { delay(10_000); if (menus.top === strip) closeStrip() } }
@@ -709,7 +962,8 @@ class LiveActivity : BaseActivity() {
                 val cur = list.firstOrNull { it.now(t) }
                 val nx = list.firstOrNull { it.start >= (cur?.stop ?: t) }
                 title.text = cur?.title ?: if (time != null) "No guide for this channel" else ""
-                time?.text = cur?.let { "\u200E${this.time.format(Date(it.start * 1000))} – ${this.time.format(Date(it.stop * 1000))}" } ?: ""
+                time?.text = cur?.let { "\u200E${this.time.format(Date(it.start * 1000))} – ${this.time.format(Date(it.stop * 1000))}" +
+                    "   ·   ${((t - it.start) / 60).coerceAtLeast(0)} min in   ·   ${((it.stop - t) / 60 + 1).coerceAtLeast(1)} min left" } ?: ""
                 bar?.progress = cur?.let { (((t - it.start) * 1000) / (it.stop - it.start).coerceAtLeast(1)).toInt() } ?: 0
                 next?.text = nx?.let { "Next   ${this.time.format(Date(it.start * 1000))}   ${it.title}" } ?: ""
             }
@@ -756,7 +1010,8 @@ class LiveActivity : BaseActivity() {
             if (first == null) first = tile
         }
         box.addView(row)
-        box.addView(TextView(this).apply { text = "▼  Options"; textSize = 12f; setTextColor(0x80FFFFFF.toInt()); gravity = android.view.Gravity.CENTER },
+        stripRecents = row
+        box.addView(TextView(this).apply { text = if (tsAvailable()) "▼  Pause · Rewind · LIVE" else "▼  Options"; textSize = 12f; setTextColor(0x80FFFFFF.toInt()); gravity = android.view.Gravity.CENTER },
             android.widget.LinearLayout.LayoutParams(-1, -2).apply { topMargin = px(14f) })
         root.addView(box, FrameLayout.LayoutParams(-1, -2, android.view.Gravity.BOTTOM))
         root.alpha = 0f; root.animate().alpha(1f).setDuration(160).start()
@@ -864,14 +1119,25 @@ class LiveActivity : BaseActivity() {
     }
 
     override fun dispatchKeyEvent(e: KeyEvent): Boolean {
+        if (lockGate(e)) return true
         if (menus.open) {
             val top = menus.top
             if (top != null && top === strip) {
                 if (e.action == KeyEvent.ACTION_DOWN) stayStrip()
-                // ▼ the options bar; ▲ away (as Back)
-                if (e.keyCode == KeyEvent.KEYCODE_DPAD_DOWN) { if (e.action == KeyEvent.ACTION_DOWN && e.repeatCount == 0) { closeStrip(); options(fromPanel = true) }; return true }
+                // ▼ the playback bar (Pause, back, LIVE) when the channel has it, else the options bar; ▲ away (as Back)
+                if (e.keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {
+                    if (e.action == KeyEvent.ACTION_DOWN && e.repeatCount == 0) { closeStrip(); if (tsAvailable()) tsBar() else options(fromPanel = true) }
+                    return true
+                }
                 if (e.keyCode == KeyEvent.KEYCODE_DPAD_UP) { if (e.action == KeyEvent.ACTION_DOWN && e.repeatCount == 0) closeStrip(); return true }
                 if (e.keyCode == KeyEvent.KEYCODE_BACK) { if (e.action == KeyEvent.ACTION_UP) closeStrip(); return true }
+                return super.dispatchKeyEvent(e)
+            }
+            if (top != null && top === tsView) {
+                if (e.action == KeyEvent.ACTION_DOWN) stayTs()
+                if (e.keyCode == KeyEvent.KEYCODE_DPAD_DOWN) { if (e.action == KeyEvent.ACTION_DOWN && e.repeatCount == 0) { closeTs(); options(fromPanel = true) }; return true }
+                if (e.keyCode == KeyEvent.KEYCODE_DPAD_UP) { if (e.action == KeyEvent.ACTION_DOWN && e.repeatCount == 0) { closeTs(); okPanel() }; return true }
+                if (e.keyCode == KeyEvent.KEYCODE_BACK) { if (e.action == KeyEvent.ACTION_UP) closeTs(); return true }
                 return super.dispatchKeyEvent(e)
             }
             // ▲ on the options bar: back up to what is on and the last channels (full screen)
@@ -910,6 +1176,12 @@ class LiveActivity : BaseActivity() {
                 KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_GUIDE -> { if (down) showEpgPanel(); return true }
                 KeyEvent.KEYCODE_INFO -> { if (down) showBanner(); return true }
                 KeyEvent.KEYCODE_MENU -> { if (down) options(); return true }
+                // the remote's own Play / Pause, ⏪ ⏩: Timeshift
+                KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE -> { if (down && e.repeatCount == 0) { if (player.playWhenReady) pauseLive() else playLive() }; return true }
+                KeyEvent.KEYCODE_MEDIA_PAUSE -> { if (down && e.repeatCount == 0) pauseLive(); return true }
+                KeyEvent.KEYCODE_MEDIA_PLAY -> { if (down && e.repeatCount == 0) playLive(); return true }
+                KeyEvent.KEYCODE_MEDIA_REWIND -> { if (down) seekShift(-30_000); return true }
+                KeyEvent.KEYCODE_MEDIA_FAST_FORWARD -> { if (down) seekShift(30_000); return true }
                 KeyEvent.KEYCODE_BACK -> { if (!down) setFull(false); return true }
             }
         }
@@ -1059,7 +1331,11 @@ class LiveActivity : BaseActivity() {
     }
     // a recording of another channel running: the picture lets go of its connection while the screen is away (a
     // subscription with one connection would otherwise cut the recording), and starts again when it is back
-    override fun onStop() { super.onStop(); if (Recorder.current != null && !usingLocal) player.stop() else player.pause() }
+    override fun onStop() {
+        super.onStop()
+        if (shift != null) { stopShift(); player.stop(); return }
+        if (Recorder.current != null && !usingLocal) player.stop() else player.pause()
+    }
     override fun onStart() {
         super.onStart()
         applyMode()

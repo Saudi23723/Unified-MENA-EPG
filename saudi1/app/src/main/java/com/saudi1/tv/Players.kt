@@ -24,11 +24,21 @@ object Players {
         }
         // listen (episodes of a series only, IntroPrint): the same sound output as always, with a listener that is
         // handed a read-only look at the sound on its way to the speakers; every other player is made as before
-        val renderers = (if (listen == null) DefaultRenderersFactory(ctx) else object : DefaultRenderersFactory(ctx) {
-            override fun buildAudioSink(context: Context, enableFloatOutput: Boolean, enableAudioTrackPlaybackParams: Boolean): androidx.media3.exoplayer.audio.AudioSink? =
-                androidx.media3.exoplayer.audio.DefaultAudioSink.Builder(context)
+        // Audio sync (owner, 16 Dec 2026): the sound's clock is moved by Players.syncMs, so the picture follows it
+        // earlier or later (± 1 s); 0 = the sound exactly as the player made it before
+        val renderers = (object : DefaultRenderersFactory(ctx) {
+            override fun buildAudioSink(context: Context, enableFloatOutput: Boolean, enableAudioTrackPlaybackParams: Boolean): androidx.media3.exoplayer.audio.AudioSink? {
+                val base = androidx.media3.exoplayer.audio.DefaultAudioSink.Builder(context)
                     .setEnableFloatOutput(enableFloatOutput).setEnableAudioTrackPlaybackParams(enableAudioTrackPlaybackParams)
-                    .setAudioProcessors(arrayOf(androidx.media3.exoplayer.audio.TeeAudioProcessor(listen))).build()
+                    .apply { if (listen != null) setAudioProcessors(arrayOf(androidx.media3.exoplayer.audio.TeeAudioProcessor(listen))) }.build()
+                return object : androidx.media3.exoplayer.audio.ForwardingAudioSink(base) {
+                    override fun getCurrentPositionUs(sourceEnded: Boolean): Long {
+                        val t = super.getCurrentPositionUs(sourceEnded)
+                        val off = syncMs
+                        return if (t == androidx.media3.exoplayer.audio.AudioSink.CURRENT_POSITION_NOT_SET || off == 0) t else (t - off * 1000L).coerceAtLeast(0)
+                    }
+                }
+            }
         })
             .setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON)
             .setEnableDecoderFallback(true)
@@ -70,6 +80,10 @@ object Players {
             } catch (e: Exception) { }
         }
     }
+
+    /** Audio sync in ms (+ = the sound is late: the picture waits for it; − = the sound is early). Kept per device. */
+    @Volatile var syncMs: Int = App.prefs.getInt("audio_sync_ms", 0)
+        set(v) { field = v.coerceIn(-1000, 1000); App.prefs.edit().putInt("audio_sync_ms", field).apply() }
 
     /** Hardware (false, the default) or software (true) picture decoding, for every player; set in the player */
     var softwareVideo: Boolean

@@ -17,6 +17,7 @@ class Group(val id: String, val name: String, val channels: MutableList<Channel>
 class Channel(
     val id: Int, val num: Int, val name: String, val logo: String, val epgId: String, val group: String,
     val url: String = "",  // own streams (Dashboard): played as they are
+    val archive: Int = 0,  // days the provider keeps of this channel (tv_archive): "From the start" plays from it
 )
 
 class Program(val start: Long, val stop: Long, val title: String, val desc: String) {
@@ -55,6 +56,32 @@ object Api {
         if (direct != origin || directFor != server) { direct = origin; directFor = server }
     }
     fun forgetDirect() { direct = null }
+
+    /** the provider's clock (server_info.timezone): the archive's start time is written in it */
+    @Volatile private var tz: java.util.TimeZone? = null
+    private var tzFor = ""
+    fun serverZone(): java.util.TimeZone {
+        val key = Prefs.server + "|" + Prefs.user
+        tz?.takeIf { tzFor == key }?.let { return it }
+        val z = try {
+            val j = get(url("")).use { r -> org.json.JSONObject(r.body!!.string()) }
+            j.optJSONObject("server_info")?.optString("timezone")?.takeIf { it.isNotBlank() }?.let { java.util.TimeZone.getTimeZone(it) }
+        } catch (e: Exception) { null } ?: java.util.TimeZone.getTimeZone("UTC")
+        tz = z; tzFor = key
+        return z
+    }
+
+    /** "From the start" (catch-up): the programme from its beginning, from the provider's archive of the channel.
+     *  Only for channels the provider keeps (archive > 0) and a programme inside those days. */
+    fun archiveUrl(c: Channel, startSec: Long, stopSec: Long): String? {
+        if (c.archive <= 0 || c.url.isNotEmpty()) return null
+        val now = System.currentTimeMillis() / 1000
+        if (startSec < now - c.archive * 86400L || startSec > now) return null
+        val f = java.text.SimpleDateFormat("yyyy-MM-dd:HH-mm", java.util.Locale.ENGLISH).apply { timeZone = serverZone() }
+        val mins = ((maxOf(stopSec, now) - startSec) / 60 + 5).coerceIn(5, 600)
+        val base = direct?.takeIf { directFor == Prefs.server } ?: Prefs.server
+        return "$base/timeshift/${enc(Prefs.user)}/${enc(Prefs.pass)}/$mins/${f.format(java.util.Date(startSec * 1000))}/${c.id}.ts"
+    }
 
     const val DASH = "__dash"
     const val SEARCH = "__search_live"
@@ -223,6 +250,7 @@ object Api {
             j.beginArray()
             while (j.hasNext()) {
                 var id = 0; var num = 0; var name = ""; var logo = ""; var epg = ""; var cat = ""; var catName = ""
+                var arch = 0; var archDays = 0
                 j.beginObject()
                 while (j.hasNext()) when (j.nextName()) {
                     "stream_id" -> id = str(j).toIntOrNull() ?: 0
@@ -232,13 +260,15 @@ object Api {
                     "epg_channel_id" -> epg = str(j)
                     "category_id" -> cat = str(j)
                     "category_name" -> catName = str(j)
+                    "tv_archive" -> arch = str(j).toIntOrNull() ?: 0
+                    "tv_archive_duration" -> archDays = str(j).toIntOrNull() ?: 0
                     else -> j.skipValue()
                 }
                 j.endObject()
                 if (id == 0 || ids.containsKey(id)) continue
                 val g = map[cat] ?: map.getOrPut(cat) { Group(cat, unlisted(cat, catName)).also { order.add(it) } }
                 if (NewGroups.OUR_EVENT.containsMatchIn(g.name)) evn[id] = name.trim()
-                val ch = Channel(id, if (num > 0) num else all.size + 1, clean(today[id] ?: name), logo, epg, g.id)
+                val ch = Channel(id, if (num > 0) num else all.size + 1, clean(today[id] ?: name), logo, epg, g.id, "", if (arch == 1) archDays.coerceAtLeast(1) else 0)
                 ids[id] = ch; all.add(ch); g.channels.add(ch)
             }
             j.endArray()
@@ -252,7 +282,7 @@ object Api {
             val sorted = g.channels.withIndex().sortedWith(compareBy({ slot[it.value.id] ?: Int.MAX_VALUE }, { it.index })).map { it.value }
             if (sorted == g.channels) continue
             val nums = g.channels.map { it.num }.sorted()
-            val fresh = sorted.mapIndexed { i, c -> Channel(c.id, nums[i], c.name, c.logo, c.epgId, c.group, c.url) }
+            val fresh = sorted.mapIndexed { i, c -> Channel(c.id, nums[i], c.name, c.logo, c.epgId, c.group, c.url, c.archive) }
             for (c in fresh) { ids[c.id] = c; val k = all.indexOfFirst { it.id == c.id }; if (k >= 0) all[k] = c }
             g.channels.clear(); g.channels.addAll(fresh)
         }
