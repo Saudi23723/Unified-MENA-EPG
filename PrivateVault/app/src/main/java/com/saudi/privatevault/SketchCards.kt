@@ -20,6 +20,7 @@ import android.view.GestureDetector
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
+import android.webkit.WebView
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -40,7 +41,7 @@ import kotlin.math.sin
  */
 object SketchCards {
     /** The way cards are made now; older ones are made again. */
-    const val V = 8
+    const val V = 9
     private const val SAVED = "sb_cards_saved"
 
     private const val INK = 0xFF1F3AA8.toInt()
@@ -90,7 +91,21 @@ EACH CARD (clear English, correct FAA terms):
  "notes": 1 to 3 short exam facts or traps (exact values from the page);
  "simple": one line "in plain words" — an everyday comparison;
  "remember": optional real, correct memory aid;
- "sketch": the drawing.
+ "sketch": an exact scene or instrument from the list below, when the card is about one; otherwise [];
+ "svg": the card's own illustration, drawn by you (see THE ILLUSTRATION) — on EVERY card that has no scene, and on others when a
+        second picture teaches more.
+
+FIRST, THINK AND RESEARCH WHAT YOU DRAW: aviation has a huge variety of things that look different and must never be drawn as a
+generic shape. Before each picture decide EXACTLY which one it is and recall how it really looks in the FAA handbooks (PHAK, AFH, AIM,
+Aviation Weather Handbook AC 00-45/00-6, Instrument Flying Handbook, Chart User's Guide, Airplane Flying Handbook), then draw THAT
+with the features that tell it apart. For example: clouds by genus and stage — cumulus (flat base, cauliflower top), towering cumulus,
+cumulonimbus (anvil top, rain shaft, gust front), stratus (flat grey layer), nimbostratus (thick dark layer with steady rain),
+stratocumulus, altocumulus, standing lenticular (smooth lens over the mountain wave with rotor below), cirrus, cirrostratus halo,
+fog types (radiation fog pooled in valleys under a clear sky, advection fog rolling in from the sea); fronts with their real map
+symbols; chart symbols exactly as the sectional prints them (towered/non-towered/private/seaplane bases, airspace boundaries and
+their colours, MEF, obstacles); real instrument faces; real aircraft shapes (high-wing trainer, low-wing, twin, airliner, helicopter);
+real people when a rule is about the pilot (a pilot with a drink for alcohol rules, a tired pilot for fatigue, a passenger briefing).
+The same care for every subject — systems, aerodynamics, weather, regulations, navigation, physiology, procedures.
 
 THE SKETCH — the app draws these SCENES, SIGNS and INSTRUMENTS exactly right, in their real colours, with their own labels. ALWAYS use
 one when the idea is about it; never build them yourself from circles, lines and numbers:
@@ -137,14 +152,18 @@ Then add 2 to 5 CALLOUTS that explain the parts — the app places the words whe
  segmentedcircle: cone, circle, strip, indicator, runway; windsock: sock, pole; crosswind: wind, headwind, crosswind, runway;
  instruments: altimeter, 100s, 1000s, 10000s, kollsman, airspeed, vso, vfe, vs1, vno, vne, attitude, horizon, miniature, bank,
  heading, lubber, vsi, gauge.
-Only when no scene fits, draw it yourself SIMPLY (6 to 16 items) in a box where x runs 0..1 left to right and y 0..1 top to bottom:
- {"k":"line","p":[x1,y1,x2,y2,…]} {"k":"dashed","p":[…]} {"k":"curve","p":[…]} {"k":"arrow","p":[x1,y1,x2,y2]}
- {"k":"rect","p":[x1,y1,x2,y2],"fill":"yellow"} (fill optional: yellow, red, black, white, gray, green, blue, orange)
- {"k":"sign","x":…,"y":…,"type":"mandatory","t":"4-22"} {"k":"circle","x":…,"y":…,"r":0.08} {"k":"text","x":…,"y":…,"t":"label"}
- {"k":"dim","p":[x,y_top,y_bottom],"t":"label"} {"k":"plane","x":…,"y":…,"s":1,"r":0,"view":"side"|"top"} {"k":"cloud","x":…,"y":…}
- {"k":"sun","x":…,"y":…} {"k":"mountain","p":[x1,x2],"h":0.4,"y":0.85} {"k":"ground","y":0.85} {"k":"sea","y":0.94}
- {"k":"runway","p":[x1,y,x2]} {"k":"check","x":…,"y":…} {"k":"cross","x":…,"y":…}
- Keep free drawings clean: a few big shapes, nothing crowded, everything measured from the right reference.
+THE ILLUSTRATION ("svg") — you draw it as ONE complete SVG, the quality of a professional aviation textbook figure:
+ <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 900'> … </svg>, written with SINGLE quotes for every attribute (it sits in
+ a JSON string), no scripts, no images, no external links, no fonts other than sans-serif.
+ Draw with filled shapes, linearGradient / radialGradient for sky, ground, water, metal and depth, soft shadows (an ellipse under
+ objects), a clean outline (stroke #2b3442, 3 to 4 px), rounded joins; real proportions and real colours (FAA sign and marking colours,
+ sectional chart colours, sky blues, cloud whites and greys, terrain greens and browns). A clear focal subject, a simple background
+ that sets the scene, nothing crowded; use the full 1600 x 900.
+ Labels: 2 to 5, English, font-size 34 to 44, font-weight 600, fill #1f2a44, each on a white rounded label box (rect rx 10, fill
+ white, opacity 0.92) placed in clear space, with a thin leader line (stroke #1f2a44, 2.5 px) ending on the part with a small dot.
+ No label sits on a line or over a shape it does not name; no line passes through any label. No title inside the picture.
+ Show cause and effect with arrows (marker-end arrowheads) and colour: red for danger, green for safe or airflow, blue for air and water.
+ Use the page's numbers where a number is shown; never invent aircraft figures.
 WORDS AND LINES NEVER CROSS: no arrow or line may pass through words; never write a label on a line or inside a shape it does not fit
  in; put explanations in CALLOUTS (notes), which the app places clear of the drawing. Labels are short (2 to 6 words).
 Colour with meaning — any item may add "c": "red" (key point, warning, danger), "green" (correct, safe, airflow), "purple",
@@ -161,7 +180,7 @@ each in its own brackets, e.g. (108.0 MHz), (14 CFR 91.171), (±4°). No English
 FORMULAS in plain text with the words written out: "Fuel = excess weight ÷ 6 lb per gal" — never LaTeX, underscores or subscripts.
 
 Reply with ONLY this JSON, no prose, no code fences:
-{"title":"…","cards":[{"title":"…","big":"…","ar":"…","explain":"…","explain_ar":"…","steps":["…"],"notes":["…"],"simple":"…","remember":"…","sketch":[…]}]}"""
+{"title":"…","cards":[{"title":"…","big":"…","ar":"…","explain":"…","explain_ar":"…","steps":["…"],"notes":["…"],"simple":"…","remember":"…","sketch":[…],"svg":"<svg …>…</svg>"}]}"""
 
     private fun prompt(pageText: String, deep: String): String {
         val lesson = if (deep.isBlank()) "" else "\n\nTHE THOROUGH LESSON ON THIS PAGE (use it for depth, facts and the practical application; " +
@@ -177,7 +196,8 @@ Reply with ONLY this JSON, no prose, no code fences:
         plain.optJSONArray("cards")?.let { a -> for (i in 0 until a.length()) a.optJSONObject(i)?.remove("ink") }
         return "The pilot pressed IMPROVE on these sketch cards because they want them BETTER than this. Review every card as a strict " +
             "examiner, an expert CFI and a professional illustrator, and rewrite the whole deck: fix every factual error; replace any weak, " +
-            "wrong or generic drawing with the right real-world picture (use the scenes below — real objects, real colours); remove any line or " +
+            "wrong or generic drawing with the right real-world picture: think again about EXACTLY what it is and how it really looks, and draw " +
+            "the illustration again (svg) far richer, more correct and more specific, or use an exact scene below; remove any line or " +
             "arrow that crosses words, and any label written on a line or squeezed into a shape; make each explanation deeper, clearer and more " +
             "precise; fix every Arabic sentence that is awkward, literal or wrong; make sure one card is an accurate practical application. Keep " +
             "the same number of cards in the same order unless a card is wrong or missing.\n\n" + CRAFT +
@@ -385,6 +405,7 @@ Reply with ONLY this JSON, no prose, no code fences:
 
         var at = 0
         var sketch: SketchBoard? = null
+        var artView: WebView? = null
         fun arOf(i: Int) = ars?.getOrNull(i) ?: deck.optBoolean("ar", false)
         fun fromOf(i: Int) = froms?.getOrNull(i) ?: from
         fun paintStar() { cards.optJSONObject(at)?.let { star.text = if (isSaved(act, it)) "★" else "☆" } }
@@ -413,9 +434,29 @@ Reply with ONLY this JSON, no prose, no code fences:
             card.optString("ar").takeIf { it.isNotBlank() && !ar }?.let {
                 paper.addView(ink(bidi(it, true), 17f, 0xFF5A6270.toInt(), rtl = true), LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10f) })
             }
-            val sb = SketchBoard(act, card.optJSONArray("sketch") ?: JSONArray(), hand)
+            // The card's own illustration, drawn as a picture (SVG), then the app's exact scene if it has one.
+            val art = cleanSvg(card.optString("svg"))
+            if (art != null) {
+                val web = WebView(act).apply {
+                    setBackgroundColor(0)
+                    settings.javaScriptEnabled = true
+                    settings.blockNetworkLoads = true
+                    settings.allowFileAccess = false
+                    isVerticalScrollBarEnabled = false; isHorizontalScrollBarEnabled = false
+                    setOnTouchListener { _, _ -> true }
+                    loadDataWithBaseURL(null, svgPage(art), "text/html", "utf-8", null)
+                }
+                artView = web
+                val box = FrameLayout(act)
+                box.addView(web, FrameLayout.LayoutParams(-1, -1))
+                val h = ((act.resources.displayMetrics.widthPixels - dp(84f)) * 9f / 16f).toInt()
+                paper.addView(box, LinearLayout.LayoutParams(-1, h).apply { bottomMargin = dp(12f) })
+                box.post { if (box.width > 0) { box.layoutParams = box.layoutParams.apply { height = box.width * 9 / 16 }; box.requestLayout() } }
+            } else artView = null
+            val raw = card.optJSONArray("sketch") ?: JSONArray()
+            val sb = SketchBoard(act, raw, hand)
             sketch = sb
-            paper.addView(sb, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12f) })
+            if (raw.length() > 0 || art == null) paper.addView(sb, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12f) })
             card.optString("explain").takeIf { it.isNotBlank() }?.let {
                 paper.addView(ink(bidi(it, ar), 19f, BLACK, rtl = ar), LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10f) })
             }
@@ -499,7 +540,10 @@ Reply with ONLY this JSON, no prose, no code fences:
         }
         prev.setOnClickListener { go(at - 1) }
         next.setOnClickListener { go(at + 1) }
-        redraw.setOnClickListener { sketch?.replay() }
+        redraw.setOnClickListener {
+            sketch?.replay()
+            artView?.let { w -> cleanSvg(cards.optJSONObject(at)?.optString("svg"))?.let { w.loadDataWithBaseURL(null, svgPage(it), "text/html", "utf-8", null) } }
+        }
         star.setOnClickListener {
             val c = cards.optJSONObject(at) ?: return@setOnClickListener
             val on = !isSaved(act, c)
@@ -531,6 +575,35 @@ Reply with ONLY this JSON, no prose, no code fences:
         dlg.show()
         render(0)
     }
+
+    /** The drawing as the assistant wrote it, made safe: only the SVG, with no scripts, handlers or outside links. */
+    private fun cleanSvg(raw: String?): String? {
+        if (raw.isNullOrBlank()) return null
+        val a = raw.indexOf("<svg"); val b = raw.lastIndexOf("</svg>")
+        if (a < 0 || b <= a) return null
+        var t = raw.substring(a, b + 6)
+        t = t.replace(Regex("(?is)<script.*?</script>"), "").replace(Regex("(?is)<foreignObject.*?</foreignObject>"), "")
+        t = t.replace(Regex("(?i)\\son\\w+\\s*=\\s*(\"[^\"]*\"|'[^']*')"), "")
+        t = t.replace(Regex("(?i)(xlink:)?href\\s*=\\s*(\"(?!#)[^\"]*\"|'(?!#)[^']*')"), "")
+        return t
+    }
+
+    /** The page that shows the drawing: it fills the frame and draws itself in, outlines first, then colour, then words. */
+    private fun svgPage(svg: String) = """<!doctype html><html><head><meta name='viewport' content='width=device-width,initial-scale=1'>
+<style>html,body{margin:0;padding:0;background:transparent;overflow:hidden;height:100%}
+svg{width:100%;height:100%;display:block;font-family:sans-serif}
+.dr{animation:dr 1.1s ease forwards}.fd{opacity:0;animation:fd .7s ease forwards}
+@keyframes dr{to{stroke-dashoffset:0}}@keyframes fd{to{opacity:1}}</style></head><body>$svg
+<script>(function(){var s=document.querySelector('svg');if(!s)return;
+if(!s.getAttribute('preserveAspectRatio'))s.setAttribute('preserveAspectRatio','xMidYMid meet');
+var els=s.querySelectorAll('path,line,polyline,polygon,circle,ellipse,rect,text,g>use');var i=0;
+els.forEach(function(e){if(e.closest('defs,marker,clipPath,mask,pattern'))return;var d=(i++)*45;
+if(e.tagName=='text'){e.classList.add('fd');e.style.animationDelay=(d+500)+'ms';return;}
+var st=getComputedStyle(e).stroke;
+if(st&&st!='none'&&e.getTotalLength){try{var L=e.getTotalLength();e.style.strokeDasharray=L;e.style.strokeDashoffset=L;
+e.classList.add('dr');e.style.animationDelay=d+'ms';}catch(x){}}
+var f=getComputedStyle(e).fill;var fo=getComputedStyle(e).fillOpacity||1;if(f&&f!='none'){e.animate([{fillOpacity:0},{fillOpacity:fo}],
+{duration:600,delay:d+250,fill:'forwards'});}});})();</script></body></html>"""
 
     /** English runs set apart in Arabic text, so brackets and full stops stay in place. */
     private fun bidi(t: String, ar: Boolean): String {
