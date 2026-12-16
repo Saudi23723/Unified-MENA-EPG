@@ -368,7 +368,7 @@ class PlayerActivity : BaseActivity() {
 
     private fun showSeek(target: Long) {
         val diff = target - player.currentPosition
-        seekLabel.text = (if (diff >= 0) "⏩  +" else "⏪  −") + fmt(kotlin.math.abs(diff)) + "     " + fmt(target) +
+        seekLabel.text = (if (diff >= 0) "+" else "−") + fmt(kotlin.math.abs(diff)) + "     " + fmt(target) +
             (if (player.duration > 0) "  /  " + fmt(player.duration) else "")
         seekLabel.visibility = View.VISIBLE; seekLabel.bringToFront(); view.showController()
         seekJob?.cancel()
@@ -780,6 +780,10 @@ class PlayerActivity : BaseActivity() {
             v.nextFocusUpId = v.id; v.nextFocusDownId = v.id
         }
         refreshSpeedPill()
+        // phones (owner, 16 Dec 2026: Audio & Subs ran under the buttons): when the pills don't fit beside the five
+        // buttons they keep only their icons
+        view.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> view.post { fitPills() } }
+        if (isTouch) touchSetup()
         // the bar itself never cuts a button that grows when chosen
         (view.findViewById<View>(androidx.media3.ui.R.id.exo_controller) as? ViewGroup)?.let { it.clipChildren = false; it.clipToPadding = false }
         playIcon()
@@ -791,6 +795,40 @@ class PlayerActivity : BaseActivity() {
         val playing = player.playWhenReady && player.playbackState != Player.STATE_ENDED
         b.setImageResource(if (playing) androidx.media3.ui.R.drawable.exo_styled_controls_pause else androidx.media3.ui.R.drawable.exo_styled_controls_play)
         b.contentDescription = if (playing) "Pause" else "Play"
+    }
+
+    private var pillsCompact = false
+    private fun fitPills() {
+        val left = view.findViewById<View>(R.id.tm_pill_audio)?.parent as? View ?: return
+        val right = view.findViewById<View>(R.id.tm_pill_more)?.parent as? View ?: return
+        val mid = view.findViewById<View>(R.id.tm_prev)?.parent as? View ?: return
+        if (mid.width == 0 || pillsCompact) return
+        if (left.right + (8 * d) > mid.left || right.left - (8 * d) < mid.right) {
+            pillsCompact = true
+            for (id in intArrayOf(R.id.tm_pill_eps, R.id.tm_pill_audio, R.id.tm_pill_more)) view.findViewById<TextView>(id)?.let {
+                it.contentDescription = it.text; it.text = ""; it.compoundDrawablePadding = 0
+                it.setPadding((14 * d).toInt(), (10 * d).toInt(), (14 * d).toInt(), (10 * d).toInt())
+            }
+        }
+    }
+
+    // ---- touch (phones, tablets): a double tap on the left / right of the picture goes back / on 10 s, as the
+    // streaming apps do; one tap shows / hides the bar as before ----
+    private fun touchSetup() {
+        val gd = android.view.GestureDetector(this, object : android.view.GestureDetector.SimpleOnGestureListener() {
+            override fun onDoubleTap(ev: android.view.MotionEvent): Boolean {
+                val w = view.width.toFloat(); if (w <= 0) return false
+                val x = ev.x
+                val dir = when { x < w * 0.4f -> -1; x > w * 0.6f -> 1; else -> 0 }
+                if (dir == 0) { if (player.isPlaying) player.pause() else player.play(); view.showController(); return true }
+                val max = if (player.duration > 0) player.duration - 1000 else Long.MAX_VALUE
+                val to = (player.currentPosition + dir * 10_000L).coerceIn(0, max)
+                showSeek(to); player.seekTo(to)
+                seekJob = lifecycleScope.launch { delay(700); seekLabel.visibility = View.GONE }
+                return true
+            }
+        })
+        view.setOnTouchListener { _, ev -> gd.onTouchEvent(ev); false }
     }
 
     private fun refreshSpeedPill() {
