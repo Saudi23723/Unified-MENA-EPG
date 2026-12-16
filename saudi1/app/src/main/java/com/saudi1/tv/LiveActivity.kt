@@ -553,30 +553,39 @@ class LiveActivity : BaseActivity() {
         val liveT = TextView(this).apply { textSize = 13f; setTextColor(white); typeface = android.graphics.Typeface.DEFAULT_BOLD; setPadding(px(8f), px(2f), px(8f), px(2f)) }
         times.addView(leftT, android.widget.LinearLayout.LayoutParams(0, -2, 1f)); times.addView(liveT)
         box.addView(times, android.widget.LinearLayout.LayoutParams(-1, -2).apply { topMargin = px(6f) })
+        val line2 = FrameLayout(this).apply { clipChildren = false; clipToPadding = false }
         val row = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER; clipChildren = false; clipToPadding = false }
-        fun btn(icon: Int, big: Boolean, go: () -> Unit): ImageView {
-            val size = px(if (big) 60f else 48f)
-            val b = ImageView(this).apply {
-                setImageResource(icon); isFocusable = true; isClickable = true; scaleType = ImageView.ScaleType.CENTER_INSIDE
-                setPadding(px(if (big) 16f else 13f), px(if (big) 16f else 13f), px(if (big) 16f else 13f), px(if (big) 16f else 13f))
-            }
+        line2.addView(row, FrameLayout.LayoutParams(-2, -2, android.view.Gravity.CENTER))
+        val focusables = ArrayList<View>()
+        /** a round button: a drawn icon, and the seconds inside it for the jumps (⟲ 30 / 30 ⟳) */
+        fun btn(icon: Int, big: Boolean, secs: String = "", mirror: Boolean = false, go: () -> Unit): View {
+            val size = px(if (big) 64f else 50f)
+            val b = FrameLayout(this).apply { isFocusable = true; isClickable = true }
+            val ic = ImageView(this).apply { setImageResource(icon); scaleType = ImageView.ScaleType.FIT_CENTER; if (mirror) scaleX = -1f }
+            val pad = px(if (big) 18f else 12f)
+            b.addView(ic, FrameLayout.LayoutParams(-1, -1).apply { setMargins(pad, pad, pad, pad) })
+            val num = TextView(this).apply { text = secs; textSize = 9f; typeface = android.graphics.Typeface.DEFAULT_BOLD; gravity = android.view.Gravity.CENTER; setTextColor(white) }
+            if (secs.isNotEmpty()) b.addView(num, FrameLayout.LayoutParams(-1, -1).apply { topMargin = px(4f) })
             fun paint(f: Boolean) {
                 b.background = android.graphics.drawable.GradientDrawable().apply { shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(if (f || big) white else 0x2EFFFFFF) }
-                b.imageTintList = android.content.res.ColorStateList.valueOf(if (f || big) 0xFF0B0E14.toInt() else white)
+                val fg = if (f || big) 0xFF0B0E14.toInt() else white
+                ic.imageTintList = android.content.res.ColorStateList.valueOf(fg); num.setTextColor(fg)
                 b.animate().scaleX(if (f) 1.14f else 1f).scaleY(if (f) 1.14f else 1f).setDuration(110).start()
             }
             paint(false); b.setOnFocusChangeListener { _, f -> paint(f) }
             b.setOnClickListener { stayTs(); go() }
-            row.addView(b, android.widget.LinearLayout.LayoutParams(size, size).apply { marginStart = px(12f); marginEnd = px(12f) })
+            row.addView(b, android.widget.LinearLayout.LayoutParams(size, size).apply { marginStart = px(14f); marginEnd = px(14f) })
+            focusables += b
             return b
         }
-        if (c.archive > 0 && cur != null) btn(R.drawable.ic_tv_restart, false) { closeTs(); fromStart(c, cur) }
+        if (c.archive > 0 && cur != null) btn(R.drawable.ic_tv_prev, false) { closeTs(); fromStart(c, cur) }
         var play: ImageView? = null
         if (canShift(c)) {
-            btn(R.drawable.ic_tv_rew, false) { seekShift(-30_000) }
-            play = btn(if (player.playWhenReady) R.drawable.ic_tv_pause else R.drawable.ic_tv_play, true) { if (player.playWhenReady) pauseLive() else playLive() }
-            btn(R.drawable.ic_tv_ffwd, false) { seekShift(30_000) }
-            // LIVE: a pill with a red dot
+            btn(R.drawable.ic_tv_replay, false, "30") { seekShift(-30_000) }
+            val pb = btn(if (player.playWhenReady) R.drawable.ic_tv_pause else R.drawable.ic_tv_play, true) { if (player.playWhenReady) pauseLive() else playLive() }
+            play = (pb as ViewGroup).getChildAt(0) as ImageView
+            btn(R.drawable.ic_tv_replay, false, "30", mirror = true) { seekShift(30_000) }
+            // LIVE: a pill with a red dot, on the right of the same line
             val live = TextView(this).apply {
                 text = "LIVE"; textSize = 15f; typeface = android.graphics.Typeface.DEFAULT_BOLD; isFocusable = true; isClickable = true; gravity = android.view.Gravity.CENTER
                 setPadding(px(18f), px(10f), px(18f), px(10f)); compoundDrawablePadding = px(8f)
@@ -590,16 +599,23 @@ class LiveActivity : BaseActivity() {
             }
             paintL(false); live.setOnFocusChangeListener { _, f -> paintL(f) }
             live.setOnClickListener { stayTs(); goLive() }
-            row.addView(live, android.widget.LinearLayout.LayoutParams(-2, -2).apply { marginStart = px(24f) })
+            line2.addView(live, FrameLayout.LayoutParams(-2, -2, android.view.Gravity.END or android.view.Gravity.CENTER_VERTICAL))
+            focusables += live
         }
-        box.addView(row, android.widget.LinearLayout.LayoutParams(-1, -2).apply { topMargin = px(14f) })
-        box.addView(TextView(this).apply { text = "▼  Options"; textSize = 12f; setTextColor(0x80FFFFFF.toInt()); gravity = android.view.Gravity.CENTER },
+        // ◀ ▶ go along the buttons in their order, and stop at the ends
+        focusables.forEachIndexed { i, v -> v.id = View.generateViewId() }
+        focusables.forEachIndexed { i, v ->
+            v.nextFocusLeftId = (focusables.getOrNull(i - 1) ?: v).id; v.nextFocusRightId = (focusables.getOrNull(i + 1) ?: v).id
+            v.nextFocusUpId = v.id; v.nextFocusDownId = v.id
+        }
+        box.addView(line2, android.widget.LinearLayout.LayoutParams(-1, -2).apply { topMargin = px(14f) })
+        box.addView(TextView(this).apply { text = "▲  Options"; textSize = 12f; setTextColor(0x80FFFFFF.toInt()); gravity = android.view.Gravity.CENTER },
             android.widget.LinearLayout.LayoutParams(-1, -2).apply { topMargin = px(12f) })
         root.addView(box, FrameLayout.LayoutParams(-1, -2, android.view.Gravity.BOTTOM))
         root.alpha = 0f; root.animate().alpha(1f).setDuration(160).start()
         tsView = root
         menus.push(root)
-        val first: View? = play ?: (if (row.childCount > 0) row.getChildAt(0) else null)
+        val first: View? = (play?.parent as? View) ?: focusables.firstOrNull()
         if (first == null) root.isFocusable = true
         root.post { (first ?: root).requestFocus() }
         stayTs()
@@ -1011,7 +1027,7 @@ class LiveActivity : BaseActivity() {
         }
         box.addView(row)
         stripRecents = row
-        box.addView(TextView(this).apply { text = if (tsAvailable()) "▼  Pause · Rewind · LIVE" else "▼  Options"; textSize = 12f; setTextColor(0x80FFFFFF.toInt()); gravity = android.view.Gravity.CENTER },
+        box.addView(TextView(this).apply { text = "▼  Options"; textSize = 12f; setTextColor(0x80FFFFFF.toInt()); gravity = android.view.Gravity.CENTER },
             android.widget.LinearLayout.LayoutParams(-1, -2).apply { topMargin = px(14f) })
         root.addView(box, FrameLayout.LayoutParams(-1, -2, android.view.Gravity.BOTTOM))
         root.alpha = 0f; root.animate().alpha(1f).setDuration(160).start()
@@ -1126,7 +1142,7 @@ class LiveActivity : BaseActivity() {
                 if (e.action == KeyEvent.ACTION_DOWN) stayStrip()
                 // ▼ the playback bar (Pause, back, LIVE) when the channel has it, else the options bar; ▲ away (as Back)
                 if (e.keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {
-                    if (e.action == KeyEvent.ACTION_DOWN && e.repeatCount == 0) { closeStrip(); if (tsAvailable()) tsBar() else options(fromPanel = true) }
+                    if (e.action == KeyEvent.ACTION_DOWN && e.repeatCount == 0) { closeStrip(); options(fromPanel = true) }
                     return true
                 }
                 if (e.keyCode == KeyEvent.KEYCODE_DPAD_UP) { if (e.action == KeyEvent.ACTION_DOWN && e.repeatCount == 0) closeStrip(); return true }
@@ -1135,10 +1151,15 @@ class LiveActivity : BaseActivity() {
             }
             if (top != null && top === tsView) {
                 if (e.action == KeyEvent.ACTION_DOWN) stayTs()
-                if (e.keyCode == KeyEvent.KEYCODE_DPAD_DOWN) { if (e.action == KeyEvent.ACTION_DOWN && e.repeatCount == 0) { closeTs(); options(fromPanel = true) }; return true }
-                if (e.keyCode == KeyEvent.KEYCODE_DPAD_UP) { if (e.action == KeyEvent.ACTION_DOWN && e.repeatCount == 0) { closeTs(); okPanel() }; return true }
+                if (e.keyCode == KeyEvent.KEYCODE_DPAD_DOWN) return true
+                if (e.keyCode == KeyEvent.KEYCODE_DPAD_UP) { if (e.action == KeyEvent.ACTION_DOWN && e.repeatCount == 0) { closeTs(); options(fromPanel = true) }; return true }
                 if (e.keyCode == KeyEvent.KEYCODE_BACK) { if (e.action == KeyEvent.ACTION_UP) closeTs(); return true }
                 return super.dispatchKeyEvent(e)
+            }
+            // ▼ on the options bar: the playback bar (Pause, back, LIVE), the last one down
+            if (top != null && top === optBar && full && e.keyCode == KeyEvent.KEYCODE_DPAD_DOWN && tsAvailable()) {
+                if (e.action == KeyEvent.ACTION_DOWN && e.repeatCount == 0) { menus.pop(); optBar = null; tsBar() }
+                return true
             }
             // ▲ on the options bar: back up to what is on and the last channels (full screen)
             if (top != null && top === optBar && full && e.keyCode == KeyEvent.KEYCODE_DPAD_UP) {

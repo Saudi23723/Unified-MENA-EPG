@@ -52,28 +52,25 @@ object TvUi {
         return ordered(a, screen, tiles).filter { it.key !in hide } + Tile("✎", "Customize", "") { customize() }
     }
 
-    /** the list of tiles: OK on one = show / hide, move up / down; reopen(i) draws the bar and this list again */
+    /** the list of tiles in one panel (owner, 16 Dec 2026: a second panel over it was a mess): OK = show / hide,
+     *  ◀ ▶ = move it up / down the bar; reopen(i) draws the bar and this list again */
     fun customize(a: Activity, screen: String, tiles: List<Tile>, push: (View) -> Unit, reopen: (Int) -> Unit, at: Int = 0) {
         val list = ordered(a, screen, tiles); val hide = hiddenOf(screen)
-        val names = list.map { (if (it.key in hide) "✕   " else "✓   ") + it.key }
+        val names = list.map { (if (it.key in hide) "○   " else "●   ") + it.key }
+        fun save(keys: List<String>, hid: Set<String>) {
+            App.prefs.edit().putString("bar_order_$screen", org.json.JSONArray(keys).toString())
+                .putString("bar_hide_$screen", org.json.JSONArray(hid.toList()).toString()).apply()
+        }
         push(side(a, "Customize the bar", names, -1, { i ->
-            val t = list[i]; val shown = t.key !in hide
-            push(side(a, t.key, listOf(if (shown) "Hide from the bar" else "Show on the bar", "Move up", "Move down", "Move to the start"), -1, marks = false, onPick = { k ->
-                val keys = list.map { it.key }.toMutableList(); var to = i
-                val hid = hide.toMutableSet()
-                when (k) {
-                    0 -> if (shown) hid += t.key else hid -= t.key
-                    1 -> if (i > 0) { keys.removeAt(i); keys.add(i - 1, t.key); to = i - 1 }
-                    2 -> if (i < keys.size - 1) { keys.removeAt(i); keys.add(i + 1, t.key); to = i + 1 }
-                    3 -> { keys.removeAt(i); keys.add(0, t.key); to = 0 }
-                }
-                App.prefs.edit().putString("bar_order_$screen", org.json.JSONArray(keys).toString())
-                    .putString("bar_hide_$screen", org.json.JSONArray(hid.toList()).toString()).apply()
-                reopen(to)
-            }))
+            val t = list[i]; val hid = hide.toMutableSet()
+            if (t.key in hid) hid -= t.key else hid += t.key
+            save(list.map { it.key }, hid); reopen(i)
         }, "Reset to the app's order", false, {
             App.prefs.edit().remove("bar_order_$screen").remove("bar_hide_$screen").apply(); reopen(0)
-        }, focus = at, marks = false))
+        }, lines = listOf("OK  show / hide        ◀ ▶  move"), focus = at, marks = false, onMove = { i, dir ->
+            val keys = list.map { it.key }.toMutableList(); val to = (i + dir).coerceIn(0, keys.size - 1)
+            if (to != i) { val k = keys.removeAt(i); keys.add(to, k); save(keys, hide); reopen(to) }
+        }))
     }
 
     // more sizes for different screens (owner, 25 Nov 2026), added at the end so saved choices keep their meaning
@@ -185,7 +182,7 @@ object TvUi {
 
     /** the panel on the right: a title, the choices with radio marks, and an optional on/off row at the bottom */
     fun side(a: Activity, title: String, items: List<String>, checked: Int, onPick: (Int) -> Unit,
-             toggle: String? = null, toggleOn: Boolean = false, onToggle: (() -> Unit)? = null, lines: List<String> = emptyList(), focus: Int = -1, marks: Boolean = true): View {
+             toggle: String? = null, toggleOn: Boolean = false, onToggle: (() -> Unit)? = null, lines: List<String> = emptyList(), focus: Int = -1, marks: Boolean = true, onMove: ((Int, Int) -> Unit)? = null): View {
         val root = FrameLayout(a).apply { isClickable = true; setBackgroundColor(0x33000000) }
         val card = LinearLayout(a).apply {
             orientation = LinearLayout.VERTICAL
@@ -228,6 +225,10 @@ object TvUi {
         }
         items.forEachIndexed { i, s ->
             val r = row(s, i == checked, false) { onPick(i) }
+            if (onMove != null) r.setOnKeyListener { _, k, e ->
+                if (e.action != android.view.KeyEvent.ACTION_DOWN) return@setOnKeyListener false
+                when (k) { android.view.KeyEvent.KEYCODE_DPAD_LEFT -> { onMove(i, -1); true }; android.view.KeyEvent.KEYCODE_DPAD_RIGHT -> { onMove(i, 1); true }; else -> false }
+            }
             list.addView(r, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(a, 2f) })
             if (i == checked || first == null || i == focus) first = r
         }
