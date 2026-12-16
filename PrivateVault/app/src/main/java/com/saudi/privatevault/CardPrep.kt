@@ -136,7 +136,12 @@ object CardPrep {
                 }
                 val have = p.optJSONObject("cards")?.takeIf { it.optInt("v") >= SketchCards.V }
                 deck = if (have != null && !force) have else SketchCards.makeNow(ctx, text, deep)
-                if (deck != null && deck !== have) { val dk = deck; main.post { put(ctx, at, mapOf("cards" to dk)) } }
+                if (deck != null && deck !== have) {
+                    val dk = deck!!
+                    // The cards' illustrations painted now too, so they are ready when the cards open.
+                    try { CardArt.paintAll(ctx, dk) } catch (e: Exception) { }
+                    main.post { put(ctx, at, mapOf("cards" to dk)) }
+                }
             }
         } catch (e: Exception) { deck = null }
         val done = deck

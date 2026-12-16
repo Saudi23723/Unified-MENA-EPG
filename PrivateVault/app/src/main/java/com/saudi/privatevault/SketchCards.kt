@@ -21,6 +21,7 @@ import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -40,7 +41,7 @@ import kotlin.math.sin
  */
 object SketchCards {
     /** The way cards are made now; older ones are made again. */
-    const val V = 6
+    const val V = 7
     private const val SAVED = "sb_cards_saved"
 
     private const val INK = 0xFF1F3AA8.toInt()
@@ -90,7 +91,24 @@ EACH CARD (clear English, correct FAA terms):
  "notes": 1 to 3 short exam facts or traps (exact values from the page);
  "simple": one line "in plain words" — an everyday comparison;
  "remember": optional real, correct memory aid;
- "sketch": the drawing.
+ "art": THE ILLUSTRATION — a detailed brief (60 to 140 words) for a professional illustrator who paints it as a polished,
+        semi-realistic 3D textbook illustration. Describe exactly what is in the picture, from what viewpoint, the people, aircraft,
+        objects, weather and light, and every technical detail that must be correct. Then "Labels:" and 1 to 4 short English labels
+        (2 to 5 words each) written exactly, saying what each points to. Make it the picture a brilliant instructor would choose:
+        concrete, human, memorable, and teaching MORE than the page's own figure;
+ "sketch": an exact diagram from the list below ONLY when the card is about one (an instrument reading, runway markings, signs,
+        hold lines, segmented circle, crosswind parts, pattern, altitudes, forces, airfoil…); otherwise [].
+
+THE ART, CARD BY CARD — think about what really teaches it, never a generic aeroplane over a line:
+ • the 8-hour alcohol rule → a pilot in uniform at a hotel bar pushing away a glass of wine, a wall clock and a calendar showing the
+   next morning's departure, an A320 at the gate seen through the window; Labels: "8 hours bottle to throttle", "BAC under 0.04%".
+ • radiation fog → a river valley at dawn under a clear starry sky fading to morning, heat leaving the ground as wavy arrows, a limp
+   wind sock, a white fog layer pooled in the low ground with a small airport half hidden in it; Labels: "Clear sky", "Calm wind",
+   "Ground cools air to dew point".
+ • a private airport on the chart → a close-up of a real VFR sectional excerpt with the private airport symbol (a circle with the
+   letter R) and its name with "(Pvt)", next to a public airport symbol for comparison; Labels as the chart prints them.
+ • landing performance → a light aircraft on short final over 50-ft trees at a hot high-elevation airport, the landing distance
+   shown as a dimension line from the trees to the stopping point; Labels: "50 ft obstacle", "Total landing distance".
 
 THE SKETCH — the app draws these SCENES, SIGNS and INSTRUMENTS exactly right, in their real colours, with their own labels. ALWAYS use
 one when the idea is about it; never build them yourself from circles, lines and numbers:
@@ -137,14 +155,7 @@ Then add 2 to 5 CALLOUTS that explain the parts — the app places the words whe
  segmentedcircle: cone, circle, strip, indicator, runway; windsock: sock, pole; crosswind: wind, headwind, crosswind, runway;
  instruments: altimeter, 100s, 1000s, 10000s, kollsman, airspeed, vso, vfe, vs1, vno, vne, attitude, horizon, miniature, bank,
  heading, lubber, vsi, gauge.
-Only when no scene fits, draw it yourself SIMPLY (6 to 16 items) in a box where x runs 0..1 left to right and y 0..1 top to bottom:
- {"k":"line","p":[x1,y1,x2,y2,…]} {"k":"dashed","p":[…]} {"k":"curve","p":[…]} {"k":"arrow","p":[x1,y1,x2,y2]}
- {"k":"rect","p":[x1,y1,x2,y2],"fill":"yellow"} (fill optional: yellow, red, black, white, gray, green, blue, orange)
- {"k":"sign","x":…,"y":…,"type":"mandatory","t":"4-22"} {"k":"circle","x":…,"y":…,"r":0.08} {"k":"text","x":…,"y":…,"t":"label"}
- {"k":"dim","p":[x,y_top,y_bottom],"t":"label"} {"k":"plane","x":…,"y":…,"s":1,"r":0,"view":"side"|"top"} {"k":"cloud","x":…,"y":…}
- {"k":"sun","x":…,"y":…} {"k":"mountain","p":[x1,x2],"h":0.4,"y":0.85} {"k":"ground","y":0.85} {"k":"sea","y":0.94}
- {"k":"runway","p":[x1,y,x2]} {"k":"check","x":…,"y":…} {"k":"cross","x":…,"y":…}
- Keep free drawings clean: a few big shapes, nothing crowded, everything measured from the right reference.
+Never draw a diagram out of loose lines, circles and words: when no exact diagram fits, "sketch" is [] and the "art" carries it.
 WORDS AND LINES NEVER CROSS: no arrow or line may pass through words; never write a label on a line or inside a shape it does not fit
  in; put explanations in CALLOUTS (notes), which the app places clear of the drawing. Labels are short (2 to 6 words).
 Colour with meaning — any item may add "c": "red" (key point, warning, danger), "green" (correct, safe, airflow), "purple",
@@ -161,7 +172,7 @@ each in its own brackets, e.g. (108.0 MHz), (14 CFR 91.171), (±4°). No English
 FORMULAS in plain text with the words written out: "Fuel = excess weight ÷ 6 lb per gal" — never LaTeX, underscores or subscripts.
 
 Reply with ONLY this JSON, no prose, no code fences:
-{"title":"…","cards":[{"title":"…","big":"…","ar":"…","explain":"…","explain_ar":"…","steps":["…"],"notes":["…"],"simple":"…","remember":"…","sketch":[…]}]}"""
+{"title":"…","cards":[{"title":"…","big":"…","ar":"…","explain":"…","explain_ar":"…","steps":["…"],"notes":["…"],"simple":"…","remember":"…","art":"…","sketch":[…]}]}"""
 
     private fun prompt(pageText: String, deep: String): String {
         val lesson = if (deep.isBlank()) "" else "\n\nTHE THOROUGH LESSON ON THIS PAGE (use it for depth, facts and the practical application; " +
@@ -177,7 +188,8 @@ Reply with ONLY this JSON, no prose, no code fences:
         plain.optJSONArray("cards")?.let { a -> for (i in 0 until a.length()) a.optJSONObject(i)?.remove("ink") }
         return "The pilot pressed IMPROVE on these sketch cards because they want them BETTER than this. Review every card as a strict " +
             "examiner, an expert CFI and a professional illustrator, and rewrite the whole deck: fix every factual error; replace any weak, " +
-            "wrong or generic drawing with the right real-world picture (use the scenes below — real objects, real colours); remove any line or " +
+            "wrong or generic picture: write each 'art' brief again so the illustration is far richer, more concrete and more correct, " +
+            "and keep a 'sketch' only where an exact diagram from the list fits (otherwise []); remove any line or " +
             "arrow that crosses words, and any label written on a line or squeezed into a shape; make each explanation deeper, clearer and more " +
             "precise; fix every Arabic sentence that is awkward, literal or wrong; make sure one card is an accurate practical application. Keep " +
             "the same number of cards in the same order unless a card is wrong or missing.\n\n" + CRAFT +
@@ -360,9 +372,42 @@ Reply with ONLY this JSON, no prose, no code fences:
             card.optString("ar").takeIf { it.isNotBlank() && !ar }?.let {
                 paper.addView(ink(bidi(it, true), 17f, 0xFF5A6270.toInt(), rtl = true), LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10f) })
             }
-            val sb = SketchBoard(act, card.optJSONArray("sketch") ?: JSONArray(), hand)
+            // The painted illustration: a picture an artist would make of the idea.
+            val pic = ImageView(act).apply {
+                scaleType = ImageView.ScaleType.CENTER_CROP; adjustViewBounds = true
+                background = EfbUi.cardBg(act, 0xFFE9E4D6.toInt(), 10); clipToOutline = true
+            }
+            val picNote = TextView(act).apply { textSize = 15f; setTextColor(0xFF6A7280.toInt()); gravity = Gravity.CENTER; typeface = hand }
+            val picBox = FrameLayout(act)
+            picBox.addView(pic, FrameLayout.LayoutParams(-1, -2))
+            picBox.addView(picNote, FrameLayout.LayoutParams(-1, -1))
+            fun showPic(): Boolean {
+                val f = CardArt.file(act, card) ?: if (CardArt.adopt(act, card)) CardArt.file(act, card) else null
+                val w = (act.resources.displayMetrics.widthPixels).coerceAtMost(1600)
+                val bm = f?.let { CardArt.load(it, w) } ?: return false
+                pic.setImageBitmap(bm); picNote.visibility = View.GONE
+                pic.alpha = 0f; pic.animate().alpha(1f).setDuration(350).start()
+                return true
+            }
+            if (CardArt.brief(card).isNotEmpty() || CardArt.file(act, card) != null) {
+                paper.addView(picBox, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12f) })
+                if (!showPic()) {
+                    pic.minimumHeight = (act.resources.displayMetrics.widthPixels * 9 / 16 * 0.85f).toInt()
+                    picNote.text = "🎨 Painting the illustration…"
+                    val mine = i
+                    CardArt.paintAsync(act, card) { ok ->
+                        if (!dlg.isShowing || at != mine) return@paintAsync
+                        if (ok && showPic()) onChange?.invoke()
+                        else picNote.text = "🎨 Could not paint it: ${CardArt.lastProblem.ifEmpty { "try ↻" }}"
+                    }
+                }
+            }
+            // The app's own exact diagram, only where an exact scene or instrument fits.
+            val raw = card.optJSONArray("sketch") ?: JSONArray()
+            val exact = (0 until raw.length()).any { raw.optJSONObject(it)?.optString("k")?.lowercase() in EXACT }
+            val sb = SketchBoard(act, if (exact || CardArt.brief(card).isEmpty()) raw else JSONArray(), hand)
             sketch = sb
-            paper.addView(sb, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12f) })
+            if (exact || CardArt.brief(card).isEmpty()) paper.addView(sb, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12f) })
             card.optString("explain").takeIf { it.isNotBlank() }?.let {
                 paper.addView(ink(bidi(it, ar), 19f, BLACK, rtl = ar), LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10f) })
             }
@@ -438,6 +483,9 @@ Reply with ONLY this JSON, no prose, no code fences:
                     deck.put("v", V)
                 }
                 onChange?.invoke()
+                // The new illustrations painted in the background; each card picks its own up when shown.
+                val toPaint = if (single) JSONObject().put("cards", JSONArray().put(cards.optJSONObject(at))) else deck
+                Thread { try { CardArt.paintAll(act.applicationContext, toPaint) } catch (e: Exception) { } }.start()
                 if (dlg.isShowing) {
                     render(at.coerceIn(0, cards.length() - 1))
                     Toast.makeText(act, "✨ Improved", Toast.LENGTH_SHORT).show()
@@ -446,7 +494,22 @@ Reply with ONLY this JSON, no prose, no code fences:
         }
         prev.setOnClickListener { go(at - 1) }
         next.setOnClickListener { go(at + 1) }
-        redraw.setOnClickListener { sketch?.replay() }
+        // ↻ paints the picture again (a new take on it), and replays the diagram.
+        redraw.setOnClickListener {
+            sketch?.replay()
+            val c = cards.optJSONObject(at) ?: return@setOnClickListener
+            if (CardArt.brief(c).isEmpty()) return@setOnClickListener
+            if (!Gemini.hasKey(act)) { Toast.makeText(act, "Add your Gemini key first", Toast.LENGTH_SHORT).show(); return@setOnClickListener }
+            if (CardArt.painting(c)) { Toast.makeText(act, "🎨 Still painting…", Toast.LENGTH_SHORT).show(); return@setOnClickListener }
+            Toast.makeText(act, "🎨 Painting a new illustration… (about 20 s)", Toast.LENGTH_SHORT).show()
+            val mine = at
+            CardArt.paintAsync(act, c, again = true) { ok ->
+                if (ok) onChange?.invoke()
+                if (!dlg.isShowing) return@paintAsync
+                if (ok) { if (at == mine) render(mine) }
+                else Toast.makeText(act, "Could not paint it: ${CardArt.lastProblem.ifEmpty { "try again" }}", Toast.LENGTH_LONG).show()
+            }
+        }
         star.setOnClickListener {
             val c = cards.optJSONObject(at) ?: return@setOnClickListener
             val on = !isSaved(act, c)
@@ -478,6 +541,12 @@ Reply with ONLY this JSON, no prose, no code fences:
         dlg.show()
         render(0)
     }
+
+    /** Scenes and instruments the app draws exactly; anything else is left to the painted picture. */
+    private val EXACT = setOf("altitudes", "forces", "airfoil", "pattern", "groundeffect", "gyro", "pitotstatic", "turncoord",
+        "altimeter", "airspeed", "attitude", "heading", "vsi", "gauge", "electrical", "battery", "alternator", "prop", "propeller",
+        "powerchange", "levers", "runwaymarks", "runwaymarkings", "holdshort", "holding", "signs", "segmentedcircle", "windsock",
+        "windcone", "crosswind", "sign")
 
     /** English runs set apart in Arabic text, so brackets and full stops stay in place. */
     private fun bidi(t: String, ar: Boolean): String {
