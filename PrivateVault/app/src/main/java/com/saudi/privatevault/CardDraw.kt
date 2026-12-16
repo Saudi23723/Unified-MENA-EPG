@@ -41,7 +41,10 @@ You draw it as ONE complete SVG, the quality of a professional aviation textbook
  (corners and edges), never stacked on top of each other. No label sits on a line or over a shape it does not name; no line passes
  through any label. No title inside the picture. Keep every label fully inside 1600 x 900 with 30 units of margin.
  Show cause and effect with arrows (marker-end arrowheads) and colour: red for danger, green for safe or airflow, blue for air and water.
- Use the page's numbers where a number is shown; never invent aircraft figures."""
+ Use the page's numbers where a number is shown; never invent aircraft figures.
+ LAYOUT: plan the picture as a grid before drawing — give every object, table and step box its own area; no panel, table, card
+ or object may lie on top of another or hide part of it; every text line must fit inside its box with 20 units to spare (write
+ fewer words rather than let them run out); a figure has at most ONE table or ONE set of steps."""
 
     @Volatile var lastProblem = ""
     private val main = Handler(Looper.getMainLooper())
@@ -109,7 +112,8 @@ You draw it as ONE complete SVG, the quality of a professional aviation textbook
             "2. any text cut off at the picture's edge, or spilling out of its box or table cell;\n" +
             "3. any table whose values sit in the wrong row or column, or whose columns are not aligned;\n" +
             "4. any fact, number or term that is wrong for the card and FAA sources (PHAK, AIM, 14 CFR);\n" +
-            "5. anything drawn badly or unrecognisably (aircraft, instruments, clouds, terrain), or an empty, cluttered or confusing area.\n" +
+            "5. any panel, table, box or object lying on top of another or hiding part of it;\n" +
+            "6. anything drawn badly or unrecognisably (aircraft, instruments, clouds, terrain), or an empty, cluttered or confusing area.\n" +
             "Then rewrite the SVG fixing every fault: move labels into clear space, shorten them, resize boxes and cells to fit, keep 30 units " +
             "from every edge, redraw what is wrong. Keep what is good. Reply with ONLY the complete corrected SVG, from <svg to </svg>.\n\n" +
             RULES + "\n\nTHE CARD:\n" + c.toString().take(4000) + "\n\nYOUR SVG:\n" + svg
