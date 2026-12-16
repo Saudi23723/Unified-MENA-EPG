@@ -49,7 +49,9 @@ You draw it as ONE complete SVG, the quality of a professional aviation textbook
 
     private fun keyOf(card: JSONObject) = card.optString("title") + "|" + card.optString("big")
 
-    fun has(card: JSONObject) = card.optString("svg").contains("<svg")
+    /** The drawing's make: drawings from before the self-check are drawn again. */
+    const val REV = 2
+    fun has(card: JSONObject) = card.optString("svg").contains("<svg") && card.optInt("svgv") >= REV
     fun drawing(card: JSONObject) = synchronized(busy) { busy.containsKey(keyOf(card)) }
 
     private fun prompt(card: JSONObject, pageText: String): String {
@@ -77,7 +79,7 @@ You draw it as ONE complete SVG, the quality of a professional aviation textbook
                 var svg = raw.substring(a, b + 6)
                 // It looks at what it drew and corrects it, twice at most.
                 for (round in 0..1) { val fixed = review(ctx, card, svg) ?: break; if (fixed == svg) break; svg = fixed }
-                card.put("svg", svg); return true
+                card.put("svg", svg).put("svgv", REV); return true
             }
             lastProblem = ans?.problem ?: "no drawing in the reply"
         }
@@ -124,7 +126,7 @@ You draw it as ONE complete SVG, the quality of a professional aviation textbook
     fun draw(ctx: Context, card: JSONObject, pageText: String, done: (Boolean) -> Unit) {
         val k = keyOf(card)
         // Whoever draws it, this card takes the picture too (the deck may be held twice, here and in the background).
-        val mine: (String?) -> Unit = { svg -> if (svg != null) card.put("svg", svg); done(svg != null) }
+        val mine: (String?) -> Unit = { svg -> if (svg != null) card.put("svg", svg).put("svgv", REV); done(svg != null) }
         synchronized(busy) { busy[k]?.let { it.add(mine); return }; busy[k] = mutableListOf(mine) }
         Thread {
             val ok = try { drawNow(ctx, card, pageText) } catch (e: Exception) { false }

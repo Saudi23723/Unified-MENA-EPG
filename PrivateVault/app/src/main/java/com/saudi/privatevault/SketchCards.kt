@@ -416,6 +416,14 @@ Reply with ONLY this JSON, no prose, no code fences:
             // The card's own illustration, drawn as a picture (SVG), then the app's exact scene if it has one.
             val art = cleanSvg(card.optString("svg"))
             val rawSketch = card.optJSONArray("sketch") ?: JSONArray()
+            if (art != null && !CardDraw.has(card) && Gemini.hasKey(act)) {
+                // An older drawing: shown now, and drawn again (checked this time) in the background.
+                val mine = i
+                CardDraw.draw(act.applicationContext, card, pageText ?: "") { ok ->
+                    if (ok) onChange?.invoke()
+                    if (ok && dlg.isShowing && at == mine) render(mine)
+                }
+            }
             if (art == null && Gemini.hasKey(act)) {
                 // Not drawn yet: drawn now, with the seconds counted so it never looks stuck.
                 val wait = TextView(act).apply {
