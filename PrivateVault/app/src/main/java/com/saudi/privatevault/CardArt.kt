@@ -21,7 +21,7 @@ import java.security.MessageDigest
 object CardArt {
     private const val FMT = "https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent"
     /** The best painter first; the quicker one when that is not open to the key. */
-    private val MODELS = listOf("gemini-3-pro-image-preview", "gemini-2.5-flash-image", "gemini-2.5-flash-image-preview", "gemini-2.0-flash-preview-image-generation")
+    private val MODELS = listOf("gemini-2.5-flash-image", "gemini-2.5-flash-image-preview", "gemini-3-pro-image-preview", "gemini-2.0-flash-preview-image-generation")
     @Volatile var lastProblem = ""
 
     private const val STYLE = "Create ONE professional aviation textbook illustration, 16:9 landscape. Style: polished, semi-realistic " +
@@ -88,15 +88,23 @@ object CardArt {
     /** Every card of a deck painted that is not yet (not on the main thread). */
     fun paintAll(ctx: Context, deck: JSONObject) {
         val cards = deck.optJSONArray("cards") ?: return
+        // Three at a time, so a deck is ready in the time of a couple of pictures.
+        val pool = java.util.concurrent.Executors.newFixedThreadPool(3)
         for (i in 0 until cards.length()) {
             val c = cards.optJSONObject(i) ?: continue
             if (file(ctx, c) != null || adopt(ctx, c)) continue
             val b = brief(c); if (b.isEmpty()) continue
-            synchronized(busy) { if (busy.containsKey(b)) null else busy.put(b, mutableListOf()) } ?: continue
-            val ok = try { paint(ctx, c) } catch (e: Exception) { false }
-            val waiting = synchronized(busy) { busy.remove(b) } ?: mutableListOf()
-            main.post { for (w in waiting) w(ok) }
+            // Taken only when no one else is painting this brief already.
+            val mine = synchronized(busy) { if (busy.containsKey(b)) false else { busy[b] = mutableListOf(); true } }
+            if (!mine) continue
+            pool.execute {
+                val ok = try { paint(ctx, c) } catch (e: Exception) { false }
+                val waiting = synchronized(busy) { busy.remove(b) } ?: mutableListOf()
+                main.post { for (w in waiting) w(ok) }
+            }
         }
+        pool.shutdown()
+        try { pool.awaitTermination(10, java.util.concurrent.TimeUnit.MINUTES) } catch (e: Exception) { }
     }
 
     fun load(f: File, maxW: Int): Bitmap? = try {
@@ -110,7 +118,7 @@ object CardArt {
         val key = Gemini.key(ctx); if (key.isEmpty()) { lastProblem = "no Gemini key"; return null }
         val prefs = VaultLock.prefs(ctx)
         val order = MODELS.toMutableList()
-        prefs.getString("gemini_art_model", null)?.let { if (order.remove(it)) order.add(0, it) }
+        prefs.getString("gemini_art_model2", null)?.let { if (order.remove(it)) order.add(0, it) }
         val errors = ArrayList<String>()
         for (model in order) for (withShape in listOf(true, false)) {
             val cfg = JSONObject().put("responseModalities", JSONArray().put("TEXT").put("IMAGE"))
@@ -120,7 +128,7 @@ object CardArt {
                 .put("generationConfig", cfg)
             val c = URL(FMT.format(model)).openConnection() as HttpURLConnection
             try {
-                c.connectTimeout = 10000; c.readTimeout = 120000
+                c.connectTimeout = 10000; c.readTimeout = 75000
                 c.requestMethod = "POST"; c.doOutput = true
                 c.setRequestProperty("Content-Type", "application/json")
                 c.setRequestProperty("x-goog-api-key", key)
@@ -133,7 +141,7 @@ object CardArt {
                         val pt = parts.optJSONObject(i) ?: continue
                         val inl = pt.optJSONObject("inlineData") ?: pt.optJSONObject("inline_data") ?: continue
                         val data = inl.optString("data"); if (data.isEmpty()) continue
-                        prefs.edit().putString("gemini_art_model", model).apply()
+                        prefs.edit().putString("gemini_art_model2", model).apply()
                         return Base64.decode(data, Base64.DEFAULT)
                     }
                     errors.add("$model: no picture in the reply"); break

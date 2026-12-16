@@ -395,6 +395,14 @@ Reply with ONLY this JSON, no prose, no code fences:
                     pic.minimumHeight = (act.resources.displayMetrics.widthPixels * 9 / 16 * 0.85f).toInt()
                     picNote.text = "🎨 Painting the illustration…"
                     val mine = i
+                    // The seconds counted, so it never looks stuck.
+                    val t0 = System.currentTimeMillis()
+                    val tick = object : Runnable { override fun run() {
+                        if (!dlg.isShowing || at != mine || picNote.visibility != View.VISIBLE || !picNote.text.startsWith("🎨 Painting")) return
+                        picNote.text = "🎨 Painting the illustration… ${(System.currentTimeMillis() - t0) / 1000} s"
+                        picNote.postDelayed(this, 1000)
+                    } }
+                    picNote.postDelayed(tick, 1000)
                     CardArt.paintAsync(act, card) { ok ->
                         if (!dlg.isShowing || at != mine) return@paintAsync
                         if (ok && showPic()) onChange?.invoke()

@@ -138,9 +138,9 @@ object CardPrep {
                 deck = if (have != null && !force) have else SketchCards.makeNow(ctx, text, deep)
                 if (deck != null && deck !== have) {
                     val dk = deck!!
-                    // The cards' illustrations painted now too, so they are ready when the cards open.
-                    try { CardArt.paintAll(ctx, dk) } catch (e: Exception) { }
                     main.post { put(ctx, at, mapOf("cards" to dk)) }
+                    // Then their illustrations, so they are ready when the cards open (each card also finds its own by its brief).
+                    try { CardArt.paintAll(ctx, dk) } catch (e: Exception) { }
                 }
             }
         } catch (e: Exception) { deck = null }
