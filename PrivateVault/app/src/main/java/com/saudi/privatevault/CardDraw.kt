@@ -29,10 +29,12 @@ You draw it as ONE complete SVG, the quality of a professional aviation textbook
  objects), a clean outline (stroke #2b3442, 3 to 4 px), rounded joins; real proportions and real colours (FAA sign and marking colours,
  sectional chart colours, sky blues, cloud whites and greys, terrain greens and browns). A clear focal subject, a simple background
  that sets the scene, nothing crowded; use the full 1600 x 900.
- IT IS A PICTURE, NOT AN INFOGRAPHIC: no panels, cards, tables, dashboards, title banners, captions, sentences or paragraphs of
- text; no small print. The picture itself explains, and the card's own text below it does the talking. If a comparison is needed,
- two scenes side by side, each with at most 2 labels. Leave clear sky or ground around the subject for the labels.
- Labels: 2 to 5 in all, each 1 to 4 words, English, font-size 38 to 46 (never smaller), font-weight 600, font-weight 600, fill #1f2a44, each on a white rounded label box (rect rx 10, fill
+ PICTURE FIRST, AND A TABLE OR STEPS WHEN THEY TEACH: draw the real scene; when the idea is a comparison, a calculation, a rule
+ with numbers or a procedure, add a clear table or numbered step boxes beside or under the picture (or make the whole figure a clean
+ table / worked solution when that explains it best). Tables: at most 6 rows and 4 columns, a coloured header row, every cell's text
+ at font-size 30 or more and fitting inside its cell, rows evenly spaced, nothing overlapping. Never tiny print, never a crowded
+ dashboard, never sentences that belong in the card's text below.
+ Labels on the picture: 2 to 6, each 1 to 5 words, English, font-size 36 to 46 (never smaller), font-weight 600, font-weight 600, fill #1f2a44, each on a white rounded label box (rect rx 10, fill
  white, opacity 0.92) placed in clear space, with a thin leader line (stroke #1f2a44, 2.5 px) ending on the part with a small dot.
  Each label is a <g> holding exactly one rect and one text. Before writing each label, check its box against every other label
  box you have placed: boxes must be at least 30 units apart and never overlap anything else's text; spread them around the picture
