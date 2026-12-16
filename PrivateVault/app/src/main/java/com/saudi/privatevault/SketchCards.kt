@@ -41,7 +41,7 @@ import kotlin.math.sin
  */
 object SketchCards {
     /** The way cards are made now; older ones are made again. */
-    const val V = 9
+    const val V = 10
     private const val SAVED = "sb_cards_saved"
 
     private const val INK = 0xFF1F3AA8.toInt()
@@ -92,20 +92,11 @@ EACH CARD (clear English, correct FAA terms):
  "simple": one line "in plain words" — an everyday comparison;
  "remember": optional real, correct memory aid;
  "sketch": an exact scene or instrument from the list below, when the card is about one; otherwise [];
- "svg": the card's own illustration, drawn by you (see THE ILLUSTRATION) — on EVERY card that has no scene, and on others when a
-        second picture teaches more.
+ "draw": 1 to 3 sentences — the illustration for this card (every card has one): what it shows, from what view, the parts to
+        label. Be specific and correct (see DRAW).
 
-FIRST, THINK AND RESEARCH WHAT YOU DRAW: aviation has a huge variety of things that look different and must never be drawn as a
-generic shape. Before each picture decide EXACTLY which one it is and recall how it really looks in the FAA handbooks (PHAK, AFH, AIM,
-Aviation Weather Handbook AC 00-45/00-6, Instrument Flying Handbook, Chart User's Guide, Airplane Flying Handbook), then draw THAT
-with the features that tell it apart. For example: clouds by genus and stage — cumulus (flat base, cauliflower top), towering cumulus,
-cumulonimbus (anvil top, rain shaft, gust front), stratus (flat grey layer), nimbostratus (thick dark layer with steady rain),
-stratocumulus, altocumulus, standing lenticular (smooth lens over the mountain wave with rotor below), cirrus, cirrostratus halo,
-fog types (radiation fog pooled in valleys under a clear sky, advection fog rolling in from the sea); fronts with their real map
-symbols; chart symbols exactly as the sectional prints them (towered/non-towered/private/seaplane bases, airspace boundaries and
-their colours, MEF, obstacles); real instrument faces; real aircraft shapes (high-wing trainer, low-wing, twin, airliner, helicopter);
-real people when a rule is about the pilot (a pilot with a drink for alcohol rules, a tired pilot for fatigue, a passenger briefing).
-The same care for every subject — systems, aerodynamics, weather, regulations, navigation, physiology, procedures.
+DRAW: in "draw", say exactly WHICH thing the picture shows and how it really looks (which cloud genus, which fog type, which chart
+symbol, which aircraft type, which sign, the pilot himself for a rule about the pilot) — the illustrator draws from it.
 
 THE SKETCH — the app draws these SCENES, SIGNS and INSTRUMENTS exactly right, in their real colours, with their own labels. ALWAYS use
 one when the idea is about it; never build them yourself from circles, lines and numbers:
@@ -152,18 +143,6 @@ Then add 2 to 5 CALLOUTS that explain the parts — the app places the words whe
  segmentedcircle: cone, circle, strip, indicator, runway; windsock: sock, pole; crosswind: wind, headwind, crosswind, runway;
  instruments: altimeter, 100s, 1000s, 10000s, kollsman, airspeed, vso, vfe, vs1, vno, vne, attitude, horizon, miniature, bank,
  heading, lubber, vsi, gauge.
-THE ILLUSTRATION ("svg") — you draw it as ONE complete SVG, the quality of a professional aviation textbook figure:
- <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 900'> … </svg>, written with SINGLE quotes for every attribute (it sits in
- a JSON string), no scripts, no images, no external links, no fonts other than sans-serif.
- Draw with filled shapes, linearGradient / radialGradient for sky, ground, water, metal and depth, soft shadows (an ellipse under
- objects), a clean outline (stroke #2b3442, 3 to 4 px), rounded joins; real proportions and real colours (FAA sign and marking colours,
- sectional chart colours, sky blues, cloud whites and greys, terrain greens and browns). A clear focal subject, a simple background
- that sets the scene, nothing crowded; use the full 1600 x 900.
- Labels: 2 to 5, English, font-size 34 to 44, font-weight 600, fill #1f2a44, each on a white rounded label box (rect rx 10, fill
- white, opacity 0.92) placed in clear space, with a thin leader line (stroke #1f2a44, 2.5 px) ending on the part with a small dot.
- No label sits on a line or over a shape it does not name; no line passes through any label. No title inside the picture.
- Show cause and effect with arrows (marker-end arrowheads) and colour: red for danger, green for safe or airflow, blue for air and water.
- Use the page's numbers where a number is shown; never invent aircraft figures.
 WORDS AND LINES NEVER CROSS: no arrow or line may pass through words; never write a label on a line or inside a shape it does not fit
  in; put explanations in CALLOUTS (notes), which the app places clear of the drawing. Labels are short (2 to 6 words).
 Colour with meaning — any item may add "c": "red" (key point, warning, danger), "green" (correct, safe, airflow), "purple",
@@ -180,7 +159,7 @@ each in its own brackets, e.g. (108.0 MHz), (14 CFR 91.171), (±4°). No English
 FORMULAS in plain text with the words written out: "Fuel = excess weight ÷ 6 lb per gal" — never LaTeX, underscores or subscripts.
 
 Reply with ONLY this JSON, no prose, no code fences:
-{"title":"…","cards":[{"title":"…","big":"…","ar":"…","explain":"…","explain_ar":"…","steps":["…"],"notes":["…"],"simple":"…","remember":"…","sketch":[…],"svg":"<svg …>…</svg>"}]}"""
+{"title":"…","cards":[{"title":"…","big":"…","ar":"…","explain":"…","explain_ar":"…","steps":["…"],"notes":["…"],"simple":"…","remember":"…","draw":"…","sketch":[…]}]}"""
 
     private fun prompt(pageText: String, deep: String): String {
         val lesson = if (deep.isBlank()) "" else "\n\nTHE THOROUGH LESSON ON THIS PAGE (use it for depth, facts and the practical application; " +
@@ -197,7 +176,7 @@ Reply with ONLY this JSON, no prose, no code fences:
         return "The pilot pressed IMPROVE on these sketch cards because they want them BETTER than this. Review every card as a strict " +
             "examiner, an expert CFI and a professional illustrator, and rewrite the whole deck: fix every factual error; replace any weak, " +
             "wrong or generic drawing with the right real-world picture: think again about EXACTLY what it is and how it really looks, and draw " +
-            "the illustration again (svg) far richer, more correct and more specific, or use an exact scene below; remove any line or " +
+            "the illustration again ('draw') far richer, more correct and more specific, or use an exact scene below; remove any line or " +
             "arrow that crosses words, and any label written on a line or squeezed into a shape; make each explanation deeper, clearer and more " +
             "precise; fix every Arabic sentence that is awkward, literal or wrong; make sure one card is an accurate practical application. Keep " +
             "the same number of cards in the same order unless a card is wrong or missing.\n\n" + CRAFT +
@@ -436,6 +415,28 @@ Reply with ONLY this JSON, no prose, no code fences:
             }
             // The card's own illustration, drawn as a picture (SVG), then the app's exact scene if it has one.
             val art = cleanSvg(card.optString("svg"))
+            val rawSketch = card.optJSONArray("sketch") ?: JSONArray()
+            if (art == null && Gemini.hasKey(act)) {
+                // Not drawn yet: drawn now, with the seconds counted so it never looks stuck.
+                val wait = TextView(act).apply {
+                    textSize = 16f; setTextColor(0xFF6A7280.toInt()); gravity = Gravity.CENTER; typeface = hand
+                    background = EfbUi.cardBg(act, 0xFFF0ECE0.toInt(), 10); text = "✏️ Drawing the illustration…"
+                }
+                val h = ((act.resources.displayMetrics.widthPixels - dp(84f)) * 9f / 16f).toInt()
+                paper.addView(wait, LinearLayout.LayoutParams(-1, h).apply { bottomMargin = dp(12f) })
+                val mine = i; val t0 = System.currentTimeMillis()
+                val tick = object : Runnable { override fun run() {
+                    if (!dlg.isShowing || at != mine || !wait.text.startsWith("✏️")) return
+                    wait.text = "✏️ Drawing the illustration… ${(System.currentTimeMillis() - t0) / 1000} s"
+                    wait.postDelayed(this, 1000)
+                } }
+                wait.postDelayed(tick, 1000)
+                CardDraw.draw(act.applicationContext, card, pageText ?: "") { ok ->
+                    if (ok) onChange?.invoke()
+                    if (!dlg.isShowing || at != mine) return@draw
+                    if (ok) render(mine) else wait.text = "Could not draw it: ${CardDraw.lastProblem.ifEmpty { "hold ↻ to try again" }}"
+                }
+            }
             if (art != null) {
                 val web = WebView(act).apply {
                     setBackgroundColor(0)
@@ -453,10 +454,9 @@ Reply with ONLY this JSON, no prose, no code fences:
                 paper.addView(box, LinearLayout.LayoutParams(-1, h).apply { bottomMargin = dp(12f) })
                 box.post { if (box.width > 0) { box.layoutParams = box.layoutParams.apply { height = box.width * 9 / 16 }; box.requestLayout() } }
             } else artView = null
-            val raw = card.optJSONArray("sketch") ?: JSONArray()
-            val sb = SketchBoard(act, raw, hand)
+            val sb = SketchBoard(act, rawSketch, hand)
             sketch = sb
-            if (raw.length() > 0 || art == null) paper.addView(sb, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12f) })
+            if (rawSketch.length() > 0) paper.addView(sb, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12f) })
             card.optString("explain").takeIf { it.isNotBlank() }?.let {
                 paper.addView(ink(bidi(it, ar), 19f, BLACK, rtl = ar), LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10f) })
             }
@@ -532,6 +532,11 @@ Reply with ONLY this JSON, no prose, no code fences:
                     deck.put("v", V)
                 }
                 onChange?.invoke()
+                // The new pictures drawn in the background; each card shows its own when it is ready.
+                val toDraw = if (single) JSONObject().put("cards", JSONArray().put(cards.optJSONObject(at))) else deck
+                val ctx0 = act.applicationContext
+                Thread { try { CardDraw.drawAll(ctx0, toDraw, pageText ?: "") } catch (e: Exception) { }
+                    android.os.Handler(android.os.Looper.getMainLooper()).post { onChange?.invoke() } }.start()
                 if (dlg.isShowing) {
                     render(at.coerceIn(0, cards.length() - 1))
                     Toast.makeText(act, "✨ Improved", Toast.LENGTH_SHORT).show()
@@ -543,6 +548,16 @@ Reply with ONLY this JSON, no prose, no code fences:
         redraw.setOnClickListener {
             sketch?.replay()
             artView?.let { w -> cleanSvg(cards.optJSONObject(at)?.optString("svg"))?.let { w.loadDataWithBaseURL(null, svgPage(it), "text/html", "utf-8", null) } }
+        }
+        // Held: the picture drawn again, new.
+        redraw.setOnLongClickListener {
+            val c = cards.optJSONObject(at) ?: return@setOnLongClickListener true
+            if (!Gemini.hasKey(act)) { Toast.makeText(act, "Add your Gemini key first", Toast.LENGTH_SHORT).show(); return@setOnLongClickListener true }
+            if (CardDraw.drawing(c)) { Toast.makeText(act, "✏️ Still drawing…", Toast.LENGTH_SHORT).show(); return@setOnLongClickListener true }
+            c.remove("svg"); onChange?.invoke()
+            Toast.makeText(act, "✏️ Drawing it again…", Toast.LENGTH_SHORT).show()
+            render(at)
+            true
         }
         star.setOnClickListener {
             val c = cards.optJSONObject(at) ?: return@setOnClickListener

@@ -1,0 +1,108 @@
+package com.saudi.privatevault
+
+import android.content.Context
+import android.os.Handler
+import android.os.Looper
+import org.json.JSONObject
+
+/**
+ * Each card's illustration, drawn in its own request: the assistant first works out exactly what it is and how
+ * it really looks, then draws it as a full SVG figure. One picture per request draws far better (and more
+ * reliably) than pictures squeezed into the deck's JSON.
+ */
+object CardDraw {
+    private const val RULES = """FIRST, THINK AND RESEARCH WHAT YOU DRAW: aviation has a huge variety of things that look different and must never be drawn as a
+generic shape. Before each picture decide EXACTLY which one it is and recall how it really looks in the FAA handbooks (PHAK, AFH, AIM,
+Aviation Weather Handbook AC 00-45/00-6, Instrument Flying Handbook, Chart User's Guide, Airplane Flying Handbook), then draw THAT
+with the features that tell it apart. For example: clouds by genus and stage — cumulus (flat base, cauliflower top), towering cumulus,
+cumulonimbus (anvil top, rain shaft, gust front), stratus (flat grey layer), nimbostratus (thick dark layer with steady rain),
+stratocumulus, altocumulus, standing lenticular (smooth lens over the mountain wave with rotor below), cirrus, cirrostratus halo,
+fog types (radiation fog pooled in valleys under a clear sky, advection fog rolling in from the sea); fronts with their real map
+symbols; chart symbols exactly as the sectional prints them (towered/non-towered/private/seaplane bases, airspace boundaries and
+their colours, MEF, obstacles); real instrument faces; real aircraft shapes (high-wing trainer, low-wing, twin, airliner, helicopter);
+real people when a rule is about the pilot (a pilot with a drink for alcohol rules, a tired pilot for fatigue, a passenger briefing).
+The same care for every subject — systems, aerodynamics, weather, regulations, navigation, physiology, procedures.
+
+You draw it as ONE complete SVG, the quality of a professional aviation textbook figure:
+ <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 900'> … </svg>, no scripts, no images, no external links, no fonts other than sans-serif.
+ Draw with filled shapes, linearGradient / radialGradient for sky, ground, water, metal and depth, soft shadows (an ellipse under
+ objects), a clean outline (stroke #2b3442, 3 to 4 px), rounded joins; real proportions and real colours (FAA sign and marking colours,
+ sectional chart colours, sky blues, cloud whites and greys, terrain greens and browns). A clear focal subject, a simple background
+ that sets the scene, nothing crowded; use the full 1600 x 900.
+ Labels: 2 to 5, English, font-size 34 to 44, font-weight 600, fill #1f2a44, each on a white rounded label box (rect rx 10, fill
+ white, opacity 0.92) placed in clear space, with a thin leader line (stroke #1f2a44, 2.5 px) ending on the part with a small dot.
+ No label sits on a line or over a shape it does not name; no line passes through any label. No title inside the picture.
+ Show cause and effect with arrows (marker-end arrowheads) and colour: red for danger, green for safe or airflow, blue for air and water.
+ Use the page's numbers where a number is shown; never invent aircraft figures."""
+
+    @Volatile var lastProblem = ""
+    private val main = Handler(Looper.getMainLooper())
+    private val busy = HashMap<String, MutableList<(String?) -> Unit>>()
+
+    private fun keyOf(card: JSONObject) = card.optString("title") + "|" + card.optString("big")
+
+    fun has(card: JSONObject) = card.optString("svg").contains("<svg")
+    fun drawing(card: JSONObject) = synchronized(busy) { busy.containsKey(keyOf(card)) }
+
+    private fun prompt(card: JSONObject, pageText: String): String {
+        val c = JSONObject(card.toString()); for (k in listOf("ink", "svg", "ar", "explain_ar", "sketch")) c.remove(k)
+        return "Draw the illustration for this sketch card of an aviation study page (PPL / Instrument / CFI).\n\n" + RULES +
+            "\n\nFirst think: what EXACTLY must this picture show to teach the card, and how does it really look? Then draw it." +
+            "\n\nTHE CARD:\n" + c.toString().take(5000) +
+            (if (pageText.isBlank()) "" else "\n\nTHE PAGE IT COMES FROM:\n" + pageText.take(5000)) +
+            "\n\nReply with ONLY the SVG, from <svg to </svg>, nothing else."
+    }
+
+    /** Draws the card's picture now (not on the main thread); true when the card has one afterwards. */
+    fun drawNow(ctx: Context, card: JSONObject, pageText: String): Boolean {
+        if (!Gemini.hasKey(ctx)) { lastProblem = "no Gemini key"; return false }
+        val text = prompt(card, pageText)
+        for (attempt in 0..1) {
+            val ans = try {
+                Gemini.chat(ctx, listOf(Gemini.Turn(true, text)), deep = attempt == 0,
+                    system = "You are a professional aviation illustrator and an expert flight instructor (CFI). You draw accurate, " +
+                        "beautiful textbook figures as SVG. Reply with the SVG only.\n" + AvKnow.PRIMER) { }
+            } catch (e: Exception) { null }
+            val raw = ans?.text.orEmpty()
+            val a = raw.indexOf("<svg"); val b = raw.lastIndexOf("</svg>")
+            if (a >= 0 && b > a) { card.put("svg", raw.substring(a, b + 6)); return true }
+            lastProblem = ans?.problem ?: "no drawing in the reply"
+        }
+        return false
+    }
+
+    /** Draws it in the background; [done] is told on the main thread. One drawing per card at a time. */
+    fun draw(ctx: Context, card: JSONObject, pageText: String, done: (Boolean) -> Unit) {
+        val k = keyOf(card)
+        // Whoever draws it, this card takes the picture too (the deck may be held twice, here and in the background).
+        val mine: (String?) -> Unit = { svg -> if (svg != null) card.put("svg", svg); done(svg != null) }
+        synchronized(busy) { busy[k]?.let { it.add(mine); return }; busy[k] = mutableListOf(mine) }
+        Thread {
+            val ok = try { drawNow(ctx, card, pageText) } catch (e: Exception) { false }
+            val svg = if (ok) card.optString("svg") else null
+            val waiting = synchronized(busy) { busy.remove(k) } ?: mutableListOf()
+            main.post { for (w in waiting) w(svg) }
+        }.start()
+    }
+
+    /** Every card of a deck drawn that is not yet, three at a time (not on the main thread). */
+    fun drawAll(ctx: Context, deck: JSONObject, pageText: String) {
+        val cards = deck.optJSONArray("cards") ?: return
+        val pool = java.util.concurrent.Executors.newFixedThreadPool(3)
+        for (i in 0 until cards.length()) {
+            val c = cards.optJSONObject(i) ?: continue
+            if (has(c)) continue
+            val k = keyOf(c)
+            val mine = synchronized(busy) { if (busy.containsKey(k)) false else { busy[k] = mutableListOf(); true } }
+            if (!mine) continue
+            pool.execute {
+                val ok = try { drawNow(ctx, c, pageText) } catch (e: Exception) { false }
+                val svg = if (ok) c.optString("svg") else null
+                val waiting = synchronized(busy) { busy.remove(k) } ?: mutableListOf()
+                main.post { for (w in waiting) w(svg) }
+            }
+        }
+        pool.shutdown()
+        try { pool.awaitTermination(10, java.util.concurrent.TimeUnit.MINUTES) } catch (e: Exception) { }
+    }
+}
