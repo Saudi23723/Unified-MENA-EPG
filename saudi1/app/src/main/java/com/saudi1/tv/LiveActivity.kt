@@ -984,8 +984,10 @@ class LiveActivity : BaseActivity() {
         val recents = History.ids().filter { it != c.id }.mapNotNull { Api.byId[it] }.take(7)
         box.addView(TextView(this).apply { text = if (recents.isEmpty()) "No other channel watched yet" else "Last channels"; textSize = 13f; setTextColor(0x99FFFFFF.toInt()) },
             android.widget.LinearLayout.LayoutParams(-2, -2).apply { topMargin = px(10f); bottomMargin = px(6f) })
-        val row = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.HORIZONTAL }
-        val tileW = ((resources.displayMetrics.widthPixels - px(80f)) / 7) - px(10f)
+        // the chosen channel grows a little: nothing around it cuts it (owner, 16 Dec 2026)
+        val row = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.HORIZONTAL; setPadding(px(8f), px(6f), px(8f), px(6f)); clipChildren = false; clipToPadding = false }
+        box.clipChildren = false; box.clipToPadding = false; root.clipChildren = false
+        val tileW = ((resources.displayMetrics.widthPixels - px(96f)) / 7) - px(10f)
         var first: View? = null
         recents.forEach { ch ->
             val tile = android.widget.LinearLayout(this).apply {
