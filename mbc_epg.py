@@ -56,6 +56,19 @@ FEEDS = {
     "share_sa": "https://epgshare01.online/epgshare01/epg_ripper_SA2.xml.gz",
 }
 
+# MBC'S OWN GUIDE, ALREADY IN THIS REPO. official_tv_epg.py reads Shahid's
+# live-channel guide (MBC Group's own platform) into official_tv_epg.xml,
+# one channel per Shahid id. When open-epg's Saudi and Egyptian files went
+# 404 (December 2026) every MBC channel here fell to "لم يُعلن البث" while
+# that file held the real schedule. It is read from disk, never fetched.
+OFFICIAL_FILE = "official_tv_epg.xml"
+SHAHID_ID = {
+    "MBC 1": "387238", "MBC 2": "400917", "MBC 3": "409385", "MBC 4": "400919",
+    "MBC 5": "387937", "MBC Action": "400921", "MBC Bollywood": "409387",
+    "MBC Drama": "387251", "MBC+ Drama": "387296", "MBC Masr": "387290",
+    "MBC Masr 2": "387293", "MBC Max": "400924", "MBC Iraq": "387294",
+}
+
 LOGO_BASE = ("https://raw.githubusercontent.com/Saudi23723/"
              "Unified-MENA-EPG/main/logos")
 # Round marks, drawn as large as the circle allows: the mark's bounding box
@@ -193,6 +206,13 @@ def collect(session, previous_path: str = "") -> dict[str, list[dict]]:
 
     def feed(name: str) -> ET.Element | None:
         if name not in feeds:
+            if name == "official":
+                try:
+                    feeds[name] = ET.parse(OFFICIAL_FILE).getroot()
+                except Exception as exc:                          # noqa: BLE001
+                    warn(f"MBC: {OFFICIAL_FILE} unreadable ({exc})")
+                    feeds[name] = None
+                return feeds[name]
             try:
                 feeds[name] = read_feed(session, FEEDS[name])
             except Exception as exc:                              # noqa: BLE001
@@ -204,6 +224,8 @@ def collect(session, previous_path: str = "") -> dict[str, list[dict]]:
     carried = carry_forward(previous_path)
     out: dict[str, list[dict]] = {}
     for xmltv_id, _key, names, sources in CHANNELS:
+        if xmltv_id in SHAHID_ID:
+            sources = [("official", f"Shahid{SHAHID_ID[xmltv_id]}.mbc")] + list(sources)
         # THE FEED THAT REACHES FURTHEST AHEAD, not the first with any rows:
         # taking the first left every MBC channel on a feed whose rows had
         # ended while another had the day, reading "لم يُعلن البث" on the
