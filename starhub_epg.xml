@@ -24,11 +24,6 @@
     <display-name lang="en">Hub Premier 6</display-name>
     <icon src="https://poster.starhubgo.com/Linear_Channels2/226_1920x1080_HTV.png?w=272" />
   </channel>
-  <programme start="20261215040000 +0000" stop="20261215043000 +0000" channel="HubPremier1.sg">
-    <title lang="en">MATCH HIGHLIGHTS 26/27 MW15 Sunderland v Nottingham Forest</title>
-    <desc lang="en">Each Premier League game from the 2026/27 season condensed into an individual 26-minute highlights show.</desc>
-    <category lang="en">Sport</category>
-  </programme>
   <programme start="20261215043000 +0000" stop="20261215053000 +0000" channel="HubPremier1.sg">
     <title lang="en">REVIEW - MW15</title>
     <desc lang="en">An extensive recap of Matchweek 15, showcasing the thrills, spills and major talking points from each Premier League fixture.</desc>
@@ -689,6 +684,11 @@
     <desc lang="en">Punditry, pressers and predictions ahead of the PL Weekend. Our studio team tackle all the major talking points, and we hear from the headlines acts as the players and the managers have their say ahead of the action.</desc>
     <category lang="en">Sport</category>
   </programme>
+  <programme start="20261219050000 +0000" stop="20261219053000 +0000" channel="HubPremier1.sg">
+    <title lang="en">THE BIG INTERVIEW</title>
+    <desc lang="en">Extended sit-downs and more informal 'out and about' interview with the Premier League's biggest stars, providing players with a platform to tell their story in their own words.</desc>
+    <category lang="en">Sport</category>
+  </programme>
   <programme start="20261215040000 +0000" stop="20261215100000 +0000" channel="HubPremier2.sg">
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
@@ -756,6 +756,16 @@
   <programme start="20261219040000 +0000" stop="20261219043000 +0000" channel="HubPremier2.sg">
     <title lang="en">Netbusters 2026/27</title>
     <desc lang="en">Relive the best action from the Premier League with this fast-paced ISO angle highlights show, featuring every game and every goal from each matchround.</desc>
+    <category lang="en">Sport</category>
+  </programme>
+  <programme start="20261219043000 +0000" stop="20261219050000 +0000" channel="HubPremier2.sg">
+    <title lang="en">PL Preview 2026/27</title>
+    <desc lang="en">A tightly packed look-ahead to the forthcoming matchround with a mix of player interviews and special features.</desc>
+    <category lang="en">Sport</category>
+  </programme>
+  <programme start="20261219050000 +0000" stop="20261219070000 +0000" channel="HubPremier2.sg">
+    <title lang="en">Hull City vs Tottenham Hotspur (MW15)</title>
+    <desc lang="en">Premier League 2026/27 · Having won their first ever Premier League meeting with Spurs in October 2008, Hull are now winless in their last nine (D2 L7).</desc>
     <category lang="en">Sport</category>
   </programme>
   <programme start="20261215040000 +0000" stop="20261215100000 +0000" channel="HubPremier3.sg">
