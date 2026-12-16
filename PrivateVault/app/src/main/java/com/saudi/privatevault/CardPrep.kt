@@ -139,8 +139,6 @@ object CardPrep {
                 if (deck != null && deck !== have) {
                     val dk = deck!!
                     main.post { put(ctx, at, mapOf("cards" to dk)) }
-                    // Then their illustrations, so they are ready when the cards open (each card also finds its own by its brief).
-                    try { CardArt.paintAll(ctx, dk) } catch (e: Exception) { }
                 }
             }
         } catch (e: Exception) { deck = null }

@@ -21,7 +21,6 @@ import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.widget.FrameLayout
-import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -41,7 +40,7 @@ import kotlin.math.sin
  */
 object SketchCards {
     /** The way cards are made now; older ones are made again. */
-    const val V = 7
+    const val V = 8
     private const val SAVED = "sb_cards_saved"
 
     private const val INK = 0xFF1F3AA8.toInt()
@@ -91,24 +90,7 @@ EACH CARD (clear English, correct FAA terms):
  "notes": 1 to 3 short exam facts or traps (exact values from the page);
  "simple": one line "in plain words" — an everyday comparison;
  "remember": optional real, correct memory aid;
- "art": THE ILLUSTRATION — a detailed brief (60 to 140 words) for a professional illustrator who paints it as a polished,
-        semi-realistic 3D textbook illustration. Describe exactly what is in the picture, from what viewpoint, the people, aircraft,
-        objects, weather and light, and every technical detail that must be correct. Then "Labels:" and 1 to 4 short English labels
-        (2 to 5 words each) written exactly, saying what each points to. Make it the picture a brilliant instructor would choose:
-        concrete, human, memorable, and teaching MORE than the page's own figure;
- "sketch": an exact diagram from the list below ONLY when the card is about one (an instrument reading, runway markings, signs,
-        hold lines, segmented circle, crosswind parts, pattern, altitudes, forces, airfoil…); otherwise [].
-
-THE ART, CARD BY CARD — think about what really teaches it, never a generic aeroplane over a line:
- • the 8-hour alcohol rule → a pilot in uniform at a hotel bar pushing away a glass of wine, a wall clock and a calendar showing the
-   next morning's departure, an A320 at the gate seen through the window; Labels: "8 hours bottle to throttle", "BAC under 0.04%".
- • radiation fog → a river valley at dawn under a clear starry sky fading to morning, heat leaving the ground as wavy arrows, a limp
-   wind sock, a white fog layer pooled in the low ground with a small airport half hidden in it; Labels: "Clear sky", "Calm wind",
-   "Ground cools air to dew point".
- • a private airport on the chart → a close-up of a real VFR sectional excerpt with the private airport symbol (a circle with the
-   letter R) and its name with "(Pvt)", next to a public airport symbol for comparison; Labels as the chart prints them.
- • landing performance → a light aircraft on short final over 50-ft trees at a hot high-elevation airport, the landing distance
-   shown as a dimension line from the trees to the stopping point; Labels: "50 ft obstacle", "Total landing distance".
+ "sketch": the drawing.
 
 THE SKETCH — the app draws these SCENES, SIGNS and INSTRUMENTS exactly right, in their real colours, with their own labels. ALWAYS use
 one when the idea is about it; never build them yourself from circles, lines and numbers:
@@ -155,7 +137,14 @@ Then add 2 to 5 CALLOUTS that explain the parts — the app places the words whe
  segmentedcircle: cone, circle, strip, indicator, runway; windsock: sock, pole; crosswind: wind, headwind, crosswind, runway;
  instruments: altimeter, 100s, 1000s, 10000s, kollsman, airspeed, vso, vfe, vs1, vno, vne, attitude, horizon, miniature, bank,
  heading, lubber, vsi, gauge.
-Never draw a diagram out of loose lines, circles and words: when no exact diagram fits, "sketch" is [] and the "art" carries it.
+Only when no scene fits, draw it yourself SIMPLY (6 to 16 items) in a box where x runs 0..1 left to right and y 0..1 top to bottom:
+ {"k":"line","p":[x1,y1,x2,y2,…]} {"k":"dashed","p":[…]} {"k":"curve","p":[…]} {"k":"arrow","p":[x1,y1,x2,y2]}
+ {"k":"rect","p":[x1,y1,x2,y2],"fill":"yellow"} (fill optional: yellow, red, black, white, gray, green, blue, orange)
+ {"k":"sign","x":…,"y":…,"type":"mandatory","t":"4-22"} {"k":"circle","x":…,"y":…,"r":0.08} {"k":"text","x":…,"y":…,"t":"label"}
+ {"k":"dim","p":[x,y_top,y_bottom],"t":"label"} {"k":"plane","x":…,"y":…,"s":1,"r":0,"view":"side"|"top"} {"k":"cloud","x":…,"y":…}
+ {"k":"sun","x":…,"y":…} {"k":"mountain","p":[x1,x2],"h":0.4,"y":0.85} {"k":"ground","y":0.85} {"k":"sea","y":0.94}
+ {"k":"runway","p":[x1,y,x2]} {"k":"check","x":…,"y":…} {"k":"cross","x":…,"y":…}
+ Keep free drawings clean: a few big shapes, nothing crowded, everything measured from the right reference.
 WORDS AND LINES NEVER CROSS: no arrow or line may pass through words; never write a label on a line or inside a shape it does not fit
  in; put explanations in CALLOUTS (notes), which the app places clear of the drawing. Labels are short (2 to 6 words).
 Colour with meaning — any item may add "c": "red" (key point, warning, danger), "green" (correct, safe, airflow), "purple",
@@ -172,7 +161,7 @@ each in its own brackets, e.g. (108.0 MHz), (14 CFR 91.171), (±4°). No English
 FORMULAS in plain text with the words written out: "Fuel = excess weight ÷ 6 lb per gal" — never LaTeX, underscores or subscripts.
 
 Reply with ONLY this JSON, no prose, no code fences:
-{"title":"…","cards":[{"title":"…","big":"…","ar":"…","explain":"…","explain_ar":"…","steps":["…"],"notes":["…"],"simple":"…","remember":"…","art":"…","sketch":[…]}]}"""
+{"title":"…","cards":[{"title":"…","big":"…","ar":"…","explain":"…","explain_ar":"…","steps":["…"],"notes":["…"],"simple":"…","remember":"…","sketch":[…]}]}"""
 
     private fun prompt(pageText: String, deep: String): String {
         val lesson = if (deep.isBlank()) "" else "\n\nTHE THOROUGH LESSON ON THIS PAGE (use it for depth, facts and the practical application; " +
@@ -188,8 +177,7 @@ Reply with ONLY this JSON, no prose, no code fences:
         plain.optJSONArray("cards")?.let { a -> for (i in 0 until a.length()) a.optJSONObject(i)?.remove("ink") }
         return "The pilot pressed IMPROVE on these sketch cards because they want them BETTER than this. Review every card as a strict " +
             "examiner, an expert CFI and a professional illustrator, and rewrite the whole deck: fix every factual error; replace any weak, " +
-            "wrong or generic picture: write each 'art' brief again so the illustration is far richer, more concrete and more correct, " +
-            "and keep a 'sketch' only where an exact diagram from the list fits (otherwise []); remove any line or " +
+            "wrong or generic drawing with the right real-world picture (use the scenes below — real objects, real colours); remove any line or " +
             "arrow that crosses words, and any label written on a line or squeezed into a shape; make each explanation deeper, clearer and more " +
             "precise; fix every Arabic sentence that is awkward, literal or wrong; make sure one card is an accurate practical application. Keep " +
             "the same number of cards in the same order unless a card is wrong or missing.\n\n" + CRAFT +
@@ -425,50 +413,9 @@ Reply with ONLY this JSON, no prose, no code fences:
             card.optString("ar").takeIf { it.isNotBlank() && !ar }?.let {
                 paper.addView(ink(bidi(it, true), 17f, 0xFF5A6270.toInt(), rtl = true), LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10f) })
             }
-            // The painted illustration: a picture an artist would make of the idea.
-            val pic = ImageView(act).apply {
-                scaleType = ImageView.ScaleType.CENTER_CROP; adjustViewBounds = true
-                background = EfbUi.cardBg(act, 0xFFE9E4D6.toInt(), 10); clipToOutline = true
-            }
-            val picNote = TextView(act).apply { textSize = 15f; setTextColor(0xFF6A7280.toInt()); gravity = Gravity.CENTER; typeface = hand }
-            val picBox = FrameLayout(act)
-            picBox.addView(pic, FrameLayout.LayoutParams(-1, -2))
-            picBox.addView(picNote, FrameLayout.LayoutParams(-1, -1))
-            fun showPic(): Boolean {
-                val f = CardArt.file(act, card) ?: if (CardArt.adopt(act, card)) CardArt.file(act, card) else null
-                val w = (act.resources.displayMetrics.widthPixels).coerceAtMost(1600)
-                val bm = f?.let { CardArt.load(it, w) } ?: return false
-                pic.setImageBitmap(bm); picNote.visibility = View.GONE
-                pic.alpha = 0f; pic.animate().alpha(1f).setDuration(350).start()
-                return true
-            }
-            if (CardArt.brief(card).isNotEmpty() || CardArt.file(act, card) != null) {
-                paper.addView(picBox, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12f) })
-                if (!showPic()) {
-                    pic.minimumHeight = (act.resources.displayMetrics.widthPixels * 9 / 16 * 0.85f).toInt()
-                    picNote.text = "🎨 Painting the illustration…"
-                    val mine = i
-                    // The seconds counted, so it never looks stuck.
-                    val t0 = System.currentTimeMillis()
-                    val tick = object : Runnable { override fun run() {
-                        if (!dlg.isShowing || at != mine || picNote.visibility != View.VISIBLE || !picNote.text.startsWith("🎨 Painting")) return
-                        picNote.text = "🎨 Painting the illustration… ${(System.currentTimeMillis() - t0) / 1000} s"
-                        picNote.postDelayed(this, 1000)
-                    } }
-                    picNote.postDelayed(tick, 1000)
-                    CardArt.paintAsync(act, card) { ok ->
-                        if (!dlg.isShowing || at != mine) return@paintAsync
-                        if (ok && showPic()) onChange?.invoke()
-                        else picNote.text = "🎨 Could not paint it: ${CardArt.lastProblem.ifEmpty { "try ↻" }}"
-                    }
-                }
-            }
-            // The app's own exact diagram, only where an exact scene or instrument fits.
-            val raw = card.optJSONArray("sketch") ?: JSONArray()
-            val exact = (0 until raw.length()).any { raw.optJSONObject(it)?.optString("k")?.lowercase() in EXACT }
-            val sb = SketchBoard(act, if (exact || CardArt.brief(card).isEmpty()) raw else JSONArray(), hand)
+            val sb = SketchBoard(act, card.optJSONArray("sketch") ?: JSONArray(), hand)
             sketch = sb
-            if (exact || CardArt.brief(card).isEmpty()) paper.addView(sb, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12f) })
+            paper.addView(sb, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12f) })
             card.optString("explain").takeIf { it.isNotBlank() }?.let {
                 paper.addView(ink(bidi(it, ar), 19f, BLACK, rtl = ar), LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10f) })
             }
@@ -544,9 +491,6 @@ Reply with ONLY this JSON, no prose, no code fences:
                     deck.put("v", V)
                 }
                 onChange?.invoke()
-                // The new illustrations painted in the background; each card picks its own up when shown.
-                val toPaint = if (single) JSONObject().put("cards", JSONArray().put(cards.optJSONObject(at))) else deck
-                Thread { try { CardArt.paintAll(act.applicationContext, toPaint) } catch (e: Exception) { } }.start()
                 if (dlg.isShowing) {
                     render(at.coerceIn(0, cards.length() - 1))
                     Toast.makeText(act, "✨ Improved", Toast.LENGTH_SHORT).show()
@@ -555,22 +499,7 @@ Reply with ONLY this JSON, no prose, no code fences:
         }
         prev.setOnClickListener { go(at - 1) }
         next.setOnClickListener { go(at + 1) }
-        // ↻ paints the picture again (a new take on it), and replays the diagram.
-        redraw.setOnClickListener {
-            sketch?.replay()
-            val c = cards.optJSONObject(at) ?: return@setOnClickListener
-            if (CardArt.brief(c).isEmpty()) return@setOnClickListener
-            if (!Gemini.hasKey(act)) { Toast.makeText(act, "Add your Gemini key first", Toast.LENGTH_SHORT).show(); return@setOnClickListener }
-            if (CardArt.painting(c)) { Toast.makeText(act, "🎨 Still painting…", Toast.LENGTH_SHORT).show(); return@setOnClickListener }
-            Toast.makeText(act, "🎨 Painting a new illustration… (about 20 s)", Toast.LENGTH_SHORT).show()
-            val mine = at
-            CardArt.paintAsync(act, c, again = true) { ok ->
-                if (ok) onChange?.invoke()
-                if (!dlg.isShowing) return@paintAsync
-                if (ok) { if (at == mine) render(mine) }
-                else Toast.makeText(act, "Could not paint it: ${CardArt.lastProblem.ifEmpty { "try again" }}", Toast.LENGTH_LONG).show()
-            }
-        }
+        redraw.setOnClickListener { sketch?.replay() }
         star.setOnClickListener {
             val c = cards.optJSONObject(at) ?: return@setOnClickListener
             val on = !isSaved(act, c)
@@ -602,12 +531,6 @@ Reply with ONLY this JSON, no prose, no code fences:
         dlg.show()
         render(0)
     }
-
-    /** Scenes and instruments the app draws exactly; anything else is left to the painted picture. */
-    private val EXACT = setOf("altitudes", "forces", "airfoil", "pattern", "groundeffect", "gyro", "pitotstatic", "turncoord",
-        "altimeter", "airspeed", "attitude", "heading", "vsi", "gauge", "electrical", "battery", "alternator", "prop", "propeller",
-        "powerchange", "levers", "runwaymarks", "runwaymarkings", "holdshort", "holding", "signs", "segmentedcircle", "windsock",
-        "windcone", "crosswind", "sign")
 
     /** English runs set apart in Arabic text, so brackets and full stops stay in place. */
     private fun bidi(t: String, ar: Boolean): String {
@@ -1430,23 +1353,25 @@ Reply with ONLY this JSON, no prose, no code fences:
                         ink(p, if (o.has("c")) col else RED, base * 1.3f) }
                     "ground" -> {
                         val y = Y(o.optDouble("y", 0.9 * kk))
+                        out.add(Op(rectPath(pad, y, bw - pad, y + 14 * d), 0xFFCFE3B0.toInt(), 0f, filled = true))
                         val p = shaky(listOf(pad to y, bw - pad to y))
-                        var x = pad + 12 * d
-                        while (x < bw - pad) { p.moveTo(x, y); p.lineTo(x - 7 * d, y + 8 * d); x += 16 * d }
-                        ink(p, col); surfaces.add { y }; anchors["ground"] = bw / 2 to y
+                        var x = pad + 10 * d
+                        while (x < bw - pad - 6 * d) { p.moveTo(x, y); p.lineTo(x - 2 * d, y - 5 * d); p.moveTo(x + 3 * d, y); p.lineTo(x + 5 * d, y - 4 * d); x += 26 * d }
+                        ink(p, if (o.has("c")) col else 0xFF4E7A32.toInt()); surfaces.add { y }; anchors["ground"] = bw / 2 to y
                     }
                     "sea" -> {
                         val y = Y(o.optDouble("y", 0.94 * kk))
-                        ink(wave(pad, bw - pad, y), col); surfaces.add { y }; anchors["sea"] = bw / 2 to y
+                        out.add(Op(rectPath(pad, y, bw - pad, y + 14 * d), 0xFFBFDDF0.toInt(), 0f, filled = true))
+                        ink(wave(pad, bw - pad, y), if (o.has("c")) col else 0xFF2F6FB0.toInt()); surfaces.add { y }; anchors["sea"] = bw / 2 to y
                         words.add(Word("Sea level (MSL)", pad + 4 * d, y + 20 * d, col, 15f, false, 0))
                     }
                     "runway" -> {
                         val a = o.optJSONArray("p") ?: continue
                         val x1 = X(a.optDouble(0)); val y = Y(a.optDouble(1)); val x2 = X(a.optDouble(2))
-                        val p = shaky(listOf(x1 to y, x2 to y)); p.addPath(shaky(listOf(x1 to y + 6 * d, x2 to y + 6 * d)))
-                        var x = x1 + 10 * d
-                        while (x < x2 - 10 * d) { p.moveTo(x, y + 3 * d); p.lineTo(x + 8 * d, y + 3 * d); x += 18 * d }
-                        ink(p, col); surfaces.add { xx -> if (xx in x1..x2) y else null }; anchors["runway"] = (x1 + x2) / 2 to y
+                        out.add(Op(rectPath(x1, y, x2, y + 9 * d), 0xFF4A4F57.toInt(), 0f, filled = true))
+                        var x = x1 + 12 * d
+                        while (x < x2 - 14 * d) { stripe(x, y + 4.5f * d, x + 9 * d, y + 4.5f * d, 0xFFFFFFFF.toInt(), 1.6f * d); x += 20 * d }
+                        ink(shaky(listOf(x1 to y, x2 to y)), 0xFF2B2F36.toInt(), base * 0.7f); surfaces.add { xx -> if (xx in x1..x2) y else null }; anchors["runway"] = (x1 + x2) / 2 to y
                     }
                     "mountain" -> {
                         val a = o.optJSONArray("p") ?: continue
@@ -1454,7 +1379,11 @@ Reply with ONLY this JSON, no prose, no code fences:
                         val gy = Y(o.optDouble("y", 0.9 * kk)); val h = S(o.optDouble("h", 0.35))
                         val m = (x1 + x2) / 2
                         val l = listOf(x1 to gy, m - (x2 - x1) * 0.12f to gy - h * 0.7f, m to gy - h, m + (x2 - x1) * 0.18f to gy - h * 0.6f, x2 to gy)
-                        ink(shaky(l), col)
+                        out.add(Op(poly(*l.flatMap { listOf(it.first, it.second) }.toFloatArray()), 0xFFC9B48E.toInt(), 0f, filled = true))
+                        val cap = 0.28f
+                        out.add(Op(poly(m - (m - l[1].first) * cap, gy - h + (h - (gy - l[1].second)) * cap, m, gy - h,
+                            m + (l[3].first - m) * cap, gy - h + (h - (gy - l[3].second)) * cap), 0xFFFFFFFF.toInt(), 0f, filled = true))
+                        ink(shaky(l), if (o.has("c")) col else 0xFF6B5636.toInt())
                         surfaces.add { x ->
                             if (x < x1 || x > x2) null else {
                                 var y: Float? = null
@@ -1469,13 +1398,26 @@ Reply with ONLY this JSON, no prose, no code fences:
                     }
                     "cloud" -> {
                         val cx = X(o.optDouble("x")); val cy = Y(o.optDouble("y")); val s = (o.optDouble("s", 1.0) * 14 * d).toFloat()
-                        val p = Path()
-                        p.addPath(ring(cx - s, cy, s * 0.9f, overshoot = false)); p.addPath(ring(cx, cy - s * 0.5f, s * 1.1f, overshoot = false))
-                        p.addPath(ring(cx + s * 1.1f, cy, s * 0.85f, overshoot = false))
-                        ink(p, col, base * 0.9f); anchors["cloud"] = cx to cy
+                        var p = Path()
+                        for ((dx, dy, rr) in listOf(Triple(-1.35f, 0.15f, 0.7f), Triple(-0.55f, -0.4f, 0.95f), Triple(0.45f, -0.6f, 1.05f),
+                                Triple(1.35f, -0.1f, 0.8f), Triple(2.0f, 0.3f, 0.55f))) {
+                            val c1 = Path(); c1.addCircle(cx + dx * s, cy + dy * s, rr * s, Path.Direction.CW)
+                            p.op(c1, Path.Op.UNION)
+                        }
+                        val base0 = Path(); base0.addRect(cx - 1.9f * s, cy, cx + 2.4f * s, cy + 0.75f * s, Path.Direction.CW)
+                        p.op(base0, Path.Op.UNION)
+                        val cut = Path(); cut.addRect(cx - 4 * s, cy - 4 * s, cx + 4 * s, cy + 0.75f * s, Path.Direction.CW)
+                        p.op(cut, Path.Op.INTERSECT)
+                        val shade = Path(); shade.addRect(cx - 4 * s, cy + 0.2f * s, cx + 4 * s, cy + 0.75f * s, Path.Direction.CW)
+                        shade.op(p, Path.Op.INTERSECT)
+                        val dark = o.optString("c").lowercase() in setOf("gray", "grey", "black")
+                        out.add(Op(p, if (dark) 0xFFB7BEC8.toInt() else 0xFFF7F9FC.toInt(), 0f, filled = true))
+                        out.add(Op(shade, if (dark) 0xFF8E97A3.toInt() else 0xFFDCE4EE.toInt(), 0f, filled = true))
+                        ink(p, if (o.has("c") && !dark) col else 0xFF6F7C8C.toInt(), base * 0.8f); anchors["cloud"] = cx to cy
                     }
                     "sun" -> {
                         val cx = X(o.optDouble("x")); val cy = Y(o.optDouble("y")); val r = 12 * d
+                        out.add(Op(Path().apply { addCircle(cx, cy, r, Path.Direction.CW) }, 0xFFFFD54F.toInt(), 0f, filled = true))
                         val p = ring(cx, cy, r)
                         for (n in 0 until 8) { val a = n * Math.PI / 4; p.moveTo((cx + 1.5f * r * cos(a)).toFloat(), (cy + 1.5f * r * sin(a)).toFloat()); p.lineTo((cx + 2.1f * r * cos(a)).toFloat(), (cy + 2.1f * r * sin(a)).toFloat()) }
                         ink(p, if (o.has("c")) col else 0xFFD08A00.toInt())
@@ -1484,7 +1426,7 @@ Reply with ONLY this JSON, no prose, no code fences:
                         val x = X(o.optDouble("x")); val y = Y(o.optDouble("y"))
                         val s = (o.optDouble("s", 1.0).coerceIn(0.4, 3.0) * minOf(bw, bh) * 0.16).toFloat()
                         val top = o.optString("view", "side") == "top"; val r = o.optDouble("r", 0.0).toFloat()
-                        ink(plane(x, y, s, r, top), col)
+                        drawPlane(x, y, s, r, top, col)
                         if (!top && abs(r) < 15f) planes.add(floatArrayOf(x, y, s))
                         if (!anchors.containsKey("plane")) anchors["plane"] = x to y
                     }
@@ -2774,6 +2716,62 @@ Reply with ONLY this JSON, no prose, no code fences:
             anchors["gauge"] = cx to cy
         }
 
+        /** A real-looking light aeroplane (a high-wing trainer): white body, coloured stripe, windows, wheels, the prop turning. */
+        private fun drawPlane(x: Float, y: Float, s: Float, r: Float, top: Boolean, col: Int) {
+            val m = android.graphics.Matrix()
+            fun P(vararg u: Float): Path {
+                val p = Path(); p.moveTo(x + u[0] * s, y + u[1] * s); var i = 2
+                while (i + 1 < u.size) { p.lineTo(x + u[i] * s, y + u[i + 1] * s); i += 2 }
+                p.close(); p.transform(m); return p
+            }
+            fun fill(p: Path, c: Int) = out.add(Op(p, c, 0f, filled = true))
+            val outline = if (col == INK || col == BLACK) 0xFF2B3442.toInt() else col
+            val w = base * 0.85f
+            if (top) {
+                m.setRotate(r, x, y)
+                val wing = P(-0.78f, -0.16f, 0.78f, -0.16f, 0.74f, -0.02f, -0.74f, -0.02f)
+                val tail = P(-0.3f, 0.5f, 0.3f, 0.5f, 0.27f, 0.6f, -0.27f, 0.6f)
+                val body = Path().apply {
+                    moveTo(x, y - 0.56f * s)
+                    cubicTo(x + 0.1f * s, y - 0.55f * s, x + 0.11f * s, y - 0.2f * s, x + 0.09f * s, y)
+                    lineTo(x + 0.035f * s, y + 0.62f * s); lineTo(x - 0.035f * s, y + 0.62f * s); lineTo(x - 0.09f * s, y)
+                    cubicTo(x - 0.11f * s, y - 0.2f * s, x - 0.1f * s, y - 0.55f * s, x, y - 0.56f * s); close(); transform(m)
+                }
+                for (p in listOf(wing, tail, body)) fill(p, 0xFFFFFFFF.toInt())
+                fill(P(-0.78f, -0.16f, -0.62f, -0.16f, -0.62f, -0.02f, -0.74f, -0.02f), 0xFFD7263D.toInt())
+                fill(P(0.62f, -0.16f, 0.78f, -0.16f, 0.74f, -0.02f, 0.62f, -0.02f), 0xFF2E9E4F.toInt())
+                fill(P(-0.06f, -0.36f, 0.06f, -0.36f, 0.07f, -0.2f, -0.07f, -0.2f), 0xFF9CC7E8.toInt())
+                for (p in listOf(wing, tail, body)) ink(p, outline, w)
+                return
+            }
+            m.setRotate(-r, x, y)
+            val body = P(0.62f, -0.02f, 0.5f, -0.13f, 0.34f, -0.15f, 0.2f, -0.27f, -0.12f, -0.27f, -0.26f, -0.15f, -0.62f, -0.1f,
+                -0.72f, -0.06f, -0.7f, 0.0f, -0.2f, 0.08f, 0.3f, 0.09f, 0.56f, 0.06f, 0.63f, 0.02f)
+            val fin = P(-0.47f, -0.11f, -0.63f, -0.4f, -0.73f, -0.4f, -0.71f, -0.07f)
+            val stab = P(-0.56f, -0.06f, -0.79f, -0.08f, -0.79f, -0.04f, -0.56f, -0.03f)
+            val wing = P(-0.2f, -0.31f, 0.24f, -0.31f, 0.26f, -0.28f, -0.2f, -0.27f)
+            val prop = Path().apply { addOval(RectF(x + 0.62f * s, y - 0.24f * s, x + 0.68f * s, y + 0.2f * s), Path.Direction.CW); transform(m) }
+            fill(prop, 0x55707A86)
+            for (p in listOf(fin, stab, body, wing)) fill(p, 0xFFFFFFFF.toInt())
+            fill(P(-0.7f, -0.04f, 0.58f, 0.0f, 0.6f, 0.03f, -0.69f, -0.01f), 0xFF2F6FE0.toInt())
+            fill(P(-0.66f, -0.3f, -0.7f, -0.37f, -0.63f, -0.37f), 0xFF2F6FE0.toInt())
+            fill(P(0.31f, -0.15f, 0.19f, -0.25f, 0.02f, -0.25f, 0.02f, -0.15f), 0xFF9CC7E8.toInt())
+            fill(P(-0.02f, -0.25f, -0.11f, -0.25f, -0.22f, -0.15f, -0.02f, -0.15f), 0xFF9CC7E8.toInt())
+            for (p in listOf(fin, stab, body, wing)) ink(p, outline, w)
+            val legs = Path().apply {
+                moveTo(x + 0.03f * s, y - 0.27f * s); lineTo(x - 0.03f * s, y + 0.05f * s)
+                moveTo(x + 0.0f * s, y + 0.08f * s); lineTo(x - 0.03f * s, y + 0.21f * s)
+                moveTo(x + 0.5f * s, y + 0.07f * s); lineTo(x + 0.5f * s, y + 0.19f * s); transform(m)
+            }
+            ink(legs, outline, w * 0.8f)
+            val wheels = Path().apply {
+                addCircle(x - 0.03f * s, y + 0.245f * s, 0.045f * s, Path.Direction.CW)
+                addCircle(x + 0.5f * s, y + 0.225f * s, 0.035f * s, Path.Direction.CW); transform(m)
+            }
+            fill(wheels, 0xFF2B2F36.toInt())
+            fill(Path().apply { addCircle(x + 0.64f * s, y - 0.01f * s, 0.03f * s, Path.Direction.CW); transform(m) }, 0xFFD7263D.toInt())
+        }
+
         private fun plane(x: Float, y: Float, s: Float, r: Float, top: Boolean): Path {
             val p = Path()
             val m = android.graphics.Matrix()
@@ -2834,7 +2832,7 @@ Reply with ONLY this JSON, no prose, no code fences:
                 }
                 if (op.filled) {
                     val fp = op.path ?: continue
-                    fill.color = op.colour; fill.alpha = (255 * f).toInt().coerceIn(0, 255)
+                    fill.color = op.colour; fill.alpha = ((op.colour ushr 24) * f).toInt().coerceIn(0, 255)
                     c.drawPath(fp, fill); fill.alpha = 255
                     continue
                 }
