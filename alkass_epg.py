@@ -277,6 +277,40 @@ def build() -> int:
     # previous file is no longer a fair yardstick — the collapse guard
     # would refuse every run forever. An absolute floor protects it
     # instead: eight channels of a real day never comes to under 60.
+    # HARD SIZE CEILING. alkass_epg.xml rides to GitHub, which rejects any
+    # file over 100 MB, and the carried playlist guide balloons to ~500k rows
+    # (~100 MB) whenever the coverage list that trims it to ~1,100 channels is
+    # unreachable. When that happens the whole "Build every EPG" push is rejected
+    # and every guide goes stale (owner, 11 & 15 Dec 2026). So guarantee the file
+    # fits, whatever filled it: if it is over the ceiling, drop the carried
+    # Playlist.Guide.* rows that start furthest out (a now/next guide needs the
+    # soonest ones) until it is safely under, then drop channels left with none.
+    CEILING = 80_000_000
+    blob = ET.tostring(root, encoding="utf-8")
+    if len(blob) > CEILING:
+        kids = list(root)
+        carried = [c for c in kids if c.tag == "programme"
+                   and (c.get("channel") or "").startswith("Playlist.Guide.")]
+        sample = carried[:3000]
+        avg = max(1.0, sum(len(ET.tostring(c, encoding="utf-8"))
+                           for c in sample) / max(1, len(sample)))
+        need = min(len(carried), int((len(blob) - CEILING) / avg) + 15000)
+        if need > 0:
+            latest = sorted(carried, key=lambda c: c.get("start") or "",
+                            reverse=True)[:need]
+            drop = {id(c) for c in latest}
+            root[:] = [c for c in kids if id(c) not in drop]
+            # channels whose every row was dropped are empty now — leave none behind
+            alive = {p.get("channel") for p in root.findall("programme")}
+            kids = [c for c in root if not (c.tag == "channel"
+                    and (c.get("id") or "").startswith("Playlist.Guide.")
+                    and c.get("id") not in alive)]
+            root[:] = kids
+            after = len(ET.tostring(root, encoding="utf-8"))
+            log(f"alkass size guard: file was {len(blob)//1_000_000} MB, dropped "
+                f"{need} carried row(s) -> {after//1_000_000} MB (ceiling "
+                f"{CEILING//1_000_000} MB)")
+
     write_xml_atomic(root, OUTPUT, guard_regression=False, min_programmes=60,
                      generator_name="Unified MENA EPG — Alkass")
     return 0
