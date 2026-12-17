@@ -519,7 +519,8 @@ class PlayerActivity : BaseActivity() {
                     return true
                 }
                 // ▲ / ▼ show the bar; ▼ again while the bar is up opens the options (remotes with no MENU key, owner 11 Nov 2026)
-                KeyEvent.KEYCODE_DPAD_UP -> { if (down) view.showController(); return true }
+                // ▲ (playing or paused): straight onto the line, ◀ ▶ then slide it (owner, 16 Dec 2026)
+                KeyEvent.KEYCODE_DPAD_UP -> { if (down && e.repeatCount == 0) enterScrub(); return true }
                 KeyEvent.KEYCODE_DPAD_DOWN -> { if (down && e.repeatCount == 0) { if (barShown) enterRow() else view.showController() }; return true }
                 KeyEvent.KEYCODE_MENU, KeyEvent.KEYCODE_SETTINGS, KeyEvent.KEYCODE_INFO -> { if (down) options(); return true }
             }
