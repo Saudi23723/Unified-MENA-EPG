@@ -165,7 +165,7 @@ class PlayerActivity : BaseActivity() {
             }
         })
         lifecycleScope.launch { while (isActive) { tellNow(); delay(15_000); save() } }
-        lifecycleScope.launch { while (isActive) { delay(500); skipTick(); if (barShown) tickLeft() } }
+        lifecycleScope.launch { while (isActive) { delay(500); skipTick(); if (barShown || topBar.alpha > 0f) tickLeft() } }
     }
 
     private var reconnects = 0
@@ -730,12 +730,16 @@ class PlayerActivity : BaseActivity() {
 
     /** "−29:31 · Ends 06:47" */
     private fun tickLeft() {
+        // the clock at the top and "Ends" from the same moment, both kept fresh while the bar is up (the clock
+        // stayed at the minute the bar opened, so the two did not add up: owner, 17 Dec 2026)
+        val now = System.currentTimeMillis()
+        topClock.text = hourF().format(java.util.Date(now))
         val tv = view.findViewById<TextView>(R.id.tm_left) ?: return
         val dur = player.duration; val pos = player.currentPosition
         if (dur <= 0) { tv.text = ""; return }
         val left = (dur - pos).coerceAtLeast(0)
         val real = (left / player.playbackParameters.speed.coerceAtLeast(0.1f)).toLong()
-        tv.text = "−" + fmt(left) + "  ·  Ends " + hourF().format(java.util.Date(System.currentTimeMillis() + real))
+        tv.text = "−" + fmt(left) + "  ·  Ends " + hourF().format(java.util.Date(now + real))
     }
 
     /** the intro and the credits in gold on the line, with their names over them */
