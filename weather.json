@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-17T02:03:15.037Z",
+  "updated_at": "2026-12-17T02:08:51.869Z",
   "source": "Open-Meteo",
   "cities": [
     {
@@ -291,28 +291,28 @@
       "country": "بريطانيا",
       "latitude": 51.5074,
       "longitude": -0.1278,
-      "temperature_c": 6.5,
-      "humidity": 91,
-      "wind_speed": 7.6,
+      "temperature_c": 6.7,
+      "humidity": 92,
+      "wind_speed": 8.6,
       "rain_chance": 7,
-      "condition": "غائم",
-      "weather_code": 3,
+      "condition": "غائم جزئياً",
+      "weather_code": 2,
       "observed_at": "2026-12-17T02:00",
-      "feels_c": 4.2,
+      "feels_c": 4.4,
       "utc_offset": 0,
       "days": [
         {
           "date": "2026-12-17",
-          "code": 3,
-          "max": 10.3,
-          "min": 5.8,
+          "code": 51,
+          "max": 10.0,
+          "min": 6.1,
           "rain": 33
         },
         {
           "date": "2026-12-18",
           "code": 61,
           "max": 10.2,
-          "min": 8.1,
+          "min": 8.4,
           "rain": 96
         },
         {
@@ -351,8 +351,8 @@
           "rain": 12
         }
       ],
-      "today_max": 10.3,
-      "today_min": 5.8,
+      "today_max": 10.0,
+      "today_min": 6.1,
       "sunrise": "08:01",
       "sunset": "15:52",
       "uv": 0
@@ -362,33 +362,33 @@
       "country": "بريطانيا",
       "latitude": 53.4808,
       "longitude": -2.2426,
-      "temperature_c": 4.9,
+      "temperature_c": 5.0,
       "humidity": 91,
-      "wind_speed": 7.6,
+      "wind_speed": 9.0,
       "rain_chance": 0,
-      "condition": "صافٍ",
-      "weather_code": 0,
+      "condition": "صافٍ غالباً",
+      "weather_code": 1,
       "observed_at": "2026-12-17T02:00",
-      "feels_c": 2.3,
+      "feels_c": 2.2,
       "utc_offset": 0,
       "days": [
         {
           "date": "2026-12-17",
           "code": 51,
-          "max": 10.0,
+          "max": 9.7,
           "min": 4.9,
           "rain": 38
         },
         {
           "date": "2026-12-18",
-          "code": 55,
-          "max": 9.5,
-          "min": 6.7,
+          "code": 61,
+          "max": 9.3,
+          "min": 6.8,
           "rain": 98
         },
         {
           "date": "2026-12-19",
-          "code": 53,
+          "code": 55,
           "max": 8.6,
           "min": 4.7,
           "rain": 98
@@ -422,7 +422,7 @@
           "rain": 19
         }
       ],
-      "today_max": 10.0,
+      "today_max": 9.7,
       "today_min": 4.9,
       "sunrise": "08:20",
       "sunset": "15:49",
