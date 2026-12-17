@@ -314,3 +314,17 @@ COPIES = {
     # owner, 1 Dec 2026: "fox weather 4th on Argon as well"
     "argon": [(r"^FOX\s+Weather(\s+FHD)?$", r"^🇺🇲 \| USA$", 4)],
 }
+
+# A channel (also from a group that comes hidden) shown right BEFORE its look-alike in the groups people see (owner,
+# 16 Dec 2026: "TV: FOX SPORTS 1 / 2 / WEATHER RAW from the hidden TV RAW group, each before the ones like it").
+# playlist -> [(channel name, group: name or number, the channel it goes before)]; names read after NFKC (ᴿᴬᵂ = RAW)
+COPIES_BEFORE = {
+    "strong": [
+        (r"^TV:\s*FOX\s+SPORTS\s+1\b", "328", r"^US:\s*FOX\s+SPORTS\s+1$"),
+        (r"^TV:\s*FOX\s+SPORTS\s+2\b", "328", r"^US:\s*FOX\s+SPORTS\s+2$"),
+        (r"^TV:\s*FOX\s+WEATHER\b", "328", r"^US:\s*FOX\s+WEATHER$"),
+        (r"^TV:\s*FOX\s+SPORTS\s+1\b", "338", r"^US:\s*FOX\s+SPORTS\s+1\b"),
+        (r"^TV:\s*FOX\s+SPORTS\s+2\b", "338", r"^US:\s*FOX\s+SPORTS\s+2\b"),
+        (r"^TV:\s*FOX\s+WEATHER\b", "338", r"^US:\s*FOX\s+WEATHER$"),
+    ],
+}

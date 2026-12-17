@@ -50,6 +50,45 @@ lo, hi = now - datetime.timedelta(hours=3), now + datetime.timedelta(hours=36)
 OUT = "_data"
 
 
+
+def copies_before(name, streams, hstreams, cats, catid, copies):
+    """xtream_order.COPIES_BEFORE: each channel goes right before its look-alike in a group people see; the place is
+    worked out on the group as the app builds it (its own channels, then the copies before, in order)"""
+    import unicodedata
+    rules = getattr(xtream_order, "COPIES_BEFORE", {}).get(name, [])
+    if not rules:
+        return []
+    nf = lambda t: unicodedata.normalize("NFKC", str(t)).strip()
+    names = {x["stream_id"]: nf(x["name"]) for x in list(streams) + list(hstreams)}
+    gid = {}
+    for g in cats:
+        gid[g] = str(catid[g])
+    lists = {}
+    def group(cid):
+        if cid not in lists:
+            lists[cid] = [x["stream_id"] for x in streams if str(x["category_id"]) == cid]
+            for c in copies:
+                if str(c["category_id"]) == cid and c["stream_id"] not in lists[cid]:
+                    lists[cid].insert(max(0, min(len(lists[cid]), int(c["pos"]) - 1)), c["stream_id"])
+        return lists[cid]
+    out = []
+    for rx, grp, before in rules:
+        cid = grp if grp in gid.values() else next((gid[g] for g in cats if re.search(grp, g) or re.search(grp, nf(g))), None)
+        st = next((x for x in list(hstreams) + list(streams) if re.search(rx, nf(x["name"]), re.I) and str(x["category_id"]) != cid), None)
+        if not cid or not st:
+            print(f"{name}: copy before: no match for {rx} in {grp}")
+            continue
+        ids = group(cid)
+        if st["stream_id"] in ids:
+            continue
+        at = next((i for i, s_ in enumerate(ids) if re.search(before, names.get(s_, ""), re.I)), None)
+        if at is None:
+            print(f"{name}: copy before: {before} not in group {cid}")
+            continue
+        ids.insert(at, st["stream_id"])
+        out.append({"stream_id": st["stream_id"], "category_id": cid, "pos": at + 1})
+    return out
+
 def safe(cid):
     return re.sub(r"[^A-Za-z0-9._-]", "_", cid)
 
@@ -447,6 +486,7 @@ for f in sorted(glob.glob("xtream/*/channel_map.json")):
             hcats = sorted((x for x in hcats if x["category_id"] in _at), key=lambda x: _at[x["category_id"]]) + _new
             if _new:
                 print(f"{name}: new hidden group(s) at the end: " + ", ".join(x["category_name"] for x in _new))
+        copies = copies + copies_before(name, streams, hstreams, cats, catid, copies)
         dump({"cats": hcats, "streams": hstreams, "copies": copies}, f"{play}/hidden_live.json")
         dump(_mem + [x["category_id"] for x in hcats if x["category_id"] not in set(_mem)], f"{play}/hidden_order.json")
         print(f"{name}: {len(hcats)} hidden groups, {len(hstreams)} channels built for SAUDI.TV")
