@@ -1012,6 +1012,11 @@ class LiveActivity : BaseActivity() {
                 tile.background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = px(12f).toFloat(); setColor(if (f) TvUi.FOCUS else 0x26FFFFFF) }
                 name.setTextColor(if (f) 0xFF0B0E14.toInt() else white); now.setTextColor(if (f) 0xCC0B0E14.toInt() else soft)
                 tile.animate().scaleX(if (f) 1.06f else 1f).scaleY(if (f) 1.06f else 1f).setDuration(120).start()
+                // the chosen one: its whole name (and what is on) runs along (owner, 16 Dec 2026)
+                for (t in listOf(name, now)) {
+                    t.ellipsize = if (f) android.text.TextUtils.TruncateAt.MARQUEE else android.text.TextUtils.TruncateAt.END
+                    t.marqueeRepeatLimit = -1; t.setHorizontallyScrolling(f); t.isSelected = f
+                }
             }
             paint(false)
             tile.setOnFocusChangeListener { _, f -> paint(f) }
