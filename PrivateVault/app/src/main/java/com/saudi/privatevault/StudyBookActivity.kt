@@ -711,7 +711,10 @@ class StudyBookActivity : BaseActivity() {
                 else parsed.optString("head").ifEmpty { parsed.optString("q") })
             showPending()
             synchronized(diag) { diag.setLength(0) }
-            note("capture " + (web.url ?: "") + " figs=" + (o?.optJSONArray("figs")?.length() ?: 0))
+            note("capture " + (web.url ?: "") + " figs=" + (o?.optJSONArray("figs")?.length() ?: 0) + " kind=" + hint)
+            // What was read off the page, word for word, so a wrong question or choice can be traced to its cause.
+            note("--- WALKED TEXT\n" + text.take(6000))
+            note("--- PLAIN TEXT\n" + o?.optString("plain").orEmpty().take(6000))
             grabbing = true; blockedUrl = ""
             web.evaluateJavascript(hookJs, null)
             grabFigures(o) { n0 ->
@@ -1547,7 +1550,8 @@ class StudyBookActivity : BaseActivity() {
     private fun report() {
         web.evaluateJavascript(reportJs) { raw ->
             val page = try { org.json.JSONTokener(raw ?: "\"\"").nextValue() as? String ?: "" } catch (e: Exception) { unJs(raw) }
-            val text = "STUDY BOOK REPORT\n\n" + page + "\n\n--- LAST CAPTURE\n" + synchronized(diag) { diag.toString() }
+            val text = "STUDY BOOK REPORT\n\n" + page + "\n\n--- LAST CAPTURE\n" + synchronized(diag) { diag.toString() } +
+                "\n\n--- WHAT WAS KEPT\n" + (pending?.let { p -> JSONObject(p.toString()).apply { remove("figs") }.toString(2).take(8000) } ?: "nothing")
             val dir = java.io.File(cacheDir, "exports").apply { mkdirs() }
             val f = java.io.File(dir, "studybook_report.txt").apply { writeText(text) }
             val uri = androidx.core.content.FileProvider.getUriForFile(this, "$packageName.files", f)
