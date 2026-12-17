@@ -229,7 +229,16 @@ func pass(w http.ResponseWriter, r *http.Request, code, target string) {
 	ct := resp.Header.Get("Content-Type")
 	final := resp.Request.URL
 	fh := resp.Request.URL.Host
-	note(code, target, "status="+resp.Status+" final="+fh+" ct="+ct, t0)
+	what := "status=" + resp.Status + " final=" + fh + " ct=" + ct
+	if resp.StatusCode >= 400 {
+		// what the provider says when it refuses (first 160 characters, no address)
+		b, _ := io.ReadAll(io.LimitReader(resp.Body, 160))
+		what += " body=" + strings.Join(strings.Fields(string(b)), " ")
+		note(code, target, what, t0)
+		http.Error(w, "provider refused", resp.StatusCode)
+		return
+	}
+	note(code, target, what, t0)
 	isList := strings.Contains(strings.ToLower(ct), "mpegurl") || strings.HasSuffix(strings.ToLower(final.Path), ".m3u8")
 	if isList && resp.StatusCode == 200 {
 		body, _ := io.ReadAll(io.LimitReader(resp.Body, 8<<20))

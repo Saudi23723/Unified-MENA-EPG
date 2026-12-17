@@ -24,6 +24,15 @@ object Relay {
         val u = req.url.toString()
         val name = req.url.pathSegments.lastOrNull()?.takeIf { it.isNotBlank() } ?: "s"
         val to = b.newBuilder().addPathSegment("s").addPathSegment(code).addPathSegment(b64(u)).addPathSegment(name).build()
-        chain.proceed(req.newBuilder().url(to).build())
+        // the server could not get it (a provider that refuses server addresses answers 511): this picture comes
+        // straight from the provider as before, and for the next 10 minutes everything does (17 Dec 2026)
+        if (System.currentTimeMillis() < offUntil) return@Interceptor chain.proceed(req)
+        val r = try { chain.proceed(req.newBuilder().url(to).build()) } catch (e: java.io.IOException) { null }
+        if (r != null && r.code < 400) return@Interceptor r
+        r?.close()
+        offUntil = System.currentTimeMillis() + 10 * 60_000L
+        android.util.Log.w("SAUDI", "relay: ${r?.code ?: "no answer"}, straight from the provider")
+        chain.proceed(req)
     }
+    @Volatile private var offUntil = 0L
 }
