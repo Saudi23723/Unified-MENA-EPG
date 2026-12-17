@@ -426,19 +426,18 @@ class PlayerActivity : BaseActivity() {
             val down = e.action == KeyEvent.ACTION_DOWN
             when (e.keyCode) {
                 KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT -> {
+                    // the line itself takes the key: its dot is held and slides, the picture jumps when you let go
+                    val bar = timeBar() ?: return true
+                    if (!bar.hasFocus()) bar.requestFocus()
                     if (down) {
-                        val step = when { e.repeatCount > 20 -> 60_000L; e.repeatCount > 6 -> 30_000L; else -> 10_000L }
-                        val dir = if (e.keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) 1 else -1
-                        val max = if (player.duration > 0) player.duration - 1000 else Long.MAX_VALUE
-                        scrubTo = ((if (scrubTo >= 0) scrubTo else player.currentPosition) + dir * step).coerceIn(0, max)
-                        showSeek(scrubTo); view.showController()
-                    } else if (scrubTo >= 0) {
-                        player.seekTo(scrubTo); scrubTo = -1
-                        seekJob = lifecycleScope.launch { delay(900); seekLabel.visibility = View.GONE }
+                        bar.setKeyTimeIncrement(when { e.repeatCount > 20 -> 60_000L; e.repeatCount > 6 -> 30_000L; else -> 10_000L })
+                        scrubAt = android.os.SystemClock.uptimeMillis()
                     }
-                    return true
+                    return bar.dispatchKeyEvent(e) || true
                 }
                 KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> {
+                    // OK while sliding: jump there now; otherwise play / pause
+                    if (android.os.SystemClock.uptimeMillis() - scrubAt < 1000) { timeBar()?.dispatchKeyEvent(e); if (!down) scrubAt = 0; return true }
                     if (!down && !e.isCanceled) { if (player.playWhenReady) player.pause() else player.play(); view.showController() }
                     return true
                 }
@@ -889,20 +888,33 @@ class PlayerActivity : BaseActivity() {
 
     // ---- the line chosen (▲ from the buttons): it turns green and its dot grows ----
     private var scrubMode = false
-    private var scrubTo = -1L
+    private var scrubAt = 0L
+    private var scrubHooked = false
+    private fun timeBar() = view.findViewById<androidx.media3.ui.DefaultTimeBar>(androidx.media3.ui.R.id.exo_progress)
     private fun enterScrub() {
-        scrubMode = true; scrubTo = -1
+        scrubMode = true; scrubAt = 0
         view.controllerShowTimeoutMs = 0; view.showController()
-        view.findViewById<androidx.media3.ui.DefaultTimeBar>(androidx.media3.ui.R.id.exo_progress)?.apply {
+        timeBar()?.apply {
+            isFocusable = true; requestFocus()
             setPlayedColor(TvUi.FOCUS); setScrubberColor(TvUi.FOCUS); showScrubber(); scaleY = 1.35f
+            if (!scrubHooked) {
+                scrubHooked = true
+                addListener(object : androidx.media3.ui.TimeBar.OnScrubListener {
+                    override fun onScrubStart(t: androidx.media3.ui.TimeBar, pos: Long) { showSeek(pos) }
+                    override fun onScrubMove(t: androidx.media3.ui.TimeBar, pos: Long) { showSeek(pos) }
+                    override fun onScrubStop(t: androidx.media3.ui.TimeBar, pos: Long, canceled: Boolean) {
+                        seekJob?.cancel(); seekJob = lifecycleScope.launch { delay(900); seekLabel.visibility = View.GONE }
+                        view.controllerShowTimeoutMs = if (scrubMode) 0 else barTimeout(); view.showController()
+                    }
+                })
+            }
         }
     }
     private fun leaveScrub() {
         if (!scrubMode) return
         scrubMode = false
-        if (scrubTo >= 0) { player.seekTo(scrubTo); scrubTo = -1 }
-        view.findViewById<androidx.media3.ui.DefaultTimeBar>(androidx.media3.ui.R.id.exo_progress)?.apply {
-            setPlayedColor(0xFFFFFFFF.toInt()); setScrubberColor(0xFFFFFFFF.toInt()); scaleY = 1f
+        timeBar()?.apply {
+            setPlayedColor(0xFFFFFFFF.toInt()); setScrubberColor(0xFFFFFFFF.toInt()); scaleY = 1f; clearFocus()
         }
         view.controllerShowTimeoutMs = barTimeout(); if (barShown) view.showController()
     }
