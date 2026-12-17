@@ -16,7 +16,7 @@ const ub64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 
 let grpDone = false, tokDone = false, privSeenDone = false, relayDone = false, pingDone = false;
 // the owner's own relay server (Hetzner, Falkenstein; 17 Dec 2026): devices switched to it play through it
-const RELAY = "https://188-245-9-179.sslip.io";
+const RELAY = "";   // the Hetzner relay was closed on 17 Dec 2026 (Strong refuses server addresses: 511)
 const AUTO_PRIVATE = true;
 // the app that keeps everything when its link changes (guide, favorites, Continue watching by the playlist's name, and
 // it says its version): an older app keeps the public link until it has updated itself (owner, 9 Dec 2026: "the
