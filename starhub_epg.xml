@@ -24,11 +24,6 @@
     <display-name lang="en">Hub Premier 6</display-name>
     <icon src="https://poster.starhubgo.com/Linear_Channels2/226_1920x1080_HTV.png?w=272" />
   </channel>
-  <programme start="20261216180000 +0000" stop="20261216183000 +0000" channel="HubPremier1.sg">
-    <title lang="en">PL STORIES</title>
-    <desc lang="en">PL Stories takes to the red carpet for a special evening celebrating the Premier League Hall of Fame, as two new inductees are unveiled and welcomed into one of football's most exclusive clubs. We meet the latest additions and hear what it means to have their extraordinary careers recognised alongside some of the greatest names in Premier League history.</desc>
-    <category lang="en">Sport</category>
-  </programme>
   <programme start="20261216183000 +0000" stop="20261216190000 +0000" channel="HubPremier1.sg">
     <title lang="en">PL REWIND</title>
     <desc lang="en">Martin Keown won three Premier League titles with Arsenal, making more than 400 appearances for the Gunners. Keown looks back at those three title seasons, including some memorable clashes with Manchester United.</desc>
@@ -647,6 +642,11 @@
   <programme start="20261220162000 +0000" stop="20261220183000 +0000" channel="HubPremier1.sg">
     <title lang="en">Arsenal v Manchester United (MW16) (211226)</title>
     <desc lang="en">No team have won more Premier League games against Manchester United than Arsenal (22), while their 16 home wins is the most any side has against the Red Devils in the competition.</desc>
+    <category lang="en">Sport</category>
+  </programme>
+  <programme start="20261220183000 +0000" stop="20261220190000 +0000" channel="HubPremier1.sg">
+    <title lang="en">PREMIER LEAGUE LIVE</title>
+    <desc lang="en">Highlight match action from the Premier League's 2026/27 season.</desc>
     <category lang="en">Sport</category>
   </programme>
   <programme start="20261216160000 +0000" stop="20261216220000 +0000" channel="HubPremier2.sg">

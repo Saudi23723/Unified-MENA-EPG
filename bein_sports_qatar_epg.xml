@@ -1396,12 +1396,6 @@
     <display-name lang="ar">الرابعة قرآن</display-name>
     <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/main/logos/alrabiaa_quran.png" />
   </channel>
-  <programme start="20261216162600 +0000" stop="20261216181300 +0000" channel="beIN4K.qa">
-    <title lang="en">Olympique Lyonnais vs Olympique Marseille - French Ligue 1 2026/2027</title>
-    <desc lang="en">All 306 matches from the Ligue 1 2026 – 2027 season are live and exclusive only on beIN SPORTS. Paris Saint-Germain are the defending Champions having secured their historic 14th top-flight title last season.</desc>
-    <category lang="ar">الدوري الفرنسي</category>
-    <category lang="en">French League - Ligue 1</category>
-  </programme>
   <programme start="20261216181300 +0000" stop="20261216201400 +0000" channel="beIN4K.qa">
     <title lang="en">F1 Abu Dhabi Grand Prix - 2026 - Main Race</title>
     <desc lang="en">24 Grand Prix from the Formula 1 Season are live and exclusive only on beIN.
@@ -4086,6 +4080,12 @@ The Final takes place on May 15th, 2027. The reigning champions are Lens who bea
     <category lang="ar">كأس فرنسا</category>
     <category lang="en">French Cup</category>
   </programme>
+  <programme start="20261223181500 +0000" stop="20261223201500 +0000" channel="beINSports3.qa">
+    <title lang="en">Sunderland vs Crystal Palace - English Premier League 2026/2027 - Week 16</title>
+    <desc lang="en">Sunderland have lost just two of their last nine Premier League games against Crystal Palace, though both of those defeats came in home games. Crystal Palace have lost just one of their last six away league games against Sunderland, though it did come in this fixture last season.</desc>
+    <category lang="ar">الدوري الإنجليزي الممتاز</category>
+    <category lang="en">English Premier League</category>
+  </programme>
   <programme start="20261216173000 +0000" stop="20261216192000 +0000" channel="beINSports4.qa">
     <title lang="en">Brest vs Troyes - French Ligue 1 2026/2027 - Week 14</title>
     <desc lang="en">Brest have won each of their three Ligue 1 home matches against Troyes; the only side they have hosted more often in the top flight while maintaining a 100% winning record is Bastia. Brest have scored 23 goals after 13 matches in the 2026-27 Ligue 1 season, their highest total at this stage of a campaign.</desc>
@@ -6251,12 +6251,6 @@ The Final takes place on May 15th, 2027. The reigning champions are Lens who bea
     <category lang="ar">كرة قدم</category>
     <category lang="en">Football</category>
   </programme>
-  <programme start="20261216163000 +0000" stop="20261216182000 +0000" channel="beINSports7.qa">
-    <title lang="en">Spain vs Portugal - FIP World Cup Qatar 2026 - M1</title>
-    <desc lang="en">The FIP World Cup Qatar 2026 takes place from November 2 to November 7, 2026, at the iconic Khalifa International Tennis and Squash Complex in Doha. 32 National Teams participate in the FIP Padel World Cup. Argentina are the men’s defending Champions and Spain are the women’s.</desc>
-    <category lang="ar">باديل</category>
-    <category lang="en">Padel</category>
-  </programme>
   <programme start="20261216182000 +0000" stop="20261216195000 +0000" channel="beINSports7.qa">
     <title lang="en">Spain vs Portugal - FIP World Cup Qatar 2026 - M2</title>
     <desc lang="en">The FIP World Cup Qatar 2026 takes place from November 2 to November 7, 2026, at the iconic Khalifa International Tennis and Squash Complex in Doha. 32 National Teams participate in the FIP Padel World Cup. Argentina are the men’s defending Champions and Spain are the women’s.</desc>
@@ -8078,6 +8072,12 @@ The Final takes place on May 15th, 2027. The reigning champions are Lens who bea
   <programme start="20261223172000 +0000" stop="20261223181500 +0000" channel="beINSports9.qa">
     <title lang="en">HL – CSI5* - Against the Coolock with Jump Off</title>
     <desc lang="en">Day 2 of Longines Global Champions Tour</desc>
+    <category lang="ar">الفروسية</category>
+    <category lang="en">Equestrian</category>
+  </programme>
+  <programme start="20261223181500 +0000" stop="20261223184500 +0000" channel="beINSports9.qa">
+    <title lang="en">HL H.H.the Father Amirs prix 2026 -Faults &amp; time 1.45– Week 4</title>
+    <desc lang="en">A major international championship with 240 male and female riders from elite levels, representing 32 countries.</desc>
     <category lang="ar">الفروسية</category>
     <category lang="en">Equestrian</category>
   </programme>
