@@ -289,6 +289,8 @@ object Api {
         // the hidden-by-default groups at the end (only when this list belongs to the playlist they were built for)
         val dh = HashSet<String>()
         val copies = ArrayList<Triple<Int, String, Int>>()
+        // a copy that belongs right before one channel (its look-alike): kept there whatever order the list ends in
+        val anchors = ArrayList<Triple<Int, String, Int>>()
         try {
             for (hf in listOf(cache("hidden_live_" + Prefs.playlist + ".json"), NewGroups.file()))
             if (hf.isFile && (Prefs.playlist.isNotEmpty() || hf == NewGroups.file())) JsonReader(InputStreamReader(hf.inputStream(), Charsets.UTF_8)).use { j ->
@@ -312,11 +314,13 @@ object Api {
                     }; j.endArray() }
                     // a channel shown in a second group too, at a set place (owner, 17 Nov 2026: FOX WEATHER 4th in USA)
                     "copies" -> { j.beginArray(); while (j.hasNext()) {
-                        var id = 0; var cat = ""; var pos = 0
+                        var id = 0; var cat = ""; var pos = 0; var before = 0
                         j.beginObject(); while (j.hasNext()) when (j.nextName()) {
-                            "stream_id" -> id = str(j).toIntOrNull() ?: 0; "category_id" -> cat = str(j); "pos" -> pos = str(j).toIntOrNull() ?: 0; else -> j.skipValue()
+                            "stream_id" -> id = str(j).toIntOrNull() ?: 0; "category_id" -> cat = str(j); "pos" -> pos = str(j).toIntOrNull() ?: 0
+                            "before" -> before = str(j).toIntOrNull() ?: 0; else -> j.skipValue()
                         }; j.endObject()
                         if (id > 0 && cat.isNotEmpty()) copies.add(Triple(id, cat, pos))
+                        if (id > 0 && cat.isNotEmpty() && before > 0) anchors.add(Triple(id, cat, before))
                     }; j.endArray() }
                     else -> j.skipValue()
                 }
@@ -338,6 +342,15 @@ object Api {
         // the provider's groups as they came (for the arranging screen), then the viewer's own order / hidden ones
         rawGroups = order.filter { it.channels.isNotEmpty() }.map { Group(it.id, it.name, ArrayList(it.channels)) }
         out.addAll(Arrange.apply(order.filter { it.channels.isNotEmpty() }))
+        // each copy right before its look-alike (owner, 17 Dec 2026: "The Weather Channel not under each other"):
+        // done after the viewer's own order, so a moved channel or an older cached list cannot split them
+        if (anchors.isNotEmpty()) for (g in out) for ((id, cat, before) in anchors) {
+            if (g.id != cat) continue
+            val i = g.channels.indexOfFirst { it.id == id }; if (i < 0) continue
+            val c = g.channels.removeAt(i)
+            val b = g.channels.indexOfFirst { it.id == before }
+            g.channels.add(if (b >= 0) b else i.coerceAtMost(g.channels.size), c)
+        }
         // the dashboard screens open from "Sports today" on the home screen (not a group in the list);
         // Ain FM is the first channel of All channels
         val d = dashboard()

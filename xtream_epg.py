@@ -86,7 +86,8 @@ def copies_before(name, streams, hstreams, cats, catid, copies):
             print(f"{name}: copy before: {before} not in group {cid}")
             continue
         ids.insert(at, st["stream_id"])
-        out.append({"stream_id": st["stream_id"], "category_id": cid, "pos": at + 1})
+        # "before": the look-alike itself, so the app keeps the two together whatever order the list ends in
+        out.append({"stream_id": st["stream_id"], "category_id": cid, "pos": at + 1, "before": ids[at + 1]})
     return out
 
 def safe(cid):
