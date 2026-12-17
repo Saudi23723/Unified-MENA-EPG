@@ -179,7 +179,9 @@ class PlayerActivity : BaseActivity() {
             v?.takeIf { it.height > 0 }?.let { f -> val h = minOf(f.height, f.width.takeIf { it > 0 } ?: f.height); when { h >= 2000 -> "4K"; h >= 1400 -> "1440P"; h >= 1000 -> "1080P"; h >= 700 -> "720P"; else -> "${h}P" } },
             v?.frameRate?.takeIf { it > 0 }?.let { "${Math.round(it)} FPS" },
             a?.let { f -> codec(f.sampleMimeType).uppercase(Locale.ENGLISH).replace("DOLBY DIGITAL+", "E-AC3").replace("DOLBY DIGITAL", "AC3") +
-                when (f.channelCount) { 1 -> " 1.0"; 2 -> " 2.0"; 6 -> " 5.1"; 8 -> " 7.1"; else -> "" } })
+                when (f.channelCount) { 1 -> " 1.0"; 2 -> " 2.0"; 6 -> " 5.1"; 8 -> " 7.1"; else -> "" } },
+            // through our server (the admin site's switch)
+            if (Relay.on) "🚀 SERVER" else null)
         for (c in chips) box.addView(TextView(this).apply {
             text = c; textSize = 11f; setTypeface(typeface, android.graphics.Typeface.BOLD); setTextColor(0xFF0B0E14.toInt())
             setBackgroundResource(R.drawable.tm_chip); setPadding((6 * d).toInt(), (1 * d).toInt(), (6 * d).toInt(), (1 * d).toInt())
