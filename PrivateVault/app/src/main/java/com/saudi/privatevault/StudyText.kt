@@ -28,8 +28,47 @@ object StudyText {
         return Row(label, toks.subList(k, toks.size))
     }
 
+    private fun isNum(t: String) = num.matches(t.trim())
+
+    /**
+     * A schedule the page broke apart put back into rows: several items run onto one line
+     * ("Empty weight 1,350 51.5 Pilot and front seat passenger 380 14.2") cut into one row each, and an
+     * item whose figures fell onto lines of their own ("Oil" / "15" / "-0.2") joined back to them.
+     */
+    private fun mend(lines: List<String>): List<String> {
+        val out = ArrayList<String>()
+        for (l in lines) {
+            val toks = l.split(Regex("\\s+")).filter { it.isNotEmpty() }
+            val rows = ArrayList<Pair<MutableList<String>, MutableList<String>>>()
+            var ok = toks.size >= 4
+            for (t in toks) {
+                if (isNum(t)) { if (rows.isEmpty()) { ok = false; break }; rows.last().second.add(t) }
+                else if (rows.isEmpty() || rows.last().second.isNotEmpty()) rows.add(mutableListOf(t) to mutableListOf())
+                else rows.last().first.add(t)
+            }
+            if (ok && rows.size >= 2 && rows.all { it.second.size in 1..4 && it.first.joinToString(" ").length <= 45 } &&
+                rows.map { it.second.size }.toSet().size == 1) {
+                for (r in rows) out.add(r.first.joinToString(" ") + " " + r.second.joinToString(" "))
+            } else out.add(l)
+        }
+        val res = ArrayList<String>()
+        var i = 0
+        while (i < out.size) {
+            val l = out[i]
+            var j = i + 1
+            while (j < out.size && j - i <= 4 && isNum(out[j])) j++
+            if (j > i + 1 && l.length <= 45 && !isNum(l) && row(l) == null && !Regex("[.:!?]$").containsMatchIn(l)) {
+                res.add(l + " " + out.subList(i + 1, j).joinToString(" ")); i = j
+            } else if (j > i + 2 && isNum(l)) {
+                // Figures alone on their lines under the items: the total row.
+                res.add(out.subList(i, j).joinToString(" ")); i = j
+            } else { res.add(l); i++ }
+        }
+        return res
+    }
+
     fun blocks(text: String): List<Block> {
-        val lines = text.split('\n').map { it.trim() }.filter { it.isNotEmpty() }
+        val lines = mend(text.split('\n').map { it.trim() }.filter { it.isNotEmpty() })
         val out = ArrayList<Block>()
         var i = 0
         val para = StringBuilder()
@@ -44,8 +83,13 @@ object StudyText {
                 // The heading went into the paragraph before; take it back out.
                 val last = para.toString().substringAfterLast('\n')
                 val prev = if (i > 0) lines[i - 1] else ""
-                if (prev.isNotEmpty() && prev.length <= 40 && !Regex("[.:!?]$").containsMatchIn(prev) && last.endsWith(prev) && row(prev) == null) {
-                    head = prev.split(Regex("\\s+"))
+                val shortHead = prev.split(Regex("\\s+")).size <= 5
+                if (prev.isNotEmpty() && prev.length <= 40 && !Regex("[:!?]$").containsMatchIn(prev) &&
+                    (shortHead || !prev.endsWith(".")) && last.endsWith(prev) && row(prev) == null) {
+                    val cols0 = rows.maxOf { it.nums.size }
+                    val w = prev.split(Regex("\\s+"))
+                    // "Weight Moment/1000 lb.-in." over two columns: the last heading takes the words left over.
+                    head = if (w.size > cols0 && cols0 > 0) w.take(cols0 - 1) + w.drop(cols0 - 1).joinToString(" ") else w
                     val cut = para.length - prev.length
                     para.setLength(cut.coerceAtLeast(0))
                     while (para.isNotEmpty() && (para.last() == ' ' || para.last() == '\n')) para.setLength(para.length - 1)
