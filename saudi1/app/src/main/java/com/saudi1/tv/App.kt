@@ -11,6 +11,7 @@ import okhttp3.OkHttpClient
 import java.util.concurrent.TimeUnit
 
 class App : Application(), ImageLoaderFactory {
+    private val syncWatch = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, k -> if (k != null && Sync.shared(k)) Sync.stamp(k) }
     override fun onCreate() {
         super.onCreate()
         app = this
@@ -32,7 +33,9 @@ class App : Application(), ImageLoaderFactory {
         // a TV that stays on for days never restarts the app: the daily clean is checked every hour too
         val h = android.os.Handler(android.os.Looper.getMainLooper())
         h.postDelayed(object : Runnable { override fun run() { tidy(); h.postDelayed(this, 3600_000L) } }, 3600_000L)
-        Backup.auto(); Backup.syncSoon()
+        // favorites / continue watching: each change gets its time the moment it is made, for the devices of one customer
+        prefs.registerOnSharedPreferenceChangeListener(syncWatch)
+        Backup.auto(); Sync.soon()
         Health.start()
     }
 

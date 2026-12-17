@@ -46,6 +46,9 @@ async function schema(db) {
     db.prepare("CREATE TABLE IF NOT EXISTS backup (code TEXT PRIMARY KEY, t INTEGER, data TEXT)"),
     // devices of one customer share favorites + continue watching (owner, 24 Nov 2026): one slice per customer name
     db.prepare("CREATE TABLE IF NOT EXISTS sync (name TEXT PRIMARY KEY, t INTEGER, h TEXT, data TEXT)"),
+    // item by item (owner, 16 Dec 2026: "exact"): one row per favorite / title / position, the newest change wins
+    db.prepare("CREATE TABLE IF NOT EXISTS sync_kv (name TEXT, k TEXT, t INTEGER, v TEXT, at INTEGER, PRIMARY KEY (name, k))"),
+    db.prepare("CREATE INDEX IF NOT EXISTS sync_kv_at ON sync_kv (name, at)"),
     // promo codes (owner, 9 Nov 2026): made on the admin page, each opens ONE device ONCE
     // the name on the welcome screen (owner, 11 Nov 2026): typed by the owner for each device
     db.prepare("CREATE TABLE IF NOT EXISTS welcome (code TEXT PRIMARY KEY, name TEXT)"),
@@ -353,6 +356,30 @@ const app = {
 
     // cloud sync per customer: the devices that carry the same customer name (set by the owner) see the same favorites
     // and continue-watching. POST {code, data, h} stores the slice, GET ?code=&h= gives it only when it differs from h
+    // item by item: the device sends what changed on it (each with the time it changed) and gets back what changed on
+    // the others since it last asked; one row per item, a newer time replaces an older one, a removal is a row too
+    if (p === "/api/sync2" && req.method === "POST") {
+      const b = await req.json().catch(() => ({}));
+      const code = String(b.code || "").replace(/\D/g, "");
+      const d = code.length === 8 ? await env.DB.prepare("SELECT grp FROM devices WHERE code=?").bind(code).first() : null;
+      const nm = d && String(d.grp || "").trim().toLowerCase();
+      if (!nm) return json({ error: "no group" }, 404);
+      const now = Date.now();
+      const items = Array.isArray(b.items) ? b.items.slice(0, 400) : [];
+      const st = [];
+      for (const it of items) {
+        const k = String(it.k || "").slice(0, 300);
+        if (!k) continue;
+        const t = Math.min(Number(it.t) || 0, now + 60000);   // a device clock far ahead cannot win for ever
+        const v = it.v === null || it.v === undefined ? null : String(it.v).slice(0, 20000);
+        st.push(env.DB.prepare("INSERT INTO sync_kv (name, k, t, v, at) VALUES (?,?,?,?,?) ON CONFLICT(name, k) DO UPDATE SET t=excluded.t, v=excluded.v, at=excluded.at WHERE excluded.t > sync_kv.t")
+          .bind(nm, k, t, v, now));
+      }
+      if (st.length) await env.DB.batch(st);
+      const since = Number(b.since) || 0;
+      const r = await env.DB.prepare("SELECT k, t, v FROM sync_kv WHERE name=? AND at>=?").bind(nm, since).all();
+      return json({ now, rows: r.results || [] });
+    }
     if (p === "/api/sync") {
       const code = String((req.method === "POST" ? (await req.clone().json().catch(() => ({}))).code : url.searchParams.get("code")) || "").replace(/\D/g, "");
       const d = code.length === 8 ? await env.DB.prepare("SELECT grp FROM devices WHERE code=?").bind(code).first() : null;

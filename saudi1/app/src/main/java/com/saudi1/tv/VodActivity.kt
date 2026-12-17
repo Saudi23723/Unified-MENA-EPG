@@ -328,7 +328,7 @@ class VodActivity : BaseActivity() {
     }
 
     private var perf: Perf? = null
-    override fun onPause() { perf?.stop(this); perf = null; super.onPause() }
+    override fun onPause() { perf?.stop(this); perf = null; Sync.onPulled = null; super.onPause() }
 
     override fun onDestroy() { heroHandler.removeCallbacksAndMessages(null); super.onDestroy() }
 
@@ -336,6 +336,12 @@ class VodActivity : BaseActivity() {
         super.onResume()
         perf = Perf.start(this, if (series) "Series" else "Movies")
         refreshMarks()
+        // what another device of this customer watched / added shows here as soon as it arrives
+        Sync.onPulled = { runOnUiThread { if (!isFinishing && !isDestroyed) {
+            refreshMarks()
+            if (current == RESUME || current == FAV) cats.firstOrNull { c -> c.id == current }?.let { open(it) }
+        } } }
+        Sync.soon()
         if (current == RESUME || current == DL) open(cats.first { it.id == current })
         else if (lastPos >= 0) {
             // back from a movie: the focus stays on the poster that was opened (not the groups)

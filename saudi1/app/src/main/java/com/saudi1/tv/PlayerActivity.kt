@@ -1267,7 +1267,7 @@ class PlayerActivity : BaseActivity() {
     private val inPip get() = android.os.Build.VERSION.SDK_INT >= 24 && isInPictureInPictureMode
     override fun onPause() { super.onPause(); save(); introPrint.checkpoint(false); if (!inPip) player.pause() }
     // the small window closed: stopped (while it is open the screen is only paused, not stopped)
-    override fun onStop() { super.onStop(); player.pause(); try { session?.isActive = false } catch (e: Exception) {} }
+    override fun onStop() { super.onStop(); player.pause(); Sync.soon(); try { session?.isActive = false } catch (e: Exception) {} }
 
     /** the admin site shows what is playing (only while it plays) */
     private fun tellNow() {

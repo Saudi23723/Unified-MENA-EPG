@@ -114,5 +114,6 @@ object Backup {
         } catch (e: Exception) { }
     }
 
-    fun syncSoon() { Thread { sync() }.start() }
+    /** item by item now (Sync.kt); the old whole-copy sync above is no longer used */
+    fun syncSoon() = Sync.soon()
 }
