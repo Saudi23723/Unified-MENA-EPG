@@ -29,23 +29,43 @@ object TvUi {
     private fun keys(pref: String): List<String> = try {
         val a = org.json.JSONArray(App.prefs.getString(pref, "[]")); (0 until a.length()).map { a.getString(it) }
     } catch (e: Exception) { emptyList() }
-    private fun orderOf(screen: String) = keys("bar_order_$screen")
-    private fun hiddenOf(screen: String) = keys("bar_hide_$screen").toSet()
+    /** once, for everyone: the bar goes back to the app's new order (owner, 16 Dec 2026) */
+    private fun fresh() {
+        if (App.prefs.getInt("bar_ver", 0) < 2) App.prefs.edit().putInt("bar_ver", 2)
+            .remove("bar_order_live").remove("bar_hide_live").remove("bar_order_vod").remove("bar_hide_vod").apply()
+    }
+    private fun orderOf(screen: String): List<String> { fresh(); return keys("bar_order_$screen") }
+    private fun hiddenOf(screen: String): Set<String> { fresh(); return keys("bar_hide_$screen").toSet().ifEmpty { if (orderOf(screen).isEmpty()) DEF_HIDE[screen] ?: emptySet() else emptySet() } }
 
-    /** the app's own order: on phones and tablets "Small window" first (owner, 16 Dec 2026) */
-    private fun defaults(a: Activity, tiles: List<Tile>): List<Tile> {
-        val small = tiles.firstOrNull { it.key == "Small window" }
-        return if (small != null && Pip.can(a)) listOf(small) + (tiles - small) else tiles
+    /** the app's own order (owner, 16 Dec 2026); on phones and tablets "Small window" first */
+    private val DEF_ORDER = mapOf(
+        "live" to listOf("Search", "Multiview", "Display", "Night mode", "Settings", "TV Guide", "Record", "Audio", "Subtitles",
+            "Quality", "Mute", "Sleep timer", "Decoder", "Audio sync"),
+        "vod" to listOf("Next episode", "Episodes", "Display", "From start", "Story", "Audio", "Subtitles", "Audio sync", "Speed",
+            "Mute", "My list", "Sleep timer", "Night mode", "Info", "Decoder"))
+    /** hidden until the viewer shows them */
+    private val DEF_HIDE = mapOf("live" to setOf("Quality", "Mute", "Audio sync"))
+    /** taken off the bar (owner, 16 Dec 2026) */
+    private val GONE = mapOf("live" to setOf("From the start", "Report problem", "Lock remote"), "vod" to setOf("Report problem", "Lock remote"))
+    private fun defaults(a: Activity, screen: String, tiles: List<Tile>): List<Tile> {
+        val def = DEF_ORDER[screen] ?: emptyList()
+        val kept = tiles.filter { it.key !in (GONE[screen] ?: emptySet()) }
+        val sorted = kept.sortedBy { t -> def.indexOf(t.key).let { if (it < 0) 1000 + kept.indexOf(t) else it } }
+        val small = sorted.firstOrNull { it.key == "Small window" }
+        return if (small != null && Pip.can(a)) listOf(small) + (sorted - small) else sorted
     }
 
     /** every tile in the viewer's order (the hidden ones too, for Customize) */
     fun ordered(a: Activity, screen: String, tiles: List<Tile>): List<Tile> {
-        val base = defaults(a, tiles); val order = orderOf(screen)
+        val base = defaults(a, screen, tiles); val order = orderOf(screen)
         if (order.isEmpty()) return base
         val known = base.filter { it.key in order }.sortedBy { order.indexOf(it.key) }
         // a tile the viewer has not placed yet (new in the app) keeps its place after the one before it
         val out = known.toMutableList()
         base.forEachIndexed { i, t -> if (t.key !in order) { val before = base.getOrNull(i - 1); val at = before?.let { b -> out.indexOf(b) } ?: -1; out.add(at + 1, t) } }
+        // phones and tablets: "Small window" always first, whatever the order saved (owner, 16 Dec 2026)
+        val small = out.firstOrNull { it.key == "Small window" }
+        if (small != null && Pip.can(a)) { out.remove(small); out.add(0, small) }
         return out
     }
 
@@ -72,7 +92,7 @@ object TvUi {
     /** the bar's tiles as the viewer arranged them, with "Customize" last */
     fun arranged(a: Activity, screen: String, tiles: List<Tile>, customize: () -> Unit): List<Tile> {
         val hide = hiddenOf(screen)
-        return ordered(a, screen, tiles).filter { it.key !in hide } + Tile("✎", "Customize", "") { customize() }
+        return ordered(a, screen, tiles).filter { it.key !in hide || (it.key == "Small window" && Pip.can(a)) } + Tile("✎", "Customize", "") { customize() }
     }
 
     /** the list of tiles in one panel (owner, 16 Dec 2026: a second panel over it was a mess): OK = show / hide,
