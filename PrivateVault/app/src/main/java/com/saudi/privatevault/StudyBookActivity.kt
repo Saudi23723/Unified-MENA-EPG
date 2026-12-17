@@ -443,8 +443,8 @@ class StudyBookActivity : BaseActivity() {
                                 for (var r = 0; r < (c.rows ? c.rows.length : 0); r++){
                                     var row = c.rows[r];
                                     var inr = row.querySelectorAll('[data-sb-k]');
-                                    var rt = (row.innerText || '').replace(/\s+/g, ' ').trim();
-                                    if (rt) push(rt, depth + 1, '');
+                                    var rls = rowLines(row);
+                                    for (var q2 = 0; q2 < rls.length; q2++) if (rls[q2]) push(rls[q2], depth + 1, '');
                                     for (var q = 0; q < inr.length; q++) pts.push({ f: +inr[q].getAttribute('data-sb-k') });
                                 }
                                 continue;
@@ -484,6 +484,30 @@ class StudyBookActivity : BaseActivity() {
                     if (ir.width > 120 || ir.height > 90) return false;
                 }
                 return true;
+            }
+            // A row whose cells each hold a column of lines (the bank writes a worked schedule as
+            // "Empty weight / Pilot / Fuel / Oil" in one cell and their figures in the next) is read
+            // across, line by line, so each item keeps its own figures instead of running together.
+            function rowLines(row){
+                var cs = row.cells || [], cols = [], n = 0;
+                for (var i = 0; i < cs.length; i++){
+                    var ls = (cs[i].innerText || '').split(/\n/).map(function(x){ return x.replace(/\s+/g, ' ').trim(); })
+                        .filter(function(x){ return x.length > 0; });
+                    cols.push(ls); if (ls.length > n) n = ls.length;
+                }
+                var full = 0; for (var i = 0; i < cols.length; i++) if (cols[i].length === n) full++;
+                if (n < 2 || full < 2) return [(row.innerText || '').replace(/\s+/g, ' ').trim()];
+                var res = [];
+                for (var k = 0; k < n; k++){
+                    var bits = [];
+                    for (var i = 0; i < cols.length; i++){
+                        var c = cols[i];
+                        var v = c.length === n ? c[k] : (k === 0 ? c.join(' ') : '');
+                        if (v) bits.push(v);
+                    }
+                    if (bits.length) res.push(bits.join('   '));
+                }
+                return res;
             }
             function walk(el){
                 var tag = el.tagName ? el.tagName.toLowerCase() : '';
@@ -535,7 +559,8 @@ class StudyBookActivity : BaseActivity() {
                 if (tag === 'tr'){
                     var rt = (el.innerText || '').replace(/\s+/g, ' ').trim();
                     if (rt.length > 0 && rt.length < 600){
-                        push(rt, 0, '');
+                        var rls = rowLines(el);
+                        for (var q = 0; q < rls.length; q++) push(rls[q], 0, '');
                         var inr = el.querySelectorAll ? el.querySelectorAll('[data-sb-k]') : [];
                         for (var q = 0; q < inr.length; q++) pts.push({ f: +inr[q].getAttribute('data-sb-k') });
                         return;

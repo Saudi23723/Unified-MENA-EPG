@@ -26,7 +26,7 @@ object StudyParse {
      * page whose question did not parse used to be filed as a lesson and come out as nonsense.
      */
     fun parse(raw: String, hint: String = ""): JSONObject {
-        val text = strip(raw.replace("\r", "").replace(" ", " ")).trim()
+        val text = splitChoices(strip(raw.replace("\r", "").replace(" ", " "))).trim()
         if (hint == "note") return passage(text)
         val q = question(text) ?: looseQuestion(text)
         if (q != null) return q
@@ -84,6 +84,23 @@ object StudyParse {
             else -> true
         }
     }.joinToString("\n")
+
+    /**
+     * Choices the page ran onto one line ("B. 78.2, normal category. C. 80.4, utility category.") put
+     * each on its own line: a choice's line is cut where the next letter in order starts after a full stop.
+     */
+    private fun splitChoices(t: String): String = t.lines().joinToString("\n") { line ->
+        var l = line
+        var out = ""
+        while (true) {
+            val m = Regex("""^[ \t]*([A-D])[.)]\s""").find(l) ?: break
+            val next = m.groupValues[1][0] + 1
+            val cut = Regex("""(?<=[.?!)])\s+(?=""" + next + """[.)]\s)""").find(l, m.range.last + 1) ?: break
+            out += l.substring(0, cut.range.first) + "\n"
+            l = l.substring(cut.range.last + 1)
+        }
+        out + l
+    }
 
     // ---- a question ----
 
