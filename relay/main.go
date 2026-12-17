@@ -175,8 +175,23 @@ func px(w http.ResponseWriter, r *http.Request) {
 	pass(w, r, r.URL.Query().Get("code"), r.URL.Query().Get("u"))
 }
 
+// one line per request in the server's log: device, the provider's host and file type, what came back.
+// Never the address itself (it holds the playlist's login).
+func note(code, target, what string, t0 time.Time) {
+	host, ext := "?", ""
+	if u, err := url.Parse(target); err == nil {
+		host = u.Host
+		if i := strings.LastIndex(u.Path, "."); i >= 0 && len(u.Path)-i < 6 {
+			ext = u.Path[i:]
+		}
+	}
+	log.Printf("dev=%s host=%s ext=%s %s %dms", code, host, ext, what, time.Since(t0).Milliseconds())
+}
+
 func pass(w http.ResponseWriter, r *http.Request, code, target string) {
+	t0 := time.Now()
 	if !allowed(code) {
+		note(code, target, "NOT-ALLOWED(admin switch off / expired)", t0)
 		w.Header().Set("Access-Control-Allow-Origin", "*")
 		http.Error(w, "not allowed", 403)
 		return
@@ -206,12 +221,15 @@ func pass(w http.ResponseWriter, r *http.Request, code, target string) {
 
 	resp, err := upstream.Do(req)
 	if err != nil {
+		note(code, target, "UPSTREAM-ERR "+err.Error(), t0)
 		http.Error(w, "upstream", 502)
 		return
 	}
 	defer resp.Body.Close()
 	ct := resp.Header.Get("Content-Type")
 	final := resp.Request.URL
+	fh := resp.Request.URL.Host
+	note(code, target, "status="+resp.Status+" final="+fh+" ct="+ct, t0)
 	isList := strings.Contains(strings.ToLower(ct), "mpegurl") || strings.HasSuffix(strings.ToLower(final.Path), ".m3u8")
 	if isList && resp.StatusCode == 200 {
 		body, _ := io.ReadAll(io.LimitReader(resp.Body, 8<<20))
