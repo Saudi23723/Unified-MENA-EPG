@@ -156,17 +156,31 @@ func serve(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "bad", 400)
 		return
 	}
-	code := parts[0]
-	if !allowed(code) {
-		http.Error(w, "not allowed", 403)
-		return
-	}
 	raw, err := base64.RawURLEncoding.DecodeString(parts[1])
 	if err != nil {
 		http.Error(w, "bad", 400)
 		return
 	}
-	target := string(raw)
+	pass(w, r, parts[0], string(raw))
+}
+
+// the web player's form (iPhone / Safari, Samsung): /px?code=<code>&u=<target>
+func px(w http.ResponseWriter, r *http.Request) {
+	if r.Method == http.MethodOptions {
+		w.Header().Set("Access-Control-Allow-Origin", "*")
+		w.Header().Set("Access-Control-Allow-Headers", "Range")
+		w.WriteHeader(204)
+		return
+	}
+	pass(w, r, r.URL.Query().Get("code"), r.URL.Query().Get("u"))
+}
+
+func pass(w http.ResponseWriter, r *http.Request, code, target string) {
+	if !allowed(code) {
+		w.Header().Set("Access-Control-Allow-Origin", "*")
+		http.Error(w, "not allowed", 403)
+		return
+	}
 	if !strings.HasPrefix(target, "http://") && !strings.HasPrefix(target, "https://") {
 		http.Error(w, "bad", 400)
 		return
@@ -219,6 +233,7 @@ func serve(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	w.Header().Set("Access-Control-Allow-Origin", "*")
+	w.Header().Set("Access-Control-Expose-Headers", "Content-Length,Content-Range,Accept-Ranges")
 	w.WriteHeader(resp.StatusCode)
 	f, _ := w.(http.Flusher)
 	buf := make([]byte, 64*1024)
@@ -228,6 +243,7 @@ func serve(w http.ResponseWriter, r *http.Request) {
 func main() {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/s/", serve)
+	mux.HandleFunc("/px", px)
 	mux.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {
 		counts := map[string]int64{}
 		perCode.Range(func(k, v any) bool {
