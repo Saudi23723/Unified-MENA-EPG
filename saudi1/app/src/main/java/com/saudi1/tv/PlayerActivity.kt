@@ -118,7 +118,7 @@ class PlayerActivity : BaseActivity() {
         // the ⚙ on the player's bar opens this app's options (picture, audio, subtitles, speed...), not the small built-in menu
         view.findViewById<View>(androidx.media3.ui.R.id.exo_settings)?.setOnClickListener { options() }
         view.findViewById<View>(R.id.tm_prev)?.setOnClickListener { player.seekTo(0); player.play() }
-        view.findViewById<View>(R.id.tm_next)?.apply { alpha = if (nextUrls.isNotEmpty()) 1f else 0.35f; setOnClickListener { if (nextUrls.isNotEmpty()) playNext() } }
+        view.findViewById<View>(R.id.tm_next)?.apply { alpha = 1f; setOnClickListener { if (nextUrls.isNotEmpty()) playNext() else toastS(if (sid != 0) "This is the last episode for now" else "No next episode") } }
         setupBar()
         // the picture: TiviMate's display modes (owner, 15 Nov 2026), for this title or for all movies and shows
         applyMode()
@@ -221,7 +221,7 @@ class PlayerActivity : BaseActivity() {
         save()
         url = nextUrls.removeAt(0); title = nextTitles.removeAt(0); key = nextKeys.removeAt(0)
         printBegin()
-        view.setShowNextButton(nextUrls.isNotEmpty()); view.findViewById<View>(R.id.tm_next)?.alpha = if (nextUrls.isNotEmpty()) 1f else 0.35f
+        view.setShowNextButton(nextUrls.isNotEmpty()); view.findViewById<View>(R.id.tm_next)?.alpha = 1f
         load(url, Resume.get(key))
         creditsAsked = false; nextOff = false; hideSkip()
         android.widget.Toast.makeText(this, title, android.widget.Toast.LENGTH_SHORT).show()
@@ -682,7 +682,7 @@ class PlayerActivity : BaseActivity() {
                         val flat = se.flatMap { (sn, l) -> l.map { sn to it } }
                         val i = flat.indexOfFirst { "e${it.second.id}" == key }
                         if (i >= 0) flat.drop(i + 1).take(40).forEach { (s2, e2) -> nextUrls += Vod.episodeUrl(e2.id, e2.ext); nextTitles += "$name · S$s2 E${e2.num}"; nextKeys += "e${e2.id}" }
-                        view.findViewById<View>(R.id.tm_next)?.alpha = if (nextUrls.isNotEmpty()) 1f else 0.35f
+                        view.findViewById<View>(R.id.tm_next)?.alpha = 1f
                     }
                 } else if (key.startsWith("m")) {
                     movieJson = key.drop(1).toIntOrNull()?.let { VodInfo.get(false, it) }
@@ -1079,7 +1079,7 @@ class PlayerActivity : BaseActivity() {
         nextUrls.clear(); nextTitles.clear(); nextKeys.clear()
         flat.drop(i + 1).take(40).forEach { (s2, e2) -> nextUrls += Vod.episodeUrl(e2.id, e2.ext); nextTitles += "$name · S$s2 E${e2.num}"; nextKeys += "e${e2.id}" }
         printBegin()
-        view.findViewById<View>(R.id.tm_next)?.alpha = if (nextUrls.isNotEmpty()) 1f else 0.35f
+        view.findViewById<View>(R.id.tm_next)?.alpha = 1f
         load(url, Resume.get(key).takeIf { !Resume.done(key) } ?: 0)
         creditsAsked = false; nextOff = false
         toastS(title)
