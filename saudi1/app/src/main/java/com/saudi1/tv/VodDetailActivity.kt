@@ -98,7 +98,8 @@ class VodDetailActivity : BaseActivity() {
         col.addView(castV, LinearLayout.LayoutParams(textW, ViewGroup.LayoutParams.WRAP_CONTENT))
         plotV = TextView(this).apply {
             // the whole story here (owner, 9 Dec 2026): bigger, brighter, on a darkened picture; a series keeps room for its seasons
-            textSize = 17f; setTextColor(0xFFF2F4F8.toInt()); maxLines = if (series) 6 else 12; ellipsize = TextUtils.TruncateAt.END; setPadding(0, dp(10), 0, 0)
+            // a series: 3 lines (owner, 16 Dec 2026: a long Arabic story pushed the episodes off the screen)
+            textSize = 17f; setTextColor(0xFFF2F4F8.toInt()); maxLines = if (series) 3 else 12; ellipsize = TextUtils.TruncateAt.END; setPadding(0, dp(10), 0, 0)
             setShadowLayer(6f, 0f, 1f, 0xE6000000.toInt())
             setLineSpacing(0f, 1.25f); textDirection = View.TEXT_DIRECTION_FIRST_STRONG; textAlignment = View.TEXT_ALIGNMENT_TEXT_START
         }
