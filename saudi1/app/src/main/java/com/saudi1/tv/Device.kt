@@ -172,7 +172,7 @@ object Device {
                 Secure.put("cams", cams?.toString() ?: "")
                 manual = false
                 if (changed) Api.groups = emptyList()
-            } else if (!manual && (st == "stopped" || st == "expired")) {
+            } else if (!manual && (st == "stopped" || st == "expired" || st == "deleted")) {
                 Prefs.pass = ""  // the owner stopped this device: no more channels until he turns it on again
                 Api.groups = emptyList()
             }

@@ -59,6 +59,7 @@
         show("setup"); setTimeout(activate, 10000); return;
       }
       st.lists = o.playlists && o.playlists.length ? o.playlists : [{ name: "", server: o.server, user: o.user, pass: o.pass }];
+      st.relay = o.relay || "";
       var want = LS.getItem("pl");
       st.pl = st.lists.filter(function (p) { return p.name === want; })[0] || st.lists[0];
       st.name = o.name || "";
@@ -155,6 +156,8 @@
     if (!key) st.kind = "live"; else st.kind = "vod";
     resumeKey = key || "";
     try { av.stop(); av.close(); } catch (e) { }
+    // through our relay server when the admin site says so (17 Dec 2026)
+    if (st.relay) url = st.relay + "/px?code=" + code() + "&u=" + encodeURIComponent(url);
     try {
       av.open(url);
       av.setDisplayRect(0, 0, 1920, 1080);
