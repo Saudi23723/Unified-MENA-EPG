@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-17T03:20:32.348Z",
+  "updated_at": "2026-12-17T03:25:42.556Z",
   "source": "Open-Meteo",
   "cities": [
     {
@@ -22,7 +22,7 @@
           "code": 80,
           "max": 9.6,
           "min": 5.8,
-          "rain": 50
+          "rain": 65
         },
         {
           "date": "2026-12-18",
@@ -93,14 +93,14 @@
           "code": 3,
           "max": 19.4,
           "min": 12.8,
-          "rain": 8
+          "rain": 10
         },
         {
           "date": "2026-12-18",
           "code": 3,
           "max": 19.6,
           "min": 13.2,
-          "rain": 0
+          "rain": 3
         },
         {
           "date": "2026-12-19",
@@ -242,7 +242,7 @@
           "code": 0,
           "max": 25.4,
           "min": 22.0,
-          "rain": 23
+          "rain": 18
         },
         {
           "date": "2026-12-19",
@@ -291,21 +291,21 @@
       "country": "بريطانيا",
       "latitude": 51.5074,
       "longitude": -0.1278,
-      "temperature_c": 6.4,
-      "humidity": 92,
-      "wind_speed": 8.3,
+      "temperature_c": 6.1,
+      "humidity": 90,
+      "wind_speed": 9.0,
       "rain_chance": 0,
       "condition": "غائم",
       "weather_code": 3,
       "observed_at": "2026-12-17T03:15",
-      "feels_c": 4.1,
+      "feels_c": 3.5,
       "utc_offset": 0,
       "days": [
         {
           "date": "2026-12-17",
           "code": 51,
           "max": 10.0,
-          "min": 6.2,
+          "min": 5.9,
           "rain": 31
         },
         {
@@ -352,7 +352,7 @@
         }
       ],
       "today_max": 10.0,
-      "today_min": 6.2,
+      "today_min": 5.9,
       "sunrise": "08:01",
       "sunset": "15:52",
       "uv": 0
@@ -363,20 +363,20 @@
       "latitude": 53.4808,
       "longitude": -2.2426,
       "temperature_c": 5.4,
-      "humidity": 88,
-      "wind_speed": 11.5,
+      "humidity": 86,
+      "wind_speed": 12.2,
       "rain_chance": 0,
-      "condition": "غائم جزئياً",
-      "weather_code": 2,
+      "condition": "غائم",
+      "weather_code": 3,
       "observed_at": "2026-12-17T03:15",
-      "feels_c": 2.2,
+      "feels_c": 2.1,
       "utc_offset": 0,
       "days": [
         {
           "date": "2026-12-17",
-          "code": 51,
+          "code": 3,
           "max": 9.7,
-          "min": 4.7,
+          "min": 4.6,
           "rain": 20
         },
         {
@@ -423,7 +423,7 @@
         }
       ],
       "today_max": 9.7,
-      "today_min": 4.7,
+      "today_min": 4.6,
       "sunrise": "08:20",
       "sunset": "15:49",
       "uv": 0
