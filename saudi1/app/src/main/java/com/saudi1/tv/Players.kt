@@ -44,7 +44,7 @@ object Players {
             .setEnableDecoderFallback(true)
             .setMediaCodecSelector(selector)
         val b = ExoPlayer.Builder(ctx, renderers)
-            .setMediaSourceFactory(DefaultMediaSourceFactory(DefaultDataSource.Factory(ctx, OkHttpDataSource.Factory(if (offAir) App.http.newBuilder().addInterceptor(OffAir.interceptor).build() else App.http)))
+            .setMediaSourceFactory(DefaultMediaSourceFactory(DefaultDataSource.Factory(ctx, OkHttpDataSource.Factory(App.http.newBuilder().apply { if (offAir) addInterceptor(OffAir.interceptor) }.addInterceptor(Relay.interceptor).build())))
                 // the provider's off-air file is not asked for again 3 times (that took 6 s): the switch comes at once
                 .apply { if (offAir) setLoadErrorHandlingPolicy(object : androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy() {
                     override fun getRetryDelayMsFor(info: androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy.LoadErrorInfo): Long =

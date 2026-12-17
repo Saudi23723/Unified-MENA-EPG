@@ -165,6 +165,9 @@ object Device {
                 if (vc.isNotBlank()) { if (vc != Vpn.conf) { Vpn.conf = vc; Vpn.wanted = true } }
                 else if (Vpn.conf.isNotBlank()) { Vpn.stop(App.app); Vpn.conf = ""; Vpn.wanted = false }
                 // the home cameras the owner gave this device (Live Home, 9 Dec 2026); none = the button goes
+                // through our relay server or straight from the provider (the admin site's switch, 17 Dec 2026)
+                val rl = o.optString("relay")
+                if (rl != Relay.base) { Relay.base = rl; Api.forgetDirect() }
                 val cams = o.optJSONObject("cams")
                 Secure.put("cams", cams?.toString() ?: "")
                 manual = false

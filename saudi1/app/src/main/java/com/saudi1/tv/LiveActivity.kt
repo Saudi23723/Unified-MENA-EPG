@@ -789,7 +789,7 @@ class LiveActivity : BaseActivity() {
         val fps = if (f.frameRate > 1) f.frameRate.toInt().toString() else ""
         val m = f.sampleMimeType ?: ""
         val co = when { m.contains("hevc") -> " HEVC"; m.contains("avc") -> " H.264"; else -> "" }
-        return "   ·   $res$fps$co"
+        return "   ·   $res$fps$co" + (if (Relay.on) "   ·   🚀 SERVER" else "")
     }
 
     private fun showBanner() {
