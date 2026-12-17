@@ -94,7 +94,7 @@ class PlayerActivity : BaseActivity() {
                 topSe.text = seOf(title); topSe.visibility = if (topSe.text.isEmpty()) View.GONE else View.VISIBLE
                 topTitle.text = nameOf(title)
                 fillChips(); showPlot(); drawMarks(); tickLeft(); playIcon()
-            } else if (rowMode) leaveRow()
+            } else { if (rowMode) leaveRow(); if (scrubMode) leaveScrub() }
             topBar.animate().alpha(if (v == View.VISIBLE) 1f else 0f).setDuration(180).start()
         })
         // a series: its sound is listened to for the intro (IntroPrint); a film: the player as always
@@ -420,6 +420,33 @@ class PlayerActivity : BaseActivity() {
         }
         // ▼ once (the bar up): the buttons of the bar can be chosen; ◀ ▶ move, OK presses, ▼ the episodes / the story,
         // ▲ or Back back to the line (owner, 16 Dec 2026)
+        // on the line (▲ from the buttons): ◀ ▶ move through the episode (held: faster), OK plays / pauses,
+        // ▼ back to the buttons, ▲ / Back off the line (owner, 16 Dec 2026)
+        if (scrubMode) {
+            val down = e.action == KeyEvent.ACTION_DOWN
+            when (e.keyCode) {
+                KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT -> {
+                    if (down) {
+                        val step = when { e.repeatCount > 20 -> 60_000L; e.repeatCount > 6 -> 30_000L; else -> 10_000L }
+                        val dir = if (e.keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) 1 else -1
+                        val max = if (player.duration > 0) player.duration - 1000 else Long.MAX_VALUE
+                        scrubTo = ((if (scrubTo >= 0) scrubTo else player.currentPosition) + dir * step).coerceIn(0, max)
+                        showSeek(scrubTo); view.showController()
+                    } else if (scrubTo >= 0) {
+                        player.seekTo(scrubTo); scrubTo = -1
+                        seekJob = lifecycleScope.launch { delay(900); seekLabel.visibility = View.GONE }
+                    }
+                    return true
+                }
+                KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> {
+                    if (!down && !e.isCanceled) { if (player.playWhenReady) player.pause() else player.play(); view.showController() }
+                    return true
+                }
+                KeyEvent.KEYCODE_DPAD_DOWN -> { if (down && e.repeatCount == 0) { leaveScrub(); enterRow() }; return true }
+                KeyEvent.KEYCODE_DPAD_UP -> { if (down && e.repeatCount == 0) leaveScrub(); return true }
+                KeyEvent.KEYCODE_BACK -> { if (!down) leaveScrub(); return true }
+            }
+        }
         // paused with the bar up: ◀ ▶ go along the bar's buttons (owner, 16 Dec 2026), never seek
         if (!rowMode && barShown && !overlayOpen && nextBox == null && skipBtn == null && askBox == null &&
             (e.keyCode == KeyEvent.KEYCODE_DPAD_LEFT || e.keyCode == KeyEvent.KEYCODE_DPAD_RIGHT)) {
@@ -430,7 +457,7 @@ class PlayerActivity : BaseActivity() {
             val down = e.action == KeyEvent.ACTION_DOWN
             when (e.keyCode) {
                 KeyEvent.KEYCODE_BACK -> { if (!down) leaveRow(); return true }
-                KeyEvent.KEYCODE_DPAD_UP -> { if (down && e.repeatCount == 0) leaveRow(); return true }
+                KeyEvent.KEYCODE_DPAD_UP -> { if (down && e.repeatCount == 0) { leaveRow(); enterScrub() }; return true }
                 KeyEvent.KEYCODE_DPAD_DOWN -> { if (down && e.repeatCount == 0) { leaveRow(); tray() }; return true }
                 KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT -> {
                     if (down) rowStep(if (e.keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) 1 else -1)
@@ -858,6 +885,26 @@ class PlayerActivity : BaseActivity() {
         val vs = rowIds.toList().mapNotNull { view.findViewById<View>(it)?.takeIf { v -> v.visibility == View.VISIBLE } }
         vs.forEach { it.isFocusable = true }
         view.findViewById<View>(androidx.media3.ui.R.id.exo_play_pause)?.requestFocus()
+    }
+
+    // ---- the line chosen (▲ from the buttons): it turns green and its dot grows ----
+    private var scrubMode = false
+    private var scrubTo = -1L
+    private fun enterScrub() {
+        scrubMode = true; scrubTo = -1
+        view.controllerShowTimeoutMs = 0; view.showController()
+        view.findViewById<androidx.media3.ui.DefaultTimeBar>(androidx.media3.ui.R.id.exo_progress)?.apply {
+            setPlayedColor(TvUi.FOCUS); setScrubberColor(TvUi.FOCUS); showScrubber(); scaleY = 1.35f
+        }
+    }
+    private fun leaveScrub() {
+        if (!scrubMode) return
+        scrubMode = false
+        if (scrubTo >= 0) { player.seekTo(scrubTo); scrubTo = -1 }
+        view.findViewById<androidx.media3.ui.DefaultTimeBar>(androidx.media3.ui.R.id.exo_progress)?.apply {
+            setPlayedColor(0xFFFFFFFF.toInt()); setScrubberColor(0xFFFFFFFF.toInt()); scaleY = 1f
+        }
+        view.controllerShowTimeoutMs = barTimeout(); if (barShown) view.showController()
     }
 
     /** the bar goes 2 s after Play; while paused it stays until Play (owner, 16 Dec 2026). 0 = never hides by itself */
