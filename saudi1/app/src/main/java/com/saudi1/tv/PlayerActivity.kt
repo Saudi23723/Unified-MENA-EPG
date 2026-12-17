@@ -860,8 +860,8 @@ class PlayerActivity : BaseActivity() {
         view.findViewById<View>(androidx.media3.ui.R.id.exo_play_pause)?.requestFocus()
     }
 
-    /** the bar goes after 2 s while playing, 6 s while paused (owner, 16 Dec 2026) */
-    private fun barTimeout() = if (player.playWhenReady) 2000 else 6000
+    /** the bar goes 2 s after Play; while paused it stays until Play (owner, 16 Dec 2026). 0 = never hides by itself */
+    private fun barTimeout() = if (player.playWhenReady) 2000 else 0
 
     /** one button along the bar (◀ −1, ▶ +1), from the one chosen (Play when none) */
     private fun rowStep(dir: Int) {
