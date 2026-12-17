@@ -114,7 +114,7 @@ class PlayerActivity : BaseActivity() {
         // the time line down over the buttons, owner 1 Dec 2026)
         view.setShowRewindButton(true); view.setShowFastForwardButton(true); view.setControllerAnimationEnabled(false)
         // the remote: ◀ ▶ always move 10 s (faster when held), OK = pause / play — the bar shows by itself only then
-        view.controllerAutoShow = false; view.useController = true; view.controllerShowTimeoutMs = 3500
+        view.controllerAutoShow = false; view.useController = true; view.controllerShowTimeoutMs = 2000
         // the ⚙ on the player's bar opens this app's options (picture, audio, subtitles, speed...), not the small built-in menu
         view.findViewById<View>(androidx.media3.ui.R.id.exo_settings)?.setOnClickListener { options() }
         view.findViewById<View>(R.id.tm_prev)?.setOnClickListener { player.seekTo(0); player.play() }
@@ -149,7 +149,11 @@ class PlayerActivity : BaseActivity() {
                 }
                 android.widget.Toast.makeText(this@PlayerActivity, "Could not play this (${error.errorCodeName})", android.widget.Toast.LENGTH_LONG).show()
             }
-            override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) { playIcon(); view.post { playIcon() } }
+            override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+                playIcon(); view.post { playIcon() }
+                view.controllerShowTimeoutMs = barTimeout()
+                if (barShown) view.showController()   // the count starts again with the new time
+            }
             override fun onIsPlayingChanged(isPlaying: Boolean) {
                 if (isPlaying) { reconnects = 0; player.setSeekParameters(androidx.media3.exoplayer.SeekParameters.DEFAULT) }
                 sessionState(); playIcon()
@@ -417,7 +421,7 @@ class PlayerActivity : BaseActivity() {
         // ▼ once (the bar up): the buttons of the bar can be chosen; ◀ ▶ move, OK presses, ▼ the episodes / the story,
         // ▲ or Back back to the line (owner, 16 Dec 2026)
         // paused with the bar up: ◀ ▶ go along the bar's buttons (owner, 16 Dec 2026), never seek
-        if (!rowMode && barShown && !player.playWhenReady && !overlayOpen && nextBox == null && skipBtn == null && askBox == null &&
+        if (!rowMode && barShown && !overlayOpen && nextBox == null && skipBtn == null && askBox == null &&
             (e.keyCode == KeyEvent.KEYCODE_DPAD_LEFT || e.keyCode == KeyEvent.KEYCODE_DPAD_RIGHT)) {
             if (e.action == KeyEvent.ACTION_DOWN) { enterRow(); rowStep(if (e.keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) 1 else -1) }
             return true
@@ -775,8 +779,10 @@ class PlayerActivity : BaseActivity() {
         for (id in intArrayOf(R.id.tm_prev, androidx.media3.ui.R.id.exo_rew, androidx.media3.ui.R.id.exo_ffwd, R.id.tm_next, androidx.media3.ui.R.id.exo_play_pause)) {
             val b = view.findViewById<android.widget.ImageButton>(id) ?: continue
             val play = id == androidx.media3.ui.R.id.exo_play_pause
+            val plain = b.background
+            val green = android.graphics.drawable.GradientDrawable().apply { shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(TvUi.FOCUS) }
             b.setOnFocusChangeListener { v, f ->
-                b.backgroundTintList = if (f) android.content.res.ColorStateList.valueOf(TvUi.FOCUS) else null
+                b.background = if (f) green else plain
                 if (!play) { if (f) b.setColorFilter(0xFF0B0E14.toInt()) else b.clearColorFilter() }
                 v.animate().scaleX(if (f) 1.16f else 1f).scaleY(if (f) 1.16f else 1f).setDuration(110).start()
             }
@@ -847,12 +853,15 @@ class PlayerActivity : BaseActivity() {
 
     private fun enterRow() {
         rowMode = true
-        view.controllerShowTimeoutMs = 0
+        view.controllerShowTimeoutMs = barTimeout()
         view.showController()
         val vs = rowIds.toList().mapNotNull { view.findViewById<View>(it)?.takeIf { v -> v.visibility == View.VISIBLE } }
         vs.forEach { it.isFocusable = true }
         view.findViewById<View>(androidx.media3.ui.R.id.exo_play_pause)?.requestFocus()
     }
+
+    /** the bar goes after 2 s while playing, 6 s while paused (owner, 16 Dec 2026) */
+    private fun barTimeout() = if (player.playWhenReady) 2000 else 6000
 
     /** one button along the bar (◀ −1, ▶ +1), from the one chosen (Play when none) */
     private fun rowStep(dir: Int) {
@@ -870,7 +879,7 @@ class PlayerActivity : BaseActivity() {
         if (!rowMode) return
         rowMode = false
         rowIds.forEach { id -> view.findViewById<View>(id)?.let { it.clearFocus(); it.isFocusable = false } }
-        view.controllerShowTimeoutMs = 3500
+        view.controllerShowTimeoutMs = barTimeout()
         if (barShown) view.showController()
     }
 
