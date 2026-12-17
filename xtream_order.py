@@ -310,7 +310,8 @@ SWAP_STREAM = {
 # playlist -> [(channel name, group name, place from 1)]. The channel stays in its own group as well.
 # owner, 17 Nov 2026: FOX WEATHER also in the USA group, 4th.
 COPIES = {
-    "strong": [(r"^US:\s*FOX\s+WEATHER$", r"^🇺🇲 \| USA$", 4)],
+    # owner, 17 Dec 2026: FOX WEATHER first in USA and in FOX (its RAW copy right before it)
+    "strong": [(r"^US:\s*FOX\s+WEATHER$", r"^🇺🇲 \| USA$", 1)],
     # owner, 1 Dec 2026: "fox weather 4th on Argon as well"
     "argon": [(r"^FOX\s+Weather(\s+FHD)?$", r"^🇺🇲 \| USA$", 4)],
 }
