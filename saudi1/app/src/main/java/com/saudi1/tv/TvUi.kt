@@ -17,7 +17,7 @@ import android.widget.TextView
  *  the focused row white. Only views: nothing here touches the player. */
 object TvUi {
     /** the colour of what is chosen in the players (owner, 16 Dec 2026: "a professional colour", the app's green) */
-    const val FOCUS = 0xFF00D68F.toInt()
+    const val FOCUS = 0xFF00A8E1.toInt()
 
     /** id: the tile's name for Customize when its label changes (Record / Stop rec.); empty = the label */
     class Tile(val icon: String, val label: String, val value: String, val id: String = "", val action: () -> Unit) {
@@ -216,10 +216,10 @@ object TvUi {
     private fun radio(a: Activity, on: Boolean, focused: Boolean): android.graphics.drawable.Drawable {
         val ring = GradientDrawable().apply {
             shape = GradientDrawable.OVAL; setColor(0)
-            setStroke(dp(a, 2f), when { on -> 0xFF10B981.toInt(); focused -> 0xFF333333.toInt(); else -> 0xB3FFFFFF.toInt() })
+            setStroke(dp(a, 2f), when { on -> 0xFF00A8E1.toInt(); focused -> 0xFF333333.toInt(); else -> 0xB3FFFFFF.toInt() })
         }
         if (!on) return ring
-        val dot = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0xFF10B981.toInt()) }
+        val dot = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0xFF00A8E1.toInt()) }
         return LayerDrawable(arrayOf(ring, dot)).apply { val i = dp(a, 5f); setLayerInset(1, i, i, i, i) }
     }
 
