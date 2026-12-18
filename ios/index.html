@@ -391,9 +391,11 @@ header h1{flex:1;margin:0;font-size:20px;font-weight:700;white-space:nowrap;over
   // a film in a Matroska (MKV) box, often called .mp4 by the provider (Argon, 2 Dec 2026): Safari cannot open the box,
   // so mkv.js takes the picture and the sound out of it as it plays and hands them to Safari in MP4 (nothing re-encoded)
   function tryMkv(why) {
-    if (st.mkvTried || live || !st.url || !window.MKV || !MKV.supported() || location.protocol !== "https:") return false;
+    if (st.mkvTried || live || !st.url || !window.MKV || !MKV.supported()) return false;
     st.mkvTried = true; clearTimeout(stallT); msg("Opening…");
-    var via = pxBase() + "?code=" + code() + "&u=" + encodeURIComponent(st.url), raw = st.url;
+    // on our own http site (saudi1tv.uk, 18 Dec 2026) the file is read straight from the provider on the viewer's own
+    // internet (a provider refuses our server's address); over https it has to come through our server
+    var raw = st.url, via = location.protocol === "https:" ? pxBase() + "?code=" + code() + "&u=" + encodeURIComponent(raw) : raw;
     fetch(via, { headers: { Range: "bytes=0-3" } }).then(function (r) { return r.arrayBuffer(); }).then(function (ab) {
       if (cur !== "play" || st.url !== raw) return;
       var b = new Uint8Array(ab);
@@ -422,8 +424,9 @@ header h1{flex:1;margin:0;font-size:20px;font-weight:700;white-space:nowrap;over
     var fx = (String(st.url || "").match(/\.(\w{2,4})(?:$|\?)/) || [, ""])[1];
     // a film Safari cannot read (an MKV file, even one the provider calls .mp4: Argon, 2 Dec 2026) plays in the free
     // VLC app: the same link through our server, handed to VLC
-    if (!live && st.url && location.protocol === "https:") {
-      var via = pxBase() + "?code=" + code() + "&u=" + encodeURIComponent(st.url);
+    if (!live && st.url) {
+      // on the http site VLC gets the provider's own link (VLC plays it on the phone's own internet)
+      var via = location.protocol === "https:" ? pxBase() + "?code=" + code() + "&u=" + encodeURIComponent(st.url) : st.url;
       var a = $("vlc"); a.href = "vlc-x-callback://x-callback-url/stream?url=" + encodeURIComponent(via); a.classList.remove("hide");
     }
     msg((live ? "This channel is not available right now" : "This video cannot play on iPhone / iPad (its format is not supported by Safari).\nIt plays in the free VLC app") + (why ? "\n(" + why + (fx && !live ? " · ." + fx : "") + ")" : ""));
