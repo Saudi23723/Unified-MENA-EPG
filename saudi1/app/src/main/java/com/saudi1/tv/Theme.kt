@@ -13,8 +13,8 @@ object Theme {
             val tile: Int, val focus: Int, val ink: Int, val accent: Int, val band: IntArray = intArrayOf(), val smooth: Boolean = false)
 
     val all = listOf(
-        T("default", "SAUDI.TV (default)", 0xFF0B1222.toInt(), 0xFF070A12.toInt(), 0x2610B981, 0x228B5CF6,
-            0xFF16284A.toInt(), 0xFFF4F6FB.toInt(), 0xFF0D1A30.toInt(), 0xFF00D68F.toInt()),
+        T("default", "SAUDI.TV (default)", 0xFF16212B.toInt(), 0xFF070A12.toInt(), 0x2600A8E1, 0x221B4F72,
+            0xFF1B2733.toInt(), 0xFFF4F6FB.toInt(), 0xFF0F171E.toInt(), 0xFF00A8E1.toInt()),
         // the other themes removed (owner, 2 Dec 2026: "remove all themes, keep only the default one"): a theme saved
         // on a device falls back to this one (now: the first in the list)
     )

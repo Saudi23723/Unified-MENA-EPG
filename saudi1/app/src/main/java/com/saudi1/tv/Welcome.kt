@@ -55,14 +55,14 @@ object Welcome {
             alpha = 0f
             stage.addView(this, FrameLayout.LayoutParams(size.toInt(), size.toInt(), Gravity.NO_GRAVITY).apply { leftMargin = gx; topMargin = gy })
         }
-        val g1 = glow(0x6610B981, w * 0.75f, (-w * 0.12f).toInt(), (-w * 0.18f).toInt())
+        val g1 = glow(0x6600A8E1, w * 0.75f, (-w * 0.12f).toInt(), (-w * 0.18f).toInt())
         val g2 = glow(0x553B82F6, w * 0.65f, (w * 0.45f).toInt(), (w * 0.05f).toInt())
 
         val col = LinearLayout(a).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; setPadding(dp(16f), 0, dp(16f), 0) }
         stage.addView(col, FrameLayout.LayoutParams(-1, -2, Gravity.CENTER))
 
         val logo = TextView(a).apply {
-            text = SpannableString("SAUDI.TV").apply { setSpan(ForegroundColorSpan(0xFF10B981.toInt()), 5, 8, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE) }
+            text = SpannableString("SAUDI.TV").apply { setSpan(ForegroundColorSpan(0xFF00A8E1.toInt()), 5, 8, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE) }
             textSize = 30f * k; setTextColor(0xFFFFFFFF.toInt()); typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
             letterSpacing = 0.6f; alpha = 0f; gravity = Gravity.CENTER
         }
@@ -78,7 +78,7 @@ object Welcome {
         val first = !App.prefs.getBoolean("welcomed", false)
         val head = if (who == null) "Welcome" else "Welcome $who"
         val name = TextView(a).apply {
-            text = SpannableString(head).apply { if (who != null) setSpan(ForegroundColorSpan(0xFF34D399.toInt()), head.length - who.length, head.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE) }
+            text = SpannableString(head).apply { if (who != null) setSpan(ForegroundColorSpan(0xFF5CC8F0.toInt()), head.length - who.length, head.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE) }
             textSize = 56f * k; setTextColor(0xFFFFFFFF.toInt()); typeface = Typeface.create("sans-serif-light", Typeface.NORMAL)
             alpha = 0f; translationY = dp(28f).toFloat(); gravity = Gravity.CENTER
         }
@@ -102,7 +102,7 @@ object Welcome {
 
         // a fine line along the bottom fills while the welcome is on
         val bar = View(a).apply {
-            background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(0x0010B981, 0xFF10B981.toInt(), 0x0010B981))
+            background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(0x0000A8E1, 0xFF00A8E1.toInt(), 0x0000A8E1))
             alpha = 0.95f
         }
         stage.addView(bar, FrameLayout.LayoutParams((w * 0.3f).toInt(), dp(3f), Gravity.BOTTOM))
@@ -162,7 +162,7 @@ object Welcome {
                     stage.postDelayed(this, 450)
                 } else {
                     info.animate().alpha(0f).setDuration(220).withEndAction {
-                        info.text = "✓  Your entertainment is ready"; info.setTextColor(0xFF34D399.toInt())
+                        info.text = "✓  Your entertainment is ready"; info.setTextColor(0xFF5CC8F0.toInt())
                         info.animate().alpha(1f).setDuration(380).start()
                     }.start()
                     bar.animate().cancel(); anims.forEach { if (it is ObjectAnimator && it.target === bar) it.cancel() }

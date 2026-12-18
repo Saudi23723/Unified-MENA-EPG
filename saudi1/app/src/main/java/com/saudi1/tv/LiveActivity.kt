@@ -567,7 +567,7 @@ class LiveActivity : BaseActivity() {
             if (secs.isNotEmpty()) b.addView(num, FrameLayout.LayoutParams(-1, -1).apply { topMargin = px(4f) })
             fun paint(f: Boolean) {
                 b.background = android.graphics.drawable.GradientDrawable().apply { shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(if (f) TvUi.FOCUS else if (big) white else 0x2EFFFFFF) }
-                val fg = if (f || big) 0xFF0B0E14.toInt() else white
+                val fg = if (f || big) 0xFF0F171E.toInt() else white
                 ic.imageTintList = android.content.res.ColorStateList.valueOf(fg); num.setTextColor(fg)
                 b.animate().scaleX(if (f) 1.14f else 1f).scaleY(if (f) 1.14f else 1f).setDuration(110).start()
             }
@@ -593,7 +593,7 @@ class LiveActivity : BaseActivity() {
             }
             fun paintL(f: Boolean) {
                 live.background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = px(30f).toFloat(); setColor(if (f) TvUi.FOCUS else 0x2EFFFFFF) }
-                live.setTextColor(if (f) 0xFF0B0E14.toInt() else white)
+                live.setTextColor(if (f) 0xFF0F171E.toInt() else white)
                 live.animate().scaleX(if (f) 1.08f else 1f).scaleY(if (f) 1.08f else 1f).setDuration(110).start()
             }
             paintL(false); live.setOnFocusChangeListener { _, f -> paintL(f) }
@@ -946,7 +946,7 @@ class LiveActivity : BaseActivity() {
             a?.channelCount?.takeIf { it > 0 }?.let { when (it) { 1 -> "MONO"; 2 -> "STEREO"; 6 -> "5.1"; 8 -> "7.1"; else -> "${it} CH" } }
         ).forEach { t ->
             head.addView(TextView(this).apply {
-                text = t; textSize = 11f; typeface = bold; setTextColor(0xFF0B0E14.toInt()); setPadding(px(6f), px(1f), px(6f), px(1f))
+                text = t; textSize = 11f; typeface = bold; setTextColor(0xFF0F171E.toInt()); setPadding(px(6f), px(1f), px(6f), px(1f))
                 background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = px(4f).toFloat(); setColor(0xE6FFFFFF.toInt()) }
             }, android.widget.LinearLayout.LayoutParams(-2, -2).apply { marginStart = px(10f) })
         }
@@ -1001,7 +1001,7 @@ class LiveActivity : BaseActivity() {
             val bar = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
                 max = 1000; progressDrawable = android.graphics.drawable.LayerDrawable(arrayOf(
                     android.graphics.drawable.GradientDrawable().apply { setColor(0x33FFFFFF) },
-                    android.graphics.drawable.ClipDrawable(android.graphics.drawable.GradientDrawable().apply { setColor(0xFF10B981.toInt()) }, android.view.Gravity.START, android.graphics.drawable.ClipDrawable.HORIZONTAL)
+                    android.graphics.drawable.ClipDrawable(android.graphics.drawable.GradientDrawable().apply { setColor(0xFF00A8E1.toInt()) }, android.view.Gravity.START, android.graphics.drawable.ClipDrawable.HORIZONTAL)
                 )).apply { setId(0, android.R.id.background); setId(1, android.R.id.progress) }
             }
             tile.addView(logo, android.widget.LinearLayout.LayoutParams(-1, px(30f)))
@@ -1010,7 +1010,7 @@ class LiveActivity : BaseActivity() {
             tile.addView(bar, android.widget.LinearLayout.LayoutParams(-1, px(3f)).apply { topMargin = px(6f) })
             fun paint(f: Boolean) {
                 tile.background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = px(12f).toFloat(); setColor(if (f) TvUi.FOCUS else 0x26FFFFFF) }
-                name.setTextColor(if (f) 0xFF0B0E14.toInt() else white); now.setTextColor(if (f) 0xCC0B0E14.toInt() else soft)
+                name.setTextColor(if (f) 0xFF0F171E.toInt() else white); now.setTextColor(if (f) 0xCC0F171E.toInt() else soft)
                 tile.animate().scaleX(if (f) 1.06f else 1f).scaleY(if (f) 1.06f else 1f).setDuration(120).start()
                 // the chosen one: its whole name (and what is on) runs along (owner, 16 Dec 2026)
                 for (t in listOf(name, now)) {
@@ -1540,10 +1540,10 @@ class LiveActivity : BaseActivity() {
             h.time.text = time.format(Date(p.start * 1000)) + " – " + time.format(Date(p.stop * 1000))
             val now = p.now()
             val next = !now && (i == 0 || items[i - 1].now())
-            val dark = 0xFF0D1A30.toInt()
+            val dark = 0xFF0F171E.toInt()
             when {
                 now -> h.itemView.setBackgroundResource(R.drawable.hp_now)
-                next -> h.itemView.setBackgroundColor(0xFF21406E.toInt())
+                next -> h.itemView.setBackgroundColor(0xFF25384A.toInt())
                 else -> h.itemView.background = null
             }
             h.title.setTextColor(if (now) dark else 0xFFFFFFFF.toInt()); h.time.setTextColor(if (now) dark else 0xFF9FB0CC.toInt())

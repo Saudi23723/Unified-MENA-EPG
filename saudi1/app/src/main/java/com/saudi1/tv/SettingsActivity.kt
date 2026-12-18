@@ -418,9 +418,9 @@ open class SettingsActivity : BaseActivity() {
 
     private fun paintNav(v: View, chosen: Boolean, focused: Boolean) {
         v.background = android.graphics.drawable.GradientDrawable().apply {
-            cornerRadius = 14 * d; setColor(when { focused -> 0xFFFFFFFF.toInt(); chosen -> 0x2610B981; else -> 0 })
+            cornerRadius = 14 * d; setColor(when { focused -> 0xFFFFFFFF.toInt(); chosen -> 0x2600A8E1; else -> 0 })
         }
-        (v as? LinearLayout)?.let { l -> for (k in 0 until l.childCount) (l.getChildAt(k) as? TextView)?.setTextColor(if (focused) 0xFF0B0E14.toInt() else if (chosen) 0xFF34D399.toInt() else 0xFFFFFFFF.toInt()) }
+        (v as? LinearLayout)?.let { l -> for (k in 0 until l.childCount) (l.getChildAt(k) as? TextView)?.setTextColor(if (focused) 0xFF0F171E.toInt() else if (chosen) 0xFF5CC8F0.toInt() else 0xFFFFFFFF.toInt()) }
     }
 
     private fun navItem(name: String, chosen: Boolean, arrow: Boolean, go: () -> Unit): View {
@@ -475,7 +475,7 @@ open class SettingsActivity : BaseActivity() {
             val sw = TextView(this).apply {
                 text = if (on) "ON" else "OFF"; textSize = 13f; setTypeface(typeface, Typeface.BOLD); gravity = Gravity.CENTER
                 setTextColor(if (on) 0xFF04140D.toInt() else 0xFFE5E7EB.toInt())
-                background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = 20 * d; setColor(if (on) 0xFF10B981.toInt() else 0xFF4B5563.toInt()) }
+                background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = 20 * d; setColor(if (on) 0xFF00A8E1.toInt() else 0xFF4B5563.toInt()) }
             }
             r.addView(sw, LinearLayout.LayoutParams((64 * d).toInt(), (30 * d).toInt()).apply { marginStart = (14 * d).toInt() })
         }
@@ -526,7 +526,7 @@ open class SettingsActivity : BaseActivity() {
                     setPadding((8 * d).toInt(), (2 * d).toInt(), (8 * d).toInt(), (2 * d).toInt())
                 }, android.widget.FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.START).apply { setMargins((12 * d).toInt(), (12 * d).toInt(), 0, 0) })
                 if (t.key == Theme.now.key) cell.addView(TextView(this).apply {
-                    text = "✓"; textSize = 15f; setTypeface(typeface, Typeface.BOLD); gravity = Gravity.CENTER; setTextColor(0xFF0B0E14.toInt())
+                    text = "✓"; textSize = 15f; setTypeface(typeface, Typeface.BOLD); gravity = Gravity.CENTER; setTextColor(0xFF0F171E.toInt())
                     background = android.graphics.drawable.GradientDrawable().apply { shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(0xFFFFFFFF.toInt()) }
                 }, android.widget.FrameLayout.LayoutParams((26 * d).toInt(), (26 * d).toInt(), Gravity.TOP or Gravity.END).apply { setMargins(0, (10 * d).toInt(), (10 * d).toInt(), 0) })
                 val ring = android.graphics.drawable.GradientDrawable().apply { cornerRadius = 11 * d; setStroke((3 * d).toInt(), 0xFFFFFFFF.toInt()) }

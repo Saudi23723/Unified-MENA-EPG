@@ -41,7 +41,7 @@ class ShowcaseActivity : BaseActivity() {
         val ph = minOf(resources.displayMetrics.heightPixels - dp(120), (resources.displayMetrics.widthPixels * 0.4f * 1.5f).toInt())
         row.addView(poster, LinearLayout.LayoutParams(ph * 2 / 3, ph))
         val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(56), 0, 0, 0) }
-        val label = TextView(this).apply { textSize = 17f * k; letterSpacing = 0.18f; setTextColor(0xFF10B981.toInt()); setTypeface(typeface, Typeface.BOLD) }
+        val label = TextView(this).apply { textSize = 17f * k; letterSpacing = 0.18f; setTextColor(0xFF00A8E1.toInt()); setTypeface(typeface, Typeface.BOLD) }
         val title = TextView(this).apply { textSize = 44f * k; setTextColor(0xFFFFFFFF.toInt()); setTypeface(typeface, Typeface.BOLD); maxLines = 3 }
         val meta = TextView(this).apply { textSize = 22f * k; setTextColor(0xFFFFC83D.toInt()) }
         val brand = TextView(this).apply { text = "SAUDI.TV"; textSize = 15f * k; letterSpacing = 0.3f; setTextColor(0x80FFFFFF.toInt()); setTypeface(typeface, Typeface.BOLD) }
