@@ -112,7 +112,8 @@ object Welcome {
             background = GradientDrawable().apply { cornerRadius = dp(24f).toFloat(); setStroke(dp(1.5f), 0x66FFFFFF) }
             setPadding(dp(26f), dp(10f), dp(26f), dp(10f))
         }
-        stage.addView(hint, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = dp(48f) })
+        // under the date in the same column, so on a phone (short screen) it can never sit on the date (owner, 18 Dec 2026)
+        col.addView(hint, LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(30f) })
 
         root.addView(stage, ViewGroup.LayoutParams(-1, -1))
         stage.requestFocus()
