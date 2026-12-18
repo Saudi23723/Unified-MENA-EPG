@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-18T04:05:02.629Z",
+  "updated_at": "2026-12-18T04:10:53.070Z",
   "source": "Open-Meteo",
   "cities": [
     {
@@ -434,13 +434,13 @@
       "latitude": 40.7128,
       "longitude": -74.006,
       "temperature_c": 0.4,
-      "humidity": 82,
+      "humidity": 78,
       "wind_speed": 7.3,
       "rain_chance": 0,
       "condition": "صافٍ",
       "weather_code": 0,
       "observed_at": "2026-12-17T23:00",
-      "feels_c": -3.1,
+      "feels_c": -3.2,
       "utc_offset": -18000,
       "days": [
         {
@@ -576,13 +576,13 @@
       "latitude": 41.8781,
       "longitude": -87.6298,
       "temperature_c": -0.4,
-      "humidity": 87,
+      "humidity": 84,
       "wind_speed": 9.8,
       "rain_chance": 0,
       "condition": "غائم",
       "weather_code": 3,
       "observed_at": "2026-12-17T22:00",
-      "feels_c": -4.3,
+      "feels_c": -4.4,
       "utc_offset": -21600,
       "days": [
         {
@@ -595,7 +595,7 @@
         {
           "date": "2026-12-18",
           "code": 3,
-          "max": 1.0,
+          "max": 0.8,
           "min": -3.3,
           "rain": 0
         },
@@ -647,18 +647,18 @@
       "latitude": 36.1699,
       "longitude": -115.1398,
       "temperature_c": 6.6,
-      "humidity": 39,
+      "humidity": 42,
       "wind_speed": 11.0,
       "rain_chance": 0,
       "condition": "صافٍ",
       "weather_code": 0,
       "observed_at": "2026-12-17T20:00",
-      "feels_c": 2.1,
+      "feels_c": 2.2,
       "utc_offset": -28800,
       "days": [
         {
           "date": "2026-12-17",
-          "code": 1,
+          "code": 0,
           "max": 15.3,
           "min": 1.1,
           "rain": 0
@@ -718,26 +718,26 @@
       "latitude": 32.7767,
       "longitude": -96.797,
       "temperature_c": 5.3,
-      "humidity": 63,
+      "humidity": 60,
       "wind_speed": 7.2,
       "rain_chance": 0,
       "condition": "صافٍ",
       "weather_code": 0,
       "observed_at": "2026-12-17T22:00",
-      "feels_c": 1.9,
+      "feels_c": 1.8,
       "utc_offset": -21600,
       "days": [
         {
           "date": "2026-12-17",
-          "code": 3,
+          "code": 1,
           "max": 13.9,
           "min": 3.8,
           "rain": 0
         },
         {
           "date": "2026-12-18",
-          "code": 3,
-          "max": 15.9,
+          "code": 0,
+          "max": 15.8,
           "min": 1.0,
           "rain": 0
         },
