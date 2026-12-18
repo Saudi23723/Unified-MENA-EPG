@@ -24,11 +24,6 @@
     <display-name lang="en">Hub Premier 6</display-name>
     <icon src="https://poster.starhubgo.com/Linear_Channels2/226_1920x1080_HTV.png?w=272" />
   </channel>
-  <programme start="20261217070000 +0000" stop="20261217080000 +0000" channel="HubPremier1.sg">
-    <title lang="en">THE CATCH-UP SHOW</title>
-    <desc lang="en">The Catch-Up Show is your chance to relive the 'best bits'  from across the Premier League week with a compilation of all PLP content and programming.</desc>
-    <category lang="en">Sport</category>
-  </programme>
   <programme start="20261217080000 +0000" stop="20261217083000 +0000" channel="HubPremier1.sg">
     <title lang="en">PL STORIES</title>
     <desc lang="en">PL Stories takes to the red carpet for a special evening celebrating the Premier League Hall of Fame, as two new inductees are unveiled and welcomed into one of football's most exclusive clubs. We meet the latest additions and hear what it means to have their extraordinary careers recognised alongside some of the greatest names in Premier League history.</desc>
@@ -676,6 +671,11 @@
   </programme>
   <programme start="20261221073000 +0000" stop="20261221080000 +0000" channel="HubPremier1.sg">
     <title lang="en">MATCH HIGHLIGHTS 26/27 MW16 Sunderland v Crystal Palace</title>
+    <desc lang="en">Each Premier League game from the 2026/27 season condensed into an individual 26-minute highlights show.</desc>
+    <category lang="en">Sport</category>
+  </programme>
+  <programme start="20261221080000 +0000" stop="20261221083000 +0000" channel="HubPremier1.sg">
+    <title lang="en">MATCH HIGHLIGHTS 26/27 MW16 Arsenal v Manchester United</title>
     <desc lang="en">Each Premier League game from the 2026/27 season condensed into an individual 26-minute highlights show.</desc>
     <category lang="en">Sport</category>
   </programme>
