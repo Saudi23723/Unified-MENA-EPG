@@ -1,0 +1,27 @@
+name: WARP check
+on: workflow_dispatch
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Sign up like the app and connect
+        run: |
+          sudo apt-get -qq update && sudo apt-get -qq install -y wireguard-tools >/dev/null
+          priv=$(wg genkey); pub=$(echo "$priv" | wg pubkey)
+          tos=$(date -u +%Y-%m-%dT%H:%M:%S.000Z)
+          code=$(curl -s -o reg.json -w '%{http_code}' -X POST https://api.cloudflareclient.com/v0a5641/reg \
+            -H 'User-Agent: 1.1.1.1/6.38.9-5641 (Android 16.0.0)' -H 'CF-Client-Version: a-6.38.9-5641' -H 'Content-Type: application/json' \
+            -d "{\"key\":\"$pub\",\"install_id\":\"\",\"fcm_token\":\"\",\"tos\":\"$tos\",\"model\":\"test\",\"serial_number\":\"\",\"locale\":\"en_US\",\"os_version\":\"16.0.0\",\"key_type\":\"curve25519\",\"tunnel_type\":\"wireguard\"}")
+          echo "sign-up HTTP $code"
+          python3 - <<'PY'
+          import json; o=json.load(open('reg.json')); c=o.get('config',{}); p=c.get('peers',[{}])[0]
+          print('endpoint', p.get('endpoint')); print('v4', c.get('interface',{}).get('addresses',{}).get('v4')); print('errors', o.get('errors'))
+          PY
+          v4=$(python3 -c "import json;print(json.load(open('reg.json'))['config']['interface']['addresses']['v4'])")
+          peer=$(python3 -c "import json;print(json.load(open('reg.json'))['config']['peers'][0]['public_key'])")
+          ep=$(python3 -c "import json;e=json.load(open('reg.json'))['config']['peers'][0]['endpoint'];print(e.get('host') or 'engage.cloudflareclient.com:2408')")
+          echo "using endpoint $ep"
+          printf "[Interface]\nPrivateKey = %s\nAddress = %s/32\n\n[Peer]\nPublicKey = %s\nAllowedIPs = 1.1.1.1/32, 104.16.0.0/12\nEndpoint = %s\nPersistentKeepalive = 25\n" "$priv" "$v4" "$peer" "$ep" > wg0.conf
+          sudo cp wg0.conf /etc/wireguard/wg0.conf && sudo wg-quick up wg0 && sleep 3 && sudo wg show | grep -E "handshake|transfer" || true
+          curl -s -m 15 https://1.1.1.1/cdn-cgi/trace | grep -E "warp|ip=|colo" || echo "no answer through WARP"
