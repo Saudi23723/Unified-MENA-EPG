@@ -39,7 +39,7 @@
                 <ImageButton android:id="@id/exo_rew" android:layout_width="44dp" android:layout_height="44dp" android:layout_marginEnd="16dp"
                     android:background="@drawable/tm_round_btn" android:focusable="false" android:src="@drawable/tm_ic_rew" android:scaleType="center"/>
                 <ImageButton android:id="@id/exo_play_pause" android:layout_width="62dp" android:layout_height="62dp" android:background="@drawable/tm_play_bg" android:focusable="false"
-                    android:tint="#0A1430" android:scaleType="fitCenter" android:padding="18dp"/>
+                    android:tint="#0B0E14" android:scaleType="fitCenter" android:padding="18dp"/>
                 <ImageButton android:id="@id/exo_ffwd" android:layout_width="44dp" android:layout_height="44dp" android:layout_marginStart="16dp"
                     android:background="@drawable/tm_round_btn" android:focusable="false" android:src="@drawable/tm_ic_ffwd" android:scaleType="center"/>
                 <ImageButton android:id="@+id/tm_next" android:layout_width="44dp" android:layout_height="44dp" android:layout_marginStart="16dp"

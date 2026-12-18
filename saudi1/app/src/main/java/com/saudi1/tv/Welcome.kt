@@ -55,37 +55,14 @@ object Welcome {
             alpha = 0f
             stage.addView(this, FrameLayout.LayoutParams(size.toInt(), size.toInt(), Gravity.NO_GRAVITY).apply { leftMargin = gx; topMargin = gy })
         }
-        val g1 = glow(0x664F7FE0, w * 0.75f, (-w * 0.12f).toInt(), (-w * 0.18f).toInt())
+        val g1 = glow(0x6610B981, w * 0.75f, (-w * 0.12f).toInt(), (-w * 0.18f).toInt())
         val g2 = glow(0x553B82F6, w * 0.65f, (w * 0.45f).toInt(), (w * 0.05f).toInt())
-        // the flag's stars, faint, over the top left, fading out (USA calm, owner 18 Dec 2026)
-        val stars = object : View(a) {
-            val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFFFFFFF.toInt() }
-            val path = android.graphics.Path()
-            override fun onDraw(c: android.graphics.Canvas) {
-                val cw = width * 0.44f; val ch = height * 0.6f; val dx = cw / 12f; val dy = ch / 10f
-                for (r in 0 until 9) for (k2 in 0 until (if (r % 2 == 0) 6 else 5)) {
-                    val x = dx * (1 + 2 * k2 + r % 2); val y = dy * (1 + r)
-                    val f = (1f - Math.hypot((x / (cw * 1.1f)).toDouble(), (y / (ch * 1.1f)).toDouble()).toFloat()).coerceAtLeast(0f)
-                    if (f <= 0f) continue
-                    p.alpha = (255 * 0.32f * Math.pow(f.toDouble(), 1.1).toFloat()).toInt()
-                    path.reset(); val rad = dy * 0.4f
-                    for (i in 0 until 10) { val an = -Math.PI / 2 + i * Math.PI / 5; val rr = if (i % 2 == 0) rad else rad * 0.382f
-                        val px = x + rr * Math.cos(an).toFloat(); val py = y + rr * Math.sin(an).toFloat(); if (i == 0) path.moveTo(px, py) else path.lineTo(px, py) }
-                    path.close(); c.drawPath(path, p)
-                }
-            }
-        }
-        stars.alpha = 0f
-        stage.addView(stars, FrameLayout.LayoutParams(-1, -1))
-        // and its stripes along the bottom
-        val stripes = Theme.band(a)
-        if (stripes != null) stage.addView(stripes, FrameLayout.LayoutParams(-1, dp(4f), Gravity.BOTTOM))
 
         val col = LinearLayout(a).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; setPadding(dp(16f), 0, dp(16f), 0) }
         stage.addView(col, FrameLayout.LayoutParams(-1, -2, Gravity.CENTER))
 
         val logo = TextView(a).apply {
-            text = Theme.logo()
+            text = SpannableString("SAUDI.TV").apply { setSpan(ForegroundColorSpan(0xFF10B981.toInt()), 5, 8, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE) }
             textSize = 30f * k; setTextColor(0xFFFFFFFF.toInt()); typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
             letterSpacing = 0.6f; alpha = 0f; gravity = Gravity.CENTER
         }
@@ -101,7 +78,7 @@ object Welcome {
         val first = !App.prefs.getBoolean("welcomed", false)
         val head = if (who == null) "Welcome" else "Welcome $who"
         val name = TextView(a).apply {
-            text = SpannableString(head).apply { if (who != null) setSpan(ForegroundColorSpan(0xFF4F7FE0.toInt()), head.length - who.length, head.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE) }
+            text = SpannableString(head).apply { if (who != null) setSpan(ForegroundColorSpan(0xFF34D399.toInt()), head.length - who.length, head.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE) }
             textSize = 56f * k; setTextColor(0xFFFFFFFF.toInt()); typeface = Typeface.create("sans-serif-light", Typeface.NORMAL)
             alpha = 0f; translationY = dp(28f).toFloat(); gravity = Gravity.CENTER
         }
@@ -125,7 +102,7 @@ object Welcome {
 
         // a fine line along the bottom fills while the welcome is on
         val bar = View(a).apply {
-            background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(0x004F7FE0, 0xFF4F7FE0.toInt(), 0x004F7FE0))
+            background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(0x0010B981, 0xFF10B981.toInt(), 0x0010B981))
             alpha = 0.95f
         }
         stage.addView(bar, FrameLayout.LayoutParams((w * 0.3f).toInt(), dp(3f), Gravity.BOTTOM))
@@ -158,7 +135,6 @@ object Welcome {
 
         // the timeline
         g1.animate().alpha(1f).setDuration(1400).setInterpolator(DecelerateInterpolator()).start()
-        stars.animate().alpha(1f).setDuration(1600).setInterpolator(DecelerateInterpolator()).start()
         g2.animate().alpha(1f).setDuration(1400).setStartDelay(250).setInterpolator(DecelerateInterpolator()).start()
         listOf(g1, g2).forEachIndexed { i, g ->
             anims += ObjectAnimator.ofFloat(g, View.SCALE_X, 1f, 1.12f).apply { duration = 3400L + i * 600; repeatMode = ValueAnimator.REVERSE; repeatCount = ValueAnimator.INFINITE; start() }
@@ -187,7 +163,7 @@ object Welcome {
                     stage.postDelayed(this, 450)
                 } else {
                     info.animate().alpha(0f).setDuration(220).withEndAction {
-                        info.text = "✓  Your entertainment is ready"; info.setTextColor(0xFF4F7FE0.toInt())
+                        info.text = "✓  Your entertainment is ready"; info.setTextColor(0xFF34D399.toInt())
                         info.animate().alpha(1f).setDuration(380).start()
                     }.start()
                     bar.animate().cancel(); anims.forEach { if (it is ObjectAnimator && it.target === bar) it.cancel() }
