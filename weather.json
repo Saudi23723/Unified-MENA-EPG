@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-18T17:31:08.608Z",
+  "updated_at": "2026-12-18T17:42:17.853Z",
   "source": "Open-Meteo",
   "cities": [
     {
@@ -434,13 +434,13 @@
       "latitude": 40.7128,
       "longitude": -74.006,
       "temperature_c": 5.7,
-      "humidity": 71,
+      "humidity": 67,
       "wind_speed": 8.4,
       "rain_chance": 0,
       "condition": "صافٍ",
       "weather_code": 0,
       "observed_at": "2026-12-18T12:30",
-      "feels_c": 2.5,
+      "feels_c": 2.3,
       "utc_offset": -18000,
       "days": [
         {
@@ -505,13 +505,13 @@
       "latitude": 34.0522,
       "longitude": -118.2437,
       "temperature_c": 17.4,
-      "humidity": 24,
+      "humidity": 25,
       "wind_speed": 9.4,
       "rain_chance": 0,
       "condition": "صافٍ",
       "weather_code": 0,
       "observed_at": "2026-12-18T09:30",
-      "feels_c": 13.4,
+      "feels_c": 13.5,
       "utc_offset": -28800,
       "days": [
         {
@@ -576,13 +576,13 @@
       "latitude": 41.8781,
       "longitude": -87.6298,
       "temperature_c": 0.9,
-      "humidity": 67,
+      "humidity": 59,
       "wind_speed": 12.0,
       "rain_chance": 0,
       "condition": "غائم",
       "weather_code": 3,
       "observed_at": "2026-12-18T11:30",
-      "feels_c": -3.5,
+      "feels_c": -3.7,
       "utc_offset": -21600,
       "days": [
         {
@@ -596,7 +596,7 @@
           "date": "2026-12-19",
           "code": 3,
           "max": 4.8,
-          "min": -5.1,
+          "min": -5.2,
           "rain": 9
         },
         {
@@ -647,7 +647,7 @@
       "latitude": 36.1699,
       "longitude": -115.1398,
       "temperature_c": 10.1,
-      "humidity": 42,
+      "humidity": 43,
       "wind_speed": 2.2,
       "rain_chance": 0,
       "condition": "صافٍ",
@@ -718,7 +718,7 @@
       "latitude": 32.7767,
       "longitude": -96.797,
       "temperature_c": 11.8,
-      "humidity": 59,
+      "humidity": 58,
       "wind_speed": 8.0,
       "rain_chance": 0,
       "condition": "صافٍ",
@@ -789,13 +789,13 @@
       "latitude": 37.7749,
       "longitude": -122.4194,
       "temperature_c": 9.6,
-      "humidity": 99,
+      "humidity": 97,
       "wind_speed": 2.6,
       "rain_chance": 0,
       "condition": "غائم",
       "weather_code": 3,
       "observed_at": "2026-12-18T09:30",
-      "feels_c": 9.1,
+      "feels_c": 9.0,
       "utc_offset": -28800,
       "days": [
         {
