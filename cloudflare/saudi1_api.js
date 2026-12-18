@@ -492,6 +492,7 @@ a.btn{display:block;margin-top:22px;background:#10b981;color:#04130d;font-weight
       if (p === "/" || p === "") return Response.redirect("http://saudi1tv.uk/tv/", 302);
       if (url.protocol === "https:" && (p === "/tv" || p.startsWith("/tv/"))) return Response.redirect("http://saudi1tv.uk" + p + url.search, 302);
     }
+    if (p === "/robots.txt") return new Response("User-agent: *\nDisallow: /\n", { headers: { "Content-Type": "text/plain" } });
     if (p === "/tv") return Response.redirect(url.origin + "/tv/", 301);
     if (p.startsWith("/tv/")) {
       const f = p.slice(4) || "index.html";
@@ -500,7 +501,7 @@ a.btn{display:block;margin-top:22px;background:#10b981;color:#04130d;font-weight
       if (!/^[a-z0-9_-]+\.[a-z0-9]+$/.test(f) || !types[ext]) return new Response("not found", { status: 404 });
       const r = await fetch("https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/main/ios/" + f, { cf: { cacheTtl: 120, cacheEverything: true } });
       if (!r.ok) return new Response("not found", { status: 404 });
-      return new Response(r.body, { headers: { "Content-Type": types[ext], "Cache-Control": "public, max-age=120" } });
+      return new Response(r.body, { headers: { "Content-Type": types[ext], "Cache-Control": "public, max-age=120", "X-Robots-Tag": "noindex, nofollow" } });
     }
     // the page sent to customers: how to install on a TV, an Android phone / tablet and an iPhone (owner, 21 Nov 2026)
     if (p === "/get" || p === "/get/" || p === "/download") {
@@ -604,7 +605,11 @@ a.btn{display:block;margin-top:22px;background:#10b981;color:#04130d;font-weight
         return json({ ok: true });
       }
       if (p === "/admin/api/devices") {
-        const r = await env.DB.prepare("SELECT code, created, seen, model, name, grp, playlist, expires, active, login IS NOT NULL AS has_login, tok, priv_seen, relay, ping_t FROM devices ORDER BY seen DESC").all();
+        // a code that was never activated and whose page stayed open under 30 s is a passer-by, not a customer: web
+        // crawlers and link previews open the web app once (owner, 18 Dec 2026: "these keep showing up"). A real
+        // customer waits on the code screen, which asks again every 8 s. Such leftovers go after a day.
+        await env.DB.prepare("DELETE FROM devices WHERE login IS NULL AND seen - created < 30000 AND seen < ?").bind(Date.now() - 86400000).run();
+        const r = await env.DB.prepare("SELECT code, created, seen, model, name, grp, playlist, expires, active, login IS NOT NULL AS has_login, tok, priv_seen, relay, ping_t FROM devices WHERE NOT (login IS NULL AND seen - created < 30000) ORDER BY seen DESC").all();
         const ex = await env.DB.prepare("SELECT code, playlist FROM extras").all();
         const by = {};
         for (const e of ex.results || []) (by[e.code] = by[e.code] || []).push(e.playlist);
