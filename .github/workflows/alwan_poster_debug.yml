@@ -2,6 +2,8 @@ name: Alwan poster look
 # grabs Alwan's day posters from its public Telegram page so a poster the guide could not read can be looked at
 # (owner, 18 Dec 2026: Alwan's guide empty today)
 on: workflow_dispatch
+permissions:
+  contents: write
 jobs:
   grab:
     runs-on: ubuntu-latest
@@ -22,5 +24,8 @@ jobs:
                       t=p.select_one("time"); open(f"p{n:02d}_{(t['datetime'][:16] if t else '').replace(':','')}.jpg","wb").write(d)
           print(n,"pictures")
           PY
-      - uses: actions/upload-artifact@v4
-        with: { name: posters, path: "*.jpg" }
+      - run: |
+          # kept on a side branch (not main), replaced each time
+          git init -q b && mv *.jpg b/ && cd b && git checkout -q -b alwan-posters
+          git -c user.name=bot -c user.email=bot@x add . && git -c user.name=bot -c user.email=bot@x commit -qm posters
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" alwan-posters
