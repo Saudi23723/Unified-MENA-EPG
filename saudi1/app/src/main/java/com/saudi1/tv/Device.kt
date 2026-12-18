@@ -162,7 +162,9 @@ object Device {
                 // the VPN is only what the owner put on the admin site for this device (owner, 11 Nov 2026: no VPN
                 // option at all on a device without one); taken off there = stopped and gone here
                 val vc = o.optString("vpn")
-                if (vc.isNotBlank()) { if (vc != Vpn.conf) { Vpn.conf = vc; Vpn.wanted = true } }
+                // "WARP" from the admin site: this device's own free Cloudflare WARP config (Warp.kt)
+                if (Warp.isWarp(vc)) { Warp.conf()?.let { w -> if (w != Vpn.conf) { Vpn.conf = w; Vpn.wanted = true } } }
+                else if (vc.isNotBlank()) { if (vc != Vpn.conf) { Vpn.conf = vc; Vpn.wanted = true } }
                 else if (Vpn.conf.isNotBlank()) { Vpn.stop(App.app); Vpn.conf = ""; Vpn.wanted = false }
                 // the home cameras the owner gave this device (Live Home, 9 Dec 2026); none = the button goes
                 // through our relay server or straight from the provider (the admin site's switch, 17 Dec 2026)
