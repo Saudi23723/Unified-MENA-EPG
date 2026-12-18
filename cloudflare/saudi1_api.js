@@ -14,7 +14,7 @@ const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, header
 const b64 = (u8) => btoa(String.fromCharCode(...new Uint8Array(u8)));
 const ub64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 
-let grpDone = false, tokDone = false, privSeenDone = false, relayDone = false, pingDone = false;
+let grpDone = false, tokDone = false, privSeenDone = false, relayDone = false, pingDone = false, purgeDone = false;
 // the owner's own relay server (Hetzner, Falkenstein; 17 Dec 2026): devices switched to it play through it
 const RELAY = "";   // the Hetzner relay was closed on 17 Dec 2026 (Strong refuses server addresses: 511)
 const AUTO_PRIVATE = true;
@@ -79,6 +79,20 @@ async function schema(db) {
   // own sign every minute counts as connected; any other call (a check, a guide) no longer does; 0 = it went away
   if (!pingDone) { try { await db.prepare("ALTER TABLE devices ADD COLUMN ping_t INTEGER").run(); } catch (e) {} pingDone = true; }
   if (!relayDone) { try { await db.prepare("ALTER TABLE devices ADD COLUMN relay INTEGER DEFAULT 0").run(); } catch (e) {} relayDone = true; }
+  // the owner (17 Dec 2026, 21:23): every device still waiting for activation taken off the admin site, once
+  if (!purgeDone) {
+    try {
+      if (!(await db.prepare("SELECT v FROM admin WHERE k='purge_pending_1217'").first())) {
+        const now = Date.now();
+        await db.batch([
+          db.prepare("INSERT OR REPLACE INTO gone (code, t) SELECT code, ? FROM devices WHERE login IS NULL OR playlist IS NULL").bind(now),
+          db.prepare("DELETE FROM devices WHERE login IS NULL OR playlist IS NULL"),
+          db.prepare("INSERT OR REPLACE INTO admin (k, v) VALUES ('purge_pending_1217', ?)").bind(String(now)),
+        ]);
+      }
+    } catch (e) {}
+    purgeDone = true;
+  }
 }
 
 async function key(env) {
