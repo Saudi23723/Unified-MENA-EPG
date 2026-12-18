@@ -77,12 +77,12 @@ html[lang=ar] [data-l=ar],html[lang=en] [data-l=en]{display:revert}
     <ol data-l="ar">
       <li>افتح هذا الرابط في <b>Safari</b>:<br><span class="link" id="u3"></span><button class="copy" data-c="u3">نسخ</button></li>
       <li>اضغط زر المشاركة <b>⬆︎</b> ثم <b>إضافة إلى الشاشة الرئيسية</b>.</li>
-      <li>افتح SAUDI.TV من الأيقونة الجديدة وسجّل بالبيانات اللي أرسلناها لك.</li>
+      <li>افتح SAUDI.TV من الأيقونة الجديدة، بيطلعلك <b>رقم من 8 أرقام</b>: ابعتلنا إياه ومنفعّلك.</li>
     </ol>
     <ol data-l="en">
       <li>Open this link in <b>Safari</b>:<br><span class="link" id="u3e"></span><button class="copy" data-c="u3e">Copy</button></li>
       <li>Tap Share <b>⬆︎</b>, then <b>Add to Home Screen</b>.</li>
-      <li>Open SAUDI.TV from the new icon and sign in with the details we sent you.</li>
+      <li>Open SAUDI.TV from the new icon: it shows an <b>8-digit code</b>. Send it to us and we activate it.</li>
     </ol>
   </section>
 
@@ -93,7 +93,7 @@ html[lang=ar] [data-l=ar],html[lang=en] [data-l=en]{display:revert}
 </main>
 <script>
 var o = location.origin;
-[["u1", o + "/apk"], ["u1e", o + "/apk"], ["u3", o + "/tv"], ["u3e", o + "/tv"]].forEach(function (x) { document.getElementById(x[0]).textContent = x[1]; });
+[["u1", o + "/apk"], ["u1e", o + "/apk"], ["u3", "http://saudi1tv.uk"], ["u3e", "http://saudi1tv.uk"]].forEach(function (x) { document.getElementById(x[0]).textContent = x[1]; });
 function lang(l) {
   document.documentElement.lang = l; document.documentElement.dir = l === "ar" ? "rtl" : "ltr";
   document.getElementById("bar").className = l === "ar" ? "on" : ""; document.getElementById("ben").className = l === "en" ? "on" : "";
