@@ -82,15 +82,15 @@ async function schema(db) {
   // own sign every minute counts as connected; any other call (a check, a guide) no longer does; 0 = it went away
   if (!pingDone) { try { await db.prepare("ALTER TABLE devices ADD COLUMN ping_t INTEGER").run(); } catch (e) {} pingDone = true; }
   if (!relayDone) { try { await db.prepare("ALTER TABLE devices ADD COLUMN relay INTEGER DEFAULT 0").run(); } catch (e) {} relayDone = true; }
-  // the owner (17 Dec 2026, 21:23): every device still waiting for activation taken off the admin site, once
+  // the owner (17 Dec 2026 21:23, again 18 Dec 07:24): every device still waiting for activation taken off the admin site, once
   if (!purgeDone) {
     try {
-      if (!(await db.prepare("SELECT v FROM admin WHERE k='purge_pending_1217'").first())) {
+      if (!(await db.prepare("SELECT v FROM admin WHERE k='purge_pending_1218'").first())) {
         const now = Date.now();
         await db.batch([
           db.prepare("INSERT OR REPLACE INTO gone (code, t) SELECT code, ? FROM devices WHERE login IS NULL OR playlist IS NULL").bind(now),
           db.prepare("DELETE FROM devices WHERE login IS NULL OR playlist IS NULL"),
-          db.prepare("INSERT OR REPLACE INTO admin (k, v) VALUES ('purge_pending_1217', ?)").bind(String(now)),
+          db.prepare("INSERT OR REPLACE INTO admin (k, v) VALUES ('purge_pending_1218', ?)").bind(String(now)),
         ]);
       }
     } catch (e) {}
@@ -620,8 +620,10 @@ a.btn{display:block;margin-top:22px;background:#10b981;color:#04130d;font-weight
         // a code that was never activated and whose page stayed open under 30 s is a passer-by, not a customer: web
         // crawlers and link previews open the web app once (owner, 18 Dec 2026: "these keep showing up"). A real
         // customer waits on the code screen, which asks again every 8 s. Such leftovers go after a day.
-        // (kept visible for now, with where each came from, so the owner can see who they are first)
-        const r = await env.DB.prepare("SELECT code, created, seen, model, name, grp, playlist, expires, active, login IS NOT NULL AS has_login, tok, priv_seen, relay, ping_t FROM devices ORDER BY seen DESC").all();
+        // a code never activated whose page stayed open under 30 s is a passer-by (crawler, scanner, link preview), not a
+        // customer waiting on the code screen (which asks every 8 s): not shown, and gone after a day (owner, 18 Dec 2026)
+        await env.DB.prepare("DELETE FROM devices WHERE login IS NULL AND seen - created < 30000 AND seen < ?").bind(Date.now() - 86400000).run();
+        const r = await env.DB.prepare("SELECT code, created, seen, model, name, grp, playlist, expires, active, login IS NOT NULL AS has_login, tok, priv_seen, relay, ping_t FROM devices WHERE NOT (login IS NULL AND seen - created < 30000) ORDER BY seen DESC").all();
         const ex = await env.DB.prepare("SELECT code, playlist FROM extras").all();
         const by = {};
         for (const e of ex.results || []) (by[e.code] = by[e.code] || []).push(e.playlist);
