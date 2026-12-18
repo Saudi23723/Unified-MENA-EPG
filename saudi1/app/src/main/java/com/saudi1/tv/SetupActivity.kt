@@ -72,7 +72,7 @@ class SetupActivity : AppCompatActivity() {
         pay.setTextColor(getColorStateList(R.color.on_focus))
         lifecycleScope.launch {
             val o = withContext(Dispatchers.IO) { Device.payInfo() } ?: return@launch
-            pay.text = "💳  Buy access" + o.optString("price").let { if (it.isEmpty()) "" else "  ·  $it" }
+            pay.text = "💳  Pay now" + o.optString("price").let { if (it.isEmpty()) "" else "  ·  $it" }
             pay.visibility = android.view.View.VISIBLE
             pay.setOnClickListener {
                 val d = resources.displayMetrics.density
