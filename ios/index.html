@@ -354,7 +354,7 @@ header h1{flex:1;margin:0;font-size:20px;font-weight:700;white-space:nowrap;over
   window.nativeEnded = function (k) { if (k) LS.del("pos_" + k); };
   function play(url, title, k, from, isLive) {
     if (NATIVE) { live = isLive; NATIVE.postMessage({ url: url, title: title, live: !!isLive, from: from || 0, key: k || "" }); return; }
-    live = isLive; key = k || ""; retry = 0; st.fromMs = from || 0; st.mkvTried = false; if (st.mkv) { st.mkv.stop(); st.mkv = null; }
+    live = isLive; key = k || ""; retry = 0; st.fromMs = from || 0; st.mkvTried = false; st.hlsTried = false; st.orig = ""; if (st.mkv) { st.mkv.stop(); st.mkv = null; }
     // every provider link is http (probe, 25 Nov 2026: all 7 relays send the player to http port 80/8080), and a page
     // opened over https may not play http video (Safari just keeps loading): so the video always comes through our server
     st.viaPx = location.protocol === "https:";
@@ -416,6 +416,14 @@ header h1{flex:1;margin:0;font-size:20px;font-weight:700;white-space:nowrap;over
     // playing it directly did not work: once, try the same link through our server
     if (!st.viaPx && st.url) { st.viaPx = true; retry = 0; msg("Trying another route…"); var f = v.currentTime > 0 ? v.currentTime * 1000 : 0; setTimeout(function () { if (cur === "play") load(st.url, live ? 0 : f); }, 300); return; }
     if (st.mkv) { if (v.error) { st.mkv.stop(); st.mkv = null; done("MKV: media error " + v.error.code); } return; }
+    // an Xtream film asked for as .m3u8 (owner, 18 Dec 2026: "a free fix, without an app"): many panels cut the same film
+    // into HLS on their side, which Safari plays itself; tried once, straight from the provider, before the MKV player
+    if (!live && !st.hlsTried && /\/movie\/|\/series\//.test(st.url) && /\.(mkv|mp4|avi)(\?|$)/i.test(st.url)) {
+      st.hlsTried = true; st.orig = st.url; st.viaPx = location.protocol === "https:"; retry = 0; msg("Opening…");
+      var hu = st.url.replace(/\.(mkv|mp4|avi)(\?|$)/i, ".m3u8$2"), f0 = st.fromMs;
+      setTimeout(function () { if (cur === "play") load(hu, f0); }, 200); return;
+    }
+    if (st.orig) { st.url = st.orig; st.orig = ""; }
     if (tryMkv(why)) return;
     done(why);
   }
