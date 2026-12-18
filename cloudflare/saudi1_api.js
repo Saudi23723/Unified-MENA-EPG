@@ -93,56 +93,6 @@ async function open(env, s) {
   const [iv, ct] = s.split(".");
   return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: ub64(iv) }, await key(env), ub64(ct))));
 }
-// ---- Surfshark (owner, 17 Dec 2026: "like Nanomid", one subscription for every device) ----
-// The WireGuard keys are made here from the worker's own secret (key i = HMAC(ENC_KEY, "surfshark-i")): their
-// private halves never leave the worker; the public halves (/api/ss-pubs) were added once to the Surfshark account
-// (Manual setup -> WireGuard -> "I have a key pair"). A device gets a free key and the admin site picks its country;
-// /api/device builds the config with a server of that country from Surfshark's public server list.
-const SS_SLOTS = 30;
-const SS_PKCS8 = [0x30,0x2e,0x02,0x01,0x00,0x30,0x05,0x06,0x03,0x2b,0x65,0x6e,0x04,0x22,0x04,0x20];
-async function ssPriv(env, i) {
-  const k = await crypto.subtle.importKey("raw", ub64(env.ENC_KEY), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-  const b = new Uint8Array(await crypto.subtle.sign("HMAC", k, new TextEncoder().encode("surfshark-" + i)));
-  b[0] &= 248; b[31] &= 127; b[31] |= 64;
-  return b;
-}
-const stdB64 = (u8) => btoa(String.fromCharCode(...u8));
-async function ssPub(env, i) {
-  const pk = await crypto.subtle.importKey("pkcs8", new Uint8Array([...SS_PKCS8, ...(await ssPriv(env, i))]), { name: "X25519" }, true, ["deriveBits"]);
-  const j = await crypto.subtle.exportKey("jwk", pk);
-  return j.x.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - j.x.length % 4) % 4);
-}
-// a copy of Surfshark's list (18 Dec 2026), used when the live list can't be read from here
-const SS_FALLBACK = [["AL","Albania","Tirana","al-tia.prod.surfshark.com","l8EOWPyzt/njrb74CADY4VOhns/TbUN6KFTbytHcFQw="],["DZ","Algeria","Algiers","dz-alg.prod.surfshark.com","KyFFiO8bY3wZGpxJf7aqEH3TrG+Jj4ZfNOyh2oS7ICU="],["AD","Andorra","Andorra la Vella","ad-leu.prod.surfshark.com","alv2SqjLM8Aw5yz/7pGZydfALPfYzgwDquAe5dWX12s="],["AR","Argentina","Buenos Aires","ar-bua.prod.surfshark.com","JeHzAD4ZNXnFw4TdG37pi8bHPy6CQQqeRXK09pMHVyU="],["AM","Armenia","Yerevan","am-evn.prod.surfshark.com","B+aSYrw7JSq7b60uK0nrMQGCiJ48QwiUp/aoRpYX2lU="],["AU","Australia","Sydney","au-syd.prod.surfshark.com","Y5KM9kHdM0upMsIJWUQquOY1RgkWX69AHw/Dl5KyIk4="],["AT","Austria","Vienna","at-vie.prod.surfshark.com","dPZe8Jq3Hu0k07MDk+Y4+AS2XHSLYalyg91TSFXRYEA="],["AZ","Azerbaijan","Baku","az-bak.prod.surfshark.com","pvWYTFxIpqo25NGTertIIWnccS/sUQ6fIkqd8XJYzEI="],["BE","Belgium","Brussels","be-bru.prod.surfshark.com","9wZOjtwuKEc0GBcvc3xJQ4Kjo8G3EMXu6zJRzbanOjc="],["BA","Bosnia and Herzegovina","Sarajevo","ba-sjj.prod.surfshark.com","hsm/ps/uxcsVNzT3OmV/l7ZWv+TRIS+IM+N6/nTymkw="],["BR","Brazil","Sao Paulo","br-sao.prod.surfshark.com","IFTVXxhLEqVgZI/JGOPRtmrNUQW1DNljeBe8Ys7v90A="],["BG","Bulgaria","Sofia","bg-sof.prod.surfshark.com","LQFiCiZcPEoYasKRLbCfXp2fYYsj8wiMr/L9u6hYqSo="],["CA","Canada","Toronto","ca-tor.prod.surfshark.com","W9bzkcL3fiV64vDpB4pbrz8QafNn3y5P9Yc/kQvy4TA="],["HR","Croatia","Zagreb","hr-zag.prod.surfshark.com","nIQmC5T4H0HX4yA2u/Z5rrbLQDAOLA+kFCdt8S94xXg="],["CY","Cyprus","Nicosia","cy-nic.prod.surfshark.com","kEAQgNChxGgrzoKPpCPFJKh0L1/5rXIq08KSY4g26zY="],["CZ","Czech Republic","Prague","cz-prg.prod.surfshark.com","c1bfP+OBTj6WUe8NDH8d6nDTwpQicopfdkHFx3BIaSk="],["DK","Denmark","Copenhagen","dk-cph.prod.surfshark.com","peDjRPEdHHmo0hGootZ9f+MQCEXmziFkLhMTl2PeXRM="],["EG","Egypt","Cairo","eg-cai.prod.surfshark.com","EKaIyCUV8aqCtRkV6jfkU1IicE5ZaU2RC4VKAdgjOyA="],["EE","Estonia","Tallinn","ee-tll.prod.surfshark.com","CsdrT+WfcMRPhrOWgZeHj9DQiQtJfYFci94K5ztjr2E="],["FI","Finland","Helsinki","fi-hel.prod.surfshark.com","+nv/Z8I2VS0eRdZwkpQW3U9RmsboTz2MUF94jVg5w10="],["FR","France","Paris","fr-par.prod.surfshark.com","AsvLuvKKADdc67aA/vHA3vb61S6YnGGx2Pd4aP4wal8="],["GE","Georgia","Tbilisi","ge-tbs.prod.surfshark.com","L79E4IoaVZBXOyoMM82TvUIbiKlloRbUnT8R2Cl3PVM="],["DE","Germany","Frankfurt am Main","de-fra.prod.surfshark.com","fJDA+OA6jzQxfRcoHfC27xz7m3C8/590fRjpntzSpGo="],["DE","Germany","Berlin","de-ber.prod.surfshark.com","d3ldwEjnFcbLwD1o8uC5xC3DaSNek8DGeTpOb/h/IE4="],["GR","Greece","Athens","gr-ath.prod.surfshark.com","bXnjQGLhuauvBMg51YIAhwX40YqNL2ImyEub5DpHaBk="],["HK","Hong Kong","Hong Kong","hk-hkg.prod.surfshark.com","JYHdktdtuM7inbtsxRKSDpnBVTWQ5+QLZ/cWWmf4VRg="],["HU","Hungary","Budapest","hu-bud.prod.surfshark.com","Pk3+iZNP0uWkDTSmEHlUeSA3WyiFXLXgYgAQ5wNyIBk="],["IN","India","Mumbai","in-mum.prod.surfshark.com","nZBv1nNW6HSvjybgCO9TNHI1pkX+C6GjyAHUtkJRjRI="],["IE","Ireland","Dublin","ie-dub.prod.surfshark.com","TjYxodFNdGlefxnWqe9vWWJHnz3meYWWhiIJyU8rgg8="],["IT","Italy","Milan","it-mil.prod.surfshark.com","vIMHzH5FHdVkrhOOc0u/FySVhumaLC3XUk39Wk34LnE="],["JP","Japan","Tokyo","jp-tok.prod.surfshark.com","YJSjrc/WWOjQUyUi4iYcHb7LsWWoCY+2fK8/8VtC/BY="],["MA","Morocco","Rabat","ma-rab.prod.surfshark.com","Tl7KINtNnar9fVQD8LG2dswOEqSKmUP9ioimCjo6jHc="],["NL","Netherlands","Amsterdam","nl-ams.prod.surfshark.com","Lxg3jAOKcBA9tGBtB6vEWMFl5LUEB6AwOpuniYn1cig="],["NO","Norway","Oslo","no-osl.prod.surfshark.com","pXfZi2vsdd88qrnqh+bwqHG4IYD42pj3T1wCm3PIGmw="],["PK","Pakistan","Karachi","pk-khi.prod.surfshark.com","DLb7wUFYkOcx5iiNxbNquP5rH+EJdiQfrdFaQoojskU="],["PL","Poland","Warsaw","pl-waw.prod.surfshark.com","vBa3HK7QXietG64rHRLm085VMS2cAX2paeAaphB/SEU="],["PT","Portugal","Lisbon","pt-lis.prod.surfshark.com","JgYlpt7jFh0FV2QO0QQ3yFfsnqikUq977V3cObFGTQ4="],["RO","Romania","Bucharest","ro-buc.prod.surfshark.com","uRT3uSAUwvm7Rp+s3n5V9JibsKHKAZ/8+SU3psG8QxI="],["SA","Saudi Arabia","Riyadh","sa-ruh.prod.surfshark.com","quiGeZeYE8T2FBBfz3mGikY9m7cTTyA0q/ROFakbfwU="],["RS","Serbia","Belgrade","rs-beg.prod.surfshark.com","A3vmr6/umw5sP8anxNyipgi5oEnOnZdqB1K/cbQpMiI="],["SG","Singapore","Singapore","sg-sng.prod.surfshark.com","MGfgkhJsMVMTO33h1wr76+z6gQr/93VcGdClfbaPsnU="],["ZA","South Africa","Johannesburg","za-jnb.prod.surfshark.com","Wj/fSWxNLs1igL1uTRp4zLFNohe4S1wqNTYRHevthUA="],["ES","Spain","Madrid","es-mad.prod.surfshark.com","a30vOQfjwPzjRxGNi2dvSAMdaPHEYatR84cUjXKOwls="],["SE","Sweden","Stockholm","se-sto.prod.surfshark.com","oUFRc+2emXgogDVWnJF4RAzr72PyafCzMVeQOgG92lY="],["CH","Switzerland","Zurich","ch-zur.prod.surfshark.com","qFuwaE8IyDbNBTNar3xAXRGaBdkTtmLh1uIGMJxTxUs="],["TR","Turkey","Istanbul","tr-ist.prod.surfshark.com","sF/TlxU9XaDN3QQBT/lu2Pw9qpD3XpDqLBfInBtff2A="],["UA","Ukraine","Kyiv","ua-iev.prod.surfshark.com","wy+PhWBP715KfBrsQR4P3JUalYc9a77FmZWQinwYLmo="],["AE","United Arab Emirates","Dubai","ae-dub.prod.surfshark.com","6dZGkg0iAMgQuOCGknAgBAqDEeJeBQ4Of5eblO4aNC8="],["GB","United Kingdom","London","uk-lon.prod.surfshark.com","iBJRXLZwXuWWrOZE1ZrAXEKMgV/z0WjG0Tks5rnWLBI="],["US","United States","New York","us-nyc.prod.surfshark.com","rhuoCmHdyYrh0zW3J0YXZK4aN3It7DD26TXlACuWnwU="],["US","United States","Los Angeles","us-lax.prod.surfshark.com","m+L7BVQWDwU2TxjfspMRLkRctvmo7fOkd+eVk6KC5lM="],["US","United States","Dallas","us-dal.prod.surfshark.com","0iwHQpV+rsOg38ogv4g4XMLJa51YqWY/yKWR9UEUMDk="],["US","United States","Miami","us-mia.prod.surfshark.com","KvJ/jtWb8BsBI85OcZnOIJu9kfh12mCMR4cejWFpDCc="]].map(([countryCode, country, location, connectionName, pubKey]) => ({ countryCode, country, location, connectionName, pubKey }));
-async function ssServers() {
-  const c = caches.default, k = new Request("https://ss.cache/clusters");
-  let r = await c.match(k);
-  if (!r) {
-    let f;
-    try { f = await fetch("https://api.surfshark.com/v4/server/clusters/generic", { headers: { "User-Agent": "Mozilla/5.0" } }); } catch (e) { return SS_FALLBACK; }
-    if (!f.ok) return SS_FALLBACK;
-    r = new Response(await f.text(), { headers: { "Cache-Control": "max-age=21600", "Content-Type": "application/json" } });
-    await c.put(k, r.clone());
-  }
-  try { const l = (await r.json()).filter((x) => x.pubKey && x.connectionName && x.countryCode); return l.length ? l : SS_FALLBACK; } catch (e) { return SS_FALLBACK; }
-}
-async function ssConf(env, code, cc) {
-  const row = await env.DB.prepare("SELECT slot FROM ss WHERE code=?").bind(code).first();
-  if (!row) return "";
-  const list = (await ssServers()).filter((x) => x.countryCode.toUpperCase() === cc.toUpperCase())
-    .sort((a, b) => a.connectionName.localeCompare(b.connectionName));
-  if (!list.length) return "";
-  const srv = list[Number(code) % list.length];   // the same server for the same device (no reconnects)
-  return "[Interface]\nPrivateKey = " + stdB64(await ssPriv(env, row.slot)) + "\nAddress = 10.14.0.2/16\nDNS = 162.252.172.57, 149.154.159.92\n\n" +
-    "[Peer]\nPublicKey = " + srv.pubKey + "\nAllowedIPs = 0.0.0.0/0\nEndpoint = " + srv.connectionName + ":51820\nPersistentKeepalive = 25\n";
-}
-async function ssTake(env, code) {
-  if (await env.DB.prepare("SELECT slot FROM ss WHERE code=?").bind(code).first()) return true;
-  const used = new Set(((await env.DB.prepare("SELECT slot FROM ss").all()).results || []).map((r) => r.slot));
-  for (let i = 0; i < SS_SLOTS; i++) if (!used.has(i)) { await env.DB.prepare("INSERT INTO ss (code, slot) VALUES (?,?)").bind(code, i).run(); return true; }
-  return false;
-}
-
 async function hash(pw, salt) {
   const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveBits"]);
   return b64(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: ub64(salt), iterations: 100000 }, k, 256));
@@ -289,11 +239,6 @@ const app = {
       out.headers.append("Set-Cookie", `sdc=${code}; Max-Age=34560000; Path=/; Secure; SameSite=Lax`);
       return out;
     }
-    if (p === "/api/ss-pubs") {
-      const out = [];
-      for (let i = 0; i < SS_SLOTS; i++) out.push(await ssPub(env, i));
-      return json({ pubs: out });
-    }
     if (p === "/api/device") {
       const code = (url.searchParams.get("code") || "").replace(/\D/g, "");
       if (code.length !== 8) return json({ status: "bad code" }, 400);
@@ -322,7 +267,7 @@ const app = {
       let vpn = "";
       const v = await env.DB.prepare("SELECT conf FROM vpn WHERE code=?").bind(code).first();
       if (v) { try { vpn = (await open(env, v.conf)).conf || ""; } catch (err) {} }
-      if (/^SS:[A-Z]{2}$/.test(vpn)) { try { vpn = await ssConf(env, code, vpn.slice(3)); } catch (err) { vpn = ""; } }
+      if (/^SS:[A-Z]{2}$/.test(vpn)) vpn = "";   // Surfshark was refunded (17 Dec 2026): no VPN for a device that had it
       let cams = null;
       const cm = await env.DB.prepare("SELECT conf FROM cams WHERE code=?").bind(code).first();
       if (cm) { try { cams = await open(env, cm.conf); } catch (err) {} }
@@ -733,28 +678,6 @@ a.btn{display:block;margin-top:22px;background:#10b981;color:#04130d;font-weight
       if (p === "/admin/api/relay-health") {
         try { const r = await fetch(RELAY + "/health", { cf: { cacheTtl: 0 } }); return json(await r.json()); }
         catch (e) { return json({ ok: false, error: "the relay server does not answer" }); }
-      }
-      if (p === "/admin/api/ss-countries") {
-        const seen = {};
-        for (const x of await ssServers()) seen[x.countryCode.toUpperCase()] = x.country;
-        return json({ countries: Object.entries(seen).map(([cc, name]) => ({ cc, name })).sort((a, b) => a.name.localeCompare(b.name)) });
-      }
-      // Surfshark for one device ({code, cc}) or for every active device ({all:true, cc}); cc "" takes it off
-      if (p === "/admin/api/ss" && req.method === "POST") {
-        const b = await req.json();
-        const cc = String(b.cc || "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 2);
-        const codes = b.all ? ((await env.DB.prepare("SELECT code FROM devices WHERE active=1 AND login IS NOT NULL").all()).results || []).map((r) => r.code)
-          : [String(b.code || "").replace(/\D/g, "")];
-        let done = 0, full = 0;
-        for (const code of codes) {
-          if (!cc) {
-            await env.DB.prepare("DELETE FROM ss WHERE code=?").bind(code).run();
-            await env.DB.prepare("DELETE FROM vpn WHERE code=?").bind(code).run(); done++; continue;
-          }
-          if (!(await ssTake(env, code))) { full++; continue; }
-          await env.DB.prepare("INSERT OR REPLACE INTO vpn (code, conf) VALUES (?,?)").bind(code, await seal(env, { conf: "SS:" + cc })).run(); done++;
-        }
-        return json({ ok: true, done, full });
       }
       if (p === "/admin/api/vpn" && req.method === "POST") {
         const b = await req.json();
