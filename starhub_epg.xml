@@ -24,11 +24,6 @@
     <display-name lang="en">Hub Premier 6</display-name>
     <icon src="https://poster.starhubgo.com/Linear_Channels2/226_1920x1080_HTV.png?w=272" />
   </channel>
-  <programme start="20261217020000 +0000" stop="20261217030000 +0000" channel="HubPremier1.sg">
-    <title lang="en">1-TO-11</title>
-    <desc lang="en">Arsenal legend Tony Adams picks his best eleven from the players that he shared the field with in the Premier League.</desc>
-    <category lang="en">Sport</category>
-  </programme>
   <programme start="20261217030000 +0000" stop="20261217033000 +0000" channel="HubPremier1.sg">
     <title lang="en">PL REWIND</title>
     <desc lang="en">At just 16 years old, Theo Walcott attracted the attention of Arsene Wenger, who brought the electric youngster to Arsenal. The Englishman bagged over 100 goals for the Gunners, becoming one of their most prolific Premier League stars. He recalls the key moments and matches from 12 years in north London.</desc>
@@ -664,6 +659,11 @@
     <desc lang="en">Each Premier League game from the 2026/27 season condensed into an individual 26-minute highlights show.</desc>
     <category lang="en">Sport</category>
   </programme>
+  <programme start="20261221030000 +0000" stop="20261221033000 +0000" channel="HubPremier1.sg">
+    <title lang="en">MATCH HIGHLIGHTS 26/27 MW16 Sunderland v Crystal Palace</title>
+    <desc lang="en">Each Premier League game from the 2026/27 season condensed into an individual 26-minute highlights show.</desc>
+    <category lang="en">Sport</category>
+  </programme>
   <programme start="20261216220000 +0000" stop="20261217040000 +0000" channel="HubPremier2.sg">
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
@@ -873,6 +873,11 @@
   <programme start="20261221010000 +0000" stop="20261221030000 +0000" channel="HubPremier2.sg">
     <title lang="en">Arsenal vs Manchester United (MW16)</title>
     <desc lang="en">Premier League 2026/27 · No team have won more Premier League games against Manchester United than Arsenal (22), while their 16 home wins is the most any side has against the Red Devils in the competition.</desc>
+    <category lang="en">Sport</category>
+  </programme>
+  <programme start="20261221030000 +0000" stop="20261221050000 +0000" channel="HubPremier2.sg">
+    <title lang="en">Nottingham Forest vs Everton (MW16)</title>
+    <desc lang="en">Premier League 2026/27 · Each of Everton’s last 16 league wins against Nottingham Forest have seen them keep a clean sheet, a run stretching back to 1983. Indeed, they’ve not won any of the last 18 when conceding at least once against Forest (D5 L13).</desc>
     <category lang="en">Sport</category>
   </programme>
   <programme start="20261216220000 +0000" stop="20261217040000 +0000" channel="HubPremier3.sg">
