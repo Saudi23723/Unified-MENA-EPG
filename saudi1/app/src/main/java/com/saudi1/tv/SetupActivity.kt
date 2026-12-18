@@ -14,6 +14,12 @@ import kotlinx.coroutines.withContext
 
 class SetupActivity : AppCompatActivity() {
     private lateinit var codeStatus: TextView
+    // English or Arabic on this screen (owner, 18 Dec 2026): a button at the top switches, the choice is kept
+    private var ar = App.prefs.getBoolean("setup_ar", java.util.Locale.getDefault().language == "ar")
+    private fun tr(en: String, a: String) = if (ar) a else en
+    private var promoOk = false
+    private var price = ""
+    private var waiting = true
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -30,6 +36,9 @@ class SetupActivity : AppCompatActivity() {
         val reload = findViewById<TextView>(R.id.reload)
         reload.setTextColor(getColorStateList(R.color.on_focus))
         reload.setOnClickListener { lifecycleScope.launch { activate(true) } }
+        val lang = findViewById<TextView>(R.id.lang)
+        lang.setTextColor(getColorStateList(R.color.on_focus))
+        lang.setOnClickListener { ar = !ar; App.prefs.edit().putBoolean("setup_ar", ar).apply(); texts(); lifecycleScope.launch { activate(false) } }
 
         val save = findViewById<TextView>(R.id.save)
         save.setTextColor(getColorStateList(R.color.on_focus))
@@ -55,24 +64,25 @@ class SetupActivity : AppCompatActivity() {
             val e = EditText(this).apply { hint = "XXXX-XXXX"; gravity = android.view.Gravity.CENTER; textSize = 26f
                 inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS or android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
                 filters = arrayOf(android.text.InputFilter.LengthFilter(9)) }
-            androidx.appcompat.app.AlertDialog.Builder(this).setTitle("Promo code").setView(e)
-                .setPositiveButton("OK") { _, _ ->
-                    codeStatus.text = "Checking the promo code…"
+            androidx.appcompat.app.AlertDialog.Builder(this).setTitle(tr("Promo code", "كود الخصم")).setView(e)
+                .setPositiveButton(tr("OK", "تم")) { _, _ ->
+                    codeStatus.text = tr("Checking the promo code…", "جاري فحص الكود…")
                     lifecycleScope.launch {
                         val r = withContext(Dispatchers.IO) { Device.promo(e.text.toString()) }
-                        codeStatus.text = if (r.isEmpty()) "Promo code accepted ✓  Your provider will finish the activation — this screen opens by itself." else r
-                        if (r.isEmpty()) promo.text = "🎟  Promo code accepted ✓"
+                        if (r.isEmpty()) { promoOk = true; texts() }
+                        codeStatus.text = if (r.isEmpty()) tr("Promo code accepted ✓  Your provider will finish the activation — this screen opens by itself.", "تم قبول الكود ✓  بيتفعّل الجهاز قريباً — هالشاشة بتفتح لحالها.") else r
                     }
-                }.setNegativeButton("Cancel", null).show()
+                }.setNegativeButton(tr("Cancel", "إلغاء"), null).show()
             e.requestFocus()
         }
-        if (App.prefs.getBoolean("promo_ok", false)) promo.text = "🎟  Promo code accepted ✓"
+        promoOk = App.prefs.getBoolean("promo_ok", false)
+        texts()
         // no promo code: pay from the phone (only when the owner turned payment on) — a QR to the owner's payment page
         val pay = findViewById<TextView>(R.id.pay)
         pay.setTextColor(getColorStateList(R.color.on_focus))
         lifecycleScope.launch {
             val o = withContext(Dispatchers.IO) { Device.payInfo() } ?: return@launch
-            pay.text = "💳  Pay now" + o.optString("price").let { if (it.isEmpty()) "" else "  ·  $it" }
+            price = o.optString("price"); texts()
             pay.visibility = android.view.View.VISIBLE
             pay.setOnClickListener {
                 val d = resources.displayMetrics.density
@@ -81,8 +91,8 @@ class SetupActivity : AppCompatActivity() {
                 val qr = android.widget.ImageView(this@SetupActivity)
                 qr.load("https://api.qrserver.com/v1/create-qr-code/?size=440x440&margin=14&data=" + java.net.URLEncoder.encode(u, "UTF-8"))
                 box.addView(qr, android.widget.LinearLayout.LayoutParams((240 * d).toInt(), (240 * d).toInt()))
-                box.addView(TextView(this@SetupActivity).apply { text = "Scan with your phone, or open:\n" + u.removePrefix("https://") + "\n\nAfter the payment this screen opens by itself once your provider activates the device."; textSize = 15f; gravity = android.view.Gravity.CENTER; setPadding(0, (14 * d).toInt(), 0, 0) })
-                androidx.appcompat.app.AlertDialog.Builder(this@SetupActivity).setTitle(pay.text).setView(box).setPositiveButton("Close", null).show()
+                box.addView(TextView(this@SetupActivity).apply { text = tr("Scan with your phone, or open:\n", "امسح الكود بجوالك، أو افتح:\n") + u.removePrefix("https://") + tr("\n\nAfter the payment this screen opens by itself once your provider activates the device.", "\n\nبعد الدفع هالشاشة بتفتح لحالها أول ما ينفعّل الجهاز."); textSize = 15f; gravity = android.view.Gravity.CENTER; setPadding(0, (14 * d).toInt(), 0, 0) })
+                androidx.appcompat.app.AlertDialog.Builder(this@SetupActivity).setTitle(pay.text).setView(box).setPositiveButton(tr("Close", "إغلاق"), null).show()
             }
         }
         reload.requestFocus()
@@ -90,19 +100,30 @@ class SetupActivity : AppCompatActivity() {
         lifecycleScope.launch { while (isActive) { activate(false); delay(10_000) } }
     }
 
+    private fun texts() {
+        findViewById<TextView>(R.id.lang).text = tr("العربية", "English")
+        findViewById<TextView>(R.id.title).text = tr("Activate this device", "فعّل هذا الجهاز")
+        findViewById<TextView>(R.id.sub).text = tr("Three ways to start: pay, a promo code, or send this code to your provider", "ثلاث طرق للبدء: ادفع، أو أدخل كود خصم، أو أرسل هذا الرقم للتفعيل")
+        findViewById<TextView>(R.id.reload).text = tr("⟳  Reload", "⟳  تحديث")
+        findViewById<TextView>(R.id.promo).text = if (promoOk) tr("🎟  Promo code accepted ✓", "🎟  تم قبول الكود ✓") else tr("🎟  Enter a promo code", "🎟  أدخل كود خصم")
+        findViewById<TextView>(R.id.pay).text = tr("💳  Pay now", "💳  ادفع الآن") + if (price.isEmpty()) "" else "  ·  $price"
+        val dir = if (ar) android.view.View.LAYOUT_DIRECTION_RTL else android.view.View.LAYOUT_DIRECTION_LTR
+        (findViewById<TextView>(R.id.title).parent as android.view.View).layoutDirection = dir
+    }
+
     private suspend fun activate(byHand: Boolean) {
-        if (byHand) codeStatus.text = "Checking…"
+        if (byHand) codeStatus.text = tr("Checking…", "جاري الفحص…")
         val st = withContext(Dispatchers.IO) { Device.check() }
         when (st) {
             "active" -> {
-                codeStatus.text = "Activated ✓  Loading channels…"
+                codeStatus.text = tr("Activated ✓  Loading channels…", "تم التفعيل ✓  جاري تحميل القنوات…")
                 val ok = withContext(Dispatchers.IO) { try { Api.load(cached = false) } catch (e: Exception) { false } }
-                if (ok) finish() else codeStatus.text = "Activated, but the channels could not load. Press Reload."
+                if (ok) finish() else codeStatus.text = tr("Activated, but the channels could not load. Press Reload.", "تم التفعيل، بس القنوات ما حمّلت. اضغط تحديث.")
             }
-            "stopped" -> codeStatus.text = "This device is stopped. Contact your provider."
-            "expired" -> codeStatus.text = "Your subscription has ended. Contact your provider."
-            "offline" -> codeStatus.text = "No internet connection"
-            else -> if (!codeStatus.text.startsWith("Promo code accepted") || byHand) codeStatus.text = if (App.prefs.getBoolean("promo_ok", false)) "Promo code accepted ✓  Waiting for your provider to finish the activation…" else "Waiting for activation…"
+            "stopped" -> codeStatus.text = tr("This device is stopped. Contact your provider.", "هذا الجهاز موقوف. تواصل معنا.")
+            "expired" -> codeStatus.text = tr("Your subscription has ended. Contact your provider.", "انتهى الاشتراك. تواصل معنا.")
+            "offline" -> codeStatus.text = tr("No internet connection", "ما في اتصال بالإنترنت")
+            else -> codeStatus.text = if (App.prefs.getBoolean("promo_ok", false)) tr("Promo code accepted ✓  Waiting for the activation…", "تم قبول الكود ✓  بانتظار التفعيل…") else tr("Waiting for activation…", "بانتظار التفعيل…")
         }
     }
 }
