@@ -24,11 +24,6 @@
     <display-name lang="en">Hub Premier 6</display-name>
     <icon src="https://poster.starhubgo.com/Linear_Channels2/226_1920x1080_HTV.png?w=272" />
   </channel>
-  <programme start="20261217090000 +0000" stop="20261217110000 +0000" channel="HubPremier1.sg">
-    <title lang="en">CLASSIC MATCH</title>
-    <desc lang="en">LIV v TOT · We delve into the Premier League archive to bring you a Classic Match from the 2014/2015 season.</desc>
-    <category lang="en">Sport</category>
-  </programme>
   <programme start="20261217110000 +0000" stop="20261217120000 +0000" channel="HubPremier1.sg">
     <title lang="en">1-TO-11</title>
     <desc lang="en">Few footballers are held in higher regard on Merseyside than Robbie Fowler. Revered as "God" by the Anfield faithful, the Liverpool icon joins us this week to select his ultimate 1-to-11 made up of teammates from across his career. Along the way, he revisits some of his greatest memories, reflects on his time with England, and explains how a boyhood Everton fan became one of Liverpool's most prolific goalscorers.</desc>
@@ -689,6 +684,11 @@
     <desc lang="en">Each Premier League game from the 2026/27 season condensed into an individual 26-minute highlights show.</desc>
     <category lang="en">Sport</category>
   </programme>
+  <programme start="20261221110000 +0000" stop="20261221113000 +0000" channel="HubPremier1.sg">
+    <title lang="en">MATCH HIGHLIGHTS 26/27 MW16 Nottingham Forest v Everton</title>
+    <desc lang="en">Each Premier League game from the 2026/27 season condensed into an individual 26-minute highlights show.</desc>
+    <category lang="en">Sport</category>
+  </programme>
   <programme start="20261217100000 +0000" stop="20261217160000 +0000" channel="HubPremier2.sg">
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
@@ -910,6 +910,11 @@
   <programme start="20261221090000 +0000" stop="20261221110000 +0000" channel="HubPremier2.sg">
     <title lang="en">Nottingham Forest vs Everton (MW16)</title>
     <desc lang="en">Premier League 2026/27 · Each of Everton’s last 16 league wins against Nottingham Forest have seen them keep a clean sheet, a run stretching back to 1983. Indeed, they’ve not won any of the last 18 when conceding at least once against Forest (D5 L13).</desc>
+    <category lang="en">Sport</category>
+  </programme>
+  <programme start="20261221110000 +0000" stop="20261221113000 +0000" channel="HubPremier2.sg">
+    <title lang="en">PL Rewind 2026/27</title>
+    <desc lang="en">Martin Keown won three Premier League titles with Arsenal, making more than 400 appearances for the Gunners. Keown looks back at those three title seasons, including some memorable clashes with Manchester United.</desc>
     <category lang="en">Sport</category>
   </programme>
   <programme start="20261217100000 +0000" stop="20261217160000 +0000" channel="HubPremier3.sg">
