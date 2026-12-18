@@ -1396,15 +1396,6 @@
     <display-name lang="ar">الرابعة قرآن</display-name>
     <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/main/logos/alrabiaa_quran.png" />
   </channel>
-  <programme start="20261217111300 +0000" stop="20261217131300 +0000" channel="beIN4K.qa">
-    <title lang="en">F1 Abu Dhabi Grand Prix - 2026 - Main Race</title>
-    <desc lang="en">24 Grand Prix from the Formula 1 Season are live and exclusive only on beIN.
-All Practices, Qualifiers and Races are available live with a choice of Arabic or English commentary.
-The 2026 season will consist of 6 Sprint Races within the 24 weekends.
-For the first time 11 Teams and 22 Drivers will compete to win the World Formula 1 Championships for</desc>
-    <category lang="ar">بطولة العالم للفورمولا وان</category>
-    <category lang="en">Formula One World Championship</category>
-  </programme>
   <programme start="20261217131300 +0000" stop="20261217150200 +0000" channel="beIN4K.qa">
     <title lang="en">Hull City vs Tottenham Hotspur - English Premier League 2026/2027 - Week 15</title>
     <desc lang="en">All 380 fixtures from the English premier league are live and exclusive only on beIN SPORTS with a choice of Arabic or English commentary.
@@ -3324,11 +3315,11 @@ Arsenal are the defending Champions.</desc>
     <category lang="ar">كرة قدم</category>
     <category lang="en">Football</category>
   </programme>
-  <programme start="20261217114500 +0000" stop="20261217133000 +0000" channel="beINSports2.qa">
-    <title lang="en">Coventry City vs Aston Villa - English Premier League 2026/2027 - Week 15</title>
-    <desc lang="en">This is the first league meeting between Coventry and Aston Villa since May 2001, and a 3-2 win for the Villans which confirmed Coventry’s relegation from the Premier League. Aston Villa have already won 3-1 at Coventry in the EFL Cup this season. The last team to win two away games against the Sky Blues in a season were Crewe Alexandra in 2012-13,</desc>
-    <category lang="ar">الدوري الإنجليزي الممتاز</category>
-    <category lang="en">English Premier League</category>
+  <programme start="20261224131500 +0000" stop="20261224134500 +0000" channel="beINSports1.qa">
+    <title lang="en">Ligue 1 Mid-Season Review</title>
+    <desc lang="en">a look back at the first half of the 2026/27 Ligue 1 McDonald’s season, featuring the key moments, stories and highlights from the season so far.</desc>
+    <category lang="ar">الدوري الفرنسي</category>
+    <category lang="en">French League - Ligue 1</category>
   </programme>
   <programme start="20261217133000 +0000" stop="20261217140000 +0000" channel="beINSports2.qa">
     <title lang="en">Manchester City vs Chelsea - English Premier League 2026/2027 - Week 15</title>
@@ -3920,12 +3911,6 @@ Arsenal are the defending Champions.</desc>
     <desc lang="en">Live and exclusive on beIN, the 2026–27 CAF Champions League is Africa's premier football club tournament. Mamelodi Sundowns, from South Africa, are the defending champions.</desc>
     <category lang="ar">دوري أبطال أفريقيا</category>
     <category lang="en">CAF Champions league</category>
-  </programme>
-  <programme start="20261217113500 +0000" stop="20261217133000 +0000" channel="beINSports3.qa">
-    <title lang="en">Rennes vs Dinamo Zagreb - UEFA Europa League 2026/2027 - MD 6</title>
-    <desc lang="en">Rennes and Dinamo Zagreb have met once previously in European competition, sharing a 1-1 draw in the 2007-08 UEFA Cup group stage. Dinamo Zagreb are winless in 14 major European matches against French teams  since a 3-1 win over Auxerre in September 1994 in the UEFA Cup Winners’ Cup.</desc>
-    <category lang="ar">الدوري الأوروبي</category>
-    <category lang="en">UEFA Europa League</category>
   </programme>
   <programme start="20261217133000 +0000" stop="20261217151500 +0000" channel="beINSports3.qa">
     <title lang="en">Omonia Nicosia vs Celtic - UEFA Europa League 2026/2027 - MD 6</title>
@@ -5237,11 +5222,11 @@ Stadion Strelnice Stadium</desc>
     <category lang="ar">الدوري الفرنسي</category>
     <category lang="en">French League - Ligue 1</category>
   </programme>
-  <programme start="20261217113000 +0000" stop="20261217131500 +0000" channel="beINSports5.qa">
-    <title lang="en">Olympique Lyonnais vs Union Saint-Gilloise - UEFA Europa League 2026/2027 - MD 6</title>
-    <desc lang="en">Lyon and Union Saint-Gilloise have never faced in European competition. Lyon have already beaten a Belgian opponent this season, a 2-1 away win over Anderlecht in September. Union Saint-Gilloise have failed to score in both of their away European visits to France, a 1-0 defeat to Marseille in September 1962 in the Inter-Cities Fairs Cup and 0-0 dra</desc>
-    <category lang="ar">الدوري الأوروبي</category>
-    <category lang="en">UEFA Europa League</category>
+  <programme start="20261224133000 +0000" stop="20261224140000 +0000" channel="beINSports4.qa">
+    <title lang="en">Ligue 1 Mid-Season Review</title>
+    <desc lang="en">a look back at the first half of the 2026/27 Ligue 1 McDonald’s season, featuring the key moments, stories and highlights from the season so far.</desc>
+    <category lang="ar">الدوري الفرنسي</category>
+    <category lang="en">French League - Ligue 1</category>
   </programme>
   <programme start="20261217131500 +0000" stop="20261217134500 +0000" channel="beINSports5.qa">
     <title lang="en">UEFA UCL  Magazine2026/2027  -MD6 Review</title>
@@ -5990,6 +5975,12 @@ Al Nahyan Stadium Stadium</desc>
   <programme start="20261224124500 +0000" stop="20261224131500 +0000" channel="beINSports5.qa">
     <title lang="en">Esteghlal FC (IRN) vs Al Sadd  (QAT) - AFC Champions League Elite 2026/2027 - MD1</title>
     <desc lang="en">The AFC Champions league Elite is Asia's premier club football tournament. 32 teams will compete in the competition. Al-Ahli are the two-time defending champions, having retained the title in 2026</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
+  <programme start="20261224131500 +0000" stop="20261224150000 +0000" channel="beINSports5.qa">
+    <title lang="en">Al Qadsiah (KSA) vs Al Wasl (UAE) - AFC Champions League Elite 2026/2027 - MD1</title>
+    <desc lang="en">Sasa Ivkovic  blocked three shots in his first ever AFC Champions League Elite start while playing for Al Wahda last season ; indeed, Ivkovic has made 5+ clearances in each of his four starts in the competition, with each of these being in 2025-26. Al Wasl have won their first game of an AFC Champions League Elite campaign in each of their last two</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
@@ -6832,12 +6823,6 @@ The Final takes place on May 15th, 2027. The reigning champions are Lens who bea
     <category lang="en">Live</category>
     <category lang="en">Volleyball</category>
   </programme>
-  <programme start="20261217124000 +0000" stop="20261217132600 +0000" channel="beINSports8.qa">
-    <title lang="en">Race 1 - Montreal Round - F1 Academy 2026</title>
-    <desc lang="en">F1 Academy is a woman-only single-seater championship created to develop and accelerate the careers of female drivers in motorsport. The 2026 season features seven rounds and 14 races, with young talents competing in identical cars across a global calendar. The series provides a competitive platform to develop speed, race craft and technical experi</desc>
-    <category lang="ar">رياضة السيارات</category>
-    <category lang="en">MotorSports</category>
-  </programme>
   <programme start="20261217132600 +0000" stop="20261217142000 +0000" channel="beINSports8.qa">
     <title lang="en">Race 2 - Montreal Round - F1 Academy 2026</title>
     <desc lang="en">F1 Academy is a woman-only single-seater championship created to develop and accelerate the careers of female drivers in motorsport. The 2026 season features seven rounds and 14 races, with young talents competing in identical cars across a global calendar. The series provides a competitive platform to develop speed, race craft and technical experi</desc>
@@ -7574,11 +7559,11 @@ The Final takes place on May 15th, 2027. The reigning champions are Lens who bea
     <category lang="ar">رياضة السيارات</category>
     <category lang="en">MotorSports</category>
   </programme>
-  <programme start="20261217120000 +0000" stop="20261217133000 +0000" channel="beINSports9.qa">
-    <title lang="en">Longines Global Champions Tour - Mexico City Jumping - GCL R1 Competition Team</title>
-    <desc lang="en">Held at Campo Marte in Mexico City, featuring CSI5* show jumping with fences up to 1.60m. The program includes the Global Champions League team competition and the Grand Prix, where riders earn ranking points toward the season standings. Competition takes place at altitude, impacting horse performance and pace.</desc>
-    <category lang="ar">الفروسية</category>
-    <category lang="en">Equestrian</category>
+  <programme start="20261224131500 +0000" stop="20261224135500 +0000" channel="beINSports8.qa">
+    <title lang="en">Highlights - F1 Miami Grand Prix - 2026</title>
+    <desc lang="en">Formula 1 is the pinnacle of international single-seater motorsport, bringing together the world’s leading drivers and constructors in a championship defined by speed, technology, strategy and precision. Across a global calendar, teams compete through a combination of practice sessions, qualifying and Grand Prix races, with every point contributing</desc>
+    <category lang="ar">بطولة العالم للفورمولا وان</category>
+    <category lang="en">Formula One World Championship</category>
   </programme>
   <programme start="20261217133000 +0000" stop="20261217143000 +0000" channel="beINSports9.qa">
     <title lang="en">Longines Global Champions Tour - Mexico City Jumping - GCL R2 – Competition Team</title>
@@ -8307,6 +8292,12 @@ The Final takes place on May 15th, 2027. The reigning champions are Lens who bea
   <programme start="20261224101500 +0000" stop="20261224131000 +0000" channel="beINSports9.qa">
     <title lang="en">Longines Global Champions Tour - Shanghai  Jumping - Grand Prix</title>
     <desc lang="en">Held at the Shanghai Juss International Equestrian Centre, featuring CSI5* show jumping with fences up to 1.60m. The schedule includes the Global Champions League team competition and the Grand Prix, with riders earning points toward the season standings. Technical courses emphasize combinations and time allowed on a compact arena.</desc>
+    <category lang="ar">الفروسية</category>
+    <category lang="en">Equestrian</category>
+  </programme>
+  <programme start="20261224131000 +0000" stop="20261224134000 +0000" channel="beINSports9.qa">
+    <title lang="en">GCL R1 Competition Team</title>
+    <desc lang="en">Day 1 of Longines Global Champions Tour</desc>
     <category lang="ar">الفروسية</category>
     <category lang="en">Equestrian</category>
   </programme>
@@ -9530,11 +9521,11 @@ The Final takes place on May 15th, 2027. The reigning champions are Lens who bea
     <category lang="ar">الدوري الإنجليزي الممتاز</category>
     <category lang="en">English Premier League</category>
   </programme>
-  <programme start="20261217104500 +0000" stop="20261217131500 +0000" channel="beINSportsEn2.qa">
-    <title lang="en">Buffalo Bills @ Green Bay Packers - NFL -National Football League  - 2026/27</title>
-    <desc lang="en">The National Football League (NFL) is composed of 32 teams and it is divided equally between the American Football Conference (AFC) and the National Football Conference (NFC). The NFL season culminates in the Super Bowl which is played in early February between the winners of the AFC and NFC championship games.</desc>
-    <category lang="ar">دوري كرة القدم الأمريكية</category>
-    <category lang="en">NFL- National Football League</category>
+  <programme start="20261224133000 +0000" stop="20261224140000 +0000" channel="beINSportsEn1.qa">
+    <title lang="en">Barcelona vs Real Sociedad - Spanish LaLiga 2026/2027 - Week 17</title>
+    <desc lang="en">Barcelona have won 27 of their last 28 home LaLiga matches against Real Sociedad, losing only in May 2023 ; they have scored 73 goals in those games  while conceding just 17. Real Sociedad have won three of their last seven LaLiga matches against Barcelona, having failed to win any of their previous 13 encounters in the competition.</desc>
+    <category lang="ar">الدوري الإسباني لكرة القدم</category>
+    <category lang="en">Spanish League - Primera División</category>
   </programme>
   <programme start="20261217131500 +0000" stop="20261217141000 +0000" channel="beINSportsEn2.qa">
     <title lang="en">Laver Cup 2026 - Review</title>
@@ -12845,12 +12836,6 @@ Covering everything from prototypes to endurance racing, karting to airplanes an
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20261217130000 +0000" stop="20261217133000 +0000" channel="beINSportsNews.qa">
-    <title lang="en">News Bulletin</title>
-    <desc lang="en">Latest news from the beIn SPORTS News room, previewing and reviewing developments and scores with contribution from around the world from beIN's reporters.</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Sports General</category>
-  </programme>
   <programme start="20261217133000 +0000" stop="20261217134500 +0000" channel="beINSportsNews.qa">
     <title lang="en">Special Interview  - 17/12/26</title>
     <desc lang="en">A  daily Special Interview related to an important issue of the day. The interview offers the background and insight into the issue chosen from the world of sport.</desc>
@@ -14675,6 +14660,12 @@ Covering everything from prototypes to endurance racing, karting to airplanes an
   <programme start="20261224130000 +0000" stop="20261224133000 +0000" channel="beINSportsNews.qa">
     <title lang="en">News Bulletin</title>
     <desc lang="en">Latest news from the beIn SPORTS News room, previewing and reviewing developments and scores with contribution from around the world from beIN's reporters.</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
+  <programme start="20261224133000 +0000" stop="20261224134500 +0000" channel="beINSportsNews.qa">
+    <title lang="en">Special Interview  - 24/12/26</title>
+    <desc lang="en">A  daily Special Interview related to an important issue of the day. The interview offers the background and insight into the issue chosen from the world of sport.</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
