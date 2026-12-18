@@ -1052,7 +1052,20 @@ def parse_poster_rows(im, day):
     xs = [x for x in range(int(.2 * W), int(.7 * W)) if cols[x] > max(3, lim * .25)]
     if not xs:
         return []
-    tx0, tx1 = min(xs), max(xs)
+    # (18 Dec 2026: the poster of 18 Dec was not read at all) a club badge with orange in it (Goztepe, Petro de Luanda)
+    # sat in the same band, so the "time column" ran from the badge to the times and the names had no room left:
+    # the column is now the one run of orange columns that holds the most orange (the times), badges apart
+    runs, cur = [], [xs[0]]
+    for x in xs[1:]:
+        if x - cur[-1] <= max(6, int(.04 * W)):
+            cur.append(x)
+        else:
+            runs.append(cur); cur = [x]
+    runs.append(cur)
+    # the times sit in the middle of the row; a run whose orange is all left of the middle is a badge
+    mid = [r for r in runs if max(r) > .5 * W] or runs
+    best = max(mid, key=lambda r: sum(cols[x] for x in r))
+    tx0, tx1 = min(best), max(best)
     band = orange[:, tx0:tx1 + 1].sum(1); on = band > 2
     rows = []; y = int(.12 * H)
     while y < H:
