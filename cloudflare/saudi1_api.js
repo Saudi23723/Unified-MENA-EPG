@@ -471,6 +471,13 @@ a.btn{display:block;margin-top:22px;background:#10b981;color:#04130d;font-weight
     // short link for Downloader: saudi1.1saifsaudi.workers.dev/apk
     // the iPhone / iPad app (owner, 18 Nov 2026): a web app at /tv, its files read from the repo's ios/ folder, so a
     // change to the app needs no new paste of this worker. Open https://saudi1.1saifsaudi.workers.dev/tv on the phone.
+    // our own domain (owner, 17 Dec 2026): the web app there runs on plain http, so Safari plays a playlist's video
+    // straight from the provider on the viewer's own internet (an https page may not); a browser that tries https
+    // first is sent back to http
+    if (url.hostname === "saudi1tv.uk" || url.hostname === "www.saudi1tv.uk") {
+      if (p === "/" || p === "") return Response.redirect("http://saudi1tv.uk/tv/", 302);
+      if (url.protocol === "https:" && (p === "/tv" || p.startsWith("/tv/"))) return Response.redirect("http://saudi1tv.uk" + p + url.search, 302);
+    }
     if (p === "/tv") return Response.redirect(url.origin + "/tv/", 301);
     if (p.startsWith("/tv/")) {
       const f = p.slice(4) || "index.html";
