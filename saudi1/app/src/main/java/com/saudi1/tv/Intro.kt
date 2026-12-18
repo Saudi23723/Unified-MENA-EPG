@@ -40,7 +40,7 @@ object Intro {
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(0xFF07131A.toInt(), 0xFF0B1020.toInt(), 0xFF1A0F2A.toInt()))
             setPadding(dk(80), dp(24), dk(80), dp(24))
         }
-        val brand = TextView(a).apply { text = "SAUDI.TV"; textSize = sp(20f); letterSpacing = 0.3f; setTextColor(0xFF00A8E1.toInt()); setTypeface(typeface, Typeface.BOLD); gravity = Gravity.CENTER }
+        val brand = TextView(a).apply { text = Theme.logo(); textSize = sp(20f); letterSpacing = 0.3f; setTextColor(0xFFFFFFFF.toInt()); setTypeface(typeface, Typeface.BOLD); gravity = Gravity.CENTER }
         val icon = TextView(a).apply { textSize = sp(46f); gravity = Gravity.CENTER }
         val title = TextView(a).apply { textSize = sp(44f); setTextColor(0xFFFFFFFF.toInt()); setTypeface(typeface, Typeface.BOLD); gravity = Gravity.CENTER }
         val body = TextView(a).apply { textSize = sp(20f); setTextColor(0xD9FFFFFF.toInt()); gravity = Gravity.CENTER; setLineSpacing(dp(8).toFloat(), 1f) }
@@ -48,7 +48,7 @@ object Intro {
         val rows = LinearLayout(a).apply { orientation = LinearLayout.VERTICAL }
         fun chip(t: String) = TextView(a).apply {
             text = t; textSize = sp(16f); setTextColor(0xFF04140D.toInt()); setTypeface(typeface, Typeface.BOLD); gravity = Gravity.CENTER
-            background = GradientDrawable().apply { cornerRadius = dp(10).toFloat(); setColor(0xFF00A8E1.toInt()) }
+            background = GradientDrawable().apply { cornerRadius = dp(10).toFloat(); setColor(0xFF4F7FE0.toInt()) }
             setPadding(dk(14), dp(6), dk(14), dp(6))
         }
         fun card(line: String): View {
@@ -58,7 +58,7 @@ object Intro {
                 background = GradientDrawable().apply { cornerRadius = dp(14).toFloat(); setColor(0x1AFFFFFF); setStroke(dp(1), 0x22FFFFFF) }
                 setPadding(dk(18), dp(10), dk(18), dp(10))
                 if (k.isNotEmpty()) { addView(chip(k)); addView(View(a), LinearLayout.LayoutParams(dk(16), 1)) }
-                else addView(TextView(a).apply { text = "•"; textSize = 20f; setTextColor(0xFF00A8E1.toInt()); setPadding(0, 0, dp(14), 0) })
+                else addView(TextView(a).apply { text = "•"; textSize = 20f; setTextColor(0xFF4F7FE0.toInt()); setPadding(0, 0, dp(14), 0) })
                 addView(TextView(a).apply { text = t; textSize = sp(19f); setTextColor(0xF2FFFFFF.toInt()) })
             }
         }

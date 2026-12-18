@@ -27,9 +27,7 @@ class HomeActivity : BaseActivity() {
         setContentView(R.layout.activity_home)
         findViewById<View>(R.id.homeBg).setLayerType(View.LAYER_TYPE_HARDWARE, null)
         status = findViewById(R.id.status)
-        val logo = SpannableString("SAUDI.TV")
-        logo.setSpan(ForegroundColorSpan(getColor(R.color.accent)), 5, 8, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-        findViewById<TextView>(R.id.logo).text = logo
+        findViewById<TextView>(R.id.logo).text = Theme.logo()
         findViewById<TextView>(R.id.footer).text = "Version " + BuildConfig.VERSION_NAME
 
         buildCards()
@@ -155,7 +153,7 @@ class HomeActivity : BaseActivity() {
         v.addView(lb, LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(6f) })
         v.setOnClickListener { vpnTap() }
         focusFx(v, vpnBg, solid(0xFFF2F4F8.toInt(), 14f), 14f) { f ->
-            val c = if (f) 0xFF0F171E.toInt() else 0xFFFFFFFF.toInt(); lb.setTextColor(c); ic.imageTintList = android.content.res.ColorStateList.valueOf(c) }
+            val c = if (f) 0xFF0A1430.toInt() else 0xFFFFFFFF.toInt(); lb.setTextColor(c); ic.imageTintList = android.content.res.ColorStateList.valueOf(c) }
         row.addView(v, LinearLayout.LayoutParams(0, dp(68f * k), 1f).apply { marginEnd = dp(CHIP_GAP * k) })
         vpnBtn = v; vpnLb = lb; vpnIc = ic
         vpnShow()
@@ -165,7 +163,7 @@ class HomeActivity : BaseActivity() {
         val b = vpnBtn ?: return
         b.visibility = if (Vpn.conf.isBlank()) View.GONE else View.VISIBLE
         vpnLb?.text = when { vpnBusy -> "VPN …"; Vpn.up -> "VPN ON"; else -> "VPN OFF" }
-        vpnBg.setColor(if (Vpn.up) 0xFF00A8E1.toInt() else 0xFF4B5563.toInt())
+        vpnBg.setColor(if (Vpn.up) 0xFF4F7FE0.toInt() else 0xFF4B5563.toInt())
     }
     private fun vpnTap() {
         if (vpnBusy || Vpn.conf.isBlank()) return
@@ -199,10 +197,9 @@ class HomeActivity : BaseActivity() {
         val main = findViewById<LinearLayout>(R.id.mainRow); val small = findViewById<LinearLayout>(R.id.smallRow)
         val col = findViewById<LinearLayout>(R.id.homeCol)
         findViewById<View>(R.id.homeBg).background = Theme.background()
-        Theme.band(this)?.let { (findViewById<View>(R.id.homeBg).parent as android.widget.FrameLayout).addView(it, 1, android.widget.FrameLayout.LayoutParams(-1, dp(5f), android.view.Gravity.TOP)) }
+        Theme.band(this)?.let { (findViewById<View>(R.id.homeBg).parent as android.widget.FrameLayout).addView(it, 1, android.widget.FrameLayout.LayoutParams(-1, dp(4f), android.view.Gravity.BOTTOM)) }
         // USA and Jordan: only the dot in the accent, "TV" white (owner, 2 Dec 2026)
-        val logo = SpannableString("SAUDI.TV"); logo.setSpan(ForegroundColorSpan(t.accent), 5, if (t.key == "usa" || t.key == "jordan") 6 else 8, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-        findViewById<TextView>(R.id.logo).text = logo
+        findViewById<TextView>(R.id.logo).text = Theme.logo()
         main.gravity = android.view.Gravity.CENTER_HORIZONTAL
         val size = dp(188f * kw); val gap = dp(36f * kw); val width = size * 3 + gap * 2
         val tileHeight = dp(188f * k * tileH)

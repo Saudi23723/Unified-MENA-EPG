@@ -305,7 +305,7 @@ class ArrangeActivity : BaseActivity() {
             val mv = i == gMove
             (h.itemView as TextView).text = (if (mv) "⇅   " else if (hidden) "✕   " else "👁   ") + name + (if (hc > 0) "   ($hc hidden)" else "") + (if (i == open) "   ▸" else "")
             h.itemView.alpha = if (hidden && !mv) 0.5f else 1f
-            if (mv) { h.itemView.background = moveBg; (h.itemView as TextView).setTextColor(0xFF0F171E.toInt()) }
+            if (mv) { h.itemView.background = moveBg; (h.itemView as TextView).setTextColor(0xFF0A1430.toInt()) }
             else { h.itemView.setBackgroundResource(R.drawable.item_bg); (h.itemView as TextView).setTextColor(getColorStateList(R.color.on_focus)) }
         }
     }
@@ -328,7 +328,7 @@ class ArrangeActivity : BaseActivity() {
             val c = chans[i]; val hidden = c.id.toString() in Arrange.hiddenChannels; val mv = i == cMove
             (h.itemView as TextView).text = (if (mv) "⇅   " else if (hidden) "✕   " else "✓   ") + "${i + 1}.  " + c.name
             h.itemView.alpha = if (hidden && !mv) 0.5f else 1f
-            if (mv) { h.itemView.background = moveBg; (h.itemView as TextView).setTextColor(0xFF0F171E.toInt()) }
+            if (mv) { h.itemView.background = moveBg; (h.itemView as TextView).setTextColor(0xFF0A1430.toInt()) }
             else { h.itemView.setBackgroundResource(R.drawable.item_bg); (h.itemView as TextView).setTextColor(getColorStateList(R.color.on_focus)) }
         }
     }

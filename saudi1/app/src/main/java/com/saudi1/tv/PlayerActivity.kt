@@ -183,7 +183,7 @@ class PlayerActivity : BaseActivity() {
             // through our server (the admin site's switch)
             if (Relay.on) "🚀 SERVER" else null)
         for (c in chips) box.addView(TextView(this).apply {
-            text = c; textSize = 11f; setTypeface(typeface, android.graphics.Typeface.BOLD); setTextColor(0xFF0F171E.toInt())
+            text = c; textSize = 11f; setTypeface(typeface, android.graphics.Typeface.BOLD); setTextColor(0xFF0A1430.toInt())
             setBackgroundResource(R.drawable.tm_chip); setPadding((6 * d).toInt(), (1 * d).toInt(), (6 * d).toInt(), (1 * d).toInt())
         }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = (6 * d).toInt() })
     }
@@ -322,7 +322,7 @@ class PlayerActivity : BaseActivity() {
                 cornerRadius = 30 * d; setColor(if (f) TvUi.FOCUS else 0xCC14181F.toInt())
                 setStroke((1.5f * d).toInt(), if (f) TvUi.FOCUS else 0x59FFFFFF)
             }
-            setTextColor(if (f) 0xFF0F171E.toInt() else 0xFFFFFFFF.toInt())
+            setTextColor(if (f) 0xFF0A1430.toInt() else 0xFFFFFFFF.toInt())
             animate().scaleX(if (f) 1.05f else 1f).scaleY(if (f) 1.05f else 1f).setDuration(120).start()
         }
         paint(false); setOnFocusChangeListener { _, f -> paint(f); compoundDrawableTintList = android.content.res.ColorStateList.valueOf(currentTextColor) }
@@ -791,7 +791,7 @@ class PlayerActivity : BaseActivity() {
                 cornerRadius = 30 * d; setColor(if (f) TvUi.FOCUS else 0x2EFFFFFF)
                 setStroke((1 * d).toInt(), if (f) TvUi.FOCUS else 0x33FFFFFF)
             }
-            t.setTextColor(if (f) 0xFF0F171E.toInt() else 0xFFFFFFFF.toInt())
+            t.setTextColor(if (f) 0xFF0A1430.toInt() else 0xFFFFFFFF.toInt())
             t.compoundDrawableTintList = android.content.res.ColorStateList.valueOf(t.currentTextColor)
             t.animate().scaleX(if (f) 1.06f else 1f).scaleY(if (f) 1.06f else 1f).setDuration(110).start()
         }
@@ -816,7 +816,7 @@ class PlayerActivity : BaseActivity() {
             val green = android.graphics.drawable.GradientDrawable().apply { shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(TvUi.FOCUS) }
             b.setOnFocusChangeListener { v, f ->
                 b.background = if (f) green else plain
-                if (!play) { if (f) b.setColorFilter(0xFF0F171E.toInt()) else b.clearColorFilter() }
+                if (!play) { if (f) b.setColorFilter(0xFF0A1430.toInt()) else b.clearColorFilter() }
                 v.animate().scaleX(if (f) 1.16f else 1f).scaleY(if (f) 1.16f else 1f).setDuration(110).start()
             }
         }

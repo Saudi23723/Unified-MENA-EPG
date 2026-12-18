@@ -61,7 +61,7 @@ class BarArrangeActivity : BaseActivity() {
             tv.background = android.graphics.drawable.GradientDrawable().apply {
                 cornerRadius = 30 * d; setColor(when { f -> getColor(R.color.accent); i == tab -> 0x40FFFFFF; else -> 0x14FFFFFF })
             }
-            tv.setTextColor(if (f) 0xFF0F171E.toInt() else 0xFFFFFFFF.toInt())
+            tv.setTextColor(if (f) 0xFF0A1430.toInt() else 0xFFFFFFFF.toInt())
         }
     }
 
@@ -90,8 +90,8 @@ class BarArrangeActivity : BaseActivity() {
                 val bg = when { i == moving -> getColor(R.color.accent); f -> 0xFFFFFFFF.toInt(); else -> 0x0FFFFFFF }
                 row.background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = 12 * d; setColor(bg) }
                 val dark = i == moving || f
-                name.setTextColor(if (dark) 0xFF0F171E.toInt() else if (shown) 0xFFFFFFFF.toInt() else 0x80FFFFFF.toInt())
-                state.setTextColor(if (dark) 0xCC0F171E.toInt() else 0xB3FFFFFF.toInt()); num.setTextColor(if (dark) 0x990F171E.toInt() else 0x80FFFFFF.toInt())
+                name.setTextColor(if (dark) 0xFF0A1430.toInt() else if (shown) 0xFFFFFFFF.toInt() else 0x80FFFFFF.toInt())
+                state.setTextColor(if (dark) 0xCC0A1430.toInt() else 0xB3FFFFFF.toInt()); num.setTextColor(if (dark) 0x990A1430.toInt() else 0x80FFFFFF.toInt())
             }
             paint(false); row.setOnFocusChangeListener { _, f -> paint(f) }
             row.setOnClickListener {
@@ -107,7 +107,7 @@ class BarArrangeActivity : BaseActivity() {
             setOnClickListener { TvUi.resetBar(screen); load() }
             setOnFocusChangeListener { v, f ->
                 v.background = if (f) android.graphics.drawable.GradientDrawable().apply { cornerRadius = 12 * d; setColor(0xFFFFFFFF.toInt()) } else null
-                setTextColor(if (f) 0xFF0F171E.toInt() else 0xFFFFFFFF.toInt())
+                setTextColor(if (f) 0xFF0A1430.toInt() else 0xFFFFFFFF.toInt())
             }
             setTextColor(0xFFFFFFFF.toInt())
         }

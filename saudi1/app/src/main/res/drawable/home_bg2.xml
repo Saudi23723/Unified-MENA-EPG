@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- deep navy with two soft glows (emerald top-left, violet bottom-right) -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item><shape><gradient android:angle="315" android:startColor="#16212B" android:endColor="#070A12"/></shape></item>
+    <item><shape><gradient android:angle="315" android:startColor="#0A1430" android:endColor="#070A12"/></shape></item>
     <item><shape><gradient android:type="radial" android:centerX="0.08" android:centerY="0.05" android:gradientRadius="70%p"
-        android:startColor="#2600A8E1" android:endColor="#0000A8E1"/></shape></item>
+        android:startColor="#264F7FE0" android:endColor="#004F7FE0"/></shape></item>
     <item><shape><gradient android:type="radial" android:centerX="0.95" android:centerY="1.0" android:gradientRadius="75%p"
-        android:startColor="#221B4F72" android:endColor="#001B4F72"/></shape></item>
+        android:startColor="#223C3B6E" android:endColor="#003C3B6E"/></shape></item>
 </layer-list>

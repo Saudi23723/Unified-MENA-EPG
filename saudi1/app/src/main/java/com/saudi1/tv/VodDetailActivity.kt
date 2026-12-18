@@ -387,7 +387,7 @@ class VodDetailActivity : BaseActivity() {
                 val pad = dp(3); setPadding(pad, pad, pad, 0)
             }
             val box = FrameLayout(this@VodDetailActivity)
-            val img = ImageView(this@VodDetailActivity).apply { scaleType = ImageView.ScaleType.CENTER_CROP; setBackgroundColor(0xFF1F2C38.toInt()) }
+            val img = ImageView(this@VodDetailActivity).apply { scaleType = ImageView.ScaleType.CENTER_CROP; setBackgroundColor(0xFF182B55.toInt()) }
             box.addView(img, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
             // where the episode is, as streaming apps show it (owner, 1 Dec 2026): a soft shade at the bottom of the
             // picture with "32 min left" / "Watched", a thick line along the bottom edge (amber: under way, green: done)
@@ -473,7 +473,7 @@ class VodDetailActivity : BaseActivity() {
             h.shade.visibility = if (h.state.text.isEmpty()) View.GONE else View.VISIBLE
             val dl = Downloads.get(key)
             h.mark.text = if (dl != null) (if (dl.done) "⬇ Saved" else "⬇ …") else ""
-            h.mark.background = GradientDrawable().apply { cornerRadius = dp(10).toFloat(); setColor(0xCC0F171E.toInt()) }
+            h.mark.background = GradientDrawable().apply { cornerRadius = dp(10).toFloat(); setColor(0xCC0A1430.toInt()) }
             h.mark.visibility = if (h.mark.text.isEmpty()) View.GONE else View.VISIBLE
             h.img.alpha = if (done) 0.6f else 1f
         }
