@@ -34,4 +34,4 @@ jobs:
         run: |
           cd _out && git init -q -b epg-status && git add -A \
             && git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "guide status" \
-            && git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" epg-status
+            && for i in 1 2 3 4; do timeout 90 git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" epg-status && exit 0; echo "push failed (GitHub's network), retry $i"; sleep $((i*20)); done; exit 1
