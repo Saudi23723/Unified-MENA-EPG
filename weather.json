@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-19T18:01:43.488Z",
+  "updated_at": "2026-12-19T18:10:26.107Z",
   "source": "Open-Meteo",
   "cities": [
     {
@@ -7,14 +7,14 @@
       "country": "الأردن",
       "latitude": 31.9454,
       "longitude": 35.9284,
-      "temperature_c": 6.9,
-      "humidity": 48,
-      "wind_speed": 3.8,
+      "temperature_c": 6.7,
+      "humidity": 47,
+      "wind_speed": 4.5,
       "rain_chance": 0,
       "condition": "صافٍ",
       "weather_code": 0,
       "observed_at": "2026-12-19T21:00",
-      "feels_c": 3.8,
+      "feels_c": 3.4,
       "utc_offset": 10800,
       "days": [
         {
@@ -27,8 +27,8 @@
         {
           "date": "2026-12-20",
           "code": 3,
-          "max": 11.9,
-          "min": 3.8,
+          "max": 11.7,
+          "min": 3.3,
           "rain": 0
         },
         {
@@ -78,9 +78,9 @@
       "country": "الأردن",
       "latitude": 29.532,
       "longitude": 35.006,
-      "temperature_c": 16.7,
-      "humidity": 48,
-      "wind_speed": 8.0,
+      "temperature_c": 16.8,
+      "humidity": 47,
+      "wind_speed": 8.6,
       "rain_chance": 0,
       "condition": "صافٍ",
       "weather_code": 0,
@@ -97,8 +97,8 @@
         },
         {
           "date": "2026-12-20",
-          "code": 2,
-          "max": 22.3,
+          "code": 0,
+          "max": 22.4,
           "min": 12.9,
           "rain": 0
         },
@@ -220,14 +220,14 @@
       "country": "الإمارات",
       "latitude": 25.2048,
       "longitude": 55.2708,
-      "temperature_c": 21.4,
+      "temperature_c": 21.5,
       "humidity": 58,
-      "wind_speed": 23.1,
+      "wind_speed": 22.6,
       "rain_chance": 0,
       "condition": "صافٍ",
       "weather_code": 0,
       "observed_at": "2026-12-19T22:00",
-      "feels_c": 18.9,
+      "feels_c": 19.1,
       "utc_offset": 14400,
       "days": [
         {
@@ -241,7 +241,7 @@
           "date": "2026-12-20",
           "code": 0,
           "max": 22.1,
-          "min": 19.4,
+          "min": 19.8,
           "rain": 10
         },
         {
