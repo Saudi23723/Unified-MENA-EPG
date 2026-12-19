@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-19T20:47:10.481Z",
+  "updated_at": "2026-12-19T20:53:08.629Z",
   "source": "Open-Meteo",
   "cities": [
     {
@@ -291,12 +291,12 @@
       "country": "بريطانيا",
       "latitude": 51.5074,
       "longitude": -0.1278,
-      "temperature_c": 8.5,
-      "humidity": 96,
-      "wind_speed": 7.2,
+      "temperature_c": 8.7,
+      "humidity": 95,
+      "wind_speed": 8.3,
       "rain_chance": 91,
-      "condition": "مطر",
-      "weather_code": 63,
+      "condition": "مطر خفيف",
+      "weather_code": 61,
       "observed_at": "2026-12-19T20:45",
       "feels_c": 7.0,
       "utc_offset": 0,
@@ -305,21 +305,21 @@
           "date": "2026-12-19",
           "code": 63,
           "max": 9.5,
-          "min": 8.0,
+          "min": 7.9,
           "rain": 100
         },
         {
           "date": "2026-12-20",
-          "code": 51,
+          "code": 61,
           "max": 9.1,
-          "min": 7.4,
+          "min": 7.6,
           "rain": 88
         },
         {
           "date": "2026-12-21",
-          "code": 55,
-          "max": 8.3,
-          "min": 6.1,
+          "code": 61,
+          "max": 8.5,
+          "min": 6.3,
           "rain": 95
         },
         {
@@ -352,7 +352,7 @@
         }
       ],
       "today_max": 9.5,
-      "today_min": 8.0,
+      "today_min": 7.9,
       "sunrise": "08:02",
       "sunset": "15:52",
       "uv": 0
@@ -362,35 +362,35 @@
       "country": "بريطانيا",
       "latitude": 53.4808,
       "longitude": -2.2426,
-      "temperature_c": 7.4,
+      "temperature_c": 7.2,
       "humidity": 82,
       "wind_speed": 4.0,
       "rain_chance": 7,
-      "condition": "صافٍ غالباً",
-      "weather_code": 1,
+      "condition": "غائم",
+      "weather_code": 3,
       "observed_at": "2026-12-19T20:45",
-      "feels_c": 5.5,
+      "feels_c": 5.3,
       "utc_offset": 0,
       "days": [
         {
           "date": "2026-12-19",
           "code": 53,
           "max": 8.8,
-          "min": 6.1,
+          "min": 6.6,
           "rain": 100
         },
         {
           "date": "2026-12-20",
           "code": 3,
-          "max": 7.9,
-          "min": 4.4,
+          "max": 8.4,
+          "min": 4.8,
           "rain": 10
         },
         {
           "date": "2026-12-21",
           "code": 63,
-          "max": 6.2,
-          "min": 3.1,
+          "max": 6.3,
+          "min": 2.9,
           "rain": 97
         },
         {
@@ -423,7 +423,7 @@
         }
       ],
       "today_max": 8.8,
-      "today_min": 6.1,
+      "today_min": 6.6,
       "sunrise": "08:21",
       "sunset": "15:50",
       "uv": 0
@@ -469,28 +469,28 @@
           "code": 3,
           "max": 6.5,
           "min": 2.8,
-          "rain": 1
+          "rain": 0
         },
         {
           "date": "2026-12-23",
           "code": 81,
           "max": 12.9,
           "min": 6.5,
-          "rain": 72
+          "rain": 73
         },
         {
           "date": "2026-12-24",
           "code": 81,
           "max": 15.1,
           "min": 12.3,
-          "rain": 91
+          "rain": 95
         },
         {
           "date": "2026-12-25",
           "code": 3,
           "max": 12.3,
           "min": 4.9,
-          "rain": 71
+          "rain": 65
         }
       ],
       "today_max": 4.5,
@@ -526,14 +526,14 @@
           "code": 53,
           "max": 18.4,
           "min": 11.7,
-          "rain": 52
+          "rain": 12
         },
         {
           "date": "2026-12-21",
           "code": 51,
           "max": 17.0,
           "min": 9.8,
-          "rain": 52
+          "rain": 58
         },
         {
           "date": "2026-12-22",
@@ -554,14 +554,14 @@
           "code": 3,
           "max": 15.9,
           "min": 11.2,
-          "rain": 1
+          "rain": 2
         },
         {
           "date": "2026-12-25",
           "code": 0,
           "max": 16.5,
           "min": 11.0,
-          "rain": 1
+          "rain": 2
         }
       ],
       "today_max": 26.1,
@@ -590,7 +590,7 @@
           "code": 3,
           "max": 3.7,
           "min": -7.2,
-          "rain": 4
+          "rain": 2
         },
         {
           "date": "2026-12-20",
@@ -611,14 +611,14 @@
           "code": 51,
           "max": 11.4,
           "min": 4.9,
-          "rain": 52
+          "rain": 33
         },
         {
           "date": "2026-12-23",
           "code": 80,
           "max": 11.6,
           "min": -1.0,
-          "rain": 68
+          "rain": 67
         },
         {
           "date": "2026-12-24",
@@ -682,7 +682,7 @@
           "code": 3,
           "max": 9.9,
           "min": 6.3,
-          "rain": 1
+          "rain": 3
         },
         {
           "date": "2026-12-23",
@@ -696,14 +696,14 @@
           "code": 3,
           "max": 9.2,
           "min": 6.1,
-          "rain": 0
+          "rain": 1
         },
         {
           "date": "2026-12-25",
           "code": 3,
           "max": 10.2,
           "min": 6.2,
-          "rain": 0
+          "rain": 1
         }
       ],
       "today_max": 18.6,
@@ -746,21 +746,21 @@
           "code": 51,
           "max": 18.1,
           "min": 13.4,
-          "rain": 2
+          "rain": 1
         },
         {
           "date": "2026-12-22",
           "code": 53,
           "max": 19.7,
           "min": 15.7,
-          "rain": 54
+          "rain": 53
         },
         {
           "date": "2026-12-23",
           "code": 3,
           "max": 16.4,
           "min": 7.5,
-          "rain": 15
+          "rain": 18
         },
         {
           "date": "2026-12-24",
@@ -817,35 +817,35 @@
           "code": 63,
           "max": 11.3,
           "min": 5.5,
-          "rain": 81
+          "rain": 82
         },
         {
           "date": "2026-12-22",
           "code": 3,
           "max": 11.7,
           "min": 8.3,
-          "rain": 1
+          "rain": 0
         },
         {
           "date": "2026-12-23",
           "code": 3,
           "max": 11.2,
           "min": 7.8,
-          "rain": 2
+          "rain": 3
         },
         {
           "date": "2026-12-24",
           "code": 81,
           "max": 13.3,
           "min": 8.6,
-          "rain": 64
+          "rain": 75
         },
         {
           "date": "2026-12-25",
           "code": 82,
           "max": 14.6,
           "min": 8.3,
-          "rain": 64
+          "rain": 75
         }
       ],
       "today_max": 14.8,
