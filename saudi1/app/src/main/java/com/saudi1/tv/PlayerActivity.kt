@@ -165,7 +165,7 @@ class PlayerActivity : BaseActivity() {
             }
         })
         lifecycleScope.launch { while (isActive) { tellNow(); delay(15_000); save() } }
-        lifecycleScope.launch { while (isActive) { delay(500); skipTick(); if (barShown || topBar.alpha > 0f) tickLeft() } }
+        lifecycleScope.launch { while (isActive) { delay(500); skipTick(); if (barShown || topBar.alpha > 0f) tickLeft(); hideIfIdle() } }
     }
 
     private var reconnects = 0
@@ -389,6 +389,7 @@ class PlayerActivity : BaseActivity() {
     }
 
     override fun dispatchKeyEvent(e: KeyEvent): Boolean {
+        lastKeyAt = android.os.SystemClock.uptimeMillis()
         if (lockGate(e)) return true
         // Resume / Start over on screen: ◀ ▶ choose, OK presses, Back leaves the film
         askBox?.let {
@@ -726,6 +727,16 @@ class PlayerActivity : BaseActivity() {
     private fun showPlot() {
         val p = if (!player.isPlaying) plotNow() else ""
         topSub.text = p; topSub.visibility = if (p.isEmpty()) View.GONE else View.VISIBLE
+    }
+
+    private var lastKeyAt = 0L
+    /** the bar goes away by itself while playing (owner, 19 Dec 2026: it stayed up): a safety net over the
+     *  player's own timeout — 4 s with no key, playing, and no row / scrub / menu open */
+    private fun hideIfIdle() {
+        if (!barShown && topBar.alpha <= 0f) return
+        if (!player.isPlaying || rowMode || scrubMode || askBox != null || menus.isNotEmpty()) return
+        if (android.os.SystemClock.uptimeMillis() - lastKeyAt < 4000) return
+        view.hideController(); topBar.animate().alpha(0f).setDuration(180).start()
     }
 
     /** "−29:31 · Ends 06:47" */
