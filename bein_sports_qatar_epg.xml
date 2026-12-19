@@ -1396,15 +1396,6 @@
     <display-name lang="ar">الرابعة قرآن</display-name>
     <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/main/logos/alrabiaa_quran.png" />
   </channel>
-  <programme start="20261218023500 +0000" stop="20261218043600 +0000" channel="beIN4K.qa">
-    <title lang="en">F1 Abu Dhabi Grand Prix - 2026 - Main Race</title>
-    <desc lang="en">24 Grand Prix from the Formula 1 Season are live and exclusive only on beIN.
-All Practices, Qualifiers and Races are available live with a choice of Arabic or English commentary.
-The 2026 season will consist of 6 Sprint Races within the 24 weekends.
-For the first time 11 Teams and 22 Drivers will compete to win the World Formula 1 Championships for</desc>
-    <category lang="ar">بطولة العالم للفورمولا وان</category>
-    <category lang="en">Formula One World Championship</category>
-  </programme>
   <programme start="20261218043600 +0000" stop="20261218062700 +0000" channel="beIN4K.qa">
     <title lang="en">Crystal Palace vs Manchester United - English Premier League 2026/2027 - Week 15</title>
     <desc lang="en">All 380 fixtures from the English premier league are live and exclusive only on beIN SPORTS with a choice of Arabic or English commentary.
@@ -2667,13 +2658,6 @@ Arsenal are the defending Champions.</desc>
     <category lang="ar">كاس قطر</category>
     <category lang="en">Qatar Cup</category>
   </programme>
-  <programme start="20261218020000 +0000" stop="20261218043000 +0000" channel="beINSports1.qa">
-    <title lang="en">Atlanta vs Denver - NBA Season - 2026 ‎• Live 🔵‎</title>
-    <desc lang="en">The 2026–27 NBA season is the 81st season of the National Basketball Association. The current NBA champions are the New York Knicks. The regular season runs from October 20, 2026, to April 11, 2027.</desc>
-    <category lang="ar">الدوري الأميركي لكرة السلة</category>
-    <category lang="en">Live</category>
-    <category lang="en">Basketball - NBA</category>
-  </programme>
   <programme start="20261218043000 +0000" stop="20261218050000 +0000" channel="beINSports1.qa">
     <title lang="en">EPL Netbusters - 2026/2027 EP 15</title>
     <desc lang="en">Highlights of the Premier League Matchweek from an alternative angle. A look back at every goal from every game using the best ISOs and Slow Motion angles.</desc>
@@ -3674,6 +3658,12 @@ Arsenal are the defending Champions.</desc>
     <category lang="ar">دوري كرة القدم الأمريكية</category>
     <category lang="en">Live</category>
     <category lang="en">NFL- National Football League</category>
+  </programme>
+  <programme start="20261225041500 +0000" stop="20261225044500 +0000" channel="beINSports1.qa">
+    <title lang="en">EPL Netbusters - 2026/2027 EP 16</title>
+    <desc lang="en">Highlights of the Premier League Matchweek from an alternative angle. A look back at every goal from every game using the best ISOs and Slow Motion angles.</desc>
+    <category lang="ar">الدوري الإنجليزي الممتاز</category>
+    <category lang="en">English Premier League</category>
   </programme>
   <programme start="20261218034500 +0000" stop="20261218053000 +0000" channel="beINSports2.qa">
     <title lang="en">Liverpool vs Leeds United - English Premier League 2026/2027 - Week 15</title>
@@ -4897,6 +4887,12 @@ The Final takes place on May 15th, 2027. The reigning champions are Lens who bea
     <category lang="ar">الدوري الإسباني لكرة القدم</category>
     <category lang="en">Spanish League - Primera División</category>
   </programme>
+  <programme start="20261225041500 +0000" stop="20261225050000 +0000" channel="beINSports3.qa">
+    <title lang="en">Panenka, Game Changer</title>
+    <desc lang="en">The remarkable story of how one man revolutionized football in 1976 by inventing a new way to take penalties—and unveiling it on the sport’s grandest and most dramatic stage.</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
   <programme start="20261218034600 +0000" stop="20261218053400 +0000" channel="beINSports4.qa">
     <title lang="en">PSG vs Juventus - UEFA Women’s Champions League 2026/2027 - MD6</title>
     <desc lang="en">Paris Saint-Germain Féminines vs Juventus Femminile
@@ -5595,6 +5591,12 @@ Stadion Strelnice Stadium</desc>
   </programme>
   <programme start="20261225021500 +0000" stop="20261225041000 +0000" channel="beINSports4.qa">
     <title lang="en">Lorient vs Monaco - French Ligue 1 2026/2027 - Week 7</title>
+    <desc lang="en">All 306 matches from the Ligue 1 2026 – 2027 season are live and exclusive only on beIN SPORTS. Paris Saint-Germain are the defending Champions having secured their historic 14th top-flight title last season.</desc>
+    <category lang="ar">الدوري الفرنسي</category>
+    <category lang="en">French League - Ligue 1</category>
+  </programme>
+  <programme start="20261225041000 +0000" stop="20261225055500 +0000" channel="beINSports4.qa">
+    <title lang="en">Havre AC vs Auxerre - French Ligue 1 2026/2027 - Week 7</title>
     <desc lang="en">All 306 matches from the Ligue 1 2026 – 2027 season are live and exclusive only on beIN SPORTS. Paris Saint-Germain are the defending Champions having secured their historic 14th top-flight title last season.</desc>
     <category lang="ar">الدوري الفرنسي</category>
     <category lang="en">French League - Ligue 1</category>
@@ -6361,9 +6363,9 @@ Ahmad bin Ali Stadium Stadium</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20261218021500 +0000" stop="20261218041500 +0000" channel="beINSports6.qa">
-    <title lang="en">Gaziantep FK vs Beşiktaş - Turkish Super League 2027 - MD15</title>
-    <desc lang="en">The Süper Lig is the top tier of Turkish professional football, featuring 18 competing clubs. The current Champions are Galatasaray.</desc>
+  <programme start="20261225043000 +0000" stop="20261225050000 +0000" channel="beINSports5.qa">
+    <title lang="en">Al Shamal (QAT) vs Al Ittihad (KSA) - AFC Champions League Elite 2026/2027 - MD1</title>
+    <desc lang="en">The AFC Champions league Elite is Asia's premier club football tournament. 32 teams will compete in the competition. Al-Ahli are the two-time defending champions, having retained the title in 2026</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
@@ -6894,14 +6896,6 @@ The Final takes place on May 15th, 2027. The reigning champions are Lens who bea
     <category lang="ar">الدوري الإسباني لكرة القدم</category>
     <category lang="en">Spanish League - Primera División</category>
   </programme>
-  <programme start="20261218032500 +0000" stop="20261218041500 +0000" channel="beINSports7.qa">
-    <title lang="en">Gold Standard</title>
-    <desc lang="en">"A Masterclass in Leadership" – France vs. Sweden 2001
-France’s 2001 victory over Sweden on their home turf showcased the brilliance of coach Daniel Constantini and the leadership of Jackson Richardson. 
-This golden goal triumph solidified France’s reputation as a handball powerhouse.</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Sports General</category>
-  </programme>
   <programme start="20261218041500 +0000" stop="20261218060400 +0000" channel="beINSports7.qa">
     <title lang="en">Gent vs Brann - UEFA Conference League  2026/2027 - MD 6</title>
     <desc lang="en">Gent vs Brann
@@ -7390,12 +7384,12 @@ The world’s best players return to the clay courts of Paris for the 125th edit
     <category lang="ar">تنس</category>
     <category lang="en">Tennis</category>
   </programme>
-  <programme start="20261218011500 +0000" stop="20261218043000 +0000" channel="beINSports8.qa">
-    <title lang="en">San Francisco 49ers @ Los Angeles Chargers - NFL -National Football League  - 2026/27 ‎• Live 🔵‎</title>
-    <desc lang="en">The National Football League (NFL) is composed of 32 teams and it is divided equally between the American Football Conference (AFC) and the National Football Conference (NFC). The NFL season culminates in the Super Bowl which is played in early February between the winners of the AFC and NFC championship games.</desc>
-    <category lang="ar">دوري كرة القدم الأمريكية</category>
-    <category lang="en">Live</category>
-    <category lang="en">NFL- National Football League</category>
+  <programme start="20261225043000 +0000" stop="20261225060500 +0000" channel="beINSports7.qa">
+    <title lang="en">Maja Chwalinska (POL) vs Mirra Andreeva  - Women’s Singles Final - Philippe-Chatrier Court - Roland</title>
+    <desc lang="en">Roland-Garros 2026
+The world’s best players return to the clay courts of Paris for the 125th edition of Roland-Garros, the second Grand Slam of the season. From opening-round battles to the iconic finals on Court Philippe-Chatrier, the tournament delivers two weeks of elite tennis, drama and endurance on the sport’s most demanding surface.</desc>
+    <category lang="ar">تنس</category>
+    <category lang="en">Tennis</category>
   </programme>
   <programme start="20261218043000 +0000" stop="20261218062400 +0000" channel="beINSports8.qa">
     <title lang="en">Kauno Žalgiris vs Freiburg - UEFA Conference League  2026/2027 - MD 6</title>
@@ -8097,6 +8091,12 @@ The Final takes place on May 15th, 2027. The reigning champions are Lens who bea
     <desc lang="en">Formula 1 is the pinnacle of international single-seater motorsport, bringing together the world’s leading drivers and constructors in a championship defined by speed, technology, strategy and precision. Across a global calendar, teams compete through a combination of practice sessions, qualifying and Grand Prix races, with every point contributing</desc>
     <category lang="ar">بطولة العالم للفورمولا وان</category>
     <category lang="en">Formula One World Championship</category>
+  </programme>
+  <programme start="20261225041500 +0000" stop="20261225050000 +0000" channel="beINSports8.qa">
+    <title lang="en">Qualifying - Barcelona Round - FIA Formula 2 Championship- 2026</title>
+    <desc lang="en">Formula 2 is the key stepping stone to Formula 1, featuring some of the world’s most promising young drivers competing in identical single-seater cars. The championship combines speed, strategy and close racing, with drivers battling for race victories, podiums and valuable championship points. With a demanding calendar and competitive field, F2 pr</desc>
+    <category lang="ar">رياضة السيارات</category>
+    <category lang="en">MotorSports</category>
   </programme>
   <programme start="20261218024500 +0000" stop="20261218050000 +0000" channel="beINSports9.qa">
     <title lang="en">Longines Global Champions Tour - Shanghai  Jumping - Against The Clock With Jump Off</title>
@@ -8856,13 +8856,6 @@ The Final takes place on May 15th, 2027. The reigning champions are Lens who bea
     <desc lang="en">The Al Shaqab Cup is a prestigious equestrian event held in Doha from 25 to 29 March 2026, bringing together elite international riders and top-level horses in high-caliber competition. Staged at the world-class Al Shaqab venue, the event showcases the sport’s excellence and international appeal through a program of top-class equestrian action.</desc>
     <category lang="ar">الفروسية</category>
     <category lang="en">Equestrian</category>
-  </programme>
-  <programme start="20261218020000 +0000" stop="20261218043000 +0000" channel="beINSportsEn1.qa">
-    <title lang="en">Atlanta vs Denver - NBA Season - 2026 ‎• Live 🔵‎</title>
-    <desc lang="en">The 2026–27 NBA season is the 81st season of the National Basketball Association. The current NBA champions are the New York Knicks. The regular season runs from October 20, 2026, to April 11, 2027.</desc>
-    <category lang="ar">الدوري الأميركي لكرة السلة</category>
-    <category lang="en">Live</category>
-    <category lang="en">Basketball - NBA</category>
   </programme>
   <programme start="20261218043000 +0000" stop="20261218050000 +0000" channel="beINSportsEn1.qa">
     <title lang="en">Manchester City vs Chelsea - English Premier League 2026/2027 - Week 15</title>
@@ -10120,13 +10113,6 @@ The Final takes place on May 15th, 2027. The reigning champions are Lens who bea
     <category lang="ar">مسلسلات</category>
     <category lang="en">Series</category>
   </programme>
-  <programme start="20261218011500 +0000" stop="20261218043000 +0000" channel="beINSportsEn2.qa">
-    <title lang="en">San Francisco 49ers @ Los Angeles Chargers - NFL -National Football League  - 2026/27 ‎• Live 🔵‎</title>
-    <desc lang="en">The National Football League (NFL) is composed of 32 teams and it is divided equally between the American Football Conference (AFC) and the National Football Conference (NFC). The NFL season culminates in the Super Bowl which is played in early February between the winners of the AFC and NFC championship games.</desc>
-    <category lang="ar">دوري كرة القدم الأمريكية</category>
-    <category lang="en">Live</category>
-    <category lang="en">NFL- National Football League</category>
-  </programme>
   <programme start="20261218043000 +0000" stop="20261218050000 +0000" channel="beINSportsEn2.qa">
     <title lang="en">Premier Padel Highlights 2026 - Finals</title>
     <desc lang="en">Highlights from the Miami P1, held in Miami, USA, from 22–29 March. Staged at the Miami Beach Convention Center, this Premier Padel P1 event features men’s and women’s main-draw action through to the finals. As a P1 tournament, it offers 1,000 ranking points to the winners and a total prize fund of €479,068.</desc>
@@ -10739,6 +10725,12 @@ Covering everything from prototypes to endurance racing, karting to airplanes an
     <category lang="ar">دوري كرة القدم الأمريكية</category>
     <category lang="en">Live</category>
     <category lang="en">NFL- National Football League</category>
+  </programme>
+  <programme start="20261225043000 +0000" stop="20261225071500 +0000" channel="beINSportsEn2.qa">
+    <title lang="en">One Friday Fights - 181</title>
+    <desc lang="en">ONE Friday Fights showcases an exciting lineup of Muay Thai and kickboxing bouts, bringing together established fighters and emerging talent from around the world. Competing under ONE Championship rules, athletes battle for victory and the opportunity to earn a place among the promotion’s elite, delivering an action-packed night of striking competi</desc>
+    <category lang="ar">الملاكمة</category>
+    <category lang="en">Boxing</category>
   </programme>
   <programme start="20261217220000 +0000" stop="20261218001500 +0000" channel="beINSportsFr1.qa">
     <title lang="en">F PSG Mamelodi Sundowns - Intercontinental Cup - Football 2026</title>
@@ -13510,12 +13502,6 @@ Covering everything from prototypes to endurance racing, karting to airplanes an
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20261218040000 +0000" stop="20261218043000 +0000" channel="beINSportsNews.qa">
-    <title lang="en">News Bulletin</title>
-    <desc lang="en">Latest news from the beIn SPORTS News room, previewing and reviewing developments and scores with contribution from around the world from beIN's reporters.</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Sports General</category>
-  </programme>
   <programme start="20261218043000 +0000" stop="20261218044500 +0000" channel="beINSportsNews.qa">
     <title lang="en">Special Interview  - 17/12/26</title>
     <desc lang="en">A  daily Special Interview related to an important issue of the day. The interview offers the background and insight into the issue chosen from the world of sport.</desc>
@@ -15406,6 +15392,12 @@ Covering everything from prototypes to endurance racing, karting to airplanes an
   <programme start="20261225040000 +0000" stop="20261225043000 +0000" channel="beINSportsNews.qa">
     <title lang="en">News Bulletin</title>
     <desc lang="en">Latest news from the beIn SPORTS News room, previewing and reviewing developments and scores with contribution from around the world from beIN's reporters.</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
+  <programme start="20261225043000 +0000" stop="20261225044500 +0000" channel="beINSportsNews.qa">
+    <title lang="en">Special Interview  - 24/12/26</title>
+    <desc lang="en">A  daily Special Interview related to an important issue of the day. The interview offers the background and insight into the issue chosen from the world of sport.</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
