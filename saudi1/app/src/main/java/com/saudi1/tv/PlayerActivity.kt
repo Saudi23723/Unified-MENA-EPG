@@ -733,10 +733,10 @@ class PlayerActivity : BaseActivity() {
     /** the bar goes away by itself while playing (owner, 19 Dec 2026: it stayed up): a safety net over the
      *  player's own timeout — 4 s with no key, playing, and no row / scrub / menu open */
     private fun hideIfIdle() {
-        if (!barShown && topBar.alpha <= 0f) return
+        if (!barShown && (topBarV?.alpha ?: 0f) <= 0f) return
         if (!player.isPlaying || rowMode || scrubMode || askBox != null || menus.isNotEmpty()) return
         if (android.os.SystemClock.uptimeMillis() - lastKeyAt < 4000) return
-        view.hideController(); topBar.animate().alpha(0f).setDuration(180).start()
+        view.hideController(); topBarV?.animate()?.alpha(0f)?.setDuration(180)?.start()
     }
 
     /** "−29:31 · Ends 06:47" */
