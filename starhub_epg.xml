@@ -24,11 +24,6 @@
     <display-name lang="en">Hub Premier 6</display-name>
     <icon src="https://poster.starhubgo.com/Linear_Channels2/226_1920x1080_HTV.png?w=272" />
   </channel>
-  <programme start="20261218030000 +0000" stop="20261218040000 +0000" channel="HubPremier1.sg">
-    <title lang="en">1-TO-11</title>
-    <desc lang="en">Arsenal legend Tony Adams picks his best eleven from the players that he shared the field with in the Premier League.</desc>
-    <category lang="en">Sport</category>
-  </programme>
   <programme start="20261218040000 +0000" stop="20261218043000 +0000" channel="HubPremier1.sg">
     <title lang="en">PL REWIND</title>
     <desc lang="en">Martin Keown won three Premier League titles with Arsenal, making more than 400 appearances for the Gunners. Keown looks back at those three title seasons, including some memorable clashes with Manchester United.</desc>
@@ -704,8 +699,9 @@
     <desc lang="en">Each Premier League game from the 2026/27 season condensed into an individual 26-minute highlights show.</desc>
     <category lang="en">Sport</category>
   </programme>
-  <programme start="20261217220000 +0000" stop="20261218040000 +0000" channel="HubPremier2.sg">
-    <title lang="en">End of Transmission</title>
+  <programme start="20261222040000 +0000" stop="20261222043000 +0000" channel="HubPremier1.sg">
+    <title lang="en">MATCH HIGHLIGHTS 26/27 MW16 Arsenal v Manchester United</title>
+    <desc lang="en">Each Premier League game from the 2026/27 season condensed into an individual 26-minute highlights show.</desc>
     <category lang="en">Sport</category>
   </programme>
   <programme start="20261218040000 +0000" stop="20261218100000 +0000" channel="HubPremier2.sg">
@@ -947,7 +943,7 @@
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
-  <programme start="20261217220000 +0000" stop="20261218040000 +0000" channel="HubPremier3.sg">
+  <programme start="20261222040000 +0000" stop="20261222100000 +0000" channel="HubPremier2.sg">
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
@@ -1025,7 +1021,7 @@
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
-  <programme start="20261217220000 +0000" stop="20261218040000 +0000" channel="HubPremier4.sg">
+  <programme start="20261222040000 +0000" stop="20261222100000 +0000" channel="HubPremier3.sg">
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
@@ -1103,7 +1099,7 @@
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
-  <programme start="20261217220000 +0000" stop="20261218040000 +0000" channel="HubPremier5.sg">
+  <programme start="20261222040000 +0000" stop="20261222100000 +0000" channel="HubPremier4.sg">
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
@@ -1171,7 +1167,7 @@
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
-  <programme start="20261217220000 +0000" stop="20261218040000 +0000" channel="HubPremier6.sg">
+  <programme start="20261222040000 +0000" stop="20261222100000 +0000" channel="HubPremier5.sg">
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
@@ -1236,6 +1232,10 @@
     <category lang="en">Sport</category>
   </programme>
   <programme start="20261221220000 +0000" stop="20261222040000 +0000" channel="HubPremier6.sg">
+    <title lang="en">End of Transmission</title>
+    <category lang="en">Sport</category>
+  </programme>
+  <programme start="20261222040000 +0000" stop="20261222100000 +0000" channel="HubPremier6.sg">
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
