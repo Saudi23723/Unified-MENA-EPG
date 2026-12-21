@@ -1396,14 +1396,6 @@
     <display-name lang="ar">الرابعة قرآن</display-name>
     <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/main/logos/alrabiaa_quran.png" />
   </channel>
-  <programme start="20261220121500 +0000" stop="20261220142800 +0000" channel="beIN4K.qa">
-    <title lang="en">Manchester City vs Chelsea - English Premier League 2026/2027 - Week 15</title>
-    <desc lang="en">All 380 fixtures from the English premier league are live and exclusive only on beIN SPORTS with a choice of Arabic or English commentary.
-The 2026–27 season consists of 33 weekend and five midweek rounds of matches.
-Arsenal are the defending Champions.</desc>
-    <category lang="ar">الدوري الإنجليزي الممتاز</category>
-    <category lang="en">English Premier League</category>
-  </programme>
   <programme start="20261220142800 +0000" stop="20261220161500 +0000" channel="beIN4K.qa">
     <title lang="en">Liverpool vs Tottenham Hotspur - English Premier League 2026/2027</title>
     <desc lang="en">All 380 fixtures from the English premier league are live and exclusive only on beIN SPORTS with a choice of Arabic or English commentary.
@@ -2108,6 +2100,14 @@ Arsenal are the defending Champions.</desc>
   </programme>
   <programme start="20261227121500 +0000" stop="20261227141500 +0000" channel="beIN4K.qa">
     <title lang="en">Chelsea vs Aston Villa - English Premier League 2026/2027</title>
+    <desc lang="en">All 380 fixtures from the English premier league are live and exclusive only on beIN SPORTS with a choice of Arabic or English commentary.
+The 2026–27 season consists of 33 weekend and five midweek rounds of matches.
+Arsenal are the defending Champions.</desc>
+    <category lang="ar">الدوري الإنجليزي الممتاز</category>
+    <category lang="en">English Premier League</category>
+  </programme>
+  <programme start="20261227141500 +0000" stop="20261227161500 +0000" channel="beIN4K.qa">
+    <title lang="en">Hull City vs Liverpool - English Premier League 2026/2027</title>
     <desc lang="en">All 380 fixtures from the English premier league are live and exclusive only on beIN SPORTS with a choice of Arabic or English commentary.
 The 2026–27 season consists of 33 weekend and five midweek rounds of matches.
 Arsenal are the defending Champions.</desc>
@@ -4637,6 +4637,12 @@ Hill Dickinson Stadium Stadium</desc>
     <category lang="ar">الدوري الإنجليزي الممتاز</category>
     <category lang="en">English Premier League</category>
   </programme>
+  <programme start="20261227144500 +0000" stop="20261227154000 +0000" channel="beINSports3.qa">
+    <title lang="en">Best Of beIN World Cup</title>
+    <desc lang="en">all the best moments of beIN’s coverage for the FIFA World Cup 2026</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
   <programme start="20261220135000 +0000" stop="20261220161500 +0000" channel="beINSports4.qa">
     <title lang="en">Nottingham Forest vs Everton - English Premier League 2026/2027 - Week 16 ‎• Live 🔵‎</title>
     <desc lang="en">Nottingham Forest have lost five of their last six Premier League games against Everton, failing to score in each defeat. Everton have won five of their last six away league games against Nottingham Forest, as many as in their previous 37 visits to the City Ground.</desc>
@@ -6673,6 +6679,12 @@ The Final takes place on May 15th, 2027. The reigning champions are Lens who bea
     <category lang="ar">دوري أبطال أفريقيا</category>
     <category lang="en">CAF Champions league</category>
   </programme>
+  <programme start="20261227143000 +0000" stop="20261227150000 +0000" channel="beINSports6.qa">
+    <title lang="en">All Goals Of Kylian Mbappe During The World Cups</title>
+    <desc lang="en">all the 22 goals scored by Kylian Mbappe during the World Cups from 2018 to 2026</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
   <programme start="20261220133700 +0000" stop="20261220154500 +0000" channel="beINSports7.qa">
     <title lang="en">OL vs Nancy - French Cup -  2026 ‎• Live 🔵‎</title>
     <desc lang="en">The French Cup, also known in France as The Coupe de France, is the premier knockout cup competition in French football.
@@ -7209,6 +7221,19 @@ The world’s best players return to the clay courts of Paris for the 125th edit
 The world’s best players return to the clay courts of Paris for the 125th edition of Roland-Garros, the second Grand Slam of the season. From opening-round battles to the iconic finals on Court Philippe-Chatrier, the tournament delivers two weeks of elite tennis, drama and endurance on the sport’s most demanding surface.</desc>
     <category lang="ar">البطولات الكبرى لكرة المضرب</category>
     <category lang="en">Tennis - Grand Slam</category>
+  </programme>
+  <programme start="20261227141500 +0000" stop="20261227144500 +0000" channel="beINSports7.qa">
+    <title lang="en">Marcel Granollers (ESP)/Horacio Zeballos (ARG) vs Contre Harri Heliovaara (FIN)/Henry Patten (GBR) -</title>
+    <desc lang="en">Roland-Garros 2026
+The world’s best players return to the clay courts of Paris for the 125th edition of Roland-Garros, the second Grand Slam of the season. From opening-round battles to the iconic finals on Court Philippe-Chatrier, the tournament delivers two weeks of elite tennis, drama and endurance on the sport’s most demanding surface.</desc>
+    <category lang="ar">البطولات الكبرى لكرة المضرب</category>
+    <category lang="en">Tennis - Grand Slam</category>
+  </programme>
+  <programme start="20261227144500 +0000" stop="20261227154500 +0000" channel="beINSports7.qa">
+    <title lang="en">King’s Palace: Nadal’s Reign at Roland Garros</title>
+    <desc lang="en">King’s Palace: Nadal’s Reign at Roland Garros" is a powerful tribute to Rafael Nadal’s unmatched legacy. Nadal reflects on his extraordinary journey to 14 titles on the red clay of Roland Garros, with fellow champions and tennis legends joining in to honor his spirit, sacrifice, and the greatness that crowned him the true King of Clay..</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
   </programme>
   <programme start="20261220133500 +0000" stop="20261220154500 +0000" channel="beINSports8.qa">
     <title lang="en">Valenciennes vs Lille - French Cup -  2026 ‎• Live 🔵‎</title>
@@ -8674,6 +8699,12 @@ The Final takes place on May 15th, 2027. The reigning champions are Lens who bea
   </programme>
   <programme start="20261227125500 +0000" stop="20261227144500 +0000" channel="beINSports9.qa">
     <title lang="en">Longines Global Champions Tour - London  Jumping - Round 1 Competition Team</title>
+    <desc lang="en">The Longines Global Champions Tour 2026 is a premier international show jumping series featuring the world’s top horse-and-rider combinations. The season spans 17 stages across four continents, with riders competing for individual championship points at each Grand Prix. The tour also features the Global Champions League, bringing elite teams togeth</desc>
+    <category lang="ar">الفروسية</category>
+    <category lang="en">Equestrian</category>
+  </programme>
+  <programme start="20261227144500 +0000" stop="20261227160500 +0000" channel="beINSports9.qa">
+    <title lang="en">Longines Global Champions Tour - London  Jumping - Round 2 Competition Team</title>
     <desc lang="en">The Longines Global Champions Tour 2026 is a premier international show jumping series featuring the world’s top horse-and-rider combinations. The season spans 17 stages across four continents, with riders competing for individual championship points at each Grand Prix. The tour also features the Global Champions League, bringing elite teams togeth</desc>
     <category lang="ar">الفروسية</category>
     <category lang="en">Equestrian</category>
@@ -12695,19 +12726,6 @@ Covering everything from prototypes to endurance racing, karting to airplanes an
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20261220140000 +0000" stop="20261220143000 +0000" channel="beINSportsNews.qa">
-    <title lang="en">News Bulletin ‎• Live 🔵‎</title>
-    <desc lang="en">Latest news from the beIn SPORTS News room, previewing and reviewing developments and scores with contribution from around the world from beIN's reporters.</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Live</category>
-    <category lang="en">Sports General</category>
-  </programme>
-  <programme start="20261220143000 +0000" stop="20261220144500 +0000" channel="beINSportsNews.qa">
-    <title lang="en">The summary 1 - 20/12/26</title>
-    <desc lang="en">'"Daily Highlights" is a brief highlight of the previous days action. A look at the goals and talking points that have taken place in the world of sport.</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Sports General</category>
-  </programme>
   <programme start="20261220144500 +0000" stop="20261220150000 +0000" channel="beINSportsNews.qa">
     <title lang="en">Football Legends - News</title>
     <desc lang="en">In the world of sports, few debates ignite passion and enthusiasm quite like the discussion surrounding the greatest football players of all time. This topic transcends generations, cultures, and nationalities, as fans passionately defend their favorites and recount unforgettable moments on the pitch. From legendary goal scorers to masterful playma</desc>
@@ -14553,6 +14571,12 @@ Covering everything from prototypes to endurance racing, karting to airplanes an
     <desc lang="en">Latest news from the beIn SPORTS News room, previewing and reviewing developments and scores with contribution from around the world from beIN's reporters.</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Live</category>
+    <category lang="en">Sports General</category>
+  </programme>
+  <programme start="20261227143000 +0000" stop="20261227150000 +0000" channel="beINSportsNews.qa">
+    <title lang="en">The summary 1 - 27/12/26</title>
+    <desc lang="en">'"Daily Highlights" is a brief highlight of the previous days action. A look at the goals and talking points that have taken place in the world of sport.</desc>
+    <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
   <programme start="20261220133500 +0000" stop="20261220160000 +0000" channel="beINSportsXtra1.qa">
