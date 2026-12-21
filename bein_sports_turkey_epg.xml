@@ -238,7 +238,7 @@
     <category lang="en">Sports</category>
     <category lang="en">Live</category>
   </programme>
-  <programme start="20261221190100 +0000" stop="20261221203100 +0000" channel="beINSPORTS1.tr">
+  <programme start="20261221190000 +0000" stop="20261221203000 +0000" channel="beINSPORTS1.tr">
     <title lang="en">beIN Süper Lig</title>
     <category lang="en">Sports</category>
   </programme>
@@ -1030,11 +1030,11 @@
     <title lang="en">Premier League (26-27) 16. Hafta Arsenal - Man Utd - Bant -</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261221180200 +0000" stop="20261221195100 +0000" channel="beINSPORTS3.tr">
+  <programme start="20261221180100 +0000" stop="20261221195000 +0000" channel="beINSPORTS3.tr">
     <title lang="en">Brentford - Newcastle</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261221195100 +0000" stop="20261221200100 +0000" channel="beINSPORTS3.tr">
+  <programme start="20261221195000 +0000" stop="20261221200000 +0000" channel="beINSPORTS3.tr">
     <title lang="en">Maç Önü</title>
     <category lang="en">Sports</category>
   </programme>
@@ -1402,7 +1402,7 @@
     <title lang="en">Coupe De France (26-27) Özetleri Son 64 Turu - Haber</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261221204000 +0000" stop="20261221204500 +0000" channel="beINSPORTS4.tr">
+  <programme start="20261221204100 +0000" stop="20261221204600 +0000" channel="beINSPORTS4.tr">
     <title lang="en">Maç Önü</title>
     <category lang="en">Sports</category>
   </programme>
@@ -2013,7 +2013,7 @@
     <title lang="en">Bsl (26-27) Maç Özetleri 12.hafta</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261221183100 +0000" stop="20261221184500 +0000" channel="beINSPORTSHABER.tr">
+  <programme start="20261221183000 +0000" stop="20261221184500 +0000" channel="beINSPORTSHABER.tr">
     <title lang="en">Skor</title>
     <category lang="en">Sports</category>
   </programme>
@@ -2717,10 +2717,6 @@
     <title lang="en">Spor Gecesi</title>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20261220170500 +0000" stop="20261220180000 +0000" channel="TivibuSpor.tr">
-    <title lang="en">Maç Anı</title>
-    <category lang="en">Spor</category>
-  </programme>
   <programme start="20261220180000 +0000" stop="20261220193000 +0000" channel="TivibuSpor.tr">
     <title lang="en">Orta Nokta</title>
     <category lang="en">Spor</category>
@@ -2974,6 +2970,78 @@
     <category lang="en">Spor</category>
   </programme>
   <programme start="20261223193000 +0000" stop="20261223210000 +0000" channel="TivibuSpor.tr">
+    <title lang="en">Her Gece Spor</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261223210000 +0000" stop="20261223223000 +0000" channel="TivibuSpor.tr">
+    <title lang="en">Chasing Tyson</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261223223000 +0000" stop="20261224001500 +0000" channel="TivibuSpor.tr">
+    <title lang="en">Bucaspor 1928 - Eskişehirspor</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261224001500 +0000" stop="20261224020000 +0000" channel="TivibuSpor.tr">
+    <title lang="en">Ankaraspor - Seza Çimento Elazığspor</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261224020000 +0000" stop="20261224034500 +0000" channel="TivibuSpor.tr">
+    <title lang="en">Denizli İdmanyurdu 1959 Spor - Etimesgut Spor</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261224034500 +0000" stop="20261224053000 +0000" channel="TivibuSpor.tr">
+    <title lang="en">Karşıyaka - 1922 Akşehir Spor</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261224053000 +0000" stop="20261224063000 +0000" channel="TivibuSpor.tr">
+    <title lang="en">Haberler</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261224063000 +0000" stop="20261224070000 +0000" channel="TivibuSpor.tr">
+    <title lang="en">Football Nation</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261224070000 +0000" stop="20261224080000 +0000" channel="TivibuSpor.tr">
+    <title lang="en">Haberler</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261224080000 +0000" stop="20261224093000 +0000" channel="TivibuSpor.tr">
+    <title lang="en">Spor Arası</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261224093000 +0000" stop="20261224103000 +0000" channel="TivibuSpor.tr">
+    <title lang="en">Arctic Race Of Norway</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261224103000 +0000" stop="20261224123000 +0000" channel="TivibuSpor.tr">
+    <title lang="en">Her Gün Spor</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261224123000 +0000" stop="20261224130000 +0000" channel="TivibuSpor.tr">
+    <title lang="en">Dünyadan Spor</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261224130000 +0000" stop="20261224140000 +0000" channel="TivibuSpor.tr">
+    <title lang="en">Haberler</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261224140000 +0000" stop="20261224150000 +0000" channel="TivibuSpor.tr">
+    <title lang="en">Maç Özetleri</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261224150000 +0000" stop="20261224160000 +0000" channel="TivibuSpor.tr">
+    <title lang="en">Ana Haber</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261224160000 +0000" stop="20261224174500 +0000" channel="TivibuSpor.tr">
+    <title lang="en">Muş Spor- Kızılkaya Tarım Şanlıurfaspor</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261224174500 +0000" stop="20261224193000 +0000" channel="TivibuSpor.tr">
+    <title lang="en">68 Aksaray Belediye Spor - Menemen FK</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261224193000 +0000" stop="20261224210000 +0000" channel="TivibuSpor.tr">
     <title lang="en">Her Gece Spor</title>
     <category lang="en">Spor</category>
   </programme>
@@ -3265,6 +3333,10 @@
     <title lang="ar">لم يُعلن البث — No listing published</title>
     <category lang="en">Spor</category>
   </programme>
+  <programme start="20261223170855 +0000" stop="20261223173902 +0000" channel="TivibuSpor1.tr">
+    <title lang="ar">لم يُعلن البث — No listing published</title>
+    <category lang="en">Spor</category>
+  </programme>
   <programme start="20261220170000 +0000" stop="20261220210000 +0000" channel="TivibuSpor2.tr">
     <title lang="en">Tivibu Spor Tanıtım</title>
     <category lang="en">Spor</category>
@@ -3458,6 +3530,10 @@
     <category lang="en">Spor</category>
   </programme>
   <programme start="20261223164248 +0000" stop="20261223170855 +0000" channel="TivibuSpor2.tr">
+    <title lang="ar">لم يُعلن البث — No listing published</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261223170855 +0000" stop="20261223173902 +0000" channel="TivibuSpor2.tr">
     <title lang="ar">لم يُعلن البث — No listing published</title>
     <category lang="en">Spor</category>
   </programme>
@@ -3657,6 +3733,10 @@
     <title lang="ar">لم يُعلن البث — No listing published</title>
     <category lang="en">Spor</category>
   </programme>
+  <programme start="20261223170855 +0000" stop="20261223173902 +0000" channel="TivibuSpor3.tr">
+    <title lang="ar">لم يُعلن البث — No listing published</title>
+    <category lang="en">Spor</category>
+  </programme>
   <programme start="20261220170000 +0000" stop="20261220210000 +0000" channel="TivibuSpor4.tr">
     <title lang="en">Tivibu Spor Tanıtım</title>
     <category lang="en">Spor</category>
@@ -3718,6 +3798,26 @@
     <category lang="en">Spor</category>
   </programme>
   <programme start="20261223170000 +0000" stop="20261223210000 +0000" channel="TivibuSpor4.tr">
+    <title lang="en">Tivibu Spor Tanıtım</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261223210000 +0000" stop="20261224020000 +0000" channel="TivibuSpor4.tr">
+    <title lang="en">Tivibu Spor Tanıtım</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261224020000 +0000" stop="20261224070000 +0000" channel="TivibuSpor4.tr">
+    <title lang="en">Tivibu Spor Tanıtım</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261224070000 +0000" stop="20261224120000 +0000" channel="TivibuSpor4.tr">
+    <title lang="en">Tivibu Spor Tanıtım</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261224120000 +0000" stop="20261224170000 +0000" channel="TivibuSpor4.tr">
+    <title lang="en">Tivibu Spor Tanıtım</title>
+    <category lang="en">Spor</category>
+  </programme>
+  <programme start="20261224170000 +0000" stop="20261224210000 +0000" channel="TivibuSpor4.tr">
     <title lang="en">Tivibu Spor Tanıtım</title>
     <category lang="en">Spor</category>
   </programme>
@@ -5961,4 +6061,4 @@
     <desc lang="ar">beIN SPORTS VIP 5 — بث مستمر ٢٤/٧.
 هذه ليست مواعيد برامج: القناة لا تنشر جدولاً، وهذا الحقل موجود ليملأ الشبكة فقط.</desc>
   </programme>
-<programme start="20261221183000 +0000" stop="20261221190100 +0000" channel="beINSPORTS1.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261221203100 +0000" stop="20261221213000 +0000" channel="beINSPORTS1.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261222181500 +0000" stop="20261222183000 +0000" channel="beINSPORTS1.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261222204500 +0000" stop="20261222210000 +0000" channel="beINSPORTS1.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261223190000 +0000" stop="20261223210000 +0000" channel="beINSPORTS1.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261224183000 +0000" stop="20261224190000 +0000" channel="beINSPORTS1.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261224204500 +0000" stop="20261224210000 +0000" channel="beINSPORTS1.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261225181500 +0000" stop="20261225220000 +0000" channel="beINSPORTS1.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261226184500 +0000" stop="20261226210000 +0000" channel="beINSPORTS1.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261221183000 +0000" stop="20261221190100 +0000" channel="beINSPORTS2.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261221204500 +0000" stop="20261221210000 +0000" channel="beINSPORTS2.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261222174500 +0000" stop="20261222180000 +0000" channel="beINSPORTS2.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261222194500 +0000" stop="20261222213000 +0000" channel="beINSPORTS2.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261223181500 +0000" stop="20261223183000 +0000" channel="beINSPORTS2.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261223201500 +0000" stop="20261223220000 +0000" channel="beINSPORTS2.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261224184500 +0000" stop="20261224190000 +0000" channel="beINSPORTS2.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261224204500 +0000" stop="20261224210000 +0000" channel="beINSPORTS2.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261225174500 +0000" stop="20261225213000 +0000" channel="beINSPORTS2.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261226183000 +0000" stop="20261226221500 +0000" channel="beINSPORTS2.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261221174800 +0000" stop="20261221180200 +0000" channel="beINSPORTS3.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261221200100 +0000" stop="20261221220000 +0000" channel="beINSPORTS3.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261222184500 +0000" stop="20261222190000 +0000" channel="beINSPORTS3.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261222204500 +0000" stop="20261222210000 +0000" channel="beINSPORTS3.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261223174500 +0000" stop="20261223180000 +0000" channel="beINSPORTS3.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261223201500 +0000" stop="20261223211500 +0000" channel="beINSPORTS3.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261224181500 +0000" stop="20261224183000 +0000" channel="beINSPORTS3.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261224204500 +0000" stop="20261224210000 +0000" channel="beINSPORTS3.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261225180000 +0000" stop="20261225210000 +0000" channel="beINSPORTS3.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261226190000 +0000" stop="20261227135000 +0000" channel="beINSPORTS3.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261221191600 +0000" stop="20261221204000 +0000" channel="beINSPORTS4.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261221204500 +0000" stop="20261221230000 +0000" channel="beINSPORTS4.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261222180000 +0000" stop="20261222181500 +0000" channel="beINSPORTS4.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261222204500 +0000" stop="20261222224500 +0000" channel="beINSPORTS4.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261223174500 +0000" stop="20261223180000 +0000" channel="beINSPORTS4.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261223204500 +0000" stop="20261223210000 +0000" channel="beINSPORTS4.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261224174500 +0000" stop="20261224180000 +0000" channel="beINSPORTS4.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261224204500 +0000" stop="20261224210000 +0000" channel="beINSPORTS4.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261225174500 +0000" stop="20261225210000 +0000" channel="beINSPORTS4.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261221163000 +0000" stop="20261221210000 +0000" channel="beINSPORTSMAX1.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261222183000 +0000" stop="20261222210000 +0000" channel="beINSPORTSMAX1.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261221183000 +0000" stop="20261221210000 +0000" channel="beINSPORTSMAX2.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261222183000 +0000" stop="20261222210000 +0000" channel="beINSPORTSMAX2.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261221183000 +0000" stop="20261221183100 +0000" channel="beINSPORTSHABER.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261225204500 +0000" stop="20261225210000 +0000" channel="beINSPORTSHABER.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261223170855 +0000" stop="20261223173902 +0000" channel="TivibuSpor1.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261223170855 +0000" stop="20261223173902 +0000" channel="TivibuSpor2.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261223170855 +0000" stop="20261223173902 +0000" channel="TivibuSpor3.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme></tv>
+<programme start="20261221183000 +0000" stop="20261221190000 +0000" channel="beINSPORTS1.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261221203000 +0000" stop="20261221213000 +0000" channel="beINSPORTS1.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261222181500 +0000" stop="20261222183000 +0000" channel="beINSPORTS1.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261222204500 +0000" stop="20261222210000 +0000" channel="beINSPORTS1.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261223190000 +0000" stop="20261223210000 +0000" channel="beINSPORTS1.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261224183000 +0000" stop="20261224190000 +0000" channel="beINSPORTS1.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261224204500 +0000" stop="20261224210000 +0000" channel="beINSPORTS1.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261225181500 +0000" stop="20261225220000 +0000" channel="beINSPORTS1.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261226184500 +0000" stop="20261226210000 +0000" channel="beINSPORTS1.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261221183000 +0000" stop="20261221190100 +0000" channel="beINSPORTS2.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261221204500 +0000" stop="20261221210000 +0000" channel="beINSPORTS2.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261222174500 +0000" stop="20261222180000 +0000" channel="beINSPORTS2.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261222194500 +0000" stop="20261222213000 +0000" channel="beINSPORTS2.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261223181500 +0000" stop="20261223183000 +0000" channel="beINSPORTS2.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261223201500 +0000" stop="20261223220000 +0000" channel="beINSPORTS2.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261224184500 +0000" stop="20261224190000 +0000" channel="beINSPORTS2.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261224204500 +0000" stop="20261224210000 +0000" channel="beINSPORTS2.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261225174500 +0000" stop="20261225213000 +0000" channel="beINSPORTS2.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261226183000 +0000" stop="20261226221500 +0000" channel="beINSPORTS2.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261221174800 +0000" stop="20261221180100 +0000" channel="beINSPORTS3.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261221200000 +0000" stop="20261221220000 +0000" channel="beINSPORTS3.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261222184500 +0000" stop="20261222190000 +0000" channel="beINSPORTS3.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261222204500 +0000" stop="20261222210000 +0000" channel="beINSPORTS3.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261223174500 +0000" stop="20261223180000 +0000" channel="beINSPORTS3.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261223201500 +0000" stop="20261223211500 +0000" channel="beINSPORTS3.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261224181500 +0000" stop="20261224183000 +0000" channel="beINSPORTS3.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261224204500 +0000" stop="20261224210000 +0000" channel="beINSPORTS3.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261225180000 +0000" stop="20261225210000 +0000" channel="beINSPORTS3.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261226190000 +0000" stop="20261227135000 +0000" channel="beINSPORTS3.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261221191600 +0000" stop="20261221204100 +0000" channel="beINSPORTS4.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261221204600 +0000" stop="20261221230000 +0000" channel="beINSPORTS4.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261222180000 +0000" stop="20261222181500 +0000" channel="beINSPORTS4.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261222204500 +0000" stop="20261222224500 +0000" channel="beINSPORTS4.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261223174500 +0000" stop="20261223180000 +0000" channel="beINSPORTS4.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261223204500 +0000" stop="20261223210000 +0000" channel="beINSPORTS4.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261224174500 +0000" stop="20261224180000 +0000" channel="beINSPORTS4.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261224204500 +0000" stop="20261224210000 +0000" channel="beINSPORTS4.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261225174500 +0000" stop="20261225210000 +0000" channel="beINSPORTS4.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261221163000 +0000" stop="20261221210000 +0000" channel="beINSPORTSMAX1.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261222183000 +0000" stop="20261222210000 +0000" channel="beINSPORTSMAX1.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261221183000 +0000" stop="20261221210000 +0000" channel="beINSPORTSMAX2.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261222183000 +0000" stop="20261222210000 +0000" channel="beINSPORTSMAX2.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261225204500 +0000" stop="20261225210000 +0000" channel="beINSPORTSHABER.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261223173902 +0000" stop="20261223180840 +0000" channel="TivibuSpor1.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261223173902 +0000" stop="20261223180840 +0000" channel="TivibuSpor2.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261223173902 +0000" stop="20261223180840 +0000" channel="TivibuSpor3.tr"><title lang="ar">لم يُعلن البث — No listing published</title></programme></tv>
