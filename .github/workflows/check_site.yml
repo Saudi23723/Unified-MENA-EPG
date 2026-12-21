@@ -1,0 +1,16 @@
+name: check site
+# a quick look from outside at how a web address answers (owner's own domain saudi1tv.uk, 18 Dec 2026)
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: address
+        default: http://saudi1tv.uk/tv/
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for u in "${{ inputs.url }}" "https://saudi1tv.uk/tv/" "http://saudi1tv.uk/"; do
+            echo "== $u"; curl -sS -m 20 -o /tmp/b -D - "$u" | head -12; head -c 300 /tmp/b; echo
+          done

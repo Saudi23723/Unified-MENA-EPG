@@ -1,0 +1,31 @@
+name: Alwan poster look
+# grabs Alwan's day posters from its public Telegram page so a poster the guide could not read can be looked at
+# (owner, 18 Dec 2026: Alwan's guide empty today)
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  grab:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          pip install requests beautifulsoup4 >/dev/null
+          python3 - <<'PY'
+          import re, requests
+          from bs4 import BeautifulSoup
+          H={"User-Agent":"Mozilla/5.0"}
+          s=BeautifulSoup(requests.get("https://t.me/s/AlwanSports",headers=H,timeout=30).text,"html.parser")
+          n=0
+          for p in s.select(".tgme_widget_message")[-25:]:
+              for w in p.select(".tgme_widget_message_photo_wrap"):
+                  m=re.search(r"url\('([^']+)'\)",w.get("style",""))
+                  if m:
+                      n+=1; d=requests.get(m.group(1),headers=H,timeout=30).content
+                      t=p.select_one("time"); open(f"p{n:02d}_{(t['datetime'][:16] if t else '').replace(':','')}.jpg","wb").write(d)
+          print(n,"pictures")
+          PY
+      - run: |
+          # kept on a side branch (not main), replaced each time
+          git init -q b && mv *.jpg b/ && cd b && git checkout -q -b alwan-posters
+          git -c user.name=bot -c user.email=bot@x add . && git -c user.name=bot -c user.email=bot@x commit -qm posters
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" alwan-posters
