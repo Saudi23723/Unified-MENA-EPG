@@ -92,6 +92,8 @@ class Vault:
         os.makedirs(self.files_dir, exist_ok=True)
         self.index_path = os.path.join(home, "index.json")
         self.lock = threading.RLock()
+        # Videos the vault is making 720p right now; a send to the cloud waits for these.
+        self.shrinking = set()
         self.folders: list = []
         self.items: list = []
         # What was deleted here (its source and name), so the devices that synced it delete it too
@@ -250,12 +252,21 @@ class Vault:
         # a fraction of the room. Done in the background; the original stays until the copy is ready.
         try:
             if is_video(item):
+                with self.lock:
+                    self.shrinking.add(iid)
                 threading.Thread(target=self._shrink_later, args=(iid,), daemon=True).start()
         except Exception:
             pass
         return item
 
     def _shrink_later(self, iid):
+        try:
+            self._shrink_now(iid)
+        finally:
+            with self.lock:
+                self.shrinking.discard(iid)
+
+    def _shrink_now(self, iid):
         import shutil as _sh, subprocess as _sp
         ff = os.environ.get("KHAZANTI_FFMPEG") or _sh.which("ffmpeg")
         if not ff:
@@ -298,6 +309,7 @@ class Vault:
                     pass
             with self.lock:
                 item["file"] = base + ".mp4"
+                item.setdefault("orig_size", item.get("size", 0))
                 item["size"] = os.path.getsize(final)
                 item["mime"] = "video/mp4"
                 n = item["name"]
@@ -917,6 +929,15 @@ class CloudSync:
                 if self.stop_flag:
                     break
                 self._set(done=n - 1, name=item["name"], pct=0)
+                # A video the vault is still making 720p is sent once that is done, from the new file,
+                # instead of being made smaller twice (and losing its file halfway).
+                vault = self.app.vault
+                if is_video(item):
+                    while not self.stop_flag and item["id"] in vault.shrinking:
+                        self._set(phase="shrink")
+                        time.sleep(1)
+                    item = next((x for x in vault.snapshot()["items"] if x["id"] == item["id"]), item)
+                orig_size = int(item.get("size", 0))
                 original = self.app.vault.path_of(item)
                 if not os.path.exists(original):
                     self._set(failed=self.state["failed"] + 1)
@@ -927,7 +948,11 @@ class CloudSync:
                 send, rel = original, self._rel_path(item)
                 tmp = os.path.join(self.work, item["id"] + ".mp4")
                 try:
-                    if compress and is_video(item):
+                    if compress and is_video(item) and item.get("shrunk") and item.get("file", "").endswith(".mp4"):
+                        # Already 720p from the vault: sent as it is, counted against what was put in.
+                        if item.get("orig_size"):
+                            self._set(saved=self.state["saved"] + max(0, int(item["orig_size"]) - orig_size))
+                    elif compress and is_video(item):
                         self._set(phase="shrink")
                         if self.shrink(original, tmp):
                             send = tmp
