@@ -3825,6 +3825,7 @@ class MapActivity : BaseActivity(), NeonHost {
     private fun offerLog(e: LogEntry) {
         // Into the logbook at once: a flight is never lost to a closed dialog or a killed app.
         Logbook.keepRecorded(this, e)
+        flightPicture(e)
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.log_flight_done)
             .setMessage("${e.from} → ${e.to}\n%.1f h · ${e.dayLdg} ldg · %.0f nm\n\n✓ ".format(e.total, e.distanceNm) + getString(R.string.log_saved_auto))
@@ -3833,6 +3834,68 @@ class MapActivity : BaseActivity(), NeonHost {
             }
             .setNegativeButton(android.R.string.ok, null)
             .show()
+    }
+
+    /**
+     * The flight just ended, kept as a picture: the chart framed on the whole line flown, with the
+     * flight written under it, saved to the gallery (Pictures/SSEFB Flights). Then the line is wiped
+     * off the chart, so the next flight starts clean. The track itself stays in the logbook entry.
+     */
+    private fun flightPicture(e: LogEntry) {
+        val pts = ownship.trailCopy()
+        if (pts.size < 2 || map.width <= 0 || map.height <= 0) return
+        val wasFollowing = following; val wasTrack = trackUp; val wasAhead = ahead
+        val oldCentre = map.mapCenter as GeoPoint; val oldZoom = map.zoomLevelDouble
+        flatten()
+        following = false; map.mapOrientation = 0f
+        try {
+            val box = org.osmdroid.util.BoundingBox.fromGeoPoints(pts)
+            map.zoomToBoundingBox(box, false, dp(60))
+        } catch (x: Exception) { }
+        // The chart tiles for the new framing are given a moment to come in before it is taken.
+        map.postDelayed({
+            val ok = try {
+                val bm = Bitmap.createBitmap(map.width, map.height + dp(64), Bitmap.Config.ARGB_8888)
+                val c = Canvas(bm)
+                c.drawColor(0xFF10151C.toInt())
+                map.draw(c)
+                val pnt = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+                    color = 0xFFFFFFFF.toInt(); textSize = dp(20).toFloat(); typeface = android.graphics.Typeface.DEFAULT_BOLD }
+                val line = "${e.date}   ${e.from} → ${e.to}   %.1f h · ${e.dayLdg + e.nightLdg} ldg · %.0f nm".format(e.total, e.distanceNm) +
+                    (if (e.aircraft.isNotEmpty()) "   ${e.aircraft}" else "")
+                c.drawText(line, dp(16).toFloat(), map.height + dp(40).toFloat(), pnt)
+                val name = "Flight ${e.date} ${e.from}-${e.to} ${java.text.SimpleDateFormat("HHmm", java.util.Locale.US).format(java.util.Date())}.png"
+                    .replace(Regex("[^A-Za-z0-9 ._-]"), "_")
+                val saved = savePicture(bm, name)
+                bm.recycle(); saved
+            } catch (x: Throwable) { false }
+            // The view the pilot had, put back.
+            map.controller.setZoom(oldZoom); map.controller.setCenter(oldCentre)
+            trackUp = wasTrack; ahead = wasAhead
+            if (wasFollowing) follow(quiet = true)
+            if (ok) {
+                ownship.clearTrail(); saveCrumbs(); map.invalidate()
+                Toast.makeText(this, "🖼 Flight picture saved to Gallery (Pictures/SSEFB Flights) · breadcrumbs cleared", Toast.LENGTH_LONG).show()
+            } else Toast.makeText(this, "Could not save the flight picture — breadcrumbs kept", Toast.LENGTH_LONG).show()
+        }, 3000)
+    }
+
+    /** A PNG into the gallery, under Pictures/SSEFB Flights. */
+    private fun savePicture(bm: Bitmap, name: String): Boolean {
+        if (android.os.Build.VERSION.SDK_INT >= 29) {
+            val v = android.content.ContentValues().apply {
+                put(android.provider.MediaStore.Images.Media.DISPLAY_NAME, name)
+                put(android.provider.MediaStore.Images.Media.MIME_TYPE, "image/png")
+                put(android.provider.MediaStore.Images.Media.RELATIVE_PATH, android.os.Environment.DIRECTORY_PICTURES + "/SSEFB Flights")
+            }
+            val uri = contentResolver.insert(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v) ?: return false
+            contentResolver.openOutputStream(uri)?.use { bm.compress(Bitmap.CompressFormat.PNG, 100, it) } ?: return false
+            return true
+        }
+        // Older Android: the app's own pictures folder.
+        val dir = java.io.File(getExternalFilesDir(android.os.Environment.DIRECTORY_PICTURES), "SSEFB Flights").apply { mkdirs() }
+        java.io.FileOutputStream(java.io.File(dir, name)).use { bm.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        return true
     }
 
     /**
