@@ -52,28 +52,25 @@ object HomeCams {
         val k = c.optString("sn") + "|" + c.optString("user") + "|" + c.optString("pass").hashCode()
         link?.let { if (it.p2p?.alive == true && forKey == k && it.rtspPort > 0) return it }
         p2p?.close(); p2p = null
-        // the cloud the NVR is on: Dahua's (easy4ip) first, then the other one; the one that knew it is kept
-        val first = App.prefs.getString("home_cloud", c.optString("cloud", "easy4ip")) ?: "easy4ip"
-        // and with the NVR's login first, then without it (older firmware); what worked is kept for the next time
-        val errs = ArrayList<String>()
-        val lg0 = App.prefs.getBoolean("home_login", true)
-        val sn = c.optString("sn").uppercase()
-        val tries = listOf(Pair(lg0, ""), Pair(true, sn), Pair(!lg0, "")).distinct()
-        clouds@ for (cl in listOf(first, if (first == "easy4ip") "amcrest" else "easy4ip")) for ((lg, guess) in tries) {
-            val t = DhP2p(sn, c.optString("user", "admin"), c.optString("pass"), cl, lg, guess)
-            try { t.start(); p2p = t; forKey = k; App.prefs.edit().putString("home_cloud", cl).putBoolean("home_login", lg).apply(); return Link("127.0.0.1", t.rtspPort, "127.0.0.1", t.httpPort, t).also { link = it } }
-            catch (e: Exception) {
-                t.close(); errs += "[$cl${if (!lg) ", no login" else if (guess.isNotEmpty()) ", realm SN" else ""}] ${e.message}"
-                if (e.message?.contains("does not know") == true) continue@clouds   // this cloud has not got the NVR
-            }
+        // Keep each attempt on the configured provider. Never send credentials to a fallback cloud.
+        val provider = if (c.optString("cloud") == "amcrest") "amcrest" else "easy4ip"
+        val t = DhP2p(CloudRoute.serial(c.optString("sn")), c.optString("user", "admin"),
+            c.optString("pass"), provider, true)
+        try {
+            t.start()
+            p2p = t
+            forKey = k
+            return Link("127.0.0.1", t.rtspPort, "127.0.0.1", t.httpPort, t).also { link = it }
+        } catch (e: Exception) {
+            t.close()
+            throw e
         }
-        throw Exception(errs.joinToString("\n"))
     }
     fun closeTunnel() { p2p?.close(); p2p = null; link = null }
 }
 
 /**
- * Live Home (owner, 9 Dec 2026: "like DMSS on the phone, inside our app, 1 - 4 - 9 screens, live 24/7, no recording"):
+ * Live Home (owner, 9 Dec 2026: "inside our app, 1 - 4 - 9 screens, live 24/7, no recording"):
  * the cameras of the owner's Dahua NVR. The 4 and 9 screens are live video (each camera's small stream; a screen the
  * TV cannot play shows the NVR's pictures, fresh every moment); OK on a camera = that camera live, full screen. ◀ ▶ in full screen =
  * the camera before / after; BACK = the screens again. MENU (or hold OK) = 1, 4 or 9 screens.
@@ -104,7 +101,11 @@ class LiveHomeActivity : BaseActivity() {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         val c = HomeCams.conf()
-        if (c == null) { finish(); return }
+        if (c == null) {
+            android.widget.Toast.makeText(this, "لم يتم إعداد الكاميرات لهذا الجهاز", android.widget.Toast.LENGTH_LONG).show()
+            finish()
+            return
+        }
         count = c.optInt("ch", 4).coerceIn(1, 64)
         per = App.prefs.getInt("home_per", if (count == 1) 1 else if (count <= 4) 4 else 9)
         val d = resources.displayMetrics.density
@@ -119,33 +120,43 @@ class LiveHomeActivity : BaseActivity() {
         }
         stage.addView(hint, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.END).apply { setMargins(0, (14 * d).toInt(), (14 * d).toInt(), 0) })
         setContentView(stage)
+        status.setOnClickListener { if (status.tag == "dmss") openDmss() else if (status.tag == "retry") connect() }
         connect()
         startQuran()
     }
 
     private fun connect() {
+        status.tag = null
         status.visibility = View.VISIBLE; status.text = "🏠  Live Home\n\nConnecting to the cameras…"
         lifecycleScope.launch {
             val t = try { withContext(Dispatchers.IO) { HomeCams.tunnel() } } catch (e: Exception) {
-                // the NVR the owner's app (DMSS) reaches but ours cannot (its cloud answers only DMSS's own app): our
-                // Live Home button opens DMSS itself, signed in once on this TV (owner, 9 Dec 2026)
+                if (e is kotlinx.coroutines.CancellationException) throw e
+                // the NVR the owner's app (DMSS) reaches but ours cannot: Live Home opens DMSS itself, signed in once on
+                // this TV (owner, 9 Dec 2026) — kept with the new link (owner, 22 Dec 2026)
                 if (dmssPkg() != null) { status.text = "🏠  Live Home\n\nOpening DMSS…"; status.tag = "dmss"; openDmss(); return@launch }
-                status.text = "🏠  Live Home\n\nCould not reach the cameras\n${e.message ?: e}\n\nOK = try again"; status.tag = "retry"; return@launch
+                val outcome = e as? CloudRoute.Error
+                val reason = when (outcome?.kind) {
+                    CloudRoute.Failure.ACCESS -> "رفضت الخدمة المصادقة. توقّفت المحاولة لحماية الحساب."
+                    CloudRoute.Failure.DIRECTORY -> "لم يُرجع دليل السحابة عنواناً للمسجّل. قارن الرقم التسلسلي مع ملصق الجهاز."
+                    CloudRoute.Failure.DEVICE -> "404 · لم تؤكّد السحابة اتصال المسجّل. قارن الرقم التسلسلي وتحقق من حالة P2P."
+                    CloudRoute.Failure.CHANNEL -> "404 · استجاب استعلام المسجّل، لكن السحابة لم تفتح قناة الفيديو."
+                    CloudRoute.Failure.TRANSPORT -> "انتهت مهلة الاتصال بدليل السحابة أو تعذّر الوصول إليه."
+                    null -> when (e) {
+                        is java.net.UnknownHostException -> "تعذّر تحديد عنوان خدمة السحابة."
+                        is IllegalArgumentException -> "راجع صيغة الرقم التسلسلي وعنوان الاتصال."
+                        else -> "تعذّر تجهيز البث. تحقّق من اتصال الشبكة."
+                    }
+                }
+                val code = outcome?.let { "${it.kind.name} · ${it.routes}" } ?: "LINK"
+                status.text = "Live Home\n\n$reason\n\n$code\n\nOK · إعادة المحاولة داخل التطبيق"
+                status.tag = "retry"
+                return@launch
             }
             status.tag = null
             http = App.http.newBuilder().authenticator(Digest(user(), pass())).callTimeout(8, java.util.concurrent.TimeUnit.SECONDS).build()
             status.visibility = View.GONE
             if (full >= 0) showFull(full) else showGrid()
         }
-    }
-
-    /** the owner's camera app on this TV, if it is installed (DMSS, then gDMSS Plus / Lite) */
-    private fun dmssPkg(): String? = listOf("com.mm.android.dmss", "com.mm.android.direct.gdmssphone", "com.mm.android.direct.gdmssphoneLite")
-        .firstOrNull { try { packageManager.getLaunchIntentForPackage(it) != null } catch (e: Exception) { false } }
-    private fun openDmss() {
-        val pkg = dmssPkg() ?: return
-        try { packageManager.getLaunchIntentForPackage(pkg)?.let { startActivity(it); finish() } } catch (e: Exception) {
-            status.text = "🏠  Live Home\n\nCould not open DMSS\n${e.message ?: e}"; status.tag = "retry" }
     }
 
     private fun user() = HomeCams.conf()?.optString("user", "admin") ?: "admin"
@@ -333,8 +344,9 @@ class LiveHomeActivity : BaseActivity() {
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
         if (status.visibility == View.VISIBLE && (keyCode == KeyEvent.KEYCODE_DPAD_CENTER || keyCode == KeyEvent.KEYCODE_ENTER)) {
-            when (status.tag) { "dmss" -> openDmss(); "retry" -> connect(); else -> {} }
-            if (status.tag != null) return true
+            if (status.tag == "dmss" && event.repeatCount == 0) { openDmss(); return true }
+            if (status.tag == "retry" && event.repeatCount == 0) connect()
+            return true
         }
         when (keyCode) {
             KeyEvent.KEYCODE_MENU -> { layouts(); return true }
@@ -350,7 +362,16 @@ class LiveHomeActivity : BaseActivity() {
     }
 
     override fun onStop() { super.onStop(); snaps?.cancel(); stopPlayer(); stopGrid(); stopQuranOnly() }
-    override fun onRestart() { super.onRestart(); if (full >= 0) showFull(full) else showGrid(); startQuran() }
+    /** the owner's camera app on this TV, if it is installed (DMSS, then gDMSS Plus / Lite) */
+    private fun dmssPkg(): String? = listOf("com.mm.android.dmss", "com.mm.android.direct.gdmssphone", "com.mm.android.direct.gdmssphoneLite")
+        .firstOrNull { try { packageManager.getLaunchIntentForPackage(it) != null } catch (e: Exception) { false } }
+    private fun openDmss() {
+        val pkg = dmssPkg() ?: return
+        try { packageManager.getLaunchIntentForPackage(pkg)?.let { startActivity(it); finish() } } catch (e: Exception) {
+            status.text = "🏠  Live Home\n\nCould not open DMSS\n${e.message ?: e}"; status.tag = "retry" }
+    }
+
+    override fun onRestart() { super.onRestart(); if (status.visibility == View.VISIBLE) return; if (full >= 0) showFull(full) else showGrid(); startQuran() }
     override fun onDestroy() { super.onDestroy(); snaps?.cancel(); stopPlayer(); stopQuranOnly(); if (isFinishing) HomeCams.closeTunnel() }
     private fun stopQuranOnly() { quranJob?.cancel(); quranJob = null; quran?.release(); quran = null }
 

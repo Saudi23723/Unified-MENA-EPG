@@ -37,9 +37,7 @@ import kotlin.random.Random
  */
 class DhP2p(private val sn: String, private val user: String, private val pass: String, cloud: String = "easy4ip",
             /** older firmware (the owner's XVR, 2021) opens the channel without the login; newer asks for it */
-            private val login: Boolean = true,
-            /** the realm to try when no P2P server gives the NVR's salt (Dahua's web login uses "Login to <serial>") */
-            private val saltGuess: String = "") {
+            private val login: Boolean = true) {
     private val host: String; private val port: Int; private val cUser: String; private val cKey: String
     init {
         if (cloud == "amcrest") { host = "p2p.amcrestview.com"; port = 8800; cUser = "default\\1ee97e027b2140a19b08606dcede9b9e"; cKey = "da16f30fd0af413d97921ce0d24e165c" }
@@ -107,9 +105,31 @@ class DhP2p(private val sn: String, private val user: String, private val pass: 
         val a = sb.toString().toByteArray(); s.send(DatagramPacket(a, a.size, to))
     }
     private class Res(val code: Int, val status: String, val body: Map<String, String>)
+    // Discovery shares a UDP socket between probe and info. A late reply must
+    // not be consumed as the response to the next request.
+    private fun discoveryRead(s: DatagramSocket, endpoint: InetSocketAddress, timeout: Int): Res {
+        val end = System.nanoTime() + timeout * 1_000_000L
+        val data = ByteArray(8192)
+        while (true) {
+            val remaining = end - System.nanoTime()
+            if (remaining <= 0) throw SocketTimeoutException()
+            s.soTimeout = (remaining / 1_000_000L).toInt().coerceAtLeast(1)
+            val packet = DatagramPacket(data, data.size)
+            s.receive(packet)
+            if (packet.socketAddress != endpoint) continue
+            val text = String(data, 0, packet.length, Charsets.UTF_8)
+            val seq = text.substringBefore("\r\n\r\n").lineSequence()
+                .firstOrNull { it.startsWith("CSeq:", true) }?.substringAfter(':')?.trim()?.toIntOrNull()
+            if (seq != null && seq != cseq) continue
+            val reply = parseResponse(text)
+            if (reply.code >= 200) return reply
+        }
+    }
     private fun dhRead(s: DatagramSocket, timeout: Int = 8000): Res {
         val buf = ByteArray(8192); val dp = DatagramPacket(buf, buf.size); s.soTimeout = timeout; s.receive(dp)
-        val t = String(buf, 0, dp.length, Charsets.UTF_8)
+        return parseResponse(String(buf, 0, dp.length, Charsets.UTF_8))
+    }
+    private fun parseResponse(t: String): Res {
         val head = t.substringBefore("\r\n\r\n"); val body = t.substringAfter("\r\n\r\n", "")
         val st = head.substringBefore("\r\n").split(" ", limit = 3)
         return Res(st.getOrNull(1)?.toIntOrNull() ?: 0, st.getOrNull(2) ?: "", xml(body))
@@ -133,7 +153,13 @@ class DhP2p(private val sn: String, private val user: String, private val pass: 
             while (p.next() != org.xmlpull.v1.XmlPullParser.END_DOCUMENT) when (p.eventType) {
                 org.xmlpull.v1.XmlPullParser.START_TAG -> stack.add(p.name)
                 org.xmlpull.v1.XmlPullParser.END_TAG -> if (stack.isNotEmpty()) stack.removeAt(stack.size - 1)
-                org.xmlpull.v1.XmlPullParser.TEXT -> if (p.text.isNotBlank()) out[stack.joinToString("/")] = p.text
+                org.xmlpull.v1.XmlPullParser.TEXT -> if (p.text.isNotBlank()) {
+                    val path = stack.joinToString("/")
+                    val name = if (path == "body/US" || path == "body/DS") {
+                        if (path in out) "$path#${out.size}" else path
+                    } else path
+                    out[name] = p.text.trim()
+                }
             }
         } catch (e: Exception) { }
         return out
@@ -160,38 +186,107 @@ class DhP2p(private val sn: String, private val user: String, private val pass: 
         return try { org.json.JSONObject(String(ofb("kRjmsUB&ezmdGLL67H#\$ojw@XflcaIaf".toByteArray(), "MydvJw*Iw1w&i^kk".toByteArray(), Base64.decode(enc, Base64.DEFAULT)))).optString("randsalt") } catch (e: Exception) { "" }
     }
 
-    /** the handshake, then the tunnel; blocks for a few seconds, throws when the NVR cannot be reached */
+    private class Directory(val main: InetSocketAddress, val socket: DatagramSocket, val salt: String)
+
+    private fun lookup(ip: InetAddress): CloudRoute.Candidate<Directory> {
+        val main = InetSocketAddress(ip, port)
+        val m = udp()
+        var keep = false
+        try {
+            fun request(path: String): Map<String,String> {
+                dhSend(m, main, path)
+                val r = discoveryRead(m, main, 3000)
+                when (r.code) {
+                    401, 403 -> throw CloudRoute.Error(CloudRoute.Failure.ACCESS)
+                    404 -> throw CloudRoute.Error(CloudRoute.Failure.DIRECTORY)
+                    !in 200..299 -> throw CloudRoute.Error(CloudRoute.Failure.TRANSPORT)
+                }
+                return r.body
+            }
+            request("/probe/p2psrv")
+            val found = request("/online/p2psrv/$sn")
+            val routes = found.entries.filter { (name, v) ->
+                name.startsWith("body/") && v.matches(Regex("""[\w.-]+:\d{1,5}""")) &&
+                    v.substringAfterLast(':').toInt() in 1..65535
+            }.sortedBy { if (it.key.substringBefore('#') == "body/US") 0 else 1 }
+                .map { it.value }.distinct().take(4)
+            if (routes.isEmpty()) throw CloudRoute.Error(CloudRoute.Failure.DIRECTORY)
+            var salt = ""
+            var online = false
+            for (route in routes) {
+                val endpoint = try { addr(route) } catch (_: java.io.IOException) { continue }
+                udp().use { sock ->
+                    fun ask(path: String): Res? {
+                        return try {
+                            dhSend(sock, endpoint, path)
+                            val res = discoveryRead(sock, endpoint, 2200)
+                            if (res.code == 401 || res.code == 403) throw CloudRoute.Error(CloudRoute.Failure.ACCESS)
+                            if (res.code in 200..299) { online = true; res } else null
+                        } catch (_: java.net.SocketTimeoutException) { null }
+                          catch (_: java.net.SocketException) { null }
+                    }
+                    ask("/probe/device/$sn")
+                    val data = ask("/info/device/$sn")
+                    if (data != null) salt = info(data.body["body/Info"])
+                }
+                if (salt.isNotEmpty()) break
+            }
+            keep = true
+            return CloudRoute.Candidate(Directory(main, m, salt), online) { m.close() }
+        } catch (e: CloudRoute.Error) {
+            throw e
+        } catch (_: java.io.IOException) {
+            throw CloudRoute.Error(CloudRoute.Failure.TRANSPORT)
+        } finally {
+            if (!keep) m.close()
+        }
+    }
+
     fun start() {
         state = "Finding the NVR…"
-        val main = InetSocketAddress(InetAddress.getByName(host), port)
-        val m = udp()
-        step = "cloud"; dhSend(m, main, "/probe/p2psrv"); dhOk(m)
-        step = "find NVR"; dhSend(m, main, "/online/p2psrv/$sn"); val found = dhOk(m).body
-        // the NVR's P2P servers by region (US, EU, AS…): the one that knows the NVR gives its salt (the password's
-        // realm); asking only the US one answered 404 for the owner's NVR (9 Dec 2026)
-        val srvs = found.filter { (k, v) -> k.startsWith("body/") && Regex("^[\\w.-]+:\\d+$").matches(v) }
-        if (srvs.isEmpty()) throw Exception("the NVR is not online")
-        step = "NVR"
-        var salt = ""
-        for ((k, v) in srvs.entries.sortedBy { if (it.key == "body/US") 1 else 0 }) {
-            val tag = k.removePrefix("body/")
-            udp().use { ps ->
-                val pa = try { addr(v) } catch (e: Exception) { return@use }
-                dhSend(ps, pa, "/probe/device/$sn")
-                val pc = try { dhRead(ps, 4000).code } catch (e: Exception) { 0 }
-                trace += "probe $tag $pc"
-                run {
-                    // the salt asked of every server, answered or not to the probe (the owner's NVR: DS silent, US 404)
-                    dhSend(ps, pa, "/info/device/$sn")
-                    try { val r = dhRead(ps, 4000); trace += "info $tag ${r.code}"; if (r.code < 300) salt = info(r.body["body/Info"]) } catch (e: Exception) { trace += "info $tag -" }
-                }
+        val pool = CloudRoute.addresses(InetAddress.getAllByName(host).toList())
+        var used = 0
+        var missingChannel: CloudRoute.Error? = null
+        // A healthy directory can still have a stale session. On a channel 404
+        // allow one fresh session on a different, confirmed address for the same
+        // provider. Neither authorization failures nor timeouts replay a login.
+        while (true) {
+            val (route, attempts) = try {
+                CloudRoute.select(pool.drop(used), ::lookup)
+            } catch (e: CloudRoute.Error) {
+                if (e.kind == CloudRoute.Failure.ACCESS) throw e
+                throw missingChannel ?: e
             }
-            if (salt.isNotEmpty()) break
+            used += attempts
+            if (missingChannel != null && !route.confirmed) {
+                route.release()
+                throw missingChannel
+            }
+            val d = route.value
+            var device: DatagramSocket? = null
+            try {
+                openChannel(d.socket, d.main, d.salt, route.confirmed, used) { device = it }
+                return
+            } catch (e: Exception) {
+                route.release()
+                device?.close()
+                if (e is CloudRoute.Error && e.kind == CloudRoute.Failure.CHANNEL &&
+                    missingChannel == null && used < pool.size) {
+                    missingChannel = e
+                    trace.clear()
+                    continue
+                }
+                close()
+                throw e
+            }
         }
-        if (salt.isEmpty() && saltGuess.isNotEmpty()) { salt = saltGuess; trace += "salt guess" }
+    }
+
+    private fun openChannel(m: DatagramSocket, main: InetSocketAddress, salt: String, confirmed: Boolean,
+                            attempts: Int, created: (DatagramSocket) -> Unit) {
         step = "relay"; dhSend(m, main, "/online/relay"); val relay = dhOk(m).body["body/Address"] ?: throw Exception("no relay")
 
-        val dev = udp()
+        val dev = udp().also(created)
         val key = md5("$user:Login to $salt:$pass")
         val nonce = Random.nextInt(0, Int.MAX_VALUE).toString()
         val laddr = if (login) enc(key, nonce, "127.0.0.1:${dev.localPort}") else "127.0.0.1:${dev.localPort}"
@@ -209,14 +304,17 @@ class DhP2p(private val sn: String, private val user: String, private val pass: 
         var r = try { dhRead(dev, 7000) } catch (e: SocketTimeoutException) { throw Exception("the NVR did not answer (${trace.joinToString(", ")})") }
         if (r.code < 200) r = try { dhRead(dev, 7000) } catch (e: SocketTimeoutException) { throw Exception("the NVR did not answer (${trace.joinToString(", ")})") }
         trace += "channel ${r.code}"
-        if (r.code == 403 || r.code == 401) throw Exception(if (login) "wrong NVR user or password (" + (if (salt.isEmpty()) "no salt" else "salt") + ", ${trace.joinToString(", ")})" else "the NVR wants its login")
+        if (r.code == 401 || r.code == 403) throw CloudRoute.Error(CloudRoute.Failure.ACCESS, attempts, confirmed)
+        if (r.code == 404) throw CloudRoute.Error(
+            if (confirmed) CloudRoute.Failure.CHANNEL else CloudRoute.Failure.DEVICE, attempts, confirmed)
         if (r.code >= 400) throw Exception("NVR answered ${r.code} ${r.status} (${trace.joinToString(", ")})")
         val devNonce = r.body["body/Nonce"] ?: nonce
         val devLocal = if (!login) (r.body["body/LocalAddr"] ?: "") else try { dec(key, devNonce, r.body["body/LocalAddr"] ?: "") } catch (e: Exception) { "" }
         val pub = addr(r.body["body/PubAddr"] ?: throw Exception("the NVR gave no address"))
 
         dhSend(m, main, "/device/$sn/relay-channel", "<body>${if (login) auth(key, devNonce, salt) else ""}<agentAddr>${agent.address.hostAddress}:${agent.port}</agentAddr></body>")
-        dhRead(m, 10000)
+        val relayReply = dhRead(m, 10000)
+        if (relayReply.code >= 400) throw java.io.IOException("Relay unavailable")
 
         // the cloud's relay answers first; the NVR is then asked straight (the hole punch). When the punch does not get
         // through (some home routers), the relay itself carries everything (dh-p2p --relay)
