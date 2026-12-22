@@ -274,7 +274,7 @@ class HomeActivity : BaseActivity() {
         homeBtn = chip(row, R.drawable.hp_ic_home, "Live Home") { open(LiveHomeActivity::class.java) }
         chip(row, R.drawable.hp_ic_settings, "Settings", last = true) { startActivity(Intent(this, SettingsActivity::class.java)) }
         (small.layoutParams as? LinearLayout.LayoutParams)?.topMargin = dp(26f * k)
-        if (style != HomeStyle.ORIGINAL) decorate(main,two,wrap2,col)
+        if (style != HomeStyle.ORIGINAL) modern()
         liveCard?.requestFocus()
         if (isTouch) findViewById<View>(R.id.homeCol).setPadding(dp(22f), dp(14f), dp(22f), dp(if (short) 24f else 40f))
         if (short) {
@@ -458,6 +458,276 @@ class HomeActivity : BaseActivity() {
         }
         hero.isFocusable = true
         liveCard = hero
+    }
+
+    /** Premium, Cinema and Classic Pro (owner, 22 Dec 2026: "they should look like the pictures"): a full screen of its
+     *  own over the original one — a top bar (logo, the sections, the clock, settings), then per layout: Premium a
+     *  stadium banner with the next match and four section tiles, Cinema the title being watched as a big banner,
+     *  Classic Pro three big tiles over a green glow. Continue watching under Premium and Cinema. Arabic, right to left. */
+    private fun modern() {
+        val root = findViewById<View>(R.id.homeBg).parent as android.widget.FrameLayout
+        findViewById<View>(R.id.homeCol).visibility = View.GONE
+        findViewById<View>(R.id.footer)?.visibility = View.GONE
+        val cinema = style == HomeStyle.CINEMA; val pro = style == HomeStyle.PRO
+        val accent = 0xFF1ED98A.toInt(); val white = 0xFFFFFFFF.toInt(); val mute = 0xFF9FB0C3.toInt()
+        val card = 0xFF0E1A2B.toInt(); val edge = 0xFF22324A.toInt()
+        val page = android.widget.FrameLayout(this)
+        page.setBackgroundColor(if (cinema) 0xFF05090F.toInt() else 0xFF061019.toInt())
+        if (pro) page.addView(android.widget.ImageView(this).apply { setImageResource(R.drawable.home_glow); scaleType = android.widget.ImageView.ScaleType.CENTER_CROP },
+            android.widget.FrameLayout.LayoutParams(-1, -1))
+        root.addView(page, android.widget.FrameLayout.LayoutParams(-1, -1))
+        val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; clipChildren = false; clipToPadding = false }
+        page.addView(col, android.widget.FrameLayout.LayoutParams(-1, -1))
+        val gap = dp(12f * k); val side = dp(28f * k)
+
+        // the focus look of every card: a bright accent ring and a small grow
+        fun focusRing(v: View, r: Float, rest: Int = card, on: Int = card, onChange: (Boolean) -> Unit = {}) {
+            v.isFocusable = true; v.isClickable = true
+            v.background = solid(rest, r, edge)
+            v.setOnFocusChangeListener { _, f ->
+                v.background = if (f) solid(on, r).apply { setStroke(dp(2.5f), accent) } else solid(rest, r, edge)
+                v.animate().scaleX(if (f) 1.04f else 1f).scaleY(if (f) 1.04f else 1f).setDuration(140).start()
+                onChange(f)
+            }
+        }
+        fun icon(res: Int, size: Float, tint: Int) = android.widget.ImageView(this).apply {
+            setImageResource(res); imageTintList = android.content.res.ColorStateList.valueOf(tint)
+            layoutParams = LinearLayout.LayoutParams(dp(size * k), dp(size * k))
+        }
+
+        // ── the top bar: logo · the sections · clock and settings ──
+        val bar = LinearLayout(this).apply { gravity = android.view.Gravity.CENTER_VERTICAL; layoutDirection = View.LAYOUT_DIRECTION_LTR; setPadding(side, dp(14f * k), side, dp(6f * k)) }
+        col.addView(bar, LinearLayout.LayoutParams(-1, -2))
+        val logo = SpannableString("SAUDI.TV").apply { setSpan(ForegroundColorSpan(accent), 5, 6, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE) }
+        bar.addView(tv("", 21f, white, true).apply { text = logo; setTypeface(android.graphics.Typeface.create(typeface, android.graphics.Typeface.BOLD_ITALIC)) })
+        if (!pro) bar.addView(tv(if (cinema) "Cinema" else "Premium", 12.5f, mute).apply { setPadding(dp(10f), 0, 0, 0) })
+        bar.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
+        val tabs = LinearLayout(this).apply { layoutDirection = View.LAYOUT_DIRECTION_RTL; gravity = android.view.Gravity.CENTER_VERTICAL }
+        bar.addView(tabs)
+        fun tab(name: String, on: Boolean, go: (() -> Unit)?) {
+            val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = android.view.Gravity.CENTER_HORIZONTAL; setPadding(dp(14f * k), dp(4f), dp(14f * k), dp(4f)) }
+            val t = tv(name, 14f, if (on) white else 0xFFC7D2DE.toInt(), on)
+            val line = View(this).apply { setBackgroundColor(if (on) accent else 0); }
+            box.addView(t); box.addView(line, LinearLayout.LayoutParams(-1, dp(2.5f)).apply { topMargin = dp(5f) })
+            if (go != null) {
+                box.isFocusable = true; box.isClickable = true; box.setOnClickListener { go() }
+                box.setOnFocusChangeListener { _, f -> t.setTextColor(if (f) accent else 0xFFC7D2DE.toInt()); line.setBackgroundColor(if (f) accent else 0) }
+            }
+            tabs.addView(box)
+        }
+        tab("الرئيسية", true, null)
+        tab("مباشر", false) { open(LiveActivity::class.java) }
+        tab("أفلام", false) { startActivity(Intent(this, VodActivity::class.java).putExtra("series", false)) }
+        tab("مسلسلات", false) { startActivity(Intent(this, VodActivity::class.java).putExtra("series", true)) }
+        tab("الرياضة", false) { open(SportsActivity::class.java) }
+        bar.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
+        val clock = tv("", 14f, white).apply { setPadding(0, 0, dp(14f), 0) }
+        bar.addView(clock)
+        lifecycleScope.launch { while (true) { clock.text = SimpleDateFormat("h:mm a", Locale.ENGLISH).format(Date()); delay(20_000) } }
+        val me = android.widget.FrameLayout(this).apply {
+            addView(icon(R.drawable.hp_ic_settings, 20f, white), android.widget.FrameLayout.LayoutParams(dp(20f * k), dp(20f * k), android.view.Gravity.CENTER))
+            setOnClickListener { startActivity(Intent(this@HomeActivity, SettingsActivity::class.java)) }
+        }
+        focusRing(me, 40f)
+        bar.addView(me, LinearLayout.LayoutParams(dp(38f * k), dp(38f * k)))
+
+        // ── a banner: picture, a dark fade on the reading side, title, buttons ──
+        fun banner(h: Float, picture: android.widget.ImageView.() -> Unit): Pair<android.widget.FrameLayout, LinearLayout> {
+            val fr = android.widget.FrameLayout(this).apply { clipToOutline = true }
+            val img = android.widget.ImageView(this).apply { scaleType = android.widget.ImageView.ScaleType.CENTER_CROP; picture() }
+            fr.addView(img, android.widget.FrameLayout.LayoutParams(-1, -1))
+            fr.addView(View(this).apply { background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
+                intArrayOf(0xF0050A12.toInt(), 0x99050A12.toInt(), 0x00050A12)) }, android.widget.FrameLayout.LayoutParams(-1, -1))
+            fr.addView(View(this).apply { background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.BOTTOM_TOP,
+                intArrayOf(if (cinema) 0xFF05090F.toInt() else 0xFF061019.toInt(), 0x00061019)) }, android.widget.FrameLayout.LayoutParams(-1, dp(70f * k), android.view.Gravity.BOTTOM))
+            val text = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = android.view.Gravity.CENTER_VERTICAL; setPadding(side + dp(8f), 0, side, 0) }
+            fr.addView(text, android.widget.FrameLayout.LayoutParams(-2, -1, android.view.Gravity.START))
+            col.addView(fr, LinearLayout.LayoutParams(-1, dp(h * k)))
+            return fr to text
+        }
+        fun button(label: String, filled: Boolean, go: () -> Unit) = tv(label, 15f, if (filled) 0xFF03140B.toInt() else white, true).apply {
+            gravity = android.view.Gravity.CENTER; setPadding(dp(22f * k), dp(9f * k), dp(22f * k), dp(9f * k))
+            isFocusable = true; isClickable = true; setOnClickListener { go() }
+            val rest = if (filled) solid(accent, 8f) else solid(0x22FFFFFF, 8f, 0xCCFFFFFF.toInt())
+            background = rest
+            setOnFocusChangeListener { v, f ->
+                v.background = if (f) solid(if (filled) accent else 0x44FFFFFF, 8f).apply { setStroke(dp(2.5f), white) } else rest
+                v.animate().scaleX(if (f) 1.06f else 1f).scaleY(if (f) 1.06f else 1f).setDuration(140).start()
+            }
+        }
+        fun hms(ms: Long): String { val s = ms / 1000; return if (s >= 3600) "%d:%02d:%02d".format(s / 3600, s / 60 % 60, s % 60) else "%d:%02d".format(s / 60, s % 60) }
+
+        // ── continue watching: cards with the picture, time and a line of how far ──
+        val shelfTitle = tv("أكمل المشاهدة", 15.5f, white, true).apply { gravity = android.view.Gravity.END }
+        val shelf = LinearLayout(this).apply { layoutDirection = View.LAYOUT_DIRECTION_RTL; clipChildren = false; clipToPadding = false; setPadding(side, 0, side, 0) }
+        fun resumeItems() = if (Parental.on || !Prefs.ready) emptyList() else Resume.list().filter {
+            val key = it.optString("k"); (key.startsWith("m") || key.startsWith("e")) && !it.optBoolean("fin") && it.optString("u").isNotBlank() && !Resume.done(key)
+        }
+        fun art(r: org.json.JSONObject, into: android.widget.ImageView) {
+            val key = r.optString("k"); val ep = key.startsWith("e"); val id = if (ep) r.optInt("s") else key.drop(1).toIntOrNull() ?: 0
+            val a = (if (id > 0) VodInfo.heroPeek(ep, id)?.art else null).orEmpty().ifBlank { r.optString("p") }
+            if (a.isNotBlank()) into.load(a) { size(960, 540); error(R.drawable.home_desert) } else into.setImageResource(R.drawable.home_desert)
+            if (id > 0 && VodInfo.heroPeek(ep, id) == null) lifecycleScope.launch {
+                val wide = withContext(Dispatchers.IO) { try { VodInfo.heroDisk(ep, id)?.art } catch (e: Exception) { null } }
+                if (!wide.isNullOrBlank() && wide != a) into.load(wide) { size(960, 540) }
+            }
+        }
+        fun fillShelf(items: List<org.json.JSONObject>, n: Int) {
+            shelf.removeAllViews()
+            shelfTitle.visibility = if (items.isEmpty()) View.GONE else View.VISIBLE
+            shelf.visibility = shelfTitle.visibility
+            for ((i, r) in items.take(n).withIndex()) {
+                val cell = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; clipChildren = false }
+                val fr = android.widget.FrameLayout(this).apply { clipToOutline = true; setPadding(dp(2f), dp(2f), dp(2f), dp(2f)) }
+                val img = android.widget.ImageView(this).apply { scaleType = android.widget.ImageView.ScaleType.CENTER_CROP }
+                art(r, img)
+                fr.addView(img, android.widget.FrameLayout.LayoutParams(-1, -1))
+                fr.addView(View(this).apply { background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.BOTTOM_TOP, intArrayOf(0xE6000000.toInt(), 0x00000000)) },
+                    android.widget.FrameLayout.LayoutParams(-1, dp(40f * k), android.view.Gravity.BOTTOM))
+                val pos = r.optLong("pos"); val dur = r.optLong("dur").coerceAtLeast(1)
+                val bottom = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(8f), 0, dp(8f), dp(7f)) }
+                if (!cinema) bottom.addView(tv("\u200E" + hms(pos) + " / " + hms(dur), 9.5f, white).apply { layoutDirection = View.LAYOUT_DIRECTION_LTR; gravity = android.view.Gravity.START })
+                bottom.addView(android.widget.ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
+                    max = 1000; progress = (pos * 1000 / dur).toInt(); progressTintList = android.content.res.ColorStateList.valueOf(accent)
+                    progressBackgroundTintList = android.content.res.ColorStateList.valueOf(0x55FFFFFF)
+                }, LinearLayout.LayoutParams(-1, dp(4f)).apply { topMargin = dp(3f) })
+                fr.addView(bottom, android.widget.FrameLayout.LayoutParams(-1, -2, android.view.Gravity.BOTTOM))
+                fr.setOnClickListener { if (Prefs.ready && !Parental.on) resumeHome(r) }
+                focusRing(fr, 10f)
+                cell.addView(fr, LinearLayout.LayoutParams(-1, dp((if (cinema) 92f else 98f) * k)))
+                if (!cinema) cell.addView(tv(r.optString("t"), 12.5f, white, true).apply { gravity = android.view.Gravity.CENTER }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6f) })
+                shelf.addView(cell, LinearLayout.LayoutParams(0, -2, 1f).apply { if (i > 0) marginStart = gap })
+            }
+        }
+
+        if (pro) {
+            // ── Classic Pro: three big tiles, two wide ones, three small ones ──
+            val big = LinearLayout(this).apply { layoutDirection = View.LAYOUT_DIRECTION_RTL; clipChildren = false; setPadding(side + dp(10f), dp(14f * k), side + dp(10f), 0) }
+            col.addView(big, LinearLayout.LayoutParams(-1, dp(205f * k)))
+            fun bigTile(res: Int, label: String, go: () -> Unit): LinearLayout {
+                val v = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = android.view.Gravity.CENTER; setOnClickListener { go() } }
+                val ic = icon(res, 56f, white); val lb = tv(label, 25f, white, true).apply { gravity = android.view.Gravity.CENTER }
+                v.addView(ic); v.addView(lb, LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(8f) })
+                focusRing(v, 18f, 0xFF0B1A33.toInt(), 0xFFF7FAF8.toInt()) { f ->
+                    val c = if (f) 0xFF061019.toInt() else white
+                    ic.imageTintList = android.content.res.ColorStateList.valueOf(c); lb.setTextColor(c)
+                    liveName?.takeIf { it.parent == v }?.setTextColor(if (f) 0xFF061019.toInt() else 0xCCFFFFFF.toInt())
+                }
+                big.addView(v, LinearLayout.LayoutParams(0, -1, if (big.childCount == 0) 1.15f else 1f).apply { if (big.childCount > 0) marginStart = gap })
+                return v
+            }
+            val live = bigTile(R.drawable.hp_ic_live, "البث المباشر") { open(LiveActivity::class.java) }
+            liveName = tv("", 12.5f, 0xCCFFFFFF.toInt()).apply { gravity = android.view.Gravity.CENTER }.also { live.addView(it, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6f); marginStart = dp(12f); marginEnd = dp(12f) }) }
+            liveNow = tv("", 11f, 0x99FFFFFF.toInt()).apply { gravity = android.view.Gravity.CENTER }.also { live.addView(it, LinearLayout.LayoutParams(-1, -2).apply { marginStart = dp(12f); marginEnd = dp(12f) }) }
+            liveBar = android.widget.ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
+                max = 1000; visibility = View.INVISIBLE; progressTintList = android.content.res.ColorStateList.valueOf(accent)
+            }.also { live.addView(it, LinearLayout.LayoutParams(dp(150f * k), dp(4f)).apply { topMargin = dp(6f) }) }
+            bigTile(R.drawable.hp_ic_movies, "أفلام") { startActivity(Intent(this, VodActivity::class.java).putExtra("series", false)) }
+            bigTile(R.drawable.hp_ic_series, "مسلسلات") { startActivity(Intent(this, VodActivity::class.java).putExtra("series", true)) }
+            val two = LinearLayout(this).apply { layoutDirection = View.LAYOUT_DIRECTION_RTL; clipChildren = false; setPadding(side + dp(10f), 0, side + dp(10f), 0) }
+            col.addView(two, LinearLayout.LayoutParams(-1, dp(56f * k)).apply { topMargin = gap })
+            fun wideTile(res: Int, label: String, go: () -> Unit) {
+                val v = LinearLayout(this).apply { gravity = android.view.Gravity.CENTER; setOnClickListener { go() } }
+                val ic = icon(res, 28f, white); val lb = tv(label, 19f, white, true)
+                v.addView(ic); v.addView(lb, LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(14f) })
+                focusRing(v, 14f, 0xFF0B1A33.toInt(), 0xFFF7FAF8.toInt()) { f -> val c = if (f) 0xFF061019.toInt() else white; ic.imageTintList = android.content.res.ColorStateList.valueOf(c); lb.setTextColor(c) }
+                two.addView(v, LinearLayout.LayoutParams(0, -1, 1f).apply { if (two.childCount > 0) marginStart = gap })
+            }
+            wideTile(R.drawable.hp_ic_guide, "دليل البرامج") { open(GuideActivity::class.java) }
+            wideTile(R.drawable.hp_ic_sports, "مباريات اليوم") { open(SportsActivity::class.java) }
+            val small = LinearLayout(this).apply { layoutDirection = View.LAYOUT_DIRECTION_RTL; gravity = android.view.Gravity.CENTER; clipChildren = false }
+            col.addView(small, LinearLayout.LayoutParams(-1, dp(38f * k)).apply { topMargin = gap })
+            fun pill(res: Int, label: String, go: () -> Unit) {
+                val v = LinearLayout(this).apply { gravity = android.view.Gravity.CENTER; setPadding(dp(22f * k), 0, dp(22f * k), 0); setOnClickListener { go() } }
+                val ic = icon(res, 18f, white); val lb = tv(label, 14f, white, true)
+                v.addView(ic); v.addView(lb, LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(10f) })
+                focusRing(v, 12f, 0xFF0B1A33.toInt(), 0xFFF7FAF8.toInt()) { f -> val c = if (f) 0xFF061019.toInt() else white; ic.imageTintList = android.content.res.ColorStateList.valueOf(c); lb.setTextColor(c) }
+                small.addView(v, LinearLayout.LayoutParams(dp(170f * k), -1).apply { if (small.childCount > 0) marginStart = gap })
+            }
+            pill(R.drawable.hp_ic_reload, "تحديث") { reload() }
+            pill(R.drawable.hp_ic_search, "بحث") { open(SearchActivity::class.java) }
+            pill(R.drawable.hp_ic_settings, "الإعدادات") { startActivity(Intent(this, SettingsActivity::class.java)) }
+            liveCard = live
+            refreshShelf = null
+            showLast()
+            return
+        }
+
+        if (!cinema) {
+            // ── Premium: the stadium banner with the next match, then the four sections ──
+            val (hero, text) = banner(232f) { setImageResource(R.drawable.home_stadium) }
+            hero.setPadding(0, dp(4f), 0, 0)
+            val title = tv("مباريات اليوم", 33f, white, true).apply { setSingleLine(false); maxLines = 2 }
+            val sub = tv("", 13f, mute)
+            val row = LinearLayout(this).apply { gravity = android.view.Gravity.CENTER_VERTICAL }
+            val watch = button("▶  شاهد الآن", true) { open(SportsActivity::class.java) }
+            val liveChip = tv("((•))  مباشر", 13.5f, white, true).apply { setPadding(dp(14f), dp(7f), dp(14f), dp(7f)); background = solid(0xFFE11D2E.toInt(), 8f); visibility = View.GONE }
+            row.addView(watch); row.addView(liveChip, LinearLayout.LayoutParams(-2, -2).apply { marginStart = gap })
+            text.addView(title, LinearLayout.LayoutParams(dp(420f * k), -2)); text.addView(sub, LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(4f) })
+            text.addView(row, LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(14f * k) })
+            lifecycleScope.launch {
+                while (true) {
+                    val list = withContext(Dispatchers.IO) { try { sportsListings() } catch (e: Exception) { emptyList() } }
+                    val now = System.currentTimeMillis() / 1000
+                    val m = list.filter { it.first in (now - 6300)..(now + 86400) }.minByOrNull { it.first }
+                    if (m != null) {
+                        title.text = m.second.replace(Regex("\\s+vs\\.?\\s+", RegexOption.IGNORE_CASE), " × ")
+                        val on = m.first <= now
+                        liveChip.visibility = if (on) View.VISIBLE else View.GONE
+                        sub.text = (if (on) "" else SimpleDateFormat("EEE  h:mm a", Locale.ENGLISH).format(Date(m.first * 1000)) + "   ") + m.third.take(60)
+                    }
+                    delay(300_000)
+                }
+            }
+            val tiles = LinearLayout(this).apply { layoutDirection = View.LAYOUT_DIRECTION_RTL; clipChildren = false; setPadding(side, 0, side, 0) }
+            col.addView(tiles, LinearLayout.LayoutParams(-1, dp(50f * k)).apply { topMargin = dp(4f * k) })
+            fun tile(res: Int, label: String, go: () -> Unit): View {
+                val v = LinearLayout(this).apply { gravity = android.view.Gravity.CENTER; setOnClickListener { go() } }
+                v.addView(icon(res, 24f, accent)); v.addView(tv(label, 15f, white, true), LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(12f) })
+                focusRing(v, 10f)
+                tiles.addView(v, LinearLayout.LayoutParams(0, -1, 1f).apply { if (tiles.childCount > 0) marginStart = gap })
+                return v
+            }
+            liveCard = tile(R.drawable.hp_ic_live, "البث المباشر") { open(LiveActivity::class.java) }
+            tile(R.drawable.hp_ic_movies, "أفلام") { startActivity(Intent(this, VodActivity::class.java).putExtra("series", false)) }
+            tile(R.drawable.hp_ic_series, "مسلسلات") { startActivity(Intent(this, VodActivity::class.java).putExtra("series", true)) }
+            tile(R.drawable.hp_ic_guide, "دليل البرامج") { open(GuideActivity::class.java) }
+            col.addView(shelfTitle, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(16f * k); marginEnd = side; marginStart = side })
+            col.addView(shelf, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8f * k) })
+            refreshShelf = { fillShelf(resumeItems(), 4) }
+            refreshShelf?.invoke()
+            return
+        }
+
+        // ── Cinema: the title being watched as the banner, the rest under it ──
+        val (hero, text) = banner(272f) { setImageResource(R.drawable.home_desert) }
+        val img = hero.getChildAt(0) as android.widget.ImageView
+        text.addView(tv("", 13f, white, true).apply { this.text = SpannableString("SAUDI.TV Cinema").apply { setSpan(ForegroundColorSpan(accent), 5, 6, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE) } })
+        val title = tv("أفلام ومسلسلات", 36f, 0xFFF0C77A.toInt(), true).apply { setSingleLine(false); maxLines = 2 }
+        text.addView(title, LinearLayout.LayoutParams(dp(440f * k), -2).apply { topMargin = dp(6f) })
+        val meta = tv("", 12.5f, 0xFFCFD6DE.toInt())
+        text.addView(meta, LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(6f) })
+        val row = LinearLayout(this).apply { gravity = android.view.Gravity.CENTER_VERTICAL }
+        text.addView(row, LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(16f * k) })
+        var first: org.json.JSONObject? = null
+        val watch = button("▶  شاهد الآن", true) { val r = first; if (r != null && Prefs.ready && !Parental.on) resumeHome(r) else startActivity(Intent(this, VodActivity::class.java).putExtra("series", false)) }
+        row.addView(watch)
+        row.addView(button("🔖  قائمتي", false) { startActivity(Intent(this, VodActivity::class.java).putExtra("series", false)) }, LinearLayout.LayoutParams(-2, -2).apply { marginStart = gap })
+        col.addView(shelfTitle, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6f * k); marginEnd = side; marginStart = side })
+        col.addView(shelf, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8f * k) })
+        refreshShelf = {
+            val items = resumeItems()
+            first = items.firstOrNull()
+            first?.let { r ->
+                title.text = r.optString("t")
+                val pos = r.optLong("pos"); val dur = r.optLong("dur").coerceAtLeast(1)
+                meta.text = "\u200E" + hms(pos) + " / " + hms(dur)
+                art(r, img)
+            }
+            fillShelf(items.drop(if (first != null) 1 else 0), 5)
+        }
+        refreshShelf?.invoke()
+        liveCard = watch
     }
 
     private fun resumeHome(r: org.json.JSONObject) {
