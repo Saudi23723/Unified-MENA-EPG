@@ -388,6 +388,16 @@ class PlayerActivity : BaseActivity() {
         seekJob?.cancel(); seekJob = lifecycleScope.launch { delay(900); seekLabel.visibility = View.GONE }
     }
 
+    // a touch counts like a key: on a tablet / phone the bar stayed only half a second (owner, 20 Dec 2026)
+    override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean {
+        lastKeyAt = android.os.SystemClock.uptimeMillis()
+        return super.dispatchTouchEvent(ev)
+    }
+    override fun dispatchGenericMotionEvent(ev: android.view.MotionEvent): Boolean {
+        lastKeyAt = android.os.SystemClock.uptimeMillis()
+        return super.dispatchGenericMotionEvent(ev)
+    }
+
     override fun dispatchKeyEvent(e: KeyEvent): Boolean {
         lastKeyAt = android.os.SystemClock.uptimeMillis()
         if (lockGate(e)) return true
