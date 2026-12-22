@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-22T17:54:29.125Z",
+  "updated_at": "2026-12-22T17:59:51.091Z",
   "source": "Open-Meteo",
   "cities": [
     {
@@ -7,14 +7,14 @@
       "country": "الأردن",
       "latitude": 31.9454,
       "longitude": 35.9284,
-      "temperature_c": 11.3,
+      "temperature_c": 11.2,
       "humidity": 43,
-      "wind_speed": 4.0,
+      "wind_speed": 4.5,
       "rain_chance": 0,
       "condition": "صافٍ غالباً",
       "weather_code": 1,
       "observed_at": "2026-12-22T20:45",
-      "feels_c": 8.4,
+      "feels_c": 8.2,
       "utc_offset": 10800,
       "days": [
         {
@@ -27,8 +27,8 @@
         {
           "date": "2026-12-23",
           "code": 3,
-          "max": 17.7,
-          "min": 5.7,
+          "max": 17.4,
+          "min": 5.4,
           "rain": 0
         },
         {
@@ -79,18 +79,18 @@
       "latitude": 29.532,
       "longitude": 35.006,
       "temperature_c": 19.8,
-      "humidity": 42,
-      "wind_speed": 6.9,
+      "humidity": 43,
+      "wind_speed": 7.6,
       "rain_chance": 0,
       "condition": "صافٍ",
       "weather_code": 0,
       "observed_at": "2026-12-22T20:45",
-      "feels_c": 17.9,
+      "feels_c": 17.8,
       "utc_offset": 10800,
       "days": [
         {
           "date": "2026-12-22",
-          "code": 2,
+          "code": 3,
           "max": 25.2,
           "min": 14.6,
           "rain": 0
@@ -98,8 +98,8 @@
         {
           "date": "2026-12-23",
           "code": 3,
-          "max": 26.0,
-          "min": 16.0,
+          "max": 25.9,
+          "min": 16.1,
           "rain": 0
         },
         {
@@ -220,14 +220,14 @@
       "country": "الإمارات",
       "latitude": 25.2048,
       "longitude": 55.2708,
-      "temperature_c": 21.4,
+      "temperature_c": 21.5,
       "humidity": 43,
-      "wind_speed": 9.5,
+      "wind_speed": 10.0,
       "rain_chance": 0,
       "condition": "صافٍ",
       "weather_code": 0,
       "observed_at": "2026-12-22T21:45",
-      "feels_c": 19.5,
+      "feels_c": 19.6,
       "utc_offset": 14400,
       "days": [
         {
@@ -240,8 +240,8 @@
         {
           "date": "2026-12-23",
           "code": 0,
-          "max": 23.2,
-          "min": 17.9,
+          "max": 23.3,
+          "min": 18.1,
           "rain": 0
         },
         {
@@ -455,7 +455,7 @@
           "code": 61,
           "max": 14.9,
           "min": 0.0,
-          "rain": 32
+          "rain": 24
         },
         {
           "date": "2026-12-24",
@@ -590,14 +590,14 @@
           "code": 51,
           "max": 12.7,
           "min": 3.9,
-          "rain": 29
+          "rain": 27
         },
         {
           "date": "2026-12-23",
           "code": 61,
           "max": 14.1,
           "min": -1.7,
-          "rain": 81
+          "rain": 78
         },
         {
           "date": "2026-12-24",
@@ -732,7 +732,7 @@
           "code": 53,
           "max": 21.1,
           "min": 14.1,
-          "rain": 41
+          "rain": 35
         },
         {
           "date": "2026-12-23",
@@ -803,7 +803,7 @@
           "code": 0,
           "max": 10.9,
           "min": 5.2,
-          "rain": 2
+          "rain": 1
         },
         {
           "date": "2026-12-23",
