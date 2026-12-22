@@ -24,11 +24,6 @@
     <display-name lang="en">Hub Premier 6</display-name>
     <icon src="https://poster.starhubgo.com/Linear_Channels2/226_1920x1080_HTV.png?w=272" />
   </channel>
-  <programme start="20261221053000 +0000" stop="20261221060000 +0000" channel="HubPremier1.sg">
-    <title lang="en">MATCH HIGHLIGHTS 26/27 MW16 Brentford v Newcastle United</title>
-    <desc lang="en">Each Premier League game from the 2026/27 season condensed into an individual 26-minute highlights show.</desc>
-    <category lang="en">Sport</category>
-  </programme>
   <programme start="20261221060000 +0000" stop="20261221063000 +0000" channel="HubPremier1.sg">
     <title lang="en">MATCH HIGHLIGHTS 26/27 MW16 Leeds United v Fulham</title>
     <desc lang="en">Each Premier League game from the 2026/27 season condensed into an individual 26-minute highlights show.</desc>
@@ -712,6 +707,11 @@
   <programme start="20261225050000 +0000" stop="20261225060000 +0000" channel="HubPremier1.sg">
     <title lang="en">WELCOME TO THE WEEKEND - THU 24 DEC</title>
     <desc lang="en">Light-hearted, inclusive and entertaining, Welcome to the Weekend is the show that kicks off the Premier League Weekend. We will focus on the football, but also on the lifestyle topics that footballers and fans love - food, fashion, music, movies and much, much more.</desc>
+    <category lang="en">Sport</category>
+  </programme>
+  <programme start="20261225060000 +0000" stop="20261225063000 +0000" channel="HubPremier1.sg">
+    <title lang="en">THE BIG INTERVIEW</title>
+    <desc lang="en">Extended sit-downs and more informal 'out and about' interview with the Premier League's biggest stars, providing players with a platform to tell their story in their own words.</desc>
     <category lang="en">Sport</category>
   </programme>
   <programme start="20261221050000 +0000" stop="20261221070000 +0000" channel="HubPremier2.sg">
