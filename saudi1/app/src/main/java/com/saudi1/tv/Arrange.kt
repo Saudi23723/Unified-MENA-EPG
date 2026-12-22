@@ -155,6 +155,8 @@ object Arrange {
     fun chanOrder(gid: String): List<String> = if (!has(ck(gid))) def()?.chanOrder?.get(gid) ?: emptyList()
         else try { val a = JSONArray(App.prefs.getString(ck(gid), "[]")); (0 until a.length()).map { a.getString(it) } } catch (e: Exception) { emptyList() }
     fun setChanOrder(gid: String, v: List<String>) = App.prefs.edit().putString(ck(gid), JSONArray(v).toString()).apply()
+    /** the viewer moved channels in this group himself */
+    fun ownChanOrder(gid: String) = has(ck(gid))
     private fun sortChans(g: Group) {
         val o = chanOrder(g.id); if (o.isEmpty() || g.channels.size < 2) return
         val pos = HashMap<String, Int>(); o.forEachIndexed { i, id -> pos[id] = i }

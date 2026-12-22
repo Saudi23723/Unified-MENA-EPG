@@ -346,6 +346,9 @@ object Api {
         // done after the viewer's own order, so a moved channel or an older cached list cannot split them
         if (anchors.isNotEmpty()) for (g in out) for ((id, cat, before) in anchors) {
             if (g.id != cat) continue
+            // a group whose channels the viewer arranged himself keeps exactly his order (owner, 22 Dec 2026: TV: FOX
+            // WEATHER jumped back above US: FOX WEATHER after he had put it 4th)
+            if (Arrange.ownChanOrder(cat)) continue
             val i = g.channels.indexOfFirst { it.id == id }; if (i < 0) continue
             val c = g.channels.removeAt(i)
             val b = g.channels.indexOfFirst { it.id == before }
