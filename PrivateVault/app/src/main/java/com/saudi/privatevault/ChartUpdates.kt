@@ -32,7 +32,7 @@ object ChartUpdates {
     // An AIRAC date that is also a VFR chart date (the 56-day editions: 20 Feb 2025 … 29 Oct 2026).
     private val BASE = LocalDate.of(2025, 2, 20)
     private val CYCLE_LAYERS = setOf("sectional", "tac", "ifrlow")
-    private var running = false
+    @Volatile private var running = false
 
     /** The start of the cycle in force on a day, for a cycle of so many days. */
     fun cycleStart(days: Long, day: LocalDate = LocalDate.now()): LocalDate {
@@ -49,9 +49,14 @@ object ChartUpdates {
 
     private fun load(ctx: Context): JSONObject = try { JSONObject(file(ctx).readText()) } catch (e: Exception) { JSONObject() }
 
+    // Written whole to a side file and then swapped in, so a crash mid-write never leaves the records broken.
+    @Synchronized
     private fun save(ctx: Context, o: JSONObject) {
-        file(ctx).parentFile?.mkdirs()
-        file(ctx).writeText(o.toString())
+        val target = file(ctx)
+        target.parentFile?.mkdirs()
+        val temp = File(target.path + ".part")
+        temp.writeText(o.toString())
+        if (!temp.renameTo(target)) { temp.delete(); target.writeText(o.toString()) }
     }
 
     /** A chart area saved for offline use; the same area of the same chart replaces the older one. */

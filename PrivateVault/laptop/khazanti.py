@@ -341,29 +341,37 @@ class Auth:
     def _hash(pw: str, salt: bytes) -> str:
         return hashlib.pbkdf2_hmac("sha256", pw.encode("utf-8"), salt, PBKDF2_ROUNDS).hex()
 
-    def set_password(self, pw: str):
-        salt = secrets.token_bytes(16)
+    def set_password(self, pw: str, *, only_if_unset: bool = False) -> bool:
         with self.lock:
+            if only_if_unset and self.has_password:
+                return False
+            salt = secrets.token_bytes(16)
             self.cfg["pw_salt"] = salt.hex()
             self.cfg["pw_hash"] = self._hash(pw, salt)
             self._save()
+            self.tries = 0
+            self.locked_until = 0.0
+            return True
 
     def check_password(self, pw: str) -> bool:
-        if not self.has_password:
-            return False
-        ok = hmac.compare_digest(self._hash(pw, bytes.fromhex(self.cfg["pw_salt"])), self.cfg["pw_hash"])
+        # Enforce lockout within the same lock as verification and attempt counting.
         with self.lock:
+            if not self.has_password or time.monotonic() < self.locked_until:
+                return False
+            ok = hmac.compare_digest(self._hash(pw, bytes.fromhex(self.cfg["pw_salt"])), self.cfg["pw_hash"])
             if ok:
                 self.tries = 0
+                self.locked_until = 0.0
             else:
                 self.tries += 1
                 if self.tries >= MAX_TRIES:
                     self.tries = 0
-                    self.locked_until = time.time() + LOCKOUT_SECONDS
-        return ok
+                    self.locked_until = time.monotonic() + LOCKOUT_SECONDS
+            return ok
 
     def wait_seconds(self) -> int:
-        return max(0, int(self.locked_until - time.time() + 0.999))
+        with self.lock:
+            return max(0, int(self.locked_until - time.monotonic() + 0.999))
 
     @staticmethod
     def _key(token: str) -> str:
@@ -1626,7 +1634,8 @@ class Handler(BaseHTTPRequestHandler):
                     return self._error(409, "already set up")
                 if len(pw) < 4:
                     return self._error(400, "password too short")
-                auth.set_password(pw)
+                if not auth.set_password(pw, only_if_unset=True):
+                    return self._error(409, "already set up")
             else:
                 wait = auth.wait_seconds()
                 if wait:

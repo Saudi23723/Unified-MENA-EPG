@@ -104,8 +104,32 @@ def start_stub():
     return srv.server_address[1]
 
 
+def check_auth_lockout():
+    from concurrent.futures import ThreadPoolExecutor
+    import khazanti
+    with tempfile.TemporaryDirectory() as home:
+        auth = khazanti.Auth(home)
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            result = list(pool.map(lambda p: auth.set_password(p, only_if_unset=True), ["first", "second"]))
+        assert sum(result) == 1, result
+        pw = ["first", "second"][result.index(True)]
+        assert auth.check_password(pw)
+        for _ in range(khazanti.MAX_TRIES):
+            assert not auth.check_password("wrong")
+        assert auth.wait_seconds() > 0
+        assert not auth.check_password(pw), "direct password checks must obey the lockout"
+        with auth.lock:
+            auth.locked_until = time.monotonic() - 1
+        assert auth.check_password(pw)
+        assert auth.wait_seconds() == 0
+        assert auth.set_password("new")
+        assert auth.check_password("new")
+    print("PASS auth lockout and concurrent setup")
+
+
 def main():
     check_contents_parsing()
+    check_auth_lockout()
     stub = start_stub()
     os.environ["KHAZANTI_GEMINI_URL"] = f"http://127.0.0.1:{stub}/v1beta/models/{{model}}:generateContent"
     os.environ["KHAZANTI_OLLAMA_URL"] = f"http://127.0.0.1:{stub}"

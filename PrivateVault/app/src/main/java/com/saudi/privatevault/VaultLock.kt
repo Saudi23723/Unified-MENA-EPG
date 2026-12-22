@@ -55,6 +55,7 @@ object VaultLock {
 
     fun pinLength(ctx: Context) = prefs(ctx).getInt("pin_len", 0)
 
+    @Synchronized
     fun setPin(ctx: Context, pin: String) {
         val salt = ByteArray(16).also { SecureRandom().nextBytes(it) }
         prefs(ctx).edit()
@@ -62,16 +63,19 @@ object VaultLock {
             .putString("pin_hash", Base64.encodeToString(hash(pin, salt), Base64.NO_WRAP))
             .putInt("pin_len", pin.length)
             .putInt("tries", 0)
+            .remove("locked_until")
             .apply()
     }
 
+    @Synchronized
     fun checkPin(ctx: Context, pin: String): Boolean {
+        if (waitSeconds(ctx) > 0 || !hasPin(ctx)) return false
         val p = prefs(ctx)
         val salt = Base64.decode(p.getString("pin_salt", "") ?: "", Base64.NO_WRAP)
         val stored = Base64.decode(p.getString("pin_hash", "") ?: "", Base64.NO_WRAP)
         val ok = MessageDigest.isEqual(stored, hash(pin, salt))
         if (ok) {
-            p.edit().putInt("tries", 0).apply()
+            p.edit().putInt("tries", 0).remove("locked_until").apply()
         } else {
             val tries = p.getInt("tries", 0) + 1
             val edit = p.edit().putInt("tries", tries)

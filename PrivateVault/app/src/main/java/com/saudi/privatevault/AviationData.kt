@@ -444,7 +444,7 @@ object AviationData {
     // ---- airports in depth ----
 
     /** Runways and frequencies of an airport, as aviationweather.gov publishes them. */
-    fun airportInfo(ctx: Context, station: String): JSONObject? {
+    fun airportInfo(ctx: Context, station: String, requireFresh: Boolean = false): JSONObject? {
         // Kept on the phone, so an airport opened once (or packed for a flight) works without signal.
         val file = File(ctx.filesDir, "aviation/info/${station.replace(Regex("[^A-Z0-9]"), "")}.json")
         return try {
@@ -454,7 +454,7 @@ object AviationData {
             }
         } catch (e: Exception) {
             null
-        } ?: try { JSONObject(file.readText()) } catch (e: Exception) { null }
+        } ?: if (requireFresh) null else try { JSONObject(file.readText()) } catch (e: Exception) { null }
     }
 
     /** The last hours of METARs at a station, newest first. */
@@ -702,20 +702,17 @@ object AviationData {
 
     /** Downloads one chart of the cycle, once. */
     fun platePdf(ctx: Context, cycle: String, pdf: String): File? {
+        if (!cycle.matches(Regex("[0-9]{4}")) || !pdf.matches(Regex("[A-Za-z0-9._-]+")) ||
+            !pdf.endsWith(".pdf", true)) return null
         val f = File(ctx.filesDir, "plates/$cycle/$pdf")
-        if (f.length() > 0) return f
+        if (PdfDownload.valid(f)) return f
         return try {
             val c = URL("https://aeronav.faa.gov/d-tpp/$cycle/$pdf").openConnection() as HttpURLConnection
             c.connectTimeout = 20000
             c.readTimeout = 60000
             c.setRequestProperty("User-Agent", "Khazanti-EFB/1.0")
             try {
-                if (c.responseCode != 200) return null
-                f.parentFile?.mkdirs()
-                val tmp = File(f.path + ".part")
-                c.inputStream.use { i -> tmp.outputStream().use { o -> i.copyTo(o) } }
-                tmp.renameTo(f)
-                f
+                PdfDownload.save(c, f)
             } finally {
                 c.disconnect()
             }

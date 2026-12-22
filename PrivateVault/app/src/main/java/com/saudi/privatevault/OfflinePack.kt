@@ -113,16 +113,12 @@ object OfflinePack {
     }
 
     private fun download(url: String, f: File): File? {
-        if (f.length() > 0) return f
+        if (PdfDownload.valid(f)) return f
         return try {
             val c = get(url)
             try {
-                if (c.responseCode != 200) return null
-                f.parentFile?.mkdirs()
-                val tmp = File(f.path + ".part")
-                c.inputStream.use { i -> tmp.outputStream().use { o -> i.copyTo(o) } }
-                tmp.renameTo(f)
-                f
+                // Only a whole PDF is kept: an error page or a cut-off file is not saved as a chart.
+                PdfDownload.save(c, f)
             } finally {
                 c.disconnect()
             }

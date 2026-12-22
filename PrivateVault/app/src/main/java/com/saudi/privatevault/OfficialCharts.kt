@@ -27,15 +27,34 @@ object OfficialCharts {
 
     fun rev(ctx: Context) = manifest(ctx)?.optInt("rev", 1) ?: 0
 
-    fun current(ctx: Context) = edition(ctx) == ChartUpdates.cycleStart(56).toString() && rev(ctx) >= REV
+    private fun safeName(name: String) = name.matches(Regex("[A-Za-z0-9._-]+")) && name.endsWith(".mbtiles")
+    private fun pending(ctx: Context) = File(dir(ctx), ".update_pending")
+
+    /** Expected edition and local file sizes; not an independent verification of coverage or chart content. */
+    fun current(ctx: Context): Boolean {
+        if (pending(ctx).exists()) return false
+        val m = manifest(ctx) ?: return false
+        if (m.optString("edition") != ChartUpdates.cycleStart(56).toString() || m.optInt("rev", 1) < REV) return false
+        val charts = m.optJSONArray("charts") ?: return false
+        if (charts.length() == 0) return false
+        return (0 until charts.length()).all { i ->
+            val ch = charts.optJSONObject(i) ?: return@all false
+            val name = ch.optString("file")
+            val size = ch.optLong("size")
+            safeName(name) && size > 0 && File(dir(ctx), name).let { it.isFile && it.length() == size }
+        }
+    }
 
     /** The official file for a chart layer ("sectional" or "tac"), when held. */
     fun fileFor(ctx: Context, layer: String): File? {
         val prefix = when (layer) { "sectional" -> "sec_"; "tac" -> "tac_"; else -> return null }
         val charts = manifest(ctx)?.optJSONArray("charts") ?: return null
         for (i in 0 until charts.length()) {
-            val f = File(dir(ctx), charts.getJSONObject(i).optString("file"))
-            if (f.name.startsWith(prefix) && f.length() > 0) return f
+            val ch = charts.optJSONObject(i) ?: continue
+            val name = ch.optString("file")
+            if (!safeName(name)) continue
+            val f = File(dir(ctx), name)
+            if (name.startsWith(prefix) && ch.optLong("size") > 0 && f.isFile && f.length() == ch.optLong("size")) return f
         }
         return null
     }
@@ -68,7 +87,15 @@ object OfficialCharts {
         val m = open(ctx, "manifest.json")?.let { c -> try { JSONObject(c.inputStream.bufferedReader().readText()) } finally { c.disconnect() } }
             ?: return edition(ctx)
         val charts = m.optJSONArray("charts") ?: return edition(ctx)
-        val same = m.optString("edition") == edition(ctx) && m.optInt("rev", 1) == rev(ctx)
+        if (charts.length() == 0) return edition(ctx)
+        val names = HashSet<String>()
+        for (i in 0 until charts.length()) {
+            val ch = charts.optJSONObject(i) ?: return edition(ctx)
+            val name = ch.optString("file")
+            if (!safeName(name) || ch.optLong("size") <= 0L || !names.add(name)) return edition(ctx)
+        }
+        val same = !pending(ctx).exists() && m.optString("edition") == edition(ctx) && m.optInt("rev", 1) == rev(ctx)
+        pending(ctx).writeText("incomplete")
         for (i in 0 until charts.length()) {
             val ch = charts.getJSONObject(i)
             val file = File(dir(ctx), ch.optString("file"))
@@ -96,13 +123,15 @@ object OfficialCharts {
                 c.disconnect()
             }
             if (ch.optLong("size") > 0 && part.length() != ch.optLong("size")) { part.delete(); return edition(ctx) }
-            file.delete()
-            part.renameTo(file)
+            if (!part.renameTo(file) || file.length() != ch.optLong("size")) { part.delete(); return edition(ctx) }
         }
-        File(dir(ctx), "manifest.json").writeText(m.toString())
+        val manifestPart = File(dir(ctx), "manifest.json.part")
+        manifestPart.writeText(m.toString())
+        if (!manifestPart.renameTo(File(dir(ctx), "manifest.json"))) return edition(ctx)
+        pending(ctx).delete()
         // Files of an older edition with other names go.
         val keep = (0 until charts.length()).map { charts.getJSONObject(it).optString("file") }.toSet() + "manifest.json"
-        dir(ctx).listFiles()?.forEach { if (it.name !in keep) it.delete() }
+        dir(ctx).listFiles()?.forEach { if (safeName(it.name) && it.name !in keep) it.delete() }
         return m.optString("edition")
     }
 
@@ -111,6 +140,6 @@ object OfficialCharts {
         val charts = m.optJSONArray("charts")
         val names = (0 until (charts?.length() ?: 0)).joinToString(", ") { charts!!.getJSONObject(it).optString("title") }
         val mb = dir(ctx).listFiles()?.filter { it.name.endsWith(".mbtiles") }?.sumOf { it.length() }?.div(1024 * 1024) ?: 0
-        return "$names · edition ${m.optString("edition")} → ${m.optString("expires")} · $mb MB"
+        return (if (current(ctx)) "" else "Unverified/incomplete · ") + "$names · edition ${m.optString("edition")} → ${m.optString("expires")} · $mb MB"
     }
 }

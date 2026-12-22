@@ -94,7 +94,7 @@ object LaptopClient {
 
     fun login(ctx: Context, url: String, password: String): LoginResult {
         val body = JSONObject().put("password", password).put("device", "${Build.MANUFACTURER} ${Build.MODEL}")
-        val conn = open("$url/api/login", null)
+        val conn = try { open("$url/api/login", null) } catch (e: Exception) { return LoginResult.Unreachable }
         return try {
             conn.requestMethod = "POST"
             conn.doOutput = true
@@ -117,7 +117,7 @@ object LaptopClient {
                 }
                 else -> LoginResult.Unreachable
             }
-        } catch (e: IOException) {
+        } catch (e: Exception) {
             LoginResult.Unreachable
         } finally {
             conn.disconnect()
@@ -154,7 +154,11 @@ object LaptopClient {
             if (t.isEmpty()) continue
             val ok = try {
                 val c = open("$u/api/status", t).apply { connectTimeout = 6000; readTimeout = 8000 }
-                try { c.responseCode == 200 } finally { c.disconnect() }
+                try {
+                    c.responseCode == 200 && c.inputStream.bufferedReader().use {
+                        JSONObject(it.readText()).optBoolean("authed", false)
+                    }
+                } finally { c.disconnect() }
             } catch (e: Exception) { false }
             if (ok) {
                 VaultLock.prefs(ctx).edit().putString("laptop_url", u).putString("laptop_token", t).apply()
@@ -501,6 +505,8 @@ object LaptopClient {
         val conn = URL(url).openConnection() as HttpURLConnection
         conn.connectTimeout = 5000
         conn.readTimeout = 30000
+        // Never forward credentials or authenticated requests to redirect targets.
+        conn.instanceFollowRedirects = false
         if (token != null) conn.setRequestProperty("Authorization", "Bearer $token")
         return conn
     }
