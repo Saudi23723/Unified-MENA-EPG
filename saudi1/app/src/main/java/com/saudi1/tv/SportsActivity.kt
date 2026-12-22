@@ -71,55 +71,6 @@ class SportsActivity : BaseActivity() {
         load()
     }
 
-    /** the day's real broadcast listings (livefootballtv + live-footballontv, gathered by the repo every few minutes):
-     *  live matches only, each with the channels that carry it. The file prints its times in US Pacific;
-     *  they are turned into world time here, then shown in this device's clock. */
-    private fun listings(): List<Triple<Long, String, String>> {
-        val xml = App.http.newCall(okhttp3.Request.Builder()
-            .url("https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/main/today_matches_epg.xml?t=" + System.currentTimeMillis() / 300_000).build())
-            .execute().use { it.body!!.string() }
-        val zone = java.time.ZoneId.of("America/Los_Angeles")
-        val bidi = Regex("[\u2066-\u2069\u200E\u200F\u202A-\u202E]")
-        val head = Regex("(\\d{2})/(\\d{2})")
-        val row = Regex("^\\s*\\S*\\s*(\\d{1,2}):(\\d{2})\\s+(.+)$")
-        // the desc of each day's first block lists the whole day
-        val days = LinkedHashMap<String, String>(); val years = HashMap<String, Int>()
-        val parser = android.util.Xml.newPullParser()
-        parser.setInput(java.io.StringReader(xml))
-        var start = ""; var inDesc = false
-        while (parser.next() != org.xmlpull.v1.XmlPullParser.END_DOCUMENT) {
-            when (parser.eventType) {
-                org.xmlpull.v1.XmlPullParser.START_TAG -> {
-                    if (parser.name == "programme") start = parser.getAttributeValue(null, "start") ?: ""
-                    inDesc = parser.name == "desc"
-                }
-                org.xmlpull.v1.XmlPullParser.TEXT -> if (inDesc) {
-                    val d = parser.text.replace(bidi, "")
-                    val h = d.lineSequence().firstOrNull() ?: ""
-                    if ((days[h]?.length ?: 0) < d.length) { days[h] = d; years[h] = start.take(4).toIntOrNull() ?: 2026 }
-                }
-                org.xmlpull.v1.XmlPullParser.END_TAG -> inDesc = false
-            }
-        }
-        val out = ArrayList<Triple<Long, String, String>>()
-        for ((h, d) in days) {
-            val m = head.find(h) ?: continue
-            val day = m.groupValues[1].toInt(); val month = m.groupValues[2].toInt(); val year = years[h] ?: 2026
-            val lines = d.lines()
-            var k = 1
-            while (k < lines.size) {
-                val r = row.find(lines[k])
-                if (r != null) {
-                    val t = java.time.ZonedDateTime.of(year, month, day, r.groupValues[1].toInt(), r.groupValues[2].toInt(), 0, 0, zone).toEpochSecond()
-                    val chans = lines.getOrNull(k + 1)?.takeIf { row.find(it) == null }?.trim() ?: ""
-                    out.add(Triple(t, r.groupValues[3].trim(), chans))
-                }
-                k++
-            }
-        }
-        return out
-    }
-
     /** "beIN 5", "TNT 2", "Alwan 3", "Sky Sports Football" -> the playlist's channels with that name (every quality) */
     private fun channelsFor(names: String, all: Map<String, List<Channel>>): MutableList<Channel> {
         val out = ArrayList<Channel>()
@@ -151,7 +102,7 @@ class SportsActivity : BaseActivity() {
     private fun load() = lifecycleScope.launch {
         val found = withContext(Dispatchers.IO) {
             if (Api.groups.isEmpty()) try { Api.load(cached = true) } catch (_: Exception) { }
-            val rows = try { listings() } catch (e: Exception) { emptyList() }
+            val rows = try { sportsListings() } catch (e: Exception) { emptyList() }
             val all = (Api.groups.firstOrNull { it.id == Api.ALL }?.channels ?: emptyList()).filter { it.id > 0 }.groupBy { key(it.name) }
             val now = System.currentTimeMillis() / 1000
             rows.filter { it.first + 2 * 3600 > now }.distinctBy { it.first.toString() + it.second.lowercase() }.sortedBy { it.first }.map { (t, title, names) ->
@@ -211,3 +162,53 @@ class SportsActivity : BaseActivity() {
         }
     }
 }
+
+/** the day's real broadcast listings (livefootballtv + live-footballontv, gathered by the repo every few minutes):
+ *  live matches only, each with the channels that carry it. The file prints its times in US Pacific;
+ *  they are turned into world time here, then shown in this device's clock. */
+internal fun sportsListings(): List<Triple<Long, String, String>> {
+    val xml = App.http.newCall(okhttp3.Request.Builder()
+        .url("https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/main/today_matches_epg.xml?t=" + System.currentTimeMillis() / 300_000).build())
+        .execute().use { it.body!!.string() }
+    val zone = java.time.ZoneId.of("America/Los_Angeles")
+    val bidi = Regex("[\u2066-\u2069\u200E\u200F\u202A-\u202E]")
+    val head = Regex("(\\d{2})/(\\d{2})")
+    val row = Regex("^\\s*\\S*\\s*(\\d{1,2}):(\\d{2})\\s+(.+)$")
+    // the desc of each day's first block lists the whole day
+    val days = LinkedHashMap<String, String>(); val years = HashMap<String, Int>()
+    val parser = android.util.Xml.newPullParser()
+    parser.setInput(java.io.StringReader(xml))
+    var start = ""; var inDesc = false
+    while (parser.next() != org.xmlpull.v1.XmlPullParser.END_DOCUMENT) {
+        when (parser.eventType) {
+            org.xmlpull.v1.XmlPullParser.START_TAG -> {
+                if (parser.name == "programme") start = parser.getAttributeValue(null, "start") ?: ""
+                inDesc = parser.name == "desc"
+            }
+            org.xmlpull.v1.XmlPullParser.TEXT -> if (inDesc) {
+                val d = parser.text.replace(bidi, "")
+                val h = d.lineSequence().firstOrNull() ?: ""
+                if ((days[h]?.length ?: 0) < d.length) { days[h] = d; years[h] = start.take(4).toIntOrNull() ?: 2026 }
+            }
+            org.xmlpull.v1.XmlPullParser.END_TAG -> inDesc = false
+        }
+    }
+    val out = ArrayList<Triple<Long, String, String>>()
+    for ((h, d) in days) {
+        val m = head.find(h) ?: continue
+        val day = m.groupValues[1].toInt(); val month = m.groupValues[2].toInt(); val year = years[h] ?: 2026
+        val lines = d.lines()
+        var k = 1
+        while (k < lines.size) {
+            val r = row.find(lines[k])
+            if (r != null) {
+                val t = java.time.ZonedDateTime.of(year, month, day, r.groupValues[1].toInt(), r.groupValues[2].toInt(), 0, 0, zone).toEpochSecond()
+                val chans = lines.getOrNull(k + 1)?.takeIf { row.find(it) == null }?.trim() ?: ""
+                out.add(Triple(t, r.groupValues[3].trim(), chans))
+            }
+            k++
+        }
+    }
+    return out
+}
+

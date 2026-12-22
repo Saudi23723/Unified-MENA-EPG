@@ -1,6 +1,7 @@
 package com.saudi1.tv
 
 import android.content.Intent
+import coil.load
 import android.os.Bundle
 import android.text.SpannableString
 import android.text.Spanned
@@ -273,7 +274,8 @@ class HomeActivity : BaseActivity() {
         homeBtn = chip(row, R.drawable.hp_ic_home, "Live Home") { open(LiveHomeActivity::class.java) }
         chip(row, R.drawable.hp_ic_settings, "Settings", last = true) { startActivity(Intent(this, SettingsActivity::class.java)) }
         (small.layoutParams as? LinearLayout.LayoutParams)?.topMargin = dp(26f * k)
-        live.requestFocus()
+        if (style != HomeStyle.ORIGINAL) decorate(main,two,wrap2,col)
+        liveCard?.requestFocus()
         if (isTouch) findViewById<View>(R.id.homeCol).setPadding(dp(22f), dp(14f), dp(22f), dp(if (short) 24f else 40f))
         if (short) {
             // the header in one line each side: logo and clock, the greeting and the date go
@@ -284,6 +286,195 @@ class HomeActivity : BaseActivity() {
 
     /** Update EPG, as in TiviMate (owner, 1 Dec 2026): every guide kept on the device is dropped and the guides of the
      *  favourites and of the last group are read again at once, eight at a time, with the count on screen */
+    private val style by lazy { HomeStyle.current(this) }
+    private var refreshShelf: (() -> Unit)? = null
+
+    private fun decorate(main: LinearLayout, two: LinearLayout, wrap: LinearLayout, col: LinearLayout) {
+        val pro = style == HomeStyle.PRO
+        val cinema = style == HomeStyle.CINEMA
+        val arabic = Locale.getDefault().language == "ar"
+        fun title(en: String, ar: String) = if (arabic) ar else en
+        val labels = listOf(title("Live TV","البث المباشر"), title("Movies","أفلام"), title("Series","مسلسلات"),
+            title("TV Guide","دليل البرامج"), title("Sports today","مباريات اليوم"))
+        if (arabic) {
+            main.layoutDirection = View.LAYOUT_DIRECTION_RTL
+            two.layoutDirection = View.LAYOUT_DIRECTION_RTL
+        }
+        val accent = Theme.now.accent
+        val white = android.graphics.Color.WHITE
+        val space = dp(12f * k)
+        col.setPadding(dp(32f), dp(12f), dp(32f), dp(40f))
+        (main.layoutParams as LinearLayout.LayoutParams).topMargin = space
+        (wrap.layoutParams as LinearLayout.LayoutParams).topMargin = space
+        val buttons = (0..2).map { main.getChildAt(it) as LinearLayout } +
+            (0..1).map { two.getChildAt(it) as LinearLayout }
+        if (!pro) {
+            two.removeAllViews()
+            wrap.visibility = View.GONE
+            buttons.drop(3).forEach { main.addView(it) }
+            findViewById<View>(R.id.hello).visibility = View.GONE
+            findViewById<View>(R.id.date).visibility = View.GONE
+            findViewById<TextView>(R.id.clock).textSize = 24f * k
+        } else {
+            two.layoutParams.width = -1
+            liveNow = tv("", 12f, white).also { buttons.first().addView(it) }
+        }
+        buttons.forEachIndexed { i, button ->
+            val icon = button.getChildAt(0)
+            val text = button.getChildAt(1) as TextView
+            text.text = labels[i]
+            val large = pro && i < 3
+            button.layoutParams = LinearLayout.LayoutParams(0, dp((if (large) 205f else 62f) * k), 1f).apply {
+                if (i != 4 && !(pro && i == 2)) marginEnd = space
+            }
+            if (!large) {
+                button.orientation = LinearLayout.HORIZONTAL
+                val side = dp(21f * k)
+                icon.layoutParams = LinearLayout.LayoutParams(side, side)
+                text.textSize = 14f * k
+                text.layoutParams = LinearLayout.LayoutParams(-2,-2).apply { marginStart = dp(6f*k) }
+                if (i == 0) while (button.childCount > 2) button.removeViewAt(2)
+            }
+            val old = button.onFocusChangeListener
+            button.setOnFocusChangeListener { v, focused ->
+                old?.onFocusChange(v, focused)
+                if (focused) v.background = solid(white, 16f).apply { setStroke(dp(2f), accent) }
+                else v.background = solid(0xFF112238.toInt(), 16f, 0x334E88AA)
+                if (i == 0) liveNow?.setTextColor(if (focused) Theme.now.ink else white)
+            }
+        }
+        if (pro) return
+        val hero = android.widget.FrameLayout(this)
+        col.addView(hero, 1, LinearLayout.LayoutParams(-1, dp((if (cinema) 228f else 165f)*k)).apply { topMargin = space })
+        val shelf = LinearLayout(this).apply { clipChildren = false }
+        col.addView(shelf, if (cinema) 2 else 3, LinearLayout.LayoutParams(-1, dp(102f*k)).apply { topMargin = space })
+        fun feature(frame: android.widget.FrameLayout, caption: String, name: String, art: String,
+                    big: Boolean, progress: Float, action: () -> Unit) {
+            frame.removeAllViews()
+            frame.isFocusable = true
+            frame.clipToOutline = true
+            frame.background = solid(0xFF102039.toInt(), 14f)
+            frame.setOnClickListener { action() }
+            frame.setOnFocusChangeListener { v, f ->
+                v.foreground = solid(0,14f).apply { setStroke(dp(if (f) 3f else 1f), if (f) accent else 0x44628799) }
+            }
+            frame.onFocusChangeListener?.onFocusChange(frame, frame.hasFocus())
+            val picture = android.widget.ImageView(this).apply {
+                scaleType = android.widget.ImageView.ScaleType.CENTER_CROP
+                if (art.isNotBlank()) load(art) {
+                    size(if (big) 960 else 360, if (big) 480 else 200)
+                    error(R.drawable.home_dunes)
+                }
+                else {
+                    if (arabic) scaleX = -1f
+                    setImageResource(if (cinema) R.drawable.home_dunes else R.drawable.home_pitch)
+                }
+            }
+            frame.addView(picture, android.widget.FrameLayout.LayoutParams(-1,-1))
+            val copy = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = if (big) android.view.Gravity.CENTER_VERTICAL else android.view.Gravity.BOTTOM
+                val pad = dp((if (big) 24f else 10f)*k)
+                setPadding(pad,0,pad,if (big) 0 else pad)
+                background = android.graphics.drawable.GradientDrawable(
+                    if (!big) android.graphics.drawable.GradientDrawable.Orientation.BOTTOM_TOP
+                    else if (layoutDirection == View.LAYOUT_DIRECTION_RTL || arabic) android.graphics.drawable.GradientDrawable.Orientation.RIGHT_LEFT
+                    else android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
+                    intArrayOf(0xFF06101D.toInt(),0xBA06101D.toInt(),0x0906101D))
+            }
+            frame.addView(copy, android.widget.FrameLayout.LayoutParams(-1,-1))
+            if (arabic) copy.layoutDirection = View.LAYOUT_DIRECTION_RTL
+            copy.addView(tv(caption, 12f, accent, true))
+            copy.addView(tv(name, if (big) 29f else 14f, white, true))
+            if (big) copy.addView(tv("▶   " + title("Open","فتح"),15f,Theme.now.ink,true).apply {
+                background = solid(accent,8f)
+                setPadding(space*2,space/2,space*2,space/2)
+            }, LinearLayout.LayoutParams(-2,-2).apply { topMargin = space })
+            if (progress > 0) copy.addView(android.widget.ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal).apply {
+                this.progress = (progress*100).toInt()
+                progressTintList = android.content.res.ColorStateList.valueOf(accent)
+            }, LinearLayout.LayoutParams(-1,dp(5f)).apply { topMargin = space/2 })
+        }
+        var fixtures = emptyList<Triple<Long,String,String>>()
+        fun sportsBanner() {
+            val now = System.currentTimeMillis() / 1000
+            val next = fixtures.filter { it.first in now..(now + 86400) }.minByOrNull { it.first }
+            val caption = next?.let { labels[4] + "   /   " +
+                SimpleDateFormat("EEE  HH:mm", Locale.getDefault()).format(Date(it.first * 1000)) }
+            feature(hero, caption ?: "SAUDI.TV   /   PREMIUM", next?.second ?: labels[4], "", true, 0f) {
+                buttons[4].performClick()
+            }
+        }
+        if (!cinema) lifecycleScope.launch {
+            delay(1500L)
+            while (true) {
+                if (Prefs.ready && lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) {
+                    fixtures = withContext(Dispatchers.IO) {
+                        try { sportsListings() } catch (_: Exception) { emptyList() }
+                    }
+                    sportsBanner()
+                }
+                delay(300_000L)
+            }
+        }
+        refreshShelf = {
+            val previous = shelf.indexOfChild(shelf.focusedChild)
+            shelf.removeAllViews()
+            val recent = if (Parental.on || !Prefs.ready) emptyList() else Resume.list().filter {
+                val key = it.optString("k")
+                (key.startsWith("m") || key.startsWith("e")) && !it.optBoolean("fin") &&
+                    it.optString("u").isNotBlank() && !Resume.done(key)
+            }.take(4)
+            fun resumeCard(frame: android.widget.FrameLayout, r: org.json.JSONObject, big: Boolean) {
+                val key = r.optString("k")
+                val playlist = Resume.pl()
+                val episode = key.startsWith("e")
+                val id = if (episode) r.optInt("s") else key.drop(1).toIntOrNull() ?: 0
+                val art = VodInfo.heroPeek(episode,id)?.art.orEmpty().ifBlank { r.optString("p") }
+                feature(frame,title("Continue watching","أكمل المشاهدة"),r.optString("t"),art,big,
+                    r.optLong("pos").toFloat()/r.optLong("dur").coerceAtLeast(1)) {
+                    if (Prefs.ready && !Parental.on && playlist == Resume.pl()) resumeHome(r)
+                }
+                val image = frame.getChildAt(0) as android.widget.ImageView
+                if (id > 0 && VodInfo.heroPeek(episode,id) == null) lifecycleScope.launch {
+                    val wide = withContext(Dispatchers.IO) { VodInfo.heroDisk(episode,id)?.art }
+                    if (!wide.isNullOrBlank() && wide != art && image.parent == frame && playlist == Resume.pl()) {
+                        image.scaleX = 1f
+                        image.load(wide) { size(if (big) 960 else 360, if (big) 480 else 200); error(R.drawable.home_dunes) }
+                    }
+                }
+            }
+            if (cinema && recent.isNotEmpty()) resumeCard(hero,recent.first(),true)
+            else if (cinema) feature(hero,"SAUDI.TV   /   CINEMA",labels[1],"",true,0f) { buttons[1].performClick() }
+            else sportsBanner()
+            val items = recent.drop(if (cinema) 1 else 0)
+            shelf.visibility = if (items.isEmpty()) View.GONE else View.VISIBLE
+            items.forEachIndexed { i, r ->
+                val card = android.widget.FrameLayout(this)
+                shelf.addView(card, LinearLayout.LayoutParams(0,-1,1f).apply { if (i>0) marginStart = space })
+                resumeCard(card,r,false)
+            }
+            if (previous >= 0) (shelf.getChildAt(previous) ?: hero).requestFocus()
+        }
+        hero.isFocusable = true
+        liveCard = hero
+    }
+
+    private fun resumeHome(r: org.json.JSONObject) {
+        val key = r.optString("k")
+        val play = Intent(this,PlayerActivity::class.java)
+            .putExtra("url",Resume.now(r.optString("u"))).putExtra("title",r.optString("t"))
+            .putExtra("key",key).putExtra("poster",r.optString("p")).putExtra("sid",r.optInt("s"))
+            .putExtra("from",Resume.get(key).let { if (it < 60000L) 0L else it })
+        r.optJSONArray("n")?.let { next ->
+            val rows = (0 until next.length()).mapNotNull { next.optJSONArray(it) }
+            play.putStringArrayListExtra("nextUrls",ArrayList(rows.map { Resume.now(it.optString(0)) }))
+            play.putStringArrayListExtra("nextTitles",ArrayList(rows.map { it.optString(1) }))
+            play.putStringArrayListExtra("nextKeys",ArrayList(rows.map { it.optString(2) }))
+        }
+        startActivity(play)
+    }
+
     private var epgBusy = false
     private fun updateEpg() {
         if (epgBusy) return
@@ -378,7 +569,14 @@ class HomeActivity : BaseActivity() {
     override fun onResume() {
         // a new theme rebuilds Home: no welcome, no jump to the last channel (owner, 2 Dec 2026: it went back to the welcome)
         if (themeShown.isNotEmpty() && themeShown != Theme.key) { themeShown = Theme.key; quietRebuild = true; recreate() } else themeShown = Theme.key
-        super.onResume(); Backup.syncSoon()
+        super.onResume()
+        if (style != HomeStyle.current(this)) {
+            quietRebuild = true
+            recreate()
+            return
+        }
+        refreshShelf?.invoke()
+        Backup.syncSoon()
         armIdle()
         var welcomed = false
         // only when "Start on the last channel" is on: straight to the channel that was on
@@ -419,7 +617,7 @@ class HomeActivity : BaseActivity() {
             // the VPN starts by itself when it is on (Android asked for permission once, in Settings)
             if (Vpn.wanted && !Vpn.up && Vpn.conf.isNotBlank() && android.net.VpnService.prepare(this@HomeActivity) == null) Vpn.start(this@HomeActivity)
             withContext(Dispatchers.Main) { vpnShow() }
-            withContext(Dispatchers.Main) { showLast() }
+            withContext(Dispatchers.Main) { showLast(); refreshShelf?.invoke() }
             if (Api.groups.isEmpty() || System.currentTimeMillis() - lastLoad > 15 * 60_000) {
                 try { if (Api.load(cached = false)) lastLoad = System.currentTimeMillis() } catch (_: Exception) { }
             }
@@ -442,7 +640,7 @@ class HomeActivity : BaseActivity() {
             .setSingleChoiceItems(adapter, cur) { d, w ->
                 d.dismiss()
                 if (w == cur) return@setSingleChoiceItems
-                Device.use(ps[w]); reload(switching = true)
+                Device.use(ps[w]); refreshShelf?.invoke(); reload(switching = true)
             }.show()
         lifecycleScope.launch {
             ps.forEachIndexed { i, p ->
