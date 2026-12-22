@@ -109,7 +109,14 @@ class ArrangeActivity : BaseActivity() {
         if (tab != 0) { groupMenu(i); return }
         open = i
         val g = Api.rawGroups.firstOrNull { it.id == groups[i].first }
-        chans = g?.channels ?: emptyList()
+        chans = ArrayList(g?.channels ?: emptyList<Channel>()).also { l ->
+            val o = Arrange.chanOrder(groups[i].first)
+            if (o.isNotEmpty() && l.size > 1) {
+                val pos = HashMap<String, Int>(); o.forEachIndexed { k, id -> pos[id] = k }
+                val known = l.filter { it.id.toString() in pos }.sortedBy { pos[it.id.toString()] }
+                var k = 0; for (j in l.indices) if (l[j].id.toString() in pos) l[j] = known[k++]
+            }
+        }
         cTitle.text = groups[i].second + "  ·  " + chans.size + " channels"
         cAd.notifyDataSetChanged(); cRv.scrollToPosition(0)
         cRv.post { cRv.findViewHolderForAdapterPosition(0)?.itemView?.requestFocus() }
@@ -205,7 +212,13 @@ class ArrangeActivity : BaseActivity() {
         if (open == from) open = to else if (open in minOf(from, to)..maxOf(from, to)) open += if (to > from) -1 else 1
         gAd.notifyItemMoved(from, to); gAd.notifyItemChanged(to)
         gRv.scrollToPosition(to); gRv.post { gRv.findViewHolderForAdapterPosition(to)?.itemView?.requestFocus() }
+        saveGroups()
         return to
+    }
+    override fun onPause() {
+        // leaving with something still picked up keeps where it is now
+        if (cMove >= 0) dropChan(); if (gMove >= 0) dropGroup()
+        super.onPause()
     }
     private fun saveGroups() {
         val ids = groups.map { it.first }
@@ -222,6 +235,7 @@ class ArrangeActivity : BaseActivity() {
         val c = l.removeAt(from); l.add(to, c)
         cAd.notifyItemMoved(from, to); cAd.notifyItemChanged(to)
         cRv.scrollToPosition(to); cRv.post { cRv.findViewHolderForAdapterPosition(to)?.itemView?.requestFocus() }
+        if (open >= 0) { Arrange.setChanOrder(groups[open].first, chans.map { it.id.toString() }); Api.groups = emptyList() }
         return to
     }
     private fun dropChan() {
