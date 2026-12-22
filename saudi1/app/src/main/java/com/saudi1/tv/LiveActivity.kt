@@ -271,6 +271,7 @@ class LiveActivity : BaseActivity() {
             if (Api.groups.isEmpty()) try { Api.load(cached = false) } catch (_: Exception) { }
         }
         if (Api.groups.isEmpty()) { toast("Could not load the channels"); return }
+        started = true; seen = Api.groups
         groupAdapter.notifyDataSetChanged()
         fun ok(c: Channel?) = c?.takeIf { ch -> !Parental.isLocked(ch.group, Api.group(ch.group)?.name ?: "") }
         val asked = if (intent.hasExtra("channel")) ok(Api.byId[intent.getIntExtra("channel", 0)]) else null
@@ -293,7 +294,21 @@ class LiveActivity : BaseActivity() {
         }
     }
 
+    /** back from Arrange (or Settings) with the lists cleared: build them again with the viewer's new order at once
+     *  (owner, 22 Dec 2026: a channel moved in Arrange showed in its old place here, because this screen kept the lists
+     *  it had when it opened) */
+    private var started = false
+    private var seen: List<Group>? = null   // the lists this screen shows (another screen may have built new ones)
+    override fun onResume() {
+        super.onResume()
+        if (started && (Api.groups.isEmpty() || Api.groups !== seen)) lifecycleScope.launch {
+            if (Api.groups.isEmpty()) withContext(Dispatchers.IO) { try { if (!Api.load(cached = true)) Api.load(cached = false) } catch (e: Exception) { } }
+            if (Api.groups.isNotEmpty()) refreshLists()
+        }
+    }
+
     private fun refreshLists() {
+        seen = Api.groups
         val gid = group?.id; val fid = focused?.id
         groupAdapter.notifyDataSetChanged()
         val g = Api.group(gid) ?: return
