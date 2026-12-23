@@ -590,6 +590,8 @@ class InkSheet(ctx: Context) : View(ctx) {
             val ink = InkSheet(act).apply { color = prefs.getInt("ink_color", 0xFFFF3B30.toInt()); pxPerNm = scaleNm }
             box.addView(ink, FrameLayout.LayoutParams(-1, -1))
             var plotter: PlotterSheet? = null
+            var holder0: View? = null
+            var clamp0: (() -> Unit)? = null
             // A measured line, told its real length, sets the scale for every reading after it.
             ink.onScale = { px ->
                 val field = android.widget.EditText(act).apply {
@@ -607,20 +609,18 @@ class InkSheet(ctx: Context) : View(ctx) {
                     .show()
             }
 
-            // The capsule: a dark glass bar with line icons, the tool in use on a blue disc, as a
-            // modern drawing app has it; the colour, the size, undo, clear, notes and done at its end.
+            // The capsule: a small dark glass bar (grip, hand, the tool in use, the colour, undo, done).
+            // The tool in use opens the tray above it with every tool, the shapes, the chart instruments,
+            // the colours and sizes, clear and notes, each named.
+            val panelBg = { r: Int -> GradientDrawable().apply { setColor(0xF0171B22.toInt()); cornerRadius = dp(r).toFloat(); setStroke(dp(1), 0x26FFFFFF) } }
             val bar = LinearLayout(act).apply {
                 orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
                 setPadding(dp(6), dp(6), dp(8), dp(6)); layoutDirection = View.LAYOUT_DIRECTION_LTR
-                background = GradientDrawable().apply { setColor(0xEB202226.toInt()); cornerRadius = dp(28).toFloat(); setStroke(dp(1), 0x26FFFFFF) }
-                elevation = dp(16).toFloat()
+                background = panelBg(28); elevation = dp(16).toFloat()
             }
-            // A second row under the first: the bar no longer runs off the screen, and done is always in reach.
-            val bar2 = LinearLayout(act).apply {
-                orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-                setPadding(dp(8), dp(4), dp(8), dp(4)); layoutDirection = View.LAYOUT_DIRECTION_LTR
-                background = GradientDrawable().apply { setColor(0xEB202226.toInt()); cornerRadius = dp(24).toFloat(); setStroke(dp(1), 0x26FFFFFF) }
-                elevation = dp(16).toFloat()
+            val tray = LinearLayout(act).apply {
+                orientation = LinearLayout.VERTICAL; visibility = View.GONE; setPadding(dp(10), dp(10), dp(10), dp(10))
+                background = panelBg(22); elevation = dp(16).toFloat(); layoutDirection = View.LAYOUT_DIRECTION_LTR
             }
             // The handle to drag it by: a short pill, not a symbol.
             val grip = FrameLayout(act).apply {
@@ -629,10 +629,21 @@ class InkSheet(ctx: Context) : View(ctx) {
             }
             bar.addView(grip, LinearLayout.LayoutParams(dp(22), dp(40)))
             val toolViews = HashMap<Tool, android.widget.ImageView>()
-            fun mark() = toolViews.forEach { (t, v) ->
-                val on = t == ink.tool
-                v.background = if (on) GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0xFF2D8CFF.toInt()) } else null
-                v.setColorFilter(if (on) 0xFFFFFFFF.toInt() else 0xD9FFFFFF.toInt())
+            val toolRes = HashMap<Tool, Int>()
+            val curBtn = android.widget.ImageView(act).apply {
+                scaleType = android.widget.ImageView.ScaleType.CENTER_INSIDE; setPadding(dp(10), dp(10), dp(10), dp(10)); setColorFilter(0xFFFFFFFF.toInt())
+                background = GradientDrawable().apply { cornerRadius = dp(14).toFloat(); setColor(0xFF2D8CFF.toInt()) }
+                contentDescription = "Tools"
+            }
+            fun mark() {
+                toolViews.forEach { (t, v) ->
+                    val on = t == ink.tool
+                    v.background = if (on) GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0xFF2D8CFF.toInt()) } else null
+                    v.setColorFilter(if (on) 0xFFFFFFFF.toInt() else 0xD9FFFFFF.toInt())
+                }
+                val shown = if (ink.tool == Tool.HAND) Tool.PEN else ink.tool
+                toolRes[shown]?.let { curBtn.setImageResource(it) }
+                curBtn.alpha = if (ink.tool == Tool.HAND) 0.55f else 1f
             }
             fun icon(res: Int, onClick: () -> Unit) = android.widget.ImageView(act).apply {
                 setImageResource(res); setColorFilter(0xD9FFFFFF.toInt())
@@ -640,37 +651,65 @@ class InkSheet(ctx: Context) : View(ctx) {
                 setPadding(dp(9), dp(9), dp(9), dp(9))
                 setOnClickListener { onClick() }
             }
-            // The shapes, under the bar when the shape tool is tapped again: line, arrow, box, circle, triangle.
-            val shapes = LinearLayout(act).apply {
-                orientation = LinearLayout.HORIZONTAL; visibility = View.GONE; setPadding(dp(8), dp(6), dp(8), dp(6))
-                background = GradientDrawable().apply { setColor(0xEB202226.toInt()); cornerRadius = dp(24).toFloat(); setStroke(dp(1), 0x26FFFFFF) }
-                elevation = dp(16).toFloat()
+            fun reclamp() = holder0?.post { clamp0?.invoke() }
+            fun closeTray() { tray.visibility = View.GONE; reclamp() }
+            // A named tile: the icon over its name; a tap anywhere on it is a tap on the icon.
+            fun tile(v: View, name: String) = LinearLayout(act).apply {
+                orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; setPadding(0, dp(2), 0, dp(4))
+                addView(v, LinearLayout.LayoutParams(dp(40), dp(40)))
+                addView(TextView(act).apply { text = name; textSize = 10f; gravity = Gravity.CENTER; setTextColor(0xFF9AA6B8.toInt()); maxLines = 1 })
+                setOnClickListener { v.performClick() }
             }
+            fun section(t: String) = tray.addView(TextView(act).apply {
+                text = t; textSize = 10.5f; setTextColor(0xFF6B7789.toInt()); isAllCaps = true; letterSpacing = 0.08f; setPadding(dp(4), dp(8), 0, dp(2))
+            })
+            // Wide screens lay the tiles out in longer rows, so the tray stays short.
+            val wideCols = if (act.resources.configuration.screenWidthDp >= 700) 6 else 4
+            fun grid(views: List<View>, cols: Int = wideCols) {
+                var row: LinearLayout? = null
+                views.forEachIndexed { i, v ->
+                    if (i % cols == 0) row = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL }.also { tray.addView(it) }
+                    row!!.addView(v, LinearLayout.LayoutParams(dp(70), -2))
+                }
+            }
+            // The shapes, in the tray when the shapes tile is tapped: line, arrow, box, circle, triangle.
+            val shapes = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL; visibility = View.GONE; setPadding(dp(4), dp(2), dp(4), dp(4)) }
             val shapeIcon = mapOf(Shape.LINE to R.drawable.ic_tool_line, Shape.ARROW to R.drawable.ic_tool_arrow, Shape.RECT to R.drawable.ic_tool_rect,
                 Shape.OVAL to R.drawable.ic_tool_oval, Shape.TRIANGLE to R.drawable.ic_tool_triangle)
             ink.shape = try { Shape.valueOf(prefs.getString("ink_shape", "LINE") ?: "LINE") } catch (e: Exception) { Shape.LINE }
+            val names = mapOf(Tool.HAND to "Hand", Tool.PEN to "Pen", Tool.MARKER to "Marker", Tool.SHAPE to "Shapes", Tool.ERASER to "Eraser",
+                Tool.MOVE to "Select", Tool.RULER to "Ruler", Tool.POINT to "Points", Tool.MEASURE to "Measure", Tool.POLY to "Route",
+                Tool.PLANE to "Airplane", Tool.NEON_FADE to "Laser")
+            val tiles = ArrayList<View>()
+            var handBtn: View? = null
             for ((t, res) in listOf(Tool.HAND to R.drawable.ic_tool_hand, Tool.PEN to R.drawable.ic_tool_pen, Tool.MARKER to R.drawable.ic_tool_highlight,
                 Tool.SHAPE to (shapeIcon[ink.shape] ?: R.drawable.ic_tool_shapes),
                 Tool.ERASER to R.drawable.ic_tool_eraser, Tool.MOVE to R.drawable.ic_tool_select, Tool.RULER to R.drawable.ic_ruler,
                 Tool.POINT to R.drawable.ic_tool_point, Tool.MEASURE to R.drawable.ic_tool_measure, Tool.POLY to R.drawable.ic_tool_poly, Tool.PLANE to R.drawable.ic_tool_plane,
                 Tool.NEON_FADE to R.drawable.ic_tool_neon_fade)) {
+                toolRes[t] = res
                 val v = icon(res) {
-                    if (t == Tool.SHAPE && ink.tool == Tool.SHAPE) shapes.visibility = if (shapes.visibility == View.VISIBLE) View.GONE else View.VISIBLE
-                    else shapes.visibility = if (t == Tool.SHAPE) View.VISIBLE else View.GONE
                     ink.endPoly(); ink.tool = t; mark()
+                    if (t == Tool.SHAPE) { shapes.visibility = if (shapes.visibility == View.VISIBLE) View.GONE else View.VISIBLE; reclamp() }
+                    else { shapes.visibility = View.GONE; closeTray() }
                 }
                 v.contentDescription = t.name.lowercase()
                 toolViews[t] = v
-                (if (t == Tool.PLANE || t == Tool.NEON || t == Tool.NEON_FADE) bar2 else bar)
-                    .addView(v, LinearLayout.LayoutParams(dp(38), dp(38)).apply { marginEnd = dp(2) })
+                if (t == Tool.HAND) {
+                    // The hand stays on the capsule: the chart moves under the finger without opening the tray.
+                    handBtn = v
+                } else tiles.add(tile(v, names[t] ?: ""))
             }
             for ((sh, res) in shapeIcon) {
                 shapes.addView(icon(res) {
                     ink.shape = sh; prefs.edit().putString("ink_shape", sh.name).apply()
-                    toolViews[Tool.SHAPE]?.setImageResource(res)
-                    ink.tool = Tool.SHAPE; mark(); shapes.visibility = View.GONE
-                }, LinearLayout.LayoutParams(dp(40), dp(40)).apply { marginEnd = dp(4) })
+                    toolViews[Tool.SHAPE]?.setImageResource(res); toolRes[Tool.SHAPE] = res
+                    ink.tool = Tool.SHAPE; mark(); shapes.visibility = View.GONE; closeTray()
+                }, LinearLayout.LayoutParams(dp(48), dp(44)).apply { marginEnd = dp(6) })
             }
+            section("Draw")
+            grid(tiles)
+            tray.addView(shapes)
             // Numbers on or off: the points' numbers and the lengths and courses on lines.
             ink.numbers = prefs.getBoolean("ink_numbers", true)
             val numBtn = TextView(act).apply {
@@ -680,7 +719,6 @@ class InkSheet(ctx: Context) : View(ctx) {
                 paint()
                 setOnClickListener { ink.numbers = !ink.numbers; prefs.edit().putBoolean("ink_numbers", ink.numbers).apply(); paint(); ink.invalidate() }
             }
-            bar2.addView(numBtn, LinearLayout.LayoutParams(dp(38), dp(38)).apply { marginEnd = dp(3) })
             // The plotter laid over the picture, and the flight computer.
             val plotBtn = icon(R.drawable.ic_tool_plotter) {}
             plotBtn.setOnClickListener {
@@ -689,9 +727,9 @@ class InkSheet(ctx: Context) : View(ctx) {
                 else {
                     plotter = PlotterSheet(act, ink).also { box.addView(it, 1, FrameLayout.LayoutParams(-1, -1)) }
                     plotBtn.background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0x552D8CFF) }
+                    closeTray()
                 }
             }
-            bar2.addView(plotBtn, LinearLayout.LayoutParams(dp(40), dp(40)).apply { marginEnd = dp(3) })
             // The flight computer, floating over the picture while the chart is read; held, the full E6B.
             var calc: View? = null
             val calcBtn = icon(R.drawable.ic_compass) {}
@@ -701,10 +739,10 @@ class InkSheet(ctx: Context) : View(ctx) {
                 else {
                     calc = FlightCalc.card(act).also { box.addView(it, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.START).apply { setMargins(dp(12), dp(90), 0, 0) }) }
                     calcBtn.background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0x552D8CFF) }
+                    closeTray()
                 }
             }
             calcBtn.setOnLongClickListener { act.startActivity(android.content.Intent(act, E6bActivity::class.java)); true }
-            bar2.addView(calcBtn, LinearLayout.LayoutParams(dp(40), dp(40)).apply { marginEnd = dp(3) })
             // The wind side of the flight computer, see-through and movable over the picture.
             var wind: View? = null
             val windBtn = TextView(act).apply { text = "🧭"; textSize = 18f; gravity = Gravity.CENTER }
@@ -714,62 +752,72 @@ class InkSheet(ctx: Context) : View(ctx) {
                 else {
                     wind = WindSide(act) { closeWind() }.also { box.addView(it, 1, FrameLayout.LayoutParams(-1, -1)) }
                     windBtn.background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0x552D8CFF) }
+                    closeTray()
                 }
             }
-            bar2.addView(windBtn, LinearLayout.LayoutParams(dp(40), dp(40)).apply { marginEnd = dp(3) })
-            mark()
-            bar2.addView(View(act).apply { setBackgroundColor(0x33FFFFFF) }, LinearLayout.LayoutParams(dp(1), dp(26)).apply { setMargins(dp(5), 0, dp(8), 0) })
-            // The colour: a ringed dot; a tap opens the swatches under the bar.
+            section("Chart")
+            grid(listOf(tile(plotBtn, "Plotter"), tile(calcBtn, "Computer"), tile(windBtn, "Wind side"), tile(numBtn, "Labels")))
+            // The colour: a ringed dot on the capsule; the colours and sizes in the tray.
             val swatch = View(act)
             fun paintSwatch() { swatch.background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(ink.color); setStroke(dp(2), 0xFFFFFFFF.toInt()) } }
             paintSwatch()
-            val colors = LinearLayout(act).apply {
-                orientation = LinearLayout.HORIZONTAL; visibility = View.GONE; setPadding(dp(10), dp(8), dp(10), dp(8))
-                background = GradientDrawable().apply { setColor(0xEB202226.toInt()); cornerRadius = dp(24).toFloat(); setStroke(dp(1), 0x26FFFFFF) }
-                elevation = dp(16).toFloat()
+            val colourViews = ArrayList<Pair<Int, View>>()
+            fun paintColours() = colourViews.forEach { (cl, v) ->
+                v.background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(cl)
+                    if (cl == ink.color) setStroke(dp(3), 0xFF2D8CFF.toInt()) else setStroke(dp(1), 0xFF636366.toInt()) }
             }
+            section("Colour and size")
+            val colours = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL; setPadding(dp(4), dp(4), dp(4), dp(4)) }
             for (cl in intArrayOf(0xFFFFFFFF.toInt(), 0xFF000000.toInt(), 0xFFFF1744.toInt(), 0xFFFF9100.toInt(), 0xFFFFEA00.toInt(), 0xFF39FF14.toInt(),
                 0xFF00E5FF.toInt(), 0xFF2979FF.toInt(), 0xFFD500F9.toInt(), 0xFFFF2BD6.toInt())) {
-                colors.addView(View(act).apply {
-                    background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(cl); setStroke(dp(1), 0xFF636366.toInt()) }
-                    setOnClickListener { ink.color = cl; prefs.edit().putInt("ink_color", cl).apply(); paintSwatch(); colors.visibility = View.GONE }
-                }, LinearLayout.LayoutParams(dp(30), dp(30)).apply { marginEnd = dp(8) })
+                val v = View(act).apply {
+                    setOnClickListener { ink.color = cl; prefs.edit().putInt("ink_color", cl).apply(); paintSwatch(); paintColours() }
+                }
+                colourViews.add(cl to v)
+                colours.addView(v, LinearLayout.LayoutParams(dp(24), dp(24)).apply { marginEnd = dp(4) })
             }
-            swatch.setOnClickListener { colors.visibility = if (colors.visibility == View.VISIBLE) View.GONE else View.VISIBLE }
-            bar2.addView(swatch, LinearLayout.LayoutParams(dp(26), dp(26)).apply { marginEnd = dp(8) })
-            // The size: a dot that grows with it.
+            paintColours()
+            tray.addView(colours)
+            // The sizes: three dots that grow with it, the one in use ringed.
             val sizes = floatArrayOf(0.45f, 1f, 1.8f)
             ink.size = sizes[prefs.getInt("ink_size", 1).coerceIn(0, 2)]
-            val sizeBtn = FrameLayout(act)
-            val sizeDot = View(act)
-            sizeBtn.addView(sizeDot)
-            fun paintSize() {
-                val i = sizes.indexOfFirst { it == ink.size }.coerceAtLeast(0)
-                val px = dp(6 + i * 5)
-                sizeDot.layoutParams = FrameLayout.LayoutParams(px, px, Gravity.CENTER)
-                sizeDot.background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0xFFFFFFFF.toInt()) }
-                sizeBtn.background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0x22FFFFFF) }
+            val sizeRow = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(4), dp(6), dp(4), dp(2)) }
+            val sizeBtns = ArrayList<FrameLayout>()
+            fun paintSize() = sizeBtns.forEachIndexed { i, b ->
+                b.background = GradientDrawable().apply { cornerRadius = dp(12).toFloat()
+                    setColor(if (sizes[i] == ink.size) 0x442D8CFF else 0x14FFFFFF); if (sizes[i] == ink.size) setStroke(dp(2), 0xFF2D8CFF.toInt()) }
+            }
+            for (i in sizes.indices) {
+                val b = FrameLayout(act).apply {
+                    addView(View(act).apply { background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0xFFFFFFFF.toInt()) } },
+                        FrameLayout.LayoutParams(dp(6 + i * 5), dp(6 + i * 5), Gravity.CENTER))
+                    setOnClickListener { ink.size = sizes[i]; prefs.edit().putInt("ink_size", i).apply(); paintSize() }
+                }
+                sizeBtns.add(b)
+                sizeRow.addView(b, LinearLayout.LayoutParams(0, dp(36), 1f).apply { marginEnd = dp(6) })
             }
             paintSize()
-            sizeBtn.setOnClickListener {
-                val i = (sizes.indexOfFirst { it == ink.size } + 1) % sizes.size
-                ink.size = sizes[i]; prefs.edit().putInt("ink_size", i).apply(); paintSize()
-            }
-            bar2.addView(sizeBtn, LinearLayout.LayoutParams(dp(32), dp(32)).apply { marginEnd = dp(6) })
-            bar2.addView(icon(R.drawable.ic_undo) { ink.undo() }, LinearLayout.LayoutParams(dp(38), dp(40)))
-            bar2.addView(icon(R.drawable.ic_delete) { ink.clear() }, LinearLayout.LayoutParams(dp(38), dp(40)))
-            bar2.addView(icon(R.drawable.ic_tool_note) { if (NotePad.isOpen()) NotePad.close(act) else Notebooks.scratch(act) }, LinearLayout.LayoutParams(dp(38), dp(40)))
-            bar2.addView(icon(R.drawable.ic_check) { if (host != null) showBar(host, false) else (box.parent as? ViewGroup)?.removeView(box) }.apply {
+            tray.addView(sizeRow)
+            section("Page")
+            grid(listOf(tile(icon(R.drawable.ic_delete) { ink.clear(); closeTray() }, "Clear all"),
+                tile(icon(R.drawable.ic_tool_note) { closeTray(); if (NotePad.isOpen()) NotePad.close(act) else Notebooks.scratch(act) }, "Notes")))
+
+            curBtn.setOnClickListener { tray.visibility = if (tray.visibility == View.VISIBLE) View.GONE else View.VISIBLE; reclamp() }
+            swatch.setOnClickListener { tray.visibility = View.VISIBLE; reclamp() }
+            handBtn?.let { bar.addView(it, LinearLayout.LayoutParams(dp(40), dp(40)).apply { marginEnd = dp(4) }) }
+            bar.addView(curBtn, LinearLayout.LayoutParams(dp(46), dp(46)).apply { marginEnd = dp(6) })
+            bar.addView(swatch, LinearLayout.LayoutParams(dp(26), dp(26)).apply { marginStart = dp(4); marginEnd = dp(8) })
+            bar.addView(icon(R.drawable.ic_undo) { ink.undo() }, LinearLayout.LayoutParams(dp(40), dp(40)))
+            bar.addView(icon(R.drawable.ic_check) { tray.visibility = View.GONE; if (host != null) showBar(host, false) else (box.parent as? ViewGroup)?.removeView(box) }.apply {
                 background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0x332D8CFF) }
-            }, LinearLayout.LayoutParams(dp(38), dp(38)).apply { marginStart = dp(2) })
+            }, LinearLayout.LayoutParams(dp(40), dp(40)).apply { marginStart = dp(4) })
+            mark()
 
             val holder = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; tag = "ink_holder" }
             holder.setTag(R.id.tag_mark, { mark() })
-            holder.addView(HorizontalScrollView(act).apply { isHorizontalScrollBarEnabled = false; addView(bar) })
-            holder.addView(HorizontalScrollView(act).apply { isHorizontalScrollBarEnabled = false; addView(bar2) },
-                LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(6) })
-            holder.addView(colors, LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(6) })
-            holder.addView(shapes, LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(6) })
+            holder.addView(android.widget.ScrollView(act).apply { isVerticalScrollBarEnabled = false; addView(tray) },
+                LinearLayout.LayoutParams(-2, -2).apply { bottomMargin = dp(8) })
+            holder.addView(bar)
             box.addView(holder, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = dp(150) })
             // Dragged by its handle anywhere on the screen; the place is kept, but never off the screen:
             // a bar dragged out of sight earlier would open where nobody could see it.
@@ -783,6 +831,7 @@ class InkSheet(ctx: Context) : View(ctx) {
                 holder.translationY = holder.translationY.coerceIn(minOf(minY, 0f), maxY)
             }
             holder.translationX = prefs.getFloat("ink_x", 0f); holder.translationY = prefs.getFloat("ink_y", 0f)
+            holder0 = holder; clamp0 = { clampIn() }
             holder.post { clampIn() }
             var sx = 0f; var sy = 0f; var hx = 0f; var hy = 0f
             grip.setOnTouchListener { v, e ->

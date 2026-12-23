@@ -158,6 +158,7 @@ table.wb .mo{text-align:right;color:var(--dim);font-variant-numeric:tabular-nums
     <button class="chip on" id="snapBtn">📐 Snap level</button>
     <button class="chip" id="stylusBtn">✒ Stylus only</button>
     <button class="chip on" id="numBtn"># Labels</button>
+    <button class="chip" id="gsBtn">⏱ Time marks</button>
     <button class="chip" id="layBtn">⇅ Along the side</button>
     <button class="chip" id="clearBtn">Clear</button>
   </div>
@@ -171,9 +172,10 @@ table.wb .mo{text-align:right;color:var(--dim);font-variant-numeric:tabular-nums
     <button data-i="comp"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8" stroke-dasharray="3 2"/><path d="M12 13l6-3"/></svg>Compass</button>
     <button data-i="wind"><svg viewBox="0 0 24 24"><path d="M3 8h11a3 3 0 10-3-3M3 12h15a3 3 0 11-3 3M3 16h7"/></svg>Wind</button>
     <button data-i="e6bw"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.5"/><path d="M12 3v3"/><circle cx="12" cy="12" r="1"/></svg>E6B wind</button>
+    <button data-i="off"><svg viewBox="0 0 24 24"><path d="M4 20L20 4" stroke-dasharray="3 2"/><path d="M4 20l6-14"/><path d="M10 6l10-2"/></svg>Off course</button>
     <button data-i="plot"><svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="5"/><path d="M8 9l12 9"/></svg>Plotter</button>
   </div>
-  <div class="windout" id="windOut"></div><div class="snap"><button class="chip" id="windTas">✈ TAS…</button><button class="chip" id="windRuler">📏 Course from ruler</button><button class="chip" id="compR">⊙ Radius…</button><button class="chip on" id="compDraw">✏ Draw this circle</button>
+  <div class="windout" id="offOut" style="display:none"></div><div class="windout" id="windOut"></div><div class="snap"><button class="chip" id="windTas">✈ TAS…</button><button class="chip" id="windRuler">📏 Course from ruler</button><button class="chip" id="compR">⊙ Radius…</button><button class="chip on" id="compDraw">✏ Draw this circle</button>
   <button class="chip" id="scaleBtn">📏 Set scale</button><span class="note" style="margin:6px 0 0">Drag to move · blue handle turns or sizes · pen on the ruler edge draws along it</span></div>
 </div>
 <div class="selbar" id="selBar"><button data-a="dup">⧉ Copy</button><button data-a="front">⬆ Front</button><button data-a="del" style="color:var(--bad)">🗑 Delete</button><button data-a="done" style="color:var(--accent)">Done</button></div>
@@ -311,7 +313,8 @@ function drawStroke(s){
   if(s.tool=='route'){ctx.moveTo(a.x,a.y);p.forEach(q=>ctx.lineTo(q.x,q.y));ctx.stroke();
     p.forEach((q,i)=>{ctx.beginPath();ctx.fillStyle='#fff';ctx.arc(q.x,q.y,3+s.size*.6,0,7);ctx.fill();ctx.lineWidth=2;ctx.strokeStyle=s.color;ctx.stroke()});
     if(pen.nums)for(let i=1;i<p.length;i++){const u=p[i-1],v=p[i];tagText(`${NMs(Math.hypot(v.x-u.x,v.y-u.y))} · ${fmtDeg(tcOf(v.x-u.x,v.y-u.y))}`,(u.x+v.x)/2+8,(u.y+v.y)/2-8,s.color)}
-    if(pen.nums&&p.length>2){let t=0;for(let i=1;i<p.length;i++)t+=Math.hypot(p[i].x-p[i-1].x,p[i].y-p[i-1].y);tagText('Total '+NMs(t),p[p.length-1].x+10,p[p.length-1].y+16,s.color)}
+    timeMarks(p,s.color);
+    if(pen.nums&&p.length>2){let t=0;for(let i=1;i<p.length;i++)t+=Math.hypot(p[i].x-p[i-1].x,p[i].y-p[i-1].y);tagText('Total '+NMs(t)+(pen.gs>0&&scaleSet?` · ${hm(t/pxPerNM/pen.gs*60)}`:''),p[p.length-1].x+10,p[p.length-1].y+16,s.color)}
     return}
   if(s.tool=='rect'){ctx.roundRect?ctx.roundRect(Math.min(a.x,b.x),Math.min(a.y,b.y),Math.abs(b.x-a.x),Math.abs(b.y-a.y),3):ctx.rect(Math.min(a.x,b.x),Math.min(a.y,b.y),Math.abs(b.x-a.x),Math.abs(b.y-a.y));ctx.stroke();return}
   if(isTwoPoint(s)){ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
@@ -319,7 +322,8 @@ function drawStroke(s){
       ctx.moveTo(b.x-L*Math.cos(an-0.45),b.y-L*Math.sin(an-0.45));ctx.lineTo(b.x,b.y);ctx.lineTo(b.x-L*Math.cos(an+0.45),b.y-L*Math.sin(an+0.45));ctx.stroke()}
     if(s.tool=='measure'){const tc=tcOf(b.x-a.x,b.y-a.y),an=Math.atan2(b.y-a.y,b.x-a.x),L=10+s.size*2;ctx.setLineDash([]);ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x-L*Math.cos(an-.45),b.y-L*Math.sin(an-.45));ctx.lineTo(b.x-L*Math.cos(an+.45),b.y-L*Math.sin(an+.45));ctx.closePath();ctx.fillStyle=s.color;ctx.fill();
       ctx.beginPath();ctx.setLineDash([4,4]);ctx.lineWidth=1.5;ctx.moveTo(a.x,a.y);ctx.lineTo(a.x,a.y-40);ctx.stroke();ctx.setLineDash([]);
-      tagText(`TC ${fmtDeg(tc)} · MC ${fmtDeg(n360(tc-variation))} · ${NMs(Math.hypot(b.x-a.x,b.y-a.y))}`,(a.x+b.x)/2+10,(a.y+b.y)/2-12,s.color)}
+      timeMarks([a,b],s.color);const dd=Math.hypot(b.x-a.x,b.y-a.y);
+      tagText(`TC ${fmtDeg(tc)} · MC ${fmtDeg(n360(tc-variation))} · ${NMs(dd)}`+(pen.gs>0&&scaleSet?` · ${hm(dd/pxPerNM/pen.gs*60)}`:''),(a.x+b.x)/2+10,(a.y+b.y)/2-12,s.color)}
     return}
   if(s.tool=='laser'){ctx.shadowColor='#ff2d55';ctx.shadowBlur=14;ctx.strokeStyle='#ff6b81';ctx.lineWidth=4}
   ctx.moveTo(p[0].x,p[0].y);
@@ -327,6 +331,13 @@ function drawStroke(s){
   ctx.lineTo(b.x,b.y);ctx.stroke();ctx.shadowBlur=0;
 }
 // labels keep a readable size on the screen however far the figure is zoomed
+// marks every 10 minutes along a polyline at the groundspeed set (needs the scale)
+function timeMarks(p,col){if(!(pen.gs>0)||!scaleSet)return;const step=pen.gs/6*pxPerNM;if(step<4)return;let next=step,done=0,n=0;
+  for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],L=Math.hypot(b.x-a.x,b.y-a.y);if(!L)continue;const u={x:(b.x-a.x)/L,y:(b.y-a.y)/L};
+    while(next<=done+L&&n<200){const t=next-done,q={x:a.x+u.x*t,y:a.y+u.y*t},k=Math.max(.35,Math.min(1.4,1.1/view.s));n++;
+      ctx.save();ctx.setLineDash([]);ctx.globalAlpha=1;ctx.strokeStyle=col;ctx.lineWidth=2.5*k;ctx.beginPath();ctx.moveTo(q.x-u.y*9*k,q.y+u.x*9*k);ctx.lineTo(q.x+u.y*9*k,q.y-u.x*9*k);ctx.stroke();ctx.restore();
+      const m=n*10;tagText(m>=60?`${Math.floor(m/60)}h${String(m%60).padStart(2,'0')}`:`${m}′`,q.x+u.y*14*k+4,q.y-u.x*14*k,col);next+=step}
+    done+=L}}
 function tagText(t,x,y,col){const k=Math.max(.35,Math.min(1.4,1.1/view.s));ctx.save();ctx.translate(x,y);ctx.scale(k,k);ctx.setLineDash([]);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.font='700 12px -apple-system,Segoe UI,sans-serif';
   const w=ctx.measureText(t).width+10;ctx.fillStyle='#0f172ae0';ctx.beginPath();ctx.roundRect?ctx.roundRect(-5,-11,w,18,5):ctx.rect(-5,-11,w,18);ctx.fill();ctx.fillStyle='#fff';ctx.textBaseline='middle';ctx.fillText(t,0,-2);ctx.restore()}
 function drawPlane(a,b,s){const an=Math.atan2(b.x-a.x,-(b.y-a.y)),k=1.2+s.size/5;ctx.save();ctx.translate(a.x,a.y);ctx.rotate(an);ctx.scale(k,k);ctx.setLineDash([]);ctx.fillStyle=s.color;ctx.beginPath();
@@ -395,7 +406,7 @@ document.getElementById('calBtn').onclick=()=>{calib=[];hint.style.display='bloc
 
 // ------------------------------------------------------------------ drawing instruments laid on the chart
 const INS=el('g',{id:'ins'});
-const ins={ruler:null,prot:null,div:null,comp:null,wind:null};const KT=3.4; // chart units per knot in the wind triangle
+const ins={ruler:null,prot:null,div:null,comp:null,wind:null,off:null};const KT=3.4; // chart units per knot in the wind triangle
 const tcOf=(dx,dy)=>n360(Math.atan2(dx,-dy)*180/Math.PI);
 function centerView(){const r=stage.getBoundingClientRect();return toChart(r.left+r.width/2,r.top+r.height*0.4)}
 function toggleIns(k){if(k=='plot'){if(!plotOn){pK=kNow();if(KIT){const c=centerView();pA={x:c.x-120*pK,y:c.y+80*pK};pB={x:c.x+120*pK,y:c.y-80*pK}}}plotOn=!plotOn;P.style.display=plotOn?'':'none';readout.classList.toggle('show',plotOn);if(plotOn)drawPlot();return}
@@ -404,6 +415,7 @@ function toggleIns(k){if(k=='plot'){if(!plotOn){pK=kNow();if(KIT){const c=center
     if(k=='prot')ins.prot={x:c.x,y:c.y,hx:c.x+60*q,hy:c.y-60*q,k:q};
     if(k=='div')ins.div={a:{x:c.x-80*q,y:c.y+120*q},b:{x:c.x+80*q,y:c.y+120*q},k:q};
     if(k=='wind'){const tc=ins.ruler?tcOf(Math.cos(R(ins.ruler.ang)),Math.sin(R(ins.ruler.ang))):47;ins.wind={o:{x:c.x-60*q,y:c.y+120*q},tc,wd:320,ws:25,tas:110,k:q*.55}}
+    if(k=='off')ins.off={a:{x:c.x-140*q,y:c.y+140*q},b:{x:c.x+150*q,y:c.y-150*q},x:{x:c.x-30*q,y:c.y-40*q},k:q};
     if(k=='comp')ins.comp={c:{x:c.x,y:c.y},r:{x:c.x+Math.min(5*pxPerNM,120*q),y:c.y},k:q}}
   drawIns()}
 function tag(e,k,part){e.setAttribute('data-ins',k);e.setAttribute('data-part',part);return e}
@@ -458,6 +470,20 @@ function drawIns(){INS.innerHTML='';
     label(wt.x+16*hk,wt.y+4*hk,`Wind ${String(Math.round(Wd.wd)%360).padStart(3,'0')}°/${Math.round(Wd.ws)}`,hk);
     label(ce.x+16*hk,ce.y+4*hk,`TC ${fmtDeg(Wd.tc)}`,hk);
     document.getElementById('windOut').textContent=txt}
+  const Of=ins.off;if(Of){const {a,b,x}=Of,k=Of.k||1;
+    el('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y,stroke:'#2563eb','stroke-width':2.5*k,'stroke-dasharray':`${8*k} ${6*k}`,'pointer-events':'none'},INS);
+    el('line',{x1:a.x,y1:a.y,x2:x.x,y2:x.y,stroke:'#f59e0b','stroke-width':3.5*k,'pointer-events':'none'},INS);
+    el('line',{x1:x.x,y1:x.y,x2:b.x,y2:b.y,stroke:'#16a34a','stroke-width':3.5*k,'pointer-events':'none'},INS);
+    const ab={x:b.x-a.x,y:b.y-a.y},AB=Math.hypot(ab.x,ab.y)||1,ax={x:x.x-a.x,y:x.y-a.y},along=(ax.x*ab.x+ax.y*ab.y)/AB,off=(ab.x*ax.y-ab.y*ax.x)/AB,left=Math.hypot(b.x-x.x,b.y-x.y);
+    const te=D(Math.atan2(Math.abs(off),Math.max(.001,along))),trk=tcOf(ax.x,ax.y),toB=tcOf(b.x-x.x,b.y-x.y),turn=((toB-trk+540)%360)-180;
+    tag(el('circle',{cx:a.x,cy:a.y,r:12*k,fill:'#0f172a',stroke:'#fff','stroke-width':3*k},INS),'off','a');
+    tag(el('circle',{cx:b.x,cy:b.y,r:12*k,fill:'#2563eb',stroke:'#fff','stroke-width':3*k},INS),'off','b');
+    tag(el('circle',{cx:x.x,cy:x.y,r:13*k,fill:'#f59e0b',stroke:'#fff','stroke-width':3*k},INS),'off','x');
+    label(a.x+16*k,a.y+6*k,'Departure',k);label(b.x+16*k,b.y+6*k,'Destination',k);
+    label(x.x+18*k,x.y-10*k,`Off ${NMs(Math.abs(off))} ${off>0?'right':'left'} · TE ${te.toFixed(0)}°`,k);
+    label((x.x+b.x)/2+14*k,(x.y+b.y)/2,`Turn ${Math.abs(turn).toFixed(0)}° ${turn>0?'right':'left'} → ${fmtDeg(toB)} · ${NMs(left)}`,k);
+    const ow=document.getElementById('offOut');if(ow)ow.textContent=`Flown ${NMs(along)}, ${NMs(Math.abs(off))} ${off>0?'right':'left'} of course: track error ${te.toFixed(0)}°. Turn ${Math.abs(turn).toFixed(0)}° ${turn>0?'right':'left'} to fly direct to the destination (${fmtDeg(toB)} true, ${NMs(left)} to go). 1 in 60: ${scaleSet&&along>0?(Math.abs(off)/(along/pxPerNM)*60/pxPerNM).toFixed(0)+'° + '+(left>0?(Math.abs(off)/(left/pxPerNM)*60/pxPerNM).toFixed(0):'0')+'°':'—'}`}
+  {const ow=document.getElementById('offOut');if(ow)ow.style.display=Of?'':'none'}
   const Cp=ins.comp;if(Cp){const rad=Math.hypot(Cp.r.x-Cp.c.x,Cp.r.y-Cp.c.y),k=Cp.k||1;
     el('circle',{cx:Cp.c.x,cy:Cp.c.y,r:rad,fill:'none',stroke:'#16a34a','stroke-width':2*k,'stroke-dasharray':`${7*k} ${5*k}`,'pointer-events':'none'},INS);
     el('line',{x1:Cp.c.x,y1:Cp.c.y,x2:Cp.r.x,y2:Cp.r.y,stroke:'#16a34a','stroke-width':2*k,'pointer-events':'none'},INS);
@@ -482,6 +508,7 @@ function insDrag(k,part,c,from){
     if(part=='o'){w.o={x:from.oo.x+c.x-from.c.x,y:from.oo.y+c.y-from.c.y}}
     else if(part=='crs'){w.tc=Math.round(tcOf(c.x-w.o.x,c.y-w.o.y))}
     else{const dx=c.x-w.o.x,dy=c.y-w.o.y;w.ws=Math.round(Math.hypot(dx,dy)/(KT*(w.k||1)));w.wd=Math.round(n360(tcOf(dx,dy)+180)/10)*10}}
+  if(k=='off'){ins.off[part]=c}
   if(k=='comp'){const q=ins.comp;if(part=='c'){const dx=c.x-from.c.x,dy=c.y-from.c.y;q.c={x:from.cc.x+dx,y:from.cc.y+dy};q.r={x:from.rr.x+dx,y:from.rr.y+dy}}else q.r=c}
   drawIns()}
 
@@ -599,7 +626,7 @@ function paintPrev(){sp.clearRect(0,0,140,52);sp.lineCap='round';sp.setLineDash(
   document.getElementById('penDot').style.background=pen.color}
 paintPrev();
 const tog=(id,key)=>{document.getElementById(id).onclick=e=>{pen[key]=!pen[key];e.currentTarget.classList.toggle('on',pen[key])}};
-tog('snapBtn','snap');tog('stylusBtn','stylus');document.getElementById('numBtn').onclick=e=>{pen.nums=!pen.nums;e.currentTarget.classList.toggle('on',pen.nums);redraw()};
+tog('snapBtn','snap');tog('stylusBtn','stylus');document.getElementById('gsBtn').onclick=e=>{const v=prompt('Groundspeed in knots: a mark every 10 minutes along each route and course line (0 = off)',pen.gs||'');if(v===null||isNaN(+v))return;pen.gs=Math.max(0,+v);e.currentTarget.classList.toggle('on',pen.gs>0);e.currentTarget.textContent=pen.gs>0?`⏱ ${pen.gs} kt`:'⏱ Time marks';redraw()};document.getElementById('numBtn').onclick=e=>{pen.nums=!pen.nums;e.currentTarget.classList.toggle('on',pen.nums);redraw()};
 document.getElementById('clearBtn').onclick=()=>{if(confirm('Clear all ink on this page?')){snapshot();strokes=[];sel=null;redraw()}};
 // side layout: the tray stands upright along the edge
 document.getElementById('layBtn').onclick=e=>{const v=tray.classList.toggle('side');e.currentTarget.textContent=v?'⇆ Along the bottom':'⇅ Along the side'};
@@ -868,7 +895,7 @@ function buildCalc(){body.innerHTML=`<div class="calc"><div class="screen"><div 
 
 // start: fit the chart, plotter shown so the preview opens on something useful
 if(KIT){const sv=KIT.saved||{};
-  if(Array.isArray(sv.strokes)){strokes=sv.strokes;if(sv.pxPerNM>0){pxPerNM=sv.pxPerNM;scaleSet=true}if(sv.variation!=null)variation=sv.variation}
+  if(Array.isArray(sv.strokes)){strokes=sv.strokes;if(sv.pxPerNM>0){pxPerNM=sv.pxPerNM;scaleSet=true}if(sv.variation!=null)variation=sv.variation;if(sv.gs>0){pen.gs=sv.gs;const g=document.getElementById('gsBtn');g.classList.add('on');g.textContent=`⏱ ${pen.gs} kt`}}
   else if(Array.isArray(sv.m)){ // writing from the earlier palette, in picture pixels
     const k=W/KIT.w,map={PEN:'pen',PENCIL:'pen',MARKER:'hl',HILINE:'hl',RULER:'line',MEASURE:'measure',POLY:'route',POINT:'point',PLANE:'plane'},shp={LINE:'line',ARROW:'arrow',RECT:'rect',OVAL:'circle',TRIANGLE:'tri'};
     let n=0;for(const m of sv.m){const t=m.tool=='SHAPE'?shp[m.s]:map[m.tool];if(!t||!m.p)continue;const pts=[];for(let i=0;i+1<m.p.length;i+=2)pts.push({x:m.p[i]*k,y:m.p[i+1]*k});if(!pts.length)continue;
@@ -885,7 +912,7 @@ if(KIT){const sv=KIT.saved||{};
   addEventListener('resize',refit);
   const pic=new Image();pic.onload=()=>{document.getElementById('kitWait')?.remove();refit()};pic.onerror=()=>{const w=document.getElementById('kitWait');if(w)w.textContent='Could not open the figure'};pic.src=KIT.src;
   setMode('hand');redraw();rScale.textContent=scaleSet?'set ✓':'not set';
-  let lastSaved=null;window.kitState=()=>JSON.stringify({v:2,strokes,pxPerNM:scaleSet?pxPerNM:0,variation});
+  let lastSaved=null;window.kitState=()=>JSON.stringify({v:2,strokes,pxPerNM:scaleSet?pxPerNM:0,variation,gs:pen.gs||0});
   setInterval(()=>{const st=kitState();if(st!==lastSaved){lastSaved=st;Kit.save(st)}},1200);
 }else{view.s=innerWidth/W;applyView();setMode('pen');tray.classList.remove('open');toggleIns('ruler');insTray.classList.add('open')}
 </script>
