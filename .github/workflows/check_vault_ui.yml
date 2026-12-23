@@ -1,7 +1,7 @@
 name: Check Private Vault pens on an emulator
 
 # Runs the app's on-device checks (app/src/androidTest) on an Android emulator.
-# It publishes nothing: only screenshots and logs, kept with the run.
+# It publishes nothing: only screenshots and logs, kept with the run (small copies in the log).
 
 on:
   push:
