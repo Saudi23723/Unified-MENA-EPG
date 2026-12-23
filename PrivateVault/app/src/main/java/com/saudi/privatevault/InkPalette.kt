@@ -272,8 +272,10 @@ class InkSheet(ctx: Context) : View(ctx) {
     private var downY = 0f
     /** The mark under a finger that has not moved yet, picked up if it stays. */
     private var armed: Mark? = null
-    /** The hand is on a mark, but it may still be the chart that is meant: until then the chart gets the finger. */
+    /** The hand is on a mark, but it may still be the chart that is meant. The chart is told of the finger only
+     *  once it moves or lifts ([given]), so the chart's own long press never competes with picking the mark up. */
     private var passing = false
+    private var given = false
     /** A touch that only let go of a mark: it writes nothing. */
     private var swallow = false
     private var letGo = false
@@ -292,11 +294,7 @@ class InkSheet(ctx: Context) : View(ctx) {
         armed?.let { m ->
             armed = null
             removeCallbacks(snap); cur = null; held = false
-            if (passing) {
-                passing = false
-                val t = SystemClock.uptimeMillis(); val c = MotionEvent.obtain(t, t, MotionEvent.ACTION_CANCEL, lastX, lastY, 0)
-                ground?.touch(c); c.recycle()
-            } else before?.let { putBack(it) }
+            if (passing) passing = false else before?.let { putBack(it) }
             sel = m; take(WHOLE, lastX, lastY); tick(); invalidate()
         }
     }
@@ -445,9 +443,14 @@ class InkSheet(ctx: Context) : View(ctx) {
                 sel = null; invalidate()
             }
             val i = under(e.x, e.y); if (i < 0) return false
-            passing = true; arm(marks[i])
+            passing = true; given = false; arm(marks[i])
         }
-        if (!passing) return true
+        if (!passing || armed != null) return true
+        if (!given) {
+            given = true
+            val down = MotionEvent.obtain(e.eventTime, e.eventTime, MotionEvent.ACTION_DOWN, downX, downY, 0)
+            g.touch(down); down.recycle()
+        }
         g.touch(e)
         if (e.actionMasked == MotionEvent.ACTION_UP || e.actionMasked == MotionEvent.ACTION_CANCEL) passing = false
         return true

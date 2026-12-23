@@ -316,8 +316,13 @@ class PensOnDeviceTest {
         assertTrue("picked up with the hand", ui { ink.holding }); assertTrue("moved by the hand", g0() != was0); assertEquals("the chart stood still", c2, ui { map.mapCenter.longitude }, 1e-6)
         tap(at(.85, .7)); assertTrue(!ui { ink.holding }); ui { ink.undo() }; assertEquals(was0, g0())
         // Without the hold the same finger moves the chart.
-        val h2 = part(.3); fingers(h2 to p(h2[0] + 300, h2[1]), steps = 30); rest(700); shot("chart3f_quick")
-        note("quick: held ${ui { ink.holding }}, line moved ${g0() != was0}, centre $c2 -> ${ui { map.mapCenter.longitude }}"); assertTrue("a quick finger moves the chart", ui { map.mapCenter.longitude } < c2 - .01); assertEquals(was0, g0())
+        // Several times over, to and fro: it must never be missed.
+        for (k in 1..6) {
+            val from = ui { map.mapCenter.longitude }; val way = if (k % 2 == 1) 300 else -300
+            val h2 = part(.3); fingers(h2 to p(h2[0] + way, h2[1]), steps = 30); rest(700); if (k == 1) shot("chart3f_quick")
+            val to = ui { map.mapCenter.longitude }; note("quick $k: held ${ui { ink.holding }}, line moved ${g0() != was0}, centre $from -> $to")
+            assertTrue("a quick finger moves the chart, time $k", (from - to) * way > 1); assertEquals(was0, g0())
+        }
         tap(tools); rest(300); assertTrue("one tap gives the tool back", ui { tools.isSelected && !palm.isSelected }); assertEquals(InkSheet.Tool.MEASURE, ui { ink.tool })
         ui { map.controller.setCenter(org.osmdroid.util.GeoPoint(35.93, -114.95)) }; rest(600)
 

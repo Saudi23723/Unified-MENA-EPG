@@ -5,10 +5,12 @@ P=com.saudi.privatevault; T=$P.PensOnDeviceTest${1:+#$1}
 mkdir -p check-out
 adb install -r -g app/build/outputs/apk/debug/app-debug.apk
 adb install -r -g app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+# A system notice ("Pixel Launcher isn't responding", while the device is still starting) covers the app and takes its touches.
+adb shell settings put global hide_error_dialogs 1
 # A device that has only just started is still busy with itself (its own home screen stops answering), and what is
 # measured then is that, not the app: wait until the processor has been mostly free for a few seconds.
 busy() { adb shell 'a=$(head -1 /proc/stat); sleep 2; b=$(head -1 /proc/stat); echo "$a"; echo "$b"' | tr -d '\r' | awk '{t=0; for(i=2;i<=9;i++) t+=$i; T[NR]=t; I[NR]=$5+$6} END {d=T[2]-T[1]; print (d>0) ? int(100-100*(I[2]-I[1])/d) : 100}'; }
-calm=0; for n in $(seq 1 45); do u=$(busy); [ "${u:-100}" -lt 30 ] && calm=$((calm+1)) || calm=0; [ $calm -ge 3 ] && break; done
+calm=0; for n in $(seq 1 15); do u=$(busy); [ "${u:-100}" -lt 30 ] && calm=$((calm+1)) || calm=0; [ $calm -ge 3 ] && break; done
 echo "device settled after about $((n*2)) s, processor $u% busy"
 adb logcat -c
 timeout 480 adb shell am instrument -w -e class "$T" $P.test/androidx.test.runner.AndroidJUnitRunner | tee check-out/result.txt
