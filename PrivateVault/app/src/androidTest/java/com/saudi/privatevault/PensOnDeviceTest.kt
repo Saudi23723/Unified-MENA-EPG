@@ -324,7 +324,8 @@ class PensOnDeviceTest {
         tap(palm); rest(300); shot("chart3d_hand"); assertTrue("only the hand is lit", ui { palm.isSelected && !tools.isSelected })
         val c2 = ui { map.mapCenter.longitude }; val h1 = part(.3); fingers(h1 to p(h1[0] + 40, h1[1] + 260), hold = 700); shot("chart3e_hand_held")
         assertTrue("picked up with the hand", ui { ink.holding }); assertTrue("moved by the hand", g0() != was0); assertEquals("the chart stood still", c2, ui { map.mapCenter.longitude }, 1e-6)
-        tap(at(.85, .7)); assertTrue(!ui { ink.holding }); ui { ink.undo() }; assertEquals(was0, g0())
+        tap(at(.85, .7)); assertTrue(!ui { ink.holding }); rest(700); shot("chart3f_down")
+        assertTrue("the tap that puts it down opens nothing", ui { act.window.decorView.hasWindowFocus() }); ui { ink.undo() }; assertEquals(was0, g0())
         // Without the hold the same finger moves the chart.
         // Several times over, to and fro: it must never be missed.
         for (k in 1..6) {

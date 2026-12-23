@@ -440,12 +440,17 @@ class InkSheet(ctx: Context) : View(ctx) {
             sel?.let { m ->
                 val h = reach(m, e.x, e.y)
                 if (h != FREE) { take(h, e.x, e.y); return true }
-                sel = null; invalidate()
+                sel = null; letGo = true; invalidate()
             }
-            val i = under(e.x, e.y); if (i < 0) return false
-            passing = true; given = false; arm(marks[i])
+            val i = under(e.x, e.y); if (i < 0 && !letGo) return false
+            passing = true; given = false; if (i >= 0) arm(marks[i])
         }
         if (!passing || armed != null) return true
+        // A tap that puts a mark down does only that: it opens nothing on the chart. A drag moves the chart as ever.
+        if (letGo && !given && e.pointerCount == 1) {
+            if (e.actionMasked == MotionEvent.ACTION_UP || e.actionMasked == MotionEvent.ACTION_CANCEL) { passing = false; return true }
+            if (Math.hypot((e.x - downX).toDouble(), (e.y - downY).toDouble()) <= 10 * d) return true
+        }
         if (!given) {
             given = true
             val down = MotionEvent.obtain(e.eventTime, e.eventTime, MotionEvent.ACTION_DOWN, downX, downY, 0)
