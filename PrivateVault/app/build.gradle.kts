@@ -18,6 +18,7 @@ android {
         versionName = "1.$build"
         // Phones, tablets and the Chromecast are ARM: the speech and translation engines ship for ARM only.
         ndk { abiFilters += listOf("armeabi-v7a", "arm64-v8a") }
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     // Builds are signed with the key from the VAULT_KEYSTORE* environment
@@ -80,4 +81,8 @@ dependencies {
     implementation("com.google.mlkit:translate:17.0.3")
     // Renders a card's drawing to a picture so the assistant can look at it and correct it.
     implementation("com.caverock:androidsvg-aar:1.4")
+    // The checks run on an emulator (check_vault_ui.yml); none of it is in the app itself.
+    androidTestImplementation("androidx.test:runner:1.6.2")
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
+    androidTestImplementation("androidx.test.uiautomator:uiautomator:2.3.0")
 }

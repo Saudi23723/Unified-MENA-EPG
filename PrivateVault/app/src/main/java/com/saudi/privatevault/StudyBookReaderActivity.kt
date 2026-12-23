@@ -39,6 +39,8 @@ class StudyBookReaderActivity : BaseActivity() {
     private lateinit var body: LinearLayout
     private var sketch: SketchView? = null
     /** The page's sheet, the pen palette on it, and the bar of actions under it: changed in place, not rebuilt. */
+    /** Keeps what is written on the figure that is open, should the app be left and closed from there. */
+    private var figureKeep: (() -> Unit)? = null
     private var curSheet: android.widget.FrameLayout? = null
     private var palView: View? = null
     private var actsBar: LinearLayout? = null
@@ -101,7 +103,15 @@ class StudyBookReaderActivity : BaseActivity() {
 
     override fun onDestroy() { super.onDestroy(); CardPrep.onField = null }
 
-    override fun onPause() { super.onPause(); hoverPop?.dismiss(); hoverWait.removeCallbacksAndMessages(null); save(); StudyBookSync.soon(this) }
+    /** The tablet turned: the page is laid out again in place, and a figure open over it stays open. */
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        super.onConfigurationChanged(newConfig)
+        if (!::body.isInitialized) return
+        save()
+        body.post { if (!isFinishing) paint() }
+    }
+
+    override fun onPause() { super.onPause(); hoverPop?.dismiss(); hoverWait.removeCallbacksAndMessages(null); figureKeep?.invoke(); save(); StudyBookSync.soon(this) }
 
     private fun save() {
         sketch?.commit()
@@ -287,7 +297,7 @@ class StudyBookReaderActivity : BaseActivity() {
         body.addView(sheet, LinearLayout.LayoutParams(-1, 0, 1f))
 
         // ---- the pen tray, when the pen is out ----
-        palView = null
+        palView = null; trayView = null
         if (drawing) palette(sheet)
 
         // ---- what can be done with this page ----
@@ -606,8 +616,10 @@ class StudyBookReaderActivity : BaseActivity() {
         val opts = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
         android.graphics.BitmapFactory.decodeFile(f.path, opts)
         if (opts.outWidth <= 0 || opts.outHeight <= 0) return
-        val pg = page()
-        val saved = pg.optJSONObject("kink")?.optJSONObject(f.name) ?: pg.optJSONObject("fink")?.optJSONObject(f.name)
+        val pg0 = page()
+        // The page's own mark, to find it again: the book can be read in afresh (a sync) while the figure is open.
+        val stamp = pg0.optLong("at")
+        val saved = pg0.optJSONObject("kink")?.optJSONObject(f.name) ?: pg0.optJSONObject("fink")?.optJSONObject(f.name)
         val latest = java.util.concurrent.atomic.AtomicReference<String?>(null)
         val dlg = android.app.Dialog(this, android.R.style.Theme_Black_NoTitleBar_Fullscreen)
         val box = android.widget.FrameLayout(this).apply { setBackgroundColor(0xFF0B0E13.toInt()) }
@@ -616,9 +628,12 @@ class StudyBookReaderActivity : BaseActivity() {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
             settings.allowFileAccess = true
-            // The kit asks with the page's own prompt/confirm boxes (scale, radius, text).
-            webChromeClient = android.webkit.WebChromeClient()
-            webViewClient = android.webkit.WebViewClient()
+            webViewClient = object : android.webkit.WebViewClient() {
+                // The page's process ended by the system (memory): what was drawn is kept and the figure closes, not the app.
+                override fun onRenderProcessGone(v: android.webkit.WebView, d: android.webkit.RenderProcessGoneDetail): Boolean {
+                    dlg.dismiss(); return true
+                }
+            }
             addJavascriptInterface(object {
                 @android.webkit.JavascriptInterface
                 fun init(): String = JSONObject().put("src", android.net.Uri.fromFile(f).toString())
@@ -631,6 +646,7 @@ class StudyBookReaderActivity : BaseActivity() {
         box.addView(web, android.widget.FrameLayout.LayoutParams(-1, -1))
         fun keep(state: String?) {
             val o = try { JSONObject(state ?: return) } catch (e: Exception) { return }
+            val pg = if (stamp == 0L) pg0 else (0 until pages.length()).firstNotNullOfOrNull { i -> pages.optJSONObject(i)?.takeIf { it.optLong("at") == stamp } } ?: pg0
             val all = pg.optJSONObject("kink") ?: JSONObject()
             if ((o.optJSONArray("strokes")?.length() ?: 0) > 0 || o.optDouble("pxPerNM", 0.0) > 0) all.put(f.name, o) else all.remove(f.name)
             if (all.length() > 0) pg.put("kink", all) else pg.remove("kink")
@@ -642,12 +658,13 @@ class StudyBookReaderActivity : BaseActivity() {
         fun close() {
             if (closing) return
             closing = true
-            // The last strokes, even ones drawn since the kit last handed its state over.
+            var done = false
+            fun end(state: String?) { if (done) return; done = true; keep(state); if (dlg.isShowing) dlg.dismiss() }
+            // The last strokes, even ones drawn since the kit last handed its state over; and closed anyway if it does not answer.
             web.evaluateJavascript("window.kitState?kitState():null") { r ->
-                val now = try { org.json.JSONTokener(r).nextValue() as? String } catch (e: Exception) { null }
-                keep(now ?: latest.get())
-                dlg.dismiss()
+                end((try { org.json.JSONTokener(r).nextValue() as? String } catch (e: Exception) { null }) ?: latest.get())
             }
+            web.postDelayed({ end(latest.get()) }, 900)
         }
         box.addView(android.widget.TextView(this).apply {
             text = "✕"; textSize = 20f; setTextColor(0xFFFFFFFF.toInt()); gravity = Gravity.CENTER
@@ -658,8 +675,20 @@ class StudyBookReaderActivity : BaseActivity() {
             if (code == android.view.KeyEvent.KEYCODE_BACK && ev.action == android.view.KeyEvent.ACTION_UP) { close(); true }
             else code == android.view.KeyEvent.KEYCODE_BACK
         }
-        dlg.setOnDismissListener { if (!closing) keep(latest.get()); web.destroy() }
+        figureKeep = { keep(latest.get()) }
+        dlg.setOnDismissListener { figureKeep = null; if (!closing) keep(latest.get()); box.removeView(web); web.destroy() }
         dlg.setContentView(box)
+        // Clear of the gesture bar, and above the keyboard while a number is typed.
+        dlg.window?.let { w ->
+            w.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+            androidx.core.view.WindowCompat.setDecorFitsSystemWindows(w, false)
+        }
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(box) { _, ins ->
+            val nav = ins.getInsets(androidx.core.view.WindowInsetsCompat.Type.navigationBars())
+            val ime = ins.getInsets(androidx.core.view.WindowInsetsCompat.Type.ime()).bottom
+            box.setPadding(nav.left, 0, nav.right, maxOf(nav.bottom, ime))
+            androidx.core.view.WindowInsetsCompat.CONSUMED
+        }
         dlg.show()
     }
 
@@ -1217,6 +1246,8 @@ class StudyBookReaderActivity : BaseActivity() {
                 MotionEvent.ACTION_MOVE -> {
                     if (!moved && (kotlin.math.abs(e.rawX - sx) > slop || kotlin.math.abs(e.rawY - sy) > slop)) moved = true
                     if (moved) {
+                        // The open tray belongs beside the bar: it closes as the bar is carried off.
+                        trayView?.let { (it.parent as? android.view.ViewGroup)?.removeView(it) }; trayView = null
                         panel.x = (e.rawX + dx).coerceIn(0f, (host.width - panel.width).coerceAtLeast(0).toFloat())
                         panel.y = (e.rawY + dy).coerceIn(0f, (host.height - panel.height).coerceAtLeast(0).toFloat())
                     }
@@ -1844,6 +1875,8 @@ class StudyBookReaderActivity : BaseActivity() {
             val r = 24 * d / w
             when (e.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
+                    // Writing begins: the open tray gets out of the way.
+                    trayView?.let { (it.parent as? android.view.ViewGroup)?.removeView(it) }; trayView = null
                     parent?.requestDisallowInterceptTouchEvent(true)
                     handling = false; grab = -1
                     lastX = x; lastY = y

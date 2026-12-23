@@ -77,6 +77,14 @@ input{font:inherit}
 .hint{position:fixed;left:50%;top:128px;transform:translateX(-50%);background:#ffb547;color:#201300;font-weight:600;
   padding:8px 14px;border-radius:12px;font-size:13px;display:none;z-index:16;text-align:center;max-width:90vw}
 
+.ask{position:fixed;inset:0;z-index:40;display:none;background:#0009;padding:12vh 16px 0;justify-content:center;align-items:flex-start}.ask.on{display:flex}
+.ask form{width:min(360px,100%);background:#1a212c;border:1px solid #ffffff1f;border-radius:20px;padding:18px;box-shadow:0 20px 60px #000c}
+.ask b{display:block;font-size:16px}.ask small{display:block;color:var(--dim);margin-top:2px}
+.ask input{width:100%;margin:12px 0;padding:11px 13px;border-radius:12px;border:1px solid var(--line);background:#0f141b;color:var(--text);font-size:19px;outline:none;-webkit-user-select:text;user-select:text}
+.ask input:focus{border-color:var(--accent)}.ask div{display:flex;gap:8px}.ask button{flex:1;padding:11px;border-radius:12px;background:var(--panel2);font-weight:600}.ask #askOk{background:var(--accent);color:#04121f}
+.insbar{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);width:min(440px,94vw);display:none;z-index:17;background:#151a22f0;border:1px solid #ffffff1a;border-radius:18px;padding:8px 10px}
+.insbar .windout{margin:0 0 6px;padding:7px 10px;font-size:13px}.insbar .snap{margin:0}
+@media (max-height:520px){.sheet{height:calc(100vh - 6px)}.tray{max-height:calc(100vh - 96px);overflow:auto}.ask{padding-top:8px}}
 /* sheet */
 .sheet{position:fixed;left:0;right:0;bottom:0;height:min(64vh,560px);background:#11161d;border-top:1px solid #ffffff14;
   border-radius:24px 24px 0 0;transform:translateY(105%);transition:transform .25s cubic-bezier(.2,.8,.2,1);z-index:30;
@@ -175,9 +183,11 @@ table.wb .mo{text-align:right;color:var(--dim);font-variant-numeric:tabular-nums
     <button data-i="off"><svg viewBox="0 0 24 24"><path d="M4 20L20 4" stroke-dasharray="3 2"/><path d="M4 20l6-14"/><path d="M10 6l10-2"/></svg>Off course</button>
     <button data-i="plot"><svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="5"/><path d="M8 9l12 9"/></svg>Plotter</button>
   </div>
-  <div class="windout" id="offOut" style="display:none"></div><div class="windout" id="windOut"></div><div class="snap"><button class="chip" id="windTas">✈ TAS…</button><button class="chip" id="windRuler">📏 Course from ruler</button><button class="chip" id="compR">⊙ Radius…</button><button class="chip on" id="compDraw">✏ Draw this circle</button>
+  <div class="snap">
   <button class="chip" id="scaleBtn">📏 Set scale</button><span class="note" style="margin:6px 0 0">Drag to move · blue handle turns or sizes · pen on the ruler edge draws along it</span></div>
 </div>
+<div class="insbar" id="insBar">
+  <div class="windout" id="offOut" style="display:none"></div><div class="windout" id="windOut"></div><div class="snap"><button class="chip" id="windTas">✈ TAS…</button><button class="chip" id="windRuler">📏 Course from ruler</button><button class="chip" id="compR">⊙ Radius…</button><button class="chip on" id="compDraw">✏ Draw this circle</button></div></div>
 <div class="selbar" id="selBar"><button data-a="dup">⧉ Copy</button><button data-a="front">⬆ Front</button><button data-a="del" style="color:var(--bad)">🗑 Delete</button><button data-a="done" style="color:var(--accent)">Done</button></div>
 <div class="dock" id="dock">
   <button data-m="hand" class="on" title="Move"><svg viewBox="0 0 24 24"><path d="M8 13V5.5a1.5 1.5 0 013 0V12m0-1V4.5a1.5 1.5 0 013 0V12m0-6.5a1.5 1.5 0 013 0V13m0-4.5a1.5 1.5 0 013 0V15a7 7 0 01-7 7h-1.5a6 6 0 01-4.8-2.4L3.4 15.8a1.5 1.5 0 012.3-1.9L8 16"/></svg></button>
@@ -190,6 +200,7 @@ table.wb .mo{text-align:right;color:var(--dim);font-variant-numeric:tabular-nums
   <button data-m="undo" title="Undo"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg></button>
 </div>
 
+<div class="ask" id="ask"><form><b id="askT"></b><small id="askS"></small><input id="askI" autocomplete="off"><div><button type="button" id="askX">Cancel</button><button type="submit" id="askOk">OK</button></div></form></div>
 <div class="sheet" id="sheet">
   <div class="grab"></div>
   <div class="sh-head"><h3 id="shTitle">E6B</h3><button class="x" id="shX">✕</button></div>
@@ -265,8 +276,11 @@ function el(t,a,p=svg){const e=document.createElementNS(NS,t);for(const k in a)e
 })();
 
 // ------------------------------------------------------------------ pan / zoom (Move mode, or two fingers in any mode)
+const insTray=document.getElementById('insTray'),tray=document.getElementById('tray'),selBar=document.getElementById('selBar');
 const stage=document.getElementById('stage'),world=document.getElementById('world');
 let view={s:Math.min(innerWidth/W,1)*1.0,x:0,y:0};
+// the figure can be moved about freely, but some of it always stays on the screen
+function keepIn(){const r=stage.getBoundingClientRect(),w=W*view.s,h=H*view.s;view.x=Math.min(r.width/2,Math.max(r.width/2-w,view.x));view.y=Math.min(r.height/2,Math.max(r.height/2-h,view.y))}
 function applyView(){world.style.transform=`translate(${view.x}px,${view.y}px) scale(${view.s})`}
 applyView();
 function toChart(cx,cy){const r=stage.getBoundingClientRect();return{x:(cx-r.left-view.x)/view.s,y:(cy-r.top-view.y)/view.s}}
@@ -325,12 +339,11 @@ function drawStroke(s){
       timeMarks([a,b],s.color);const dd=Math.hypot(b.x-a.x,b.y-a.y);
       tagText(`TC ${fmtDeg(tc)} · MC ${fmtDeg(n360(tc-variation))} · ${NMs(dd)}`+(pen.gs>0&&scaleSet?` · ${hm(dd/pxPerNM/pen.gs*60)}`:''),(a.x+b.x)/2+10,(a.y+b.y)/2-12,s.color)}
     return}
-  if(s.tool=='laser'){ctx.shadowColor='#ff2d55';ctx.shadowBlur=14;ctx.strokeStyle='#ff6b81';ctx.lineWidth=4}
+  if(s.tool=='laser'){ctx.globalAlpha=laserA;ctx.shadowColor='#ff2d55';ctx.shadowBlur=14;ctx.strokeStyle='#ff6b81';ctx.lineWidth=4}
   ctx.moveTo(p[0].x,p[0].y);
   for(let i=1;i<p.length-1;i++){const m={x:(p[i].x+p[i+1].x)/2,y:(p[i].y+p[i+1].y)/2};ctx.quadraticCurveTo(p[i].x,p[i].y,m.x,m.y)}
   ctx.lineTo(b.x,b.y);ctx.stroke();ctx.shadowBlur=0;
 }
-// labels keep a readable size on the screen however far the figure is zoomed
 // marks every 10 minutes along a polyline at the groundspeed set (needs the scale)
 function timeMarks(p,col){if(!(pen.gs>0)||!scaleSet)return;const step=pen.gs/6*pxPerNM;if(step<4)return;let next=step,done=0,n=0;
   for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],L=Math.hypot(b.x-a.x,b.y-a.y);if(!L)continue;const u={x:(b.x-a.x)/L,y:(b.y-a.y)/L};
@@ -338,30 +351,38 @@ function timeMarks(p,col){if(!(pen.gs>0)||!scaleSet)return;const step=pen.gs/6*p
       ctx.save();ctx.setLineDash([]);ctx.globalAlpha=1;ctx.strokeStyle=col;ctx.lineWidth=2.5*k;ctx.beginPath();ctx.moveTo(q.x-u.y*9*k,q.y+u.x*9*k);ctx.lineTo(q.x+u.y*9*k,q.y-u.x*9*k);ctx.stroke();ctx.restore();
       const m=n*10;tagText(m>=60?`${Math.floor(m/60)}h${String(m%60).padStart(2,'0')}`:`${m}′`,q.x+u.y*14*k+4,q.y-u.x*14*k,col);next+=step}
     done+=L}}
+// labels keep a readable size on the screen however far the figure is zoomed
 function tagText(t,x,y,col){const k=Math.max(.35,Math.min(1.4,1.1/view.s));ctx.save();ctx.translate(x,y);ctx.scale(k,k);ctx.setLineDash([]);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.font='700 12px -apple-system,Segoe UI,sans-serif';
   const w=ctx.measureText(t).width+10;ctx.fillStyle='#0f172ae0';ctx.beginPath();ctx.roundRect?ctx.roundRect(-5,-11,w,18,5):ctx.rect(-5,-11,w,18);ctx.fill();ctx.fillStyle='#fff';ctx.textBaseline='middle';ctx.fillText(t,0,-2);ctx.restore()}
 function drawPlane(a,b,s){const an=Math.atan2(b.x-a.x,-(b.y-a.y)),k=1.2+s.size/5;ctx.save();ctx.translate(a.x,a.y);ctx.rotate(an);ctx.scale(k,k);ctx.setLineDash([]);ctx.fillStyle=s.color;ctx.beginPath();
   ctx.moveTo(0,-14);ctx.quadraticCurveTo(2.2,-12,2.2,-8);ctx.lineTo(2.2,-3);ctx.lineTo(14,3);ctx.lineTo(14,6);ctx.lineTo(2.2,3);ctx.lineTo(1.6,10);ctx.lineTo(5,13);ctx.lineTo(5,15);ctx.lineTo(0,14);
   ctx.lineTo(-5,15);ctx.lineTo(-5,13);ctx.lineTo(-1.6,10);ctx.lineTo(-2.2,3);ctx.lineTo(-14,6);ctx.lineTo(-14,3);ctx.lineTo(-2.2,-3);ctx.lineTo(-2.2,-8);ctx.quadraticCurveTo(-2.2,-12,0,-14);ctx.fill();ctx.restore()}
 // the laser fades away by itself and is never kept
-let lasers=[];function fadeLoop(){const now=Date.now();lasers=lasers.filter(l=>now-l.t<1600);redraw();
-  lasers.forEach(l=>{ctx.globalAlpha=Math.max(0,1-(now-l.t-700)/900);drawStroke(l);ctx.globalAlpha=1});if(lasers.length)requestAnimationFrame(fadeLoop)}
+let lasers=[],laserA=1;function fadeLoop(){const now=Date.now();lasers=lasers.filter(l=>now-l.t<1600);redraw();if(lasers.length)requestAnimationFrame(fadeLoop)}
 function bounds(s){if(s.tool=='point'||s.tool=='plane'){const q=s.pts[0],r=s.tool=='plane'?20:10;return{x0:q.x-r,y0:q.y-r,x1:q.x+r,y1:q.y+r}}
   if(s.tool=='text'){ctx.font=`600 ${12+s.size*2}px sans-serif`;const w=ctx.measureText(s.text).width,h=12+s.size*2;return{x0:s.pts[0].x,y0:s.pts[0].y-h/2,x1:s.pts[0].x+w,y1:s.pts[0].y+h/2}}
   const xs=s.pts.map(p=>p.x),ys=s.pts.map(p=>p.y);return{x0:Math.min(...xs),y0:Math.min(...ys),x1:Math.max(...xs),y1:Math.max(...ys)}}
 function handlesOf(s){if(s.tool=='text')return[];if(isShape(s.tool)){const b=bounds(s);return[{x:b.x0,y:b.y0},{x:b.x1,y:b.y0},{x:b.x0,y:b.y1},{x:b.x1,y:b.y1}]}
-  if(isTwoPoint(s))return[s.pts[0],s.pts[s.pts.length-1]];return[]}
-function redraw(){ctx.setLineDash([]);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.clearRect(0,0,W,H);strokes.forEach(drawStroke);if(cur)drawStroke(cur);
+  if(s.tool=='route')return s.pts;if(isTwoPoint(s))return[s.pts[0],s.pts[s.pts.length-1]];return[]}
+let inkDue=false;function redraw(){selBar.style.display=sel?'flex':'none';insBarShow();if(!inkDue){inkDue=true;requestAnimationFrame(paintInk)}}
+function paintInk(){inkDue=false;ctx.setTransform(INKS,0,0,INKS,0,0);ctx.setLineDash([]);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.clearRect(0,0,W,H);strokes.forEach(drawStroke);if(cur)drawStroke(cur);const now=Date.now();
+  for(const l of lasers){laserA=Math.max(0,Math.min(1,1-(now-l.t-700)/900));drawStroke(l)}laserA=1;
   if(sel){const b=bounds(sel),pad=10;ctx.setLineDash([5,4]);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.lineWidth=1.5;ctx.strokeStyle='#4da3ff';
     ctx.strokeRect(b.x0-pad,b.y0-pad,b.x1-b.x0+2*pad,b.y1-b.y0+2*pad);ctx.setLineDash([]);
-    for(const h of handlesOf(sel)){ctx.beginPath();ctx.arc(h.x,h.y,8,0,7);ctx.fillStyle='#fff';ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle='#4da3ff';ctx.stroke()}}
-  selBar.style.display=sel?'flex':'none'}
+    const hk=Math.max(.3,Math.min(2,1/view.s));for(const h of handlesOf(sel)){ctx.beginPath();ctx.arc(h.x,h.y,9*hk,0,7);ctx.fillStyle='#fff';ctx.fill();ctx.lineWidth=2.5*hk;ctx.strokeStyle='#4da3ff';ctx.stroke()}}}
 // a line drawn almost level or upright lands exactly level/upright (and 45°)
-function snapEnd(a,b){if(!pen.snap)return b;const dx=b.x-a.x,dy=b.y-a.y,an=Math.atan2(dy,dx)*180/Math.PI,r=Math.hypot(dx,dy);
+function snapEnd(a,b,tool){if(!pen.snap||tool=='measure'||tool=='route')return b;const dx=b.x-a.x,dy=b.y-a.y,an=Math.atan2(dy,dx)*180/Math.PI,r=Math.hypot(dx,dy);
   for(const t of[-180,-135,-90,-45,0,45,90,135,180])if(Math.abs(an-t)<6){const q=t*Math.PI/180;return{x:a.x+r*Math.cos(q),y:a.y+r*Math.sin(q)}}return b}
-function hitStroke(c){for(let k=strokes.length-1;k>=0;k--){const s=strokes[k];
-  if(s.tool=='text'||s.tool=='point'||s.tool=='plane'||isShape(s.tool)){const b=bounds(s);if(c.x>b.x0-12&&c.x<b.x1+12&&c.y>b.y0-12&&c.y<b.y1+12)return s;continue}
-  const p=isTwoPoint(s)?[s.pts[0],s.pts[s.pts.length-1]]:s.pts,tol=Math.max(14,s.size*2);
+const px=n=>n/view.s;
+function hitStroke(c){const inside=pen.tool=='select'||mode!='pen';for(let k=strokes.length-1;k>=0;k--){const s=strokes[k];
+  if(s.tool=='text'||s.tool=='point'||s.tool=='plane'||isShape(s.tool)){const b=bounds(s),m=px(12);if(!(c.x>b.x0-m&&c.x<b.x1+m&&c.y>b.y0-m&&c.y<b.y1+m))continue;
+    if(!isShape(s.tool)||inside)return s;
+    // a shape is taken by its line, so writing or rubbing out inside it leaves it alone
+    const t=px(14)+s.size/2,w=(b.x1-b.x0)/2||1,h=(b.y1-b.y0)/2||1,cx=(b.x0+b.x1)/2,cy=(b.y0+b.y1)/2;
+    if(s.tool=='circle'){const q=Math.hypot((c.x-cx)/w,(c.y-cy)/h);if(Math.abs(q-1)*Math.min(w,h)<t)return s;continue}
+    const e=s.tool=='rect'?[[b.x0,b.y0],[b.x1,b.y0],[b.x1,b.y1],[b.x0,b.y1]]:[[cx,b.y0],[b.x1,b.y1],[b.x0,b.y1]];
+    if(e.some((u,i)=>{const v=e[(i+1)%e.length],L=(v[0]-u[0])**2+(v[1]-u[1])**2||1,z=Math.max(0,Math.min(1,((c.x-u[0])*(v[0]-u[0])+(c.y-u[1])*(v[1]-u[1]))/L));return Math.hypot(u[0]+z*(v[0]-u[0])-c.x,u[1]+z*(v[1]-u[1])-c.y)<t}))return s;continue}
+  const p=isTwoPoint(s)?[s.pts[0],s.pts[s.pts.length-1]]:s.pts,tol=px(14)+s.size/2;
   for(let i=0;i<p.length;i++){const a=p[i],q=p[i+1]||a;const L=(q.x-a.x)**2+(q.y-a.y)**2||1;const t=Math.max(0,Math.min(1,((c.x-a.x)*(q.x-a.x)+(c.y-a.y)*(q.y-a.y))/L));
     if(Math.hypot(a.x+t*(q.x-a.x)-c.x,a.y+t*(q.y-a.y)-c.y)<tol)return s}}return null}
 
@@ -398,7 +419,7 @@ function drawPlot(){
 function describeArc(x,y,r,a0,a1){const p=a=>[x+r*Math.sin(a*Math.PI/180),y-r*Math.cos(a*Math.PI/180)];const [sx,sy]=p(a0),[ex,ey]=p(a1);
   return `M${sx} ${sy} A${r} ${r} 0 ${a1-a0>180?1:0} 1 ${ex} ${ey}`}
 const fmtDeg=d=>String(Math.round(d)%360).padStart(3,'0')+'°';
-document.getElementById('varPill').onclick=()=>{const v=prompt('Magnetic variation (east +, west −)',variation);if(v!==null&&!isNaN(+v)){variation=+v;drawPlot()}};
+document.getElementById('varPill').onclick=()=>{ask('Magnetic variation','Degrees · east as is, west with a minus: −8','',false,v=>{v=+String(v).replace('−','-');if(!isNaN(v)&&Math.abs(v)<=60){variation=v;drawPlot();drawIns();redraw()}})};
 
 // calibration: tap two points a known number of minutes of latitude apart
 let calib=null;const hint=document.getElementById('hint');
@@ -419,7 +440,8 @@ function toggleIns(k){if(k=='plot'){if(!plotOn){pK=kNow();if(KIT){const c=center
     if(k=='comp')ins.comp={c:{x:c.x,y:c.y},r:{x:c.x+Math.min(5*pxPerNM,120*q),y:c.y},k:q}}
   drawIns()}
 function tag(e,k,part){e.setAttribute('data-ins',k);e.setAttribute('data-part',part);return e}
-function drawIns(){INS.innerHTML='';
+let insDue=false;function drawIns(){insBarShow();if(!insDue){insDue=true;requestAnimationFrame(paintIns)}}
+function paintIns(){insDue=false;INS.innerHTML='';
   const R0=ins.ruler;if(R0){
     const g=el('g',{transform:`translate(${R0.x} ${R0.y}) rotate(${R0.ang})`},INS),k=R0.k||1;
     tag(el('rect',{x:-14*k,y:0,width:R0.len+28*k,height:66*k,rx:6*k,fill:'#fdfdfbe6',stroke:'#1e293b','stroke-width':1.2*k,style:'cursor:move'},g),'ruler','body');
@@ -498,7 +520,7 @@ function label(x,y,t,k=1){const g=el('g',{'pointer-events':'none'},INS);const tx
 let plotOn=false;
 // a stroke that starts on the ruler's edge runs exactly along it
 function rulerEdge(c){const r=ins.ruler;if(!r)return null;const u={x:Math.cos(R(r.ang)),y:Math.sin(R(r.ang))};const v={x:c.x-r.x,y:c.y-r.y};
-  const t=v.x*u.x+v.y*u.y,d=-v.x*u.y+v.y*u.x;if(t<-20||t>r.len+20||d>8||d<-40)return null;return{t,proj:tt=>({x:r.x+u.x*tt,y:r.y+u.y*tt}),u,o:{x:r.x,y:r.y}}}
+  const t=v.x*u.x+v.y*u.y,d=-v.x*u.y+v.y*u.x,k=r.k||1;if(t<-20*k||t>r.len+14*k||d>12*k||d<-26*k)return null;return{t,proj:tt=>({x:r.x+u.x*tt,y:r.y+u.y*tt}),u,o:{x:r.x,y:r.y}}}
 function insDrag(k,part,c,from){
   if(k=='ruler'){const r=ins.ruler;if(part=='body'){r.x=from.ox+c.x-from.c.x;r.y=from.oy+c.y-from.c.y}
     else{const k=r.k||1,d=Math.hypot(c.x-r.x,c.y-r.y);r.ang=Math.round(Math.atan2(c.y-r.y,c.x-r.x)*180/Math.PI-Math.atan2(33*k,r.len+14*k)*180/Math.PI);r.len=Math.max(60*k,Math.sqrt(Math.max(0,d*d-(33*k)**2))-14*k)}}
@@ -512,48 +534,69 @@ function insDrag(k,part,c,from){
   if(k=='comp'){const q=ins.comp;if(part=='c'){const dx=c.x-from.c.x,dy=c.y-from.c.y;q.c={x:from.cc.x+dx,y:from.cc.y+dy};q.r={x:from.rr.x+dx,y:from.rr.y+dy}}else q.r=c}
   drawIns()}
 
+let askDone=null;const askEl=document.getElementById('ask'),askI=document.getElementById('askI');
+let askAt=0;function ask(t,sub,def,number,done){askAt=Date.now();askDone=v=>done(number?(v===''?NaN:+String(v).replace(',','.')):v);document.getElementById('askT').textContent=t;document.getElementById('askS').textContent=sub||'';
+  askI.value=def;askI.inputMode=number?'decimal':'text';askEl.classList.add('on');askI.focus();askI.select()}
+function askEnd(ok){const d=askDone;askDone=null;askEl.classList.remove('on');askI.blur();if(ok&&d)d(askI.value.trim())}
+askEl.querySelector('form').onsubmit=e=>{e.preventDefault();askEnd(true)};document.getElementById('askX').onclick=()=>askEnd(false);
+// (the tap that opened it also ends as a click here, so the first moment is ignored)
+askEl.onclick=e=>{if(e.target===askEl&&Date.now()-askAt>500)askEnd(false)};
 // ------------------------------------------------------------------ pointer handling
 let mode='hand',pts=new Map(),drag=null,pinch=null,press=null;
+// What the finger lands on: an instrument's part, or null for the figure.
+const grabOf=e=>{const t=e.target,g=t.getAttribute&&(t.getAttribute('data-h')?{h:t.getAttribute('data-h'),ins:'plot'}:t.getAttribute('data-ins')?{ins:t.getAttribute('data-ins'),part:t.getAttribute('data-part')}:null);return g||null};
+let penDown=null,before=null,tap=null,firstOn=null;
+// A quick stroke must not count as a fling: the browser would swallow the next tap on a button.
+for(const t of['touchstart','touchmove'])stage.addEventListener(t,e=>{if(e.cancelable)e.preventDefault()},{passive:false});
 stage.addEventListener('pointerdown',e=>{
+  // The pen in the hand: a palm or finger resting on the glass meanwhile is not a second finger.
+  if(penDown!=null&&e.pointerType!='pen')return;
+  if(e.pointerType=='pen'){if(pts.size){pts.clear();pinch=null;cur=null;drag=null;tap=null}penDown=e.pointerId}
+  // The first finger of a new touch: whatever was left of the last one (a finger lost to a dialog) is forgotten.
+  else if(e.isPrimary){pts.clear();pinch=null}
+  if(pts.size>=2)return;
   try{stage.setPointerCapture(e.pointerId)}catch(_){}pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  if(pts.size==2){clearTimeout(press);cur=null;const [a,b]=[...pts.values()];
-    const on=drag&&(drag.ins||drag.h)?(drag.ins||'plot'):null,o=on=='plot'?{k:pK}:on?ins[on]:null;
+  const grab=grabOf(e);
+  if(pts.size==2){clearTimeout(press);tap=null;if(cur)clearTimeout(cur.hold);cur=null;const [a,b]=[...pts.values()];
+    // What the first finger had begun to rub out or drag is put back: this is a zoom.
+    if(drag&&(drag.erase||drag.move||drag.resize!=null)&&before!=null){strokes=JSON.parse(before);sel=null}
+    const on=firstOn||(grab?grab.ins:null),o=on=='plot'?{k:pK}:on?ins[on]:null;
     pinch={d:Math.hypot(a.x-b.x,a.y-b.y),m:{x:(a.x+b.x)/2,y:(a.y+b.y)/2},v:{...view},on,k0:o?(o.k||1):1,ang0:Math.atan2(b.y-a.y,b.x-a.x),
       r0:on=='ruler'?{ang:ins.ruler.ang,len:ins.ruler.len}:null};drag=null;redraw();return}
-  const c=toChart(e.clientX,e.clientY);
-  if(calib){calib.push(c);if(calib.length==2){const m=prompt('How many NM apart? (minutes of latitude = NM)','10');hint.style.display='none';
-      if(m&&+m>0){pxPerNM=Math.hypot(calib[1].x-calib[0].x,calib[1].y-calib[0].y)/+m;scaleSet=true;rScale.textContent='set ✓';drawPlot();drawIns();redraw()}calib=null}
-    else hint.textContent='Now the second tick';return}
+  const c=toChart(e.clientX,e.clientY);before=JSON.stringify(strokes);firstOn=grab?grab.ins:null;tap=null;
+  if(calib){tap={k:'calib',c,x:e.clientX,y:e.clientY};drag={pan:true,sx:e.clientX,sy:e.clientY,v:{...view}};return}
+  const draws=mode=='pen'&&!(pen.stylus&&e.pointerType!='pen');
+  // On the ruler's edge the pen draws along it rather than picking the ruler up; through the protractor it writes.
+  const edge0=draws&&!sel&&['line','pen','hl','dash','arrow','measure'].includes(pen.tool)?rulerEdge(c):null;
+  if(!(edge0&&(!grab||grab.part=='body'))&&!(draws&&grab&&grab.ins=='prot'&&grab.part=='body')){
   {const h=e.target.getAttribute&&e.target.getAttribute('data-h');if(h&&plotOn){drag={h};return}}
   {const k=e.target.getAttribute&&e.target.getAttribute('data-ins');if(k){const part=e.target.getAttribute('data-part'),o=ins[k];
     drag={ins:k,part,from:{c,ox:o.x,oy:o.y,hx:o.hx,hy:o.hy,a:o.a&&{...o.a},b:o.b&&{...o.b},cc:o.c&&{...o.c},rr:o.r&&{...o.r},oo:o.o&&{...o.o}}};return}}
+  }
   // stylus only: a finger moves the page, only the pen draws
-  const draws=mode=='pen'&&!(pen.stylus&&e.pointerType!='pen');
   if(draws){
     tray.classList.remove('open');
     // a selected line: grab a handle to resize, the line itself to move, anywhere else lets go
-    if(sel){const hs=handlesOf(sel),hi=hs.findIndex(h=>Math.hypot(h.x-c.x,h.y-c.y)<20);
+    if(sel){const hs=handlesOf(sel),hi=hs.findIndex(h=>Math.hypot(h.x-c.x,h.y-c.y)<px(24));
       if(hi>=0){snapshot();drag={resize:hi,orig:JSON.parse(JSON.stringify(sel.pts))};return}
       if(hitStroke(c)===sel){snapshot();drag={move:true,from:c,orig:JSON.parse(JSON.stringify(sel.pts))};return}
       sel=null;redraw();if(pen.tool=='select')return}
     if(pen.tool=='select'){sel=hitStroke(c);redraw();if(sel){snapshot();drag={move:true,from:c,orig:JSON.parse(JSON.stringify(sel.pts))}}return}
     if(pen.tool=='erase'){snapshot();eraseAt(c);drag={erase:true};return}
-    if(pen.tool=='point'){snapshot();strokes.push({tool:'point',color:pen.color,size:pen.size,pts:[c],n:strokes.filter(x=>x.tool=='point').length+1});redraw();return}
-    if(pen.tool=='route'){const last=route&&route.pts[route.pts.length-1];
-      if(route&&Math.hypot(last.x-c.x,last.y-c.y)<16){route=null;hint.style.display='none';return}
-      snapshot();if(!route){route={tool:'route',color:pen.color,size:pen.size,pts:[c]};strokes.push(route);hint.style.display='block';hint.textContent='Tap each turn point · tap the last one again to finish'}else route.pts.push(c);redraw();return}
+    // placed when the finger lifts, so two fingers zooming never leave a point behind
+    if(['point','route','text'].includes(pen.tool)){tap={k:pen.tool,c,x:e.clientX,y:e.clientY};return}
     if(pen.tool=='laser'){cur={tool:'laser',color:'#ff2d55',size:4,pts:[c],start:c};return}
     if(pen.tool=='plane'){cur={tool:'plane',color:pen.color,size:pen.size,pts:[c,{x:c.x,y:c.y-1}],start:c};return}
-    if(pen.tool=='text'){const t=prompt('Text');if(t){snapshot();strokes.push({tool:'text',color:pen.color,size:pen.size,pts:[c],text:t});redraw()}return}
     // press and hold on a line picks it up (for moving or resizing)
     const hit=hitStroke(c);
-    if(hit){press=setTimeout(()=>{cur=null;sel=hit;redraw();if(navigator.vibrate)navigator.vibrate(15)},450)}
-    const edge=['line','pen','hl','dash','arrow'].includes(pen.tool)?rulerEdge(c):null;
+    if(hit){press=setTimeout(()=>{if(cur)clearTimeout(cur.hold);cur=null;sel=hit;snapshot();drag={move:true,from:c,orig:JSON.parse(JSON.stringify(hit.pts))};redraw();if(navigator.vibrate)navigator.vibrate(15)},450)}
+    const edge=edge0;
     cur={tool:pen.tool,color:pen.color,size:pen.size,pts:[c],start:c,edge};if(edge){cur.straight=true;cur.pts=[edge.proj(edge.t)]}return}
   drag={pan:true,sx:e.clientX,sy:e.clientY,v:{...view}};
 });
 stage.addEventListener('pointermove',e=>{
   if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(tap&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>14&&tap.k!='route'&&tap.k!='point')tap=null;
   if(pinch&&pinch.on&&pts.size==2){const [a,b]=[...pts.values()],f=Math.hypot(a.x-b.x,a.y-b.y)/pinch.d,k=Math.max(.05,Math.min(8,pinch.k0*f));
     if(pinch.on=='plot'){pK=k;drawPlot();return}
     const o=ins[pinch.on];if(!o)return;
@@ -564,7 +607,7 @@ stage.addEventListener('pointermove',e=>{
   if(pinch&&pts.size==2){const [a,b]=[...pts.values()],d=Math.hypot(a.x-b.x,a.y-b.y),m={x:(a.x+b.x)/2,y:(a.y+b.y)/2};
     const s=Math.min(4,Math.max(.25,pinch.v.s*d/pinch.d)),r=stage.getBoundingClientRect();
     const wx=(pinch.m.x-r.left-pinch.v.x)/pinch.v.s,wy=(pinch.m.y-r.top-pinch.v.y)/pinch.v.s;
-    view={s,x:m.x-r.left-wx*s,y:m.y-r.top-wy*s};applyView();return}
+    view={s,x:m.x-r.left-wx*s,y:m.y-r.top-wy*s};keepIn();applyView();return}
   const c=toChart(e.clientX,e.clientY);
   if(drag&&drag.h){if(drag.h=='A')pA=c;else pB=c;drawPlot();return}
   if(drag&&drag.ins){insDrag(drag.ins,drag.part,c,drag.from);return}
@@ -573,10 +616,11 @@ stage.addEventListener('pointermove',e=>{
   if(drag&&drag.resize!=null&&sel){
     if(isShape(sel.tool)){const hs=[[0,0],[1,0],[0,1],[1,1]][drag.resize],o=drag.orig,b={x0:Math.min(o[0].x,o[1].x),y0:Math.min(o[0].y,o[1].y),x1:Math.max(o[0].x,o[1].x),y1:Math.max(o[0].y,o[1].y)};
       const fx=hs[0]?b.x0:b.x1,fy=hs[1]?b.y0:b.y1;sel.pts=[{x:fx,y:fy},c]}
-    else{const fixed=drag.resize==0?drag.orig[drag.orig.length-1]:drag.orig[0];const moved=snapEnd(fixed,c);sel.pts=drag.resize==0?[moved,fixed]:[fixed,moved];sel.straight=sel.straight||sel.tool=='pen'||sel.tool=='hl'}
+    else if(sel.tool=='route'){sel.pts=drag.orig.map((q,i)=>i==drag.resize?c:q)}
+    else{const fixed=drag.resize==0?drag.orig[drag.orig.length-1]:drag.orig[0];const moved=snapEnd(fixed,c,sel.tool);sel.pts=drag.resize==0?[moved,fixed]:[fixed,moved];sel.straight=sel.straight||sel.tool=='pen'||sel.tool=='hl'}
     redraw();return}
   if(cur){const s=cur;
-    if(Math.hypot(c.x-s.start.x,c.y-s.start.y)>6)clearTimeout(press);
+    if(Math.hypot(c.x-s.start.x,c.y-s.start.y)>px(8))clearTimeout(press);
     if(s.edge){const r=ins.ruler,t=Math.max(0,Math.min(r.len,(c.x-r.x)*s.edge.u.x+(c.y-r.y)*s.edge.u.y));s.pts=[s.pts[0],s.edge.proj(t)];redraw();return}
     if(s.tool=='laser'){s.pts.push(c);redraw();return}
     if(s.tool=='plane'){if(Math.hypot(c.x-s.start.x,c.y-s.start.y)>4)s.pts[1]=c;redraw();return}
@@ -584,11 +628,22 @@ stage.addEventListener('pointermove',e=>{
       // free pen: hold still half a second at the end → becomes a straight line
       clearTimeout(s.hold);s.hold=setTimeout(()=>{if(cur===s&&s.pts.length>4){s.straight=true;s.pts=[s.pts[0],snapEnd(s.pts[0],s.pts[s.pts.length-1])];redraw()}},500);
       if(s.straight)s.pts=[s.pts[0],snapEnd(s.pts[0],c)]}
-    else s.pts=[s.pts[0],isShape(s.tool)?c:snapEnd(s.pts[0],c)];
+    else s.pts=[s.pts[0],isShape(s.tool)?c:snapEnd(s.pts[0],c,s.tool)];
     redraw();return}
-  if(drag&&drag.pan){view={...drag.v,x:drag.v.x+e.clientX-drag.sx,y:drag.v.y+e.clientY-drag.sy};applyView()}
+  if(drag&&drag.pan){view={...drag.v,x:drag.v.x+e.clientX-drag.sx,y:drag.v.y+e.clientY-drag.sy};keepIn();applyView()}
 });
-function up(e){pts.delete(e.pointerId);if(pts.size<2){if(pinch&&pinch.on&&ins.prot)delete ins.prot._f;if(pinch&&pinch.on)drag={done:true};else if(pinch)redraw();pinch=null}clearTimeout(press);
+function place(t,c){
+  if(t.k=='calib'){calib.push(c);if(calib.length<2){hint.textContent='Now the second point';return}
+    const [a,b]=calib;calib=null;hint.style.display='none';
+    ask('How far apart are the two points?','NM · one minute of latitude is 1 NM','10',true,m=>{if(m>0){pxPerNM=Math.hypot(b.x-a.x,b.y-a.y)/m;scaleSet=true;rScale.textContent='set ✓';drawPlot();drawIns();redraw()}});return}
+  if(t.k=='point'){snapshot();strokes.push({tool:'point',color:pen.color,size:pen.size,pts:[c],n:strokes.reduce((m,x)=>x.tool=='point'?Math.max(m,x.n||0):m,0)+1});redraw();return}
+  if(t.k=='text'){ask('Text on the figure','','',false,v=>{if(v){snapshot();strokes.push({tool:'text',color:pen.color,size:pen.size,pts:[c],text:v});redraw()}});return}
+  const last=route&&route.pts[route.pts.length-1];
+  if(route&&Math.hypot(last.x-c.x,last.y-c.y)<px(18)){if(route.pts.length<2)strokes=strokes.filter(x=>x!==route);route=null;hint.style.display='none';redraw();return}
+  snapshot();if(!route){route={tool:'route',color:pen.color,size:pen.size,pts:[c]};strokes.push(route);hint.style.display='block';hint.textContent='Tap each turn point · tap the last one again to finish'}else route.pts.push(c);redraw()}
+function up(e){if(e.pointerId===penDown)penDown=null;if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);
+  if(tap&&!pts.size){const t=tap;tap=null;drag=null;if(e.type=='pointerup')place(t,t.k=='calib'?t.c:toChart(e.clientX,e.clientY));return}
+  if(pts.size<2){if(pinch&&pinch.on&&ins.prot)delete ins.prot._f;if(pinch&&pinch.on)drag={done:true};else if(pinch)redraw();pinch=null}clearTimeout(press);
   if(cur&&cur.tool=='laser'){cur.t=Date.now();lasers.push(cur);cur=null;fadeLoop();drag=null;return}
   if(cur&&cur.tool=='plane'){snapshot();delete cur.start;strokes.push(cur);cur=null;redraw();drag=null;return}
   if(cur){clearTimeout(cur.hold);const moved=cur.pts.length>1&&Math.hypot(cur.pts[cur.pts.length-1].x-cur.start.x,cur.pts[cur.pts.length-1].y-cur.start.y)>3;
@@ -597,11 +652,12 @@ stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up
 function eraseAt(c){const s=hitStroke(c);if(s){strokes=strokes.filter(x=>x!==s);if(sel===s)sel=null;redraw()}}
 
 // ------------------------------------------------------------------ dock + tray
-const dock=document.getElementById('dock'),tray=document.getElementById('tray');
+const dock=document.getElementById('dock');
 function setMode(m){mode=m;[...dock.querySelectorAll('button[data-m]')].forEach(b=>b.classList.toggle('on',b.dataset.m==m));
   if(m!='pen'){tray.classList.remove('open');sel=null;route=null;if(!calib)hint.style.display='none';redraw()}}
 dock.onclick=e=>{const b=e.target.closest('button');if(!b)return;const m=b.dataset.m;
-  if(m=='undo'){if(history.length){strokes=JSON.parse(history.pop());sel=null;redraw()}return}
+  if(m=='undo'){const now=JSON.stringify(strokes);let was=null;while(history.length&&(was=history.pop())===now)was=null;
+    if(was!=null){strokes=JSON.parse(was);sel=null;const l=strokes[strokes.length-1];if(route){route=l&&l.tool=='route'?l:null;if(!route)hint.style.display='none'}redraw()}return}
   if(m=='ins'){insTray.classList.toggle('open');if(mode=='pen')setMode('hand');tray.classList.remove('open');return}
   if(m=='e6b'){openSheet('e6b');return}
   if(m=='calc'){openSheet('calc');return}
@@ -626,24 +682,25 @@ function paintPrev(){sp.clearRect(0,0,140,52);sp.lineCap='round';sp.setLineDash(
   document.getElementById('penDot').style.background=pen.color}
 paintPrev();
 const tog=(id,key)=>{document.getElementById(id).onclick=e=>{pen[key]=!pen[key];e.currentTarget.classList.toggle('on',pen[key])}};
-tog('snapBtn','snap');tog('stylusBtn','stylus');document.getElementById('gsBtn').onclick=e=>{const v=prompt('Groundspeed in knots: a mark every 10 minutes along each route and course line (0 = off)',pen.gs||'');if(v===null||isNaN(+v))return;pen.gs=Math.max(0,+v);e.currentTarget.classList.toggle('on',pen.gs>0);e.currentTarget.textContent=pen.gs>0?`⏱ ${pen.gs} kt`:'⏱ Time marks';redraw()};document.getElementById('numBtn').onclick=e=>{pen.nums=!pen.nums;e.currentTarget.classList.toggle('on',pen.nums);redraw()};
-document.getElementById('clearBtn').onclick=()=>{if(confirm('Clear all ink on this page?')){snapshot();strokes=[];sel=null;redraw()}};
+tog('snapBtn','snap');tog('stylusBtn','stylus');document.getElementById('gsBtn').onclick=e=>{const g=e.currentTarget;ask('Groundspeed','Knots · a mark every 10 minutes along routes and course lines · 0 turns them off'+(scaleSet?'':' · set the scale first (📏)'),pen.gs||'',true,v=>{if(isNaN(v))return;pen.gs=Math.max(0,v);g.classList.toggle('on',pen.gs>0);g.textContent=pen.gs>0?`⏱ ${pen.gs} kt`:'⏱ Time marks';redraw()})};document.getElementById('numBtn').onclick=e=>{pen.nums=!pen.nums;e.currentTarget.classList.toggle('on',pen.nums);redraw()};
+document.getElementById('clearBtn').onclick=()=>{if(strokes.length){snapshot();strokes=[];sel=null;route=null;hint.style.display='none';redraw()}};
 // side layout: the tray stands upright along the edge
 document.getElementById('layBtn').onclick=e=>{const v=tray.classList.toggle('side');e.currentTarget.textContent=v?'⇆ Along the bottom':'⇅ Along the side'};
 // selected item bar
-const selBar=document.getElementById('selBar');
 selBar.onclick=e=>{const a=e.target.closest('button')?.dataset.a;if(!sel||!a)return;snapshot();
   if(a=='del'){strokes=strokes.filter(s=>s!==sel);sel=null}
   if(a=='dup'){const c=JSON.parse(JSON.stringify(sel));c.pts=c.pts.map(p=>({x:p.x+20,y:p.y+20}));strokes.push(c);sel=c}
   if(a=='front'){strokes=strokes.filter(s=>s!==sel);strokes.push(sel)}
   if(a=='done')sel=null;redraw()};
 
-const insTray=document.getElementById('insTray');
+function insBarShow(){const t=document.getElementById('insBar');if(!t)return;t.style.display=(ins.wind||ins.comp||ins.off)&&!sel&&!insTray.classList.contains('open')&&!tray.classList.contains('open')?'block':'none'}
+new MutationObserver(insBarShow).observe(insTray,{attributes:true,attributeFilter:['class']});new MutationObserver(insBarShow).observe(tray,{attributes:true,attributeFilter:['class']});
+document.getElementById('insBar').onclick=e=>insTray.onclick(e);
 insTray.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.i&&mode=='pen')setMode('hand');if(b.dataset.i=='e6bw'){wsOpen(!WS.on);insTray.classList.remove('open');return}if(b.dataset.i){toggleIns(b.dataset.i);insTray.classList.remove('open');return}
   if(b.id=='scaleBtn'){insTray.classList.remove('open');document.getElementById('calBtn').onclick();return}
-  if(b.id=='windTas'&&ins.wind){const v=prompt('True airspeed (kt)',ins.wind.tas);if(v&&+v>0){ins.wind.tas=+v;drawIns()}}
-  if(b.id=='windRuler'&&ins.wind){if(ins.ruler){ins.wind.tc=Math.round(tcOf(Math.cos(R(ins.ruler.ang)),Math.sin(R(ins.ruler.ang))));ins.wind.o={x:ins.ruler.x,y:ins.ruler.y};drawIns()}else alert('Put the ruler on the course first')}
-  if(b.id=='compR'&&ins.comp){const v=prompt('Radius in NM','5');if(v&&+v>0){const q=ins.comp,d=Math.hypot(q.r.x-q.c.x,q.r.y-q.c.y)||1;q.r={x:q.c.x+(q.r.x-q.c.x)/d*v*pxPerNM,y:q.c.y+(q.r.y-q.c.y)/d*v*pxPerNM};drawIns()}}
+  if(b.id=='windTas'&&ins.wind){ask('True airspeed','Knots',ins.wind.tas,true,v=>{if(v>0&&ins.wind){ins.wind.tas=v;drawIns()}})}
+  if(b.id=='windRuler'&&ins.wind){if(ins.ruler){ins.wind.tc=Math.round(tcOf(Math.cos(R(ins.ruler.ang)),Math.sin(R(ins.ruler.ang))));ins.wind.o={x:ins.ruler.x,y:ins.ruler.y};drawIns()}else {hint.style.display='block';hint.textContent='Put the ruler on the course first';setTimeout(()=>{if(!calib&&!route)hint.style.display='none'},2200)}}
+  if(b.id=='compR'&&ins.comp){ask('Radius','NM'+(scaleSet?'':' · set the scale first (📏)'),'5',true,v=>{if(v>0&&ins.comp){const q=ins.comp,d=Math.hypot(q.r.x-q.c.x,q.r.y-q.c.y)||1;q.r={x:q.c.x+(q.r.x-q.c.x)/d*v*pxPerNM,y:q.c.y+(q.r.y-q.c.y)/d*v*pxPerNM};drawIns()}})}
   if(b.id=='compDraw'&&ins.comp){const q=ins.comp,r=Math.hypot(q.r.x-q.c.x,q.r.y-q.c.y);snapshot();strokes.push({tool:'circle',color:pen.color,size:Math.max(2,pen.size/2),pts:[{x:q.c.x-r,y:q.c.y-r},{x:q.c.x+r,y:q.c.y+r}]});redraw()}};
 // ------------------------------------------------------------------ E6B wind side, see-through over the page
 const WS={on:false,x:0,y:0,rot:0,gs:150,dot:null,alpha:0,K:2.2,RIM:176,RING:150,WIN:118};
@@ -685,6 +742,7 @@ function wsDraw(){if(!WS.on)return;const S=WS.RIM*2+16;wsv.setAttribute('width',
   e('text',{x:0,y:WS.RIM+31,'font-size':13,'text-anchor':'middle',fill:'#fff','font-weight':700},box).textContent=`${WS.dot?'TC':'Index'} ${fmtDeg(WS.rot)} · GS under grommet ${Math.round(WS.gs)} kt`;
   const t2=e('text',{x:0,y:WS.RIM+51,'font-size':11.5,'text-anchor':'middle',fill:'#facc15','font-weight':600},box);t2.textContent=l2}
 let wsDrag=null;
+for(const t of['touchstart','touchmove'])wsv.addEventListener(t,e=>{if(e.cancelable)e.preventDefault()},{passive:false});
 wsv.addEventListener('pointerdown',e=>{e.stopPropagation();wsv.setPointerCapture(e.pointerId);const k=e.target.getAttribute('data-ws');
   const r=wsv.getBoundingClientRect(),S=WS.RIM*2+16,c={x:e.clientX-r.left-S/2,y:e.clientY-r.top-S/2};
   if(k=='x'){wsOpen(false);return}if(k=='a'){WS.alpha=(WS.alpha+1)%3;wsDraw();return}

@@ -143,6 +143,7 @@
             android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".StudyBookReaderActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity

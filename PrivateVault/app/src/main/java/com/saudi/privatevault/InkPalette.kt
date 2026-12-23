@@ -38,6 +38,8 @@ class InkSheet(ctx: Context) : View(ctx) {
     var shape = Shape.LINE
     /** Screen pixels to a nautical mile, once a measured line has been told its length; 0 until then. */
     var pxPerNm = 0f
+    /** Called as a stroke begins, so the open tray gets out of the way. */
+    var onBegin: (() -> Unit)? = null
     /** Asks for the real length of a measured line, to set the scale (the palette shows the question). */
     var onScale: ((Float) -> Unit)? = null
 
@@ -151,6 +153,7 @@ class InkSheet(ctx: Context) : View(ctx) {
         }
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
+                onBegin?.invoke()
                 parent?.requestDisallowInterceptTouchEvent(true)
                 stillX = x; stillY = y; held = false
                 when (tool) {
@@ -570,6 +573,7 @@ class InkSheet(ctx: Context) : View(ctx) {
             val box = host.findViewWithTag<FrameLayout>(TAG) ?: return
             val ink = box.getChildAt(0) as? InkSheet ?: return
             box.findViewWithTag<View>("ink_holder")?.visibility = if (show) View.VISIBLE else View.GONE
+            box.findViewWithTag<View>("ink_tray")?.visibility = View.GONE
             if (!show) { ink.endPoly(); ink.tool = Tool.HAND }
             else if (ink.tool == Tool.HAND) { ink.tool = Tool.PEN; box.findViewWithTag<View>("ink_holder")?.let { (it.getTag(R.id.tag_mark) as? (() -> Unit))?.invoke() } }
         }
@@ -590,8 +594,6 @@ class InkSheet(ctx: Context) : View(ctx) {
             val ink = InkSheet(act).apply { color = prefs.getInt("ink_color", 0xFFFF3B30.toInt()); pxPerNm = scaleNm }
             box.addView(ink, FrameLayout.LayoutParams(-1, -1))
             var plotter: PlotterSheet? = null
-            var holder0: View? = null
-            var clamp0: (() -> Unit)? = null
             // A measured line, told its real length, sets the scale for every reading after it.
             ink.onScale = { px ->
                 val field = android.widget.EditText(act).apply {
@@ -619,8 +621,8 @@ class InkSheet(ctx: Context) : View(ctx) {
                 background = panelBg(28); elevation = dp(16).toFloat()
             }
             val tray = LinearLayout(act).apply {
-                orientation = LinearLayout.VERTICAL; visibility = View.GONE; setPadding(dp(10), dp(10), dp(10), dp(10))
-                background = panelBg(22); elevation = dp(16).toFloat(); layoutDirection = View.LAYOUT_DIRECTION_LTR
+                orientation = LinearLayout.VERTICAL; setPadding(dp(10), dp(10), dp(10), dp(10)); isClickable = true
+                background = panelBg(22); layoutDirection = View.LAYOUT_DIRECTION_LTR
             }
             // The handle to drag it by: a short pill, not a symbol.
             val grip = FrameLayout(act).apply {
@@ -651,8 +653,26 @@ class InkSheet(ctx: Context) : View(ctx) {
                 setPadding(dp(9), dp(9), dp(9), dp(9))
                 setOnClickListener { onClick() }
             }
-            fun reclamp() = holder0?.post { clamp0?.invoke() }
-            fun closeTray() { tray.visibility = View.GONE; reclamp() }
+            // The tray is its own view, set beside the bar when it opens: the bar itself never moves for it.
+            val trayBox = android.widget.ScrollView(act).apply {
+                isVerticalScrollBarEnabled = false; visibility = View.GONE; tag = "ink_tray"; elevation = dp(16).toFloat(); addView(tray)
+            }
+            fun placeTray() {
+                if (trayBox.visibility != View.VISIBLE || box.height == 0) return
+                val gap = dp(8); val top = dp(36)
+                val barTop = (bar.parent as View).y; val barBottom = barTop + bar.height
+                val above = (barTop - gap - top).toInt(); val below = (box.height - barBottom - gap - dp(24)).toInt()
+                tray.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED)
+                val up = above >= tray.measuredHeight || above >= below
+                val h = minOf(tray.measuredHeight, maxOf(if (up) above else below, dp(160)))
+                if (trayBox.layoutParams.height != h) { trayBox.layoutParams.height = h; trayBox.requestLayout() }
+                val cx = (bar.parent as View).x + bar.width / 2f
+                trayBox.x = (cx - tray.measuredWidth / 2f).coerceIn(dp(4).toFloat(), maxOf(dp(4).toFloat(), (box.width - tray.measuredWidth - dp(4)).toFloat()))
+                trayBox.y = if (up) barTop - gap - h else barBottom + gap
+            }
+            fun openTray(open: Boolean) { trayBox.visibility = if (open) View.VISIBLE else View.GONE; placeTray() }
+            fun closeTray() = openTray(false)
+            ink.onBegin = { if (trayBox.visibility == View.VISIBLE) closeTray() }
             // A named tile: the icon over its name; a tap anywhere on it is a tap on the icon.
             fun tile(v: View, name: String) = LinearLayout(act).apply {
                 orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; setPadding(0, dp(2), 0, dp(4))
@@ -690,7 +710,7 @@ class InkSheet(ctx: Context) : View(ctx) {
                 toolRes[t] = res
                 val v = icon(res) {
                     ink.endPoly(); ink.tool = t; mark()
-                    if (t == Tool.SHAPE) { shapes.visibility = if (shapes.visibility == View.VISIBLE) View.GONE else View.VISIBLE; reclamp() }
+                    if (t == Tool.SHAPE) { shapes.visibility = if (shapes.visibility == View.VISIBLE) View.GONE else View.VISIBLE; placeTray() }
                     else { shapes.visibility = View.GONE; closeTray() }
                 }
                 v.contentDescription = t.name.lowercase()
@@ -802,23 +822,22 @@ class InkSheet(ctx: Context) : View(ctx) {
             grid(listOf(tile(icon(R.drawable.ic_delete) { ink.clear(); closeTray() }, "Clear all"),
                 tile(icon(R.drawable.ic_tool_note) { closeTray(); if (NotePad.isOpen()) NotePad.close(act) else Notebooks.scratch(act) }, "Notes")))
 
-            curBtn.setOnClickListener { tray.visibility = if (tray.visibility == View.VISIBLE) View.GONE else View.VISIBLE; reclamp() }
-            swatch.setOnClickListener { tray.visibility = View.VISIBLE; reclamp() }
+            curBtn.setOnClickListener { openTray(trayBox.visibility != View.VISIBLE) }
+            swatch.setOnClickListener { openTray(trayBox.visibility != View.VISIBLE) }
             handBtn?.let { bar.addView(it, LinearLayout.LayoutParams(dp(40), dp(40)).apply { marginEnd = dp(4) }) }
             bar.addView(curBtn, LinearLayout.LayoutParams(dp(46), dp(46)).apply { marginEnd = dp(6) })
             bar.addView(swatch, LinearLayout.LayoutParams(dp(26), dp(26)).apply { marginStart = dp(4); marginEnd = dp(8) })
             bar.addView(icon(R.drawable.ic_undo) { ink.undo() }, LinearLayout.LayoutParams(dp(40), dp(40)))
-            bar.addView(icon(R.drawable.ic_check) { tray.visibility = View.GONE; if (host != null) showBar(host, false) else (box.parent as? ViewGroup)?.removeView(box) }.apply {
+            bar.addView(icon(R.drawable.ic_check) { closeTray(); if (host != null) showBar(host, false) else (box.parent as? ViewGroup)?.removeView(box) }.apply {
                 background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0x332D8CFF) }
             }, LinearLayout.LayoutParams(dp(40), dp(40)).apply { marginStart = dp(4) })
             mark()
 
             val holder = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; tag = "ink_holder" }
             holder.setTag(R.id.tag_mark, { mark() })
-            holder.addView(android.widget.ScrollView(act).apply { isVerticalScrollBarEnabled = false; addView(tray) },
-                LinearLayout.LayoutParams(-2, -2).apply { bottomMargin = dp(8) })
             holder.addView(bar)
             box.addView(holder, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = dp(150) })
+            box.addView(trayBox, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.LEFT))
             // Dragged by its handle anywhere on the screen; the place is kept, but never off the screen:
             // a bar dragged out of sight earlier would open where nobody could see it.
             fun clampIn() {
@@ -831,14 +850,17 @@ class InkSheet(ctx: Context) : View(ctx) {
                 holder.translationY = holder.translationY.coerceIn(minOf(minY, 0f), maxY)
             }
             holder.translationX = prefs.getFloat("ink_x", 0f); holder.translationY = prefs.getFloat("ink_y", 0f)
-            holder0 = holder; clamp0 = { clampIn() }
             holder.post { clampIn() }
+            // The screen turned or resized: the bar stays on it, and the open tray beside the bar.
+            box.addOnLayoutChangeListener { _, l, t, r, b, l0, t0, r0, b0 ->
+                if (r - l != r0 - l0 || b - t != b0 - t0) box.post { clampIn(); placeTray() }
+            }
             var sx = 0f; var sy = 0f; var hx = 0f; var hy = 0f
             grip.setOnTouchListener { v, e ->
                 when (e.actionMasked) {
                     MotionEvent.ACTION_DOWN -> { sx = e.rawX; sy = e.rawY; hx = holder.translationX; hy = holder.translationY; v.parent?.requestDisallowInterceptTouchEvent(true) }
-                    MotionEvent.ACTION_MOVE -> { holder.translationX = hx + e.rawX - sx; holder.translationY = hy + e.rawY - sy }
-                    MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> { clampIn(); prefs.edit().putFloat("ink_x", holder.translationX).putFloat("ink_y", holder.translationY).apply() }
+                    MotionEvent.ACTION_MOVE -> { holder.translationX = hx + e.rawX - sx; holder.translationY = hy + e.rawY - sy; placeTray() }
+                    MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> { clampIn(); placeTray(); prefs.edit().putFloat("ink_x", holder.translationX).putFloat("ink_y", holder.translationY).apply() }
                 }
                 true
             }
