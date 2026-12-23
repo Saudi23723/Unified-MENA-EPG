@@ -280,8 +280,15 @@ function el(t,a,p=svg){const e=document.createElementNS(NS,t);for(const k in a)e
 const insTray=document.getElementById('insTray'),tray=document.getElementById('tray'),selBar=document.getElementById('selBar');
 const stage=document.getElementById('stage'),world=document.getElementById('world');
 let view={s:Math.min(innerWidth/W,1)*1.0,x:0,y:0};
-// the figure can be moved about freely, but some of it always stays on the screen
-function keepIn(){const r=stage.getBoundingClientRect(),w=W*view.s,h=H*view.s;view.x=Math.min(r.width/2,Math.max(r.width/2-w,view.x));view.y=Math.min(r.height/2,Math.max(r.height/2-h,view.y))}
+// The figure lies still at its natural size: whole, in the middle, clear of the bar below. It is never
+// smaller than that; zoomed in, it moves only as far as its own edges, so no empty space opens beside it.
+const DOCK=100;
+function natural(){const r=stage.getBoundingClientRect();return Math.max(.05,Math.min(r.width/W,(r.height-DOCK)/H))}
+function keepIn(){const r=stage.getBoundingClientRect(),aw=r.width,ah=r.height-DOCK,n=natural();
+  if(view.s<=n*1.001)view.s=n;
+  const w=W*view.s,h=H*view.s;
+  view.x=w<=aw+.5?(aw-w)/2:Math.min(0,Math.max(aw-w,view.x));
+  view.y=h<=ah+.5?Math.max(Math.min(8,ah-h),(ah-h)/2):Math.min(0,Math.max(ah-h,view.y))}
 function applyView(){world.style.transform=`translate(${view.x}px,${view.y}px) scale(${view.s})`}
 applyView();
 function toChart(cx,cy){const r=stage.getBoundingClientRect();return{x:(cx-r.left-view.x)/view.s,y:(cy-r.top-view.y)/view.s}}
@@ -606,7 +613,7 @@ stage.addEventListener('pointermove',e=>{
     o.k=k;if(pinch.on=='prot'){o.hx=o.x+(o.hx-o.x)*f/(o._f||1);o.hy=o.y+(o.hy-o.y)*f/(o._f||1);o._f=f}
     drawIns();return}
   if(pinch&&pts.size==2){const [a,b]=[...pts.values()],d=Math.hypot(a.x-b.x,a.y-b.y),m={x:(a.x+b.x)/2,y:(a.y+b.y)/2};
-    const s=Math.min(4,Math.max(.25,pinch.v.s*d/pinch.d)),r=stage.getBoundingClientRect();
+    const n=natural(),s=Math.min(Math.max(4,n*5),Math.max(n,pinch.v.s*d/pinch.d)),r=stage.getBoundingClientRect();
     const wx=(pinch.m.x-r.left-pinch.v.x)/pinch.v.s,wy=(pinch.m.y-r.top-pinch.v.y)/pinch.v.s;
     view={s,x:m.x-r.left-wx*s,y:m.y-r.top-wy*s};keepIn();applyView();return}
   const c=toChart(e.clientX,e.clientY);
@@ -967,8 +974,8 @@ if(KIT){const sv=KIT.saved||{};
   // window changes size, until the figure has been zoomed or moved by hand.
   let fitted=null;
   const fit=()=>{const r=stage.getBoundingClientRect();if(innerWidth<50||r.height<150)return false;
-    view.s=Math.min(innerWidth/W,(r.height-100)/H);view.x=(innerWidth-W*view.s)/2;view.y=Math.max(8,(r.height-100-H*view.s)/2);applyView();fitted=JSON.stringify(view);return true};
-  const refit=()=>{if(fitted===null||fitted===JSON.stringify(view))fit()};
+    view.s=0;keepIn();applyView();fitted=JSON.stringify(view);return true};
+  const refit=()=>{if(fitted===null||fitted===JSON.stringify(view))fit();else{keepIn();applyView()}};
   (function untilSized(){if(!fit())requestAnimationFrame(untilSized)})();
   addEventListener('resize',refit);
   const pic=new Image();pic.onload=()=>{document.getElementById('kitWait')?.remove();refit()};pic.onerror=()=>{const w=document.getElementById('kitWait');if(w)w.textContent='Could not open the figure'};pic.src=KIT.src;

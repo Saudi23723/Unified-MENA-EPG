@@ -143,6 +143,10 @@ class PensOnDeviceTest {
         assertTrue("the figure fills the screen", num(web, "W*view.s/innerWidth") > 0.6)
         val w = num(web, "innerWidth"); val h = num(web, "innerHeight")
         fun pt(x: Double, y: Double) = at(web, w * x, h * y)
+        // At its natural size it lies still: a finger does not carry it off, and it gets no smaller.
+        val still = js(web, "JSON.stringify(view)")
+        drag(pt(.5, .4), pt(.8, .7)); assertEquals("lies still", still, js(web, "JSON.stringify(view)"))
+        fingers(pt(.25, .4) to pt(.45, .4), pt(.75, .4) to pt(.55, .4)); assertEquals("no smaller", still, js(web, "JSON.stringify(view)"))
         press(web, "[data-m=pen]"); assertEquals(true, js(web, "tray.classList.contains(\"open\")")); shot("fig2_pens")
         drag(pt(.25, .45), pt(.7, .5)); assertEquals(1.0, num(web, "strokes.length"), 0.0)
         assertEquals("the tray makes way", false, js(web, "tray.classList.contains(\"open\")"))
