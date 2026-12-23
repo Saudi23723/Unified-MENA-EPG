@@ -207,7 +207,8 @@ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('width',W);svg.setA
 const NS='http://www.w3.org/2000/svg';
 function el(t,a,p=svg){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e}
 (function drawChart(){
-  if(KIT){el('image',{href:KIT.src,x:0,y:0,width:W,height:H,preserveAspectRatio:'none'});document.body.classList.add('app');return}
+  if(KIT){el('image',{href:KIT.src,x:0,y:0,width:W,height:H,preserveAspectRatio:'none'});document.body.classList.add('app');
+    const w=document.createElement('div');w.id='kitWait';w.textContent='Opening the figure…';w.style.cssText='position:fixed;left:0;right:0;top:45%;text-align:center;color:#8a96a8;font:600 15px -apple-system,Segoe UI,sans-serif;pointer-events:none;z-index:1';document.body.appendChild(w);return}
   el('rect',{x:0,y:0,width:W,height:H,fill:'#f2ecd9'});
   // terrain tint
   el('path',{d:`M0 ${H} L0 760 C120 700 260 820 380 760 S640 640 ${W} 700 L${W} ${H}Z`,fill:'#e7dcb8'});
@@ -857,7 +858,15 @@ if(KIT){const sv=KIT.saved||{};
       const col='#'+(((m.c>>>0)&0xffffff).toString(16).padStart(6,'0'));const o={tool:t,color:col,size:Math.max(2,Math.min(12,(m.w||4)*k)),pts};
       if(t=='point')o.n=++n;if(t=='plane'&&pts.length<2)pts.push({x:pts[0].x,y:pts[0].y-1});strokes.push(o)}
     if(sv.nm>0){pxPerNM=sv.nm*k;scaleSet=true}}
-  const r=stage.getBoundingClientRect();view.s=Math.min(innerWidth/W,(r.height-100)/H);view.x=(innerWidth-W*view.s)/2;view.y=Math.max(8,(r.height-100-H*view.s)/2);applyView();
+  // Fitted once the window has its real size and the picture is in; fitted again whenever the
+  // window changes size, until the figure has been zoomed or moved by hand.
+  let fitted=null;
+  const fit=()=>{const r=stage.getBoundingClientRect();if(innerWidth<50||r.height<150)return false;
+    view.s=Math.min(innerWidth/W,(r.height-100)/H);view.x=(innerWidth-W*view.s)/2;view.y=Math.max(8,(r.height-100-H*view.s)/2);applyView();fitted=JSON.stringify(view);return true};
+  const refit=()=>{if(fitted===null||fitted===JSON.stringify(view))fit()};
+  (function untilSized(){if(!fit())requestAnimationFrame(untilSized)})();
+  addEventListener('resize',refit);
+  const pic=new Image();pic.onload=()=>{document.getElementById('kitWait')?.remove();refit()};pic.onerror=()=>{const w=document.getElementById('kitWait');if(w)w.textContent='Could not open the figure'};pic.src=KIT.src;
   setMode('hand');redraw();rScale.textContent=scaleSet?'set ✓':'not set';
   let lastSaved=null;window.kitState=()=>JSON.stringify({v:2,strokes,pxPerNM:scaleSet?pxPerNM:0,variation});
   setInterval(()=>{const st=kitState();if(st!==lastSaved){lastSaved=st;Kit.save(st)}},1200);
