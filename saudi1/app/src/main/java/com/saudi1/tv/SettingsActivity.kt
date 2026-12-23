@@ -159,16 +159,6 @@ open class SettingsActivity : BaseActivity() {
         row("Showcase on Home", if (sc) "On · new and top rated titles when the remote rests" else "Off") { App.prefs.edit().putBoolean("showcase", !sc).apply(); build() }
 
         section("General")
-        val style = HomeStyle.current(this)
-        row("Home layout · شكل الرئيسية", style.label) {
-            val choices = HomeStyle.values()
-            AlertDialog.Builder(this).setTitle("Home layout · شكل الرئيسية")
-                .setSingleChoiceItems(choices.map { it.label }.toTypedArray(), style.ordinal) { dialog, index ->
-                    choices[index].save()
-                    dialog.dismiss()
-                    build()
-                }.show()
-        }
         val zm = App.zoneMode
         row("Time zone", when (zm) { "manual" -> "Chosen: " + App.zoneManual; "net" -> "Where the internet is · " + java.util.TimeZone.getDefault().id; else -> "This device's own · " + java.util.TimeZone.getDefault().id } +
             "  ·  " + java.text.SimpleDateFormat("h:mm a", java.util.Locale.US).format(Date())) { zoneDialog() }
