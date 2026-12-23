@@ -24,11 +24,6 @@
     <display-name lang="en">Hub Premier 6</display-name>
     <icon src="https://poster.starhubgo.com/Linear_Channels2/226_1920x1080_HTV.png?w=272" />
   </channel>
-  <programme start="20261222113000 +0000" stop="20261222123000 +0000" channel="HubPremier1.sg">
-    <title lang="en">REVIEW - MW16</title>
-    <desc lang="en">An extensive recap of Matchweek 16, showcasing the thrills, spills and major talking points from each Premier League fixture.</desc>
-    <category lang="en">Sport</category>
-  </programme>
   <programme start="20261222123000 +0000" stop="20261222130000 +0000" channel="HubPremier1.sg">
     <title lang="en">MATCH HIGHLIGHTS 26/27 MW16 Brentford v Newcastle United</title>
     <desc lang="en">Each Premier League game from the 2026/27 season condensed into an individual 26-minute highlights show.</desc>
@@ -689,6 +684,11 @@
     <desc lang="en">Premier League Live is our flagship programme, providing a fully wrapped studio show with debate, analysis and reaction from every Premier League matchday.</desc>
     <category lang="en">Sport</category>
   </programme>
+  <programme start="20261226122000 +0000" stop="20261226145000 +0000" channel="HubPremier1.sg">
+    <title lang="en">Aston Villa v Leeds United (MW17)</title>
+    <desc lang="en">Live match action from the latest match round of the Premier League, with insight, analysis, and reaction from our expert panel of studio guests.</desc>
+    <category lang="en">Sport</category>
+  </programme>
   <programme start="20261222100000 +0000" stop="20261222160000 +0000" channel="HubPremier2.sg">
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
@@ -797,6 +797,11 @@
   <programme start="20261226115500 +0000" stop="20261226122500 +0000" channel="HubPremier2.sg">
     <title lang="en">PL Stories 2026/27</title>
     <desc lang="en">As Sol Campbell becomes one of the newest inductees into the Premier League Hall of Fame, we celebrate the remarkable career of one of England's greatest ever defenders. With 503 Premier League appearances and two league titles, including Arsenal’s historic Invincibles campaign, Campbell reflects on the defining moments, challenges and triumphs of his career as he takes his place among the Premier League’s all-time greats.</desc>
+    <category lang="en">Sport</category>
+  </programme>
+  <programme start="20261226122500 +0000" stop="20261226142000 +0000" channel="HubPremier2.sg">
+    <title lang="en">Liverpool vs Tottenham Hotspur (MW16)</title>
+    <desc lang="en">Premier League 2026/27 · With 211 goals, Liverpool vs Tottenham is the highest scoring fixture in Premier League history. Liverpool have scored 128 of these goals, only netting more in the competition against Newcastle (133).</desc>
     <category lang="en">Sport</category>
   </programme>
   <programme start="20261222100000 +0000" stop="20261222160000 +0000" channel="HubPremier3.sg">
