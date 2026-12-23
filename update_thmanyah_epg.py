@@ -1934,7 +1934,29 @@ def fuzzy_same_fixture(first_signature, second_signature, threshold=0.86):
     return straight or crossed
 
 
+# Channels read by hand from the broadcaster's own announcement, for the rare
+# match where the scraped sources disagree with it (owner, 23 Dec 2026: the
+# Saudi Super Cup final was published on Thmanyah 1 while Kooora's match page
+# says the network set aside Thmanyah 3). Each entry: day, fixture, channel,
+# where it was read. A pin beats any vote; it only applies on its own day.
+PINNED_CHANNELS = [
+    (date(2026, 12, 23), "الأهلي - النصر", 3,
+     "https://www.kooora.com/كرة-قدم/أخبار/موعد-نهائي-كأس-السوبر-السعودي-2026-بين-الأهلي-والنصر-والقنوات-الناقلة/bltdf2bdbe684f6e76e"),
+]
+
+
+def pinned_confirmations():
+    return [
+        {"channel": channel, "date": day, "title": title, "source": url,
+         "label": "pinned", "confirmed": True, "pinned": True}
+        for day, title, channel, url in PINNED_CHANNELS
+    ]
+
+
 def vote_channel(candidates):
+    pins = {int(c["channel"]) for c in candidates if c.get("pinned") and c.get("channel") in CHANNELS}
+    if len(pins) == 1:
+        return pins.pop(), 1, "pinned"
     voters = defaultdict(set)
     for candidate in candidates:
         channel = candidate.get("channel")
@@ -2583,7 +2605,7 @@ def main():
     for confirmation in confirmations_telegram:
         confirmation.setdefault("label", "matches_today2")
 
-    confirmations = confirmations_365 + confirmations_telegram + confirmations_extra
+    confirmations = confirmations_365 + confirmations_telegram + confirmations_extra + pinned_confirmations()
 
     log(
         "Thmanyah numbered confirmations total: "
