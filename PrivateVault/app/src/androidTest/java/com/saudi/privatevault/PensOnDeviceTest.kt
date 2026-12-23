@@ -205,6 +205,7 @@ class PensOnDeviceTest {
         val tools = await<View>("tools") { it.contentDescription == "Tools" && it.isShown }
         tap(tools); rest(); shot("page1_tray")
         val sheet = ui { (tools.parent.parent as View) }; val b = box(sheet)
+        val bar = box(ui { tools.parent as View }); note("page $b, bar $bar"); assertTrue("the whole bar is on the page", b.contains(bar))
         fun strokes() = ui { act.javaClass.getDeclaredMethod("save").apply { isAccessible = true }.invoke(act)
             JSONArray(prefs.getString("study_book_pages", "[]")).getJSONObject(0).optJSONArray("ink")?.length() ?: 0 }
         drag(p(b.left + b.width() * .2, b.top + b.height() * .12), p(b.left + b.width() * .7, b.top + b.height() * .12)); shot("page2_line")
@@ -315,7 +316,8 @@ class PensOnDeviceTest {
         assertTrue("picked up with the hand", ui { ink.holding }); assertTrue("moved by the hand", g0() != was0); assertEquals("the chart stood still", c2, ui { map.mapCenter.longitude }, 1e-6)
         tap(at(.85, .7)); assertTrue(!ui { ink.holding }); ui { ink.undo() }; assertEquals(was0, g0())
         // Without the hold the same finger moves the chart.
-        val h2 = part(.3); fingers(h2 to p(h2[0] + 300, h2[1]), steps = 30); rest(700); assertTrue("a quick finger moves the chart", ui { map.mapCenter.longitude } < c2 - .01); assertEquals(was0, g0())
+        val h2 = part(.3); fingers(h2 to p(h2[0] + 300, h2[1]), steps = 30); rest(700); shot("chart3f_quick")
+        note("quick: held ${ui { ink.holding }}, line moved ${g0() != was0}, centre $c2 -> ${ui { map.mapCenter.longitude }}"); assertTrue("a quick finger moves the chart", ui { map.mapCenter.longitude } < c2 - .01); assertEquals(was0, g0())
         tap(tools); rest(300); assertTrue("one tap gives the tool back", ui { tools.isSelected && !palm.isSelected }); assertEquals(InkSheet.Tool.MEASURE, ui { ink.tool })
         ui { map.controller.setCenter(org.osmdroid.util.GeoPoint(35.93, -114.95)) }; rest(600)
 

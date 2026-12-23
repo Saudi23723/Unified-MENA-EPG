@@ -574,8 +574,11 @@ let penDown=null,before=null,tap=null,firstOn=null;
 for(const t of['touchstart','touchmove'])stage.addEventListener(t,e=>{if(e.cancelable)e.preventDefault()},{passive:false});
 // Press and hold on anything drawn picks it up, with the pen in the hand or the open hand alike.
 let pressAt=null;function holdOn(c,e){clearTimeout(press);const hit=hitStroke(c);if(!hit)return;pressAt={x:e.clientX,y:e.clientY};
-  press=setTimeout(()=>{if(cur)clearTimeout(cur.hold);cur=null;tap=null;if(route){route=null;hint.style.display='none'}if(!strokes.includes(hit))return;sel=hit;snapshot();
-    drag={move:true,from:c,orig:JSON.parse(JSON.stringify(hit.pts))};redraw();if(navigator.vibrate)navigator.vibrate(15)},380)}
+  let due=performance.now()+380;const pickUp=()=>{
+    // late, because the page was busy: the finger's moves are heard first
+    if(performance.now()-due>50){due=performance.now()+80;press=setTimeout(pickUp,80);return}
+    if(cur)clearTimeout(cur.hold);cur=null;tap=null;if(route){route=null;hint.style.display='none'}if(!strokes.includes(hit))return;sel=hit;snapshot();
+    drag={move:true,from:c,orig:JSON.parse(JSON.stringify(hit.pts))};redraw();if(navigator.vibrate)navigator.vibrate(15)};press=setTimeout(pickUp,380)}
 stage.addEventListener('pointerdown',e=>{
   // The pen in the hand: a palm or finger resting on the glass meanwhile is not a second finger.
   if(penDown!=null&&e.pointerType!='pen')return;

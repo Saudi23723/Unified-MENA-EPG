@@ -1220,11 +1220,14 @@ class StudyBookReaderActivity : BaseActivity() {
         palView = panel
         // Where it was left, kept as a share of the page so it lands in the same place on any screen.
         // Placed once it has its real size, and kept on the page whatever was saved.
+        // Placed again whenever the page takes another size (a taskbar coming in, the window made smaller):
+        // otherwise the bar is left partly under what is below the page.
         panel.visibility = View.INVISIBLE
+        var forW = 0; var forH = 0
         panel.addOnLayoutChangeListener(object : View.OnLayoutChangeListener {
             override fun onLayoutChange(v: View, l: Int, t: Int, r: Int, b: Int, ol: Int, ot: Int, or: Int, ob: Int) {
-                if (v.width == 0 || sheet.width == 0) return
-                v.removeOnLayoutChangeListener(this)
+                if (v.width == 0 || sheet.width == 0 || (sheet.width == forW && sheet.height == forH)) return
+                forW = sheet.width; forH = sheet.height
                 val fx = prefs.getFloat("sb_pal_x", 0.5f); val fy = prefs.getFloat("sb_pal_y", 0.92f)
                 val maxX = (sheet.width - v.width).coerceAtLeast(0); val maxY = (sheet.height - v.height).coerceAtLeast(0)
                 v.x = (fx * sheet.width - v.width / 2f).coerceIn(0f, maxX.toFloat())

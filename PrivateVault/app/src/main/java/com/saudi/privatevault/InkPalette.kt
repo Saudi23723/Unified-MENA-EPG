@@ -283,7 +283,12 @@ class InkSheet(ctx: Context) : View(ctx) {
     /** True while a mark is picked up (also for the tests). */
     val holding get() = sel != null
 
-    private val pick = Runnable {
+    private var due = 0L
+    private val pick: Runnable = Runnable { pickUp() }
+    private fun pickUp() {
+        // The screen was busy and this comes late: the finger may have moved meanwhile, so its moves are heard first.
+        val now = SystemClock.uptimeMillis()
+        if (armed != null && now - due > 40) { due = now + 80; postDelayed(pick, 80); return }
         armed?.let { m ->
             armed = null
             removeCallbacks(snap); cur = null; held = false
@@ -303,7 +308,7 @@ class InkSheet(ctx: Context) : View(ctx) {
         seen?.let { s -> for (m in marks) m.geo?.let { w -> s.place(w, m.pts) } }
     }
 
-    private fun arm(m: Mark) { armed = m; postDelayed(pick, 350) }
+    private fun arm(m: Mark) { armed = m; due = SystemClock.uptimeMillis() + 350; postDelayed(pick, 350) }
     private fun under(x: Float, y: Float) = marks.indexOfLast { it.tool != Tool.NEON_FADE && near(it, x, y) < 18 * d }
 
     private fun take(h: Int, x: Float, y: Float) {
