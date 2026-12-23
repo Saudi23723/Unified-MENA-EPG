@@ -3,7 +3,7 @@ name: Check Private Vault pens on an emulator
 # Runs the app's on-device checks (app/src/androidTest) on an Android emulator.
 # It publishes nothing: only screenshots and logs, kept with the run (small copies and timings in the log).
 
-# Last run for: flight bag style ruler, plotter and size control
+# Last run for: flight bag style instruments, each part on its own emulator
 on:
   push:
     paths:
@@ -20,7 +20,11 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [figure, page, map, chart]
     defaults:
       run:
         working-directory: PrivateVault
@@ -52,9 +56,9 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           working-directory: PrivateVault
-          script: bash app/src/androidTest/run.sh
+          script: bash app/src/androidTest/run.sh ${{ matrix.part }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: vault-ui-check
+          name: vault-ui-check-${{ matrix.part }}
           path: PrivateVault/check-out
