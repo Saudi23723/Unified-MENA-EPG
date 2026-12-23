@@ -289,8 +289,8 @@ class InkSheet(ctx: Context) : View(ctx) {
     private val pick: Runnable = Runnable { pickUp() }
     private fun pickUp() {
         // The screen was busy and this comes late: the finger may have moved meanwhile, so its moves are heard first.
-        val now = SystemClock.uptimeMillis()
-        if (armed != null && now - due > 40) { due = now + 80; postDelayed(pick, 80); return }
+        // Once only: on a screen that stays busy, a finger that stays still still picks the mark up.
+        if (armed != null && due > 0 && SystemClock.uptimeMillis() - due > 40) { due = 0; postDelayed(pick, 80); return }
         armed?.let { m ->
             armed = null
             removeCallbacks(snap); cur = null; held = false

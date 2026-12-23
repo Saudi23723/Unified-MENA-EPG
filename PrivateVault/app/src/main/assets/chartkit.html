@@ -576,7 +576,7 @@ for(const t of['touchstart','touchmove'])stage.addEventListener(t,e=>{if(e.cance
 let pressAt=null;function holdOn(c,e){clearTimeout(press);const hit=hitStroke(c);if(!hit)return;pressAt={x:e.clientX,y:e.clientY};
   let due=performance.now()+380;const pickUp=()=>{
     // late, because the page was busy: the finger's moves are heard first
-    if(performance.now()-due>50){due=performance.now()+80;press=setTimeout(pickUp,80);return}
+    if(performance.now()-due>50){due=Infinity;press=setTimeout(pickUp,80);return}
     if(cur)clearTimeout(cur.hold);cur=null;tap=null;if(route){route=null;hint.style.display='none'}if(!strokes.includes(hit))return;sel=hit;snapshot();
     drag={move:true,from:c,orig:JSON.parse(JSON.stringify(hit.pts))};redraw();if(navigator.vibrate)navigator.vibrate(15)};press=setTimeout(pickUp,380)}
 stage.addEventListener('pointerdown',e=>{

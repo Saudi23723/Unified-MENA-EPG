@@ -109,7 +109,17 @@ class PensOnDeviceTest {
         tap(at(web, c.getDouble(0), c.getDouble(1))); rest(350)
     }
 
+    /** The device's own "… isn't responding" notice about its home screen covers the app and takes its touches. */
+    private fun clearNotice() {
+        for (k in 1..4) {
+            val wait = dev.findObject(androidx.test.uiautomator.By.res("android", "aerr_wait")) ?: return
+            note("system notice closed"); try { wait.click() } catch (e: Exception) { }
+            SystemClock.sleep(1000)
+        }
+    }
+
     @Before fun ready() {
+        clearNotice()
         VaultLock.unlocked = true
         dev.executeShellCommand("settings put secure immersive_mode_confirmations confirmed")
         for (g in listOf("ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION", "POST_NOTIFICATIONS")) dev.executeShellCommand("pm grant ${ctx.packageName} android.permission.$g")
@@ -129,7 +139,7 @@ class PensOnDeviceTest {
     private fun <A : android.app.Activity> open(c: Class<A>): A {
         @Suppress("UNCHECKED_CAST")
         val a = ins.startActivitySync(Intent(ctx, c).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)) as A
-        rest(1500); return a
+        rest(1500); clearNotice(); return a
     }
 
     @Test fun figure() {
@@ -221,7 +231,7 @@ class PensOnDeviceTest {
 
     @Test fun map() {
         val act = open(MapActivity::class.java); rest(2500)
-        while (act.window.decorView.let { ui { !it.hasWindowFocus() } }) { shot("map0_dialog"); dev.pressBack(); rest(800); if (act.isFinishing) break }
+        for (k in 1..5) { if (act.isFinishing || act.window.decorView.let { ui { it.hasWindowFocus() } }) break; shot("map0_dialog"); dev.pressBack(); rest(800); clearNotice() }
         assertTrue(!act.isFinishing)
         for ((tag, x, y) in listOf(Triple("mid", 0f, 0f), Triple("topright", 9999f, -9999f), Triple("low", 0f, 9999f))) {
             prefs.edit().putFloat("ink_x", x).putFloat("ink_y", y).commit()
@@ -257,7 +267,7 @@ class PensOnDeviceTest {
         prefs.edit().putFloat("map_lat", 35.93f).putFloat("map_lon", -114.95f).putFloat("map_zoom", 10.5f).putBoolean("track_up_on", false)
             .putFloat("ink_x", 0f).putFloat("ink_y", 0f).putFloat("fc_scale", 1f).putBoolean("ink_numbers", true).commit()
         val act = open(MapActivity::class.java); rest(2500)
-        while (ui { !act.window.decorView.hasWindowFocus() }) { dev.pressBack(); rest(800); if (act.isFinishing) break }
+        for (k in 1..5) { if (act.isFinishing || ui { act.window.decorView.hasWindowFocus() }) break; dev.pressBack(); rest(800); clearNotice() }
         assertTrue(!act.isFinishing)
         val ink = act.mapInk!!; val g = ink.ground!!
         val map = await<org.osmdroid.views.MapView>("the chart") { it is org.osmdroid.views.MapView && it.isShown }
