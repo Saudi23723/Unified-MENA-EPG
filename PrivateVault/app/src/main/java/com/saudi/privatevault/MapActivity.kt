@@ -57,7 +57,7 @@ import java.io.File
  * from the GPS, drawing and measuring on the chart, and areas saved for
  * flying without signal. Drawings are shared through the linked vault.
  */
-class MapActivity : BaseActivity(), NeonHost {
+class MapActivity : BaseActivity(), NeonHost, InkHost {
     override val alwaysDark = true
 
     private lateinit var b: ActivityMapBinding
@@ -304,6 +304,16 @@ class MapActivity : BaseActivity(), NeonHost {
             { AircraftProfile.current(this).cruiseTas }, { AircraftProfile.current(this).cruiseGph },
             { plotterSync() })
         map.overlays.add(plotter)
+        // What is written with the palette lies on the chart itself: just over it, under the buttons, and kept for next time.
+        val ink = InkSheet(this).apply {
+            numbers = VaultLock.prefs(this@MapActivity).getBoolean("ink_numbers", true)
+            tool = InkSheet.Tool.HAND
+            ground = InkGround(map, { ownship.speedKt() }, { AircraftProfile.current(this@MapActivity).cruiseTas },
+                { if (gotGps) ownship.position() else null }, { airports })
+            try { inkFile().takeIf { it.exists() }?.let { importGround(it.readText()) } } catch (e: Exception) { }
+        }
+        mapInk = ink
+        b.mapHolder.addView(ink, b.mapHolder.indexOfChild(map) + 1, FrameLayout.LayoutParams(-1, -1))
         b.root.postDelayed({ autoDiagrams() }, 2500)
         b.fabLocate.setOnClickListener { cycleView() }
         b.fabSos.setOnClickListener { emergency() }
@@ -436,9 +446,19 @@ class MapActivity : BaseActivity(), NeonHost {
         b.root.postDelayed(weatherTimer, 5 * 60000L)
     }
 
+    override var mapInk: InkSheet? = null
+        private set
+    private fun inkFile() = java.io.File(filesDir, "map_ink.json")
+
+    override fun keepInk() {
+        val t = mapInk?.exportGround() ?: return
+        try { val f = inkFile(); val n = java.io.File(f.path + ".new"); n.writeText(t); n.renameTo(f) } catch (e: Exception) { }
+    }
+
     override fun onPause() {
         super.onPause()
         map.onPause()
+        keepInk()
         saveCrumbs()
         b.root.removeCallbacks(frame)
         b.root.removeCallbacks(weatherTimer)
@@ -2867,7 +2887,7 @@ class MapActivity : BaseActivity(), NeonHost {
         fun line() = col.addView(View(this).apply { setBackgroundColor(0x33FFFFFF) }, LinearLayout.LayoutParams(dp(30), 1).apply { gravity = android.view.Gravity.CENTER_HORIZONTAL; setMargins(0, dp(2), 0, dp(2)) })
         tool(R.drawable.ic_layers, click = { b.fabLayers.performClick() })
         tool(R.drawable.ic_fab_pencil, click = { b.fabDraw.performClick() })
-        tool(R.drawable.ic_remove, click = { armPlotter() }, long = { plotterHint() })
+        tool(R.drawable.ic_ruler, click = { armPlotter() }, long = { plotterHint() }).contentDescription = "Ruler"
         val locate = tool(R.drawable.ic_my_location, EfbUi.ACCENT, click = { b.fabLocate.performClick() }, long = { b.fabLocate.performLongClick() })
         locateTool = locate
         val north = tool(R.drawable.ic_compass, click = {

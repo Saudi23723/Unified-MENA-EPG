@@ -23,14 +23,14 @@ import android.view.View
  * picture and the pen underneath.
  */
 @SuppressLint("ViewConstructor", "ClickableViewAccessibility")
-class WindSide(ctx: Context, private val onClose: () -> Unit) : View(ctx) {
+class WindSide(ctx: Context, start: Float = 150f, private val onClose: () -> Unit) : View(ctx) {
     private val d = ctx.resources.displayMetrics.density
     private var cx = 0f
     private var cy = 0f
     private var size = 150 * d          // radius to the outside of the ring
     private var placed = false
     private var rot = 0f                // degrees under the true index
-    private var gs = 150f               // card speed under the grommet
+    private var gs = start.coerceIn(60f, 250f)               // card speed under the grommet
     private var dotDir = Float.NaN      // the wind dot, on the disc: direction and knots from the grommet
     private var dotKt = 0f
     private var alphaStep = 0

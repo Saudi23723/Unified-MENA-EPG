@@ -1,9 +1,7 @@
 package com.saudi.privatevault
 
 import android.graphics.Canvas
-import android.graphics.Paint
 import android.graphics.Point
-import android.graphics.RectF
 import android.view.MotionEvent
 import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.MapView
@@ -34,19 +32,7 @@ class PlotterOverlay(
 ) : Overlay() {
 
     private val d = map.resources.displayMetrics.density
-    private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE; strokeWidth = 2.5f * d; color = 0xFFFFD60A.toInt(); strokeCap = Paint.Cap.ROUND
-    }
-    private val halo = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE; strokeWidth = 6f * d; color = 0xAA000000.toInt(); strokeCap = Paint.Cap.ROUND
-    }
-    private val knob = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFFFD60A.toInt() }
-    private val knobEdge = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 2f * d; color = 0xFF000000.toInt() }
-    private val bg = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xF21B1D22.toInt() }
-    private val big = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFFFFFFF.toInt(); textSize = 15f * d; isFakeBoldText = true }
-    private val sub = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFFFD60A.toInt(); textSize = 12f * d }
-    private val dim = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFC8D0DA.toInt(); textSize = 12f * d }
-    private val tick = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 1.6f * d; color = 0xCCFFFFFF.toInt() }
+    private val look = Instrument(d)
 
     /** The two ends, pinned to the ground. */
     private var a: GeoPoint? = null
@@ -155,54 +141,29 @@ class PlotterOverlay(
         val p = a ?: return
         val q = b ?: return
         pin(mv)
-        val ax = pa.x.toFloat(); val ay = pa.y.toFloat()
-        val bx = pb.x.toFloat(); val by = pb.y.toFloat()
+        // Drawn upright on the glass, whichever way the chart is turned.
+        val inv = mv.projection.invertedScaleRotateCanvasMatrix
+        val e = floatArrayOf(pa.x.toFloat(), pa.y.toFloat(), pb.x.toFloat(), pb.y.toFloat())
+        val turned = mv.mapOrientation != 0f
+        if (turned) mv.projection.scaleRotateCanvasMatrix.mapPoints(e)
+        val (ax, ay, bx, by) = e
         val nm = Nav.distanceNm(p.latitude, p.longitude, q.latitude, q.longitude)
-        val outT = Nav.bearingTrue(p.latitude, p.longitude, q.latitude, q.longitude)
-        val out = Nav.magnetic(outT, p.latitude, p.longitude)
+        val out = Nav.magnetic(Nav.bearingTrue(p.latitude, p.longitude, q.latitude, q.longitude), p.latitude, p.longitude)
         val back = Nav.magnetic(Nav.bearingTrue(q.latitude, q.longitude, p.latitude, p.longitude), q.latitude, q.longitude)
-        if (locked) { line.color = 0xFF4DA3FF.toInt(); knob.color = 0xFF4DA3FF.toInt(); sub.color = 0xFF4DA3FF.toInt() }
-        else { line.color = 0xFFFFD60A.toInt(); knob.color = 0xFFFFD60A.toInt(); sub.color = 0xFFFFD60A.toInt() }
-        c.drawLine(ax, ay, bx, by, halo)
-        c.drawLine(ax, ay, bx, by, line)
-        // A tick every whole mile, so the eye can step the distance off as on a paper plotter.
-        if (nm > 0.2) {
-            val steps = Math.floor(nm).toInt().coerceAtMost(60)
-            val ux = (bx - ax) / nm.toFloat(); val uy = (by - ay) / nm.toFloat()
-            val h = Math.hypot(ux.toDouble(), uy.toDouble()).toFloat().coerceAtLeast(0.0001f)
-            val px = -uy / h; val py = ux / h
-            for (k in 1..steps) {
-                val x = ax + ux * k; val y = ay + uy * k
-                val len = if (k % 10 == 0) 9 * d else if (k % 5 == 0) 6 * d else 3.5f * d
-                c.drawLine(x - px * len, y - py * len, x + px * len, y + py * len, tick)
-            }
-        }
-        for (pt in listOf(ax to ay, bx to by)) {
-            c.drawCircle(pt.first, pt.second, 7 * d, knob)
-            c.drawCircle(pt.first, pt.second, 7 * d, knobEdge)
-        }
-        // The reading, upright whatever the chart's turn, beside the middle of the line.
-        val mx = (ax + bx) / 2; val my = (ay + by) / 2
+        val colour = if (locked) Instrument.GREY else Instrument.BLUE
+        c.save()
+        if (turned) c.concat(inv)
+        val len = Math.hypot((bx - ax).toDouble(), (by - ay).toDouble()).toFloat()
+        look.strip(c, ax, ay, bx, by, if (nm > 0.01) (len / nm).toFloat() else 0f)
+        look.line(c, ax, ay, bx, by, colour)
+        look.knob(c, ax, ay, colour); look.knob(c, bx, by, colour)
         val gs = groundSpeedKt()
         val speed = if (gs > 20) gs else cruiseKt()
-        val l1 = if (nm < 3.0) "%.2f nm  ·  %,d ft".format(nm, Math.round(nm * 6076.12)) else "%.1f nm".format(nm)
-        val l2 = "${Nav.deg(out)}M out  ·  ${Nav.deg(back)}M back"
         val burn = gph()
-        val l3 = if (speed > 20) {
-            val mins = nm / speed * 60
-            "%s at %d kt".format(FlightPlan.hm(mins), Math.round(speed)) +
-                (if (burn > 0) "  ·  %.1f gal".format(nm / speed * burn) else "") +
-                (if (gs > 20) "" else "  (planned)")
-        } else ""
-        c.save()
-        c.rotate(-mv.mapOrientation, mx, my)
-        val w = maxOf(big.measureText(l1), maxOf(sub.measureText(l2), dim.measureText(l3)))
-        val tall = if (l3.isEmpty()) 44 * d else 60 * d
-        val r = RectF(mx - w / 2 - 10 * d, my - tall, mx + w / 2 + 10 * d, my - 6 * d)
-        c.drawRoundRect(r, 9 * d, 9 * d, bg)
-        c.drawText(l1, mx - w / 2, my - tall + 18 * d, big)
-        c.drawText(l2, mx - w / 2, my - tall + 33 * d, sub)
-        if (l3.isNotEmpty()) c.drawText(l3, mx - w / 2, my - tall + 49 * d, dim)
+        val l1 = if (nm < 3.0) "%.2f NM · %,d ft".format(nm, Math.round(nm * 6076.12)) else "%.1f NM".format(nm)
+        val l3 = if (speed > 20) "%s at %d kt".format(FlightPlan.hm(nm / speed * 60), Math.round(speed)) + (if (burn > 0) " · %.1f gal".format(nm / speed * burn) else "") else ""
+        val at = look.beside(ax, ay, bx, by, if (l3.isEmpty()) 2 else 3)
+        look.pill(c, at[0], at[1], l1, "${Nav.deg(out)}M · back ${Nav.deg(back)}M", l3)
         c.restore()
     }
 }

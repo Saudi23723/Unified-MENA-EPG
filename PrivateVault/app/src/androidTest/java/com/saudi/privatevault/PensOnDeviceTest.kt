@@ -164,6 +164,13 @@ class PensOnDeviceTest {
         assertTrue("the field is on the screen ($field of $inner)", field <= inner + 1)
         dev.pressBack(); rest(800)
         js(web, "document.getElementById(\"sheet\").classList.remove(\"open\")")
+        // The calculator: pushed smaller by its corner, it stays that size and works.
+        press(web, "[data-m=calc]"); rest(400); val w0 = num(web, "sheet.getBoundingClientRect().width")
+        fun spot(css: String): FloatArray { val b = box(web); val k = b.width() / num(web, "innerWidth")
+            return p(b.left + num(web, "(()=>{const r=document.querySelector('$css').getBoundingClientRect();return r.left+r.width/2})()") * k, b.top + num(web, "(()=>{const r=document.querySelector('$css').getBoundingClientRect();return r.top+r.height/2})()") * k) }
+        val c0 = spot("#shSize"); shot("fig5b_calc"); drag(c0, p(c0[0] - box(web).width() * .12, c0[1] - box(web).width() * .12)); shot("fig5c_calc_small")
+        assertTrue("the calculator got smaller", num(web, "sheet.getBoundingClientRect().width") < w0 * .9)
+        js(web, "sheet.classList.remove(\"open\")")
         // Turned on its side: still open, nothing lost.
         dev.setOrientationLeft(); rest(2500); shot("fig6_turned")
         assertTrue("still open", ui { web.isShown }); assertEquals(2.0, num(web, "strokes.length"), 0.0)
@@ -227,5 +234,89 @@ class PensOnDeviceTest {
             ui { InkSheet.toggle(act) }; rest(400)
         }
         ui { act.finish() }
+    }
+
+    /** What is written on the chart is on the ground: real miles and courses, and it goes where the chart goes. */
+    @Test fun chart() {
+        val old = File(ctx.filesDir, "map_ink.json"); old.delete()
+        File(ctx.filesDir, "aviation/navaids").apply { mkdirs() }.let { File(it, "35_-115.json").writeText(
+            """[{"id":"BLD","type":"VORTAC","name":"BOULDER CITY","lat":35.9958,"lon":-114.8636,"freq":116.7,"mag_dec":"15E"}]""") }
+        prefs.edit().putFloat("map_lat", 35.93f).putFloat("map_lon", -114.95f).putFloat("map_zoom", 10.5f).putBoolean("track_up_on", false)
+            .putFloat("ink_x", 0f).putFloat("ink_y", 0f).putFloat("fc_scale", 1f).putBoolean("ink_numbers", true).commit()
+        val act = open(MapActivity::class.java); rest(2500)
+        while (ui { !act.window.decorView.hasWindowFocus() }) { dev.pressBack(); rest(800); if (act.isFinishing) break }
+        assertTrue(!act.isFinishing)
+        val ink = act.mapInk!!; val g = ink.ground!!
+        val map = await<org.osmdroid.views.MapView>("the chart") { it is org.osmdroid.views.MapView && it.isShown }
+        val all = box(ink)
+        fun at(x: Double, y: Double) = p(all.left + all.width() * x, all.top + all.height() * y)
+        fun geo(q: FloatArray) = ui { g.now().geo(q[0] - all.left, q[1] - all.top) }
+        fun count() = JSONArray(ui { ink.exportGround() }).length()
+        fun pick(name: String) {
+            tap(await<View>("map tools") { it.contentDescription == "Tools" && it.isShown }); rest(300)
+            val t = await<View>(name) { it.contentDescription == name && it.isShown }; tap(t); rest(300)
+        }
+        ui { InkSheet.toggle(act) }; rest(800)
+        shot("chart0")
+        assertTrue("no straightedge and no airplane on the chart", anywhere<View> { (it.contentDescription == "plane" || it.contentDescription == "ruler") } == null)
+
+        pick("measure")
+        val a = at(.25, .55); val b = at(.7, .35); val ga = geo(a); val gb = geo(b)
+        drag(a, b); rest(300); shot("chart1_measure")
+        val nm = Nav.distanceNm(ga.latitude, ga.longitude, gb.latitude, gb.longitude)
+        val said = ui { ink.said }; note("measure: $said, the chart says %.2f".format(nm))
+        // An end may settle on an airport within a fingertip: 13 dp at each end at the most.
+        val slack = 28 * act.resources.displayMetrics.density / ui { g.pxPerNm(g.now(), ga.latitude, ga.longitude) }
+        assertTrue("real miles: $said for $nm", said.contains(" NM") && Math.abs(said.substringBefore(" NM").toDouble() - nm) <= slack)
+        assertEquals(1, count())
+
+        // Two fingers with a tool in the hand: the chart zooms, nothing is written, and the line stays on its ground.
+        val ground = ui { ink.exportGround() }; val z = ui { map.zoomLevelDouble }
+        fingers(at(.42, .5) to at(.25, .5), at(.55, .5) to at(.72, .5)); rest(900); shot("chart2_zoomed")
+        note("zoom $z -> ${ui { map.zoomLevelDouble }}")
+        assertTrue("two fingers zoom the chart", ui { map.zoomLevelDouble } > z + .3)
+        assertEquals("the line is where it was on the ground", ground, ui { ink.exportGround() }); assertEquals("the same miles", said, ui { ink.said })
+        fingers(at(.72, .5) to at(.55, .5), at(.25, .5) to at(.42, .5)); rest(900)
+        ui { map.controller.setZoom(10.5); map.controller.setCenter(org.osmdroid.util.GeoPoint(35.93, -114.95)) }; rest(600)
+        // Turned chart: the same ground, the same reading.
+        ui { map.mapOrientation = 40f; map.invalidate() }; rest(600); shot("chart3_turned"); assertEquals(said, ui { ink.said })
+        val q = at(.4, .4); val gq = geo(q); val back = ui { g.now().screen(gq.latitude, gq.longitude) }
+        assertTrue("there and back on a turned chart", Math.hypot((back[0] + all.left - q[0]).toDouble(), (back[1] + all.top - q[1]).toDouble()) < 2)
+        ui { map.mapOrientation = 0f; map.invalidate() }; rest(600)
+
+        pick("radial")
+        for (i in 0 until 40) { if (ui { g.now().screen(35.9958, -114.8636).let { v -> g.vorNear(g.now(), v[0], v[1]) } } != null) break; rest(150) }
+        val v = ui { g.now().screen(35.9958, -114.8636) }; val vor = p(all.left + v[0], all.top + v[1]); val end = at(.35, .3); val ge = geo(end)
+        drag(vor, end); rest(300); shot("chart4_radial")
+        val r = ((Nav.bearingTrue(35.9958, -114.8636, ge.latitude, ge.longitude) - 15 + 360) % 360)
+        note("radial: ${ui { ink.said }}, worked out %.1f".format(r))
+        assertEquals("BLD R-%s · %.1f NM".format(Nav.deg(r).dropLast(1), Nav.distanceNm(35.9958, -114.8636, ge.latitude, ge.longitude)), ui { ink.said })
+
+        pick("circle"); tap(at(.3, .68)); rest(300); shot("chart5_circle"); assertEquals("5.0 NM", ui { ink.said })
+        pick("off"); drag(at(.2, .75), at(.8, .25)); rest(200); tap(at(.42, .48)); rest(300); shot("chart6_off")
+        note("off: ${ui { ink.said }}"); assertTrue(ui { ink.said }.contains("left · Turn") && ui { ink.said }.contains("right →"))
+        assertEquals(4, count())
+
+        tap(await<View>("map tools") { it.contentDescription == "Tools" && it.isShown }); rest(300)
+        tap(await<View>("Plotter") { it is android.widget.TextView && it.text == "Plotter" && it.isShown }); rest(500); shot("chart7_plotter")
+        val pl = await<PlotterSheet>("plotter on the chart") { it is PlotterSheet }; val read = ui { pl.reading() }; note("plotter: $read")
+        ui { map.controller.setZoom(9.8) }; rest(700); assertEquals("the plotter lies on the ground", read, ui { pl.reading() })
+        ui { map.controller.setZoom(10.5) }; rest(500)
+        tap(await<View>("map tools") { it.contentDescription == "Tools" && it.isShown }); rest(300)
+        tap(await<View>("Computer") { it is android.widget.TextView && it.text == "Computer" && it.isShown }); rest(500)
+        val size = await<View>("Size") { it.contentDescription == "Size" && it.isShown }; val card = ui { size.parent as View }; val sb = box(size)
+        shot("chart8_computer"); drag(p(sb.exactCenterX(), sb.exactCenterY()), p(sb.exactCenterX() + 200, sb.exactCenterY() + 200)); shot("chart9_computer_big")
+        assertTrue("the computer got bigger", ui { card.scaleX } > 1.1f)
+
+        // Put away: the writing stays on the chart and the finger moves it; opened again tomorrow, it is still there.
+        ui { InkSheet.toggle(act) }; rest(500); shot("chart10_away")
+        assertEquals(InkSheet.Tool.HAND, ui { ink.tool }); assertEquals(4, count())
+        val c0 = ui { map.mapCenter.longitude }; drag(at(.7, .6), at(.4, .6)); rest(500); assertTrue("one finger moves the chart", ui { map.mapCenter.longitude } > c0)
+        val ruler = await<View>("ruler button") { it.contentDescription == "Ruler" && it.isShown }; tap(ruler); rest(200)
+        drag(at(.3, .3), at(.75, .45)); rest(400); shot("chart11_ruler")
+        ui { act.finish() }; rest(1200)
+        val again = open(MapActivity::class.java); rest(2500); shot("chart12_again")
+        assertEquals("kept for next time", 4, JSONArray(ui { again.mapInk!!.exportGround() }).length())
+        ui { again.mapInk!!.clear(); again.finish() }; rest(500)
     }
 }

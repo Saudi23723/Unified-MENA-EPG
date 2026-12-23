@@ -25,11 +25,123 @@ import android.widget.TextView
  */
 @SuppressLint("ViewConstructor", "ClickableViewAccessibility")
 class InkSheet(ctx: Context) : View(ctx) {
-    enum class Tool { HAND, PEN, MARKER, PENCIL, ERASER, RULER, PLANE, NEON, NEON_FADE, HILINE, SHAPE, MEASURE, POLY, POINT, MOVE }
+    enum class Tool { HAND, PEN, MARKER, PENCIL, ERASER, RULER, PLANE, NEON, NEON_FADE, HILINE, SHAPE, MEASURE, POLY, POINT, MOVE, RADIAL, CIRCLE, OFF }
     enum class Shape { LINE, ARROW, RECT, OVAL, TRIANGLE }
 
     private class Mark(val tool: Tool, val color: Int, val pts: ArrayList<Float>, var t: Long = 0L, var w: Float = 1f,
-                       var shape: Shape? = null, var open: Boolean = false)
+                       var shape: Shape? = null, var open: Boolean = false) {
+        /** On a chart: the same points on the ground, or null while the finger is still changing them. */
+        var geo: DoubleArray? = null
+        /** The radius of a circle, in miles. */
+        var nm = 0.0
+        /** The beacon a radial is from. */
+        var nav: Navaids.Navaid? = null
+        /** How many of [pts] are places (the rest is a number or a turn). */
+        val places get() = if (tool == Tool.PLANE || tool == Tool.POINT) 2 else pts.size - pts.size % 2
+        fun copy() = Mark(tool, color, ArrayList(pts), t, w, shape, open).also { it.geo = geo; it.nm = nm; it.nav = nav }
+    }
+
+    /**
+     * The chart under the ink, when there is one: what is written is then pinned to the ground,
+     * lengths and courses are the real ones, and two fingers always move the chart.
+     */
+    var ground: InkGround? = null
+        set(v) { field = v; v?.watchers?.add { follow() } }
+    /** How the chart lay when the points were last put on the screen. */
+    private var seen: InkGround.Shot? = null
+    private var seenMe: org.osmdroid.util.GeoPoint? = null
+
+    /** The chart moved: every mark goes where its ground went. */
+    private fun follow() {
+        val g = ground ?: return
+        if (!g.ready()) return
+        val s = g.now(); val was = seen
+        if (s != was) {
+            if (was != null) for (m in marks) pin(m)
+            seen = s
+            for (m in marks) m.geo?.let { s.place(it, m.pts) }
+            if (marks.isNotEmpty()) invalidate()
+        }
+        // An off-course line without a place set reads from the aeroplane, so it moves when that does.
+        if (marks.any { it.tool == Tool.OFF && it.pts.size == 4 }) { val me = g.me(); if (me != seenMe) { seenMe = me; invalidate() } }
+    }
+
+    private fun pin(m: Mark): DoubleArray? { if (m.geo == null) m.geo = seen?.world(m.pts, m.places); return m.geo }
+    private fun place(m: Mark, i: Int): org.osmdroid.util.GeoPoint? = pin(m)?.let { InkGround.geoOf(it[2 * i], it[2 * i + 1]) }
+
+    /** What is written on the chart, by its places on the ground. */
+    fun exportGround(): String {
+        val a = org.json.JSONArray()
+        for (m in marks) {
+            if (m.tool == Tool.NEON_FADE) continue
+            val g = pin(m) ?: continue
+            val o = org.json.JSONObject().put("tool", m.tool.name).put("c", m.color).put("w", m.w.toDouble()).put("s", m.shape?.name ?: "")
+                .put("g", org.json.JSONArray().apply { g.forEach { put(it) } }).put("nm", m.nm)
+            if (m.pts.size > m.places) o.put("n", m.pts[m.places].toDouble())
+            m.nav?.let { v -> o.put("nav", org.json.JSONObject().put("id", v.id).put("type", v.type).put("name", v.name).put("lat", v.lat).put("lon", v.lon).put("f", v.freq).put("v", v.magVar)) }
+            a.put(o)
+        }
+        return a.toString()
+    }
+
+    fun importGround(text: String) {
+        val a = try { org.json.JSONArray(text) } catch (e: Exception) { return }
+        for (i in 0 until a.length()) {
+            val o = a.optJSONObject(i) ?: continue
+            val t = try { Tool.valueOf(o.optString("tool")) } catch (e: Exception) { continue }
+            val ga = o.optJSONArray("g") ?: continue
+            val g = DoubleArray(ga.length()) { ga.optDouble(it) }
+            if (g.size < 2 || g.size % 2 != 0 || g.any { it.isNaN() }) continue
+            val pts = ArrayList<Float>(); repeat(g.size) { pts.add(0f) }
+            if (o.has("n")) pts.add(o.optDouble("n").toFloat()) else if (t == Tool.POINT || t == Tool.PLANE) pts.add(0f)
+            val sh = o.optString("s").takeIf { it.isNotEmpty() }?.let { try { Shape.valueOf(it) } catch (e: Exception) { null } }
+            val m = Mark(t, o.optInt("c"), pts, w = o.optDouble("w", 1.0).toFloat(), shape = sh)
+            m.geo = g; m.nm = o.optDouble("nm", 0.0)
+            o.optJSONObject("nav")?.let { v -> m.nav = Navaids.Navaid(v.optString("id"), v.optString("type"), v.optString("name"), v.optDouble("lat"), v.optDouble("lon"), v.optDouble("f"), v.optDouble("v")) }
+            if ((t == Tool.RADIAL && m.nav == null) || (t == Tool.CIRCLE && m.nm <= 0)) continue
+            marks.add(m)
+        }
+        seen?.let { s -> for (m in marks) m.geo?.let { s.place(it, m.pts) } }
+        invalidate()
+    }
+
+    /** What the chart knows for the flight computer: the course last drawn, its length and variation, and the aeroplane's speed and fuel. */
+    fun known(act: Activity): Map<String, String> {
+        val out = HashMap<String, String>()
+        val m = marks.lastOrNull { (it.tool == Tool.MEASURE || it.tool == Tool.OFF) && it.pts.size >= 4 || it.tool == Tool.POLY && it.pts.size >= 4 }
+        val a = m?.let { place(it, 0) }; val b = m?.let { place(it, 1) }
+        if (a != null && b != null) {
+            out["tc"] = "%.0f".format(java.util.Locale.US, Nav.bearingTrue(a.latitude, a.longitude, b.latitude, b.longitude))
+            out["dist"] = "%.1f".format(java.util.Locale.US, Nav.distanceNm(a.latitude, a.longitude, b.latitude, b.longitude))
+            out["var"] = "%.0f".format(java.util.Locale.US, -Nav.variation(a.latitude, a.longitude))
+        }
+        val p = AircraftProfile.current(act)
+        if (p.cruiseTas > 0) out["tas"] = "%.0f".format(java.util.Locale.US, p.cruiseTas)
+        if (p.cruiseGph > 0) out["gph"] = "%.1f".format(java.util.Locale.US, p.cruiseGph)
+        return out
+    }
+
+    /** What the last measuring mark says, in words (also for the tests). */
+    var said = ""
+        private set
+    /** Says something short to the pilot, when a tool needs it. */
+    var onSay: ((String) -> Unit)? = null
+    /** Asks for a circle's radius: given what it is, it answers with what it should be. */
+    var onRadius: ((Double, (Double) -> Unit) -> Unit)? = null
+    /** The radius the next circle is given by a tap: the last one used. */
+    var lastNm = 5.0
+    private var offPart = 0
+    private var snapped = false
+    private var toMap = false
+    private var before: List<Mark>? = null
+    private val look = Instrument(ctx.resources.displayMetrics.density)
+
+    /** The finger's place, or the airport it is right on. */
+    private fun onField(x: Float, y: Float): FloatArray {
+        val f = seen?.let { ground?.airportAt(it, x, y) }
+        if ((f != null) != snapped) { snapped = f != null; if (snapped) tick() }
+        return f ?: floatArrayOf(x, y)
+    }
 
     /** Points numbered 1, 2, 3…, and the lengths and courses written on lines; off, just the dots and lines. */
     var numbers = true
@@ -141,7 +253,33 @@ class InkSheet(ctx: Context) : View(ctx) {
         if (e.actionMasked == MotionEvent.ACTION_DOWN) rubbing = stylusErase(e)
         else if (e.actionMasked == MotionEvent.ACTION_MOVE && !rubbing && stylusErase(e)) { rubbing = true; cur = null; removeCallbacks(snap) }
         if (tool == Tool.HAND && !rubbing) return false
-        val x = e.x; val y = e.y
+        val g = ground
+        if (g != null) {
+            follow()
+            if (e.actionMasked == MotionEvent.ACTION_DOWN) { toMap = false; marks.forEach { pin(it) }; before = marks.map { it.copy() } }
+            else if (toMap) { g.touch(e); if (e.actionMasked == MotionEvent.ACTION_UP || e.actionMasked == MotionEvent.ACTION_CANCEL) toMap = false; return true }
+            else if (e.actionMasked == MotionEvent.ACTION_POINTER_DOWN && e.pointerCount == 2 && e.getToolType(0) != MotionEvent.TOOL_TYPE_STYLUS) {
+                // A second finger: this is the chart being moved or zoomed. What the first had begun is taken back.
+                removeCallbacks(snap); cur = null; moving = null; held = false; rubbing = false; snapped = false
+                before?.let { marks.clear(); marks.addAll(it) }
+                seen?.let { s -> for (m in marks) m.geo?.let { w -> s.place(w, m.pts) } }
+                toMap = true
+                val down = MotionEvent.obtain(e.downTime, e.eventTime, MotionEvent.ACTION_DOWN, e.getX(0), e.getY(0), 0)
+                g.touch(down); down.recycle(); g.touch(e)
+                invalidate(); return true
+            }
+        }
+        val used = write(e)
+        // What the finger changed is pinned to the ground afresh.
+        if (g != null) { cur?.geo = null; moving?.geo = null }
+        return used
+    }
+
+    private fun write(e: MotionEvent): Boolean {
+        val g = ground
+        val x: Float; val y: Float
+        if (g != null && !rubbing && (tool == Tool.MEASURE || tool == Tool.POLY || tool == Tool.CIRCLE || tool == Tool.OFF)) { val q = onField(e.x, e.y); x = q[0]; y = q[1] }
+        else { x = e.x; y = e.y }
         if (rubbing) {
             when (e.actionMasked) {
                 MotionEvent.ACTION_DOWN -> { parent?.requestDisallowInterceptTouchEvent(true); erase(x, y) }
@@ -160,8 +298,9 @@ class InkSheet(ctx: Context) : View(ctx) {
                     Tool.ERASER -> erase(x, y)
                     Tool.MEASURE -> {
                         // A tap on a measured line's middle asks how long it really is, to set the scale.
-                        val hit = marks.lastOrNull { m -> m.tool == Tool.MEASURE && m.pts.size >= 4 &&
-                            Math.hypot(((m.pts[0] + m.pts[2]) / 2 - x).toDouble(), ((m.pts[1] + m.pts[3]) / 2 - y).toDouble()) < 26 * d }
+                        val hit = if (g != null) null else marks.lastOrNull { m -> m.tool == Tool.MEASURE && m.pts.size >= 4 && (
+                            Math.hypot(((m.pts[0] + m.pts[2]) / 2 - x).toDouble(), ((m.pts[1] + m.pts[3]) / 2 - y).toDouble()) < 26 * d ||
+                            look.beside(m.pts[0], m.pts[1], m.pts[2], m.pts[3], 2).let { q -> Math.abs(q[0] - x) < 60 * d && Math.abs(q[1] - y) < 22 * d }) }
                         if (hit != null) {
                             onScale?.invoke(Math.hypot((hit.pts[2] - hit.pts[0]).toDouble(), (hit.pts[3] - hit.pts[1]).toDouble()).toFloat())
                             cur = null
@@ -177,6 +316,29 @@ class InkSheet(ctx: Context) : View(ctx) {
                     }
                     // A point: a dot where the finger lands, numbered in turn when numbers are on.
                     Tool.POINT -> { marks.add(Mark(Tool.POINT, color, arrayListOf(x, y, (marks.count { it.tool == Tool.POINT } + 1).toFloat()), w = size)); undone.clear() }
+                    // A radial: from the beacon the finger lands on, out to wherever it is drawn.
+                    Tool.RADIAL -> {
+                        val v = seen?.let { g?.vorNear(it, x, y) }
+                        if (v == null) { onSay?.invoke("Start on a VOR, then drag to your place"); cur = null }
+                        else {
+                            val q = seen!!.screen(v.lat, v.lon); tick()
+                            cur = Mark(Tool.RADIAL, color, arrayListOf(q[0], q[1], x, y), w = size).also { it.nav = v; marks.add(it); undone.clear() }
+                        }
+                    }
+                    // A circle: a tap gives the usual radius, a drag sets it, a tap on its reading asks for it.
+                    Tool.CIRCLE -> {
+                        val hit = marks.lastOrNull { m -> m.tool == Tool.CIRCLE && ringTop(m).let { q -> Math.abs(q[0] - e.x) < 44 * d && Math.abs(q[1] - e.y) < 20 * d } }
+                        if (hit != null) { cur = null; onRadius?.invoke(hit.nm) { v -> if (v > 0) { hit.nm = v; lastNm = v; invalidate() } } }
+                        else cur = Mark(Tool.CIRCLE, color, arrayListOf(x, y), w = size).also { it.nm = lastNm; marks.add(it); undone.clear() }
+                    }
+                    // Off course: drag the course that was planned, then touch where the aeroplane is.
+                    Tool.OFF -> {
+                        val m = marks.lastOrNull { it.tool == Tool.OFF }
+                        val part = m?.let { o -> (0 until o.pts.size / 2).firstOrNull { Math.hypot((o.pts[2 * it] - e.x).toDouble(), (o.pts[2 * it + 1] - e.y).toDouble()) < 22 * d } }
+                        if (m != null && part != null) { cur = m; offPart = part }
+                        else if (m != null && m.pts.size == 4) { m.pts.add(e.x); m.pts.add(e.y); cur = m; offPart = 2 }
+                        else { cur = Mark(Tool.OFF, color, arrayListOf(x, y, x, y), w = size).also { marks.add(it); undone.clear() }; offPart = 1 }
+                    }
                     // Move: the nearest mark under the finger is picked up and follows it.
                     Tool.MOVE -> { moving = marks.lastOrNull { m -> near(m, x, y) < 28 * d }; mx = x; my = y; if (moving != null) tick() }
                     Tool.SHAPE, Tool.HILINE -> cur = Mark(tool, color, arrayListOf(x, y, x, y), w = size,
@@ -191,12 +353,21 @@ class InkSheet(ctx: Context) : View(ctx) {
                     Tool.MEASURE, Tool.SHAPE -> cur?.let { m -> if (m.pts.size >= 4) { m.pts[2] = x; m.pts[3] = y } }
                     Tool.MOVE -> moving?.let { m ->
                         val dx = x - mx; val dy = y - my
-                        val n = if (m.tool == Tool.PLANE || m.tool == Tool.POINT) 2 else m.pts.size - m.pts.size % 2
-                        var i = 0
+                        val n = m.places
+                        // A radial stays on its beacon; only its far end is moved.
+                        var i = if (m.tool == Tool.RADIAL) 2 else 0
                         while (i + 1 < n) { m.pts[i] += dx; m.pts[i + 1] += dy; i += 2 }
                         mx = x; my = y
                     }
                     Tool.POINT -> {}
+                    Tool.RADIAL -> cur?.let { m -> m.pts[2] = x; m.pts[3] = y }
+                    Tool.CIRCLE -> cur?.let { m ->
+                        val a = seen?.geo(m.pts[0], m.pts[1]); val b = seen?.geo(x, y)
+                        if (a != null && b != null && Math.hypot((x - m.pts[0]).toDouble(), (y - m.pts[1]).toDouble()) > 16 * d) {
+                            val r = g!!.nm(a, b); m.nm = maxOf(0.1, if (r < 20) Math.round(r * 10) / 10.0 else Math.round(r).toDouble()); lastNm = m.nm
+                        }
+                    }
+                    Tool.OFF -> cur?.let { m -> if (m.pts.size > 2 * offPart + 1) { m.pts[2 * offPart] = if (offPart == 2) e.x else x; m.pts[2 * offPart + 1] = if (offPart == 2) e.y else y } }
                     Tool.POLY -> cur?.let { m -> if (m.pts.size >= 2) { m.pts[m.pts.size - 2] = x; m.pts[m.pts.size - 1] = y } }
                     // The straight highlighter: a bar from where it starts to the finger, laid level when it
                     // is nearly level, as one runs it under a line of text.
@@ -250,14 +421,43 @@ class InkSheet(ctx: Context) : View(ctx) {
                 moving = null
                 cur?.let { if (it.tool == Tool.NEON_FADE) it.t = SystemClock.uptimeMillis() }
                 // A shape too small to be meant is a slip of the finger.
-                cur?.let { m -> if ((m.tool == Tool.SHAPE || m.tool == Tool.MEASURE || m.tool == Tool.HILINE) && m.pts.size >= 4 &&
+                cur?.let { m -> if ((m.tool == Tool.SHAPE || m.tool == Tool.MEASURE || m.tool == Tool.HILINE || m.tool == Tool.RADIAL || (m.tool == Tool.OFF && offPart < 2)) && m.pts.size >= 4 &&
                     Math.hypot((m.pts[2] - m.pts[0]).toDouble(), (m.pts[3] - m.pts[1]).toDouble()) < 6 * d) marks.remove(m) }
+                // On a chart a box or a circle becomes its outline, so it turns and grows with the ground.
+                if (g != null) cur?.let { m -> outline(m); m.geo = null }
                 if (tool != Tool.POLY) cur = null
+                snapped = false
                 wasLevel = false
             }
         }
         invalidate()
         return true
+    }
+
+    private fun outline(m: Mark) {
+        if (m.pts.size < 4) return
+        val l = minOf(m.pts[0], m.pts[2]); val r = maxOf(m.pts[0], m.pts[2]); val t = minOf(m.pts[1], m.pts[3]); val b = maxOf(m.pts[1], m.pts[3])
+        val q = when (m.shape) {
+            Shape.RECT -> listOf(l, t, r, t, r, b, l, b, l, t)
+            Shape.TRIANGLE -> listOf((l + r) / 2, t, r, b, l, b, (l + r) / 2, t)
+            Shape.OVAL -> (0..72).flatMap { i -> val a = Math.toRadians(i * 5.0); listOf(((l + r) / 2 + (r - l) / 2 * Math.cos(a)).toFloat(), ((t + b) / 2 + (b - t) / 2 * Math.sin(a)).toFloat()) }
+            else -> return
+        }
+        m.shape = null; m.pts.clear(); m.pts.addAll(q)
+    }
+
+    /** A circle's points on the screen: every five degrees around its middle, at its radius over the ground. */
+    private fun ring(m: Mark): FloatArray {
+        val s = seen ?: return floatArrayOf(); val c = place(m, 0) ?: return floatArrayOf()
+        val out = FloatArray(146)
+        for (i in 0..72) { val q = Nav.destination(c.latitude, c.longitude, i * 5.0, m.nm).let { s.screen(it.latitude, it.longitude) }; out[2 * i] = q[0]; out[2 * i + 1] = q[1] }
+        return out
+    }
+
+    /** Where a circle's reading stands: over its highest point on the screen. */
+    private fun ringTop(m: Mark): FloatArray {
+        val r = ring(m); if (r.isEmpty()) return floatArrayOf(-9999f, -9999f)
+        return floatArrayOf(m.pts[0], (0..72).minOf { r[2 * it + 1] } - 17 * d)
     }
 
     /**
@@ -386,6 +586,11 @@ class InkSheet(ctx: Context) : View(ctx) {
                 null -> Float.MAX_VALUE
             }
         }
+        if (m.tool == Tool.CIRCLE) {
+            val r = ring(m); var best = Math.hypot((p[0] - x).toDouble(), (p[1] - y).toDouble()).toFloat()
+            var i = 2; while (i + 1 < r.size) { best = minOf(best, distSeg(x, y, r[i - 2], r[i - 1], r[i], r[i + 1])); i += 2 }
+            return best
+        }
         if (p.size == 2) return Math.hypot((p[0] - x).toDouble(), (p[1] - y).toDouble()).toFloat()
         var best = Float.MAX_VALUE
         var i = 2
@@ -405,6 +610,7 @@ class InkSheet(ctx: Context) : View(ctx) {
     private var my = 0f
 
     override fun onDraw(c: Canvas) {
+        if (ground != null && seen == null) { follow(); if (seen == null) return }
         val now = SystemClock.uptimeMillis()
         var live = false
         val it = marks.iterator()
@@ -414,6 +620,9 @@ class InkSheet(ctx: Context) : View(ctx) {
             if (m.tool == Tool.NEON_FADE && m.t > 0 && now - m.t > 4000) { it.remove(); continue }
             if (m.shape != null) { drawShape(c, m); continue }
             if (m.tool == Tool.MEASURE) { drawMeasure(c, m); continue }
+            if (m.tool == Tool.RADIAL) { drawRadial(c, m); continue }
+            if (m.tool == Tool.CIRCLE) { drawCircle(c, m); continue }
+            if (m.tool == Tool.OFF) { drawOff(c, m); continue }
             if (m.tool == Tool.POINT) {
                 f.style = Paint.Style.FILL; f.color = 0xFFFFFFFF.toInt()
                 c.drawCircle(m.pts[0], m.pts[1], 7 * d * maxOf(0.7f, m.w), f)
@@ -511,33 +720,102 @@ class InkSheet(ctx: Context) : View(ctx) {
         tx.color = color; c.drawText(s, x, y, tx)
     }
 
-    /** Connect two points: the line, a dot at each end, its length and its course. A tap on the label sets the scale. */
+    private fun miles(nm: Double) = when {
+        nm < 1 -> "%.2f NM".format(nm)
+        nm < 100 -> "%.1f NM".format(nm)
+        else -> "%.0f NM".format(nm)
+    }
+    private fun dots(vararg s: String) = s.filter { it.isNotEmpty() }.joinToString(" · ")
+
+    /** Connect two points: the line, a knob at each end, its length and its course. Over a picture, a tap on the reading sets the scale. */
     private fun drawMeasure(c: Canvas, m: Mark) {
         if (m.pts.size < 4) return
-        p.pathEffect = null; p.style = Paint.Style.STROKE; p.color = m.color; p.strokeWidth = 2.4f * d; p.strokeCap = Paint.Cap.ROUND
-        c.drawLine(m.pts[0], m.pts[1], m.pts[2], m.pts[3], p)
-        f.style = Paint.Style.FILL; f.color = m.color
-        c.drawCircle(m.pts[0], m.pts[1], 5 * d, f); c.drawCircle(m.pts[2], m.pts[3], 5 * d, f)
-        val l = Math.hypot((m.pts[2] - m.pts[0]).toDouble(), (m.pts[3] - m.pts[1]).toDouble()).toFloat()
+        val (x0, y0, x1, y1) = m.pts
+        look.line(c, x0, y0, x1, y1, m.color); look.knob(c, x0, y0, m.color); look.knob(c, x1, y1, m.color)
+        val l = Math.hypot((x1 - x0).toDouble(), (y1 - y0).toDouble()).toFloat()
         if (l < 6 * d || !numbers) return
-        label(c, len(l) + "  ·  " + bearing(m.pts[0], m.pts[1], m.pts[2], m.pts[3]) + (if (pxPerNm > 0) "" else "  · tap to set scale"),
-            (m.pts[0] + m.pts[2]) / 2 + 8 * d, (m.pts[1] + m.pts[3]) / 2 - 8 * d, m.color)
+        val q = look.beside(x0, y0, x1, y1, 2)
+        val g = ground; val a = if (g != null) place(m, 0) else null; val b = if (g != null) place(m, 1) else null
+        if (g != null && a != null && b != null) {
+            val nm = g.nm(a, b); said = dots(miles(nm), Nav.deg(g.magnetic(a, b)) + "M", g.time(nm))
+            look.pill(c, q[0], q[1], miles(nm), dots(Nav.deg(g.magnetic(a, b)) + "M", Nav.deg(Nav.bearingTrue(a.latitude, a.longitude, b.latitude, b.longitude)) + "T", g.time(nm)))
+        } else look.pill(c, q[0], q[1], len(l), bearing(x0, y0, x1, y1) + (if (pxPerNm > 0) "" else " · tap to set scale"))
     }
 
     /** The line tool: each leg's course and length, and the total at the end. */
     private fun drawLegs(c: Canvas, m: Mark) {
-        f.style = Paint.Style.FILL; f.color = m.color
-        if (!numbers) { for (i in 0 until m.pts.size / 2) c.drawCircle(m.pts[2 * i], m.pts[2 * i + 1], 4.5f * d, f); return }
-        var total = 0f
         val n = m.pts.size / 2
-        for (i in 0 until n) c.drawCircle(m.pts[2 * i], m.pts[2 * i + 1], 4.5f * d, f)
+        for (i in 0 until n) look.knob(c, m.pts[2 * i], m.pts[2 * i + 1], m.color, 5f)
+        if (!numbers) return
+        val g = ground
+        var total = 0f; var way = 0.0
         for (i in 1 until n) {
             val x0 = m.pts[2 * i - 2]; val y0 = m.pts[2 * i - 1]; val x1 = m.pts[2 * i]; val y1 = m.pts[2 * i + 1]
             val l = Math.hypot((x1 - x0).toDouble(), (y1 - y0).toDouble()).toFloat()
             total += l
-            if (l > 30 * d) label(c, bearing(x0, y0, x1, y1) + "  " + len(l), (x0 + x1) / 2 + 6 * d, (y0 + y1) / 2 - 6 * d, m.color)
+            val a = if (g != null) place(m, i - 1) else null; val b = if (g != null) place(m, i) else null
+            val nm = if (g != null && a != null && b != null) g.nm(a, b) else 0.0
+            way += nm
+            if (l <= 44 * d) continue
+            val q = look.beside(x0, y0, x1, y1, 2)
+            if (g != null && a != null && b != null) look.pill(c, q[0], q[1], miles(nm), dots(Nav.deg(g.magnetic(a, b)) + "M", g.time(nm)))
+            else look.pill(c, q[0], q[1], len(l), bearing(x0, y0, x1, y1))
         }
-        if (n > 2) label(c, "Σ " + len(total), m.pts[2 * n - 2] + 10 * d, m.pts[2 * n - 1] + 22 * d, m.color)
+        if (g != null) said = dots(miles(way), g.time(way))
+        if (n > 2) {
+            val x = m.pts[2 * n - 2]; val y = m.pts[2 * n - 1] + 30 * d
+            if (g != null) look.pill(c, x, y, "Total " + miles(way), g.time(way)) else look.pill(c, x, y, "Total " + len(total))
+        }
+    }
+
+    /** A radial: which one it is, how far out, and the course to the station. */
+    private fun drawRadial(c: Canvas, m: Mark) {
+        val v = m.nav ?: return; val g = ground ?: return; val b = place(m, 1) ?: return
+        val (x0, y0, x1, y1) = m.pts
+        look.line(c, x0, y0, x1, y1, m.color); look.knob(c, x0, y0, Instrument.GREY, 5f); look.knob(c, x1, y1, m.color)
+        // The station's own variation: the one its compass rose is set to, which is what the needle shows.
+        val r = (Nav.bearingTrue(v.lat, v.lon, b.latitude, b.longitude) - (if (v.magVar != 0.0) v.magVar else Nav.variation(v.lat, v.lon)) + 360) % 360
+        val nm = Nav.distanceNm(v.lat, v.lon, b.latitude, b.longitude)
+        val R = Nav.deg(r).dropLast(1)
+        said = "${v.id} R-$R · ${miles(nm)}"
+        if (numbers) look.pill(c, x1, y1 - 34 * d, "${v.id} R-$R", "${miles(nm)} · to it ${Nav.deg((r + 180) % 360)}")
+    }
+
+    private fun drawCircle(c: Canvas, m: Mark) {
+        val r = ring(m); if (r.isEmpty()) return
+        val path = Path().apply { moveTo(r[0], r[1]); var i = 2; while (i + 1 < r.size) { lineTo(r[i], r[i + 1]); i += 2 }; close() }
+        f.style = Paint.Style.FILL; f.color = (m.color and 0x00FFFFFF) or 0x14000000; c.drawPath(path, f)
+        look.path(c, path, m.color, 2.2f); look.knob(c, m.pts[0], m.pts[1], m.color, 4.5f)
+        said = miles(m.nm)
+        if (numbers) { val q = ringTop(m); look.pill(c, q[0], q[1], if (m.nm == Math.floor(m.nm)) "%.0f NM".format(m.nm) else miles(m.nm)) }
+    }
+
+    /**
+     * Off course: the course as planned (dashed), the way really made from the start to where the
+     * aeroplane is, and the way from there straight to the destination: how far off, how much to turn.
+     */
+    private fun drawOff(c: Canvas, m: Mark) {
+        val g = ground ?: return
+        if (m.pts.size < 4) return
+        val a = place(m, 0) ?: return; val b = place(m, 1) ?: return
+        val x0 = m.pts[0]; val y0 = m.pts[1]; val x1 = m.pts[2]; val y1 = m.pts[3]
+        look.line(c, x0, y0, x1, y1, m.color, 2f, dashed = true)
+        val at = if (m.pts.size >= 6) place(m, 2) else g.me()
+        if (at != null) {
+            val q = if (m.pts.size >= 6) floatArrayOf(m.pts[4], m.pts[5]) else seen!!.screen(at.latitude, at.longitude)
+            look.line(c, x0, y0, q[0], q[1], Instrument.AMBER); look.line(c, q[0], q[1], x1, y1, Instrument.GREEN)
+            look.knob(c, x0, y0, m.color); look.knob(c, x1, y1, m.color); look.knob(c, q[0], q[1], Instrument.AMBER)
+            val off = Nav.crossTrack(a.latitude, a.longitude, b.latitude, b.longitude, at.latitude, at.longitude)
+            val made = Nav.bearingTrue(a.latitude, a.longitude, at.latitude, at.longitude)
+            val turn = Math.round((Nav.bearingTrue(at.latitude, at.longitude, b.latitude, b.longitude) - made + 540) % 360 - 180).toInt()
+            val l1 = if (Math.abs(off) < 0.05) "On course" else miles(Math.abs(off)) + (if (off > 0) " right" else " left")
+            val l2 = (if (turn == 0) "Hold" else "Turn ${Math.abs(turn)}° " + (if (turn > 0) "right" else "left")) + " → " + Nav.deg(g.magnetic(at, b)) + "M"
+            said = "$l1 · $l2"
+            if (numbers) look.pill(c, q[0], q[1] - 42 * d, l1, l2, dots(miles(g.nm(at, b)) + " to go", g.time(g.nm(at, b))))
+        } else {
+            look.knob(c, x0, y0, m.color); look.knob(c, x1, y1, m.color)
+            if (cur !== m) { val q = look.beside(x0, y0, x1, y1, 1); look.pill(c, q[0], q[1], "Now tap where you are") }
+        }
     }
 
     private fun plane(c: Canvas, x: Float, y: Float, rot: Float, color: Int, w: Float = 1f) {
@@ -580,20 +858,47 @@ class InkSheet(ctx: Context) : View(ctx) {
 
         fun barShown(host: FrameLayout) = host.findViewWithTag<FrameLayout>(TAG)?.findViewWithTag<View>("ink_holder")?.visibility == View.VISIBLE
 
+        /**
+         * Puts the palette over a chart away. What was written stays on the chart, pinned to the ground,
+         * and is kept for next time; the finger moves the chart again.
+         */
+        private fun shut(content: FrameLayout, box: View, act: Activity) {
+            content.removeView(box)
+            val host = act as? InkHost ?: return
+            host.mapInk?.let { ink ->
+                ink.endPoly(); ink.tool = Tool.HAND; ink.onBegin = null; ink.onSay = null; ink.onRadius = null
+                (ink.parent as? ViewGroup)?.let { p -> p.findViewWithTag<View>("ink_plotter")?.let { p.removeView(it) } }
+            }
+            host.keepInk()
+        }
+
         /** Opens the palette over the screen, or over [host] — a full-screen picture, say (or closes it when open). */
         fun toggle(act: Activity, host: FrameLayout? = null) {
             val content = host ?: act.findViewById<FrameLayout>(android.R.id.content) ?: return
             content.findViewWithTag<View>(TAG)?.let {
                 if (host != null) { showBar(host, !barShown(host)); return }
-                content.removeView(it); return
+                shut(content, it, act); return
             }
             val dd = act.resources.displayMetrics.density
             fun dp(v: Int) = (v * dd).toInt()
             val prefs = VaultLock.prefs(act)
             val box = FrameLayout(act).apply { tag = TAG; elevation = dp(30).toFloat() }
-            val ink = InkSheet(act).apply { color = prefs.getInt("ink_color", 0xFFFF3B30.toInt()); pxPerNm = scaleNm }
-            box.addView(ink, FrameLayout.LayoutParams(-1, -1))
+            // On a chart the sheet is the chart's own, lying on it under the buttons; elsewhere a new one over the screen.
+            val chart = if (host == null) (act as? InkHost)?.mapInk?.takeIf { it.ground != null } else null
+            val ink = (chart ?: InkSheet(act)).apply { color = prefs.getInt("ink_color", 0xFFFF3B30.toInt()); if (chart == null) pxPerNm = scaleNm else tool = Tool.PEN }
+            if (chart == null) box.addView(ink, FrameLayout.LayoutParams(-1, -1))
             var plotter: PlotterSheet? = null
+            fun laid(v: View) { val p = if (chart != null) ink.parent as ViewGroup else box; p.addView(v, p.indexOfChild(ink) + 1, FrameLayout.LayoutParams(-1, -1)) }
+            ink.onSay = { t -> android.widget.Toast.makeText(act, t, android.widget.Toast.LENGTH_SHORT).show() }
+            ink.onRadius = { was, done ->
+                val field = android.widget.EditText(act).apply {
+                    inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL
+                    setText(if (was == Math.floor(was)) "%.0f".format(was) else "%.1f".format(java.util.Locale.US, was)); selectAll()
+                }
+                android.app.AlertDialog.Builder(act).setTitle("Radius, nautical miles").setView(field)
+                    .setPositiveButton("OK") { _, _ -> field.text.toString().replace(',', '.').toDoubleOrNull()?.let { if (it in 0.1..500.0) done(it) } }
+                    .setNegativeButton("Cancel", null).show()
+            }
             // A measured line, told its real length, sets the scale for every reading after it.
             ink.onScale = { px ->
                 val field = android.widget.EditText(act).apply {
@@ -699,17 +1004,22 @@ class InkSheet(ctx: Context) : View(ctx) {
             ink.shape = try { Shape.valueOf(prefs.getString("ink_shape", "LINE") ?: "LINE") } catch (e: Exception) { Shape.LINE }
             val names = mapOf(Tool.HAND to "Hand", Tool.PEN to "Pen", Tool.MARKER to "Marker", Tool.SHAPE to "Shapes", Tool.ERASER to "Eraser",
                 Tool.MOVE to "Select", Tool.RULER to "Ruler", Tool.POINT to "Points", Tool.MEASURE to "Measure", Tool.POLY to "Route",
-                Tool.PLANE to "Airplane", Tool.NEON_FADE to "Laser")
+                Tool.PLANE to "Airplane", Tool.NEON_FADE to "Laser", Tool.RADIAL to "VOR radial", Tool.CIRCLE to "NM circle", Tool.OFF to "Off course")
             val tiles = ArrayList<View>()
             var handBtn: View? = null
             for ((t, res) in listOf(Tool.HAND to R.drawable.ic_tool_hand, Tool.PEN to R.drawable.ic_tool_pen, Tool.MARKER to R.drawable.ic_tool_highlight,
                 Tool.SHAPE to (shapeIcon[ink.shape] ?: R.drawable.ic_tool_shapes),
                 Tool.ERASER to R.drawable.ic_tool_eraser, Tool.MOVE to R.drawable.ic_tool_select, Tool.RULER to R.drawable.ic_ruler,
                 Tool.POINT to R.drawable.ic_tool_point, Tool.MEASURE to R.drawable.ic_tool_measure, Tool.POLY to R.drawable.ic_tool_poly, Tool.PLANE to R.drawable.ic_tool_plane,
+                Tool.RADIAL to R.drawable.ic_tool_radial, Tool.CIRCLE to R.drawable.ic_tool_circle, Tool.OFF to R.drawable.ic_tool_offcourse,
                 Tool.NEON_FADE to R.drawable.ic_tool_neon_fade)) {
+                // The chart has its own ruler and its own aeroplane; the miles and the beacons are only on a chart.
+                if (if (chart != null) t == Tool.RULER || t == Tool.PLANE else t == Tool.RADIAL || t == Tool.CIRCLE || t == Tool.OFF) continue
                 toolRes[t] = res
                 val v = icon(res) {
                     ink.endPoly(); ink.tool = t; mark()
+                    if (t == Tool.OFF) ink.onSay?.invoke("Drag your planned course, then tap where you are")
+                    if (t == Tool.RADIAL) ink.onSay?.invoke("Start on a VOR and drag to your place")
                     if (t == Tool.SHAPE) { shapes.visibility = if (shapes.visibility == View.VISIBLE) View.GONE else View.VISIBLE; placeTray() }
                     else { shapes.visibility = View.GONE; closeTray() }
                 }
@@ -743,9 +1053,9 @@ class InkSheet(ctx: Context) : View(ctx) {
             val plotBtn = icon(R.drawable.ic_tool_plotter) {}
             plotBtn.setOnClickListener {
                 val pl = plotter
-                if (pl != null) { box.removeView(pl); plotter = null; plotBtn.background = null }
+                if (pl != null) { (pl.parent as? ViewGroup)?.removeView(pl); plotter = null; plotBtn.background = null }
                 else {
-                    plotter = PlotterSheet(act, ink).also { box.addView(it, 1, FrameLayout.LayoutParams(-1, -1)) }
+                    plotter = PlotterSheet(act, ink).also { it.tag = "ink_plotter"; laid(it) }
                     plotBtn.background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0x552D8CFF) }
                     closeTray()
                 }
@@ -757,7 +1067,7 @@ class InkSheet(ctx: Context) : View(ctx) {
                 val c0 = calc
                 if (c0 != null) { box.removeView(c0); calc = null; calcBtn.background = null }
                 else {
-                    calc = FlightCalc.card(act).also { box.addView(it, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.START).apply { setMargins(dp(12), dp(90), 0, 0) }) }
+                    calc = FlightCalc.card(act, if (chart != null) chart.known(act) else emptyMap()).also { box.addView(it, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.START).apply { setMargins(dp(12), dp(90), 0, 0) }) }
                     calcBtn.background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0x552D8CFF) }
                     closeTray()
                 }
@@ -770,7 +1080,7 @@ class InkSheet(ctx: Context) : View(ctx) {
             windBtn.setOnClickListener {
                 if (wind != null) closeWind()
                 else {
-                    wind = WindSide(act) { closeWind() }.also { box.addView(it, 1, FrameLayout.LayoutParams(-1, -1)) }
+                    wind = WindSide(act, if (chart != null) AircraftProfile.current(act).cruiseTas.toFloat().takeIf { it > 0 } ?: 150f else 150f) { closeWind() }.also { box.addView(it, if (chart != null) 0 else 1, FrameLayout.LayoutParams(-1, -1)) }
                     windBtn.background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0x552D8CFF) }
                     closeTray()
                 }
@@ -828,7 +1138,7 @@ class InkSheet(ctx: Context) : View(ctx) {
             bar.addView(curBtn, LinearLayout.LayoutParams(dp(46), dp(46)).apply { marginEnd = dp(6) })
             bar.addView(swatch, LinearLayout.LayoutParams(dp(26), dp(26)).apply { marginStart = dp(4); marginEnd = dp(8) })
             bar.addView(icon(R.drawable.ic_undo) { ink.undo() }, LinearLayout.LayoutParams(dp(40), dp(40)))
-            bar.addView(icon(R.drawable.ic_check) { closeTray(); if (host != null) showBar(host, false) else (box.parent as? ViewGroup)?.removeView(box) }.apply {
+            bar.addView(icon(R.drawable.ic_check) { closeTray(); if (host != null) showBar(host, false) else shut(content, box, act) }.apply {
                 background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0x332D8CFF) }
             }, LinearLayout.LayoutParams(dp(40), dp(40)).apply { marginStart = dp(4) })
             mark()
@@ -873,128 +1183,105 @@ class InkSheet(ctx: Context) : View(ctx) {
 
 
 /**
- * A plotter laid over the picture, as on the paper chart: a straightedge with a scale and a
- * protractor on it. One finger slides it, two fingers turn it and size it to the chart's own scale.
- * The protractor reads the course straight off: line the straightedge along the course with the
- * centre hole on a meridian, and the degrees under the meridian are the true course.
+ * A plotter laid over the picture or the chart: a slim straightedge between two ends, and a compass
+ * rose around the first. Each end is put where it belongs with a finger, or the whole of it slid by
+ * its middle. On a chart it lies on the ground, moves with it, and reads the real miles and the
+ * magnetic and true courses; over a picture it reads by the scale that was set, north up.
  */
 @SuppressLint("ViewConstructor", "ClickableViewAccessibility")
 class PlotterSheet(ctx: Context, private val sheet: InkSheet) : View(ctx) {
     private val d = ctx.resources.displayMetrics.density
-    private var cx = 0f
-    private var cy = 0f
-    private var ang = 0f
-    private var len = 300 * d
+    private val look = Instrument(d)
+    /** The two ends on the screen: x, y, x, y. */
+    private val pts = arrayListOf(0f, 0f, 0f, 0f)
+    private var geo: DoubleArray? = null
+    private var seen: InkGround.Shot? = null
     private var placed = false
-    private val body = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val ln = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = 0xFF0A2540.toInt() }
-    private val tx = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF0A2540.toInt(); textAlign = Paint.Align.CENTER; textSize = 9.5f * ctx.resources.displayMetrics.density }
-
-    private var mode = 0 // 0 none, 1 move, 2 turn
+    private var hold = 0 // 0 none, 1 the first end, 2 the second, 3 the whole
     private var lx = 0f
     private var ly = 0f
-    private var a0 = 0f
-    private var d0 = 0f
-    private var ang0 = 0f
-    private var len0 = 0f
+    private val watch: () -> Unit = { follow() }
 
-    private fun local(x: Float, y: Float): Pair<Float, Float> {
-        val r = Math.toRadians(-ang.toDouble())
-        val dx = x - cx; val dy = y - cy
-        return ((dx * Math.cos(r) - dy * Math.sin(r)).toFloat()) to ((dx * Math.sin(r) + dy * Math.cos(r)).toFloat())
+    override fun onAttachedToWindow() { super.onAttachedToWindow(); sheet.ground?.watchers?.add(watch) }
+    override fun onDetachedFromWindow() { super.onDetachedFromWindow(); sheet.ground?.watchers?.remove(watch) }
+
+    private fun follow() {
+        val s = sheet.ground?.takeIf { it.ready() }?.now() ?: return
+        if (s == seen || !placed) { seen = s; return }
+        val g = geo ?: seen?.world(pts, 4) ?: return
+        geo = g; seen = s; s.place(g, pts); invalidate()
     }
 
-    private fun inside(x: Float, y: Float): Boolean {
-        val (u, v) = local(x, y)
-        val h = 34 * d
-        return (Math.abs(u) <= len / 2 && v >= -4 * d && v <= h) || (v < 0 && Math.hypot(u.toDouble(), v.toDouble()) <= len * 0.36)
+    private fun first() {
+        if (placed || width == 0) return
+        val r = minOf(width * 0.3f, 120 * d)
+        pts[0] = width / 2f - r; pts[1] = height * 0.5f + r * 0.6f; pts[2] = width / 2f + r; pts[3] = height * 0.5f - r * 0.6f
+        placed = true
+        sheet.ground?.takeIf { it.ready() }?.let { seen = it.now() }
+    }
+
+    private fun off(x: Float, y: Float): Float {
+        val dx = pts[2] - pts[0]; val dy = pts[3] - pts[1]; val l2 = dx * dx + dy * dy
+        val t = if (l2 == 0f) 0f else (((x - pts[0]) * dx + (y - pts[1]) * dy) / l2).coerceIn(0f, 1f)
+        return Math.hypot((pts[0] + t * dx - x).toDouble(), (pts[1] + t * dy - y).toDouble()).toFloat()
     }
 
     override fun onTouchEvent(e: MotionEvent): Boolean {
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
-                if (!inside(e.x, e.y)) return false
-                mode = 1; lx = e.x; ly = e.y
+                follow()
+                val a = Math.hypot((e.x - pts[0]).toDouble(), (e.y - pts[1]).toDouble()); val b = Math.hypot((e.x - pts[2]).toDouble(), (e.y - pts[3]).toDouble())
+                hold = if (minOf(a, b) < 24 * d) (if (b <= a) 2 else 1) else if (off(e.x, e.y) < 18 * d) 3 else 0
+                if (hold == 0) return false
+                lx = e.x; ly = e.y
                 parent?.requestDisallowInterceptTouchEvent(true)
             }
-            MotionEvent.ACTION_POINTER_DOWN -> if (e.pointerCount == 2) {
-                mode = 2
-                a0 = Math.toDegrees(Math.atan2((e.getY(1) - e.getY(0)).toDouble(), (e.getX(1) - e.getX(0)).toDouble())).toFloat()
-                d0 = Math.hypot((e.getX(1) - e.getX(0)).toDouble(), (e.getY(1) - e.getY(0)).toDouble()).toFloat()
-                ang0 = ang; len0 = len
-            }
-            MotionEvent.ACTION_MOVE -> {
-                if (mode == 1 && e.pointerCount == 1) { cx += e.x - lx; cy += e.y - ly; lx = e.x; ly = e.y }
-                else if (mode == 2 && e.pointerCount >= 2) {
-                    val a = Math.toDegrees(Math.atan2((e.getY(1) - e.getY(0)).toDouble(), (e.getX(1) - e.getX(0)).toDouble())).toFloat()
-                    val dd = Math.hypot((e.getX(1) - e.getX(0)).toDouble(), (e.getY(1) - e.getY(0)).toDouble()).toFloat()
-                    ang = ang0 + (a - a0)
-                    // A turn within a degree of square to the screen settles on it.
-                    val sq = Math.round(ang / 90f) * 90f
-                    if (Math.abs(ang - sq) < 1.2f) ang = sq
-                    if (d0 > 0) len = (len0 * dd / d0).coerceIn(120 * d, 1400 * d)
+            MotionEvent.ACTION_MOVE -> if (hold != 0) {
+                follow()
+                if (hold == 3) { for (i in 0..1) { pts[2 * i] += e.x - lx; pts[2 * i + 1] += e.y - ly } }
+                else {
+                    // An end put right on an airport settles on its middle.
+                    val q = seen?.let { sheet.ground?.airportAt(it, e.x, e.y) } ?: floatArrayOf(e.x, e.y)
+                    pts[2 * hold - 2] = q[0]; pts[2 * hold - 1] = q[1]
                 }
+                geo = null; lx = e.x; ly = e.y
             }
-            MotionEvent.ACTION_POINTER_UP -> if (e.pointerCount <= 2) { mode = 1; val k = if (e.actionIndex == 0) 1 else 0; lx = e.getX(k); ly = e.getY(k) }
-            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> mode = 0
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> hold = 0
         }
         invalidate()
         return true
     }
 
+    /** What it reads now: the distance over the courses. */
+    fun reading(): Pair<String, String> {
+        val g = sheet.ground; val s = seen
+        if (g != null && s != null) {
+            val w = geo ?: s.world(pts, 4)
+            val a = InkGround.geoOf(w[0], w[1]); val b = InkGround.geoOf(w[2], w[3]); val nm = g.nm(a, b)
+            return "%.1f NM".format(nm) to "${Nav.deg(g.magnetic(a, b))}M · ${Nav.deg(Nav.bearingTrue(a.latitude, a.longitude, b.latitude, b.longitude))}T" +
+                g.time(nm).let { if (it.isEmpty()) "" else " · $it" }
+        }
+        val brg = (Math.toDegrees(Math.atan2((pts[2] - pts[0]).toDouble(), -(pts[3] - pts[1]).toDouble())) + 360) % 360
+        val len = Math.hypot((pts[2] - pts[0]).toDouble(), (pts[3] - pts[1]).toDouble()).toFloat()
+        return if (sheet.pxPerNm > 0) "%.1f NM".format(len / sheet.pxPerNm) to "${Nav.deg(brg)} · back ${Nav.deg((brg + 180) % 360)}"
+        else Nav.deg(brg) to "For miles: Measure a known distance, tap it"
+    }
+
     override fun onDraw(c: Canvas) {
-        if (!placed && width > 0) { cx = width / 2f; cy = height * 0.55f; placed = true }
-        c.save(); c.translate(cx, cy); c.rotate(ang)
-        val h = 34 * d
-        val r = len * 0.34f
-        // The protractor, a half circle on the straightedge.
-        body.style = Paint.Style.FILL; body.color = 0x66CFE8FF
-        c.drawArc(android.graphics.RectF(-r, -r, r, r), 180f, 180f, true, body)
-        body.color = 0x88E9F4FF.toInt()
-        c.drawRect(-len / 2, 0f, len / 2, h, body)
-        ln.strokeWidth = 1.2f * d
-        c.drawRect(-len / 2, 0f, len / 2, h, ln)
-        c.drawArc(android.graphics.RectF(-r, -r, r, r), 180f, 180f, false, ln)
-        for (deg in 0..180 step 5) {
-            val a = Math.toRadians(180.0 + deg)
-            val inner = r - (if (deg % 30 == 0) 12 else if (deg % 10 == 0) 8 else 5) * d
-            c.drawLine((inner * Math.cos(a)).toFloat(), (inner * Math.sin(a)).toFloat(), (r * Math.cos(a)).toFloat(), (r * Math.sin(a)).toFloat(), ln)
-            if (deg % 30 == 0) {
-                val tr = r - 20 * d
-                // Course read on the outer ring, its reciprocal underneath.
-                c.drawText("$deg", (tr * Math.cos(a)).toFloat(), (tr * Math.sin(a)).toFloat() + 3 * d, tx)
-                c.drawText("${(deg + 180) % 360}", ((tr - 13 * d) * Math.cos(a)).toFloat(), ((tr - 13 * d) * Math.sin(a)).toFloat() + 3 * d, tx)
-            }
-        }
-        // The centre hole and the straightedge's centre line.
-        c.drawCircle(0f, 0f, 3.5f * d, ln)
-        c.drawLine(0f, -r, 0f, h, ln)
-        // The scale along the edge: nautical miles once the scale is set, else plain marks.
-        val nm = sheet.pxPerNm
-        if (nm > 0) {
-            val step = if (len / nm > 80) 5 else 1
-            var i = 0
-            while (i * nm <= len) {
-                val x = -len / 2 + i * nm
-                val big = i % (step * 2) == 0
-                if (i % step == 0) {
-                    c.drawLine(x, h, x, h - (if (big) 12 else 7) * d, ln)
-                    if (big) c.drawText("$i", x, h - 15 * d, tx)
-                }
-                i++
-            }
-            tx.textAlign = Paint.Align.LEFT; c.drawText("NM", -len / 2 + 4 * d, 12 * d, tx); tx.textAlign = Paint.Align.CENTER
-        } else {
-            var x = -len / 2; var i = 0
-            while (x <= len / 2) { c.drawLine(x, h, x, h - (if (i % 5 == 0) 12 else 6) * d, ln); x += 10 * d; i++ }
-            tx.textAlign = Paint.Align.LEFT
-            c.drawText("Set the scale: measure a known distance with the two-point tool and tap its label", -len / 2 + 4 * d, 12 * d, tx)
-            tx.textAlign = Paint.Align.CENTER
-        }
-        // Its angle against the screen's north, for reading a course straight off.
-        val brg = ((ang + 90) % 360 + 360) % 360
-        tx.textAlign = Paint.Align.RIGHT; c.drawText("%03.0f° / %03.0f°".format(brg, (brg + 180) % 360), len / 2 - 4 * d, 12 * d, tx); tx.textAlign = Paint.Align.CENTER
-        c.restore()
+        first()
+        if (!placed) return
+        val x0 = pts[0]; val y0 = pts[1]; val x1 = pts[2]; val y1 = pts[3]
+        val s = seen; val g = sheet.ground
+        val north = (s?.turn ?: 0.0).toFloat()
+        val px = if (g != null && s != null) InkGround.geoOf(s.wx(x0, y0), s.wy(x0, y0)).let { g.pxPerNm(s, it.latitude, it.longitude) } else sheet.pxPerNm
+        look.rose(c, x0, y0, 50 * d, north)
+        val brg = ((Math.toDegrees(Math.atan2((x1 - x0).toDouble(), -(y1 - y0).toDouble())) - north + 720) % 360).toFloat()
+        look.arc(c, x0, y0, 24 * d, north, brg)
+        look.strip(c, x0, y0, x1, y1, px)
+        look.line(c, x0, y0, x1, y1, Instrument.BLUE)
+        look.knob(c, x0, y0, Instrument.BLUE); look.knob(c, x1, y1, Instrument.BLUE)
+        val r = reading(); val q = look.beside(x0, y0, x1, y1, 2)
+        look.pill(c, q[0], q[1], r.first, r.second)
     }
 }
 
@@ -1006,7 +1293,7 @@ class PlotterSheet(ctx: Context, private val sheet: InkSheet) : View(ctx) {
  */
 object FlightCalc {
     @SuppressLint("ClickableViewAccessibility", "SetTextI18n")
-    fun card(act: Activity): View {
+    fun card(act: Activity, known: Map<String, String> = emptyMap()): View {
         val dd = act.resources.displayMetrics.density
         fun dp(v: Int) = (v * dd).toInt()
         val prefs = VaultLock.prefs(act)
@@ -1023,7 +1310,7 @@ object FlightCalc {
             "var" to "Var (E−/W+)", "dist" to "Dist NM", "gph" to "Fuel GPH")) {
             grid.addView(TextView(act).apply { text = label; setTextColor(0xFFA9B6C3.toInt()); textSize = 11f; setPadding(0, dp(4), dp(6), 0) })
             val e = android.widget.EditText(act).apply {
-                setText(prefs.getString("fc_$k", "")); textSize = 14f; setTextColor(0xFFFFFFFF.toInt())
+                setText(known[k] ?: prefs.getString("fc_$k", "")); textSize = 14f; setTextColor(0xFFFFFFFF.toInt())
                 inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL or android.text.InputType.TYPE_NUMBER_FLAG_SIGNED
                 minWidth = dp(64); setPadding(dp(4), dp(2), dp(4), dp(2))
             }
@@ -1065,13 +1352,30 @@ object FlightCalc {
         })
         calc()
         var sx = 0f; var sy = 0f; var hx = 0f; var hy = 0f
-        title.setOnTouchListener { _, e ->
+        // Its size is the pilot's: the corner pulled out makes all of it bigger, pushed in smaller, and it is kept.
+        val shown = FrameLayout(act).apply { addView(box, FrameLayout.LayoutParams(-2, -2)); pivotX = 0f; pivotY = 0f; val k = prefs.getFloat("fc_scale", 1f).coerceIn(0.6f, 2.2f); scaleX = k; scaleY = k }
+        val corner = android.widget.ImageView(act).apply { setImageResource(R.drawable.ic_resize_corner); setPadding(dp(16), dp(16), dp(6), dp(6)); contentDescription = "Size"; elevation = dp(21).toFloat() }
+        shown.addView(corner, FrameLayout.LayoutParams(dp(38), dp(38), Gravity.BOTTOM or Gravity.END))
+        corner.setOnTouchListener { v, e ->
             when (e.actionMasked) {
-                MotionEvent.ACTION_DOWN -> { sx = e.rawX; sy = e.rawY; hx = box.translationX; hy = box.translationY; box.parent?.requestDisallowInterceptTouchEvent(true) }
-                MotionEvent.ACTION_MOVE -> { box.translationX = hx + e.rawX - sx; box.translationY = hy + e.rawY - sy }
+                MotionEvent.ACTION_DOWN -> { sx = e.rawX; sy = e.rawY; hx = shown.scaleX; v.parent?.requestDisallowInterceptTouchEvent(true) }
+                MotionEvent.ACTION_MOVE -> {
+                    val w = shown.width.coerceAtLeast(1); val h = shown.height.coerceAtLeast(1); val room = shown.parent as? View
+                    var k = hx + maxOf((e.rawX - sx) / w, (e.rawY - sy) / h).let { up -> if (up > 0) up else minOf((e.rawX - sx) / w, (e.rawY - sy) / h) }
+                    if (room != null) k = minOf(k, (room.width - shown.x) / w, (room.height - shown.y) / h)
+                    k = k.coerceIn(0.6f, 2.2f); shown.scaleX = k; shown.scaleY = k
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> prefs.edit().putFloat("fc_scale", shown.scaleX).apply()
             }
             true
         }
-        return box
+        title.setOnTouchListener { _, e ->
+            when (e.actionMasked) {
+                MotionEvent.ACTION_DOWN -> { sx = e.rawX; sy = e.rawY; hx = shown.translationX; hy = shown.translationY; shown.parent?.requestDisallowInterceptTouchEvent(true) }
+                MotionEvent.ACTION_MOVE -> { shown.translationX = hx + e.rawX - sx; shown.translationY = hy + e.rawY - sy }
+            }
+            true
+        }
+        return shown
     }
 }

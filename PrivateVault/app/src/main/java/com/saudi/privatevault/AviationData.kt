@@ -772,6 +772,12 @@ object Nav {
 
     fun deg(d: Double) = "%03d°".format(Math.round(d).toInt() % 360)
 
+    /** How far a place is off the line from A to B, in miles: to its right as plus, to its left as minus. */
+    fun crossTrack(latA: Double, lonA: Double, latB: Double, lonB: Double, lat: Double, lon: Double): Double {
+        val turn = Math.toRadians(bearingTrue(latA, lonA, lat, lon) - bearingTrue(latA, lonA, latB, lonB))
+        return Math.asin(Math.sin(distanceNm(latA, lonA, lat, lon) / R_NM) * Math.sin(turn)) * R_NM
+    }
+
     /** The pressure altitude of a field: its elevation corrected for the altimeter setting (inHg or hPa). */
     fun pressureAltitude(elevFt: Double, altim: Double): Double {
         val hpa = if (altim > 100) altim else altim * 33.8639
