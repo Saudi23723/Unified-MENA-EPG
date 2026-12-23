@@ -3,7 +3,7 @@ name: Check Private Vault pens on an emulator
 # Runs the app's on-device checks (app/src/androidTest) on an Android emulator.
 # It publishes nothing: only screenshots and logs, kept with the run (small copies and timings in the log).
 
-# Last run for: long press to move and resize, one tool lit, size keys (4)
+# Last run for: long press to move and resize, one tool lit, size keys (5)
 on:
   push:
     paths:
@@ -45,7 +45,9 @@ jobs:
           # The app ships for ARM only; the emulator is x86_64, so this copy carries that too.
           sed -i 's/abiFilters += listOf("armeabi-v7a", "arm64-v8a")/abiFilters += listOf("arm64-v8a", "x86_64")/' app/build.gradle.kts
           chmod +x gradlew
-          ./gradlew assembleDebug assembleDebugAndroidTest --no-daemon --stacktrace
+          # Once more if the library server turned the download away.
+          B="./gradlew assembleDebug assembleDebugAndroidTest --no-daemon"
+          $B || { sleep 40; $B --stacktrace; }
       - name: Run on the emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
