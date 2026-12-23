@@ -1165,6 +1165,7 @@ class StudyBookReaderActivity : BaseActivity() {
         sk.live = drawing
         if (!drawing) { sk.picked = -1; sk.invalidate() }
         palView?.let { sheet.removeView(it) }; palView = null
+        trayView?.let { sheet.removeView(it) }; trayView = null
         if (drawing) palette(sheet)
         val lp = acts.getChildAt(0).layoutParams
         acts.removeViewAt(0)
@@ -1179,6 +1180,7 @@ class StudyBookReaderActivity : BaseActivity() {
         save()
         val sheet = curSheet ?: return paint()
         palView?.let { sheet.removeView(it) }; palView = null
+        trayView?.let { sheet.removeView(it) }; trayView = null
         if (drawing) palette(sheet)
     }
 
@@ -1231,184 +1233,185 @@ class StudyBookReaderActivity : BaseActivity() {
     }
 
     private fun paletteBg(radius: Int) = android.graphics.drawable.GradientDrawable().apply {
-        cornerRadius = dp(radius).toFloat(); setColor(0xF5F4F4F7.toInt()); setStroke(dp(1), 0x22000000)
+        cornerRadius = dp(radius).toFloat(); setColor(0xF2151A22.toInt()); setStroke(dp(1), 0x24FFFFFF)
     }
 
-    /** Folded: a small white round button showing the pen in use, ringed in its colour. */
+    private fun roundBg(colour: Int, radius: Int, stroke: Int = 0) = android.graphics.drawable.GradientDrawable().apply {
+        cornerRadius = dp(radius).toFloat(); setColor(colour); if (stroke != 0) setStroke(dp(2), stroke)
+    }
+
+    /** Folded: a small dark round button showing the pen in use, ringed in its colour. */
     private fun paletteDot(): View {
         val dot = android.widget.FrameLayout(this).apply {
             background = android.graphics.drawable.GradientDrawable().apply {
-                shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(0xF5F4F4F7.toInt()); setStroke(dp(3), ink)
+                shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(0xF2151A22.toInt()); setStroke(dp(3), ink)
             }
             elevation = dp(8).toFloat()
             minimumWidth = dp(54); minimumHeight = dp(54)
         }
-        dot.addView(PenIcon(currentTool().let { if (it > 4) 0 else it }).apply { on = true; tint = ink; isClickable = false },
-            android.widget.FrameLayout.LayoutParams(dp(30), dp(40), Gravity.CENTER))
+        dot.addView(toolIcon(currentTool()).apply { isClickable = false }, android.widget.FrameLayout.LayoutParams(dp(30), dp(34), Gravity.CENTER))
         dragger(dot, dot) { prefs.edit().putBoolean("sb_pal_min", false).apply(); refreshPalette() }
         return dot
     }
 
     private fun currentTool() = when { eraserTool -> 5; doubleTool -> 6; shapeTool == 1 -> 3; shapeTool == 2 -> 4; marker -> 2; freePen -> 1; else -> 0 }
 
+    /** The picture of a tool: the pens drawn, the shapes and the double line as glyphs, the eraser. */
+    private fun toolIcon(k: Int): View = when (k) {
+        0, 1, 2 -> PenIcon(k).apply { on = true; tint = ink }
+        5 -> SketchCards.EraserGlyph(this)
+        else -> TextView(this).apply {
+            text = when (k) { 3 -> "◯"; 4 -> "▢"; else -> "═" }; textSize = if (k == 6) 22f else 19f
+            gravity = Gravity.CENTER; setTextColor(0xFFE8EDF5.toInt())
+        }
+    }
+
+    private val trayInks = intArrayOf(0xFFFFFFFF.toInt(), 0xFFFF375F.toInt(), 0xFF64D2FF.toInt(), 0xFF30D158.toInt(), 0xFFFFD60A.toInt())
+    private val trayNibs = floatArrayOf(2f, 3.5f, 6f, 9f)
+    private var trayView: View? = null
+
     /**
-     * Open: the grip, the pens and the shapes, undo, clear, the colour well, and the switch that
-     * stands the palette up the side of the page or lays it along it.
+     * The palette as the figures' chart kit has it: a dark capsule with the grip, the tool in use
+     * (tap it, or the colour, for every tool, colour and size), and undo. Dragged anywhere by the grip;
+     * a tap on the grip folds it into a small round button.
      */
     private fun paletteBar(): View {
         val vert = prefs.getBoolean("sb_pal_vert", false)
-        // Sizes given as they are for the bar lying along the page; stood up, they turn with it.
-        fun lp(along: Int, across: Int) = if (vert) LinearLayout.LayoutParams(dp(across), dp(along)) else LinearLayout.LayoutParams(dp(along), dp(across))
         val bar = LinearLayout(this).apply {
             orientation = if (vert) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
-            gravity = if (vert) Gravity.START or Gravity.CENTER_HORIZONTAL else Gravity.BOTTOM or Gravity.CENTER_VERTICAL
+            gravity = Gravity.CENTER
             background = paletteBg(22); elevation = dp(10).toFloat()
-            if (vert) setPadding(0, dp(6), 0, dp(10)) else setPadding(dp(6), 0, dp(10), 0)
-            clipChildren = true; clipToOutline = true
+            setPadding(dp(6), dp(6), dp(6), dp(6))
         }
-        fun glyph(t: String, size: Float, go: () -> Unit) = TextView(this).apply {
-            text = t; textSize = size; gravity = Gravity.CENTER; setTextColor(0xFF3A3A3C.toInt())
-            setOnClickListener { go() }
-        }
-        fun divider() = bar.addView(View(this).apply { setBackgroundColor(0x22000000) },
-            (if (vert) LinearLayout.LayoutParams(dp(30), dp(1)) else LinearLayout.LayoutParams(dp(1), dp(30))).apply {
-                gravity = Gravity.CENTER
-                if (vert) { topMargin = dp(6); bottomMargin = dp(4) } else { marginStart = dp(6); marginEnd = dp(4) }
-            })
-        // The grip: drag to move the palette; tap to fold it away.
-        val grip = glyph(if (vert) "⠿" else "⠿", 18f) {}
-        bar.addView(grip, lp(30, 56))
+        fun lp(s: Int) = LinearLayout.LayoutParams(dp(s), dp(s)).apply { setMargins(dp(2), dp(2), dp(2), dp(2)) }
+        val grip = TextView(this).apply { text = "⠿"; textSize = 18f; gravity = Gravity.CENTER; setTextColor(0x99FFFFFF.toInt()) }
+        bar.addView(grip, lp(34))
         dragger(grip, bar) { prefs.edit().putBoolean("sb_pal_min", true).apply(); refreshPalette() }
-        // The pens, standing in the bar; the one in use stands up out of it.
-        val names = listOf("Straight pen", "Pen", "Highlighter")
-        for (k in 0..2) bar.addView(PenIcon(k).apply {
-            on = currentTool() == k; tint = ink; sideways = vert; contentDescription = names[k]
-            setOnClickListener {
-                shapeTool = 0; eraserTool = false; doubleTool = false
-                when (k) { 0 -> { marker = false; freePen = false }; 1 -> { marker = false; freePen = true }; else -> marker = true }
-                refreshPalette()
-            }
-        }, lp(34, 56).apply { if (vert) { topMargin = dp(3); bottomMargin = dp(3) } else { marginStart = dp(3); marginEnd = dp(3) } })
-        divider()
-        // The shapes: a circle and a square, drawn by dragging corner to corner, in the pen or the highlighter.
-        for ((k, t) in listOf(1 to "◯", 2 to "▢", 3 to (if (vert) "║" else "═"))) bar.addView(glyph(t, if (k == 3) 22f else 19f) {
-            eraserTool = false
-            if (k == 3) { doubleTool = !doubleTool; shapeTool = 0; if (doubleTool) marker = false }
-            else { doubleTool = false; shapeTool = if (shapeTool == k) 0 else k }
-            refreshPalette()
-        }.apply {
-            if ((k == 3 && doubleTool) || (k != 3 && shapeTool == k)) { setTextColor(0xFFFFFFFF.toInt()); background = android.graphics.drawable.GradientDrawable().apply {
-                shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(0xFF2D7FF9.toInt()) } }
-            contentDescription = when (k) { 1 -> "Circle"; 2 -> "Square"; else -> "Double line" }
-        }, lp(36, 36).apply { gravity = Gravity.CENTER; if (vert) { topMargin = dp(3); bottomMargin = dp(3) } else { marginStart = dp(3); marginEnd = dp(3) } })
-        divider()
-        bar.addView(glyph("↶", 20f) { sketch?.undo() }, lp(38, 56))
-        // The eraser: tap to rub out with it; hold it to take all the ink off the page.
-        bar.addView(SketchCards.EraserGlyph(this).apply {
-            on = eraserTool; contentDescription = "Eraser — hold to clear the page"
-            setOnClickListener { eraserTool = !eraserTool; if (eraserTool) { doubleTool = false; shapeTool = 0 }; refreshPalette() }
-            setOnLongClickListener {
-                MaterialAlertDialogBuilder(this@StudyBookReaderActivity).setMessage("Take all the ink off this page?")
-                    .setPositiveButton(R.string.delete) { _, _ -> sketch?.clearAll() }
-                    .setNegativeButton(R.string.cancel, null).show()
-                true
-            }
-        }, lp(36, 44).apply { gravity = Gravity.CENTER; if (vert) { topMargin = dp(3); bottomMargin = dp(3) } else { marginStart = dp(3); marginEnd = dp(3) } })
-        // The colour well: the colour in use; tap for the colours and the thickness.
-        val well = View(this).apply {
-            background = android.graphics.drawable.GradientDrawable().apply {
-                shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(ink); setStroke(dp(3), 0xFFFFFFFF.toInt())
-            }
-            elevation = dp(2).toFloat()
-            setOnClickListener { v -> colourPop(v) }
+        val cur = android.widget.FrameLayout(this).apply {
+            background = roundBg(0xFF2D7FF9.toInt(), 14)
+            addView(toolIcon(currentTool()).apply { isClickable = false }, android.widget.FrameLayout.LayoutParams(dp(28), dp(34), Gravity.CENTER))
+            contentDescription = "Tools"
+            setOnClickListener { toggleTray(bar) }
         }
-        bar.addView(well, LinearLayout.LayoutParams(dp(30), dp(30)).apply {
-            gravity = Gravity.CENTER; if (vert) { topMargin = dp(6); bottomMargin = dp(6) } else { marginStart = dp(6); marginEnd = dp(4) }
-        })
-        // Draw with the pen only, a finger scrolling; or with the finger too.
-        bar.addView(BarIcon(ICON_PEN_ONLY).apply {
-            on = penOnly; contentDescription = if (penOnly) "Pen only — finger scrolls" else "Pen and finger draw"
-            setOnClickListener {
-                penOnly = !penOnly
-                prefs.edit().putBoolean("sb_pen_only", penOnly).apply()
-                Toast.makeText(this@StudyBookReaderActivity, if (penOnly) "✏ Pen only — your finger scrolls the page" else "✍ Pen and finger both draw", Toast.LENGTH_SHORT).show()
-                refreshPalette()
+        bar.addView(cur, lp(48))
+        bar.addView(TextView(this).apply {
+            text = "↶"; textSize = 21f; gravity = Gravity.CENTER; setTextColor(0xFFE8EDF5.toInt()); contentDescription = "Undo"
+            setOnClickListener { sketch?.undo() }
+        }, lp(44))
+        bar.addView(View(this).apply {
+            background = android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(ink); setStroke(dp(3), 0xFF151A22.toInt())
             }
-        }, lp(40, 56))
-        // Lay it along the page, or stand it up the side.
-        bar.addView(BarIcon(if (vert) ICON_LAY else ICON_STAND).apply {
-            contentDescription = if (vert) "Lay the palette along" else "Stand the palette up"
-            setOnClickListener { prefs.edit().putBoolean("sb_pal_vert", !vert).apply(); refreshPalette() }
-        }, lp(40, 56))
+            contentDescription = "Colour and size"
+            setOnClickListener { toggleTray(bar) }
+        }, lp(32))
         return bar
     }
 
-    /** The colours and the three thicknesses, in a small light card by the well. */
-    private fun colourPop(anchor: View) {
+    /** The tray beside the capsule: every tool, the colours, the sizes and the switches. */
+    private fun toggleTray(bar: View) {
+        val sheet = curSheet ?: return
+        trayView?.let { sheet.removeView(it); trayView = null; return }
+        val tray = paletteTray()
+        sheet.addView(tray, android.widget.FrameLayout.LayoutParams(dp(300), -2))
+        trayView = tray
+        tray.visibility = View.INVISIBLE
+        tray.post {
+            val vert = prefs.getBoolean("sb_pal_vert", false)
+            val maxX = (sheet.width - tray.width).coerceAtLeast(0).toFloat(); val maxY = (sheet.height - tray.height).coerceAtLeast(0).toFloat()
+            if (vert) {
+                val left = bar.x + bar.width / 2f > sheet.width / 2f
+                tray.x = (if (left) bar.x - tray.width - dp(8) else bar.x + bar.width + dp(8)).coerceIn(0f, maxX)
+                tray.y = (bar.y + bar.height / 2f - tray.height / 2f).coerceIn(0f, maxY)
+            } else {
+                tray.x = (bar.x + bar.width / 2f - tray.width / 2f).coerceIn(0f, maxX)
+                val above = bar.y - tray.height - dp(8)
+                tray.y = (if (above >= 0) above else bar.y + bar.height + dp(8)).coerceIn(0f, maxY)
+            }
+            tray.visibility = View.VISIBLE
+        }
+    }
+
+    private fun paletteTray(): View {
         val box = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL; background = paletteBg(18); elevation = dp(12).toFloat()
-            setPadding(dp(12), dp(12), dp(12), dp(10))
+            orientation = LinearLayout.VERTICAL; background = paletteBg(20); elevation = dp(12).toFloat()
+            setPadding(dp(12), dp(12), dp(12), dp(12))
         }
-        val pop = android.widget.PopupWindow(box, -2, -2, true)
-        // The double line: which of its two lines the colour is for; the second can match the first.
-        var second = false
-        val grid = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        fun fill() {
-            grid.removeAllViews()
-            val now = if (second) (if (ink2 != 0) ink2 else ink) else ink
-            for (r in 0 until (COLOURS.size + 7) / 8) {
-                val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-                for (c in COLOURS.copyOfRange(r * 8, minOf(r * 8 + 8, COLOURS.size))) row.addView(View(this).apply {
-                    background = android.graphics.drawable.GradientDrawable().apply {
-                        shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(c)
-                        if (c == now) setStroke(dp(3), 0xFF2D7FF9.toInt()) else setStroke(dp(1), 0x33000000)
+        fun close() { (box.parent as? android.view.ViewGroup)?.removeView(box); trayView = null }
+        // The tools, four to a row, each with its name.
+        val tools = listOf(0 to "Straight", 1 to "Free", 2 to "Marker", 3 to "Circle", 4 to "Square", 6 to "Double", 5 to "Eraser", 7 to "Clear")
+        var row: LinearLayout? = null
+        for ((i, t) in tools.withIndex()) {
+            if (i % 4 == 0) row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }.also { box.addView(it) }
+            val (k, name) = t
+            val on = k == currentTool()
+            val tile = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
+                background = if (on) roundBg(0x332D7FF9, 14, 0xFF2D7FF9.toInt()) else roundBg(0xFF1C2330.toInt(), 14)
+                setPadding(0, dp(6), 0, dp(4))
+                addView(if (k == 7) TextView(this@StudyBookReaderActivity).apply { text = "🗑"; textSize = 18f; gravity = Gravity.CENTER }
+                    else toolIcon(k).apply { isClickable = false }, LinearLayout.LayoutParams(dp(26), dp(28)).apply { gravity = Gravity.CENTER })
+                addView(TextView(this@StudyBookReaderActivity).apply {
+                    text = name; textSize = 10f; gravity = Gravity.CENTER; setTextColor(if (on) 0xFF4DA3FF.toInt() else 0xFF8A96A8.toInt())
+                })
+                setOnClickListener {
+                    if (k == 7) {
+                        MaterialAlertDialogBuilder(this@StudyBookReaderActivity).setMessage("Take all the ink off this page?")
+                            .setPositiveButton(R.string.delete) { _, _ -> sketch?.clearAll() }
+                            .setNegativeButton(R.string.cancel, null).show()
+                        return@setOnClickListener
                     }
-                    setOnClickListener { if (second) ink2 = c else ink = c; pop.dismiss(); refreshPalette() }
-                }, LinearLayout.LayoutParams(dp(30), dp(30)).apply { setMargins(dp(4), dp(4), dp(4), dp(4)) })
-                grid.addView(row)
-            }
-        }
-        if (doubleTool) {
-            val tabs = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(0, 0, 0, dp(6)) }
-            val t1 = TextView(this); val t2 = TextView(this); val same = TextView(this)
-            fun paintTabs() {
-                for ((tv, onIt) in listOf(t1 to !second, t2 to second)) {
-                    tv.setTextColor(if (onIt) 0xFFFFFFFF.toInt() else 0xFF3A3A3C.toInt())
-                    tv.background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = dp(12).toFloat(); setColor(if (onIt) 0xFF2D7FF9.toInt() else 0x14000000) }
+                    eraserTool = k == 5; doubleTool = k == 6; shapeTool = if (k == 3) 1 else if (k == 4) 2 else 0
+                    when (k) { 0 -> { marker = false; freePen = false }; 1 -> { marker = false; freePen = true }; 2 -> marker = true; 6 -> marker = false }
+                    close(); refreshPalette()
                 }
             }
-            for ((tv, label) in listOf(t1 to "Line 1", t2 to "Line 2", same to "Same colour")) {
-                tv.text = label; tv.textSize = 13f; tv.setPadding(dp(12), dp(6), dp(12), dp(6))
-                tabs.addView(tv, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(6) })
-            }
-            same.setTextColor(0xFF2D7FF9.toInt())
-            t1.setOnClickListener { second = false; paintTabs(); fill() }
-            t2.setOnClickListener { second = true; paintTabs(); fill() }
-            same.setOnClickListener { ink2 = 0; pop.dismiss(); refreshPalette() }
-            paintTabs()
-            box.addView(tabs)
+            row!!.addView(tile, LinearLayout.LayoutParams(0, dp(58), 1f).apply { setMargins(dp(3), dp(3), dp(3), dp(3)) })
         }
-        fill()
-        box.addView(grid)
-        val nibs = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; setPadding(0, dp(8), 0, 0) }
-        for (w in listOf(2f, 3.5f, 6f)) nibs.addView(android.widget.FrameLayout(this).apply {
-            background = android.graphics.drawable.GradientDrawable().apply {
-                cornerRadius = dp(10).toFloat(); setColor(if (nib == w) 0x332D7FF9 else 0x00000000)
-            }
-            addView(View(this@StudyBookReaderActivity).apply {
+        fun dots(label: String?, now: Int, set: (Int) -> Unit, same: (() -> Unit)? = null) {
+            val r = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(3), dp(10), dp(3), 0) }
+            if (label != null) r.addView(TextView(this).apply { text = label; textSize = 11f; setTextColor(0xFF8A96A8.toInt()) }, LinearLayout.LayoutParams(dp(46), -2))
+            for (c in trayInks) r.addView(View(this).apply {
                 background = android.graphics.drawable.GradientDrawable().apply {
-                    shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(0xFF3A3A3C.toInt())
+                    shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(c)
+                    if (c == now) setStroke(dp(3), 0xFF4DA3FF.toInt()) else setStroke(dp(1), 0x33FFFFFF)
                 }
-            }, android.widget.FrameLayout.LayoutParams(dp((w * 2.6f).toInt()), dp((w * 2.6f).toInt()), Gravity.CENTER))
-            setOnClickListener { nib = w; pop.dismiss(); refreshPalette() }
-        }, LinearLayout.LayoutParams(dp(44), dp(36)).apply { marginEnd = dp(6) })
+                setOnClickListener { set(c); close(); refreshPalette() }
+            }, LinearLayout.LayoutParams(0, dp(30), 1f).apply { setMargins(dp(5), 0, dp(5), 0) })
+            if (same != null) r.addView(TextView(this).apply {
+                text = "Same"; textSize = 11f; setTextColor(if (now == 0) 0xFF4DA3FF.toInt() else 0xFF8A96A8.toInt())
+                setOnClickListener { same(); close(); refreshPalette() }
+            }, LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(4) })
+            box.addView(r)
+        }
+        dots(if (doubleTool) "Line 1" else null, ink, { ink = it })
+        if (doubleTool) dots("Line 2", ink2, { ink2 = it }, { ink2 = 0 })
+        // The sizes, as dots of the size they draw.
+        val nibs = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(3), dp(10), dp(3), 0) }
+        for (w in trayNibs) nibs.addView(android.widget.FrameLayout(this).apply {
+            background = if (nib == w) roundBg(0x332D7FF9, 10, 0xFF2D7FF9.toInt()) else roundBg(0xFF1C2330.toInt(), 10)
+            addView(View(this@StudyBookReaderActivity).apply {
+                background = android.graphics.drawable.GradientDrawable().apply { shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(0xFFE8EDF5.toInt()) }
+            }, android.widget.FrameLayout.LayoutParams(dp((w * 1.9f + 3).toInt()), dp((w * 1.9f + 3).toInt()), Gravity.CENTER))
+            setOnClickListener { nib = w; close(); refreshPalette() }
+        }, LinearLayout.LayoutParams(0, dp(36), 1f).apply { setMargins(dp(3), 0, dp(3), 0) })
         box.addView(nibs)
-        box.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED)
-        // Shown beside the well where there is room: above it, or below it near the top of the page.
-        val loc = IntArray(2); anchor.getLocationOnScreen(loc)
-        val above = loc[1] > box.measuredHeight + dp(40)
-        pop.showAsDropDown(anchor, -box.measuredWidth / 2 + anchor.width / 2,
-            if (above) -anchor.height - box.measuredHeight - dp(14) else dp(10))
+        // The switches.
+        val chips = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(dp(3), dp(10), dp(3), 0) }
+        fun chip(t: String, on: Boolean, go: () -> Unit) = chips.addView(TextView(this).apply {
+            text = t; textSize = 12f; setTextColor(if (on) 0xFF4DA3FF.toInt() else 0xFF8A96A8.toInt())
+            background = roundBg(if (on) 0x264DA3FF else 0xFF1C2330.toInt(), 99); setPadding(dp(11), dp(7), dp(11), dp(7))
+            setOnClickListener { go() }
+        }, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(6) })
+        chip("✒ Stylus only", penOnly) {
+            penOnly = !penOnly; prefs.edit().putBoolean("sb_pen_only", penOnly).apply()
+            Toast.makeText(this, if (penOnly) "✏ Pen only — your finger scrolls the page" else "✍ Pen and finger both draw", Toast.LENGTH_SHORT).show()
+            close(); refreshPalette()
+        }
+        val vert = prefs.getBoolean("sb_pal_vert", false)
+        chip(if (vert) "⇆ Along the bottom" else "⇅ Along the side", false) { prefs.edit().putBoolean("sb_pal_vert", !vert).apply(); close(); refreshPalette() }
+        box.addView(chips)
+        return box
     }
 
     /**
