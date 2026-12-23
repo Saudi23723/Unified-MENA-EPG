@@ -863,7 +863,7 @@ class HomeActivity : BaseActivity() {
                 welcomed = true
                 // a new version is offered on Home itself, once the welcome has gone (owner, 26 Nov 2026)
                 Welcome.show(this) {
-                    col.postDelayed({ Updater.offer(this) }, 1200)
+                    window.decorView.postDelayed({ Updater.offer(this) }, 800)
                     col.translationY = dp(26f).toFloat()
                     col.animate().alpha(1f).translationY(0f).setStartDelay(150).setDuration(650)
                         .setInterpolator(android.view.animation.PathInterpolator(0.2f, 0f, 0f, 1f)).start()

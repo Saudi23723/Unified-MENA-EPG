@@ -119,19 +119,20 @@ object Updater {
     }
 
     /** Home screen: a quiet check; a newer version = a small question */
+    /** asked once each time the app is opened (owner, 22 Dec 2026: "show the update as soon as I open the app") */
+    @Volatile private var askedThisRun = false
     fun offer(a: AppCompatActivity) {
         val p = App.prefs; val now = System.currentTimeMillis()
-        if (now - p.getLong("upd_checked", 0) < 6 * 3600_000L) return
+        if (askedThisRun) return
         a.lifecycleScope.launch {
             val n = newest()
             if (n < 0) return@launch
             p.edit().putLong("upd_checked", now).apply()
-            if (n <= BuildConfig.VERSION_CODE) return@launch
-            // "Later" for this version: asked again a day later
-            if (p.getInt("upd_later", 0) == n && now - p.getLong("upd_later_at", 0) < 24 * 3600_000L) return@launch
+            if (n <= BuildConfig.VERSION_CODE) { askedThisRun = true; return@launch }
             // only on Home in front, never over the welcome or another screen
             if (a.isFinishing || a.isDestroyed || !a.lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) {
                 p.edit().putLong("upd_checked", 0).apply(); return@launch }
+            askedThisRun = true
             AlertDialog.Builder(a).setTitle("New version 1.0.$n")
                 .setMessage("A new version of SAUDI.TV is ready.")
                 // the download and the installer run from Settings, in front (from Home, Android blocked the
