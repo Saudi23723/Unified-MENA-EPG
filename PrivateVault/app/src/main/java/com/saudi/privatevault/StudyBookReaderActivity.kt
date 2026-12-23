@@ -595,52 +595,70 @@ class StudyBookReaderActivity : BaseActivity() {
         }
     }
 
-    /** A figure full screen, on black, to pinch, zoom and pan; a tap on the ✕ or back closes it. */
+    /**
+     * A figure full screen in the chart kit (assets/chartkit.html): pinch and pan, pens, shapes, points,
+     * a route with each leg's length and course, the ruler to draw along, protractor, dividers, compass,
+     * plotter, the wind triangle and the wind side of the flight computer, the E6B and a calculator.
+     * The writing belongs to the figure and is kept with the page ("kink"); writing from the earlier
+     * palette ("fink") is read in by the kit and replaced once the figure is saved again.
+     */
     private fun zoomFigure(f: java.io.File) {
-        val bmp = android.graphics.BitmapFactory.decodeFile(f.path) ?: return
+        val opts = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        android.graphics.BitmapFactory.decodeFile(f.path, opts)
+        if (opts.outWidth <= 0 || opts.outHeight <= 0) return
         val pg = page()
+        val saved = pg.optJSONObject("kink")?.optJSONObject(f.name) ?: pg.optJSONObject("fink")?.optJSONObject(f.name)
+        val latest = java.util.concurrent.atomic.AtomicReference<String?>(null)
         val dlg = android.app.Dialog(this, android.R.style.Theme_Black_NoTitleBar_Fullscreen)
-        val box = android.widget.FrameLayout(this).apply { setBackgroundColor(0xFF000000.toInt()) }
-        val zv = ZoomImageView(this)
-        box.addView(zv, android.widget.FrameLayout.LayoutParams(-1, -1))
-        // The writing on a figure belongs to the figure: it is laid over the picture, moves and zooms
-        // with it, and is kept with the page, so it is there the next time the figure is opened.
-        InkSheet.toggle(this, box)
-        InkSheet.showBar(box, false)
-        val sheet = InkSheet.sheetIn(box)
-        var last: android.graphics.Matrix? = null
-        zv.onMoved = {
-            val now = android.graphics.Matrix(zv.imageMatrix)
-            val l = last
-            if (l == null) sheet?.importMarks(pg.optJSONObject("fink")?.optJSONObject(f.name), now)
-            else { val inv = android.graphics.Matrix(); if (l.invert(inv)) { inv.postConcat(now); sheet?.transform(inv) } }
-            last = now
+        val box = android.widget.FrameLayout(this).apply { setBackgroundColor(0xFF0B0E13.toInt()) }
+        val web = android.webkit.WebView(this).apply {
+            setBackgroundColor(0xFF0B0E13.toInt())
+            settings.javaScriptEnabled = true
+            settings.domStorageEnabled = true
+            settings.allowFileAccess = true
+            // The kit asks with the page's own prompt/confirm boxes (scale, radius, text).
+            webChromeClient = android.webkit.WebChromeClient()
+            webViewClient = android.webkit.WebViewClient()
+            addJavascriptInterface(object {
+                @android.webkit.JavascriptInterface
+                fun init(): String = JSONObject().put("src", android.net.Uri.fromFile(f).toString())
+                    .put("w", opts.outWidth).put("h", opts.outHeight).put("saved", saved ?: JSONObject()).toString()
+                @android.webkit.JavascriptInterface
+                fun save(state: String) { latest.set(state) }
+            }, "Kit")
+            loadUrl("file:///android_asset/chartkit.html")
         }
-        zv.setImageBitmap(bmp)
-        val close = android.widget.TextView(this).apply {
-            text = "✕"; textSize = 22f; setTextColor(0xFFFFFFFF.toInt()); gravity = Gravity.CENTER
-            background = EfbUi.cardBg(this@StudyBookReaderActivity, 0x99000000.toInt(), 24)
-            setOnClickListener { dlg.dismiss() }
+        box.addView(web, android.widget.FrameLayout.LayoutParams(-1, -1))
+        fun keep(state: String?) {
+            val o = try { JSONObject(state ?: return) } catch (e: Exception) { return }
+            val all = pg.optJSONObject("kink") ?: JSONObject()
+            if ((o.optJSONArray("strokes")?.length() ?: 0) > 0 || o.optDouble("pxPerNM", 0.0) > 0) all.put(f.name, o) else all.remove(f.name)
+            if (all.length() > 0) pg.put("kink", all) else pg.remove("kink")
+            // The earlier palette's writing now lives in the new form.
+            pg.optJSONObject("fink")?.let { old -> old.remove(f.name); if (old.length() == 0) pg.remove("fink") }
+            save()
         }
-        box.addView(close, android.widget.FrameLayout.LayoutParams(dp(48), dp(48), Gravity.TOP or Gravity.END).apply { setMargins(0, dp(28), dp(16), 0) })
-        // The pen palette over the picture itself: write on it, measure on it, lay the plotter on it.
-        val pen = android.widget.TextView(this).apply {
-            text = "✏"; textSize = 20f; setTextColor(0xFFFFFFFF.toInt()); gravity = Gravity.CENTER
-            background = EfbUi.cardBg(this@StudyBookReaderActivity, 0xCC2D7FF9.toInt(), 24)
-            setOnClickListener { InkSheet.toggle(this@StudyBookReaderActivity, box) }
-        }
-        box.addView(pen, android.widget.FrameLayout.LayoutParams(dp(48), dp(48), Gravity.TOP or Gravity.END).apply { setMargins(0, dp(28), dp(76), 0) })
-        dlg.setOnDismissListener {
-            val l = last ?: return@setOnDismissListener
-            val inv = android.graphics.Matrix()
-            if (sheet != null && l.invert(inv)) {
-                val o = sheet.exportMarks(inv)
-                val all = pg.optJSONObject("fink") ?: JSONObject()
-                if ((o.optJSONArray("m")?.length() ?: 0) > 0 || o.optDouble("nm", 0.0) > 0) all.put(f.name, o) else all.remove(f.name)
-                if (all.length() > 0) pg.put("fink", all) else pg.remove("fink")
-                save()
+        var closing = false
+        fun close() {
+            if (closing) return
+            closing = true
+            // The last strokes, even ones drawn since the kit last handed its state over.
+            web.evaluateJavascript("window.kitState?kitState():null") { r ->
+                val now = try { org.json.JSONTokener(r).nextValue() as? String } catch (e: Exception) { null }
+                keep(now ?: latest.get())
+                dlg.dismiss()
             }
         }
+        box.addView(android.widget.TextView(this).apply {
+            text = "✕"; textSize = 20f; setTextColor(0xFFFFFFFF.toInt()); gravity = Gravity.CENTER
+            background = EfbUi.cardBg(this@StudyBookReaderActivity, 0xCC151A22.toInt(), 22)
+            setOnClickListener { close() }
+        }, android.widget.FrameLayout.LayoutParams(dp(44), dp(44), Gravity.TOP or Gravity.END).apply { setMargins(0, dp(20), dp(14), 0) })
+        dlg.setOnKeyListener { _, code, ev ->
+            if (code == android.view.KeyEvent.KEYCODE_BACK && ev.action == android.view.KeyEvent.ACTION_UP) { close(); true }
+            else code == android.view.KeyEvent.KEYCODE_BACK
+        }
+        dlg.setOnDismissListener { if (!closing) keep(latest.get()); web.destroy() }
         dlg.setContentView(box)
         dlg.show()
     }
