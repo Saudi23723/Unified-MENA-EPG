@@ -284,7 +284,7 @@ const TOOLS=[
  ['rect','Square','<rect x="4.5" y="4.5" width="15" height="15" rx="1.5"/>'],
  ['tri','Triangle','<path d="M12 4l8 15H4z"/>'],
  ['text','Text','<path d="M5 6V4h14v2M12 4v16M9 20h6"/>'],
- ['measure','Measure','<path d="M4 18L18 4"/><path d="M4 14v4h4M14 4h4v4"/>'],
+ ['measure','Course','<path d="M4 20L19 5"/><path d="M12 5h7v7"/><path d="M4 14v6" stroke-dasharray="2 2"/>'],
  ['point','Points','<circle cx="7" cy="16" r="2.5"/><path d="M15 5v6M13 7l2-2"/>'],
  ['route','Route','<circle cx="4" cy="18" r="1.6"/><circle cx="11" cy="8" r="1.6"/><circle cx="20" cy="14" r="1.6"/><path d="M5 17l5-8M12 9l7 4"/>'],
  ['plane','Airplane','<path d="M12 3v18M4 12l8-3 8 3M9 19l3-1 3 1"/>'],
@@ -317,15 +317,18 @@ function drawStroke(s){
   if(isTwoPoint(s)){ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
     if(s.tool=='arrow'){ctx.setLineDash([]);const an=Math.atan2(b.y-a.y,b.x-a.x),L=10+s.size*2;ctx.beginPath();
       ctx.moveTo(b.x-L*Math.cos(an-0.45),b.y-L*Math.sin(an-0.45));ctx.lineTo(b.x,b.y);ctx.lineTo(b.x-L*Math.cos(an+0.45),b.y-L*Math.sin(an+0.45));ctx.stroke()}
-    if(s.tool=='measure'&&pen.nums)tagText(`${NMs(Math.hypot(b.x-a.x,b.y-a.y))} · ${fmtDeg(tcOf(b.x-a.x,b.y-a.y))}`,(a.x+b.x)/2+8,(a.y+b.y)/2-10,s.color);
+    if(s.tool=='measure'){const tc=tcOf(b.x-a.x,b.y-a.y),an=Math.atan2(b.y-a.y,b.x-a.x),L=10+s.size*2;ctx.setLineDash([]);ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x-L*Math.cos(an-.45),b.y-L*Math.sin(an-.45));ctx.lineTo(b.x-L*Math.cos(an+.45),b.y-L*Math.sin(an+.45));ctx.closePath();ctx.fillStyle=s.color;ctx.fill();
+      ctx.beginPath();ctx.setLineDash([4,4]);ctx.lineWidth=1.5;ctx.moveTo(a.x,a.y);ctx.lineTo(a.x,a.y-40);ctx.stroke();ctx.setLineDash([]);
+      tagText(`TC ${fmtDeg(tc)} · MC ${fmtDeg(n360(tc-variation))} · ${NMs(Math.hypot(b.x-a.x,b.y-a.y))}`,(a.x+b.x)/2+10,(a.y+b.y)/2-12,s.color)}
     return}
   if(s.tool=='laser'){ctx.shadowColor='#ff2d55';ctx.shadowBlur=14;ctx.strokeStyle='#ff6b81';ctx.lineWidth=4}
   ctx.moveTo(p[0].x,p[0].y);
   for(let i=1;i<p.length-1;i++){const m={x:(p[i].x+p[i+1].x)/2,y:(p[i].y+p[i+1].y)/2};ctx.quadraticCurveTo(p[i].x,p[i].y,m.x,m.y)}
   ctx.lineTo(b.x,b.y);ctx.stroke();ctx.shadowBlur=0;
 }
-function tagText(t,x,y,col){ctx.save();ctx.setLineDash([]);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.font='700 12px -apple-system,Segoe UI,sans-serif';
-  const w=ctx.measureText(t).width+10;ctx.fillStyle='#0f172ae0';ctx.beginPath();ctx.roundRect?ctx.roundRect(x-5,y-11,w,18,5):ctx.rect(x-5,y-11,w,18);ctx.fill();ctx.fillStyle='#fff';ctx.textBaseline='middle';ctx.fillText(t,x,y-2);ctx.restore()}
+// labels keep a readable size on the screen however far the figure is zoomed
+function tagText(t,x,y,col){const k=Math.max(.35,Math.min(1.4,1.1/view.s));ctx.save();ctx.translate(x,y);ctx.scale(k,k);ctx.setLineDash([]);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.font='700 12px -apple-system,Segoe UI,sans-serif';
+  const w=ctx.measureText(t).width+10;ctx.fillStyle='#0f172ae0';ctx.beginPath();ctx.roundRect?ctx.roundRect(-5,-11,w,18,5):ctx.rect(-5,-11,w,18);ctx.fill();ctx.fillStyle='#fff';ctx.textBaseline='middle';ctx.fillText(t,0,-2);ctx.restore()}
 function drawPlane(a,b,s){const an=Math.atan2(b.x-a.x,-(b.y-a.y)),k=1.2+s.size/5;ctx.save();ctx.translate(a.x,a.y);ctx.rotate(an);ctx.scale(k,k);ctx.setLineDash([]);ctx.fillStyle=s.color;ctx.beginPath();
   ctx.moveTo(0,-14);ctx.quadraticCurveTo(2.2,-12,2.2,-8);ctx.lineTo(2.2,-3);ctx.lineTo(14,3);ctx.lineTo(14,6);ctx.lineTo(2.2,3);ctx.lineTo(1.6,10);ctx.lineTo(5,13);ctx.lineTo(5,15);ctx.lineTo(0,14);
   ctx.lineTo(-5,15);ctx.lineTo(-5,13);ctx.lineTo(-1.6,10);ctx.lineTo(-2.2,3);ctx.lineTo(-14,6);ctx.lineTo(-14,3);ctx.lineTo(-2.2,-3);ctx.lineTo(-2.2,-8);ctx.quadraticCurveTo(-2.2,-12,0,-14);ctx.fill();ctx.restore()}
@@ -353,28 +356,30 @@ function hitStroke(c){for(let k=strokes.length-1;k>=0;k--){const s=strokes[k];
 
 // ------------------------------------------------------------------ plotter (a ruler laid between two handles)
 const P=el('g',{id:'plot',style:'display:none'});
-let pA={x:200,y:270},pB={x:610,y:860},pxPerNM=PX_PER_MIN,variation=12; // east +
+let pA={x:200,y:270},pB={x:610,y:860},pK=1,pxPerNM=PX_PER_MIN,variation=12; // east +
+const kNow=()=>Math.max(.15,Math.min(4,(innerWidth<700?1:1.25)/view.s));
 function drawPlot(){
   P.innerHTML='';const dx=pB.x-pA.x,dy=pB.y-pA.y,len=Math.hypot(dx,dy),ang=Math.atan2(dy,dx)*180/Math.PI;
   const g=el('g',{transform:`translate(${pA.x} ${pA.y}) rotate(${ang})`},P);
-  const w=Math.max(len,60),h=46;
-  el('rect',{x:-30,y:-h-4,width:w+60,height:h,rx:8,fill:'#4da3ff1f',stroke:'#1d6fd1','stroke-width':1.2},g);
+  const k=pK,w=Math.max(len,60*k),h=46*k;
+  el('rect',{x:-30*k,y:-h-4*k,width:w+60*k,height:h,rx:8*k,fill:'#4da3ff1f',stroke:'#1d6fd1','stroke-width':1.2*k},g);
   const nm=len/pxPerNM;
-  for(let i=0;i*pxPerNM<=w+30;i++){const x=i*pxPerNM,l=i%10==0?18:i%5==0?12:6;
-    el('line',{x1:x,y1:-4,x2:x,y2:-4-l,stroke:'#0f3f80','stroke-width':i%10==0?1.6:1},g);
-    if(i%10==0&&i>0){const t=el('text',{x,y:-h+8,'font-size':11,'text-anchor':'middle',fill:'#0f3f80','font-weight':700},g);t.textContent=i}}
-  el('text',{x:-24,y:-h+10,'font-size':9,fill:'#0f3f80'},g).textContent='NM';
-  el('line',{x1:0,y1:0,x2:len,y2:0,stroke:'#1d6fd1','stroke-width':2.5},P.lastChild);
+  const every=pxPerNM/k<3?(pxPerNM/k<0.6?10:5):1;
+  for(let i=0;i*pxPerNM<=w+30*k;i+=every){const x=i*pxPerNM,l=(i%10==0?18:i%5==0?12:6)*k;
+    el('line',{x1:x,y1:-4*k,x2:x,y2:-4*k-l,stroke:'#0f3f80','stroke-width':(i%10==0?1.6:1)*k},g);
+    if(i%(pxPerNM/k<1.5?50:10)==0&&i>0){const t=el('text',{x,y:-h+8*k,'font-size':11*k,'text-anchor':'middle',fill:'#0f3f80','font-weight':700},g);t.textContent=i}}
+  el('text',{x:-24*k,y:-h+10*k,'font-size':9*k,fill:'#0f3f80'},g).textContent='NM';
+  el('line',{x1:0,y1:0,x2:len,y2:0,stroke:'#1d6fd1','stroke-width':2.5*k},P.lastChild);
   // protractor at A, so the course reads against the meridian like a real plotter
-  const pr=el('g',{transform:`translate(${pA.x} ${pA.y})`},P);
+  const pr=el('g',{transform:`translate(${pA.x} ${pA.y}) scale(${k})`},P);
   el('circle',{r:64,fill:'#ffffff8c',stroke:'#1d6fd1','stroke-width':1.2},pr);
   for(let a=0;a<360;a+=5){const l=a%30==0?12:a%10==0?8:4;el('line',{x1:0,y1:-64,x2:0,y2:-64+l,stroke:'#0f3f80','stroke-width':a%30==0?1.4:.8,transform:`rotate(${a})`},pr)
     if(a%30==0){el('text',{x:0,y:-46,'font-size':10,'text-anchor':'middle',fill:'#0f3f80',transform:`rotate(${a})`},pr).textContent=String(a).padStart(3,'0')}}
   el('line',{x1:0,y1:-64,x2:0,y2:64,stroke:'#e11d48','stroke-width':1,'stroke-dasharray':'3 3'},pr);
   const tc=(Math.atan2(dx,-dy)*180/Math.PI+360)%360;
   el('path',{d:describeArc(0,0,30,0,tc),fill:'none',stroke:'#e11d48','stroke-width':2.5},pr);
-  for(const [p,k] of [[pA,'A'],[pB,'B']]){el('circle',{cx:p.x,cy:p.y,r:16,fill:'#1d6fd1',stroke:'#fff','stroke-width':3,'data-h':k,style:'cursor:grab'},P);
-    el('text',{x:p.x,y:p.y+4.5,'font-size':13,'text-anchor':'middle',fill:'#fff','font-weight':800,'pointer-events':'none'},P).textContent=k}
+  for(const [p,n] of [[pA,'A'],[pB,'B']]){el('circle',{cx:p.x,cy:p.y,r:16*k,fill:'#1d6fd1',stroke:'#fff','stroke-width':3*k,'data-h':n,style:'cursor:grab'},P);
+    el('text',{x:p.x,y:p.y+4.5*k,'font-size':13*k,'text-anchor':'middle',fill:'#fff','font-weight':800,'pointer-events':'none'},P).textContent=n}
   const mc=(tc-variation+360)%360;
   rTC.textContent=fmtDeg(tc);rD.textContent=nm.toFixed(1)+(scaleSet?'':'?');rMC.textContent=fmtDeg(mc);
   document.getElementById('rAlt').textContent=mc<180?'odd+500':'even+500';rVar.textContent=Math.abs(variation)+'°'+(variation>=0?'E':'W');
@@ -393,96 +398,101 @@ const INS=el('g',{id:'ins'});
 const ins={ruler:null,prot:null,div:null,comp:null,wind:null};const KT=3.4; // chart units per knot in the wind triangle
 const tcOf=(dx,dy)=>n360(Math.atan2(dx,-dy)*180/Math.PI);
 function centerView(){const r=stage.getBoundingClientRect();return toChart(r.left+r.width/2,r.top+r.height*0.4)}
-function toggleIns(k){if(k=='plot'){if(KIT&&!plotOn){const c=centerView();pA={x:c.x-120,y:c.y+80};pB={x:c.x+120,y:c.y-80}}plotOn=!plotOn;P.style.display=plotOn?'':'none';readout.classList.toggle('show',plotOn);if(plotOn)drawPlot();return}
-  if(ins[k]){ins[k]=null}else{const c=centerView();
-    if(k=='ruler')ins.ruler={x:c.x-200,y:c.y,ang:-30,len:520};
-    if(k=='prot')ins.prot={x:c.x-90,y:c.y+190,hx:c.x+10,hy:c.y+110};
-    if(k=='div')ins.div={a:{x:c.x+60,y:c.y+330},b:{x:c.x+230,y:c.y+330}};
-    if(k=='wind'){const tc=ins.ruler?tcOf(Math.cos(R(ins.ruler.ang)),Math.sin(R(ins.ruler.ang))):47;ins.wind={o:{x:c.x-110,y:c.y+120},tc,wd:320,ws:25,tas:110}}
-    if(k=='comp')ins.comp={c:{x:c.x+190,y:c.y+120},r:{x:c.x+190+5*pxPerNM,y:c.y+120}}}
+function toggleIns(k){if(k=='plot'){if(!plotOn){pK=kNow();if(KIT){const c=centerView();pA={x:c.x-120*pK,y:c.y+80*pK};pB={x:c.x+120*pK,y:c.y-80*pK}}}plotOn=!plotOn;P.style.display=plotOn?'':'none';readout.classList.toggle('show',plotOn);if(plotOn)drawPlot();return}
+  if(ins[k]){ins[k]=null}else{const c=centerView(),q=kNow(),fit=Math.min(innerWidth*.8,400)*q;
+    if(k=='ruler')ins.ruler={x:c.x-fit/2,y:c.y,ang:-30,len:fit,k:q};
+    if(k=='prot')ins.prot={x:c.x,y:c.y,hx:c.x+60*q,hy:c.y-60*q,k:q};
+    if(k=='div')ins.div={a:{x:c.x-80*q,y:c.y+120*q},b:{x:c.x+80*q,y:c.y+120*q},k:q};
+    if(k=='wind'){const tc=ins.ruler?tcOf(Math.cos(R(ins.ruler.ang)),Math.sin(R(ins.ruler.ang))):47;ins.wind={o:{x:c.x-60*q,y:c.y+120*q},tc,wd:320,ws:25,tas:110,k:q*.55}}
+    if(k=='comp')ins.comp={c:{x:c.x,y:c.y},r:{x:c.x+Math.min(5*pxPerNM,120*q),y:c.y},k:q}}
   drawIns()}
 function tag(e,k,part){e.setAttribute('data-ins',k);e.setAttribute('data-part',part);return e}
 function drawIns(){INS.innerHTML='';
   const R0=ins.ruler;if(R0){
-    const g=el('g',{transform:`translate(${R0.x} ${R0.y}) rotate(${R0.ang})`},INS);
-    tag(el('rect',{x:-14,y:0,width:R0.len+28,height:66,rx:6,fill:'#fdfdfbe6',stroke:'#1e293b','stroke-width':1.2,style:'cursor:move'},g),'ruler','body');
-    for(let i=0;i*pxPerNM<=R0.len;i++){const x=i*pxPerNM,l=i%10==0?20:i%5==0?13:7;el('line',{x1:x,y1:0,x2:x,y2:l,stroke:'#111','stroke-width':i%10==0?1.5:.9,'pointer-events':'none'},g);
-      if(i%10==0)el('text',{x,y:34,'font-size':12,'text-anchor':'middle','font-weight':700,fill:'#111','pointer-events':'none'},g).textContent=i}
+    const g=el('g',{transform:`translate(${R0.x} ${R0.y}) rotate(${R0.ang})`},INS),k=R0.k||1;
+    tag(el('rect',{x:-14*k,y:0,width:R0.len+28*k,height:66*k,rx:6*k,fill:'#fdfdfbe6',stroke:'#1e293b','stroke-width':1.2*k,style:'cursor:move'},g),'ruler','body');
+    const every=pxPerNM/k<3?(pxPerNM/k<0.6?10:5):1;
+    for(let i=0;i*pxPerNM<=R0.len;i+=every){const x=i*pxPerNM,l=(i%10==0?20:i%5==0?13:7)*k;el('line',{x1:x,y1:0,x2:x,y2:l,stroke:'#111','stroke-width':(i%10==0?1.5:.9)*k,'pointer-events':'none'},g);
+      if(i%(pxPerNM/k<1.5?50:10)==0)el('text',{x,y:34*k,'font-size':12*k,'text-anchor':'middle','font-weight':700,fill:'#111','pointer-events':'none'},g).textContent=i}
     const u={x:Math.cos(R(R0.ang)),y:Math.sin(R(R0.ang))},tc=tcOf(u.x,u.y);
-    el('text',{x:R0.len/2,y:56,'font-size':13,'text-anchor':'middle',fill:'#2563eb','font-weight':800,'pointer-events':'none'},g).textContent=`→ ${fmtDeg(tc)}   ← ${fmtDeg(n360(tc+180))}   NM`;
-    el('circle',{cx:0,cy:0,r:4,fill:'#e11d48','pointer-events':'none'},g);
-    tag(el('circle',{cx:R0.len+14,cy:33,r:15,fill:'#2563eb',stroke:'#fff','stroke-width':3,style:'cursor:grab'},g),'ruler','rot');
-    el('text',{x:R0.len+14,y:38,'font-size':14,'text-anchor':'middle',fill:'#fff','pointer-events':'none'},g).textContent='⟳'}
+    el('text',{x:R0.len/2,y:56*k,'font-size':13*k,'text-anchor':'middle',fill:'#2563eb','font-weight':800,'pointer-events':'none'},g).textContent=`→ ${fmtDeg(tc)}   ← ${fmtDeg(n360(tc+180))}   ${NMs(R0.len)}`;
+    el('circle',{cx:0,cy:0,r:4*k,fill:'#e11d48','pointer-events':'none'},g);
+    tag(el('circle',{cx:R0.len+14*k,cy:33*k,r:16*k,fill:'#2563eb',stroke:'#fff','stroke-width':3*k,style:'cursor:grab'},g),'ruler','rot');
+    el('text',{x:R0.len+14*k,y:38*k,'font-size':14*k,'text-anchor':'middle',fill:'#fff','pointer-events':'none'},g).textContent='⟳'}
   const Pr=ins.prot;if(Pr){
-    const g=el('g',{transform:`translate(${Pr.x} ${Pr.y})`},INS),rr=118;
+    const k=Pr.k||1,g=el('g',{transform:`translate(${Pr.x} ${Pr.y}) scale(${k})`},INS),rr=118;
     tag(el('circle',{r:rr,fill:'#ffffffb8',stroke:'#1e293b','stroke-width':1.2,style:'cursor:move'},g),'prot','body');
     for(let a=0;a<360;a+=1){const l=a%10==0?16:a%5==0?10:5;if(a%1==0&&(a%5==0||rr>100))el('line',{x1:0,y1:-rr,x2:0,y2:-rr+l,stroke:'#111','stroke-width':a%10==0?1.3:.6,transform:`rotate(${a})`,'pointer-events':'none'},g);
       if(a%30==0)el('text',{x:0,y:-rr+30,'font-size':11,'text-anchor':'middle',fill:'#111','font-weight':700,transform:`rotate(${a})`,'pointer-events':'none'},g).textContent=String(a).padStart(3,'0')}
     el('line',{x1:0,y1:-rr,x2:0,y2:rr,stroke:'#e11d48','stroke-width':.8,'stroke-dasharray':'4 3','pointer-events':'none'},g);
     el('line',{x1:-rr,y1:0,x2:rr,y2:0,stroke:'#94a3b8','stroke-width':.8,'pointer-events':'none'},g);
     const dx=Pr.hx-Pr.x,dy=Pr.hy-Pr.y,tc=tcOf(dx,dy),nm=Math.hypot(dx,dy)/pxPerNM;
-    el('line',{x1:Pr.x,y1:Pr.y,x2:Pr.hx,y2:Pr.hy,stroke:'#2563eb','stroke-width':2.5,'pointer-events':'none'},INS);
-    el('path',{d:describeArc(Pr.x,Pr.y,40,0,tc),fill:'none',stroke:'#e11d48','stroke-width':2.5,'pointer-events':'none'},INS);
-    tag(el('circle',{cx:Pr.hx,cy:Pr.hy,r:15,fill:'#2563eb',stroke:'#fff','stroke-width':3},INS),'prot','arm');
-    label(Pr.hx+20,Pr.hy-18,`${fmtDeg(tc)} · ${NMs(Math.hypot(dx,dy))}`)}
-  const Dv=ins.div;if(Dv){const {a,b}=Dv,m={x:(a.x+b.x)/2,y:(a.y+b.y)/2},d=Math.hypot(b.x-a.x,b.y-a.y),ap={x:m.x-(b.y-a.y)*0.0+0,y:m.y-Math.max(60,d*0.55)};
-    for(const p of[a,b])el('line',{x1:ap.x,y1:ap.y,x2:p.x,y2:p.y,stroke:'#334155','stroke-width':5,'stroke-linecap':'round','pointer-events':'none'},INS);
-    tag(el('circle',{cx:ap.x,cy:ap.y,r:13,fill:'#334155',stroke:'#fff','stroke-width':2.5,style:'cursor:move'},INS),'div','apex');
-    for(const [p,k] of[[a,'a'],[b,'b']])tag(el('circle',{cx:p.x,cy:p.y,r:12,fill:'#fff',stroke:'#334155','stroke-width':3},INS),'div',k);
-    label(ap.x+18,ap.y-6,NMs(d))}
-  const Wd=ins.wind;if(Wd){const o=Wd.o,vv=(a,l)=>({x:o.x+Math.sin(R(a))*l*KT,y:o.y-Math.cos(R(a))*l*KT});
+    el('line',{x1:Pr.x,y1:Pr.y,x2:Pr.hx,y2:Pr.hy,stroke:'#2563eb','stroke-width':2.5*k,'pointer-events':'none'},INS);
+    el('path',{d:describeArc(Pr.x,Pr.y,40*k,0,tc),fill:'none',stroke:'#e11d48','stroke-width':2.5*k,'pointer-events':'none'},INS);
+    tag(el('circle',{cx:Pr.hx,cy:Pr.hy,r:15*k,fill:'#2563eb',stroke:'#fff','stroke-width':3*k},INS),'prot','arm');
+    label(Pr.hx+20*k,Pr.hy-18*k,`${fmtDeg(tc)} · ${NMs(Math.hypot(dx,dy))}`,k)}
+  const Dv=ins.div;if(Dv){const {a,b}=Dv,k=Dv.k||1,m={x:(a.x+b.x)/2,y:(a.y+b.y)/2},d=Math.hypot(b.x-a.x,b.y-a.y),ap={x:m.x,y:m.y-Math.max(60*k,d*0.55)};
+    for(const p of[a,b])el('line',{x1:ap.x,y1:ap.y,x2:p.x,y2:p.y,stroke:'#334155','stroke-width':5*k,'stroke-linecap':'round','pointer-events':'none'},INS);
+    tag(el('circle',{cx:ap.x,cy:ap.y,r:13*k,fill:'#334155',stroke:'#fff','stroke-width':2.5*k,style:'cursor:move'},INS),'div','apex');
+    for(const [p,n] of[[a,'a'],[b,'b']])tag(el('circle',{cx:p.x,cy:p.y,r:12*k,fill:'#fff',stroke:'#334155','stroke-width':3*k},INS),'div',n);
+    label(ap.x+18*k,ap.y-6*k,NMs(d),k)}
+  const Wd=ins.wind;if(Wd){const o=Wd.o,k=Wd.k||1,KK=KT*k,vv=(a,l)=>({x:o.x+Math.sin(R(a))*l*KK,y:o.y-Math.cos(R(a))*l*KK});
     const rel=R(Wd.wd-Wd.tc),sw=Wd.ws*Math.sin(rel)/Wd.tas;
     const wt=vv(Wd.wd+180,Wd.ws);
     // the course line, long enough to read against the chart
     const ce=vv(Wd.tc,Math.max(Wd.tas*1.25,60));
-    el('line',{x1:o.x,y1:o.y,x2:ce.x,y2:ce.y,stroke:'#64748b','stroke-width':1.5,'stroke-dasharray':'6 5','pointer-events':'none'},INS);
-    tag(el('circle',{cx:ce.x,cy:ce.y,r:13,fill:'#64748b',stroke:'#fff','stroke-width':3},INS),'wind','crs');
-    const arrow=(a,b,col,w)=>{el('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y,stroke:col,'stroke-width':w,'stroke-linecap':'round','pointer-events':'none'},INS);
-      const an=Math.atan2(b.y-a.y,b.x-a.x);el('path',{d:`M${b.x} ${b.y} L${b.x-14*Math.cos(an-.4)} ${b.y-14*Math.sin(an-.4)} L${b.x-14*Math.cos(an+.4)} ${b.y-14*Math.sin(an+.4)}Z`,fill:col,'pointer-events':'none'},INS)};
+    const hk=Wd.hk||k/.55;
+    el('line',{x1:o.x,y1:o.y,x2:ce.x,y2:ce.y,stroke:'#64748b','stroke-width':1.5*hk,'stroke-dasharray':`${6*hk} ${5*hk}`,'pointer-events':'none'},INS);
+    tag(el('circle',{cx:ce.x,cy:ce.y,r:13*hk,fill:'#64748b',stroke:'#fff','stroke-width':3*hk},INS),'wind','crs');
+    const arrow=(a,b,col,w)=>{el('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y,stroke:col,'stroke-width':w*hk,'stroke-linecap':'round','pointer-events':'none'},INS);
+      const an=Math.atan2(b.y-a.y,b.x-a.x),L=14*hk;el('path',{d:`M${b.x} ${b.y} L${b.x-L*Math.cos(an-.4)} ${b.y-L*Math.sin(an-.4)} L${b.x-L*Math.cos(an+.4)} ${b.y-L*Math.sin(an+.4)}Z`,fill:col,'pointer-events':'none'},INS)};
     arrow(o,wt,'#f59e0b',4);
     let txt;
     if(Math.abs(sw)>1){txt='Crosswind stronger than TAS'}
     else{const wca=D(Math.asin(sw)),gs=Wd.tas*Math.cos(Math.asin(sw))-Wd.ws*Math.cos(rel),th=n360(Wd.tc+wca),g=vv(Wd.tc,gs);
       arrow(wt,g,'#2563eb',4);arrow(o,g,'#16a34a',4.5);
-      label((wt.x+g.x)/2+10,(wt.y+g.y)/2,`TH ${fmtDeg(th)} · ${Wd.tas} kt`);label((o.x+g.x)/2-110,(o.y+g.y)/2+6,`GS ${gs.toFixed(0)} kt`);
+      label((wt.x+g.x)/2+10*hk,(wt.y+g.y)/2,`TH ${fmtDeg(th)} · ${Wd.tas} kt`,hk);label((o.x+g.x)/2-110*hk,(o.y+g.y)/2+6*hk,`GS ${gs.toFixed(0)} kt`,hk);
       txt=`WCA ${(wca>=0?'+':'')+wca.toFixed(0)}° · TH ${fmtDeg(th)} · MH ${fmtDeg(n360(th-variation))} · GS ${gs.toFixed(0)} kt`}
-    tag(el('circle',{cx:o.x,cy:o.y,r:12,fill:'#0f172a',stroke:'#fff','stroke-width':3,style:'cursor:move'},INS),'wind','o');
-    tag(el('circle',{cx:wt.x,cy:wt.y,r:13,fill:'#f59e0b',stroke:'#fff','stroke-width':3},INS),'wind','w');
-    label(wt.x+16,wt.y+4,`Wind ${String(Math.round(Wd.wd)%360).padStart(3,'0')}°/${Math.round(Wd.ws)}`);
-    label(ce.x+16,ce.y+4,`TC ${fmtDeg(Wd.tc)}`);
+    tag(el('circle',{cx:o.x,cy:o.y,r:12*hk,fill:'#0f172a',stroke:'#fff','stroke-width':3*hk,style:'cursor:move'},INS),'wind','o');
+    tag(el('circle',{cx:wt.x,cy:wt.y,r:13*hk,fill:'#f59e0b',stroke:'#fff','stroke-width':3*hk},INS),'wind','w');
+    label(wt.x+16*hk,wt.y+4*hk,`Wind ${String(Math.round(Wd.wd)%360).padStart(3,'0')}°/${Math.round(Wd.ws)}`,hk);
+    label(ce.x+16*hk,ce.y+4*hk,`TC ${fmtDeg(Wd.tc)}`,hk);
     document.getElementById('windOut').textContent=txt}
-  const Cp=ins.comp;if(Cp){const rad=Math.hypot(Cp.r.x-Cp.c.x,Cp.r.y-Cp.c.y);
-    el('circle',{cx:Cp.c.x,cy:Cp.c.y,r:rad,fill:'none',stroke:'#16a34a','stroke-width':2,'stroke-dasharray':'7 5','pointer-events':'none'},INS);
-    el('line',{x1:Cp.c.x,y1:Cp.c.y,x2:Cp.r.x,y2:Cp.r.y,stroke:'#16a34a','stroke-width':2,'pointer-events':'none'},INS);
-    tag(el('circle',{cx:Cp.c.x,cy:Cp.c.y,r:12,fill:'#16a34a',stroke:'#fff','stroke-width':3,style:'cursor:move'},INS),'comp','c');
-    tag(el('circle',{cx:Cp.r.x,cy:Cp.r.y,r:12,fill:'#fff',stroke:'#16a34a','stroke-width':3},INS),'comp','r');
-    label((Cp.c.x+Cp.r.x)/2,(Cp.c.y+Cp.r.y)/2-12,`R ${NMs(rad)}`)}
+  const Cp=ins.comp;if(Cp){const rad=Math.hypot(Cp.r.x-Cp.c.x,Cp.r.y-Cp.c.y),k=Cp.k||1;
+    el('circle',{cx:Cp.c.x,cy:Cp.c.y,r:rad,fill:'none',stroke:'#16a34a','stroke-width':2*k,'stroke-dasharray':`${7*k} ${5*k}`,'pointer-events':'none'},INS);
+    el('line',{x1:Cp.c.x,y1:Cp.c.y,x2:Cp.r.x,y2:Cp.r.y,stroke:'#16a34a','stroke-width':2*k,'pointer-events':'none'},INS);
+    tag(el('circle',{cx:Cp.c.x,cy:Cp.c.y,r:12*k,fill:'#16a34a',stroke:'#fff','stroke-width':3*k,style:'cursor:move'},INS),'comp','c');
+    tag(el('circle',{cx:Cp.r.x,cy:Cp.r.y,r:12*k,fill:'#fff',stroke:'#16a34a','stroke-width':3*k},INS),'comp','r');
+    label((Cp.c.x+Cp.r.x)/2,(Cp.c.y+Cp.r.y)/2-12*k,`R ${NMs(rad)}`,k)}
   insTray.querySelectorAll('[data-i]').forEach(b=>{if(b.dataset.i!='e6bw')b.classList.toggle('on',b.dataset.i=='plot'?plotOn:!!ins[b.dataset.i])});
   for(const id of['windTas','windRuler','windOut'])document.getElementById(id).style.display=ins.wind?'':'none';
   document.getElementById('compDraw').style.display=ins.comp?'':'none';document.getElementById('compR').style.display=ins.comp?'':'none'}
-function label(x,y,t){const g=el('g',{'pointer-events':'none'},INS);const tx=el('text',{x,y,'font-size':14,'font-weight':800,fill:'#fff'},g);tx.textContent=t;
-  const w=t.length*8.4+12;g.insertBefore(el('rect',{x:x-6,y:y-15,width:w,height:21,rx:6,fill:'#0f172ae0'},g),tx)}
+function label(x,y,t,k=1){const g=el('g',{'pointer-events':'none'},INS);const tx=el('text',{x,y,'font-size':14*k,'font-weight':800,fill:'#fff'},g);tx.textContent=t;
+  const w=(t.length*8.4+12)*k;g.insertBefore(el('rect',{x:x-6*k,y:y-15*k,width:w,height:21*k,rx:6*k,fill:'#0f172ae0'},g),tx)}
 let plotOn=false;
 // a stroke that starts on the ruler's edge runs exactly along it
 function rulerEdge(c){const r=ins.ruler;if(!r)return null;const u={x:Math.cos(R(r.ang)),y:Math.sin(R(r.ang))};const v={x:c.x-r.x,y:c.y-r.y};
   const t=v.x*u.x+v.y*u.y,d=-v.x*u.y+v.y*u.x;if(t<-20||t>r.len+20||d>8||d<-40)return null;return{t,proj:tt=>({x:r.x+u.x*tt,y:r.y+u.y*tt}),u,o:{x:r.x,y:r.y}}}
 function insDrag(k,part,c,from){
   if(k=='ruler'){const r=ins.ruler;if(part=='body'){r.x=from.ox+c.x-from.c.x;r.y=from.oy+c.y-from.c.y}
-    else{r.ang=Math.round(Math.atan2(c.y-r.y,c.x-r.x)*180/Math.PI-Math.atan2(33,r.len+14)*180/Math.PI)}}
+    else{const k=r.k||1,d=Math.hypot(c.x-r.x,c.y-r.y);r.ang=Math.round(Math.atan2(c.y-r.y,c.x-r.x)*180/Math.PI-Math.atan2(33*k,r.len+14*k)*180/Math.PI);r.len=Math.max(60*k,Math.sqrt(Math.max(0,d*d-(33*k)**2))-14*k)}}
   if(k=='prot'){const p=ins.prot;if(part=='body'){const dx=c.x-from.c.x,dy=c.y-from.c.y;p.x=from.ox+dx;p.y=from.oy+dy;p.hx=from.hx+dx;p.hy=from.hy+dy}else{p.hx=c.x;p.hy=c.y}}
   if(k=='div'){const d=ins.div;if(part=='apex'){const dx=c.x-from.c.x,dy=c.y-from.c.y;d.a={x:from.a.x+dx,y:from.a.y+dy};d.b={x:from.b.x+dx,y:from.b.y+dy}}else d[part]=c}
   if(k=='wind'){const w=ins.wind;
     if(part=='o'){w.o={x:from.oo.x+c.x-from.c.x,y:from.oo.y+c.y-from.c.y}}
     else if(part=='crs'){w.tc=Math.round(tcOf(c.x-w.o.x,c.y-w.o.y))}
-    else{const dx=c.x-w.o.x,dy=c.y-w.o.y;w.ws=Math.round(Math.hypot(dx,dy)/KT);w.wd=Math.round(n360(tcOf(dx,dy)+180)/10)*10}}
+    else{const dx=c.x-w.o.x,dy=c.y-w.o.y;w.ws=Math.round(Math.hypot(dx,dy)/(KT*(w.k||1)));w.wd=Math.round(n360(tcOf(dx,dy)+180)/10)*10}}
   if(k=='comp'){const q=ins.comp;if(part=='c'){const dx=c.x-from.c.x,dy=c.y-from.c.y;q.c={x:from.cc.x+dx,y:from.cc.y+dy};q.r={x:from.rr.x+dx,y:from.rr.y+dy}}else q.r=c}
   drawIns()}
 
 // ------------------------------------------------------------------ pointer handling
 let mode='hand',pts=new Map(),drag=null,pinch=null,press=null;
 stage.addEventListener('pointerdown',e=>{
-  stage.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  if(pts.size==2){clearTimeout(press);cur=null;drag=null;const [a,b]=[...pts.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),m:{x:(a.x+b.x)/2,y:(a.y+b.y)/2},v:{...view}};redraw();return}
+  try{stage.setPointerCapture(e.pointerId)}catch(_){}pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pts.size==2){clearTimeout(press);cur=null;const [a,b]=[...pts.values()];
+    const on=drag&&(drag.ins||drag.h)?(drag.ins||'plot'):null,o=on=='plot'?{k:pK}:on?ins[on]:null;
+    pinch={d:Math.hypot(a.x-b.x,a.y-b.y),m:{x:(a.x+b.x)/2,y:(a.y+b.y)/2},v:{...view},on,k0:o?(o.k||1):1,ang0:Math.atan2(b.y-a.y,b.x-a.x),
+      r0:on=='ruler'?{ang:ins.ruler.ang,len:ins.ruler.len}:null};drag=null;redraw();return}
   const c=toChart(e.clientX,e.clientY);
   if(calib){calib.push(c);if(calib.length==2){const m=prompt('How many NM apart? (minutes of latitude = NM)','10');hint.style.display='none';
       if(m&&+m>0){pxPerNM=Math.hypot(calib[1].x-calib[0].x,calib[1].y-calib[0].y)/+m;scaleSet=true;rScale.textContent='set ✓';drawPlot();drawIns();redraw()}calib=null}
@@ -517,6 +527,13 @@ stage.addEventListener('pointerdown',e=>{
 });
 stage.addEventListener('pointermove',e=>{
   if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pinch&&pinch.on&&pts.size==2){const [a,b]=[...pts.values()],f=Math.hypot(a.x-b.x,a.y-b.y)/pinch.d,k=Math.max(.05,Math.min(8,pinch.k0*f));
+    if(pinch.on=='plot'){pK=k;drawPlot();return}
+    const o=ins[pinch.on];if(!o)return;
+    if(pinch.on=='ruler'){o.len=Math.max(60*k,pinch.r0.len*f);o.ang=Math.round(pinch.r0.ang+(Math.atan2(b.y-a.y,b.x-a.x)-pinch.ang0)*180/Math.PI)}
+    if(pinch.on=='wind'){o.k=k;o.hk=k/.55;drawIns();return}
+    o.k=k;if(pinch.on=='prot'){o.hx=o.x+(o.hx-o.x)*f/(o._f||1);o.hy=o.y+(o.hy-o.y)*f/(o._f||1);o._f=f}
+    drawIns();return}
   if(pinch&&pts.size==2){const [a,b]=[...pts.values()],d=Math.hypot(a.x-b.x,a.y-b.y),m={x:(a.x+b.x)/2,y:(a.y+b.y)/2};
     const s=Math.min(4,Math.max(.25,pinch.v.s*d/pinch.d)),r=stage.getBoundingClientRect();
     const wx=(pinch.m.x-r.left-pinch.v.x)/pinch.v.s,wy=(pinch.m.y-r.top-pinch.v.y)/pinch.v.s;
@@ -544,7 +561,7 @@ stage.addEventListener('pointermove',e=>{
     redraw();return}
   if(drag&&drag.pan){view={...drag.v,x:drag.v.x+e.clientX-drag.sx,y:drag.v.y+e.clientY-drag.sy};applyView()}
 });
-function up(e){pts.delete(e.pointerId);if(pts.size<2)pinch=null;clearTimeout(press);
+function up(e){pts.delete(e.pointerId);if(pts.size<2){if(pinch&&pinch.on&&ins.prot)delete ins.prot._f;if(pinch&&pinch.on)drag={done:true};else if(pinch)redraw();pinch=null}clearTimeout(press);
   if(cur&&cur.tool=='laser'){cur.t=Date.now();lasers.push(cur);cur=null;fadeLoop();drag=null;return}
   if(cur&&cur.tool=='plane'){snapshot();delete cur.start;strokes.push(cur);cur=null;redraw();drag=null;return}
   if(cur){clearTimeout(cur.hold);const moved=cur.pts.length>1&&Math.hypot(cur.pts[cur.pts.length-1].x-cur.start.x,cur.pts[cur.pts.length-1].y-cur.start.y)>3;
@@ -555,13 +572,13 @@ function eraseAt(c){const s=hitStroke(c);if(s){strokes=strokes.filter(x=>x!==s);
 // ------------------------------------------------------------------ dock + tray
 const dock=document.getElementById('dock'),tray=document.getElementById('tray');
 function setMode(m){mode=m;[...dock.querySelectorAll('button[data-m]')].forEach(b=>b.classList.toggle('on',b.dataset.m==m));
-  if(m!='pen'){tray.classList.remove('open');sel=null;redraw()}}
+  if(m!='pen'){tray.classList.remove('open');sel=null;route=null;if(!calib)hint.style.display='none';redraw()}}
 dock.onclick=e=>{const b=e.target.closest('button');if(!b)return;const m=b.dataset.m;
   if(m=='undo'){if(history.length){strokes=JSON.parse(history.pop());sel=null;redraw()}return}
-  if(m=='ins'){insTray.classList.toggle('open');tray.classList.remove('open');return}
+  if(m=='ins'){insTray.classList.toggle('open');if(mode=='pen')setMode('hand');tray.classList.remove('open');return}
   if(m=='e6b'){openSheet('e6b');return}
   if(m=='calc'){openSheet('calc');return}
-  if(m=='pen'){if(mode=='pen'){tray.classList.toggle('open');return}setMode('pen');tray.classList.add('open');return}
+  if(m=='pen'){insTray.classList.remove('open');if(mode=='pen'){tray.classList.toggle('open');return}setMode('pen');tray.classList.add('open');return}
   setMode(m)};
 const toolsEl=document.getElementById('tools');
 TOOLS.forEach(([k,n,ic])=>{const b=document.createElement('button');b.innerHTML=`<svg viewBox="0 0 24 24">${ic}</svg>${n}`;b.dataset.k=k;
@@ -595,7 +612,7 @@ selBar.onclick=e=>{const a=e.target.closest('button')?.dataset.a;if(!sel||!a)ret
   if(a=='done')sel=null;redraw()};
 
 const insTray=document.getElementById('insTray');
-insTray.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.i=='e6bw'){wsOpen(!WS.on);return}if(b.dataset.i){toggleIns(b.dataset.i);return}
+insTray.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.i&&mode=='pen')setMode('hand');if(b.dataset.i=='e6bw'){wsOpen(!WS.on);insTray.classList.remove('open');return}if(b.dataset.i){toggleIns(b.dataset.i);insTray.classList.remove('open');return}
   if(b.id=='scaleBtn'){insTray.classList.remove('open');document.getElementById('calBtn').onclick();return}
   if(b.id=='windTas'&&ins.wind){const v=prompt('True airspeed (kt)',ins.wind.tas);if(v&&+v>0){ins.wind.tas=+v;drawIns()}}
   if(b.id=='windRuler'&&ins.wind){if(ins.ruler){ins.wind.tc=Math.round(tcOf(Math.cos(R(ins.ruler.ang)),Math.sin(R(ins.ruler.ang))));ins.wind.o={x:ins.ruler.x,y:ins.ruler.y};drawIns()}else alert('Put the ruler on the course first')}
