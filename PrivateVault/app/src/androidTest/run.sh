@@ -8,4 +8,6 @@ adb logcat -c
 adb shell am instrument -w $P.test/androidx.test.runner.AndroidJUnitRunner | tee check-out/result.txt
 adb logcat -d -v time '*:W' > check-out/logcat.txt
 adb pull /sdcard/Android/data/$P/files/shots check-out/shots
+# The screenshots (of made-up test pages) in the log too, small, for reading them there.
+for f in check-out/shots/*.jpg; do base64 -w 3000 "$f" | sed "s|^|SHOT $(basename "$f") |"; done
 grep -q '^OK (' check-out/result.txt

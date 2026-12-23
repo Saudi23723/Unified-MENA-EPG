@@ -41,7 +41,9 @@ class PensOnDeviceTest {
 
     private fun shot(name: String) {
         val dir = File(ctx.getExternalFilesDir(null), "shots").apply { mkdirs() }
-        dev.takeScreenshot(File(dir, "$name.png"))
+        val b = ins.uiAutomation.takeScreenshot() ?: return
+        val s = Bitmap.createScaledBitmap(b.copy(Bitmap.Config.ARGB_8888, false), b.width * 2 / 5, b.height * 2 / 5, true)
+        File(dir, "$name.jpg").outputStream().use { s.compress(Bitmap.CompressFormat.JPEG, 60, it) }
     }
     private fun rest(ms: Long = 500) { ins.waitForIdleSync(); SystemClock.sleep(ms) }
     private fun <T> ui(f: () -> T): T { val r = AtomicReference<T>(); ins.runOnMainSync { r.set(f()) }; return r.get() }
@@ -133,6 +135,7 @@ class PensOnDeviceTest {
         assertEquals("the tray makes way", false, js(web, "tray.classList.contains(\"open\")"))
         press(web, "[data-m=pen]"); press(web, "[data-m=pen]"); if (js(web, "tray.classList.contains(\"open\")") != true) press(web, "[data-m=pen]")
         press(web, "#tools button[data-k=point]")
+        assertEquals("choosing a tool closes the tray", false, js(web, "tray.classList.contains(\"open\")"))
         fingers(pt(.4, .5) to pt(.3, .5), pt(.6, .5) to pt(.7, .5)); assertEquals("a zoom leaves no point", 1.0, num(web, "strokes.length"), 0.0)
         tap(pt(.5, .4)); assertEquals(2.0, num(web, "strokes.length"), 0.0)
         press(web, "[data-m=ins]"); shot("fig3_instruments"); press(web, "#insTray [data-i=wind]"); rest(); shot("fig4_wind")

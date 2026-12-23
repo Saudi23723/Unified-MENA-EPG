@@ -666,7 +666,9 @@ dock.onclick=e=>{const b=e.target.closest('button');if(!b)return;const m=b.datas
   setMode(m)};
 const toolsEl=document.getElementById('tools');
 TOOLS.forEach(([k,n,ic])=>{const b=document.createElement('button');b.innerHTML=`<svg viewBox="0 0 24 24">${ic}</svg>${n}`;b.dataset.k=k;
-  b.onclick=()=>{pen.tool=k;if(k!='route'){route=null;hint.style.display='none'}[...toolsEl.children].forEach(x=>x.classList.toggle('on',x==b));paintPrev()};toolsEl.appendChild(b)});
+  b.onclick=()=>{pen.tool=k;if(k!='route'){route=null;hint.style.display='none'}[...toolsEl.children].forEach(x=>x.classList.toggle('on',x==b));paintPrev();
+    // chosen: the tray gives the figure back (one kept along the side covers nothing, and stays)
+    if(!tray.classList.contains('side'))tray.classList.remove('open')};toolsEl.appendChild(b)});
 toolsEl.children[0].classList.add('on');
 const colorsEl=document.getElementById('colors');
 COLORS.forEach(c=>{const b=document.createElement('button');b.style.background=c;b.onclick=()=>{pen.color=c;[...colorsEl.children].forEach(x=>x.classList.toggle('on',x==b));
