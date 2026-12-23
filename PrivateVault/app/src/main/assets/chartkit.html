@@ -84,7 +84,6 @@ input{font:inherit}
 .ask input:focus{border-color:var(--accent)}.ask div{display:flex;gap:8px}.ask button{flex:1;padding:11px;border-radius:12px;background:var(--panel2);font-weight:600}.ask #askOk{background:var(--accent);color:#04121f}
 .insbar{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);width:min(440px,94vw);display:none;z-index:17;background:#151a22f0;border:1px solid #ffffff1a;border-radius:18px;padding:8px 10px}
 .insbar .windout{margin:0 0 6px;padding:7px 10px;font-size:13px}.insbar .snap{margin:0}
-@media (max-height:520px){.sheet{height:calc(100vh - 6px)}.tray{max-height:calc(100vh - 96px);overflow:auto}.ask{padding-top:8px}}
 /* sheet */
 .sheet{position:fixed;left:0;right:0;bottom:0;height:min(64vh,560px);background:#11161d;border-top:1px solid #ffffff14;
   border-radius:24px 24px 0 0;transform:translateY(105%);transition:transform .25s cubic-bezier(.2,.8,.2,1);z-index:30;
@@ -132,6 +131,8 @@ table.wb .mo{text-align:right;color:var(--dim);font-variant-numeric:tabular-nums
 .keys .op{background:#4da3ff26;color:var(--accent)}
 .keys .eq{background:var(--accent);color:#04121f;font-weight:700}
 .keys .fn{color:var(--warn);font-size:15px}
+/* little height (on its side, or the keyboard up): the panels take what there is */
+@media (max-height:520px){.sheet{height:calc(100vh - 6px)}.tray{max-height:calc(100vh - 96px);overflow:auto}.ask{padding-top:8px}}
 </style>
 </head>
 <body>
