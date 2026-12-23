@@ -6,8 +6,8 @@
 <title>Chart kit</title>
 <style>
 :root{
-  --bg:#0b0e13;--panel:#151a22;--panel2:#1c2330;--line:#2a3343;--text:#e8edf5;--dim:#8a96a8;
-  --accent:#4da3ff;--good:#3ddc97;--warn:#ffb547;--bad:#ff5d6c;--r:18px;
+  --bg:#0a121b;--panel:#0e1a26;--panel2:#1d3653;--line:#2f4c6c;--text:#f2f6fb;--dim:#9db0c5;
+  --accent:#1aa5f0;--good:#3ddc97;--warn:#ffb547;--bad:#ff5d6c;--r:18px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
@@ -28,24 +28,24 @@ input{font:inherit}
 
 /* dock */
 .dock{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:4px;padding:6px;
-  background:#151a22e6;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid #ffffff14;
-  border-radius:22px;box-shadow:0 10px 30px #0008;z-index:20}
-.dock button{width:50px;height:50px;border-radius:16px;display:grid;place-items:center;position:relative}
+  background:#1d3653f2;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid #ffffff14;
+  border-radius:12px;box-shadow:0 6px 20px #0009;z-index:20}
+.dock button{width:50px;height:46px;border-radius:7px;background:var(--panel);display:grid;place-items:center;position:relative}
 .dock button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.dock button.on{background:var(--accent);color:#04121f}
+.dock button.on{background:var(--accent);color:#fff}
 .dock button .lbl{position:absolute;bottom:-1px;font-size:9px;opacity:.7}
 .dock .sep{width:1px;background:#ffffff1a;margin:8px 2px}
 .dock .dot{position:absolute;right:8px;top:8px;width:9px;height:9px;border-radius:50%;border:1.5px solid #0b0e13}
 
 /* pen tray */
 .tray{position:fixed;left:50%;bottom:86px;transform:translateX(-50%) translateY(12px);opacity:0;pointer-events:none;
-  width:min(360px,94vw);background:#151a22f2;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
-  border:1px solid #ffffff14;border-radius:22px;padding:12px;transition:.18s;z-index:19;box-shadow:0 10px 30px #0008}
+  width:min(360px,94vw);background:#14273cf7;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  border:1px solid #ffffff14;border-radius:12px;padding:12px;transition:.18s;z-index:19;box-shadow:0 10px 30px #0008}
 .tray.open{opacity:1;pointer-events:auto;transform:translateX(-50%)}
 .tools{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
-.tools button{height:50px;border-radius:14px;background:var(--panel2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10px;color:var(--dim)}
+.tools button{height:50px;border-radius:7px;background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10px;color:var(--dim)}
 .tools button svg{width:22px;height:22px;stroke:var(--text);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.tools button.on{background:#4da3ff26;color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.tools button.on{background:var(--accent);color:#fff}
 .colors{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;justify-items:center;margin:12px 2px 10px}
 .colors button{width:28px;height:28px;border-radius:50%;box-shadow:inset 0 0 0 2px #0003}
 .colors button.on{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--text)}
@@ -53,24 +53,24 @@ input{font:inherit}
 .width input{flex:1;accent-color:var(--accent)}
 .width canvas{width:70px;height:26px}
 .snap{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.sizes{display:flex;gap:4px}.sizes button{width:30px;height:30px;border-radius:10px;background:var(--panel2);display:grid;place-items:center}
+.sizes{display:flex;gap:4px}.sizes button{width:30px;height:30px;border-radius:6px;background:var(--panel2);display:grid;place-items:center}
 .sizes button i{display:block;border-radius:50%;background:var(--text)}.sizes button.on{box-shadow:inset 0 0 0 1.5px var(--accent)}
 .width input{min-width:60px}
 .tray.side{left:auto;right:8px;bottom:auto;top:110px;transform:none;width:178px;max-height:calc(100vh - 220px);overflow:auto}
 .tray.side .tools{grid-template-columns:repeat(2,1fr)}.tray.side .colors{grid-template-columns:repeat(5,1fr)}.tray.side .colors button{width:24px;height:24px}
 .tray.side .width{flex-wrap:wrap}.tray.side .width canvas{display:none}
 .tray.side:not(.open){transform:translateX(20px)}
-.tray.ins{bottom:86px}.windout{margin-top:10px;padding:9px 12px;border-radius:12px;background:#1b2a40;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}.insg{grid-template-columns:repeat(4,1fr)}
+.tray.ins{bottom:86px}.windout{margin-top:10px;padding:9px 12px;border-radius:12px;background:#0e1a26;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}.insg{grid-template-columns:repeat(4,1fr)}
 #windside{position:fixed;z-index:18;display:none;touch-action:none;filter:drop-shadow(0 8px 24px #000a)}
-.selbar{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);display:none;gap:4px;padding:5px;background:#151a22f0;border:1px solid #ffffff1a;border-radius:16px;z-index:21;backdrop-filter:blur(14px)}
-.selbar button{padding:8px 11px;border-radius:11px;font-size:13px;background:var(--panel2)}
-.chip{padding:7px 11px;border-radius:99px;background:var(--panel2);font-size:12px;color:var(--dim)}
-.chip.on{background:#4da3ff26;color:var(--accent)}
+.selbar{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);display:none;gap:4px;padding:5px;background:#14273cf7;border:1px solid #ffffff1a;border-radius:12px;z-index:21;backdrop-filter:blur(14px)}
+.selbar button{padding:8px 12px;border-radius:7px;font-size:13px;font-weight:600;background:var(--panel)}
+.chip{padding:8px 12px;border-radius:7px;background:var(--panel);font-size:12px;font-weight:600;color:var(--text)}
+.chip.on{background:var(--accent);color:#fff}
 
 /* plotter readout */
 .readout{position:fixed;left:8px;right:8px;top:60px;display:none;gap:6px;z-index:15;justify-content:center}
 .readout.show{display:flex}
-.pill{flex:1;max-width:96px;background:#151a22ee;border:1px solid #ffffff14;border-radius:14px;padding:5px 4px;text-align:center;backdrop-filter:blur(10px);white-space:nowrap}
+.pill{flex:1;max-width:96px;background:#14273cf0;border:1px solid #ffffff24;border-radius:7px;padding:5px 4px;text-align:center;backdrop-filter:blur(10px);white-space:nowrap}
 .pill b{display:block;font-size:18px;font-variant-numeric:tabular-nums}
 .pill span{font-size:9px;color:var(--dim);letter-spacing:.04em}
 .pill.btn{display:grid;place-items:center;color:var(--accent);font-size:12px}
@@ -78,14 +78,15 @@ input{font:inherit}
   padding:8px 14px;border-radius:12px;font-size:13px;display:none;z-index:16;text-align:center;max-width:90vw}
 
 .ask{position:fixed;inset:0;z-index:40;display:none;background:#0009;padding:12vh 16px 0;justify-content:center;align-items:flex-start}.ask.on{display:flex}
-.ask form{width:min(360px,100%);background:#1a212c;border:1px solid #ffffff1f;border-radius:20px;padding:18px;box-shadow:0 20px 60px #000c}
+.ask form{width:min(360px,100%);background:#14273c;border:1px solid #ffffff1f;border-radius:20px;padding:18px;box-shadow:0 20px 60px #000c}
 .ask b{display:block;font-size:16px}.ask small{display:block;color:var(--dim);margin-top:2px}
-.ask input{width:100%;margin:12px 0;padding:11px 13px;border-radius:12px;border:1px solid var(--line);background:#0f141b;color:var(--text);font-size:19px;outline:none;-webkit-user-select:text;user-select:text}
+.ask input{width:100%;margin:12px 0;padding:11px 13px;border-radius:12px;border:1px solid var(--line);background:#0a121b;color:var(--text);font-size:19px;outline:none;-webkit-user-select:text;user-select:text}
 .ask input:focus{border-color:var(--accent)}.ask div{display:flex;gap:8px}.ask button{flex:1;padding:11px;border-radius:12px;background:var(--panel2);font-weight:600}.ask #askOk{background:var(--accent);color:#04121f}
-.insbar{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);width:min(440px,94vw);display:none;z-index:17;background:#151a22f0;border:1px solid #ffffff1a;border-radius:18px;padding:8px 10px}
+.insbar{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);width:max-content;max-width:min(440px,94vw);display:none;z-index:17;background:#14273cf7;border:1px solid #ffffff1a;border-radius:12px;padding:8px 10px}
+.insbar .snap{align-items:center}.insbar .sz{margin-left:auto;display:flex;gap:4px;align-items:center;font-size:11px;color:var(--dim)}.insbar .sz button{width:38px;height:32px;border-radius:7px;background:var(--panel);font-size:18px;font-weight:700;color:var(--text)}
 .insbar .windout{margin:0 0 6px;padding:7px 10px;font-size:13px}.insbar .snap{margin:0}
 /* sheet */
-.sheet{position:fixed;left:0;top:0;width:380px;height:430px;background:#11161df7;border:1px solid #ffffff1f;border-radius:22px;z-index:30;
+.sheet{position:fixed;left:0;top:0;width:380px;height:430px;background:#14273cfa;border:1px solid #ffffff1f;border-radius:12px;z-index:30;
   display:flex;flex-direction:column;box-shadow:0 12px 40px #000b;transform-origin:0 0;visibility:hidden;opacity:0;transition:opacity .15s}
 .sheet.open{visibility:visible;opacity:1}
 .grab,.sh-head{cursor:move;touch-action:none}
@@ -97,7 +98,7 @@ input{font:inherit}
 .sh-head .x{margin-left:auto;width:32px;height:32px;border-radius:50%;background:var(--panel2)}
 .tabs{padding:0 14px 10px}
 .tabs .groups,.tabs .items{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.tabs .groups::-webkit-scrollbar,.tabs .items::-webkit-scrollbar{display:none}
-.tabs .groups{margin-bottom:8px}.tabs .groups button{background:none;padding:6px 10px;font-size:13px}.tabs .groups button.on{background:#4da3ff26;color:var(--accent);font-weight:600}
+.tabs .groups{margin-bottom:8px}.tabs .groups button{background:none;padding:6px 10px;font-size:13px}.tabs .groups button.on{background:#1aa5f026;color:var(--accent);font-weight:600}
 h4.sub{margin:16px 0 8px;font-size:13px;color:var(--dim);font-weight:600;letter-spacing:.04em;text-transform:uppercase}
 .seg{display:flex;gap:4px;margin-top:4px}.seg button{flex:1;padding:7px 4px;border-radius:10px;background:var(--panel2);font-size:13px;color:var(--dim)}.seg button.on{background:var(--accent);color:#04121f;font-weight:600}
 table.ref{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:10px}table.ref th{text-align:left;color:var(--dim);font-weight:600;padding:6px 4px;border-bottom:1px solid var(--line)}
@@ -112,7 +113,7 @@ table.ref td{padding:8px 4px;border-bottom:1px solid #ffffff0d;vertical-align:to
 .f input{width:100%;background:none;border:0;color:var(--text);font-size:20px;outline:none;font-variant-numeric:tabular-nums;padding:2px 0}
 .f small{color:var(--dim);font-size:11px}
 .res{margin-top:12px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.r{background:linear-gradient(160deg,#1b2a40,#152030);border-radius:14px;padding:10px;text-align:center}
+.r{background:linear-gradient(160deg,#0e1a26,#152030);border-radius:14px;padding:10px;text-align:center}
 .r b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
 .r span{font-size:11px;color:var(--dim)}
 .note{margin-top:10px;font-size:12px;color:var(--dim)}
@@ -130,8 +131,8 @@ table.wb .mo{text-align:right;color:var(--dim);font-variant-numeric:tabular-nums
 .calc .val{font-size:34px;font-variant-numeric:tabular-nums;overflow:hidden}
 .keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .calc{height:100%;display:flex;flex-direction:column}.calc .keys{flex:1;min-height:200px;grid-auto-rows:1fr}
-.keys button{min-height:36px;border-radius:16px;background:var(--panel2);font-size:20px}
-.keys .op{background:#4da3ff26;color:var(--accent)}
+.keys button{min-height:36px;border-radius:7px;background:var(--panel);font-size:20px}
+.keys .op{background:#1aa5f026;color:var(--accent)}
 .keys .eq{background:var(--accent);color:#04121f;font-weight:700}
 .keys .fn{color:var(--warn);font-size:15px}
 /* little height (on its side, or the keyboard up): the panels take what there is */
@@ -167,12 +168,12 @@ table.wb .mo{text-align:right;color:var(--dim);font-variant-numeric:tabular-nums
   <div class="colors" id="colors"></div>
   <div class="width"><div class="sizes" id="sizes"></div><input type="range" id="size" min="1" max="24" value="4"><canvas id="sizePrev" width="140" height="52"></canvas></div>
   <div class="snap">
-    <button class="chip on" id="snapBtn">📐 Snap level</button>
-    <button class="chip" id="stylusBtn">✒ Stylus only</button>
+    <button class="chip on" id="snapBtn">Snap level</button>
+    <button class="chip" id="stylusBtn">Stylus only</button>
     <button class="chip on" id="numBtn"># Labels</button>
-    <button class="chip" id="gsBtn">⏱ Time marks</button>
-    <button class="chip" id="layBtn">⇅ Along the side</button>
-    <button class="chip" id="clearBtn">Clear</button>
+    <button class="chip" id="gsBtn">Time marks</button>
+    <button class="chip" id="layBtn">Along the side</button>
+    <button class="chip" id="clearBtn">Clear all</button>
   </div>
 </div>
 
@@ -188,11 +189,11 @@ table.wb .mo{text-align:right;color:var(--dim);font-variant-numeric:tabular-nums
     <button data-i="plot"><svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="5"/><path d="M8 9l12 9"/></svg>Plotter</button>
   </div>
   <div class="snap">
-  <button class="chip" id="scaleBtn">📏 Set scale</button><span class="note" style="margin:6px 0 0">Drag to move · blue handle turns or sizes · pen on the ruler edge draws along it</span></div>
+  <button class="chip" id="scaleBtn">Set scale</button><span class="note" style="margin:6px 0 0">Drag to move · blue handle turns or sizes · pen on the ruler edge draws along it</span></div>
 </div>
 <div class="insbar" id="insBar">
-  <div class="windout" id="offOut" style="display:none"></div><div class="windout" id="windOut"></div><div class="snap"><button class="chip" id="windTas">✈ TAS…</button><button class="chip" id="windRuler">📏 Course from ruler</button><button class="chip" id="compR">⊙ Radius…</button><button class="chip on" id="compDraw">✏ Draw this circle</button></div></div>
-<div class="selbar" id="selBar"><button data-a="dup">⧉ Copy</button><button data-a="front">⬆ Front</button><button data-a="del" style="color:var(--bad)">🗑 Delete</button><button data-a="done" style="color:var(--accent)">Done</button></div>
+  <div class="windout" id="offOut" style="display:none"></div><div class="windout" id="windOut"></div><div class="snap"><button class="chip" id="windTas">TAS…</button><button class="chip" id="windRuler">Course from ruler</button><button class="chip" id="compR">Radius…</button><button class="chip on" id="compDraw">Draw this circle</button><span class="sz">Size<button id="insMinus">−</button><button id="insPlus">+</button><button id="insOff" title="Put away">✕</button></span></div></div>
+<div class="selbar" id="selBar"><button data-a="dup">Copy</button><button data-a="front">Front</button><button data-a="del" style="color:var(--bad)">Delete</button><button data-a="done" style="color:var(--accent)">Done</button></div>
 <div class="dock" id="dock">
   <button data-m="hand" class="on" title="Move"><svg viewBox="0 0 24 24"><path d="M8 13V5.5a1.5 1.5 0 013 0V12m0-1V4.5a1.5 1.5 0 013 0V12m0-6.5a1.5 1.5 0 013 0V13m0-4.5a1.5 1.5 0 013 0V15a7 7 0 01-7 7h-1.5a6 6 0 01-4.8-2.4L3.4 15.8a1.5 1.5 0 012.3-1.9L8 16"/></svg></button>
   <button data-m="pen" title="Pens"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 7l3 3"/></svg><i class="dot" id="penDot"></i></button>
@@ -365,7 +366,7 @@ function timeMarks(p,col){if(!(pen.gs>0)||!scaleSet)return;const step=pen.gs/6*p
     done+=L}}
 // labels keep a readable size on the screen however far the figure is zoomed
 function tagText(t,x,y,col){const k=Math.max(.35,Math.min(1.4,1.1/view.s));ctx.save();ctx.translate(x,y);ctx.scale(k,k);ctx.setLineDash([]);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.font='700 12px -apple-system,Segoe UI,sans-serif';
-  const w=ctx.measureText(t).width+10;ctx.fillStyle='#0f172ae0';ctx.beginPath();ctx.roundRect?ctx.roundRect(-5,-11,w,18,5):ctx.rect(-5,-11,w,18);ctx.fill();ctx.fillStyle='#fff';ctx.textBaseline='middle';ctx.fillText(t,0,-2);ctx.restore()}
+  const w=ctx.measureText(t).width+10;ctx.fillStyle='#3a3d41ec';ctx.beginPath();ctx.roundRect?ctx.roundRect(-5,-11,w,18,2.5):ctx.rect(-5,-11,w,18);ctx.fill();ctx.fillStyle='#fff';ctx.textBaseline='middle';ctx.fillText(t,0,-2);ctx.restore()}
 function drawPlane(a,b,s){const an=Math.atan2(b.x-a.x,-(b.y-a.y)),k=1.2+s.size/5;ctx.save();ctx.translate(a.x,a.y);ctx.rotate(an);ctx.scale(k,k);ctx.setLineDash([]);ctx.fillStyle=s.color;ctx.beginPath();
   ctx.moveTo(0,-14);ctx.quadraticCurveTo(2.2,-12,2.2,-8);ctx.lineTo(2.2,-3);ctx.lineTo(14,3);ctx.lineTo(14,6);ctx.lineTo(2.2,3);ctx.lineTo(1.6,10);ctx.lineTo(5,13);ctx.lineTo(5,15);ctx.lineTo(0,14);
   ctx.lineTo(-5,15);ctx.lineTo(-5,13);ctx.lineTo(-1.6,10);ctx.lineTo(-2.2,3);ctx.lineTo(-14,6);ctx.lineTo(-14,3);ctx.lineTo(-2.2,-3);ctx.lineTo(-2.2,-8);ctx.quadraticCurveTo(-2.2,-12,0,-14);ctx.fill();ctx.restore()}
@@ -379,9 +380,9 @@ function handlesOf(s){if(s.tool=='text')return[];if(isShape(s.tool)){const b=bou
 let inkDue=false;function redraw(){selBar.style.display=sel?'flex':'none';insBarShow();if(!inkDue){inkDue=true;requestAnimationFrame(paintInk)}}
 function paintInk(){inkDue=false;ctx.setTransform(INKS,0,0,INKS,0,0);ctx.setLineDash([]);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.clearRect(0,0,W,H);strokes.forEach(drawStroke);if(cur)drawStroke(cur);const now=Date.now();
   for(const l of lasers){laserA=Math.max(0,Math.min(1,1-(now-l.t-700)/900));drawStroke(l)}laserA=1;
-  if(sel){const b=bounds(sel),pad=10;ctx.setLineDash([5,4]);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.lineWidth=1.5;ctx.strokeStyle='#4da3ff';
+  if(sel){const b=bounds(sel),pad=10;ctx.setLineDash([5,4]);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.lineWidth=1.5;ctx.strokeStyle='#1aa5f0';
     ctx.strokeRect(b.x0-pad,b.y0-pad,b.x1-b.x0+2*pad,b.y1-b.y0+2*pad);ctx.setLineDash([]);
-    const hk=Math.max(.3,Math.min(2,1/view.s));for(const h of handlesOf(sel)){ctx.beginPath();ctx.arc(h.x,h.y,9*hk,0,7);ctx.fillStyle='#fff';ctx.fill();ctx.lineWidth=2.5*hk;ctx.strokeStyle='#4da3ff';ctx.stroke()}}}
+    const hk=Math.max(.3,Math.min(2,1/view.s));for(const h of handlesOf(sel)){ctx.beginPath();ctx.arc(h.x,h.y,9*hk,0,7);ctx.fillStyle='#fff';ctx.fill();ctx.lineWidth=2.5*hk;ctx.strokeStyle='#1aa5f0';ctx.stroke()}}}
 // a line drawn almost level or upright lands exactly level/upright (and 45°)
 function snapEnd(a,b,tool){if(!pen.snap||tool=='measure'||tool=='route')return b;const dx=b.x-a.x,dy=b.y-a.y,an=Math.atan2(dy,dx)*180/Math.PI,r=Math.hypot(dx,dy);
   for(const t of[-180,-135,-90,-45,0,45,90,135,180])if(Math.abs(an-t)<6){const q=t*Math.PI/180;return{x:a.x+r*Math.cos(q),y:a.y+r*Math.sin(q)}}return b}
@@ -401,39 +402,54 @@ function hitStroke(c){const inside=pen.tool=='select'||mode!='pen';for(let k=str
 // ------------------------------------------------------------------ plotter (a ruler laid between two handles)
 const P=el('g',{id:'plot',style:'display:none'});
 let pA={x:200,y:270},pB={x:610,y:860},pK=1,plotOn=false,pxPerNM=PX_PER_MIN,variation=12; // east +
-// Lines, knobs and readings keep one small size on the screen at every zoom; only places belong to the figure.
-const kNow=()=>1/view.s;const kOf=o=>(o.k||1)*kNow();
+// The ends belong to the figure, so an instrument stretches and shrinks with it; its thickness and lettering stay readable, at the size the pilot picked.
+let insK=1;try{insK=Math.max(.7,Math.min(2,+localStorage.getItem('insK')||1))}catch(e){}
+const kNow=()=>insK/view.s;const kOf=o=>(o.k||1)*kNow();
 const INK={line:'#1f8fff',case:'#07121fb3',glass:'#ffffff66',tick:'#0b2545',amber:'#f59e0b',green:'#12b76a',grey:'#64748b'};
 // The parts every instrument is made of: a thin cased line, a small knob with a wide touch, a reading on dark glass.
 function lineOn(g,a,b,col,k,w=2.4,dash){el('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y,stroke:INK.case,'stroke-width':(w+2.4)*k,'stroke-linecap':'round','pointer-events':'none',...(dash?{opacity:.45}:{})},g);
   el('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y,stroke:col,'stroke-width':w*k,'stroke-linecap':'round','pointer-events':'none',...(dash?{'stroke-dasharray':`${7*k} ${6*k}`}:{})},g)}
 function knob(g,q,col,k,at,name){const h=el('circle',{cx:q.x,cy:q.y,r:21*k,fill:'#0000',style:'cursor:grab'},g);at(h);
-  el('circle',{cx:q.x,cy:q.y,r:6.5*k,fill:col,stroke:'#fff','stroke-width':2.2*k,'pointer-events':'none',style:'filter:drop-shadow(0 0 1px #0008)'},g);return h}
+  el('circle',{cx:q.x,cy:q.y,r:5.6*k,fill:col,stroke:'#fff','stroke-width':2*k,'pointer-events':'none',style:'filter:drop-shadow(0 0 1px #0008)'},g);return h}
+const mono='ui-monospace,Menlo,Consolas,"Roboto Mono","Droid Sans Mono",monospace',BH=15;
+function alongTag(g,x,y,ang,t,k){meas.font='600 12px '+mono;const w=meas.measureText(t).width+14,q=el('g',{transform:`translate(${x} ${y}) rotate(${ang}) scale(${k})`,'pointer-events':'none'},g);
+  el('rect',{x:-w/2,y:-9,width:w,height:18,fill:'#3a3d41e6'},q);el('text',{x:0,y:4.2,'text-anchor':'middle','font-size':12,'font-weight':600,'font-family':mono,fill:'#fff'},q).textContent=t}
+function band(par,a,b,k,there,back,hit){const len=Math.hypot(b.x-a.x,b.y-a.y),ang=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI,h=BH*k,g=el('g',{transform:`translate(${a.x} ${a.y}) rotate(${ang})`},par);
+  if(hit)hit(el('rect',{x:0,y:-h-6*k,width:len,height:2*h+12*k,fill:'#0000',style:'cursor:move'},g));
+  el('rect',{x:0,y:-h,width:len,height:2*h,fill:'#0000004d','pointer-events':'none'},g);
+  const ln=(x1,y1,x2,y2,w,dash)=>{for(const [c,ww] of[['#ffffff8c',w+1.6],['#0b1c2e',w]])el('line',{x1,y1,x2,y2,stroke:c,'stroke-width':ww*k,'pointer-events':'none',...(dash?{'stroke-dasharray':`${8*k} ${4*k}`}:{})},g)};
+  ln(-9*k,-h,len+9*k,-h,1.5,1);ln(-9*k,h,len+9*k,h,1.5,1);ln(0,0,len,0,1.6);ln(0,-h-7*k,0,h+7*k,1.8);ln(len,-h-7*k,len,h+7*k,1.8);
+  ticks(g,len,k,ang);
+  const over=Math.abs(ang)>90,up=over?back:there,dn=over?there:back;
+  // outside both edges, each to be read from its own side
+  const n={x:Math.sin(R(ang)),y:-Math.cos(R(ang))},m={x:(a.x+b.x)/2,y:(a.y+b.y)/2},o=(BH+11)*k,sg=over?-1:1;
+  alongTag(par,m.x+n.x*o*sg,m.y+n.y*o*sg,over?ang+180:ang,up,k);alongTag(par,m.x-n.x*o*sg,m.y-n.y*o*sg,over?ang:ang+180,dn,k)}
 const pillFont='-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif',meas=document.createElement('canvas').getContext('2d');
 function pill(g0,x,y,big,small,k,mid){const g=el('g',{'pointer-events':'none',transform:`translate(${x} ${y}) scale(${k})`},g0);
   meas.font='700 13px '+pillFont;const w1=meas.measureText(big).width;meas.font='600 10.5px '+pillFont;const w=Math.max(w1,small?meas.measureText(small).width:0)+18,h=small?35:22,x0=mid?-w/2:0,y0=-h/2;
-  el('rect',{x:x0,y:y0,width:w,height:h,rx:small?10:11,fill:'#10161fe8',stroke:'#ffffff2e','stroke-width':1},g);
+  el('rect',{x:x0,y:y0,width:w,height:h,rx:2.5,fill:'#3a3d41ec',stroke:'#ffffff66','stroke-width':1},g);
   el('text',{x:x0+w/2,y:small?-2.5:4.6,'font-size':13,'font-weight':700,'text-anchor':'middle',fill:'#fff','font-family':pillFont},g).textContent=big;
-  if(small)el('text',{x:x0+w/2,y:11.5,'font-size':10.5,'font-weight':600,'text-anchor':'middle',fill:'#7cc4ff','font-family':pillFont},g).textContent=small}
+  if(small)el('text',{x:x0+w/2,y:11.5,'font-size':10.5,'font-weight':600,'text-anchor':'middle',fill:'#e6edf5','font-family':pillFont},g).textContent=small}
 // The reading beside the middle of a line, on its upper side and clear of it.
 function pillBy(g,a,b,big,small,k){const dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy)||1;let nx=dy/L,ny=-dx/L;if(ny>0||(ny==0&&nx<0)){nx=-nx;ny=-ny}
   const off=(small?28:20)+Math.abs(nx)*(small?62:34);pill(g,(a.x+b.x)/2+nx*off*k,(a.y+b.y)/2+ny*off*k,big,small,k,true)}
 // Ticks along a line, as fine as fits, with round numbers where there is room; the numbers never stand on their heads.
-function ticks(g,len,k,h,ang=0){const mi=pxPerNM/k,[every,per]=[[.2,5],[.5,2],[1,5],[2,5],[5,2],[10,5],[20,5],[50,2],[100,5]].find(n=>n[0]*mi>=5&&n[0]*n[1]*mi>=24)||[500,2],over=Math.abs(((ang+540)%360)-180)>90;
-  for(let i=0,n=0;n<=len+.01&&i<400;i++,n=i*every*pxPerNM){const big=i%per==0;el('line',{x1:n,y1:0,x2:n,y2:(big?h*.72:h*.42)*k,stroke:INK.tick,'stroke-width':(big?1.2:.8)*k,'pointer-events':'none'},g);
-    if(big&&i&&n<len-14*k){const x=n+3*k,y=(h-2.6)*k;el('text',{x,y,'font-size':8.5*k,'font-weight':700,fill:INK.tick,'pointer-events':'none','font-family':pillFont,...(over?{'text-anchor':'end',transform:`rotate(180 ${x} ${y-3*k})`}:{})},g).textContent=Math.round(i*every)}}}
-function rose(g,r,step){el('circle',{r,fill:'#ffffff73',stroke:INK.case,'stroke-width':1,'pointer-events':'none'},g);
+function ticks(g,len,k,ang=0){const mi=pxPerNM/k,[every,per]=[[.2,5],[.5,2],[1,5],[2,5],[5,2],[10,5],[20,5],[50,2],[100,5]].find(n=>n[0]*mi>=6&&n[0]*n[1]*mi>=26)||[500,2],over=Math.abs(ang)>90;
+  for(let i=1,n=every*pxPerNM;n<len-2*k&&i<400;i++,n=i*every*pxPerNM){const big=i%per==0,l=(big?5:2.5)*k;el('line',{x1:n,y1:-l,x2:n,y2:l,stroke:'#0b1c2e','stroke-width':(big?1.5:1)*k,'pointer-events':'none'},g);
+    if(big&&n<len-14*k&&n>12*k){const y=(over?-7.4:12.6)*k;el('text',{x:n,y:over?y:y,'text-anchor':'middle','font-size':8.5*k,'font-weight':700,fill:'#fff',stroke:'#0b1c2e','stroke-width':2*k,'paint-order':'stroke','pointer-events':'none','font-family':pillFont,...(over?{transform:`rotate(180 ${n} ${y})`}:{})},g).textContent=Math.round(i*every)}}}
+function rose(g,r,step){el('circle',{r,fill:'#ffffff80',stroke:'#0b1c2e','stroke-width':1.4,'pointer-events':'none'},g);el('circle',{r:r-22,fill:'none',stroke:'#0b1c2e66','stroke-width':.7,'pointer-events':'none'},g);
   for(let a=0;a<360;a+=step){const l=a%30==0?9:a%10==0?6.5:3.5;el('line',{x1:0,y1:-r,x2:0,y2:-r+l,stroke:INK.tick,'stroke-width':a%30==0?1.4:.7,transform:`rotate(${a})`,'pointer-events':'none'},g);
     if(a%30==0)el('text',{x:0,y:-r+18.5,'font-size':9,'text-anchor':'middle',fill:INK.tick,'font-weight':700,'font-family':pillFont,transform:`rotate(${a})`,'pointer-events':'none'},g).textContent=a%90?a/10:'NESW'[a/90]}
   el('line',{x1:0,y1:-r+22,x2:0,y2:r-22,stroke:'#0b254566','stroke-width':.8,'stroke-dasharray':'3 3','pointer-events':'none'},g)}
+// What a course reads each way: true and magnetic out, the distance (and the time, once a speed is given), magnetic back.
+function course(tc,len){const m=a=>fmtDeg(n360(a-variation)),d=(len/pxPerNM).toFixed(1)+(scaleSet?'nm':'nm?')+(pen.gs>0&&scaleSet?' '+Math.max(1,Math.round(len/pxPerNM/pen.gs*60))+'min':'');
+  return[`${fmtDeg(tc)}T ${m(tc)}M→ ${d} ←${m(tc+180)}M`,`${fmtDeg(n360(tc+180))}T ${m(tc+180)}M→ ${d} ←${m(tc)}M`]}
 function drawPlot(){
   P.innerHTML='';const dx=pB.x-pA.x,dy=pB.y-pA.y,len=Math.hypot(dx,dy),ang=Math.atan2(dy,dx)*180/Math.PI,k=pK*kNow(),nm=len/pxPerNM;
   const tc=(Math.atan2(dx,-dy)*180/Math.PI+360)%360;
   rose(el('g',{transform:`translate(${pA.x} ${pA.y}) scale(${k})`},P),50,5);
   el('path',{d:describeArc(pA.x,pA.y,24*k,0,tc),fill:'none',stroke:INK.amber,'stroke-width':2.2*k,'pointer-events':'none'},P);
-  const g=el('g',{transform:`translate(${pA.x} ${pA.y}) rotate(${ang})`},P);
-  el('rect',{x:0,y:0,width:len,height:15*k,fill:INK.glass,'pointer-events':'none'},g);ticks(g,len,k,15,ang);
-  lineOn(P,pA,pB,INK.line,k);
+  band(P,pA,pB,k,...course(tc,len));
   knob(P,pA,INK.line,k,h=>h.setAttribute('data-h','A'));knob(P,pB,INK.line,k,h=>h.setAttribute('data-h','B'));
   const mc=(tc-variation+360)%360;
   rTC.textContent=fmtDeg(tc);rD.textContent=nm.toFixed(1)+(scaleSet?'':'?');rMC.textContent=fmtDeg(mc);
@@ -453,8 +469,8 @@ const INS=el('g',{id:'ins'});
 const ins={ruler:null,prot:null,div:null,comp:null,wind:null,off:null};const KT=3.4; // chart units per knot in the wind triangle
 const tcOf=(dx,dy)=>n360(Math.atan2(dx,-dy)*180/Math.PI);
 function centerView(){const r=stage.getBoundingClientRect();return toChart(r.left+r.width/2,r.top+r.height*0.4)}
-function toggleIns(k){if(k=='plot'){if(!plotOn){pK=1;if(KIT){const c=centerView(),q=kNow();pA={x:c.x-105*q,y:c.y+70*q};pB={x:c.x+105*q,y:c.y-70*q}}}plotOn=!plotOn;P.style.display=plotOn?'':'none';readout.classList.toggle('show',plotOn);if(plotOn)drawPlot();return}
-  if(ins[k]){ins[k]=null}else{const c=centerView(),q=kNow(),fit=Math.min(innerWidth*.6,240)*q;
+function toggleIns(k){if(k=='plot'){if(!plotOn){pK=1;if(KIT){const c=centerView(),q=kNow();pA={x:c.x-125*q,y:c.y+80*q};pB={x:c.x+125*q,y:c.y-80*q}}}plotOn=!plotOn;P.style.display=plotOn?'':'none';readout.classList.toggle('show',plotOn);if(plotOn)drawPlot();return}
+  if(ins[k]){ins[k]=null}else{const c=centerView(),q=kNow(),fit=Math.min(innerWidth*.72,320)*q;
     if(k=='ruler')ins.ruler={x:c.x-fit*.43,y:c.y+fit*.25,ang:-30,len:fit};
     if(k=='prot')ins.prot={x:c.x,y:c.y,hx:c.x+78*q,hy:c.y-78*q,k:1};
     if(k=='div')ins.div={a:{x:c.x-60*q,y:c.y+70*q},b:{x:c.x+60*q,y:c.y+70*q}};
@@ -467,13 +483,8 @@ let insDue=false;function drawIns(){insBarShow();if(!insDue){insDue=true;request
 function paintIns(){insDue=false;INS.innerHTML='';
   const R0=ins.ruler;if(R0){
     const k=kNow(),u={x:Math.cos(R(R0.ang)),y:Math.sin(R(R0.ang))},a={x:R0.x,y:R0.y},b={x:R0.x+u.x*R0.len,y:R0.y+u.y*R0.len},tc=tcOf(u.x,u.y);
-    const g=el('g',{transform:`translate(${R0.x} ${R0.y}) rotate(${R0.ang})`},INS);
-    // a slim strip of glass under a thin edge: the pen runs along the edge, the strip carries the miles
-    tag(el('rect',{x:0,y:-13*k,width:R0.len,height:32*k,fill:'#0000',style:'cursor:move'},g),'ruler','body');
-    el('rect',{x:0,y:0,width:R0.len,height:15*k,fill:INK.glass,'pointer-events':'none'},g);ticks(g,R0.len,k,15,R0.ang);
-    lineOn(INS,a,b,INK.line,k);
-    knob(INS,a,INK.line,k,h=>tag(h,'ruler','end'));knob(INS,b,INK.line,k,h=>tag(h,'ruler','rot'));
-    pillBy(INS,a,b,NMs(R0.len),`${fmtDeg(n360(tc-variation))}M · ${fmtDeg(tc)}T · back ${fmtDeg(n360(tc+180-variation))}M`,k)}
+    band(INS,a,b,k,...course(tc,R0.len),h=>tag(h,'ruler','body'));
+    knob(INS,a,INK.line,k,h=>tag(h,'ruler','end'));knob(INS,b,INK.line,k,h=>tag(h,'ruler','rot'))}
   const Pr=ins.prot;if(Pr){
     const k=kNow(),kk=kOf(Pr),g=el('g',{transform:`translate(${Pr.x} ${Pr.y}) scale(${kk})`},INS),rr=74;
     tag(el('circle',{r:rr,fill:'#0000',style:'cursor:move'},g),'prot','body');rose(g,rr,2);
@@ -516,7 +527,6 @@ function paintIns(){insDue=false;INS.innerHTML='';
     label(x.x+18*k,x.y-10*k,`Off ${NMs(Math.abs(off))} ${off>0?'right':'left'} · TE ${te.toFixed(0)}°`,k);
     label((x.x+b.x)/2+14*k,(x.y+b.y)/2,`Turn ${Math.abs(turn).toFixed(0)}° ${turn>0?'right':'left'} → ${fmtDeg(toB)} · ${NMs(left)}`,k);
     const ow=document.getElementById('offOut');if(ow)ow.textContent=`Flown ${NMs(along)}, ${NMs(Math.abs(off))} ${off>0?'right':'left'} of course: track error ${te.toFixed(0)}°. Turn ${Math.abs(turn).toFixed(0)}° ${turn>0?'right':'left'} to fly direct to the destination (${fmtDeg(toB)} true, ${NMs(left)} to go). 1 in 60: ${scaleSet&&along>0?(Math.abs(off)/(along/pxPerNM)*60/pxPerNM).toFixed(0)+'° + '+(left>0?(Math.abs(off)/(left/pxPerNM)*60/pxPerNM).toFixed(0):'0')+'°':'—'}`}
-  {const ow=document.getElementById('offOut');if(ow)ow.style.display=Of?'':'none'}
   const Cp=ins.comp;if(Cp){const rad=Math.hypot(Cp.r.x-Cp.c.x,Cp.r.y-Cp.c.y),k=kNow();
     el('circle',{cx:Cp.c.x,cy:Cp.c.y,r:rad,fill:'#12b76a12',stroke:INK.case,'stroke-width':4.6*k,'pointer-events':'none'},INS);
     el('circle',{cx:Cp.c.x,cy:Cp.c.y,r:rad,fill:'none',stroke:INK.green,'stroke-width':2.2*k,'pointer-events':'none'},INS);
@@ -524,12 +534,11 @@ function paintIns(){insDue=false;INS.innerHTML='';
     knob(INS,Cp.c,INK.green,k,h=>tag(h,'comp','c'));knob(INS,Cp.r,INK.green,k,h=>tag(h,'comp','r'));
     pill(INS,Cp.c.x,Cp.c.y-rad-18*k,NMs(rad),'',k,true)}
   insTray.querySelectorAll('[data-i]').forEach(b=>{if(b.dataset.i!='e6bw')b.classList.toggle('on',b.dataset.i=='plot'?plotOn:!!ins[b.dataset.i])});
-  for(const id of['windTas','windRuler','windOut'])document.getElementById(id).style.display=ins.wind?'':'none';
-  document.getElementById('compDraw').style.display=ins.comp?'':'none';document.getElementById('compR').style.display=ins.comp?'':'none'}
+  insBarShow()}
 function label(x,y,t,k=1){pill(INS,x-2*k,y-4*k,t,'',k)}
 // a stroke that starts on the ruler's edge runs exactly along it
 function rulerEdge(c){const r=ins.ruler;if(!r)return null;const u={x:Math.cos(R(r.ang)),y:Math.sin(R(r.ang))};const v={x:c.x-r.x,y:c.y-r.y};
-  const t=v.x*u.x+v.y*u.y,d=-v.x*u.y+v.y*u.x,k=kNow();if(t<-20*k||t>r.len+14*k||d>12*k||d<-26*k)return null;return{t,proj:tt=>({x:r.x+u.x*tt,y:r.y+u.y*tt}),u,o:{x:r.x,y:r.y}}}
+  const t=v.x*u.x+v.y*u.y,d=-v.x*u.y+v.y*u.x,k=kNow();if(t<-20*k||t>r.len+14*k||Math.abs(d)>(BH+4)*k)return null;return{t,proj:tt=>({x:r.x+u.x*tt,y:r.y+u.y*tt}),u,o:{x:r.x,y:r.y}}}
 function insDrag(k,part,c,from){
   if(k=='ruler'){const r=ins.ruler;if(part=='body'){r.x=from.ox+c.x-from.c.x;r.y=from.oy+c.y-from.c.y}
     // either end goes exactly where the finger is; the other stays put
@@ -695,10 +704,10 @@ function paintPrev(){sp.clearRect(0,0,140,52);sp.lineCap='round';sp.setLineDash(
   document.getElementById('penDot').style.background=pen.color}
 paintPrev();
 const tog=(id,key)=>{document.getElementById(id).onclick=e=>{pen[key]=!pen[key];e.currentTarget.classList.toggle('on',pen[key])}};
-tog('snapBtn','snap');tog('stylusBtn','stylus');document.getElementById('gsBtn').onclick=e=>{const g=e.currentTarget;ask('Groundspeed','Knots · a mark every 10 minutes along routes and course lines · 0 turns them off'+(scaleSet?'':' · set the scale first (📏)'),pen.gs||'',true,v=>{if(isNaN(v))return;pen.gs=Math.max(0,v);g.classList.toggle('on',pen.gs>0);g.textContent=pen.gs>0?`⏱ ${pen.gs} kt`:'⏱ Time marks';redraw()})};document.getElementById('numBtn').onclick=e=>{pen.nums=!pen.nums;e.currentTarget.classList.toggle('on',pen.nums);redraw()};
+tog('snapBtn','snap');tog('stylusBtn','stylus');document.getElementById('gsBtn').onclick=e=>{const g=e.currentTarget;ask('Groundspeed','Knots · a mark every 10 minutes along routes and course lines · 0 turns them off'+(scaleSet?'':' · set the scale first (📏)'),pen.gs||'',true,v=>{if(isNaN(v))return;pen.gs=Math.max(0,v);g.classList.toggle('on',pen.gs>0);g.textContent=pen.gs>0?`${pen.gs} kt`:'Time marks';redraw()})};document.getElementById('numBtn').onclick=e=>{pen.nums=!pen.nums;e.currentTarget.classList.toggle('on',pen.nums);redraw()};
 document.getElementById('clearBtn').onclick=()=>{if(strokes.length){snapshot();strokes=[];sel=null;route=null;hint.style.display='none';redraw()}};
 // side layout: the tray stands upright along the edge
-document.getElementById('layBtn').onclick=e=>{const v=tray.classList.toggle('side');e.currentTarget.textContent=v?'⇆ Along the bottom':'⇅ Along the side'};
+document.getElementById('layBtn').onclick=e=>{const v=tray.classList.toggle('side');e.currentTarget.textContent=v?'⇆ Along the bottom':'Along the side'};
 // selected item bar
 selBar.onclick=e=>{const a=e.target.closest('button')?.dataset.a;if(!sel||!a)return;snapshot();
   if(a=='del'){strokes=strokes.filter(s=>s!==sel);sel=null}
@@ -706,7 +715,12 @@ selBar.onclick=e=>{const a=e.target.closest('button')?.dataset.a;if(!sel||!a)ret
   if(a=='front'){strokes=strokes.filter(s=>s!==sel);strokes.push(sel)}
   if(a=='done')sel=null;redraw()};
 
-function insBarShow(){const t=document.getElementById('insBar');if(!t)return;t.style.display=(ins.wind||ins.comp||ins.off)&&!sel&&!insTray.classList.contains('open')&&!tray.classList.contains('open')?'block':'none'}
+{const sz=f=>{insK=Math.max(.7,Math.min(2,insK*f));try{localStorage.setItem('insK',insK)}catch(e){}if(plotOn)drawPlot();drawIns()};
+  document.getElementById('insMinus').onclick=()=>sz(1/1.15);document.getElementById('insPlus').onclick=()=>sz(1.15);
+  document.getElementById('insOff').onclick=()=>{for(const k in ins)ins[k]=null;if(plotOn)toggleIns('plot');drawIns()}}
+function insBarShow(){const t=document.getElementById('insBar');if(!t)return;
+  for(const [id,on] of[['windTas',ins.wind],['windRuler',ins.wind&&ins.ruler],['windOut',ins.wind],['offOut',ins.off],['compR',ins.comp],['compDraw',ins.comp]])document.getElementById(id).style.display=on?'':'none';
+  t.style.display=(plotOn||Object.values(ins).some(Boolean))&&!sel&&!insTray.classList.contains('open')&&!tray.classList.contains('open')?'block':'none'}
 new MutationObserver(insBarShow).observe(insTray,{attributes:true,attributeFilter:['class']});new MutationObserver(insBarShow).observe(tray,{attributes:true,attributeFilter:['class']});
 document.getElementById('insBar').onclick=e=>insTray.onclick(e);
 insTray.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.i&&mode=='pen')setMode('hand');if(b.dataset.i=='e6bw'){wsOpen(!WS.on);insTray.classList.remove('open');return}if(b.dataset.i){toggleIns(b.dataset.i);insTray.classList.remove('open');return}
@@ -887,7 +901,7 @@ const E6B={
    else{e='Direct';how=`Cross the fix and turn ${right?'right':'left'} to the outbound heading ${fmtDeg(O)}`}
    set('hent',e);set('hhow',how);
    const c=document.getElementById('hc'),g=c.getContext('2d');g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,300,180);g.fillStyle='#ffffff10';g.fillRect(0,0,300,180);
-   g.translate(150,90);g.rotate(R(I));const s=right?1:-1;g.strokeStyle='#4da3ff';g.lineWidth=2.5;g.beginPath();g.moveTo(0,0);g.lineTo(0,60);g.arc(s*22,60,22,Math.PI,0,s<0);g.lineTo(s*44,0);g.arc(s*22,0,22,0,Math.PI,s<0);g.stroke();
+   g.translate(150,90);g.rotate(R(I));const s=right?1:-1;g.strokeStyle='#1aa5f0';g.lineWidth=2.5;g.beginPath();g.moveTo(0,0);g.lineTo(0,60);g.arc(s*22,60,22,Math.PI,0,s<0);g.lineTo(s*44,0);g.arc(s*22,0,22,0,Math.PI,s<0);g.stroke();
    g.fillStyle='#fff';g.beginPath();g.arc(0,0,4,0,7);g.fill();g.setTransform(2,0,0,2,0,0);g.translate(150,90);g.rotate(R(H));g.strokeStyle='#ffb547';g.setLineDash([5,4]);g.beginPath();g.moveTo(0,80);g.lineTo(0,8);g.stroke();g.setLineDash([]);
    g.fillStyle='#ffb547';g.beginPath();g.moveTo(0,4);g.lineTo(-5,14);g.lineTo(5,14);g.fill();g.setTransform(1,0,0,1,0,0)}},
  wx:{g:'wx',name:'Weather',html:()=>`<div class="grid">${field('wt','Surface temp','24','°C')}${field('wtd','Dew point','13','°C')}${field('wel','Field elevation','1200','ft')}${field('walt','Altitude to check','6500','ft MSL')}</div>
@@ -941,7 +955,7 @@ function drawTri(tc,th,tas,wd,ws,gs){const c=document.getElementById('tri');if(!
   g.fillStyle='#ffffff10';g.fillRect(0,0,300,180);
   // fit: shift origin so the drawing stays inside
   const xs=[0,air.x,ground.x],ys=[0,air.y,ground.y];o.x=150-(Math.min(...xs)+Math.max(...xs))/2;o.y=90-(Math.min(...ys)+Math.max(...ys))/2;
-  arrow(o,air,'#4da3ff','Heading · TAS');arrow({x:o.x+air.x,y:o.y+air.y},wind,'#ffb547','Wind');arrow(o,ground,'#3ddc97','Course · GS')}
+  arrow(o,air,'#1aa5f0','Heading · TAS');arrow({x:o.x+air.x,y:o.y+air.y},wind,'#ffb547','Wind');arrow(o,ground,'#3ddc97','Course · GS')}
 const CALC_TABS={calc:{name:'Calculator'}};
 let sheetKind=null;
 // The panel floats: dragged by its title, sized by its corner (wider makes everything on it bigger, taller shows more of it).
@@ -968,7 +982,7 @@ function openSheet(kind){sheetKind=kind;placePanel();sheet.classList.add('open')
   if(kind=='calc'){shTitle.textContent='Calculator';tabs.style.display='none';buildCalc();return}
   tabs.style.display='';shTitle.textContent='E6B flight computer';
   showTab(openSheet.last||'wind')}
-const GROUPS=[['nav','🧭 Navigation'],['perf','📈 Performance'],['wb','⚖ Fuel & weight'],['wx','☁ Weather & time'],['rules','📘 Rules']];
+const GROUPS=[['nav','Navigation'],['perf','Performance'],['wb','Fuel & weight'],['wx','Weather & time'],['rules','Rules']];
 function buildTabs(k){const g=E6B[k].g;tabs.innerHTML='<div class="groups">'+GROUPS.map(([id,n])=>`<button data-g="${id}" class="${id==g?'on':''}">${n}</button>`).join('')+'</div><div class="items">'+
    Object.entries(E6B).filter(([,t])=>t.g==g).map(([id,t])=>`<button data-k="${id}" class="${id==k?'on':''}">${t.name}</button>`).join('')+'</div>';
   tabs.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.k)showTab(b.dataset.k);else showTab(Object.keys(E6B).find(id=>E6B[id].g==b.dataset.g))}}
@@ -986,7 +1000,7 @@ function buildCalc(){body.innerHTML=`<div class="calc"><div class="screen"><div 
 
 // start: fit the chart, plotter shown so the preview opens on something useful
 if(KIT){const sv=KIT.saved||{};
-  if(Array.isArray(sv.strokes)){strokes=sv.strokes;if(sv.pxPerNM>0){pxPerNM=sv.pxPerNM;scaleSet=true}if(sv.variation!=null)variation=sv.variation;if(sv.gs>0){pen.gs=sv.gs;const g=document.getElementById('gsBtn');g.classList.add('on');g.textContent=`⏱ ${pen.gs} kt`}}
+  if(Array.isArray(sv.strokes)){strokes=sv.strokes;if(sv.pxPerNM>0){pxPerNM=sv.pxPerNM;scaleSet=true}if(sv.variation!=null)variation=sv.variation;if(sv.gs>0){pen.gs=sv.gs;const g=document.getElementById('gsBtn');g.classList.add('on');g.textContent=`${pen.gs} kt`}}
   else if(Array.isArray(sv.m)){ // writing from the earlier palette, in picture pixels
     const k=W/KIT.w,map={PEN:'pen',PENCIL:'pen',MARKER:'hl',HILINE:'hl',RULER:'line',MEASURE:'measure',POLY:'route',POINT:'point',PLANE:'plane'},shp={LINE:'line',ARROW:'arrow',RECT:'rect',OVAL:'circle',TRIANGLE:'tri'};
     let n=0;for(const m of sv.m){const t=m.tool=='SHAPE'?shp[m.s]:map[m.tool];if(!t||!m.p)continue;const pts=[];for(let i=0;i+1<m.p.length;i+=2)pts.push({x:m.p[i]*k,y:m.p[i+1]*k});if(!pts.length)continue;

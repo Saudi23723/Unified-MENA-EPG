@@ -303,6 +303,7 @@ class MapActivity : BaseActivity(), NeonHost, InkHost {
         plotter = PlotterOverlay(map, { ownship.speedKt() },
             { AircraftProfile.current(this).cruiseTas }, { AircraftProfile.current(this).cruiseGph },
             { plotterSync() })
+        Instrument.load(this)
         map.overlays.add(plotter)
         // What is written with the palette lies on the chart itself: just over it, under the buttons, and kept for next time.
         val ink = InkSheet(this).apply {
@@ -2078,11 +2079,11 @@ class MapActivity : BaseActivity(), NeonHost, InkHost {
         if (!p.up) { plotterBar?.visibility = View.GONE; return }
         if (plotterBar == null) buildPlotterBar()
         plotterBar?.visibility = View.VISIBLE
-        plotterText?.text = "📏  " + (p.reading() ?: "")
+        plotterText?.text = p.reading() ?: ""
         plotterLock?.let { v ->
-            v.text = if (p.locked) "🔒 Locked" else "🔓 Lock"
+            v.text = if (p.locked) "Locked" else "Lock"
             (v.background as? android.graphics.drawable.GradientDrawable)
-                ?.setColor(if (p.locked) 0xFF2D7FF9.toInt() else 0xFF2A313B.toInt())
+                ?.setColor(if (p.locked) 0xFF1AA5F0.toInt() else 0xFF0E1A26.toInt())
         }
     }
 
@@ -2103,12 +2104,15 @@ class MapActivity : BaseActivity(), NeonHost, InkHost {
         }
         plotterText = EfbUi.text(this, "", 13f, 0xFFE8EDF3.toInt(), bold = true)
         bar.addView(plotterText, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(10) })
-        plotterLock = chip("🔓 Lock", 0xFF2A313B.toInt()) {
+        plotterLock = chip("Lock", 0xFF0E1A26.toInt()) {
             plotter?.let { it.locked = !it.locked }
-            Toast.makeText(this, if (plotter?.locked == true) "🔒 the plotter is part of the chart" else "🔓 the plotter can be moved", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, if (plotter?.locked == true) "The ruler is part of the chart" else "The ruler can be moved", Toast.LENGTH_SHORT).show()
         }
         bar.addView(plotterLock, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(6) })
-        bar.addView(chip("✕", 0xFF3A2A2A.toInt()) { plotter?.clear() })
+        // How big the ruler is drawn is the pilot's choice, and it is kept.
+        for ((t, by) in listOf("−" to 1 / 1.15f, "+" to 1.15f)) bar.addView(chip(t, 0xFF0E1A26.toInt()) { Instrument.resize(this, by); map.invalidate(); mapInk?.invalidate() },
+            LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(6) })
+        bar.addView(chip("✕", 0xFF0E1A26.toInt()) { plotter?.clear() })
         b.root.addView(bar, android.widget.FrameLayout.LayoutParams(-2, -2).apply {
             gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
             bottomMargin = dp(100)
@@ -2119,23 +2123,23 @@ class MapActivity : BaseActivity(), NeonHost, InkHost {
     /** The ruler asked for: the next finger drawn across the chart lays one down. */
     private fun armPlotter() {
         val p = plotter ?: return
-        if (p.arming) { p.arming = false; Toast.makeText(this, "📏 off", Toast.LENGTH_SHORT).show(); return }
+        if (p.arming) { p.arming = false; Toast.makeText(this, "Ruler off", Toast.LENGTH_SHORT).show(); return }
         if (p.up) { p.clear(); return }
         p.arming = true
-        Toast.makeText(this, "📏 draw a line across the chart to measure", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, "Draw a line across the chart to measure", Toast.LENGTH_SHORT).show()
     }
 
     /** How the plotter is used, for anyone who has not found it by accident. */
     private fun plotterHint() {
         MaterialAlertDialogBuilder(this)
-            .setTitle("📏 Plotter")
+            .setTitle("Ruler")
             .setMessage("Tap the ruler button, then draw a line across the chart with one finger. The ruler gives the " +
                 "distance — in feet too under three miles, for measuring a runway — the magnetic course out and back, the " +
                 "time at the speed being flown, and the fuel the leg costs. A tick every mile, as on a paper plotter.\n\n" +
                 "The ruler stays where it was put, pinned to the ground, so the chart moves freely under it. Pick up " +
-                "either end to move it. Tap it to put it away. Two fingers are always the chart's — moving it, turning " +
+                "either end to move it, or slide it by its middle. Tap it to put it away. Two fingers are always the chart's — moving it, turning " +
                 "it, zooming it — and never the ruler's.\n\n" +
-                "🔒 Lock makes it part of the chart: nothing moves it, nothing clears it, and every finger belongs to the " +
+                "− and + make it smaller and bigger. Lock makes it part of the chart: nothing moves it, nothing clears it, and every finger belongs to the " +
                 "map again. ✕ takes it off.\n\n" +
                 "To put a point into the route: hold one finger anywhere on the chart. To bend a leg around weather " +
                 "or high ground: hold the magenta line and drag it.")

@@ -60,6 +60,9 @@ class PlotterOverlay(
     private var drawing = false
     /** 0 none, 1 the first end, 2 the second. */
     private var dragEnd = 0
+    private var lx = 0f
+    private var ly = 0f
+    private var far = false
     private val pa = Point()
     private val pb = Point()
 
@@ -91,7 +94,9 @@ class PlotterOverlay(
                 }
                 if (up && !locked) {
                     pin(mv)
-                    dragEnd = if (near(e.x, e.y, pa)) 1 else if (near(e.x, e.y, pb)) 2 else 0
+                    // Either end, or the ruler itself by its middle.
+                    dragEnd = if (near(e.x, e.y, pb)) 2 else if (near(e.x, e.y, pa)) 1 else if (distToLine(e.x, e.y) < (Instrument.HALF + 4) * Instrument.size * d) 3 else 0
+                    lx = e.x; ly = e.y; far = false
                     if (dragEnd != 0) return true
                 }
             }
@@ -103,13 +108,21 @@ class PlotterOverlay(
                 }
                 if (dragEnd != 0) {
                     val g = mv.projection.fromPixels(e.x.toInt(), e.y.toInt()) as GeoPoint
-                    if (dragEnd == 1) a = g else b = g
+                    if (dragEnd == 3) {
+                        if (!far && Math.hypot((e.x - lx).toDouble(), (e.y - ly).toDouble()) < 8 * d) return true
+                        far = true; pin(mv)
+                        val dx = (e.x - lx).toInt(); val dy = (e.y - ly).toInt()
+                        a = mv.projection.fromPixels(pa.x + dx, pa.y + dy) as GeoPoint; b = mv.projection.fromPixels(pb.x + dx, pb.y + dy) as GeoPoint
+                        lx += dx; ly += dy
+                    } else if (dragEnd == 1) a = g else b = g
                     mv.invalidate(); onChange()
                     return true
                 }
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                 val was = drawing || dragEnd != 0
+                // A tap on it, not a drag: it is put away.
+                if (dragEnd == 3 && !far && e.actionMasked == MotionEvent.ACTION_UP) clear()
                 if (drawing) arming = false
                 drawing = false
                 dragEnd = 0
@@ -148,22 +161,14 @@ class PlotterOverlay(
         if (turned) mv.projection.scaleRotateCanvasMatrix.mapPoints(e)
         val (ax, ay, bx, by) = e
         val nm = Nav.distanceNm(p.latitude, p.longitude, q.latitude, q.longitude)
-        val out = Nav.magnetic(Nav.bearingTrue(p.latitude, p.longitude, q.latitude, q.longitude), p.latitude, p.longitude)
-        val back = Nav.magnetic(Nav.bearingTrue(q.latitude, q.longitude, p.latitude, p.longitude), q.latitude, q.longitude)
         val colour = if (locked) Instrument.GREY else Instrument.BLUE
+        val gs = groundSpeedKt()
+        val text = CourseText.both(p, q, if (gs > 20) gs else cruiseKt(), gph())
         c.save()
         if (turned) c.concat(inv)
         val len = Math.hypot((bx - ax).toDouble(), (by - ay).toDouble()).toFloat()
-        look.strip(c, ax, ay, bx, by, if (nm > 0.01) (len / nm).toFloat() else 0f)
-        look.line(c, ax, ay, bx, by, colour)
+        look.band(c, ax, ay, bx, by, if (nm > 0.01) (len / nm).toFloat() else 0f, text.first, text.second)
         look.knob(c, ax, ay, colour); look.knob(c, bx, by, colour)
-        val gs = groundSpeedKt()
-        val speed = if (gs > 20) gs else cruiseKt()
-        val burn = gph()
-        val l1 = if (nm < 3.0) "%.2f NM · %,d ft".format(nm, Math.round(nm * 6076.12)) else "%.1f NM".format(nm)
-        val l3 = if (speed > 20) "%s at %d kt".format(FlightPlan.hm(nm / speed * 60), Math.round(speed)) + (if (burn > 0) " · %.1f gal".format(nm / speed * burn) else "") else ""
-        val at = look.beside(ax, ay, bx, by, if (l3.isEmpty()) 2 else 3)
-        look.pill(c, at[0], at[1], l1, "${Nav.deg(out)}M · back ${Nav.deg(back)}M", l3)
         c.restore()
     }
 }

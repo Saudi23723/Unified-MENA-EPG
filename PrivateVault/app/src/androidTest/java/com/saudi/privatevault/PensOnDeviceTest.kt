@@ -223,8 +223,9 @@ class PensOnDeviceTest {
             assertTrue("and clear of the bar ($tag)", !Rect.intersects(tb, box(ui { tools.parent as View })))
             val pen = await<View>("pen") { it.contentDescription == "pen" && it.isShown }; tap(pen)
             tap(tools); rest(300); assertTrue(ui { tray.isShown })
-            val far = if (tag == "low") .25 else .8
-            drag(p(all.width() * .1, all.height() * far), p(all.width() * .35, all.height() * (far + .04)))
+            // On the chart itself: below it is the strip of numbers.
+            val far = if (tag == "low") .25 else .64
+            drag(p(all.width() * .08, all.height() * far), p(all.width() * .28, all.height() * (far + .03)))
             assertTrue("drawing closes the tray ($tag)", !ui { tray.isShown })
             tap(tools); rest(300)
             dev.setOrientationLeft(); rest(2000); shot("map_${tag}_turned")
@@ -272,11 +273,11 @@ class PensOnDeviceTest {
 
         // Two fingers with a tool in the hand: the chart zooms, nothing is written, and the line stays on its ground.
         val ground = ui { ink.exportGround() }; val z = ui { map.zoomLevelDouble }
-        fingers(at(.42, .5) to at(.25, .5), at(.55, .5) to at(.72, .5)); rest(900); shot("chart2_zoomed")
+        fingers(at(.42, .5) to at(.25, .5), at(.55, .5) to at(.72, .5), steps = 40); rest(900); shot("chart2_zoomed")
         note("zoom $z -> ${ui { map.zoomLevelDouble }}")
         assertTrue("two fingers zoom the chart", ui { map.zoomLevelDouble } > z + .3)
         assertEquals("the line is where it was on the ground", ground, ui { ink.exportGround() }); assertEquals("the same miles", said, ui { ink.said })
-        fingers(at(.72, .5) to at(.55, .5), at(.25, .5) to at(.42, .5)); rest(900)
+        fingers(at(.72, .5) to at(.55, .5), at(.25, .5) to at(.42, .5), steps = 40); rest(900)
         ui { map.controller.setZoom(10.5); map.controller.setCenter(org.osmdroid.util.GeoPoint(35.93, -114.95)) }; rest(600)
         // Turned chart: the same ground, the same reading.
         ui { map.mapOrientation = 40f; map.invalidate() }; rest(600); shot("chart3_turned"); assertEquals(said, ui { ink.said })
@@ -302,6 +303,16 @@ class PensOnDeviceTest {
         val pl = await<PlotterSheet>("plotter on the chart") { it is PlotterSheet }; val read = ui { pl.reading() }; note("plotter: $read")
         ui { map.controller.setZoom(9.8) }; rest(700); assertEquals("the plotter lies on the ground", read, ui { pl.reading() })
         ui { map.controller.setZoom(10.5) }; rest(500)
+        // Two fingers on it stretch it; + makes it bigger, and that is kept.
+        val span = { ui { Math.hypot((pl.ends()[2] - pl.ends()[0]).toDouble(), (pl.ends()[3] - pl.ends()[1]).toDouble()) } }
+        val l0 = span(); val e0 = ui { pl.ends() }
+        fun on(k: Double) = p(all.left + e0[0] + (e0[2] - e0[0]) * k, all.top + e0[1] + (e0[3] - e0[1]) * k)
+        fingers(on(.35) to on(.2), on(.65) to on(.8), steps = 20); rest(300); shot("chart7b_plotter_stretched")
+        note("plotter stretched $l0 -> ${span()}"); assertTrue("two fingers stretch the plotter", span() > l0 * 1.5)
+        val s0 = Instrument.size; tap(await<View>("map tools") { it.contentDescription == "Tools" && it.isShown }); rest(300)
+        repeat(3) { tap(await<View>("Bigger") { it.contentDescription == "Bigger" && it.isShown }); rest(150) }
+        shot("chart7c_bigger"); assertTrue("instruments got bigger", Instrument.size > s0 * 1.3f); assertEquals(Instrument.size, prefs.getFloat("ins_size", 0f), .001f)
+        ui { Instrument.resize(act, s0 / Instrument.size) }; tap(await<View>("map tools") { it.contentDescription == "Tools" && it.isShown }); rest(300)
         tap(await<View>("map tools") { it.contentDescription == "Tools" && it.isShown }); rest(300)
         tap(await<View>("Computer") { it is android.widget.TextView && it.text == "Computer" && it.isShown }); rest(500)
         val size = await<View>("Size") { it.contentDescription == "Size" && it.isShown }; val card = ui { size.parent as View }; val sb = box(size)
@@ -314,6 +325,12 @@ class PensOnDeviceTest {
         val c0 = ui { map.mapCenter.longitude }; drag(at(.7, .6), at(.4, .6)); rest(500); assertTrue("one finger moves the chart", ui { map.mapCenter.longitude } > c0)
         val ruler = await<View>("ruler button") { it.contentDescription == "Ruler" && it.isShown }; tap(ruler); rest(200)
         drag(at(.3, .3), at(.75, .45)); rest(400); shot("chart11_ruler")
+        // The ruler slides by its middle, keeping what it measures; a tap on it puts it away.
+        val before = await<android.widget.TextView>("ruler reading") { it is android.widget.TextView && it.isShown && Regex("[\\d.]+ nm").matches(it.text) }.let { t -> ui { t.text.toString() } }
+        note("ruler: $before"); val mc = ui { map.mapCenter.longitude }
+        drag(at(.525, .375), at(.525, .55)); rest(400); shot("chart11b_slid"); assertEquals("the chart stood still", mc, ui { map.mapCenter.longitude }, 1e-9)
+        assertTrue("still there", anywhere<View> { it is android.widget.TextView && it.isShown && Regex("[\\d.]+ nm").matches(it.text) } != null)
+        tap(at(.525, .55)); rest(600); assertTrue("a tap puts it away", anywhere<View> { it is android.widget.TextView && it.isShown && Regex("[\\d.]+ nm").matches(it.text) } == null)
         ui { act.finish() }; rest(1200)
         val again = open(MapActivity::class.java); rest(2500); shot("chart12_again")
         assertEquals("kept for next time", 4, JSONArray(ui { again.mapInk!!.exportGround() }).length())

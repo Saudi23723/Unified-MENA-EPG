@@ -738,7 +738,8 @@ class InkSheet(ctx: Context) : View(ctx) {
         val g = ground; val a = if (g != null) place(m, 0) else null; val b = if (g != null) place(m, 1) else null
         if (g != null && a != null && b != null) {
             val nm = g.nm(a, b); said = dots(miles(nm), Nav.deg(g.magnetic(a, b)) + "M", g.time(nm))
-            look.pill(c, q[0], q[1], miles(nm), dots(Nav.deg(g.magnetic(a, b)) + "M", Nav.deg(Nav.bearingTrue(a.latitude, a.longitude, b.latitude, b.longitude)) + "T", g.time(nm)))
+            look.onLine(c, x0, y0, x1, y1, listOf(Nav.deg(g.magnetic(a, b)) + "M", miles(nm), g.time(nm)).filter { it.isNotEmpty() }.joinToString("  "))
+            look.knob(c, x0, y0, m.color); look.knob(c, x1, y1, m.color)
         } else look.pill(c, q[0], q[1], len(l), bearing(x0, y0, x1, y1) + (if (pxPerNm > 0) "" else " · tap to set scale"))
     }
 
@@ -757,9 +758,8 @@ class InkSheet(ctx: Context) : View(ctx) {
             val nm = if (g != null && a != null && b != null) g.nm(a, b) else 0.0
             way += nm
             if (l <= 44 * d) continue
-            val q = look.beside(x0, y0, x1, y1, 2)
-            if (g != null && a != null && b != null) look.pill(c, q[0], q[1], miles(nm), dots(Nav.deg(g.magnetic(a, b)) + "M", g.time(nm)))
-            else look.pill(c, q[0], q[1], len(l), bearing(x0, y0, x1, y1))
+            if (g != null && a != null && b != null) look.onLine(c, x0, y0, x1, y1, listOf(Nav.deg(g.magnetic(a, b)) + "M", miles(nm), g.time(nm)).filter { it.isNotEmpty() }.joinToString("  "))
+            else look.onLine(c, x0, y0, x1, y1, bearing(x0, y0, x1, y1) + "  " + len(l))
         }
         if (g != null) said = dots(miles(way), g.time(way))
         if (n > 2) {
@@ -881,6 +881,7 @@ class InkSheet(ctx: Context) : View(ctx) {
             }
             val dd = act.resources.displayMetrics.density
             fun dp(v: Int) = (v * dd).toInt()
+            Instrument.load(act)
             val prefs = VaultLock.prefs(act)
             val box = FrameLayout(act).apply { tag = TAG; elevation = dp(30).toFloat() }
             // On a chart the sheet is the chart's own, lying on it under the buttons; elsewhere a new one over the screen.
@@ -919,15 +920,15 @@ class InkSheet(ctx: Context) : View(ctx) {
             // The capsule: a small dark glass bar (grip, hand, the tool in use, the colour, undo, done).
             // The tool in use opens the tray above it with every tool, the shapes, the chart instruments,
             // the colours and sizes, clear and notes, each named.
-            val panelBg = { r: Int -> GradientDrawable().apply { setColor(0xF0171B22.toInt()); cornerRadius = dp(r).toFloat(); setStroke(dp(1), 0x26FFFFFF) } }
+            val panelBg = { r: Int -> GradientDrawable().apply { setColor(0xF21D3653.toInt()); cornerRadius = dp(r).toFloat(); setStroke(dp(1), 0x26FFFFFF) } }
             val bar = LinearLayout(act).apply {
                 orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
                 setPadding(dp(6), dp(6), dp(8), dp(6)); layoutDirection = View.LAYOUT_DIRECTION_LTR
-                background = panelBg(28); elevation = dp(16).toFloat()
+                background = panelBg(12); elevation = dp(16).toFloat()
             }
             val tray = LinearLayout(act).apply {
                 orientation = LinearLayout.VERTICAL; setPadding(dp(10), dp(10), dp(10), dp(10)); isClickable = true
-                background = panelBg(22); layoutDirection = View.LAYOUT_DIRECTION_LTR
+                background = panelBg(12).apply { setColor(0xF714273C.toInt()) }; layoutDirection = View.LAYOUT_DIRECTION_LTR
             }
             // The handle to drag it by: a short pill, not a symbol.
             val grip = FrameLayout(act).apply {
@@ -939,13 +940,13 @@ class InkSheet(ctx: Context) : View(ctx) {
             val toolRes = HashMap<Tool, Int>()
             val curBtn = android.widget.ImageView(act).apply {
                 scaleType = android.widget.ImageView.ScaleType.CENTER_INSIDE; setPadding(dp(10), dp(10), dp(10), dp(10)); setColorFilter(0xFFFFFFFF.toInt())
-                background = GradientDrawable().apply { cornerRadius = dp(14).toFloat(); setColor(0xFF2D8CFF.toInt()) }
+                background = GradientDrawable().apply { cornerRadius = dp(7).toFloat(); setColor(0xFF1AA5F0.toInt()) }
                 contentDescription = "Tools"
             }
             fun mark() {
                 toolViews.forEach { (t, v) ->
                     val on = t == ink.tool
-                    v.background = if (on) GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0xFF2D8CFF.toInt()) } else null
+                    v.background = GradientDrawable().apply { cornerRadius = dp(7).toFloat(); setColor(if (on) 0xFF1AA5F0.toInt() else 0xFF0E1A26.toInt()) }
                     v.setColorFilter(if (on) 0xFFFFFFFF.toInt() else 0xD9FFFFFF.toInt())
                 }
                 val shown = if (ink.tool == Tool.HAND) Tool.PEN else ink.tool
@@ -1075,7 +1076,7 @@ class InkSheet(ctx: Context) : View(ctx) {
             calcBtn.setOnLongClickListener { act.startActivity(android.content.Intent(act, E6bActivity::class.java)); true }
             // The wind side of the flight computer, see-through and movable over the picture.
             var wind: View? = null
-            val windBtn = TextView(act).apply { text = "🧭"; textSize = 18f; gravity = Gravity.CENTER }
+            val windBtn = icon(R.drawable.ic_tool_wind) {}
             fun closeWind() { wind?.let { box.removeView(it) }; wind = null; windBtn.background = null }
             windBtn.setOnClickListener {
                 if (wind != null) closeWind()
@@ -1085,8 +1086,12 @@ class InkSheet(ctx: Context) : View(ctx) {
                     closeTray()
                 }
             }
+            // How big the instruments are drawn: the pilot's, and kept.
+            fun sized(by: Float) { Instrument.resize(act, by); ink.invalidate(); plotter?.invalidate(); chart?.ground?.redraw() }
+            fun sign(t: String, by: Float) = TextView(act).apply { text = t; textSize = 20f; gravity = Gravity.CENTER; setTextColor(0xFFFFFFFF.toInt()); contentDescription = if (by > 1) "Bigger" else "Smaller"
+                setTypeface(typeface, android.graphics.Typeface.BOLD); background = GradientDrawable().apply { cornerRadius = dp(7).toFloat(); setColor(0xFF0E1A26.toInt()) }; setOnClickListener { sized(by) } }
             section("Chart")
-            grid(listOf(tile(plotBtn, "Plotter"), tile(calcBtn, "Computer"), tile(windBtn, "Wind side"), tile(numBtn, "Labels")))
+            grid(listOf(tile(plotBtn, "Plotter"), tile(calcBtn, "Computer"), tile(windBtn, "Wind side"), tile(numBtn, "Labels"), tile(sign("−", 1 / 1.15f), "Smaller"), tile(sign("+", 1.15f), "Bigger")))
             // The colour: a ringed dot on the capsule; the colours and sizes in the tray.
             val swatch = View(act)
             fun paintSwatch() { swatch.background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(ink.color); setStroke(dp(2), 0xFFFFFFFF.toInt()) } }
@@ -1094,7 +1099,7 @@ class InkSheet(ctx: Context) : View(ctx) {
             val colourViews = ArrayList<Pair<Int, View>>()
             fun paintColours() = colourViews.forEach { (cl, v) ->
                 v.background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(cl)
-                    if (cl == ink.color) setStroke(dp(3), 0xFF2D8CFF.toInt()) else setStroke(dp(1), 0xFF636366.toInt()) }
+                    if (cl == ink.color) setStroke(dp(3), 0xFF1AA5F0.toInt()) else setStroke(dp(1), 0xFF636366.toInt()) }
             }
             section("Colour and size")
             val colours = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL; setPadding(dp(4), dp(4), dp(4), dp(4)) }
@@ -1115,7 +1120,7 @@ class InkSheet(ctx: Context) : View(ctx) {
             val sizeBtns = ArrayList<FrameLayout>()
             fun paintSize() = sizeBtns.forEachIndexed { i, b ->
                 b.background = GradientDrawable().apply { cornerRadius = dp(12).toFloat()
-                    setColor(if (sizes[i] == ink.size) 0x442D8CFF else 0x14FFFFFF); if (sizes[i] == ink.size) setStroke(dp(2), 0xFF2D8CFF.toInt()) }
+                    setColor(if (sizes[i] == ink.size) 0x442D8CFF else 0x14FFFFFF); if (sizes[i] == ink.size) setStroke(dp(2), 0xFF1AA5F0.toInt()) }
             }
             for (i in sizes.indices) {
                 val b = FrameLayout(act).apply {
@@ -1200,6 +1205,8 @@ class PlotterSheet(ctx: Context, private val sheet: InkSheet) : View(ctx) {
     private var hold = 0 // 0 none, 1 the first end, 2 the second, 3 the whole
     private var lx = 0f
     private var ly = 0f
+    private val from = FloatArray(8)
+    private val who = IntArray(2)
     private val watch: () -> Unit = { follow() }
 
     override fun onAttachedToWindow() { super.onAttachedToWindow(); sheet.ground?.watchers?.add(watch) }
@@ -1214,7 +1221,7 @@ class PlotterSheet(ctx: Context, private val sheet: InkSheet) : View(ctx) {
 
     private fun first() {
         if (placed || width == 0) return
-        val r = minOf(width * 0.3f, 120 * d)
+        val r = minOf(width * 0.34f, 170 * d)
         pts[0] = width / 2f - r; pts[1] = height * 0.5f + r * 0.6f; pts[2] = width / 2f + r; pts[3] = height * 0.5f - r * 0.6f
         placed = true
         sheet.ground?.takeIf { it.ready() }?.let { seen = it.now() }
@@ -1231,12 +1238,30 @@ class PlotterSheet(ctx: Context, private val sheet: InkSheet) : View(ctx) {
             MotionEvent.ACTION_DOWN -> {
                 follow()
                 val a = Math.hypot((e.x - pts[0]).toDouble(), (e.y - pts[1]).toDouble()); val b = Math.hypot((e.x - pts[2]).toDouble(), (e.y - pts[3]).toDouble())
-                hold = if (minOf(a, b) < 24 * d) (if (b <= a) 2 else 1) else if (off(e.x, e.y) < 18 * d) 3 else 0
+                hold = if (minOf(a, b) < 24 * d) (if (b <= a) 2 else 1) else if (off(e.x, e.y) < (Instrument.HALF + 5) * Instrument.size * d) 3 else 0
                 if (hold == 0) return false
                 lx = e.x; ly = e.y
                 parent?.requestDisallowInterceptTouchEvent(true)
             }
-            MotionEvent.ACTION_MOVE -> if (hold != 0) {
+            // Two fingers on it take an end each: it stretches and turns with them.
+            MotionEvent.ACTION_POINTER_DOWN -> if (e.pointerCount == 2) {
+                follow(); hold = 4
+                fun far(i: Int, k: Int) = Math.hypot((e.getX(i) - pts[2 * k]).toDouble(), (e.getY(i) - pts[2 * k + 1]).toDouble())
+                val straight = far(0, 0) + far(1, 1) <= far(0, 1) + far(1, 0)
+                for (k in 0..1) { val i = if (straight) k else 1 - k; from[4 * k] = pts[2 * k]; from[4 * k + 1] = pts[2 * k + 1]; from[4 * k + 2] = e.getX(i); from[4 * k + 3] = e.getY(i); who[k] = e.getPointerId(i) }
+            }
+            MotionEvent.ACTION_POINTER_UP -> { hold = 0 }
+            MotionEvent.ACTION_MOVE -> if (hold == 4) {
+                // The turn and stretch between the two fingers, laid on the two ends.
+                val i = e.findPointerIndex(who[0]); val j = e.findPointerIndex(who[1])
+                if (i >= 0 && j >= 0) {
+                    val ux = from[6] - from[2]; val uy = from[7] - from[3]; val vx = e.getX(j) - e.getX(i); val vy = e.getY(j) - e.getY(i)
+                    val l2 = maxOf(1f, ux * ux + uy * uy); val a = (ux * vx + uy * vy) / l2; val b = (ux * vy - uy * vx) / l2
+                    for (k in 0..1) { val px = from[4 * k] - from[2]; val py = from[4 * k + 1] - from[3]
+                        pts[2 * k] = e.getX(i) + a * px - b * py; pts[2 * k + 1] = e.getY(i) + b * px + a * py }
+                    geo = null
+                }
+            } else if (hold != 0) {
                 follow()
                 if (hold == 3) { for (i in 0..1) { pts[2 * i] += e.x - lx; pts[2 * i + 1] += e.y - ly } }
                 else {
@@ -1253,18 +1278,21 @@ class PlotterSheet(ctx: Context, private val sheet: InkSheet) : View(ctx) {
     }
 
     /** What it reads now: the distance over the courses. */
-    fun reading(): Pair<String, String> {
+    fun reading(): Pair<String, String> = read()
+    /** Where its two ends are on the screen. */
+    fun ends(): FloatArray { follow(); return pts.toFloatArray() }
+
+    private fun read(): Pair<String, String> {
         val g = sheet.ground; val s = seen
         if (g != null && s != null) {
             val w = geo ?: s.world(pts, 4)
-            val a = InkGround.geoOf(w[0], w[1]); val b = InkGround.geoOf(w[2], w[3]); val nm = g.nm(a, b)
-            return "%.1f NM".format(nm) to "${Nav.deg(g.magnetic(a, b))}M · ${Nav.deg(Nav.bearingTrue(a.latitude, a.longitude, b.latitude, b.longitude))}T" +
-                g.time(nm).let { if (it.isEmpty()) "" else " · $it" }
+            return CourseText.both(InkGround.geoOf(w[0], w[1]), InkGround.geoOf(w[2], w[3]), g.kt, 0.0, trueToo = true)
         }
         val brg = (Math.toDegrees(Math.atan2((pts[2] - pts[0]).toDouble(), -(pts[3] - pts[1]).toDouble())) + 360) % 360
         val len = Math.hypot((pts[2] - pts[0]).toDouble(), (pts[3] - pts[1]).toDouble()).toFloat()
-        return if (sheet.pxPerNm > 0) "%.1f NM".format(len / sheet.pxPerNm) to "${Nav.deg(brg)} · back ${Nav.deg((brg + 180) % 360)}"
-        else Nav.deg(brg) to "For miles: Measure a known distance, tap it"
+        val out = Nav.deg(brg); val back = Nav.deg((brg + 180) % 360)
+        val far = if (sheet.pxPerNm > 0) "%.1fnm".format(len / sheet.pxPerNm) else "set the scale with Measure"
+        return "$out→ $far ←$back" to "$back→ $far ←$out"
     }
 
     override fun onDraw(c: Canvas) {
@@ -1277,11 +1305,9 @@ class PlotterSheet(ctx: Context, private val sheet: InkSheet) : View(ctx) {
         look.rose(c, x0, y0, 50 * d, north)
         val brg = ((Math.toDegrees(Math.atan2((x1 - x0).toDouble(), -(y1 - y0).toDouble())) - north + 720) % 360).toFloat()
         look.arc(c, x0, y0, 24 * d, north, brg)
-        look.strip(c, x0, y0, x1, y1, px)
-        look.line(c, x0, y0, x1, y1, Instrument.BLUE)
+        val r = read()
+        look.band(c, x0, y0, x1, y1, px, r.first, r.second)
         look.knob(c, x0, y0, Instrument.BLUE); look.knob(c, x1, y1, Instrument.BLUE)
-        val r = reading(); val q = look.beside(x0, y0, x1, y1, 2)
-        look.pill(c, q[0], q[1], r.first, r.second)
     }
 }
 
@@ -1299,10 +1325,10 @@ object FlightCalc {
         val prefs = VaultLock.prefs(act)
         val box = LinearLayout(act).apply {
             orientation = LinearLayout.VERTICAL; setPadding(dp(12), dp(8), dp(12), dp(10))
-            background = GradientDrawable().apply { setColor(0xF0202226.toInt()); cornerRadius = dp(16).toFloat(); setStroke(dp(1), 0x33FFFFFF) }
+            background = GradientDrawable().apply { setColor(0xF714273C.toInt()); cornerRadius = dp(12).toFloat(); setStroke(dp(1), 0x33FFFFFF) }
             elevation = dp(20).toFloat()
         }
-        val title = TextView(act).apply { text = "✈ Flight computer"; setTextColor(0xFFFFD60A.toInt()); textSize = 13f; setTypeface(typeface, android.graphics.Typeface.BOLD) }
+        val title = TextView(act).apply { text = "Flight computer"; setTextColor(0xFFFFFFFF.toInt()); textSize = 13f; setTypeface(typeface, android.graphics.Typeface.BOLD) }
         box.addView(title)
         val fields = LinkedHashMap<String, android.widget.EditText>()
         val grid = android.widget.GridLayout(act).apply { columnCount = 4 }
