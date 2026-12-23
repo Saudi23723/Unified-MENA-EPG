@@ -16,8 +16,18 @@ object Device {
         get() {
             var c = App.prefs.getString("device_code", "") ?: ""
             if (c.length != 8) {
-                val r = java.security.SecureRandom()
-                c = (1..8).map { if (it == 1) 1 + r.nextInt(9) else r.nextInt(10) }.joinToString("")
+                // the same number again after the app is removed and put back (owner, 22 Dec 2026: the tablet came back
+                // with a new code): made from this device's own Android id, which stays the same for our app across a
+                // reinstall; a random one only when there is none
+                val aid = try { android.provider.Settings.Secure.getString(App.app.contentResolver, android.provider.Settings.Secure.ANDROID_ID) } catch (e: Exception) { null }
+                c = if (!aid.isNullOrBlank() && aid != "9774d56d682e549c") {
+                    val h = java.security.MessageDigest.getInstance("SHA-256").digest(("saudi1:" + aid).toByteArray())
+                    val n = ((h[0].toLong() and 0xff) shl 24 or ((h[1].toLong() and 0xff) shl 16) or ((h[2].toLong() and 0xff) shl 8) or (h[3].toLong() and 0xff)) % 90_000_000L
+                    (10_000_000L + n).toString()
+                } else {
+                    val r = java.security.SecureRandom()
+                    (1..8).map { if (it == 1) 1 + r.nextInt(9) else r.nextInt(10) }.joinToString("")
+                }
                 App.prefs.edit().putString("device_code", c).apply()
             }
             return c
