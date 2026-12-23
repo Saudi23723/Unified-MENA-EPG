@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-23T16:37:35.874Z",
+  "updated_at": "2026-12-23T16:44:29.196Z",
   "source": "Open-Meteo",
   "cities": [
     {
@@ -435,17 +435,17 @@
       "longitude": -74.006,
       "temperature_c": 11.8,
       "humidity": 85,
-      "wind_speed": 7.1,
+      "wind_speed": 3.7,
       "rain_chance": 3,
       "condition": "غائم",
       "weather_code": 3,
       "observed_at": "2026-12-23T11:30",
-      "feels_c": 10.6,
+      "feels_c": 11.1,
       "utc_offset": -18000,
       "days": [
         {
           "date": "2026-12-23",
-          "code": 51,
+          "code": 3,
           "max": 15.0,
           "min": 1.7,
           "rain": 14
@@ -506,7 +506,7 @@
       "longitude": -118.2437,
       "temperature_c": 8.9,
       "humidity": 30,
-      "wind_speed": 6.6,
+      "wind_speed": 6.3,
       "rain_chance": 0,
       "condition": "صافٍ",
       "weather_code": 0,
@@ -648,12 +648,12 @@
       "longitude": -115.1398,
       "temperature_c": 3.7,
       "humidity": 25,
-      "wind_speed": 14.5,
+      "wind_speed": 15.5,
       "rain_chance": 0,
       "condition": "صافٍ",
       "weather_code": 0,
       "observed_at": "2026-12-23T08:30",
-      "feels_c": -1.9,
+      "feels_c": -2.1,
       "utc_offset": -28800,
       "days": [
         {
@@ -719,12 +719,12 @@
       "longitude": -96.797,
       "temperature_c": 6.3,
       "humidity": 55,
-      "wind_speed": 29.6,
+      "wind_speed": 29.0,
       "rain_chance": 0,
       "condition": "غائم جزئياً",
       "weather_code": 2,
       "observed_at": "2026-12-23T10:30",
-      "feels_c": -0.4,
+      "feels_c": -0.3,
       "utc_offset": -21600,
       "days": [
         {
@@ -790,12 +790,12 @@
       "longitude": -122.4194,
       "temperature_c": 4.7,
       "humidity": 79,
-      "wind_speed": 7.7,
+      "wind_speed": 9.4,
       "rain_chance": 0,
       "condition": "صافٍ",
       "weather_code": 0,
       "observed_at": "2026-12-23T08:30",
-      "feels_c": 1.7,
+      "feels_c": 1.4,
       "utc_offset": -28800,
       "days": [
         {
