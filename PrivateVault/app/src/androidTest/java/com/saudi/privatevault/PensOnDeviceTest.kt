@@ -297,7 +297,8 @@ class PensOnDeviceTest {
         ui { map.mapOrientation = 0f; map.invalidate() }; rest(600)
 
         // A long press picks a line up, with the tool in the hand and with the open hand: moved, longer, put down, taken back.
-        fun marks0() = JSONArray(ui { ink.exportGround() }); fun g0() = marks0().getJSONObject(0).getJSONArray("g").toString()
+        fun marks0() = JSONArray(ui { ink.exportGround() })
+        fun g0() = marks0().getJSONObject(0).getJSONArray("g").toString()
         fun ends() = marks0().getJSONObject(0).getJSONArray("g").let { q -> ui { InkGround.geoOf(q.getDouble(0), q.getDouble(1)).let { a -> g.now().screen(a.latitude, a.longitude) } + InkGround.geoOf(q.getDouble(2), q.getDouble(3)).let { a -> g.now().screen(a.latitude, a.longitude) } } }
         fun part(k: Double) = ends().let { v -> p(all.left + v[0] + (v[2] - v[0]) * k, all.top + v[1] + (v[3] - v[1]) * k) }
         val was0 = g0(); val c1 = part(.3); fingers(c1 to p(c1[0] + 150, c1[1] + 260), hold = 700); shot("chart3b_held")
@@ -308,14 +309,14 @@ class PensOnDeviceTest {
         note("held line $long0 -> $long1, ${ui { ink.said }}"); assertTrue("shorter", long1 < long0 * .8)
         tap(at(.85, .7)); assertTrue("put down", !ui { ink.holding }); assertEquals("a tap to put it down writes nothing", 1, count())
         ui { ink.undo(); ink.undo() }; assertEquals("both taken back", was0, g0())
-        val tools = await<View>("map tools") { it.contentDescription == "Tools" && it.isShown }; val open = await<View>("hand") { it.contentDescription == "hand" && it.isShown }
-        tap(open); rest(300); shot("chart3d_hand"); assertTrue("only the hand is lit", ui { open.isSelected && !tools.isSelected })
+        val tools = await<View>("map tools") { it.contentDescription == "Tools" && it.isShown }; val palm = await<View>("hand") { it.contentDescription == "hand" && it.isShown }
+        tap(palm); rest(300); shot("chart3d_hand"); assertTrue("only the hand is lit", ui { palm.isSelected && !tools.isSelected })
         val c2 = ui { map.mapCenter.longitude }; val h1 = part(.3); fingers(h1 to p(h1[0] + 40, h1[1] + 260), hold = 700); shot("chart3e_hand_held")
         assertTrue("picked up with the hand", ui { ink.holding }); assertTrue("moved by the hand", g0() != was0); assertEquals("the chart stood still", c2, ui { map.mapCenter.longitude }, 1e-6)
         tap(at(.85, .7)); assertTrue(!ui { ink.holding }); ui { ink.undo() }; assertEquals(was0, g0())
         // Without the hold the same finger moves the chart.
         val h2 = part(.3); fingers(h2 to p(h2[0] + 300, h2[1]), steps = 30); rest(700); assertTrue("a quick finger moves the chart", ui { map.mapCenter.longitude } < c2 - .01); assertEquals(was0, g0())
-        tap(tools); rest(300); assertTrue("one tap gives the tool back", ui { tools.isSelected && !open.isSelected }); assertEquals(InkSheet.Tool.MEASURE, ui { ink.tool })
+        tap(tools); rest(300); assertTrue("one tap gives the tool back", ui { tools.isSelected && !palm.isSelected }); assertEquals(InkSheet.Tool.MEASURE, ui { ink.tool })
         ui { map.controller.setCenter(org.osmdroid.util.GeoPoint(35.93, -114.95)) }; rest(600)
 
         pick("radial")
