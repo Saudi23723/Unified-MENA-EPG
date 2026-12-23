@@ -184,7 +184,7 @@ class InkSheet(ctx: Context) : View(ctx) {
     private fun stylusErase(e: MotionEvent) = Stylus.erasing(e)
 
     /** Ends the line being drawn with the line tool, so the next tap starts a new one. */
-    fun endPoly() { marks.lastOrNull()?.let { if (it.tool == Tool.POLY) it.open = false }; invalidate() }
+    fun endPoly() { marks.lastOrNull()?.let { if (it.tool == Tool.POLY) it.open = false }; sel = null; invalidate() }
 
     /**
      * Moves every mark with the picture under it: [m] takes the screen as it was to the screen as it
@@ -224,7 +224,7 @@ class InkSheet(ctx: Context) : View(ctx) {
 
     /** Puts kept marks back over the picture ([toScreen] takes the picture to the screen as it is now). */
     fun importMarks(o: org.json.JSONObject?, toScreen: android.graphics.Matrix) {
-        marks.clear(); undone.clear()
+        marks.clear(); undone.clear(); edits.clear(); sel = null
         if (o == null) { invalidate(); return }
         val v = FloatArray(9); toScreen.getValues(v)
         val k = Math.hypot(v[0].toDouble(), v[3].toDouble()).toFloat()
@@ -246,32 +246,250 @@ class InkSheet(ctx: Context) : View(ctx) {
         invalidate()
     }
 
-    fun undo() { marks.removeLastOrNull()?.let { undone.add(it) }; invalidate() }
-    fun clear() { marks.clear(); undone.clear(); invalidate() }
+    fun undo() {
+        sel = null
+        // The last thing done was a move or a change of length: that is what goes back.
+        val was = edits.lastOrNull()
+        if (was != null && was.size == marks.size) { edits.removeAt(edits.size - 1); putBack(was) }
+        else marks.removeLastOrNull()?.let { undone.add(it) }
+        invalidate()
+    }
+    fun clear() { marks.clear(); undone.clear(); edits.clear(); sel = null; invalidate() }
+
+    // ------------------------------------------------------------------ holding a mark: moved, longer, shorter
+
+    /** The mark picked up by a long press: it is moved by itself, and made longer or shorter by its ends. */
+    private var sel: Mark? = null
+    /** What of it the finger has: [FREE] nothing, [WHOLE] all of it, else the number of the handle. */
+    private var grab = FREE
+    private var gx = 0f
+    private var gy = 0f
+    private var orig = FloatArray(0)
+    private var origAt = FloatArray(0)
+    private var lastX = 0f
+    private var lastY = 0f
+    private var downX = 0f
+    private var downY = 0f
+    /** The mark under a finger that has not moved yet, picked up if it stays. */
+    private var armed: Mark? = null
+    /** The hand is on a mark, but it may still be the chart that is meant: until then the chart gets the finger. */
+    private var passing = false
+    /** A touch that only let go of a mark: it writes nothing. */
+    private var swallow = false
+    private var letGo = false
+    /** How everything was before each move, for undo. */
+    private val edits = ArrayList<List<Mark>>()
+    private var unmoved: List<Mark>? = null
+    /** True while a mark is picked up (also for the tests). */
+    val holding get() = sel != null
+
+    private val pick = Runnable {
+        armed?.let { m ->
+            armed = null
+            removeCallbacks(snap); cur = null; held = false
+            if (passing) {
+                passing = false
+                val t = SystemClock.uptimeMillis(); val c = MotionEvent.obtain(t, t, MotionEvent.ACTION_CANCEL, lastX, lastY, 0)
+                ground?.touch(c); c.recycle()
+            } else before?.let { putBack(it) }
+            sel = m; take(WHOLE, lastX, lastY); tick(); invalidate()
+        }
+    }
+
+    private fun disarm() { armed = null; removeCallbacks(pick) }
+
+    private fun putBack(was: List<Mark>) {
+        marks.clear(); marks.addAll(was)
+        seen?.let { s -> for (m in marks) m.geo?.let { w -> s.place(w, m.pts) } }
+    }
+
+    private fun arm(m: Mark) { armed = m; postDelayed(pick, 350) }
+    private fun under(x: Float, y: Float) = marks.indexOfLast { it.tool != Tool.NEON_FADE && near(it, x, y) < 18 * d }
+
+    private fun take(h: Int, x: Float, y: Float) {
+        val m = sel ?: return
+        grab = h; gx = x; gy = y; orig = m.pts.toFloatArray(); origAt = handles(m)
+        unmoved = marks.map { pin(it); it.copy() }
+        parent?.requestDisallowInterceptTouchEvent(true)
+    }
+
+    /** What of a held mark is under the finger. */
+    private fun reach(m: Mark, x: Float, y: Float): Int {
+        val h = handles(m)
+        val short = h.size >= 4 && Math.hypot((h[h.size - 2] - h[0]).toDouble(), (h[h.size - 1] - h[1]).toDouble()) < 64 * d
+        var best = FREE; var bd = (if (short) 16 else 28) * d
+        for (i in 0 until h.size / 2) { val r = Math.hypot((h[2 * i] - x).toDouble(), (h[2 * i + 1] - y).toDouble()).toFloat(); if (r < bd) { bd = r; best = i } }
+        return if (best != FREE) best else if (near(m, x, y) < 24 * d) WHOLE else FREE
+    }
+
+    private fun straight(m: Mark) = m.places == 4 && (m.shape == null || m.shape == Shape.LINE || m.shape == Shape.ARROW)
+
+    private fun bounds(p: FloatArray, n: Int): FloatArray {
+        val b = floatArrayOf(Float.MAX_VALUE, Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE)
+        var i = 0
+        while (i + 1 < n) { b[0] = minOf(b[0], p[i]); b[1] = minOf(b[1], p[i + 1]); b[2] = maxOf(b[2], p[i]); b[3] = maxOf(b[3], p[i + 1]); i += 2 }
+        return b
+    }
+
+    /** A drawing that comes back to where it began, or a box, a circle, a triangle: sized by its corners. */
+    private fun boxed(m: Mark): Boolean {
+        if (straight(m) || m.tool == Tool.POLY || m.tool == Tool.OFF || m.tool == Tool.RADIAL || m.tool == Tool.CIRCLE) return false
+        if (m.shape != null) return true
+        val n = m.places; if (n < 8) return false
+        val b = bounds(m.pts.toFloatArray(), n)
+        return Math.hypot((m.pts[n - 2] - m.pts[0]).toDouble(), (m.pts[n - 1] - m.pts[1]).toDouble()) < 0.22 * maxOf(b[2] - b[0], b[3] - b[1])
+    }
+
+    /** The places a held mark is made longer or shorter by: x, y, x, y… */
+    private fun handles(m: Mark): FloatArray {
+        val p = m.pts; val n = m.places
+        return when {
+            m.tool == Tool.POINT || m.tool == Tool.PLANE || n < 2 -> floatArrayOf()
+            m.tool == Tool.CIRCLE -> ring(m).let { if (it.size > 37) floatArrayOf(it[36], it[37]) else floatArrayOf() }
+            m.tool == Tool.RADIAL -> floatArrayOf(p[2], p[3])
+            m.tool == Tool.POLY || m.tool == Tool.OFF -> FloatArray(n) { p[it] }
+            boxed(m) -> bounds(p.toFloatArray(), n).let { b -> floatArrayOf(b[0], b[1], b[2], b[1], b[0], b[3], b[2], b[3]) }
+            n < 4 -> floatArrayOf()
+            else -> floatArrayOf(p[0], p[1], p[n - 2], p[n - 1])
+        }
+    }
+
+    /** The held mark follows the finger: all of it, or the end that was taken. */
+    private fun carry(e: MotionEvent): Boolean {
+        val m = sel
+        when (e.actionMasked) {
+            MotionEvent.ACTION_MOVE -> if (m != null) {
+                unmoved?.let { if (Math.hypot((e.x - gx).toDouble(), (e.y - gy).toDouble()) < 3 * d) return true; edits.add(it); if (edits.size > 20) edits.removeAt(0); unmoved = null }
+                change(m, e.x - gx, e.y - gy); m.geo = null
+            }
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> { grab = FREE; unmoved = null; snapped = false; wasLevel = false }
+        }
+        invalidate()
+        return true
+    }
+
+    private fun change(m: Mark, dx: Float, dy: Float) {
+        val n = minOf(m.places, orig.size)
+        if (grab == WHOLE) {
+            // A radial stays on its beacon; only its far end is moved.
+            var i = if (m.tool == Tool.RADIAL) 2 else 0
+            while (i + 1 < n) { m.pts[i] = orig[i] + dx; m.pts[i + 1] = orig[i + 1] + dy; i += 2 }
+            return
+        }
+        if (2 * grab + 1 >= origAt.size) return
+        val x0 = origAt[2 * grab]; val y0 = origAt[2 * grab + 1]; val x = x0 + dx; val y = y0 + dy
+        fun field() = if (ground != null) onField(x, y) else floatArrayOf(x, y)
+        when {
+            m.tool == Tool.CIRCLE -> radius(m, x, y)
+            m.tool == Tool.RADIAL -> { m.pts[2] = x; m.pts[3] = y }
+            m.tool == Tool.MEASURE || m.tool == Tool.POLY || m.tool == Tool.OFF -> { val q = field(); m.pts[2 * grab] = q[0]; m.pts[2 * grab + 1] = q[1] }
+            straight(m) -> {
+                // A straight line stays straight, and settles level or upright when it is nearly so.
+                val f = if (grab == 0) 2 else 0; val lx = x - orig[f]; val ly = y - orig[f + 1]
+                val len = Math.hypot(lx.toDouble(), ly.toDouble()); val ang = Math.toDegrees(Math.atan2(ly.toDouble(), lx.toDouble())); val step = Math.round(ang / 45.0) * 45.0
+                val level = len > 12 * d && Math.abs(ang - step) < 2.5
+                m.pts[2 * grab] = if (level) (orig[f] + len * Math.cos(Math.toRadians(step))).toFloat() else x
+                m.pts[2 * grab + 1] = if (level) (orig[f + 1] + len * Math.sin(Math.toRadians(step))).toFloat() else y
+                if (level != wasLevel) { wasLevel = level; if (level) tick() }
+            }
+            boxed(m) -> {
+                // The corner across from the finger stays where it is.
+                val fx = origAt[2 * (3 - grab)]; val fy = origAt[2 * (3 - grab) + 1]
+                fun k(new: Float, old: Float, fix: Float): Float { val w = old - fix; if (Math.abs(w) < 2 * d) return 1f; val r = (new - fix) / w; val least = 10 * d / Math.abs(w); return if (Math.abs(r) < least) (if (r < 0) -least else least) else r }
+                val kx = k(x, x0, fx); val ky = k(y, y0, fy)
+                var i = 0; while (i + 1 < n) { m.pts[i] = fx + (orig[i] - fx) * kx; m.pts[i + 1] = fy + (orig[i + 1] - fy) * ky; i += 2 }
+            }
+            else -> {
+                // Something drawn by hand is stretched and turned from its other end, keeping its form.
+                val f = if (grab == 0) n - 2 else 0; val fx = orig[f]; val fy = orig[f + 1]
+                val ux = x0 - fx; val uy = y0 - fy; val l2 = ux * ux + uy * uy; if (l2 < d * d) return
+                val vx = x - fx; val vy = y - fy; val a = (ux * vx + uy * vy) / l2; val b = (ux * vy - uy * vx) / l2
+                var i = 0; while (i + 1 < n) { val px = orig[i] - fx; val py = orig[i + 1] - fy; m.pts[i] = fx + a * px - b * py; m.pts[i + 1] = fy + b * px + a * py; i += 2 }
+            }
+        }
+    }
+
+    /** A circle drawn out to a place: its radius over the ground, in round miles. */
+    private fun radius(m: Mark, x: Float, y: Float) {
+        val g = ground ?: return
+        val a = seen?.geo(m.pts[0], m.pts[1]) ?: return; val b = seen?.geo(x, y) ?: return
+        val r = g.nm(a, b); m.nm = maxOf(0.1, if (r < 20) Math.round(r * 10) / 10.0 else Math.round(r).toDouble()); lastNm = m.nm
+    }
+
+    /** What is held, marked: open rings at its ends, that cover nothing under them. */
+    private fun drawHeld(c: Canvas, m: Mark) {
+        val h = handles(m)
+        val at = if (h.isEmpty() && m.pts.size >= 2) floatArrayOf(m.pts[0], m.pts[1]) else h
+        p.strokeCap = Paint.Cap.ROUND; p.pathEffect = null
+        if (boxed(m)) { p.color = 0xFF1AA5F0.toInt(); p.strokeWidth = 1.5f * d; p.pathEffect = android.graphics.DashPathEffect(floatArrayOf(5 * d, 4 * d), 0f); c.drawRect(h[0], h[1], h[6], h[7], p); p.pathEffect = null }
+        for (i in 0 until at.size / 2) {
+            p.color = 0xFFFFFFFF.toInt(); p.strokeWidth = 5.5f * d; c.drawCircle(at[2 * i], at[2 * i + 1], 12 * d, p)
+            p.color = 0xFF1AA5F0.toInt(); p.strokeWidth = 3 * d; c.drawCircle(at[2 * i], at[2 * i + 1], 12 * d, p)
+        }
+    }
+
+    /** The hand on a chart: it moves the chart, and a long press on a mark picks the mark up. */
+    private fun hand(e: MotionEvent): Boolean {
+        val g = ground ?: return false
+        if (onBegin == null) return false
+        if (e.actionMasked == MotionEvent.ACTION_DOWN) {
+            passing = false; follow()
+            sel?.let { m ->
+                val h = reach(m, e.x, e.y)
+                if (h != FREE) { take(h, e.x, e.y); return true }
+                sel = null; invalidate()
+            }
+            val i = under(e.x, e.y); if (i < 0) return false
+            passing = true; arm(marks[i])
+        }
+        if (!passing) return true
+        g.touch(e)
+        if (e.actionMasked == MotionEvent.ACTION_UP || e.actionMasked == MotionEvent.ACTION_CANCEL) passing = false
+        return true
+    }
 
     override fun onTouchEvent(e: MotionEvent): Boolean {
-        if (e.actionMasked == MotionEvent.ACTION_DOWN) rubbing = stylusErase(e)
-        else if (e.actionMasked == MotionEvent.ACTION_MOVE && !rubbing && stylusErase(e)) { rubbing = true; cur = null; removeCallbacks(snap) }
-        if (tool == Tool.HAND && !rubbing) return false
+        val a = e.actionMasked
+        if (a == MotionEvent.ACTION_DOWN) { rubbing = stylusErase(e); disarm(); swallow = false; letGo = false; grab = FREE; downX = e.x; downY = e.y }
+        else if (a == MotionEvent.ACTION_MOVE && !rubbing && grab == FREE && stylusErase(e)) { rubbing = true; cur = null; removeCallbacks(snap) }
+        lastX = e.x; lastY = e.y
+        // Held still, it picks up what is under it; moved, lifted or joined by another finger, it does not.
+        if (a != MotionEvent.ACTION_DOWN && armed != null && (a != MotionEvent.ACTION_MOVE || rubbing || Math.hypot((e.x - downX).toDouble(), (e.y - downY).toDouble()) > 10 * d)) disarm()
+        if (grab != FREE) { follow(); return carry(e) }
+        if (tool == Tool.HAND && !rubbing) return hand(e)
         val g = ground
+        if (g != null) follow()
+        if (a == MotionEvent.ACTION_DOWN) { toMap = false; if (g != null) marks.forEach { pin(it) }; before = marks.map { it.copy() } }
         if (g != null) {
-            follow()
-            if (e.actionMasked == MotionEvent.ACTION_DOWN) { toMap = false; marks.forEach { pin(it) }; before = marks.map { it.copy() } }
-            else if (toMap) { g.touch(e); if (e.actionMasked == MotionEvent.ACTION_UP || e.actionMasked == MotionEvent.ACTION_CANCEL) toMap = false; return true }
-            else if (e.actionMasked == MotionEvent.ACTION_POINTER_DOWN && e.pointerCount == 2 && e.getToolType(0) != MotionEvent.TOOL_TYPE_STYLUS) {
+            if (toMap) { g.touch(e); if (a == MotionEvent.ACTION_UP || a == MotionEvent.ACTION_CANCEL) toMap = false; return true }
+            else if (a == MotionEvent.ACTION_POINTER_DOWN && e.pointerCount == 2 && e.getToolType(0) != MotionEvent.TOOL_TYPE_STYLUS) {
                 // A second finger: this is the chart being moved or zoomed. What the first had begun is taken back.
-                removeCallbacks(snap); cur = null; moving = null; held = false; rubbing = false; snapped = false
-                before?.let { marks.clear(); marks.addAll(it) }
-                seen?.let { s -> for (m in marks) m.geo?.let { w -> s.place(w, m.pts) } }
+                removeCallbacks(snap); cur = null; held = false; rubbing = false; snapped = false
+                before?.let { putBack(it) }
                 toMap = true
                 val down = MotionEvent.obtain(e.downTime, e.eventTime, MotionEvent.ACTION_DOWN, e.getX(0), e.getY(0), 0)
                 g.touch(down); down.recycle(); g.touch(e)
                 invalidate(); return true
             }
         }
+        if (a == MotionEvent.ACTION_DOWN && !rubbing) sel?.let { m ->
+            val h = reach(m, e.x, e.y)
+            if (h != FREE) { onBegin?.invoke(); take(h, e.x, e.y); return true }
+            // A touch away from it lets it go; a tap for that writes nothing.
+            sel = null; letGo = true; invalidate()
+            swallow = tool == Tool.POINT || tool == Tool.POLY || tool == Tool.PLANE || tool == Tool.CIRCLE || tool == Tool.OFF || tool == Tool.RADIAL
+        }
+        if (swallow) return true
+        val on = if (a == MotionEvent.ACTION_DOWN && !rubbing && tool != Tool.ERASER && tool != Tool.MOVE) under(e.x, e.y) else -1
+        if (a == MotionEvent.ACTION_UP && letGo) cur?.let { m ->
+            val b = bounds(m.pts.toFloatArray(), m.places); if (maxOf(b[2] - b[0], b[3] - b[1]) < 6 * d) { marks.remove(m); cur = null }
+        }
         val used = write(e)
+        // A question was asked instead (a scale, a radius): then nothing is picked up.
+        val asked = cur == null && (tool == Tool.CIRCLE || (tool == Tool.MEASURE && g == null))
+        if (on >= 0 && !asked) before?.getOrNull(on)?.let { arm(it) }
         // What the finger changed is pinned to the ground afresh.
-        if (g != null) { cur?.geo = null; moving?.geo = null }
+        if (g != null) cur?.geo = null
         return used
     }
 
@@ -339,8 +557,8 @@ class InkSheet(ctx: Context) : View(ctx) {
                         else if (m != null && m.pts.size == 4) { m.pts.add(e.x); m.pts.add(e.y); cur = m; offPart = 2 }
                         else { cur = Mark(Tool.OFF, color, arrayListOf(x, y, x, y), w = size).also { marks.add(it); undone.clear() }; offPart = 1 }
                     }
-                    // Move: the nearest mark under the finger is picked up and follows it.
-                    Tool.MOVE -> { moving = marks.lastOrNull { m -> near(m, x, y) < 28 * d }; mx = x; my = y; if (moving != null) tick() }
+                    // Select: the nearest mark under the finger is picked up at once, and follows it.
+                    Tool.MOVE -> { sel = marks.lastOrNull { m -> near(m, x, y) < 28 * d }; if (sel != null) { take(WHOLE, x, y); tick() } }
                     Tool.SHAPE, Tool.HILINE -> cur = Mark(tool, color, arrayListOf(x, y, x, y), w = size,
                         shape = if (tool == Tool.SHAPE) shape else null).also { marks.add(it); undone.clear() }
                     Tool.PLANE -> { marks.add(Mark(Tool.PLANE, color, arrayListOf(x, y, 0f), w = size)); undone.clear() }
@@ -351,22 +569,10 @@ class InkSheet(ctx: Context) : View(ctx) {
                 when (tool) {
                     Tool.ERASER -> erase(x, y)
                     Tool.MEASURE, Tool.SHAPE -> cur?.let { m -> if (m.pts.size >= 4) { m.pts[2] = x; m.pts[3] = y } }
-                    Tool.MOVE -> moving?.let { m ->
-                        val dx = x - mx; val dy = y - my
-                        val n = m.places
-                        // A radial stays on its beacon; only its far end is moved.
-                        var i = if (m.tool == Tool.RADIAL) 2 else 0
-                        while (i + 1 < n) { m.pts[i] += dx; m.pts[i + 1] += dy; i += 2 }
-                        mx = x; my = y
-                    }
+                    Tool.MOVE -> {}
                     Tool.POINT -> {}
                     Tool.RADIAL -> cur?.let { m -> m.pts[2] = x; m.pts[3] = y }
-                    Tool.CIRCLE -> cur?.let { m ->
-                        val a = seen?.geo(m.pts[0], m.pts[1]); val b = seen?.geo(x, y)
-                        if (a != null && b != null && Math.hypot((x - m.pts[0]).toDouble(), (y - m.pts[1]).toDouble()) > 16 * d) {
-                            val r = g!!.nm(a, b); m.nm = maxOf(0.1, if (r < 20) Math.round(r * 10) / 10.0 else Math.round(r).toDouble()); lastNm = m.nm
-                        }
-                    }
+                    Tool.CIRCLE -> cur?.let { m -> if (Math.hypot((x - m.pts[0]).toDouble(), (y - m.pts[1]).toDouble()) > 16 * d) radius(m, x, y) }
                     Tool.OFF -> cur?.let { m -> if (m.pts.size > 2 * offPart + 1) { m.pts[2 * offPart] = if (offPart == 2) e.x else x; m.pts[2 * offPart + 1] = if (offPart == 2) e.y else y } }
                     Tool.POLY -> cur?.let { m -> if (m.pts.size >= 2) { m.pts[m.pts.size - 2] = x; m.pts[m.pts.size - 1] = y } }
                     // The straight highlighter: a bar from where it starts to the finger, laid level when it
@@ -418,7 +624,6 @@ class InkSheet(ctx: Context) : View(ctx) {
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                 removeCallbacks(snap)
-                moving = null
                 cur?.let { if (it.tool == Tool.NEON_FADE) it.t = SystemClock.uptimeMillis() }
                 // A shape too small to be meant is a slip of the finger.
                 cur?.let { m -> if ((m.tool == Tool.SHAPE || m.tool == Tool.MEASURE || m.tool == Tool.HILINE || m.tool == Tool.RADIAL || (m.tool == Tool.OFF && offPart < 2)) && m.pts.size >= 4 &&
@@ -601,13 +806,8 @@ class InkSheet(ctx: Context) : View(ctx) {
     private fun erase(x: Float, y: Float) {
         val r = 18 * d
         val hit = marks.lastOrNull { m -> near(m, x, y) < r + 4 * d * m.w }
-        if (hit != null) { marks.remove(hit); undone.add(hit) }
+        if (hit != null) { marks.remove(hit); undone.add(hit); edits.clear() }
     }
-
-    /** The mark being moved by hand, and where the finger was. */
-    private var moving: Mark? = null
-    private var mx = 0f
-    private var my = 0f
 
     override fun onDraw(c: Canvas) {
         if (ground != null && seen == null) { follow(); if (seen == null) return }
@@ -672,6 +872,7 @@ class InkSheet(ctx: Context) : View(ctx) {
                 }
             }
         }
+        sel?.let { m -> if (marks.none { it === m }) sel = null else drawHeld(c, m) }
         if (live) postInvalidateOnAnimation()
     }
 
@@ -832,6 +1033,8 @@ class InkSheet(ctx: Context) : View(ctx) {
     }
 
     companion object {
+        private const val FREE = -2
+        private const val WHOLE = -1
         private const val TAG = "ink_palette"
 
         fun isOpen(act: Activity) = act.findViewById<FrameLayout>(android.R.id.content)?.findViewWithTag<View>(TAG) != null
@@ -943,15 +1146,21 @@ class InkSheet(ctx: Context) : View(ctx) {
                 background = GradientDrawable().apply { cornerRadius = dp(7).toFloat(); setColor(0xFF1AA5F0.toInt()) }
                 contentDescription = "Tools"
             }
+            // The tool to go back to when the hand is put down.
+            var lastTool = Tool.PEN
             fun mark() {
                 toolViews.forEach { (t, v) ->
                     val on = t == ink.tool
                     v.background = GradientDrawable().apply { cornerRadius = dp(7).toFloat(); setColor(if (on) 0xFF1AA5F0.toInt() else 0xFF0E1A26.toInt()) }
                     v.setColorFilter(if (on) 0xFFFFFFFF.toInt() else 0xD9FFFFFF.toInt())
                 }
-                val shown = if (ink.tool == Tool.HAND) Tool.PEN else ink.tool
-                toolRes[shown]?.let { curBtn.setImageResource(it) }
-                curBtn.alpha = if (ink.tool == Tool.HAND) 0.55f else 1f
+                val on = ink.tool != Tool.HAND
+                if (on) lastTool = ink.tool
+                toolRes[lastTool]?.let { curBtn.setImageResource(it) }
+                // One of the two is lit, never both: the hand, or the tool.
+                curBtn.background = GradientDrawable().apply { cornerRadius = dp(7).toFloat(); setColor(if (on) 0xFF1AA5F0.toInt() else 0xFF0E1A26.toInt()) }
+                curBtn.setColorFilter(if (on) 0xFFFFFFFF.toInt() else 0xD9FFFFFF.toInt())
+                curBtn.isSelected = on; toolViews[Tool.HAND]?.isSelected = !on
             }
             fun icon(res: Int, onClick: () -> Unit) = android.widget.ImageView(act).apply {
                 setImageResource(res); setColorFilter(0xD9FFFFFF.toInt())
@@ -1091,7 +1300,7 @@ class InkSheet(ctx: Context) : View(ctx) {
             fun sign(t: String, by: Float) = TextView(act).apply { text = t; textSize = 20f; gravity = Gravity.CENTER; setTextColor(0xFFFFFFFF.toInt()); contentDescription = if (by > 1) "Bigger" else "Smaller"
                 setTypeface(typeface, android.graphics.Typeface.BOLD); background = GradientDrawable().apply { cornerRadius = dp(7).toFloat(); setColor(0xFF0E1A26.toInt()) }; setOnClickListener { sized(by) } }
             section("Chart")
-            grid(listOf(tile(plotBtn, "Plotter"), tile(calcBtn, "Computer"), tile(windBtn, "Wind side"), tile(numBtn, "Labels"), tile(sign("−", 1 / 1.15f), "Smaller"), tile(sign("+", 1.15f), "Bigger")))
+            grid(listOf(tile(plotBtn, "Plotter"), tile(calcBtn, "Computer"), tile(windBtn, "Wind side"), tile(numBtn, "Labels")))
             // The colour: a ringed dot on the capsule; the colours and sizes in the tray.
             val swatch = View(act)
             fun paintSwatch() { swatch.background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(ink.color); setStroke(dp(2), 0xFFFFFFFF.toInt()) } }
@@ -1137,12 +1346,18 @@ class InkSheet(ctx: Context) : View(ctx) {
             grid(listOf(tile(icon(R.drawable.ic_delete) { ink.clear(); closeTray() }, "Clear all"),
                 tile(icon(R.drawable.ic_tool_note) { closeTray(); if (NotePad.isOpen()) NotePad.close(act) else Notebooks.scratch(act) }, "Notes")))
 
-            curBtn.setOnClickListener { openTray(trayBox.visibility != View.VISIBLE) }
+            curBtn.setOnClickListener {
+                // From the hand, a tap takes the tool up again; with the tool in the hand, it opens them all.
+                if (ink.tool == Tool.HAND) { ink.endPoly(); ink.tool = lastTool; mark() } else openTray(trayBox.visibility != View.VISIBLE)
+            }
             swatch.setOnClickListener { openTray(trayBox.visibility != View.VISIBLE) }
+            // The size of the instruments and their lettering, always at hand.
+            val sizeKeys = listOf(sign("−", 1 / 1.15f), sign("+", 1.15f))
             handBtn?.let { bar.addView(it, LinearLayout.LayoutParams(dp(40), dp(40)).apply { marginEnd = dp(4) }) }
             bar.addView(curBtn, LinearLayout.LayoutParams(dp(46), dp(46)).apply { marginEnd = dp(6) })
             bar.addView(swatch, LinearLayout.LayoutParams(dp(26), dp(26)).apply { marginStart = dp(4); marginEnd = dp(8) })
             bar.addView(icon(R.drawable.ic_undo) { ink.undo() }, LinearLayout.LayoutParams(dp(40), dp(40)))
+            for (v in sizeKeys) bar.addView(v, LinearLayout.LayoutParams(dp(34), dp(40)).apply { marginStart = dp(4) })
             bar.addView(icon(R.drawable.ic_check) { closeTray(); if (host != null) showBar(host, false) else shut(content, box, act) }.apply {
                 background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0x332D8CFF) }
             }, LinearLayout.LayoutParams(dp(40), dp(40)).apply { marginStart = dp(4) })

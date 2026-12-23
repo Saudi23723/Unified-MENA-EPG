@@ -376,13 +376,17 @@ function bounds(s){if(s.tool=='point'||s.tool=='plane'){const q=s.pts[0],r=s.too
   if(s.tool=='text'){ctx.font=`600 ${12+s.size*2}px sans-serif`;const w=ctx.measureText(s.text).width,h=12+s.size*2;return{x0:s.pts[0].x,y0:s.pts[0].y-h/2,x1:s.pts[0].x+w,y1:s.pts[0].y+h/2}}
   const xs=s.pts.map(p=>p.x),ys=s.pts.map(p=>p.y);return{x0:Math.min(...xs),y0:Math.min(...ys),x1:Math.max(...xs),y1:Math.max(...ys)}}
 function handlesOf(s){if(s.tool=='text')return[];if(isShape(s.tool)){const b=bounds(s);return[{x:b.x0,y:b.y0},{x:b.x1,y:b.y0},{x:b.x0,y:b.y1},{x:b.x1,y:b.y1}]}
-  if(s.tool=='route')return s.pts;if(isTwoPoint(s))return[s.pts[0],s.pts[s.pts.length-1]];return[]}
+  if(s.tool=='route')return s.pts;if(isTwoPoint(s))return[s.pts[0],s.pts[s.pts.length-1]];
+  if(isFree(s)){if(!loops(s))return[s.pts[0],s.pts[s.pts.length-1]];const b=bounds(s);return[{x:b.x0,y:b.y0},{x:b.x1,y:b.y0},{x:b.x0,y:b.y1},{x:b.x1,y:b.y1}]}return[]}
+// drawn by hand: sized by its two ends, or by its corners when it comes back to where it began
+const isFree=s=>(s.tool=='pen'||s.tool=='hl')&&!s.straight&&s.pts.length>2;
+function loops(s){const b=bounds(s),a=s.pts[0],z=s.pts[s.pts.length-1];return Math.hypot(a.x-z.x,a.y-z.y)<.22*Math.max(b.x1-b.x0,b.y1-b.y0)}
 let inkDue=false;function redraw(){selBar.style.display=sel?'flex':'none';insBarShow();if(!inkDue){inkDue=true;requestAnimationFrame(paintInk)}}
 function paintInk(){inkDue=false;ctx.setTransform(INKS,0,0,INKS,0,0);ctx.setLineDash([]);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.clearRect(0,0,W,H);strokes.forEach(drawStroke);if(cur)drawStroke(cur);const now=Date.now();
   for(const l of lasers){laserA=Math.max(0,Math.min(1,1-(now-l.t-700)/900));drawStroke(l)}laserA=1;
   if(sel){const b=bounds(sel),pad=10;ctx.setLineDash([5,4]);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.lineWidth=1.5;ctx.strokeStyle='#1aa5f0';
     ctx.strokeRect(b.x0-pad,b.y0-pad,b.x1-b.x0+2*pad,b.y1-b.y0+2*pad);ctx.setLineDash([]);
-    const hk=Math.max(.3,Math.min(2,1/view.s));for(const h of handlesOf(sel)){ctx.beginPath();ctx.arc(h.x,h.y,9*hk,0,7);ctx.fillStyle='#fff';ctx.fill();ctx.lineWidth=2.5*hk;ctx.strokeStyle='#1aa5f0';ctx.stroke()}}}
+    const hk=Math.max(.3,Math.min(2,1/view.s));for(const h of handlesOf(sel)){ctx.beginPath();ctx.arc(h.x,h.y,11*hk,0,7);ctx.lineWidth=5*hk;ctx.strokeStyle='#fff';ctx.stroke();ctx.lineWidth=2.6*hk;ctx.strokeStyle='#1aa5f0';ctx.stroke()}}}
 // a line drawn almost level or upright lands exactly level/upright (and 45°)
 function snapEnd(a,b,tool){if(!pen.snap||tool=='measure'||tool=='route')return b;const dx=b.x-a.x,dy=b.y-a.y,an=Math.atan2(dy,dx)*180/Math.PI,r=Math.hypot(dx,dy);
   for(const t of[-180,-135,-90,-45,0,45,90,135,180])if(Math.abs(an-t)<6){const q=t*Math.PI/180;return{x:a.x+r*Math.cos(q),y:a.y+r*Math.sin(q)}}return b}
@@ -568,6 +572,10 @@ const grabOf=e=>{const t=e.target,g=t.getAttribute&&(t.getAttribute('data-h')?{h
 let penDown=null,before=null,tap=null,firstOn=null;
 // A quick stroke must not count as a fling: the browser would swallow the next tap on a button.
 for(const t of['touchstart','touchmove'])stage.addEventListener(t,e=>{if(e.cancelable)e.preventDefault()},{passive:false});
+// Press and hold on anything drawn picks it up, with the pen in the hand or the open hand alike.
+let pressAt=null;function holdOn(c,e){clearTimeout(press);const hit=hitStroke(c);if(!hit)return;pressAt={x:e.clientX,y:e.clientY};
+  press=setTimeout(()=>{if(cur)clearTimeout(cur.hold);cur=null;tap=null;if(route){route=null;hint.style.display='none'}if(!strokes.includes(hit))return;sel=hit;snapshot();
+    drag={move:true,from:c,orig:JSON.parse(JSON.stringify(hit.pts))};redraw();if(navigator.vibrate)navigator.vibrate(15)},380)}
 stage.addEventListener('pointerdown',e=>{
   // The pen in the hand: a palm or finger resting on the glass meanwhile is not a second finger.
   if(penDown!=null&&e.pointerType!='pen')return;
@@ -586,6 +594,11 @@ stage.addEventListener('pointerdown',e=>{
   const c=toChart(e.clientX,e.clientY);before=JSON.stringify(strokes);firstOn=grab?grab.ins:null;tap=null;
   if(calib){tap={k:'calib',c,x:e.clientX,y:e.clientY};drag={pan:true,sx:e.clientX,sy:e.clientY,v:{...view}};return}
   const draws=mode=='pen'&&!(pen.stylus&&e.pointerType!='pen');
+  // a picked-up line: a handle makes it longer or shorter, the line itself moves it, anywhere else lets go
+  if(sel){let hi=-1,hd=px(26);handlesOf(sel).forEach((h,i)=>{const q=Math.hypot(h.x-c.x,h.y-c.y);if(q<hd){hd=q;hi=i}});
+    if(hi>=0){snapshot();const h=handlesOf(sel)[hi];drag={resize:hi,from:c,at:{...h},orig:JSON.parse(JSON.stringify(sel.pts)),hs:JSON.parse(JSON.stringify(handlesOf(sel)))};return}
+    if(hitStroke(c)===sel){snapshot();drag={move:true,from:c,orig:JSON.parse(JSON.stringify(sel.pts))};return}
+    sel=null;redraw();if(draws&&['select','point','route','text'].includes(pen.tool)){drag={done:true};return}}
   // On the ruler's edge the pen draws along it rather than picking the ruler up; through the protractor it writes.
   const edge0=draws&&!sel&&['line','pen','hl','dash','arrow','measure'].includes(pen.tool)?rulerEdge(c):null;
   if(!(edge0&&(!grab||grab.part=='body'))&&!(draws&&grab&&grab.ins=='prot'&&grab.part=='body')){
@@ -596,26 +609,20 @@ stage.addEventListener('pointerdown',e=>{
   // stylus only: a finger moves the page, only the pen draws
   if(draws){
     tray.classList.remove('open');
-    // a selected line: grab a handle to resize, the line itself to move, anywhere else lets go
-    if(sel){const hs=handlesOf(sel),hi=hs.findIndex(h=>Math.hypot(h.x-c.x,h.y-c.y)<px(24));
-      if(hi>=0){snapshot();drag={resize:hi,orig:JSON.parse(JSON.stringify(sel.pts))};return}
-      if(hitStroke(c)===sel){snapshot();drag={move:true,from:c,orig:JSON.parse(JSON.stringify(sel.pts))};return}
-      sel=null;redraw();if(pen.tool=='select')return}
     if(pen.tool=='select'){sel=hitStroke(c);redraw();if(sel){snapshot();drag={move:true,from:c,orig:JSON.parse(JSON.stringify(sel.pts))}}return}
     if(pen.tool=='erase'){snapshot();eraseAt(c);drag={erase:true};return}
+    holdOn(c,e);
     // placed when the finger lifts, so two fingers zooming never leave a point behind
     if(['point','route','text'].includes(pen.tool)){tap={k:pen.tool,c,x:e.clientX,y:e.clientY};return}
     if(pen.tool=='laser'){cur={tool:'laser',color:'#ff2d55',size:4,pts:[c],start:c};return}
     if(pen.tool=='plane'){cur={tool:'plane',color:pen.color,size:pen.size,pts:[c,{x:c.x,y:c.y-1}],start:c};return}
-    // press and hold on a line picks it up (for moving or resizing)
-    const hit=hitStroke(c);
-    if(hit){press=setTimeout(()=>{if(cur)clearTimeout(cur.hold);cur=null;sel=hit;snapshot();drag={move:true,from:c,orig:JSON.parse(JSON.stringify(hit.pts))};redraw();if(navigator.vibrate)navigator.vibrate(15)},450)}
     const edge=edge0;
     cur={tool:pen.tool,color:pen.color,size:pen.size,pts:[c],start:c,edge};if(edge){cur.straight=true;cur.pts=[edge.proj(edge.t)]}return}
-  drag={pan:true,sx:e.clientX,sy:e.clientY,v:{...view}};
+  drag={pan:true,sx:e.clientX,sy:e.clientY,v:{...view}};holdOn(c,e);
 });
 stage.addEventListener('pointermove',e=>{
   if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(press&&pressAt&&Math.hypot(e.clientX-pressAt.x,e.clientY-pressAt.y)>10){clearTimeout(press);press=null}
   if(tap&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>14&&tap.k!='route'&&tap.k!='point')tap=null;
   if(pinch&&pinch.on&&pts.size==2){const [a,b]=[...pts.values()],f=Math.hypot(a.x-b.x,a.y-b.y)/pinch.d,k=Math.max(.05,Math.min(8,pinch.k0*f));
     if(pinch.on=='plot'){pK=k;drawPlot();return}
@@ -634,13 +641,18 @@ stage.addEventListener('pointermove',e=>{
   if(drag&&drag.erase){eraseAt(c);return}
   if(drag&&drag.move&&sel){const dx=c.x-drag.from.x,dy=c.y-drag.from.y;sel.pts=drag.orig.map(p=>({x:p.x+dx,y:p.y+dy}));redraw();return}
   if(drag&&drag.resize!=null&&sel){
+    // the end goes with the finger from where it was, not under it
+    const q0=c;{const c={x:drag.at.x+q0.x-drag.from.x,y:drag.at.y+q0.y-drag.from.y};
     if(isShape(sel.tool)){const hs=[[0,0],[1,0],[0,1],[1,1]][drag.resize],o=drag.orig,b={x0:Math.min(o[0].x,o[1].x),y0:Math.min(o[0].y,o[1].y),x1:Math.max(o[0].x,o[1].x),y1:Math.max(o[0].y,o[1].y)};
       const fx=hs[0]?b.x0:b.x1,fy=hs[1]?b.y0:b.y1;sel.pts=[{x:fx,y:fy},c]}
     else if(sel.tool=='route'){sel.pts=drag.orig.map((q,i)=>i==drag.resize?c:q)}
+    else if(isFree(sel)&&drag.hs.length==4){const f=drag.hs[3-drag.resize],a=drag.at,m=px(10),r=(n,o,x)=>{const w=o-x;if(Math.abs(w)<px(2))return 1;const v=(n-x)/w,l=m/Math.abs(w);return Math.abs(v)<l?(v<0?-l:l):v},kx=r(c.x,a.x,f.x),ky=r(c.y,a.y,f.y);
+      sel.pts=drag.orig.map(p=>({...p,x:f.x+(p.x-f.x)*kx,y:f.y+(p.y-f.y)*ky}))}
+    else if(isFree(sel)){const f=drag.hs[1-drag.resize],a=drag.at,ux=a.x-f.x,uy=a.y-f.y,L=ux*ux+uy*uy||1,vx=c.x-f.x,vy=c.y-f.y,A=(ux*vx+uy*vy)/L,B=(ux*vy-uy*vx)/L;
+      sel.pts=drag.orig.map(p=>{const x=p.x-f.x,y=p.y-f.y;return{...p,x:f.x+A*x-B*y,y:f.y+B*x+A*y}})}
     else{const fixed=drag.resize==0?drag.orig[drag.orig.length-1]:drag.orig[0];const moved=snapEnd(fixed,c,sel.tool);sel.pts=drag.resize==0?[moved,fixed]:[fixed,moved];sel.straight=sel.straight||sel.tool=='pen'||sel.tool=='hl'}
-    redraw();return}
+    redraw();return}}
   if(cur){const s=cur;
-    if(Math.hypot(c.x-s.start.x,c.y-s.start.y)>px(8))clearTimeout(press);
     if(s.edge){const r=ins.ruler,t=Math.max(0,Math.min(r.len,(c.x-r.x)*s.edge.u.x+(c.y-r.y)*s.edge.u.y));s.pts=[s.pts[0],s.edge.proj(t)];redraw();return}
     if(s.tool=='laser'){s.pts.push(c);redraw();return}
     if(s.tool=='plane'){if(Math.hypot(c.x-s.start.x,c.y-s.start.y)>4)s.pts[1]=c;redraw();return}
@@ -661,9 +673,9 @@ function place(t,c){
   const last=route&&route.pts[route.pts.length-1];
   if(route&&Math.hypot(last.x-c.x,last.y-c.y)<px(18)){if(route.pts.length<2)strokes=strokes.filter(x=>x!==route);route=null;hint.style.display='none';redraw();return}
   snapshot();if(!route){route={tool:'route',color:pen.color,size:pen.size,pts:[c]};strokes.push(route);hint.style.display='block';hint.textContent='Tap each turn point · tap the last one again to finish'}else route.pts.push(c);redraw()}
-function up(e){if(e.pointerId===penDown)penDown=null;if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);
+function up(e){if(e.pointerId===penDown)penDown=null;if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);clearTimeout(press);press=null;
   if(tap&&!pts.size){const t=tap;tap=null;drag=null;if(e.type=='pointerup')place(t,t.k=='calib'?t.c:toChart(e.clientX,e.clientY));return}
-  if(pts.size<2){if(pinch&&pinch.on&&ins.prot)delete ins.prot._f;if(pinch&&pinch.on)drag={done:true};else if(pinch)redraw();pinch=null}clearTimeout(press);
+  if(pts.size<2){if(pinch&&pinch.on&&ins.prot)delete ins.prot._f;if(pinch&&pinch.on)drag={done:true};else if(pinch)redraw();pinch=null}clearTimeout(press);press=null;
   if(cur&&cur.tool=='laser'){cur.t=Date.now();lasers.push(cur);cur=null;fadeLoop();drag=null;return}
   if(cur&&cur.tool=='plane'){snapshot();delete cur.start;strokes.push(cur);cur=null;redraw();drag=null;return}
   if(cur){clearTimeout(cur.hold);const moved=cur.pts.length>1&&Math.hypot(cur.pts[cur.pts.length-1].x-cur.start.x,cur.pts[cur.pts.length-1].y-cur.start.y)>3;

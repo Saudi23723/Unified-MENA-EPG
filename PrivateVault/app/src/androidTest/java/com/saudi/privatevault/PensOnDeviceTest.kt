@@ -150,6 +150,17 @@ class PensOnDeviceTest {
         press(web, "[data-m=pen]"); assertEquals(true, js(web, "tray.classList.contains(\"open\")")); shot("fig2_pens")
         drag(pt(.25, .45), pt(.7, .5)); assertEquals(1.0, num(web, "strokes.length"), 0.0)
         assertEquals("the tray makes way", false, js(web, "tray.classList.contains(\"open\")"))
+        // The open hand held on the line picks it up: moved, then made shorter by its end; a tap elsewhere puts it down.
+        press(web, "[data-m=hand]"); val s0 = js(web, "JSON.stringify([strokes[0].pts[0],strokes[0].pts[strokes[0].pts.length-1]])") as String
+        fun end(i: Int) = p(num(web, "stage.getBoundingClientRect().left+view.x+strokes[0].pts[$i?strokes[0].pts.length-1:0].x*view.s"), num(web, "stage.getBoundingClientRect().top+view.y+strokes[0].pts[$i?strokes[0].pts.length-1:0].y*view.s"))
+        fun mid() = end(0).let { a -> end(1).let { b -> pt((a[0] + b[0]) / 2.0 / w, (a[1] + b[1]) / 2.0 / h) } }
+        val m0 = mid(); fingers(m0 to p(m0[0], m0[1] + 200), hold = 700); shot("fig2b_held")
+        assertEquals("picked up", true, js(web, "!!sel")); assertTrue("moved", js(web, "JSON.stringify([strokes[0].pts[0],strokes[0].pts[strokes[0].pts.length-1]])") != s0)
+        val l0 = num(web, "Math.hypot(strokes[0].pts[0].x-strokes[0].pts[strokes[0].pts.length-1].x,strokes[0].pts[0].y-strokes[0].pts[strokes[0].pts.length-1].y)")
+        val e1 = end(1).let { pt(it[0].toDouble() / w, it[1].toDouble() / h) }; drag(e1, p(e1[0] - 400, e1[1])); shot("fig2c_shorter")
+        val l1 = num(web, "Math.hypot(strokes[0].pts[0].x-strokes[0].pts[strokes[0].pts.length-1].x,strokes[0].pts[0].y-strokes[0].pts[strokes[0].pts.length-1].y)")
+        note("held line $l0 -> $l1"); assertTrue("shorter", l1 < l0 * .9)
+        tap(pt(.5, .12)); assertEquals("put down", false, js(web, "!!sel")); assertEquals(1.0, num(web, "strokes.length"), 0.0)
         press(web, "[data-m=pen]"); press(web, "[data-m=pen]"); if (js(web, "tray.classList.contains(\"open\")") != true) press(web, "[data-m=pen]")
         press(web, "#tools button[data-k=point]")
         assertEquals("choosing a tool closes the tray", false, js(web, "tray.classList.contains(\"open\")"))
@@ -285,6 +296,28 @@ class PensOnDeviceTest {
         assertTrue("there and back on a turned chart", Math.hypot((back[0] + all.left - q[0]).toDouble(), (back[1] + all.top - q[1]).toDouble()) < 2)
         ui { map.mapOrientation = 0f; map.invalidate() }; rest(600)
 
+        // A long press picks a line up, with the tool in the hand and with the open hand: moved, longer, put down, taken back.
+        fun marks0() = JSONArray(ui { ink.exportGround() }); fun g0() = marks0().getJSONObject(0).getJSONArray("g").toString()
+        fun ends() = marks0().getJSONObject(0).getJSONArray("g").let { q -> ui { InkGround.geoOf(q.getDouble(0), q.getDouble(1)).let { a -> g.now().screen(a.latitude, a.longitude) } + InkGround.geoOf(q.getDouble(2), q.getDouble(3)).let { a -> g.now().screen(a.latitude, a.longitude) } } }
+        fun part(k: Double) = ends().let { v -> p(all.left + v[0] + (v[2] - v[0]) * k, all.top + v[1] + (v[3] - v[1]) * k) }
+        val was0 = g0(); val c1 = part(.3); fingers(c1 to p(c1[0] + 150, c1[1] + 260), hold = 700); shot("chart3b_held")
+        assertTrue("picked up with the tool", ui { ink.holding }); assertEquals("nothing new written", 1, count()); assertTrue("moved", g0() != was0)
+        val long0 = ends().let { Math.hypot((it[2] - it[0]).toDouble(), (it[3] - it[1]).toDouble()) }
+        val e2 = part(1.0); drag(e2, p(e2[0] - 420, e2[1] + 60)); shot("chart3c_shorter")
+        val long1 = ends().let { Math.hypot((it[2] - it[0]).toDouble(), (it[3] - it[1]).toDouble()) }
+        note("held line $long0 -> $long1, ${ui { ink.said }}"); assertTrue("shorter", long1 < long0 * .8)
+        tap(at(.85, .7)); assertTrue("put down", !ui { ink.holding }); assertEquals("a tap to put it down writes nothing", 1, count())
+        ui { ink.undo(); ink.undo() }; assertEquals("both taken back", was0, g0())
+        val tools = await<View>("map tools") { it.contentDescription == "Tools" && it.isShown }; val open = await<View>("hand") { it.contentDescription == "hand" && it.isShown }
+        tap(open); rest(300); shot("chart3d_hand"); assertTrue("only the hand is lit", ui { open.isSelected && !tools.isSelected })
+        val c2 = ui { map.mapCenter.longitude }; val h1 = part(.3); fingers(h1 to p(h1[0] + 40, h1[1] + 260), hold = 700); shot("chart3e_hand_held")
+        assertTrue("picked up with the hand", ui { ink.holding }); assertTrue("moved by the hand", g0() != was0); assertEquals("the chart stood still", c2, ui { map.mapCenter.longitude }, 1e-6)
+        tap(at(.85, .7)); assertTrue(!ui { ink.holding }); ui { ink.undo() }; assertEquals(was0, g0())
+        // Without the hold the same finger moves the chart.
+        val h2 = part(.3); fingers(h2 to p(h2[0] + 300, h2[1]), steps = 30); rest(700); assertTrue("a quick finger moves the chart", ui { map.mapCenter.longitude } < c2 - .01); assertEquals(was0, g0())
+        tap(tools); rest(300); assertTrue("one tap gives the tool back", ui { tools.isSelected && !open.isSelected }); assertEquals(InkSheet.Tool.MEASURE, ui { ink.tool })
+        ui { map.controller.setCenter(org.osmdroid.util.GeoPoint(35.93, -114.95)) }; rest(600)
+
         pick("radial")
         for (i in 0 until 40) { if (ui { g.now().screen(35.9958, -114.8636).let { v -> g.vorNear(g.now(), v[0], v[1]) } } != null) break; rest(150) }
         val v = ui { g.now().screen(35.9958, -114.8636) }; val vor = p(all.left + v[0], all.top + v[1]); val end = at(.35, .3); val ge = geo(end)
@@ -309,10 +342,10 @@ class PensOnDeviceTest {
         fun on(k: Double) = p(all.left + e0[0] + (e0[2] - e0[0]) * k, all.top + e0[1] + (e0[3] - e0[1]) * k)
         fingers(on(.35) to on(.2), on(.65) to on(.8), steps = 20); rest(300); shot("chart7b_plotter_stretched")
         note("plotter stretched $l0 -> ${span()}"); assertTrue("two fingers stretch the plotter", span() > l0 * 1.5)
-        val s0 = Instrument.size; tap(await<View>("map tools") { it.contentDescription == "Tools" && it.isShown }); rest(300)
+        val s0 = Instrument.size
         repeat(3) { tap(await<View>("Bigger") { it.contentDescription == "Bigger" && it.isShown }); rest(150) }
         shot("chart7c_bigger"); assertTrue("instruments got bigger", Instrument.size > s0 * 1.3f); assertEquals(Instrument.size, prefs.getFloat("ins_size", 0f), .001f)
-        ui { Instrument.resize(act, s0 / Instrument.size) }; tap(await<View>("map tools") { it.contentDescription == "Tools" && it.isShown }); rest(300)
+        ui { Instrument.resize(act, s0 / Instrument.size) }; rest(300)
         tap(await<View>("map tools") { it.contentDescription == "Tools" && it.isShown }); rest(300)
         tap(await<View>("Computer") { it is android.widget.TextView && it.text == "Computer" && it.isShown }); rest(500)
         val size = await<View>("Size") { it.contentDescription == "Size" && it.isShown }; val card = ui { size.parent as View }; val sb = box(size)
