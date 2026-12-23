@@ -10,4 +10,5 @@ adb logcat -d -v time '*:W' > check-out/logcat.txt
 adb pull /sdcard/Android/data/$P/files/shots check-out/shots
 # The screenshots (of made-up test pages) in the log too, small, for reading them there.
 for f in check-out/shots/*.jpg; do base64 -w 3000 "$f" | sed "s|^|SHOT $(basename "$f") |"; done
+cat check-out/shots/notes.txt
 grep -q '^OK (' check-out/result.txt

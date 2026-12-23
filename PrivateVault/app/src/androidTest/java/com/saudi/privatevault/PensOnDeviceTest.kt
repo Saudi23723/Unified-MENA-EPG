@@ -45,6 +45,17 @@ class PensOnDeviceTest {
         val s = Bitmap.createScaledBitmap(b.copy(Bitmap.Config.ARGB_8888, false), b.width * 2 / 5, b.height * 2 / 5, true)
         File(dir, "$name.jpg").outputStream().use { s.compress(Bitmap.CompressFormat.JPEG, 60, it) }
     }
+    private fun note(s: String) = File(File(ctx.getExternalFilesDir(null), "shots").apply { mkdirs() }, "notes.txt").appendText(s + "\n")
+    /** How long, untouched, until the white of the figure is really on the screen. */
+    private fun painted(web: WebView, limit: Long): Long {
+        val b = box(web); val t0 = SystemClock.uptimeMillis()
+        while (SystemClock.uptimeMillis() - t0 < limit) {
+            val s = ins.uiAutomation.takeScreenshot()?.copy(Bitmap.Config.ARGB_8888, false)
+            if (s != null) { val c = s.getPixel(b.left + b.width() / 2 + 20, b.top + b.height() / 4); if (Color.red(c) > 200 || Color.blue(c) > 120) return SystemClock.uptimeMillis() - t0 }
+            SystemClock.sleep(100)
+        }
+        return -1
+    }
     private fun rest(ms: Long = 500) { ins.waitForIdleSync(); SystemClock.sleep(ms) }
     private fun <T> ui(f: () -> T): T { val r = AtomicReference<T>(); ins.runOnMainSync { r.set(f()) }; return r.get() }
 
@@ -126,7 +137,9 @@ class PensOnDeviceTest {
         val img = await<View>("figure") { it is android.widget.ImageView && it.height > 300 && it.isClickable }
         ui { img.performClick() }
         val web = await<WebView>("kit") { it is WebView && it.isShown && it.width > 0 }
-        rest(2500); shot("fig1_open")
+        val ms = painted(web, 15000); note("first opening: figure on the screen after $ms ms"); shot("fig1_open")
+        note("scale " + js(web, "JSON.stringify([view,innerWidth,innerHeight,document.visibilityState])"))
+        assertTrue("the figure shows without a touch", ms >= 0)
         assertTrue("the figure fills the screen", num(web, "W*view.s/innerWidth") > 0.6)
         val w = num(web, "innerWidth"); val h = num(web, "innerHeight")
         fun pt(x: Double, y: Double) = at(web, w * x, h * y)
@@ -156,6 +169,10 @@ class PensOnDeviceTest {
         assertTrue("closed", !ui { web.isShown }); assertTrue(!act.isFinishing)
         val kept = JSONArray(prefs.getString("study_book_pages", "[]")).getJSONObject(0).optJSONObject("kink")?.optJSONObject("fig.png")
         assertNotNull("kept with the page", kept); assertEquals(2, kept!!.getJSONArray("strokes").length())
+        ui { img.performClick() }
+        val again = await<WebView>("kit again") { it is WebView && it !== web && it.isShown && it.width > 0 }
+        val ms2 = painted(again, 8000); note("second opening: $ms2 ms"); shot("fig7_again")
+        assertTrue("shows again", ms2 >= 0)
         ui { act.finish() }
     }
 

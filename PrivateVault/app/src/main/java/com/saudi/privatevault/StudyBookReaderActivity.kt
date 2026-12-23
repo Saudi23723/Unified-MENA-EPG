@@ -1289,11 +1289,12 @@ class StudyBookReaderActivity : BaseActivity() {
 
     /** The picture of a tool: the pens drawn, the shapes and the double line as glyphs, the eraser. */
     private fun toolIcon(k: Int): View = when (k) {
-        0, 1, 2 -> PenIcon(k).apply { on = true; tint = ink }
-        5 -> SketchCards.EraserGlyph(this)
-        else -> TextView(this).apply {
-            text = when (k) { 3 -> "◯"; 4 -> "▢"; else -> "═" }; textSize = if (k == 6) 22f else 19f
-            gravity = Gravity.CENTER; setTextColor(0xFFE8EDF5.toInt())
+        6 -> TextView(this).apply { text = "═"; textSize = 22f; gravity = Gravity.CENTER; setTextColor(0xFFE8EDF5.toInt()) }
+        // The same line icons as the map's palette, each its own shape at this size.
+        else -> android.widget.ImageView(this).apply {
+            setImageResource(when (k) { 0 -> R.drawable.ic_tool_line; 1 -> R.drawable.ic_tool_pen; 2 -> R.drawable.ic_tool_highlight; 3 -> R.drawable.ic_tool_oval
+                4 -> R.drawable.ic_tool_rect; 5 -> R.drawable.ic_tool_eraser; else -> R.drawable.ic_delete })
+            setColorFilter(0xFFE8EDF5.toInt()); scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
         }
     }
 
@@ -1325,8 +1326,8 @@ class StudyBookReaderActivity : BaseActivity() {
             setOnClickListener { toggleTray(bar) }
         }
         bar.addView(cur, lp(48))
-        bar.addView(TextView(this).apply {
-            text = "↶"; textSize = 21f; gravity = Gravity.CENTER; setTextColor(0xFFE8EDF5.toInt()); contentDescription = "Undo"
+        bar.addView(android.widget.ImageView(this).apply {
+            setImageResource(R.drawable.ic_undo); setColorFilter(0xFFE8EDF5.toInt()); setPadding(dp(10), dp(10), dp(10), dp(10)); contentDescription = "Undo"
             setOnClickListener { sketch?.undo() }
         }, lp(44))
         bar.addView(View(this).apply {
@@ -1380,8 +1381,7 @@ class StudyBookReaderActivity : BaseActivity() {
                 orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
                 background = if (on) roundBg(0x332D7FF9, 14, 0xFF2D7FF9.toInt()) else roundBg(0xFF1C2330.toInt(), 14)
                 setPadding(0, dp(6), 0, dp(4))
-                addView(if (k == 7) TextView(this@StudyBookReaderActivity).apply { text = "🗑"; textSize = 18f; gravity = Gravity.CENTER }
-                    else toolIcon(k).apply { isClickable = false }, LinearLayout.LayoutParams(dp(26), dp(28)).apply { gravity = Gravity.CENTER })
+                addView(toolIcon(k).apply { isClickable = false }, LinearLayout.LayoutParams(dp(26), dp(28)).apply { gravity = Gravity.CENTER })
                 addView(TextView(this@StudyBookReaderActivity).apply {
                     text = name; textSize = 10f; gravity = Gravity.CENTER; setTextColor(if (on) 0xFF4DA3FF.toInt() else 0xFF8A96A8.toInt())
                 })
@@ -1402,13 +1402,14 @@ class StudyBookReaderActivity : BaseActivity() {
         fun dots(label: String?, now: Int, set: (Int) -> Unit, same: (() -> Unit)? = null) {
             val r = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(3), dp(10), dp(3), 0) }
             if (label != null) r.addView(TextView(this).apply { text = label; textSize = 11f; setTextColor(0xFF8A96A8.toInt()) }, LinearLayout.LayoutParams(dp(46), -2))
-            for (c in trayInks) r.addView(View(this).apply {
-                background = android.graphics.drawable.GradientDrawable().apply {
+            // Each colour a true circle in the middle of its share of the row; the whole share is the button.
+            for (c in trayInks) r.addView(android.widget.FrameLayout(this).apply {
+                addView(View(this@StudyBookReaderActivity).apply { background = android.graphics.drawable.GradientDrawable().apply {
                     shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(c)
                     if (c == now) setStroke(dp(3), 0xFF4DA3FF.toInt()) else setStroke(dp(1), 0x33FFFFFF)
-                }
+                } }, android.widget.FrameLayout.LayoutParams(dp(30), dp(30), Gravity.CENTER))
                 setOnClickListener { set(c); close(); refreshPalette() }
-            }, LinearLayout.LayoutParams(0, dp(30), 1f).apply { setMargins(dp(5), 0, dp(5), 0) })
+            }, LinearLayout.LayoutParams(0, dp(34), 1f))
             if (same != null) r.addView(TextView(this).apply {
                 text = "Same"; textSize = 11f; setTextColor(if (now == 0) 0xFF4DA3FF.toInt() else 0xFF8A96A8.toInt())
                 setOnClickListener { same(); close(); refreshPalette() }
