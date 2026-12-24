@@ -3,7 +3,7 @@ name: Check Private Vault pens on an emulator
 # Runs the app's on-device checks (app/src/androidTest) on an Android emulator.
 # It publishes nothing: only screenshots and logs, kept with the run (small copies and timings in the log).
 
-# Last run for: the flight computer over a figure, closed by its own button
+# Last run for: a question captured with its lines and columns
 on:
   push:
     paths:
@@ -26,7 +26,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [figure, page, map, chart, book]
+        part: [figure, page, map, chart, book, capture]
     defaults:
       run:
         working-directory: PrivateVault
