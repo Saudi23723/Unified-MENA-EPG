@@ -1757,6 +1757,8 @@ class StudyBookReaderActivity : BaseActivity() {
         private val glow = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.SCREEN)
         private var free = false
         private var moved = false
+        /** This touch only put a held stroke down or closed the tray: a tap for that leaves no dot. */
+        private var letGo = false
         /** True while the finger is moving a stroke that was taken hold of, not drawing. */
         private var handling = false
         private var candidate = -1
@@ -1877,9 +1879,12 @@ class StudyBookReaderActivity : BaseActivity() {
             }
             val d = resources.displayMetrics.density
             val r = 24 * d / w
+            // Two fingers resting on the page are not a pen's dot.
+            if (e.pointerCount > 1) letGo = true
             when (e.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
                     // Writing begins: the open tray gets out of the way.
+                    letGo = trayView?.parent != null || picked in strokes.indices
                     trayView?.let { (it.parent as? android.view.ViewGroup)?.removeView(it) }; trayView = null
                     parent?.requestDisallowInterceptTouchEvent(true)
                     handling = false; grab = -1
@@ -1887,7 +1892,9 @@ class StudyBookReaderActivity : BaseActivity() {
                     // A stroke already held: its end (or corner) resizes it, the stroke itself moves it.
                     strokes.getOrNull(picked)?.let { st ->
                         val pts = st.third
-                        if (pts.size == 4) {
+                        // A dot has no ends to pull: it is only moved.
+                        if (InkDot.has(FloatArray(pts.size) { pts[it] * w })) {}
+                        else if (pts.size == 4) {
                             if (Math.hypot((pts[0] - x).toDouble(), (pts[1] - y).toDouble()) < r) grab = 0
                             else if (Math.hypot((pts[2] - x).toDouble(), (pts[3] - y).toDouble()) < r) grab = 2
                         } else {
@@ -1994,9 +2001,10 @@ class StudyBookReaderActivity : BaseActivity() {
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                     hold.removeCallbacks(takeHold)
                     current?.let { cur ->
-                        // A tap with no length is no stroke.
+                        // A tap of the writing pen is a dot, over an i or under a ب; of a line, a shape or the highlighter it is no stroke.
                         val bb = bounds(cur)
-                        if (Math.max(bb[2] - bb[0], bb[3] - bb[1]) * w < 4 * d) strokes.removeAll { it.third === cur }
+                        val dot = free && !letGo && e.actionMasked == MotionEvent.ACTION_UP
+                        if (!dot && Math.max(bb[2] - bb[0], bb[3] - bb[1]) * w < 4 * d) strokes.removeAll { it.third === cur }
                     }
                     current = null
                     free = false
@@ -2061,6 +2069,7 @@ class StudyBookReaderActivity : BaseActivity() {
                 path.moveTo(pts[0] * w, pts[1] * w)
                 var i = 2
                 while (i + 1 < pts.size) { path.lineTo(pts[i] * w, pts[i + 1] * w); i += 2 }
+                if (InkDot.has(FloatArray(pts.size) { pts[it] * w })) InkDot.into(path, pts[0] * w, pts[1] * w)
                 c.drawPath(path, brush)
             }
             c.restore()

@@ -55,7 +55,7 @@ class DiagramSketch(ctx: Context, private val plane: Bitmap, private val metres:
             }
             Tool.HIGHLIGHT -> {
                 p.strokeWidth = 18 * d; p.alpha = 110
-                val path = Path().apply { moveTo(a.x, a.y); for (q in m.pts) lineTo(q.x, q.y) }
+                val path = Path().apply { moveTo(a.x, a.y); for (q in m.pts) lineTo(q.x, q.y); if (m.pts.all { Math.abs(it.x - a.x) < 1f && Math.abs(it.y - a.y) < 1f }) InkDot.into(this, a.x, a.y) }
                 c.drawPath(path, p)
             }
             Tool.LINE -> c.drawLine(a.x, a.y, b.x, b.y, p)

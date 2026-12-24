@@ -68,6 +68,7 @@ class InkLayer(ctx: Context, private val file: File) : View(ctx) {
         moveTo(xy[0], xy[1])
         var i = 2
         while (i + 1 < xy.size) { lineTo(xy[i], xy[i + 1]); i += 2 }
+        if (InkDot.has(xy)) InkDot.into(this, xy[0], xy[1])
     }
 
     override fun onDraw(c: Canvas) {
@@ -80,7 +81,6 @@ class InkLayer(ctx: Context, private val file: File) : View(ctx) {
             val age = if (l.ended == 0L) 0L else now - l.ended
             val a = if (age < 3000) 1f else 1f - (age - 3000) / 1000f
             val xy = l.pts.toFloatArray()
-            if (xy.size < 4) continue
             val p = path(xy)
             glow.color = l.color; glow.alpha = (70 * a).toInt(); glow.strokeWidth = 14 * d; c.drawPath(p, glow)
             glow.alpha = (150 * a).toInt(); glow.strokeWidth = 6 * d; c.drawPath(p, glow)
@@ -113,6 +113,8 @@ class InkLayer(ctx: Context, private val file: File) : View(ctx) {
         if (tool == Tool.NONE) return false
         parent?.requestDisallowInterceptTouchEvent(true)
         val x = e.x; val y = e.y
+        // Two fingers resting on the page are not a pen's dot.
+        if (e.pointerCount > 1 && current?.size == 2) current = null
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> when (tool) {
                 Tool.NEON -> neon = Neon(color, arrayListOf(x, y)).also { neons.add(it) }
@@ -126,7 +128,8 @@ class InkLayer(ctx: Context, private val file: File) : View(ctx) {
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                 neon?.ended = SystemClock.uptimeMillis(); neon = null
-                current?.let { if (it.size >= 4) { strokes.add(Stroke(tool, color, it.toFloatArray())); save() } }
+                // A tap of the pen is a dot; of the highlighter, nothing.
+                current?.let { if (it.size >= 4 || (tool == Tool.PEN && e.actionMasked == MotionEvent.ACTION_UP)) { strokes.add(Stroke(tool, color, it.toFloatArray())); save() } }
                 current = null
             }
         }

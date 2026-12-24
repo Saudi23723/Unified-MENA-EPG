@@ -1432,7 +1432,7 @@ document.getElementById('n').value=R.cfi||"";document.getElementById('c').value=
 if(R.done){document.getElementById('f').style.display='none';document.getElementById('done').style.display='block'}
 const cv=document.getElementById('s');const x=cv.getContext('2d');function fit(){const r=cv.getBoundingClientRect();cv.width=r.width*2;cv.height=r.height*2;x.scale(2,2);x.lineWidth=2.4;x.lineCap='round';x.strokeStyle='#0b2a6b'}fit();
 let d=false,any=false;function p(e){const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]}
-cv.onpointerdown=e=>{d=true;any=true;x.beginPath();x.moveTo(...p(e))};cv.onpointermove=e=>{if(!d)return;x.lineTo(...p(e));x.stroke()};onpointerup=()=>d=false;
+cv.onpointerdown=e=>{d=true;any=true;x.beginPath();const q=p(e);x.moveTo(...q);x.lineTo(q[0]+.1,q[1]);x.stroke()};cv.onpointermove=e=>{if(!d)return;x.lineTo(...p(e));x.stroke()};onpointerup=()=>d=false;
 document.getElementById('clr').onclick=()=>{x.clearRect(0,0,cv.width,cv.height);any=false};
 document.getElementById('go').onclick=async()=>{if(!any){alert('Please sign');return}
 const b={name:document.getElementById('n').value,cert:document.getElementById('c').value,exp:document.getElementById('e').value,png:cv.toDataURL('image/png').split(',')[1]};

@@ -251,6 +251,7 @@ object MarkPainter {
                     }
                     path.lineTo(p[p.size - 2] * w, p[p.size - 1] * h)
                 }
+                if (InkDot.has(FloatArray(p.size) { if (it % 2 == 0) p[it] * w else p[it] * h })) InkDot.into(path, p[0] * w, p[1] * h)
                 c.drawPath(path, stroke)
                 stroke.strokeCap = Paint.Cap.ROUND
             }
@@ -445,6 +446,23 @@ enum class PenStyle(val label: String) {
 }
 
 /** Draws a hand-drawn line in a pen's style, from screen or page points (x, y, x, y…). */
+/**
+ * A dot: ink that went nowhere, as over an i or under a ب. A line with no length is not drawn by every
+ * screen, so a dot is always drawn as one, whichever pen made it.
+ */
+object InkDot {
+    /** True when all of the ink lies within [reach] of its first point. */
+    fun has(xy: FloatArray, reach: Float = 0.9f): Boolean {
+        if (xy.size < 2) return false
+        var i = 2
+        while (i + 1 < xy.size) { if (Math.abs(xy[i] - xy[0]) > reach || Math.abs(xy[i + 1] - xy[1]) > reach) return false; i += 2 }
+        return true
+    }
+
+    /** The path of a dot at a place: a round-ended pen makes it a round dot of its own width. */
+    fun into(p: Path, x: Float, y: Float) { p.reset(); p.moveTo(x - 0.5f, y); p.lineTo(x + 0.5f, y) }
+}
+
 object PenInk {
     private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeJoin = Paint.Join.ROUND }
     private val path = Path()
@@ -464,6 +482,21 @@ object PenInk {
         return path
     }
 
+    /** One touch of the nib: as wide as that pen writes, a little fuller, as ink is. */
+    private fun dot(c: Canvas, style: PenStyle, base: Int, w: Float, x: Float, y: Float) {
+        p.style = Paint.Style.FILL; p.color = base
+        fun at(wide: Float, alpha: Int) { p.alpha = alpha; c.drawCircle(x, y, (wide / 2).coerceAtLeast(0.6f), p) }
+        when (style) {
+            PenStyle.FINE -> at(w * 0.75f, 255)
+            PenStyle.PENCIL -> at(w, 0xB0)
+            PenStyle.MARKER -> at(w * 2.2f, 0xD0)
+            PenStyle.FOUNTAIN, PenStyle.BRUSH, PenStyle.CALLIGRAPHY -> at(w * 1.5f, 255)
+            PenStyle.NEON -> { at(w * 4f, 0x40); at(w * 2f, 0x90); p.color = 0xFFFFFFFF.toInt(); at(w * 0.6f, 0xE0) }
+            else -> at(w * 1.2f, 255)
+        }
+        p.style = Paint.Style.STROKE
+    }
+
     /** Segment by segment, each with its own width. */
     private fun segments(c: Canvas, xy: FloatArray, color: Int, alpha: Int, cap: Paint.Cap, width: (Int, Float, Float) -> Float) {
         p.color = color; p.alpha = alpha; p.strokeCap = cap; p.pathEffect = null
@@ -481,6 +514,7 @@ object PenInk {
         if (xy.size < 2) return
         val base = color or 0xFF000000.toInt()
         p.pathEffect = null
+        if (InkDot.has(xy, maxOf(0.9f, w * 0.3f))) { dot(c, style, base, w, xy[0], xy[1]); return }
         when (style) {
             PenStyle.BALLPOINT, PenStyle.FINE -> {
                 p.color = base; p.strokeCap = Paint.Cap.ROUND

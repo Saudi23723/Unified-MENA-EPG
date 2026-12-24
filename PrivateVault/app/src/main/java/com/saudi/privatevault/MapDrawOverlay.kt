@@ -378,7 +378,7 @@ class MapDrawOverlay(private val map: MapView) : Overlay() {
     }
 
     private fun big(m: Mark): Boolean {
-        if (m.tool == Tool.PEN) return m.points.size >= 4
+        if (m.tool == Tool.PEN) return m.points.size >= 2
         px(m.points[0], m.points[1], p0)
         px(m.points[2], m.points[3], p1)
         return hypot((p1.x - p0.x).toFloat(), (p1.y - p0.y).toFloat()) > 10 * d

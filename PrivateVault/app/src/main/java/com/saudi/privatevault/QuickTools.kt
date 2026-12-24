@@ -189,6 +189,7 @@ class NeonLayer(ctx: Context, var fade: Boolean) : View(ctx) {
                 i += 2
             }
             path.lineTo(s.pts[s.pts.size - 2], s.pts[s.pts.size - 1])
+            if (InkDot.has(s.pts.toFloatArray())) InkDot.into(path, s.pts[0], s.pts[1])
             // A wide soft glow, a brighter band, and a white-hot core.
             paint.color = s.color; paint.alpha = (60 * a).toInt(); paint.strokeWidth = 16 * d; c.drawPath(path, paint)
             paint.alpha = (140 * a).toInt(); paint.strokeWidth = 8 * d; c.drawPath(path, paint)

@@ -157,7 +157,7 @@ class NoteCanvas(ctx: Context, val book: NoteBook) : View(ctx) {
         paint.strokeCap = if (s.tool == NotePad.Tool.HIGHLIGHTER) Paint.Cap.ROUND else Paint.Cap.ROUND
         val p = s.pts
         if (p.size < 2) return
-        if (p.size == 2) { c.drawPoint(p[0], p[1], paint); return }
+        if (InkDot.has(p)) { c.drawPoint(p[0], p[1], paint); return }
         val path = Path().apply {
             moveTo(p[0], p[1])
             var i = 2

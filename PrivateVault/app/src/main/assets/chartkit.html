@@ -579,6 +579,7 @@ let pressAt=null;function holdOn(c,e){clearTimeout(press);const hit=hitStroke(c)
     if(performance.now()-due>50){due=Infinity;press=setTimeout(pickUp,80);return}
     if(cur)clearTimeout(cur.hold);cur=null;tap=null;if(route){route=null;hint.style.display='none'}if(!strokes.includes(hit))return;sel=hit;snapshot();
     drag={move:true,from:c,orig:JSON.parse(JSON.stringify(hit.pts))};redraw();if(navigator.vibrate)navigator.vibrate(15)};press=setTimeout(pickUp,380)}
+let letGo=false; // this touch only put a picked-up line down, or closed the tray: a tap for that leaves no dot
 stage.addEventListener('pointerdown',e=>{
   // The pen in the hand: a palm or finger resting on the glass meanwhile is not a second finger.
   if(penDown!=null&&e.pointerType!='pen')return;
@@ -594,14 +595,14 @@ stage.addEventListener('pointerdown',e=>{
     const on=firstOn||(grab?grab.ins:null),o=on=='plot'?{k:pK}:on?ins[on]:null;
     pinch={d:Math.hypot(a.x-b.x,a.y-b.y),m:{x:(a.x+b.x)/2,y:(a.y+b.y)/2},v:{...view},on,k0:o?(o.k||1):1,ang0:Math.atan2(b.y-a.y,b.x-a.x),
       r0:on=='ruler'?{ang:ins.ruler.ang,len:ins.ruler.len}:null};drag=null;redraw();return}
-  const c=toChart(e.clientX,e.clientY);before=JSON.stringify(strokes);firstOn=grab?grab.ins:null;tap=null;
+  const c=toChart(e.clientX,e.clientY);before=JSON.stringify(strokes);letGo=tray.classList.contains('open');firstOn=grab?grab.ins:null;tap=null;
   if(calib){tap={k:'calib',c,x:e.clientX,y:e.clientY};drag={pan:true,sx:e.clientX,sy:e.clientY,v:{...view}};return}
   const draws=mode=='pen'&&!(pen.stylus&&e.pointerType!='pen');
   // a picked-up line: a handle makes it longer or shorter, the line itself moves it, anywhere else lets go
   if(sel){let hi=-1,hd=px(26);handlesOf(sel).forEach((h,i)=>{const q=Math.hypot(h.x-c.x,h.y-c.y);if(q<hd){hd=q;hi=i}});
     if(hi>=0){snapshot();const h=handlesOf(sel)[hi];drag={resize:hi,from:c,at:{...h},orig:JSON.parse(JSON.stringify(sel.pts)),hs:JSON.parse(JSON.stringify(handlesOf(sel)))};return}
     if(hitStroke(c)===sel){snapshot();drag={move:true,from:c,orig:JSON.parse(JSON.stringify(sel.pts))};return}
-    sel=null;redraw();if(draws&&['select','point','route','text'].includes(pen.tool)){drag={done:true};return}}
+    sel=null;letGo=true;redraw();if(draws&&['select','point','route','text'].includes(pen.tool)){drag={done:true};return}}
   // On the ruler's edge the pen draws along it rather than picking the ruler up; through the protractor it writes.
   const edge0=draws&&!sel&&['line','pen','hl','dash','arrow','measure'].includes(pen.tool)?rulerEdge(c):null;
   if(!(edge0&&(!grab||grab.part=='body'))&&!(draws&&grab&&grab.ins=='prot'&&grab.part=='body')){
@@ -682,7 +683,9 @@ function up(e){if(e.pointerId===penDown)penDown=null;if(!pts.has(e.pointerId))re
   if(cur&&cur.tool=='laser'){cur.t=Date.now();lasers.push(cur);cur=null;fadeLoop();drag=null;return}
   if(cur&&cur.tool=='plane'){snapshot();delete cur.start;strokes.push(cur);cur=null;redraw();drag=null;return}
   if(cur){clearTimeout(cur.hold);const moved=cur.pts.length>1&&Math.hypot(cur.pts[cur.pts.length-1].x-cur.start.x,cur.pts[cur.pts.length-1].y-cur.start.y)>3;
-    if(moved){snapshot();delete cur.start;delete cur.edge;strokes.push(cur)}cur=null;redraw()}drag=null}
+    // a tap of the writing pen is a dot
+    const dot=!moved&&cur.tool=='pen'&&!cur.edge&&!letGo&&e.type=='pointerup';if(dot){delete cur.straight;cur.pts=[cur.start,{x:cur.start.x+.1,y:cur.start.y}]}
+    if(moved||dot){snapshot();delete cur.start;delete cur.edge;strokes.push(cur)}cur=null;redraw()}drag=null}
 stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
 function eraseAt(c){const s=hitStroke(c);if(s){strokes=strokes.filter(x=>x!==s);if(sel===s)sel=null;redraw()}}
 

@@ -907,7 +907,8 @@ var f=getComputedStyle(e).fill;var fo=getComputedStyle(e).fillOpacity||1;if(f&&f
         private fun hitTest(x: Float, y: Float, w: Float, except: Stroke? = null): Stroke? {
             var best: Stroke? = null; var bd = 18 * d
             for (st in strokes.asReversed()) {
-                if (st === except || st.p.size < 4) continue
+                if (st === except || st.p.size < 2) continue
+                if (st.p.size == 2) { val dd = hypot(st.p[0] * w - x, st.p[1] * w - y) - st.w * d / 2; if (dd < bd) { bd = dd; best = st } }
                 var i = 0
                 while (i + 3 < st.p.size) {
                     val dd = segDist(x, y, st.p[i] * w, st.p[i + 1] * w, st.p[i + 2] * w, st.p[i + 3] * w) - st.w * d / 2
@@ -1069,7 +1070,7 @@ var f=getComputedStyle(e).fill;var fo=getComputedStyle(e).fillOpacity||1;if(f&&f
                 val path = Path(); path.moveTo(p[0] * w, p[1] * w)
                 var i = 2
                 while (i + 1 < p.size) { path.lineTo(p[i] * w, p[i + 1] * w); i += 2 }
-                if (p.size == 2) path.lineTo(p[0] * w + 0.5f, p[1] * w)
+                if (InkDot.has(FloatArray(p.size) { p[it] * w })) InkDot.into(path, p[0] * w, p[1] * w)
                 c.drawPath(path, pen)
             }
             // What is picked up: a light dashed box and small rings to grab.

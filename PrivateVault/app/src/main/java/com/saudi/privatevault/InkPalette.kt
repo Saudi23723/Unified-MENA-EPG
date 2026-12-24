@@ -152,6 +152,7 @@ class InkSheet(ctx: Context) : View(ctx) {
     var pxPerNm = 0f
     /** Called as a stroke begins, so the open tray gets out of the way. */
     var onBegin: (() -> Unit)? = null
+    var trayOpen: (() -> Boolean)? = null
     /** Asks for the real length of a measured line, to set the scale (the palette shows the question). */
     var onScale: ((Float) -> Unit)? = null
 
@@ -522,6 +523,8 @@ class InkSheet(ctx: Context) : View(ctx) {
         }
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
+                // A tap that closes the open tray writes no dot.
+                if (tool in setOf(Tool.PEN, Tool.MARKER, Tool.PENCIL, Tool.NEON) && trayOpen?.invoke() == true) letGo = true
                 onBegin?.invoke()
                 parent?.requestDisallowInterceptTouchEvent(true)
                 stillX = x; stillY = y; held = false
@@ -849,9 +852,9 @@ class InkSheet(ctx: Context) : View(ctx) {
                     if (m.pts.size < 2) continue
                     val path = Path().apply {
                         moveTo(m.pts[0], m.pts[1])
-                        if (m.pts.size == 2) lineTo(m.pts[0] + 0.1f, m.pts[1])
                         var i = 2
                         while (i + 1 < m.pts.size) { lineTo(m.pts[i], m.pts[i + 1]); i += 2 }
+                        if (InkDot.has(m.pts.toFloatArray())) InkDot.into(this, m.pts[0], m.pts[1])
                     }
                     p.pathEffect = null
                     when (m.tool) {
@@ -1082,7 +1085,7 @@ class InkSheet(ctx: Context) : View(ctx) {
             content.removeView(box)
             val host = act as? InkHost ?: return
             host.mapInk?.let { ink ->
-                ink.endPoly(); ink.tool = Tool.HAND; ink.onBegin = null; ink.onSay = null; ink.onRadius = null
+                ink.endPoly(); ink.tool = Tool.HAND; ink.onBegin = null; ink.trayOpen = null; ink.onSay = null; ink.onRadius = null
                 (ink.parent as? ViewGroup)?.let { p -> p.findViewWithTag<View>("ink_plotter")?.let { p.removeView(it) } }
             }
             host.keepInk()
@@ -1200,6 +1203,7 @@ class InkSheet(ctx: Context) : View(ctx) {
             }
             fun openTray(open: Boolean) { trayBox.visibility = if (open) View.VISIBLE else View.GONE; placeTray() }
             fun closeTray() = openTray(false)
+            ink.trayOpen = { trayBox.visibility == View.VISIBLE }
             ink.onBegin = { if (trayBox.visibility == View.VISIBLE) closeTray() }
             // A named tile: the icon over its name; a tap anywhere on it is a tap on the icon.
             fun tile(v: View, name: String) = LinearLayout(act).apply {

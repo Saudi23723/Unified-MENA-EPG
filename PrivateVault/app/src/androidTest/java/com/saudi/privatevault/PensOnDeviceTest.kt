@@ -185,6 +185,7 @@ class PensOnDeviceTest {
         assertEquals("choosing a tool closes the tray", false, js(web, "tray.classList.contains(\"open\")"))
         fingers(pt(.4, .5) to pt(.3, .5), pt(.6, .5) to pt(.7, .5)); assertEquals("a zoom leaves no point", 1.0, num(web, "strokes.length"), 0.0)
         tap(pt(.5, .4)); assertEquals(2.0, num(web, "strokes.length"), 0.0)
+        js(web, "pen.tool=\"pen\""); tap(pt(.3, .3)); shot("fig2d_dot"); assertEquals("the pen's dot", 3.0, num(web, "strokes.length"), 0.0)
         press(web, "[data-m=ins]"); shot("fig3_instruments"); press(web, "#insTray [data-i=wind]"); rest(); shot("fig4_wind")
         assertEquals("block", js(web, "getComputedStyle(document.getElementById(\"insBar\")).display"))
         press(web, "[data-m=e6b]"); rest(600)
@@ -270,6 +271,17 @@ class PensOnDeviceTest {
         val t2 = await<View>("tools again") { it.contentDescription == "Tools" && it.isShown }
         val n0 = ui { (t2.parent.parent as ViewGroup).childCount }; tap(t2); rest(); shot("page4_tray")
         assertEquals("the tray opened", n0 + 1, ui { (t2.parent.parent as ViewGroup).childCount })
+        // A tap of the free pen is a dot, as over an i; one that only closes the tray, or puts a held stroke down, is not.
+        tap(await<View>("free pen") { it is android.widget.TextView && it.text.toString() == "Free" && it.isShown }); rest()
+        val t3 = await<View>("tools") { it.contentDescription == "Tools" && it.isShown }; val b2 = settled(ui { t3.parent.parent as View })
+        fun on(x: Double, y: Double) = p(b2.left + b2.width() * x, b2.top + b2.height() * y)
+        drag(on(.3, .5), on(.3, .62)); assertEquals("the stem", 2, strokes())
+        tap(on(.3, .42)); rest(); shot("page5_dot"); assertEquals("its dot", 3, strokes())
+        tap(on(.4, .42)); tap(on(.43, .42)); rest(); assertEquals("two dots side by side", 5, strokes())
+        val near = on(.3, .42); fingers(near to p(near[0], near[1] + 1), hold = 800); rest(); shot("page6_dot_held"); assertEquals("held, nothing new", 5, strokes())
+        tap(on(.7, .7)); rest(); assertEquals("a tap to put it down writes nothing", 5, strokes())
+        tap(await<View>("tools") { it.contentDescription == "Tools" && it.isShown }); rest(); tap(on(.15, .3)); rest(); shot("page7_dots")
+        assertEquals("closing the tray writes nothing", 5, strokes())
         ui { act.finish() }
     }
 
@@ -393,6 +405,8 @@ class PensOnDeviceTest {
         pick("off"); drag(at(.2, .75), at(.8, .25)); rest(200); tap(at(.42, .48)); rest(300); shot("chart6_off")
         note("off: ${ui { ink.said }}"); assertTrue(ui { ink.said }.contains("left · Turn") && ui { ink.said }.contains("right →"))
         assertEquals(4, count())
+        pick("pen"); tap(at(.6, .6)); rest(300); shot("chart6b_dot"); assertEquals("the pen's dot", 5, count())
+        ui { ink.undo() }; assertEquals(4, count())
 
         tap(await<View>("map tools") { it.contentDescription == "Tools" && it.isShown }); rest(300)
         tap(await<View>("Plotter") { it is android.widget.TextView && it.text == "Plotter" && it.isShown }); rest(500); shot("chart7_plotter")

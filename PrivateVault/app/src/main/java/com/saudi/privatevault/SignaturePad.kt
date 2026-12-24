@@ -39,7 +39,7 @@ class SignaturePad(act: Activity) : View(act) {
     override fun onTouchEvent(e: MotionEvent): Boolean {
         parent?.requestDisallowInterceptTouchEvent(true)
         when (e.actionMasked) {
-            MotionEvent.ACTION_DOWN -> { path.moveTo(e.x, e.y); empty = false }
+            MotionEvent.ACTION_DOWN -> { path.moveTo(e.x, e.y); path.lineTo(e.x + 0.5f, e.y); empty = false }
             MotionEvent.ACTION_MOVE -> {
                 for (h in 0 until e.historySize) path.lineTo(e.getHistoricalX(h), e.getHistoricalY(h))
                 path.lineTo(e.x, e.y)
