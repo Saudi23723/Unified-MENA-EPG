@@ -757,7 +757,7 @@ class PdfViewerActivity : BaseActivity(), NeonHost {
         // Undo and redo first on the bar, always in sight on a narrow screen.
         for ((i, v) in listOf(undoButton, redoButton).withIndex()) v?.let { bar.removeView(it); bar.addView(it, i) }
         // The flight computer over the page, for a figure in it.
-        button(R.drawable.ic_tool_disc, R.string.e6b_title) { deck.toggle(findViewById(android.R.id.content)) }
+        button(R.drawable.ic_tool_disc, R.string.e6b_title) { deck.toggle(this@PdfViewerActivity.findViewById(android.R.id.content)) }
         button(R.drawable.ic_check, R.string.pen_done) { stopWriting() }
         p.textSize = VaultLock.prefs(this).getFloat("size_text", 0.028f)
         penColor = VaultLock.prefs(this).getInt("pen_color", penColor)

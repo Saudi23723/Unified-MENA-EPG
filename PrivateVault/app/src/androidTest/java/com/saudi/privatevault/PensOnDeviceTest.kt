@@ -261,6 +261,7 @@ class PensOnDeviceTest {
         // The flight computer on the E6B page, both sides of it.
         start(Intent(ctx, E6bActivity::class.java)); tap(await<View>("computer") { it is android.widget.TextView && it.text.toString().startsWith("Flight computer") && it.isShown })
         val fc = await<FlightComputer>("flight computer") { it is FlightComputer && it.isShown }; settled(fc); turnTo70(fc, "e6b_computer")
+        tap(p(box(fc).left + ui { fc.windAt() }[0], box(fc).top + ui { fc.windAt() }[1])); rest(); shot("e6b_wind"); assertTrue("the wind side behind it", anywhere<WindSide> { it is WindSide && it.isShown } != null)
         note("book: ${all.size} maneuvers opened, ${Maneuvers.ALL.size} animated")
     }
 
@@ -458,7 +459,7 @@ class PensOnDeviceTest {
         ui { ink.undo() }; assertEquals(4, count())
         // The right angle among the shapes, and the slide rule over the chart.
         tap(await<View>("map tools") { it.contentDescription == "Tools" && it.isShown }); rest(300); tap(await<View>("shapes") { it.contentDescription == "shape" && it.isShown }); rest(300); shot("chart6c_shapes")
-        ui { ink.shape = InkSheet.Shape.CORNER }; drag(at(.55, .55), at(.8, .7)); rest(300); shot("chart6d_corner"); assertEquals(5, count()); ui { ink.undo() }; assertEquals(4, count())
+        tap(await<View>("right angle") { it.contentDescription == "shape corner" && it.isShown }); rest(300); drag(at(.55, .55), at(.8, .7)); rest(300); shot("chart6d_corner"); assertEquals(5, count()); ui { ink.undo() }; assertEquals(4, count())
         tap(await<View>("map tools") { it.contentDescription == "Tools" && it.isShown }); rest(300); tap(await<View>("disc") { it.contentDescription == "disc" && it.isShown }); rest(500)
         val fc = await<FlightComputer>("flight computer") { it is FlightComputer && it.isShown }; turnTo70(fc, "chart6e_disc"); assertEquals(4, count())
         tap(await<View>("map tools") { it.contentDescription == "Tools" && it.isShown }); rest(300); tap(await<View>("disc") { it.contentDescription == "disc" && it.isShown }); rest(300)

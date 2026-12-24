@@ -11,7 +11,7 @@ import android.view.View
 /**
  * The flight computer's slide-rule side, laid over the page: the white disc turns under the finger, the black
  * rim moves the whole of it, two fingers make it bigger or smaller, and a tap on the scales lays a red line
- * there and reads both of them. On the strip below: what is under the red arrow, ◐ to see through it, the
+ * there and reads both of them. On the strip above it: what is under the red arrow, ◐ to see through it, the
  * wind side, and ✕. Touches away from it go to the page and the pen underneath.
  */
 @SuppressLint("ViewConstructor", "ClickableViewAccessibility")
@@ -48,18 +48,21 @@ class FlightComputer(ctx: Context, private val onWind: (() -> Unit)?, private va
 
     override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) {
         if (w <= 0 || h <= 0) return
-        val whole = minOf(w / 2f - 6 * d, (h - 70 * d) / 2f)
-        if (laid == 0) { r = prefs.getFloat("r", 0f).let { if (it > 0) fit(it * d) else maxOf(120 * d, minOf(whole, 330 * d)) } }
+        // Its strip above it and the pens' bar below it stay clear. Upright and on its side it has a size of its own.
+        val whole = minOf(w / 2f - 6 * d, (h - TOP * d - FOOT * d) / 2f)
+        r = prefs.getFloat(sizeKey(), 0f).let { if (it > 0) fit(it * d) else maxOf(120 * d, minOf(whole, 330 * d)) }
         // Opened, or the screen turned: in the middle again, never lost off an edge.
-        cx = w / 2f; cy = maxOf((h - 60 * d) / 2f, minOf(r + 4 * d, h / 2f)); laid++
+        cx = w / 2f; cy = (h + (TOP - FOOT) * d) / 2f; laid++
         inside()
     }
+
+    private fun sizeKey() = if (width > height) "r_wide" else "r_tall"
 
     private fun inside() { cx = cx.coerceIn(40 * d - r * 0.5f, width - 40 * d + r * 0.5f); cy = cy.coerceIn(40 * d - r * 0.5f, height - 40 * d + r * 0.5f) }
 
     private fun strip(): RectF {
         val half = minOf(190 * d, width / 2f - 4 * d); val x = cx.coerceIn(half + 4 * d, maxOf(half + 4 * d, width - half - 4 * d))
-        val top = (cy + r + 6 * d).coerceIn(4 * d, height - 54 * d)
+        val top = (cy - r - 56 * d).coerceIn(minOf(28 * d, height - 54 * d), height - 54 * d)
         return RectF(x - half, top, x + half, top + 50 * d)
     }
     /** The strip's buttons, from the right: close, see-through, wind side. */
@@ -120,10 +123,15 @@ class FlightComputer(ctx: Context, private val onWind: (() -> Unit)?, private va
     }
 
     private fun span(e: MotionEvent) = Math.hypot((e.getX(1) - e.getX(0)).toDouble(), (e.getY(1) - e.getY(0)).toDouble()).toFloat()
-    private fun keep() = prefs.edit().putFloat("turn", turn.toFloat()).putFloat("r", r / d).apply()
+    private fun keep() = prefs.edit().putFloat("turn", turn.toFloat()).putFloat(sizeKey(), r / d).apply()
+
+    private companion object { const val TOP = 86f; const val FOOT = 84f }
 
     /** Where a place on the disc's face is on the screen: a value of the outer scale, at a part of the radius. */
     fun place(degrees: Double, part: Float) = floatArrayOf(cx + r * part * Math.sin(Math.toRadians(degrees)).toFloat(), cy - r * part * Math.cos(Math.toRadians(degrees)).toFloat())
+
+    /** Where its Wind button is. */
+    fun windAt() = button(2).let { floatArrayOf(it.first, it.second) }
 
     private fun n(v: Double) = if (v < 99.95) "%.1f".format(java.util.Locale.US, v) else "10.0"
     /** What stands over the red arrow: the speed, or the gallons an hour. */

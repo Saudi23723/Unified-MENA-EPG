@@ -17,7 +17,7 @@ class E6bActivity : BaseActivity() {
         col.addView(EfbUi.text(this, "Flight computer  ·  slide rule and wind side", 15f, 0xFFFFFFFF.toInt(), bold = true).apply {
             background = EfbUi.cardBg(this@E6bActivity, 0xFF1F6FEB.toInt(), 12); gravity = android.view.Gravity.CENTER
             val v = EfbUi.dp(this@E6bActivity, 13); setPadding(v, v, v, v)
-            setOnClickListener { deck.toggle(findViewById(android.R.id.content)) }
+            setOnClickListener { deck.toggle(this@E6bActivity.findViewById(android.R.id.content)) }
         }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = EfbUi.dp(this@E6bActivity, 10) })
 
         calc(col, "e6b_wind", "🧭 Wind triangle", listOf("True course °", "TAS kt", "Wind from °", "Wind kt")) { v ->

@@ -1280,6 +1280,7 @@ class InkSheet(ctx: Context) : View(ctx) {
                     toolViews[Tool.SHAPE]?.setImageResource(res); toolRes[Tool.SHAPE] = res
                     ink.tool = Tool.SHAPE; mark(); shapes.visibility = View.GONE; closeTray()
                 }, LinearLayout.LayoutParams(dp(44), dp(44)).apply { marginEnd = dp(2) })
+                shapes.getChildAt(shapes.childCount - 1).contentDescription = "shape " + sh.name.lowercase()
             }
             section("Draw")
             grid(tiles)
