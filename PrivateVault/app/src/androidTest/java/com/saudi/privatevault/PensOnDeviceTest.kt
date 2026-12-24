@@ -195,7 +195,7 @@ class PensOnDeviceTest {
         assertEquals("block", js(web, "getComputedStyle(document.getElementById(\"insBar\")).display"))
         // The app's own flight computer over the figure.
         press(web, "[data-m=ins]"); press(web, "#insTray [data-i=fc]"); val fc = await<FlightComputer>("flight computer") { it is FlightComputer && it.isShown }; settled(fc)
-        turnTo70(fc, "fig4b_computer"); press(web, "[data-m=ins]"); press(web, "#insTray [data-i=fc]"); assertTrue(anywhere<FlightComputer> { it is FlightComputer && it.isShown } == null)
+        turnTo70(fc, "fig4b_computer"); tap(p(box(fc).left + ui { fc.closeAt() }[0], box(fc).top + ui { fc.closeAt() }[1])); rest(300); assertTrue("closed by its ✕", anywhere<FlightComputer> { it is FlightComputer && it.isShown } == null)
         press(web, "[data-m=e6b]"); rest(600)
         // A number typed: the field stays above the keyboard.
         press(web, "#sheet input"); rest(2000); shot("fig5_keyboard")

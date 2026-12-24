@@ -130,8 +130,9 @@ class FlightComputer(ctx: Context, private val onWind: (() -> Unit)?, private va
     /** Where a place on the disc's face is on the screen: a value of the outer scale, at a part of the radius. */
     fun place(degrees: Double, part: Float) = floatArrayOf(cx + r * part * Math.sin(Math.toRadians(degrees)).toFloat(), cy - r * part * Math.cos(Math.toRadians(degrees)).toFloat())
 
-    /** Where its Wind button is. */
+    /** Where its Wind button is, and its ✕. */
     fun windAt() = button(2).let { floatArrayOf(it.first, it.second) }
+    fun closeAt() = button(0).let { floatArrayOf(it.first, it.second) }
 
     private fun n(v: Double) = if (v < 99.95) "%.1f".format(java.util.Locale.US, v) else "10.0"
     /** What stands over the red arrow: the speed, or the gallons an hour. */
