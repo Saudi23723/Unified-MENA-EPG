@@ -332,7 +332,12 @@ class VodActivity : BaseActivity() {
      *  a movie put in Favorites on the phone never showed on the TV that already had Movies open: it only asked the
      *  server when the screen opened) */
     private val pullTick = object : Runnable { override fun run() { Sync.soon(); heroHandler.postDelayed(this, 20_000L) } }
-    override fun onPause() { heroHandler.removeCallbacks(pullTick); perf?.stop(this); perf = null; Sync.onPulled = null; super.onPause() }
+    /** Favorites say it themselves when the other devices could not be reached (owner, 24 Dec 2026) */
+    private fun favTitle() {
+        if (current != FAV) return
+        findViewById<TextView>(R.id.catName).text = "★  Favorites" + if (!Sync.alone && (!Sync.ok || items.isEmpty())) "   ·   Sync " + Sync.status else ""
+    }
+    override fun onPause() { Sync.onNote = null; heroHandler.removeCallbacks(pullTick); perf?.stop(this); perf = null; Sync.onPulled = null; super.onPause() }
 
     override fun onDestroy() { heroHandler.removeCallbacksAndMessages(null); super.onDestroy() }
 
@@ -345,6 +350,7 @@ class VodActivity : BaseActivity() {
             refreshMarks()
             if (current == RESUME || current == FAV) cats.firstOrNull { c -> c.id == current }?.let { open(it) }
         } } }
+        Sync.onNote = { runOnUiThread { if (!isFinishing && !isDestroyed) favTitle() } }
         Sync.soon()
         heroHandler.removeCallbacks(pullTick); heroHandler.postDelayed(pullTick, 20_000L)
         if (current == RESUME || current == DL) open(cats.first { it.id == current })
@@ -397,7 +403,7 @@ class VodActivity : BaseActivity() {
             val known = if (series) Vod.stamps(true) else emptyMap()
             fun at(x: VodItem) = maxOf(known[x.id] ?: 0L, Vod.latestEpisodeKnown(x.id))
             val f = if (series && raw.size > 1) raw.sortedByDescending { at(it) } else raw
-            items = f; show()
+            items = f; show(); favTitle()
             val stale = if (series && raw.size > 1) raw.filter { !Vod.latestEpisodeFresh(it.id) } else emptyList()
             if (stale.isNotEmpty()) loadJob = lifecycleScope.launch {
                 withContext(Dispatchers.IO) { for (x in stale) Vod.latestEpisodeAt(x.id) }   // one after another, not to press the provider

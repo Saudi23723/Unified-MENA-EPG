@@ -56,8 +56,8 @@ object Sync {
     private fun metaKeys(k: String): List<String> = if (isList(k) || isSet(k)) meta.all.keys.filter { it.startsWith("$k#") } else listOfNotNull(k.takeIf { meta.contains(it) })
 
     /** a setting changed on this device: what changed in it gets this moment as its time */
-    fun stamp(k: String, now: Long = System.currentTimeMillis()) = synchronized(this) {
-        val cur = items(k, App.prefs.all[k]); val e = meta.edit(); var any = false
+    fun stamp(k: String, now: Long = System.currentTimeMillis(), value: Any? = App.prefs.all[k]) = synchronized(this) {
+        val cur = items(k, value); val e = meta.edit(); var any = false
         for ((vk, v) in cur) { val m = read(vk); val h = fp(v); if (m == null || m.h != h) { e.putString(vk, "$now|$h|1"); any = true } }
         for (vk in metaKeys(k)) if (vk !in cur) { val m = read(vk); if (m != null && m.h.isNotEmpty()) { e.putString(vk, "$now||1"); any = true } }
         if (any) { e.apply(); soon(if (k.startsWith("vfav_") || k == "favorites") 2_000 else 15_000) }
@@ -67,11 +67,21 @@ object Sync {
     private fun rescan() = synchronized(this) {
         val first = !meta.contains("~init")
         val all = App.prefs.all
-        for (k in all.keys) if (shared(k)) stamp(k, if (first) 1 else System.currentTimeMillis())
+        for (k in all.keys) if (shared(k)) stamp(k, if (first) 1 else System.currentTimeMillis(), all[k])
         // settings gone as a whole
         val bases = meta.all.keys.filter { !it.startsWith("~") }.map { baseOf(it) }.toSet()
-        for (b in bases) if (!all.containsKey(b)) stamp(b)
+        for (b in bases) if (!all.containsKey(b)) stamp(b, value = null)
         if (first) meta.edit().putBoolean("~init", true).apply()
+    }
+
+    /** once a day (and once after this update) every favorite is sent again with the time it really changed, and all the
+     *  customer's items are asked for: one that was lost on the way comes back by itself; nothing newer is touched */
+    private fun again() = synchronized(this) {
+        val now = System.currentTimeMillis()
+        if (now - meta.getLong("~full", 0) in 0 until 24 * 3600_000L) return@synchronized
+        val e = meta.edit()
+        for ((k, v) in meta.all) if ((k.startsWith("vfav_") || k.startsWith("favorites")) && v is String && v.endsWith("|0")) e.putString(k, v.dropLast(1) + "1")
+        e.putLong("~cursor", 0).putLong("~full", now).commit()
     }
 
     /** the remote changes put on this device; meta first, so the watcher does not take them as new */
@@ -133,7 +143,17 @@ object Sync {
     /** how the last exchange went, for Settings › App › Sync (owner, 23 Dec 2026: favorites did not travel and nothing
      *  showed why) */
     @Volatile var status: String = "not run yet"
-    private fun note(s: String) { status = java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.ENGLISH).format(java.util.Date()) + "  ·  " + s }
+    @Volatile var ok = true
+    @Volatile var onNote: (() -> Unit)? = null
+    private var tries = 0
+    /** a device alone (no group on the admin site) has nothing to share: said in Settings only, not asked again */
+    val alone get() = status.contains("no customer group")
+    private fun note(s: String) {
+        ok = s.startsWith("OK"); if (ok) tries = 0
+        else if ((s.startsWith("failed") || s.startsWith("server answered 5")) && tries++ < 5) soon(20_000)
+        try { return say(s) } finally { onNote?.invoke() }
+    }
+    private fun say(s: String) { status = java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.ENGLISH).format(java.util.Date()) + "  ·  " + s }
 
     /** send what changed here, take what changed elsewhere (background thread only) */
     private fun run() {
@@ -142,7 +162,7 @@ object Sync {
         if (System.currentTimeMillis() - lastRun < 3000) { soon(3000); return }   // later, not never
         lastRun = System.currentTimeMillis()
         try {
-            rescan()
+            rescan(); again()
             val out = synchronized(this) {
                 val cache = HashMap<String, Map<String, String>>()
                 meta.all.entries.filter { (k, v) -> !k.startsWith("~") && v is String && v.endsWith("|1") }.map { (vk, raw) ->
