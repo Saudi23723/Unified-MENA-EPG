@@ -24,11 +24,6 @@
     <display-name lang="en">Hub Premier 6</display-name>
     <icon src="https://poster.starhubgo.com/Linear_Channels2/226_1920x1080_HTV.png?w=272" />
   </channel>
-  <programme start="20261223200000 +0000" stop="20261223210000 +0000" channel="HubPremier1.sg">
-    <title lang="en">THE CATCH-UP SHOW</title>
-    <desc lang="en">The Catch-Up Show is your chance to relive the 'best bits'  from across the Premier League week with a compilation of all PLP content and programming.</desc>
-    <category lang="en">Sport</category>
-  </programme>
   <programme start="20261223210000 +0000" stop="20261223213000 +0000" channel="HubPremier1.sg">
     <title lang="en">PL STORIES</title>
     <desc lang="en">PL Stories takes to the red carpet for a special evening celebrating the Premier League Hall of Fame, as two new inductees are unveiled and welcomed into one of football's most exclusive clubs. We meet the latest additions and hear what it means to have their extraordinary careers recognised alongside some of the greatest names in Premier League history.</desc>
@@ -634,6 +629,11 @@
     <desc lang="en">Arsenal have won 11 of their 17 Premier League away games against Crystal Palace (D4 L2), winning each of their last four visits.</desc>
     <category lang="en">Sport</category>
   </programme>
+  <programme start="20261227210000 +0000" stop="20261227213000 +0000" channel="HubPremier1.sg">
+    <title lang="en">PREMIER LEAGUE LIVE</title>
+    <desc lang="en">Highlight match action from the Premier League's 2026/27 season.</desc>
+    <category lang="en">Sport</category>
+  </programme>
   <programme start="20261223160000 +0000" stop="20261223220000 +0000" channel="HubPremier2.sg">
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
@@ -822,6 +822,11 @@
   <programme start="20261227190000 +0000" stop="20261227210000 +0000" channel="HubPremier2.sg">
     <title lang="en">Everton vs Sunderland (MW17)</title>
     <desc lang="en">Premier League 2026/27 · Everton lost 3-1 against Sunderland in their last meeting in May, last losing back-to-back league games against the Black Cats in April/December 2013.</desc>
+    <category lang="en">Sport</category>
+  </programme>
+  <programme start="20261227210000 +0000" stop="20261227230000 +0000" channel="HubPremier2.sg">
+    <title lang="en">Ipswich Town vs Brentford (MW17)</title>
+    <desc lang="en">Premier League 2026/27 · Ipswich have won just one of their last 11 league games against Brentford (D4 L6), a 2-0 home win in August 2017.</desc>
     <category lang="en">Sport</category>
   </programme>
   <programme start="20261223160000 +0000" stop="20261223220000 +0000" channel="HubPremier3.sg">
