@@ -34,9 +34,33 @@ class App : Application(), ImageLoaderFactory {
         val h = android.os.Handler(android.os.Looper.getMainLooper())
         h.postDelayed(object : Runnable { override fun run() { tidy(); h.postDelayed(this, 3600_000L) } }, 3600_000L)
         // favorites / continue watching: each change gets its time the moment it is made, for the devices of one customer
+        ownTag()
         prefs.registerOnSharedPreferenceChangeListener(syncWatch)
         Backup.auto(); Sync.soon()
         Health.start()
+    }
+
+    /** what was kept under the device's own link (favorites, Continue watching, positions, arrangement) moves once to
+     *  the playlist's name, so it is the same list on every device of the customer; what the name already has stays */
+    private fun ownTag() {
+        try {
+            val now = Prefs.playlist; if (now.isEmpty() || Prefs.server.isEmpty()) return
+            val old = Integer.toHexString(Prefs.server.hashCode()); if (old == now) return
+            val done = "tag_moved_$old"; if (prefs.getBoolean(done, false)) return
+            val re = Regex("(^|_)" + Regex.escape(old) + "(_|$)")
+            val all = prefs.all; val e = prefs.edit()
+            for ((k, v) in all) {
+                if (!re.containsMatchIn(k)) continue
+                val nk = k.replace(re) { m -> m.groupValues[1] + now + m.groupValues[2] }
+                if (!all.containsKey(nk)) when (v) {
+                    is String -> e.putString(nk, v); is Int -> e.putInt(nk, v); is Long -> e.putLong(nk, v)
+                    is Boolean -> e.putBoolean(nk, v); is Float -> e.putFloat(nk, v)
+                    is Set<*> -> e.putStringSet(nk, v.map { it.toString() }.toHashSet())
+                }
+                e.remove(k)
+            }
+            e.putBoolean(done, true).commit()
+        } catch (x: Exception) { }
     }
 
     /** the cache is cleared by itself (owner, 10 Nov 2026), once a day: pictures not seen for 3 days, temp files, an old
@@ -202,7 +226,10 @@ object Prefs {
             // a device's private link (saudi1.../r/<secret>/<playlist>, owner 8 Dec 2026): the playlist is its last part,
             // so the guide, Continue watching and favorites stay the playlist's own
             val seg = u.pathSegments
-            if (seg.size >= 3 && seg[0] == "r" && h.endsWith(".1saifsaudi.workers.dev")) return seg[2]
+            // on any host of ours: the worker's own address and the owner's domain saudi1tv.uk (owner, 23 Dec 2026: a
+            // phone and a TV on the same playlist never shared favorites: on saudi1tv.uk links each device kept them
+            // under its own secret link, so no two devices had the same list)
+            if (seg.size >= 3 && seg[0] == "r" && (h.endsWith(".1saifsaudi.workers.dev") || h == "saudi1tv.uk" || h.endsWith(".saudi1tv.uk"))) return seg[2]
             return if (h.endsWith(".1saifsaudi.workers.dev")) h.substringBefore('.') else ""
         }
 }

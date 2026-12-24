@@ -192,6 +192,9 @@ open class SettingsActivity : BaseActivity() {
         row("Clear the cache", "Pictures and temporary files · also done by itself every day") {
             App.app.tidy(true) { freed -> runOnUiThread { android.widget.Toast.makeText(this, "Cache cleared · ${freed / 1048576} MB", android.widget.Toast.LENGTH_SHORT).show() } }
         }
+        row("Sync", Sync.status + "  ·  list: " + Resume.pl() + "  ·  ★ movies " + VodFav.list(false).size + "  ·  series " + VodFav.list(true).size + "   ·   Sync now") {
+            Sync.soon(); window.decorView.postDelayed({ if (!isFinishing) build() }, 3500)
+        }
         row("User-Agent", App.userAgent + if (App.userAgent == App.DEFAULT_UA) "  ·  default" else "") { uaDialog() }
         val err = try { java.io.File(filesDir, "last_error.txt").takeIf { it.isFile }?.readText() } catch (e: Exception) { null }
         if (err != null) row("Last error", err.lineSequence().take(2).joinToString("  ·  ").take(90)) {

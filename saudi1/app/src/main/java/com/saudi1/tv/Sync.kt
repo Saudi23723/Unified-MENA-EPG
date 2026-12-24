@@ -128,9 +128,16 @@ object Sync {
         ex.schedule({ pending = false; run() }, delay, TimeUnit.MILLISECONDS)
     }
 
+    /** how the last exchange went, for Settings › App › Sync (owner, 23 Dec 2026: favorites did not travel and nothing
+     *  showed why) */
+    @Volatile var status: String = "not run yet"
+    private fun note(s: String) { status = java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.ENGLISH).format(java.util.Date()) + "  ·  " + s }
+
     /** send what changed here, take what changed elsewhere (background thread only) */
     private fun run() {
-        if (!Prefs.ready || Device.code.isBlank() || System.currentTimeMillis() - lastRun < 3000) return
+        if (!Prefs.ready) { note("no login yet"); return }
+        if (Device.code.isBlank()) { note("no device code"); return }
+        if (System.currentTimeMillis() - lastRun < 3000) return
         lastRun = System.currentTimeMillis()
         try {
             rescan()
@@ -149,7 +156,9 @@ object Sync {
                 val body = JSONObject().put("code", Device.code).put("since", if (since > 0) since - 120_000 else 0)
                     .put("items", JSONArray(part.map { it.third })).toString()
                 val res = App.http.newCall(Request.Builder().url(Device.SITE + "/api/sync2").post(body.toRequestBody("application/json".toMediaType())).build())
-                    .execute().use { r -> if (!r.isSuccessful) return else JSONObject(r.body!!.string()) }
+                    .execute().use { r ->
+                        if (!r.isSuccessful) { note(if (r.code == 404) "this device has no customer group on the admin site" else "server answered ${r.code}"); return }
+                        JSONObject(r.body!!.string()) }
                 synchronized(this) {
                     // sent: no longer waiting, unless it changed again meanwhile
                     val e = meta.edit()
@@ -160,7 +169,8 @@ object Sync {
                 since = res.optLong("now", since)
             }
             meta.edit().putLong("~cursor", since).apply()
+            note("OK  ·  sent ${out.size}" + if (changed) "  ·  received changes" else "")
             if (changed) onPulled?.invoke()
-        } catch (e: Exception) { }
+        } catch (e: Exception) { note("failed: " + (e.message ?: e.javaClass.simpleName).take(80)) }
     }
 }
