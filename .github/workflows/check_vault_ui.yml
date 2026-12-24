@@ -9,6 +9,10 @@ on:
     paths:
       - '.github/workflows/check_vault_ui.yml'
   workflow_dispatch:
+    inputs:
+      parts:
+        description: 'Which parts to run, as a JSON list'
+        default: '["figure","page","map","chart","book","capture"]'
 
 permissions:
   contents: read
@@ -26,7 +30,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [figure, page, map, chart, book, capture]
+        part: ${{ fromJSON(inputs.parts || '["figure","page","map","chart","book","capture"]') }}
     defaults:
       run:
         working-directory: PrivateVault

@@ -117,7 +117,7 @@ object StudyParse {
     private val RE_ANS = Regex("""Answer\s*\(?([A-E])\)?\s*is\s*correct""", RegexOption.IGNORE_CASE)
     /** Every verdict the bank gives, right or wrong, with the reason it gives for it. */
     private val RE_VERDICT = Regex(
-        """Answer\s*\(?([A-E])\)?\s*is\s*(correct|incorrect)\b[.:]?\s*(.*?)$STOP""",
+        """Answer\s*\(?([A-E])\)?\s*is\s*(correct|incorrect)\b\s*[.:]?\s*(.*?)$STOP""",
         setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.IGNORE_CASE))
     private val RE_LEAD = Regex("""^\s*(\([^)]{0,40}\)\s*)+""")
     private val RE_ACS = Regex("""ACS Code:?\s*([A-Z]{2}\.[IVX]+\.[A-Z0-9.]+)""")

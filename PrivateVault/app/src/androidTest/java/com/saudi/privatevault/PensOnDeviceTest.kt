@@ -242,11 +242,14 @@ class PensOnDeviceTest {
             listOf("" to listOf("Weight", "Moment"), "Empty weight" to listOf("1,350", "51.5"), "Pilot" to listOf("380", "14.2")).joinToString("") { r -> "<tr><td width=200>${r.first}</td>" + r.second.joinToString("") { "<td width=90 align=right>$it</td>" } + "</tr>" } +
             "</table>Then find the true airspeed.</div></td></tr><tr><td>B.</td><td>152 knots.</td></tr><tr><td></td><td><div id=xB style='display:none'>Answer (B) is <b>incorrect</b>.<br>This is your required true airspeed, not indicated airspeed.</div></td></tr>" +
             "<tr><td>C.</td><td>126 knots.</td></tr></table>Mark For Review</td></tr></table><script>function s(l){xA.style.display=l=='A'?'':'none';xB.style.display=l=='B'?'':'none'}</script><button onclick=\"s('A')\">A</button> <button onclick=\"s('B')\">B</button></body></html>"
-        ui { web.loadDataWithBaseURL("https://bank.test/q", html, "text/html", "utf-8", null) }; rest(2500); shot("cap1_page")
+        ui { web.loadDataWithBaseURL("https://bank.test/q", html, "text/html", "utf-8", null) }
+        // The first web page on a device that has only just started can take many seconds to come up.
+        val up = AtomicReference(""); for (i in 0 until 90) { ui { web.evaluateJavascript("document.body ? document.body.innerText.length : 0") { up.set(it) } }; SystemClock.sleep(500); if ((up.get().toIntOrNull() ?: 0) > 200) break }
+        note("page of the bank: ${up.get()} letters"); rest(1500); shot("cap1_page")
         ui { act.javaClass.getDeclaredMethod("capture").apply { isAccessible = true }.invoke(act) }
         fun why(k: Int) = field<org.json.JSONObject>("pending")?.optJSONArray("ch")?.optJSONObject(k)?.optString("why").orEmpty()
         for (i in 0 until 60) { if (why(1).isNotEmpty()) break; SystemClock.sleep(300) }; rest(3000); shot("cap2_read")
-        val got = field<org.json.JSONObject>("pending")!!; note("captured: $got")
+        val got = field<org.json.JSONObject>("pending") ?: throw AssertionError("nothing was read off the page"); note("captured: $got")
         assertEquals("the question as its page has it", a + "\n\n" + given.joinToString("\n") { it.first + "\t" + it.second } + "\n\n" + z, got.getString("q"))
         assertEquals("the reason too", "First determine the moments of everything on board:\n\tWeight\tMoment\nEmpty weight\t1,350\t51.5\nPilot\t380\t14.2\nThen find the true airspeed.", why(0))
         assertEquals("This is your required true airspeed, not indicated airspeed.", why(1))
