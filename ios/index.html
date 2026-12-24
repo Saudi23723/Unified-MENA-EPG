@@ -213,7 +213,11 @@ header h1{flex:1;margin:0;font-size:20px;font-weight:700;white-space:nowrap;over
     show("live", true);
     if (st.groups) { pickGroup(which === "fav" ? "fav" : (LS.get("group_" + st.pl.name) || st.groups[0].id)); return; }
     $("chans").innerHTML = '<p class="center">Loading channels…</p>';
-    Promise.all([get(api("get_live_categories")), get(api("get_live_streams"))]).then(function (r) {
+    var own = function (action, file) {   // an empty answer (24 Dec 2026: every group "Other"): the list straight from the repository
+      var raw = function () { return fetch("https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/main/xtream/" + st.pl.name + "/" + file).then(function (r) { if (!r.ok) throw 0; return r.json(); }); };
+      return get(api(action)).then(function (l) { return Array.isArray(l) && l.length ? l : raw(); }, raw);
+    };
+    Promise.all([own("get_live_categories", "live_categories.json"), own("get_live_streams", "live_streams.json")]).then(function (r) {
       var by = {}, groups = [];
       r[0].forEach(function (c) { by[c.category_id] = { id: String(c.category_id), name: c.category_name, ch: [] }; groups.push(by[c.category_id]); });
       r[1].forEach(function (s, k) {

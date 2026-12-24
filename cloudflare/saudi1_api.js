@@ -9,6 +9,7 @@ const PLAYLISTS = {
   family4k: "https://family4k.1saifsaudi.workers.dev", aroma: "https://aroma.1saifsaudi.workers.dev",
   up1: "https://up1.1saifsaudi.workers.dev",
 };
+const CATS_T = {};   // when each playlist's list of groups was last kept
 const J = { "Content-Type": "application/json; charset=utf-8", "Access-Control-Allow-Origin": "*", "Cache-Control": "no-store" };
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: J });
 const b64 = (u8) => btoa(String.fromCharCode(...new Uint8Array(u8)));
@@ -164,6 +165,22 @@ const app = {
       const r = await fetch(target, { method: req.method === "HEAD" ? "HEAD" : "GET", headers: h, redirect: "manual" });
       const out = new Headers(r.headers);
       out.set("Access-Control-Allow-Origin", "*");
+      // a relay that GitHub refuses for a while answers with an empty list of groups (24 Dec 2026: every group "Other"):
+      // the last good one is kept here and given instead; an empty list of channels is said as "not now"
+      const act = req.method === "GET" && /\/player_api\.php$/.test(m[3] || "") ? url.searchParams.get("action") : "";
+      if (act === "get_live_categories") {
+        const t = await r.text(), key = "cats_" + m[2];
+        const good = (x) => { try { return JSON.parse(x).some((c) => c.category_name && !/^(9001|91\d\d)$/.test(String(c.category_id))); } catch (e) { return false; } };
+        for (const k of ["content-length", "content-encoding"]) out.delete(k);
+        if (r.ok && good(t)) {
+          if (!(CATS_T[key] > Date.now() - 3600000)) { CATS_T[key] = Date.now(); await env.DB.prepare("INSERT OR REPLACE INTO admin (k,v) VALUES (?,?)").bind(key, t).run(); }
+          return new Response(t, { status: 200, headers: out });
+        }
+        const kept = await env.DB.prepare("SELECT v FROM admin WHERE k=?").bind(key).first();
+        out.set("Cache-Control", "no-store"); out.set("Content-Type", J["Content-Type"]);
+        return kept ? new Response(kept.v, { status: 200, headers: out }) : new Response("not now", { status: 503, headers: out });
+      }
+      if (act === "get_live_streams" && !url.searchParams.get("category_id") && r.ok && Number(r.headers.get("content-length") || 99) < 50) return new Response("not now", { status: 503, headers: { "Access-Control-Allow-Origin": "*" } });
       // the relay's own address never shows: a redirect back into the relay is made to go through this link
       const loc = out.get("Location");
       if (loc && loc.startsWith(PLAYLISTS[m[2]])) out.set("Location", privLink(url.origin, m[1], m[2]) + loc.slice(PLAYLISTS[m[2]].length));

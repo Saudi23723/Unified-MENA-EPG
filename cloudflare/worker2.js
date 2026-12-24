@@ -307,7 +307,8 @@ export default {
         // a group that follows today's names: Flo channels showing wrestling (owner, 28 Oct 2026)
         try {
           const r = await fetch(fresh(MAIN + "live_categories.json"), { cf: { cacheTtl: 120, cacheEverything: true } });
-          const cats = r.ok ? await r.json() : [];
+          if (!r.ok) throw new Error("GitHub " + r.status);   // never an empty list as if it were the answer
+          const cats = await r.json();
           // right after the Flo Sports PPV / FLSP / FloSports TV groups (owner, 28 Oct 2026), else after the last Flo group
           let i = -1;
           cats.forEach((c, k) => { if (DYN.near.test(c.category_name || "")) i = k; });
@@ -322,7 +323,7 @@ export default {
             if (j >= 0) cats.splice(j + 1, 0, ...add); else cats.push(...add);
           }
           return json(cats, 120);
-        } catch (e) { return pass(MAIN + "live_categories.json", 900, []); }
+        } catch (e) { return pass(MAIN + "live_categories.json", 900); }
       }
       if (action === "get_live_streams") {
         const cat = q.get("category_id");
@@ -349,7 +350,7 @@ export default {
           if (!pt && !dynCat) return pass(file, 900, []);
           const [r, cr] = await Promise.all([fetch(fresh(file), { cf: { cacheTtl: 120, cacheEverything: true } }),
             fetch(fresh(MAIN + "live_categories.json"), { cf: { cacheTtl: 120, cacheEverything: true } })]);
-          if (!r.ok) return json([], 60);
+          if (!r.ok) return new Response("not now", { status: 503, headers: CORS });
           let L = applyPatch(await r.json(), pt || { n: {}, i: {} }, dynCat ? null : cat);
           // Flo channels whose name today is a wrestling event go to the wrestling group
           const flo = new Set((cr.ok ? await cr.json() : []).filter((c) => DYN.from.test(c.category_name || "")).map((c) => String(c.category_id)));

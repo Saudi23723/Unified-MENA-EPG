@@ -150,6 +150,20 @@ object Api {
         } catch (e: Exception) { }
     }
 
+    /** a list of groups that names some of the playlist's own (not only the relay's 9001 / 91xx extras) */
+    private fun hasGroups(b: ByteArray?): Boolean = try {
+        val a = org.json.JSONArray(String(b!!, Charsets.UTF_8)); var n = 0
+        for (i in 0 until a.length()) { val o = a.optJSONObject(i) ?: continue; if (o.optString("category_name").isNotBlank() && !Regex("9001|91\\d\\d").matches(o.optString("category_id"))) n++ }
+        n > 0
+    } catch (e: Exception) { false }
+
+    /** a list of this playlist straight from the repository, null when it is not there */
+    private fun ownList(file: String): ByteArray? = try {
+        val pl = Prefs.playlist
+        if (!Regex("[a-z0-9]+").matches(pl)) null
+        else get("https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/main/xtream/$pl/$file").use { it.body!!.bytes() }
+    } catch (e: Exception) { null }
+
     /** Load the lists: from the copy on the TV when [cached] (instant start), else from the server (and save it). */
     fun load(cached: Boolean): Boolean {
         val cf = cache("live_categories.json"); val sf = cache("live_streams.json")
@@ -163,13 +177,23 @@ object Api {
         val catsT = Thread { try { cats = get(url("get_live_categories")).use { it.body!!.bytes() } } catch (e: Exception) { catsErr = e } }.apply { start() }
         val extrasT = Thread { ownerFiles() }.apply { start() }
         val tmp = cache("live_streams.tmp")
+        var strErr: Exception? = null
         try { get(url("get_live_streams")).use { r -> tmp.outputStream().use { o -> r.body!!.byteStream().copyTo(o) } } }
+        catch (e: Exception) { strErr = e; tmp.delete() }
         finally { catsT.join(); extrasT.join() }
-        val c = cats ?: throw (catsErr ?: java.io.IOException("no groups"))
+        // the relay answers "fine" with an empty list when GitHub refuses it for a while (Argon, owner, 24 Dec 2026:
+        // every group became "Other" and Reload failed): the list is then read from GitHub by the device itself, and an
+        // empty list of groups is never kept over a good one
+        if (!hasGroups(cats)) cats = ownList("live_categories.json")?.takeIf { hasGroups(it) }
+        if (tmp.length() < 50) ownList("live_streams.json")?.takeIf { it.size > 50 }?.let { tmp.writeBytes(it) }
+        if (cats == null && cf.exists()) cats = cf.readBytes().takeIf { hasGroups(it) }
+        if (cats == null) { tmp.delete(); throw (catsErr ?: java.io.IOException("no groups")) }
+        val c = cats!!
+        if (!tmp.exists() && !(cf.exists() && sf.exists())) throw (strErr ?: java.io.IOException("no channels"))
         // a server that answers with no channels (relay / provider trouble) must not wipe the lists already on the TV
         if (tmp.length() < 50) {
             tmp.delete()
-            if (cf.exists() && sf.exists()) build(cf.inputStream(), sf.inputStream())
+            if (cf.exists() && sf.exists()) { if (!hasGroups(cf.readBytes())) cf.writeBytes(c); build(cf.inputStream(), sf.inputStream()) }
             return false
         }
         build(c.inputStream(), tmp.inputStream())

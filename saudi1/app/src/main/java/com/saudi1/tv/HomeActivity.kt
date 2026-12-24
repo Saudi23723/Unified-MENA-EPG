@@ -954,7 +954,7 @@ class HomeActivity : BaseActivity() {
             if (ok && switching) launch(Dispatchers.IO) { for (sr in listOf(false, true)) try { Arrange.vod(sr, Vod.cats(sr, true)) } catch (e: Exception) { } }
             if (!Prefs.ready) { startActivity(Intent(this@HomeActivity, SetupActivity::class.java)); return@launch }
             val n = Api.groups.firstOrNull { it.id == Api.ALL }?.channels?.size ?: 0
-            status.text = if (ok) "Updated · $n channels" else "Could not reach the server"
+            status.text = if (ok) "Updated · $n channels" else if (n > 0) "Not updated now · the $n saved channels stay" else "Could not reach the server"
         }
     }
 }
