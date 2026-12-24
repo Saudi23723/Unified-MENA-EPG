@@ -417,16 +417,26 @@ const app = {
       if (!nm) return json({ error: "no group" }, 404);
       const now = Date.now();
       const items = Array.isArray(b.items) ? b.items.slice(0, 400) : [];
-      const st = [];
+      // all items in one statement (owner, 24 Dec 2026: favorites did not travel): the free plan allows 50 queries per
+      // request, so one query per item refused the whole request of a device with more than that waiting
+      const rows = [];
       for (const it of items) {
         const k = String(it.k || "").slice(0, 300);
         if (!k) continue;
         const t = Math.min(Number(it.t) || 0, now + 60000);   // a device clock far ahead cannot win for ever
-        const v = it.v === null || it.v === undefined ? null : String(it.v).slice(0, 20000);
-        st.push(env.DB.prepare("INSERT INTO sync_kv (name, k, t, v, at) VALUES (?,?,?,?,?) ON CONFLICT(name, k) DO UPDATE SET t=excluded.t, v=excluded.v, at=excluded.at WHERE excluded.t > sync_kv.t")
-          .bind(nm, k, t, v, now));
+        const v = it.v === null || it.v === undefined ? null : String(it.v);
+        if (v && v.length > 200000) continue;   // never cut: half an item is a broken one
+        rows.push([k, t, v]);
       }
-      if (st.length) await env.DB.batch(st);
+      const put = (part) => env.DB.prepare("INSERT INTO sync_kv (name, k, t, v, at) SELECT ?1, json_extract(value,'$[0]'), json_extract(value,'$[1]'), json_extract(value,'$[2]'), ?2 FROM json_each(?3) WHERE true ON CONFLICT(name, k) DO UPDATE SET t=excluded.t, v=excluded.v, at=excluded.at WHERE excluded.t > sync_kv.t")
+        .bind(nm, now, JSON.stringify(part)).run();
+      let part = [], size = 0;
+      for (const r of rows) {
+        const n = r[0].length + (r[2] || "").length;
+        if (part.length && size + n > 400000) { await put(part); part = []; size = 0; }
+        part.push(r); size += n;
+      }
+      if (part.length) await put(part);
       const since = Number(b.since) || 0;
       const r = await env.DB.prepare("SELECT k, t, v FROM sync_kv WHERE name=? AND at>=?").bind(nm, since).all();
       return json({ now, rows: r.results || [] });

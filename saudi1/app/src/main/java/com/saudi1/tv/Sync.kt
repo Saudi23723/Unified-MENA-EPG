@@ -82,6 +82,8 @@ object Sync {
             val r = rows.optJSONObject(i) ?: continue
             val vk = r.optString("k"); if (vk.isEmpty() || !shared(baseOf(vk))) continue
             val t = r.optLong("t"); val v = if (r.isNull("v")) null else r.optString("v")
+            // a broken item would drop out of the list here and then count as removed on every device
+            if (v != null && isList(baseOf(vk)) && try { JSONObject(v); false } catch (e: Exception) { true }) continue
             val m = read(vk)
             if (m != null && t <= m.t) continue
             if (m == null && v == null) { me.putString(vk, "$t||0"); continue }
@@ -137,7 +139,7 @@ object Sync {
     private fun run() {
         if (!Prefs.ready) { note("no login yet"); return }
         if (Device.code.isBlank()) { note("no device code"); return }
-        if (System.currentTimeMillis() - lastRun < 3000) return
+        if (System.currentTimeMillis() - lastRun < 3000) { soon(3000); return }   // later, not never
         lastRun = System.currentTimeMillis()
         try {
             rescan()
@@ -147,11 +149,11 @@ object Sync {
                     val m = read(vk)!!
                     val v = if (m.h.isEmpty()) null else cache.getOrPut(baseOf(vk)) { items(baseOf(vk), App.prefs.all[baseOf(vk)]) }[vk]
                     Triple(vk, raw as String, JSONObject().put("k", vk).put("t", m.t).put("v", v ?: JSONObject.NULL))
-                }
+                }.sortedBy { if (it.first.startsWith("vfav_") || it.first.startsWith("favorites")) 0 else 1 }   // favorites go first
             }
             var since = meta.getLong("~cursor", 0)
             var changed = false
-            val chunks = if (out.isEmpty()) listOf(emptyList()) else out.chunked(300)
+            val chunks = if (out.isEmpty()) listOf(emptyList()) else out.chunked(40)
             for (part in chunks) {
                 val body = JSONObject().put("code", Device.code).put("since", if (since > 0) since - 120_000 else 0)
                     .put("items", JSONArray(part.map { it.third })).toString()
