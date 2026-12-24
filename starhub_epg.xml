@@ -24,11 +24,6 @@
     <display-name lang="en">Hub Premier 6</display-name>
     <icon src="https://poster.starhubgo.com/Linear_Channels2/226_1920x1080_HTV.png?w=272" />
   </channel>
-  <programme start="20261223010000 +0000" stop="20261223020000 +0000" channel="HubPremier1.sg">
-    <title lang="en">GENERATION xG - MON 21 DEC</title>
-    <desc lang="en">A deep dive into the tactical trends and statistical insights of modern football, with input from players, managers and data experts.</desc>
-    <category lang="en">Sport</category>
-  </programme>
   <programme start="20261223020000 +0000" stop="20261223030000 +0000" channel="HubPremier1.sg">
     <title lang="en">REVIEW - MW16</title>
     <desc lang="en">An extensive recap of Matchweek 16, showcasing the thrills, spills and major talking points from each Premier League fixture.</desc>
@@ -639,6 +634,11 @@
     <desc lang="en">Each Premier League game from the 2026/27 season condensed into an individual 26-minute highlights show.</desc>
     <category lang="en">Sport</category>
   </programme>
+  <programme start="20261227020000 +0000" stop="20261227023000 +0000" channel="HubPremier1.sg">
+    <title lang="en">MATCH HIGHLIGHTS 26/27 MW17 Hull City v Liverpool</title>
+    <desc lang="en">Each Premier League game from the 2026/27 season condensed into an individual 26-minute highlights show.</desc>
+    <category lang="en">Sport</category>
+  </programme>
   <programme start="20261222220000 +0000" stop="20261223040000 +0000" channel="HubPremier2.sg">
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
@@ -778,6 +778,11 @@
   </programme>
   <programme start="20261227000000 +0000" stop="20261227020000 +0000" channel="HubPremier2.sg">
     <title lang="en">Hull City vs Liverpool (MW17)</title>
+    <desc lang="en">Premier League 2026/27 · The 35th season of the Premier League sees Arsenal defend its title against a host of teams keen for glory themselves. 20 teams are in the mix but only 1 champion will emerge ultimately.</desc>
+    <category lang="en">Sport</category>
+  </programme>
+  <programme start="20261227020000 +0000" stop="20261227040000 +0000" channel="HubPremier2.sg">
+    <title lang="en">Newcastle United vs Manchester City (MW17)</title>
     <desc lang="en">Premier League 2026/27 · The 35th season of the Premier League sees Arsenal defend its title against a host of teams keen for glory themselves. 20 teams are in the mix but only 1 champion will emerge ultimately.</desc>
     <category lang="en">Sport</category>
   </programme>
