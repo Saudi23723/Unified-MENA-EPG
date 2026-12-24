@@ -464,8 +464,23 @@ object Api {
                     .use { r -> parse(r.body!!.byteStream()) }
             } ?: emptyList()
         } catch (e: Exception) { emptyList() }
+        list = own247(c, list)
         epg[k] = now to list
         return list
+    }
+
+    /** a round-the-clock channel whose provider guide carries another channel's name (owner, 23 Dec 2026: "AR: ضيعة
+     *  ضايعة 2" showed "العتاولة 2", "AR: عيلة سبع نجوم" showed "معاوية", each block described only "24/7"): when every
+     *  block is such a placeholder under one name that is not this channel's, the blocks keep their times and take
+     *  this channel's own name; a real guide (any block with another description) is left alone */
+    private fun own247(c: Channel, list: List<Program>): List<Program> {
+        if (list.isEmpty()) return list
+        val tag = Regex("^\\s*(program\\s*)?24\\s*/\\s*7\\s*$", RegexOption.IGNORE_CASE)
+        if (!list.all { tag.matches(it.desc) }) return list
+        val names = list.map { it.title.trim() }.toSet()
+        if (names.size != 1 || baseName(names.first()) == baseName(c.name)) return list
+        val own = c.name.replace(rPrefix, "").trim().ifEmpty { return list }
+        return list.map { Program(it.start, it.stop, own, it.desc) }
     }
 
     private fun fromRepo(c: Channel): List<Program>? {
