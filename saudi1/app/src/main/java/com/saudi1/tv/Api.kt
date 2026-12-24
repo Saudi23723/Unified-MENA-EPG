@@ -157,6 +157,11 @@ object Api {
         n > 0
     } catch (e: Exception) { false }
 
+    /** the playlist's groups as they were when this version was made, inside the app itself: needs no server at all */
+    private fun packed(): ByteArray? = try {
+        App.app.assets.open("groups/" + Prefs.playlist + ".json").use { it.readBytes() }.takeIf { hasGroups(it) }
+    } catch (e: Exception) { null }
+
     /** a list of this playlist straight from the repository, null when it is not there */
     private fun ownList(file: String): ByteArray? = try {
         val pl = Prefs.playlist
@@ -169,6 +174,8 @@ object Api {
         val cf = cache("live_categories.json"); val sf = cache("live_streams.json")
         if (cached) {
             if (!cf.exists() || !sf.exists()) return false
+            // a copy saved while the groups came empty (every group "Other") is put right before it shows
+            if (!hasGroups(cf.readBytes())) (packed() ?: ownList("live_categories.json")?.takeIf { hasGroups(it) })?.let { cf.writeBytes(it) }
             build(cf.inputStream(), sf.inputStream())
             return true
         }
@@ -187,6 +194,7 @@ object Api {
         if (!hasGroups(cats)) cats = ownList("live_categories.json")?.takeIf { hasGroups(it) }
         if (tmp.length() < 50) ownList("live_streams.json")?.takeIf { it.size > 50 }?.let { tmp.writeBytes(it) }
         if (cats == null && cf.exists()) cats = cf.readBytes().takeIf { hasGroups(it) }
+        if (cats == null) cats = packed()
         if (cats == null) { tmp.delete(); throw (catsErr ?: java.io.IOException("no groups")) }
         val c = cats!!
         if (!tmp.exists() && !(cf.exists() && sf.exists())) throw (strErr ?: java.io.IOException("no channels"))

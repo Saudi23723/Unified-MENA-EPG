@@ -33,6 +33,12 @@ jobs:
           V=$(grep "^$M+" /tmp/ff.txt | tail -1)
           echo "media3 $M -> ffmpeg decoder '$V'"
           echo "FFMPEG_VER=$V" >> $GITHUB_ENV
+      - name: Every playlist's groups, inside the app
+        # so a server that answers empty never turns the groups into "Other" (24 Dec 2026)
+        run: |
+          mkdir -p saudi1/app/src/main/assets/groups
+          for f in xtream/*/live_categories.json; do cp "$f" "saudi1/app/src/main/assets/groups/$(basename "$(dirname "$f")").json"; done
+          ls -la saudi1/app/src/main/assets/groups; [ -s saudi1/app/src/main/assets/groups/strong.json ]
       - name: Build
         env:
           BUILD_NUMBER: ${{ github.run_number }}
