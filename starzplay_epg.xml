@@ -263,7 +263,7 @@
     <display-name>VIP: AD SPORT FIGHT ᴿᴬᵂ</display-name>
     <icon src="https://starzplay-img-prod-ssl.akamaized.net/prd-peg-data/default/images/logos/live/v2/adfight/active/148e429d490678b682f11eb5046f99ca.png" />
   </channel>
-  <programme start="20261223055500 +0000" stop="20261223071500 +0000" channel="Starz_admnadsports1">
+  <programme start="20261223061000 +0000" stop="20261223071500 +0000" channel="Starz_admnadsports1">
     <title lang="en">ADNOC Pro League 2026-2027</title>
     <desc lang="en">ADNOC Pro League 2026-2027</desc>
     <category lang="en">Sport</category>
@@ -659,7 +659,7 @@
     <category lang="en">Sport</category>
     <icon src="http://mena-img-cdn-lb.aws.playco.com/admn-ingest-inhouse/ADMNADSPORTS1Y2025MAR/ADMNADSPORTS1Y2025MAR-landscape-poster-v1.jpg" />
   </programme>
-  <programme start="20261223055500 +0000" stop="20261223074500 +0000" channel="Starz_admnadsports2">
+  <programme start="20261223061000 +0000" stop="20261223074500 +0000" channel="Starz_admnadsports2">
     <title lang="en">Ghayathi Falconary Championship 2026</title>
     <desc lang="en">Ghayathi Falconary Championship 2026</desc>
     <category lang="en">Sport</category>
@@ -923,7 +923,7 @@
     <category lang="en">Sport</category>
     <icon src="http://mena-img-cdn-lb.aws.playco.com/admn-ingest-inhouse/ADMNADSPORTS2Y2025MAR/ADMNADSPORTS2Y2025MAR-landscape-poster-v1.jpg" />
   </programme>
-  <programme start="20261223055500 +0000" stop="20261223071500 +0000" channel="Starz_starzplaysports1">
+  <programme start="20261223061000 +0000" stop="20261223071500 +0000" channel="Starz_starzplaysports1">
     <title lang="en">Torino X Cagliari - Serie A</title>
     <title lang="ar">تورينو × كالياري - الدوري الإيطالي</title>
     <desc lang="en">Get ready for the excitement of Serie A, as Italy’s top clubs battle for the Scudetto, European qualification, and survival in the fight against relegation.</desc>
@@ -1481,7 +1481,13 @@
     <category lang="en">Sport</category>
     <icon src="https://starzplay-epg-prod-ssl.akamaized.net/poster_streaming/EPG534880_landscape10-5cd11f7a-e3e3-4f71-b1b6-cd124a55b729.jpg" />
   </programme>
-  <programme start="20261223055500 +0000" stop="20261223064800 +0000" channel="Starz_golflife">
+  <programme start="20261227060000 +0000" stop="20261227070000 +0000" channel="Starz_starzplaysports1">
+    <title lang="en">StarzPLAY Sports 1</title>
+    <desc lang="en">Sports coverage from around the globe.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://starzplay-epg-prod-ssl.akamaized.net/poster_streaming/EPG534880_landscape10-5cd11f7a-e3e3-4f71-b1b6-cd124a55b729.jpg" />
+  </programme>
+  <programme start="20261223061000 +0000" stop="20261223064800 +0000" channel="Starz_golflife">
     <title lang="en">Arnold Palmer Invitational - PGA Tour Highlights</title>
     <title lang="ar">بي جي إيه تور</title>
     <desc lang="en">S2026 , E48 : The host presents the PGA Tour's most exciting moments, featuring standout shots and thrilling finishes from top golfers and major tournaments throughout the season.</desc>
@@ -2009,14 +2015,7 @@
     <category lang="en">Sport</category>
     <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/aVwv7lIK.jpg" />
   </programme>
-  <programme start="20261223055500 +0000" stop="20261223055700 +0000" channel="Starz_cricbuzz1">
-    <title lang="en">1st T20: India vs. Sri Lanka - T20 Cricket</title>
-    <title lang="ar">تي٢٠ كريكيت</title>
-    <desc lang="en">S2026 , Ep.1st T20: India vs. Sri Lanka : Professional players from different cricketing teams play in the Twenty20 format, competing against each other to win the match.</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/fWTPPMwI.jpg" />
-  </programme>
-  <programme start="20261223055700 +0000" stop="20261223062900 +0000" channel="Starz_cricbuzz1">
+  <programme start="20261223061000 +0000" stop="20261223062900 +0000" channel="Starz_cricbuzz1">
     <title lang="en">Cricbuzz Live - LIVE</title>
     <title lang="ar">كريكباز لايف - مباشر</title>
     <desc lang="en">Cricbuzz Live - LIVE</desc>
@@ -2418,7 +2417,7 @@
   <programme start="20261224202600 +0000" stop="20261224205000 +0000" channel="Starz_cricbuzz1">
     <title lang="en">2nd T20: India vs. Sri Lanka - T20 Cricket</title>
     <title lang="ar">تي٢٠ كريكيت</title>
-    <desc lang="en">S2026 , Ep.2nd T20: India vs. Sri Lanka : Professional players from different cricketing teams play in the Twenty20 format, competing against each other to win the match.</desc>
+    <desc lang="en">S2026 , Ep.2nd T20: India vs. Sri Lanka : Professional cricket teams of India and Sri Lanka compete against each other in the second T20 match to win the title.</desc>
     <category lang="en">Sport</category>
     <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/fWTPPMwI.jpg" />
   </programme>
@@ -2536,7 +2535,7 @@
   <programme start="20261225052400 +0000" stop="20261225054800 +0000" channel="Starz_cricbuzz1">
     <title lang="en">2nd T20: India vs. Sri Lanka - T20 Cricket</title>
     <title lang="ar">تي٢٠ كريكيت</title>
-    <desc lang="en">S2026 , Ep.2nd T20: India vs. Sri Lanka : Professional players from different cricketing teams play in the Twenty20 format, competing against each other to win the match.</desc>
+    <desc lang="en">S2026 , Ep.2nd T20: India vs. Sri Lanka : Professional cricket teams of India and Sri Lanka compete against each other in the second T20 match to win the title.</desc>
     <category lang="en">Sport</category>
     <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/fWTPPMwI.jpg" />
   </programme>
@@ -2571,7 +2570,7 @@
   <programme start="20261225073200 +0000" stop="20261225075600 +0000" channel="Starz_cricbuzz1">
     <title lang="en">2nd T20: India vs. Sri Lanka - T20 Cricket</title>
     <title lang="ar">تي٢٠ كريكيت</title>
-    <desc lang="en">S2026 , Ep.2nd T20: India vs. Sri Lanka : Professional players from different cricketing teams play in the Twenty20 format, competing against each other to win the match.</desc>
+    <desc lang="en">S2026 , Ep.2nd T20: India vs. Sri Lanka : Professional cricket teams of India and Sri Lanka compete against each other in the second T20 match to win the title.</desc>
     <category lang="en">Sport</category>
     <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/fWTPPMwI.jpg" />
   </programme>
@@ -2585,7 +2584,7 @@
   <programme start="20261225092500 +0000" stop="20261225094900 +0000" channel="Starz_cricbuzz1">
     <title lang="en">2nd T20: India vs. Sri Lanka - T20 Cricket</title>
     <title lang="ar">تي٢٠ كريكيت</title>
-    <desc lang="en">S2026 , Ep.2nd T20: India vs. Sri Lanka : Professional players from different cricketing teams play in the Twenty20 format, competing against each other to win the match.</desc>
+    <desc lang="en">S2026 , Ep.2nd T20: India vs. Sri Lanka : Professional cricket teams of India and Sri Lanka compete against each other in the second T20 match to win the title.</desc>
     <category lang="en">Sport</category>
     <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/fWTPPMwI.jpg" />
   </programme>
@@ -2627,7 +2626,7 @@
   <programme start="20261225115600 +0000" stop="20261225122100 +0000" channel="Starz_cricbuzz1">
     <title lang="en">2nd T20: India vs. Sri Lanka - T20 Cricket</title>
     <title lang="ar">تي٢٠ كريكيت</title>
-    <desc lang="en">S2026 , Ep.2nd T20: India vs. Sri Lanka : Professional players from different cricketing teams play in the Twenty20 format, competing against each other to win the match.</desc>
+    <desc lang="en">S2026 , Ep.2nd T20: India vs. Sri Lanka : Professional cricket teams of India and Sri Lanka compete against each other in the second T20 match to win the title.</desc>
     <category lang="en">Sport</category>
     <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/fWTPPMwI.jpg" />
   </programme>
@@ -2676,7 +2675,7 @@
   <programme start="20261225151200 +0000" stop="20261225153600 +0000" channel="Starz_cricbuzz1">
     <title lang="en">2nd T20: India vs. Sri Lanka - T20 Cricket</title>
     <title lang="ar">تي٢٠ كريكيت</title>
-    <desc lang="en">S2026 , Ep.2nd T20: India vs. Sri Lanka : Professional players from different cricketing teams play in the Twenty20 format, competing against each other to win the match.</desc>
+    <desc lang="en">S2026 , Ep.2nd T20: India vs. Sri Lanka : Professional cricket teams of India and Sri Lanka compete against each other in the second T20 match to win the title.</desc>
     <category lang="en">Sport</category>
     <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/fWTPPMwI.jpg" />
   </programme>
@@ -2697,7 +2696,7 @@
   <programme start="20261225163200 +0000" stop="20261225165600 +0000" channel="Starz_cricbuzz1">
     <title lang="en">2nd T20: India vs. Sri Lanka - T20 Cricket</title>
     <title lang="ar">تي٢٠ كريكيت</title>
-    <desc lang="en">S2026 , Ep.2nd T20: India vs. Sri Lanka : Professional players from different cricketing teams play in the Twenty20 format, competing against each other to win the match.</desc>
+    <desc lang="en">S2026 , Ep.2nd T20: India vs. Sri Lanka : Professional cricket teams of India and Sri Lanka compete against each other in the second T20 match to win the title.</desc>
     <category lang="en">Sport</category>
     <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/fWTPPMwI.jpg" />
   </programme>
@@ -2711,7 +2710,7 @@
   <programme start="20261225182400 +0000" stop="20261225184800 +0000" channel="Starz_cricbuzz1">
     <title lang="en">2nd T20: India vs. Sri Lanka - T20 Cricket</title>
     <title lang="ar">تي٢٠ كريكيت</title>
-    <desc lang="en">S2026 , Ep.2nd T20: India vs. Sri Lanka : Professional players from different cricketing teams play in the Twenty20 format, competing against each other to win the match.</desc>
+    <desc lang="en">S2026 , Ep.2nd T20: India vs. Sri Lanka : Professional cricket teams of India and Sri Lanka compete against each other in the second T20 match to win the title.</desc>
     <category lang="en">Sport</category>
     <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/fWTPPMwI.jpg" />
   </programme>
@@ -2865,7 +2864,7 @@
   <programme start="20261226061800 +0000" stop="20261226064200 +0000" channel="Starz_cricbuzz1">
     <title lang="en">2nd T20: India vs. Sri Lanka - T20 Cricket</title>
     <title lang="ar">تي٢٠ كريكيت</title>
-    <desc lang="en">S2026 , Ep.2nd T20: India vs. Sri Lanka : Professional players from different cricketing teams play in the Twenty20 format, competing against each other to win the match.</desc>
+    <desc lang="en">S2026 , Ep.2nd T20: India vs. Sri Lanka : Professional cricket teams of India and Sri Lanka compete against each other in the second T20 match to win the title.</desc>
     <category lang="en">Sport</category>
     <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/fWTPPMwI.jpg" />
   </programme>
@@ -2893,7 +2892,7 @@
   <programme start="20261226141700 +0000" stop="20261226143900 +0000" channel="Starz_cricbuzz1">
     <title lang="en">2nd T20: India vs. Sri Lanka - T20 Cricket</title>
     <title lang="ar">تي٢٠ كريكيت</title>
-    <desc lang="en">S2026 , Ep.2nd T20: India vs. Sri Lanka : Professional players from different cricketing teams play in the Twenty20 format, competing against each other to win the match.</desc>
+    <desc lang="en">S2026 , Ep.2nd T20: India vs. Sri Lanka : Professional cricket teams of India and Sri Lanka compete against each other in the second T20 match to win the title.</desc>
     <category lang="en">Sport</category>
     <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/fWTPPMwI.jpg" />
   </programme>
@@ -3058,7 +3057,7 @@
     <category lang="en">Sport</category>
     <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p31910844_b_h8_aa.jpg" />
   </programme>
-  <programme start="20261223055500 +0000" stop="20261223061500 +0000" channel="Starz_starzplaysports2">
+  <programme start="20261223061000 +0000" stop="20261223061500 +0000" channel="Starz_starzplaysports2">
     <title lang="en">Lecce X Inter Milan - Serie A</title>
     <title lang="ar">ليتشي × إنتر ميلان - الدوري الإيطالي</title>
     <desc lang="en">Get ready for the excitement of Serie A, as Italy’s top clubs battle for the Scudetto, European qualification, and survival in the fight against relegation.</desc>
@@ -3617,7 +3616,13 @@
     <category lang="en">Sport</category>
     <icon src="https://starzplay-epg-prod-ssl.akamaized.net/poster_streaming/EPG534883_landscape10-e05946c0-4a16-41e7-815a-fb6510e3c15b.jpg" />
   </programme>
-  <programme start="20261223055500 +0000" stop="20261223073500 +0000" channel="Starz_starzplaysport1">
+  <programme start="20261227060000 +0000" stop="20261227070000 +0000" channel="Starz_starzplaysports2">
+    <title lang="en">StarzPLAY Sports 2</title>
+    <desc lang="en">Sports coverage from around the globe.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://starzplay-epg-prod-ssl.akamaized.net/poster_streaming/EPG534883_landscape10-e05946c0-4a16-41e7-815a-fb6510e3c15b.jpg" />
+  </programme>
+  <programme start="20261223061000 +0000" stop="20261223073500 +0000" channel="Starz_starzplaysport1">
     <title lang="en">AEW Worlds End - AEW Full Gear</title>
     <title lang="ar">ايه إي دبليو وورلدز إند - ايه إي دبليو فل قير</title>
     <desc lang="en">A world-class roster of diverse male and female wrestlers give fans a new wrestling experience for the first time in 20 years.</desc>
@@ -4191,7 +4196,14 @@
     <category lang="en">Sport</category>
     <icon src="https://starzplay-epg-prod-ssl.akamaized.net/poster_streaming/EPG534901_landscape10-1111f53a-9d65-4bb1-a282-273643a14ebc.jpg" />
   </programme>
-  <programme start="20261223055500 +0000" stop="20261223063000 +0000" channel="Starz_adsportsasia01">
+  <programme start="20261227060000 +0000" stop="20261227070000 +0000" channel="Starz_starzplaysport1">
+    <title lang="en">Starzplay Sports 3</title>
+    <title lang="ar">ستارزبلاي سبورتس 3</title>
+    <desc lang="en">Sports coverage from around the globe.</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://starzplay-epg-prod-ssl.akamaized.net/poster_streaming/EPG534901_landscape10-1111f53a-9d65-4bb1-a282-273643a14ebc.jpg" />
+  </programme>
+  <programme start="20261223061000 +0000" stop="20261223063000 +0000" channel="Starz_adsportsasia01">
     <title lang="en">Liwa Tal Mereb Festival</title>
     <title lang="ar">مهرجان ليوا تل مرعب</title>
     <desc lang="en">Follow the latest events from the Liwa Tal Mereb Festival.</desc>
@@ -4870,14 +4882,14 @@
     <category lang="en">Sport</category>
     <icon src="https://starzplay-epg-prod-ssl.akamaized.net/poster_streaming/EPG519746_landscape10-6f14e6aa-a693-4c54-8991-7b9457b51fa3.jpg" />
   </programme>
-  <programme start="20261223055500 +0000" stop="20261223060000 +0000" channel="Starz_criclife1">
-    <title lang="en">ICC Cricket 360</title>
-    <title lang="ar">آي سي سي كريكيت ٣٦٠</title>
-    <desc lang="en">A comprehensive and detailed insight into the latest news related to cricket, players and tournaments including T20 and ODI matches.</desc>
+  <programme start="20261227060000 +0000" stop="20261227070000 +0000" channel="Starz_adsportsasia01">
+    <title lang="en">Abu Dhabi Sports Asia 1</title>
+    <title lang="ar">أبوظبي الرياضية آسيا 1</title>
+    <desc lang="en">Sports coverage from around the globe.</desc>
     <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/qhMTsLhi.jpg" />
+    <icon src="https://starzplay-epg-prod-ssl.akamaized.net/poster_streaming/EPG519746_landscape10-6f14e6aa-a693-4c54-8991-7b9457b51fa3.jpg" />
   </programme>
-  <programme start="20261223060000 +0000" stop="20261223070000 +0000" channel="Starz_criclife1">
+  <programme start="20261223061000 +0000" stop="20261223070000 +0000" channel="Starz_criclife1">
     <title lang="en">ICC Men's ODI World Cup 2023 : Bangladesh vs. Sri Lanka - Kick-Off Classics</title>
     <desc lang="en">ICC Men's ODI World Cup 2023 : Bangladesh vs. Sri Lanka - Kick-Off Classics</desc>
     <category lang="en">Sport</category>
@@ -5427,14 +5439,7 @@
     <category lang="en">Sport</category>
     <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/qhMTsLhi.jpg" />
   </programme>
-  <programme start="20261223055500 +0000" stop="20261223060000 +0000" channel="Starz_criclife3">
-    <title lang="en">1st Test: South Africa vs. England - Test Cricket</title>
-    <title lang="ar">تست كريكيت</title>
-    <desc lang="en">Professional cricket teams from around the world compete against each other to emerge victorious in various Test matches.</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/WklLHqAg.jpg" />
-  </programme>
-  <programme start="20261223060000 +0000" stop="20261223062400 +0000" channel="Starz_criclife3">
+  <programme start="20261223061000 +0000" stop="20261223062400 +0000" channel="Starz_criclife3">
     <title lang="en">International League T20: Qualifier 2 - Teams TBA - T20 Cricket</title>
     <title lang="ar">تي٢٠ كريكيت</title>
     <desc lang="en">S2026 , Ep.International League T20: Qualifier 2 - Teams TBA : Professional players from different cricketing teams play in the Twenty20 format, competing against each other to win the match.</desc>
@@ -6421,14 +6426,7 @@
     <category lang="en">Sport</category>
     <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/WklLHqAg.jpg" />
   </programme>
-  <programme start="20261223055500 +0000" stop="20261223060000 +0000" channel="Starz_adsportsasia02">
-    <title lang="en">Meydan Flat Races - UAE Flat Races</title>
-    <title lang="ar">سباقات الميدان - سباقات الإمارات للفروسية</title>
-    <desc lang="en">Stay tuned to the UAE Flat Races horse racings.</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://starzplay-epg-prod-ssl.akamaized.net/poster_streaming/EPG53658_landscape10_MASTER286097.jpg" />
-  </programme>
-  <programme start="20261223060000 +0000" stop="20261223080000 +0000" channel="Starz_adsportsasia02">
+  <programme start="20261223061000 +0000" stop="20261223080000 +0000" channel="Starz_adsportsasia02">
     <title lang="en">EAHS National Arabian Horse Championship</title>
     <title lang="ar">بطولة جمعية الإمارات للخيول العربية</title>
     <desc lang="en">Don't miss all the action from the EAHS National Arabian Horse Championship.</desc>
@@ -7072,13 +7070,14 @@
     <category lang="en">Sport</category>
     <icon src="https://starzplay-epg-prod-ssl.akamaized.net/poster_streaming/EPG519745_landscape10-34aa5344-9cac-4b81-849f-3cf7e27b65cf.jpg" />
   </programme>
-  <programme start="20261223055500 +0000" stop="20261223060000 +0000" channel="Starz_redbulltv">
-    <title lang="en">Red Bull TV</title>
-    <desc lang="en">Red Bull TV takes you directly into the real-world communities, personalities and moments that push the boundaries of sports and culture.</desc>
+  <programme start="20261227060000 +0000" stop="20261227070000 +0000" channel="Starz_adsportsasia02">
+    <title lang="en">Abu Dhabi Sports Asia 2</title>
+    <title lang="ar">أبوظبي الرياضية آسيا 2</title>
+    <desc lang="en">Sports coverage from around the globe.</desc>
     <category lang="en">Sport</category>
-    <icon src="https://evisioneand.com/image/catalog/user-8/Red Bull TV_1920x1080.jpg" />
+    <icon src="https://starzplay-epg-prod-ssl.akamaized.net/poster_streaming/EPG519745_landscape10-34aa5344-9cac-4b81-849f-3cf7e27b65cf.jpg" />
   </programme>
-  <programme start="20261223060000 +0000" stop="20261223070000 +0000" channel="Starz_redbulltv">
+  <programme start="20261223061000 +0000" stop="20261223070000 +0000" channel="Starz_redbulltv">
     <title lang="en">Red Bull TV</title>
     <desc lang="en">Red Bull TV takes you directly into the real-world communities, personalities and moments that push the boundaries of sports and culture.</desc>
     <category lang="en">Sport</category>
@@ -7654,13 +7653,13 @@
     <category lang="en">Sport</category>
     <icon src="https://evisioneand.com/image/catalog/user-8/Red Bull TV_1920x1080.jpg" />
   </programme>
-  <programme start="20261223055500 +0000" stop="20261223060000 +0000" channel="Starz_daznringside">
-    <title lang="en">To Be Announced</title>
-    <desc lang="en">Program information is not yet available</desc>
+  <programme start="20261227060000 +0000" stop="20261227070000 +0000" channel="Starz_redbulltv">
+    <title lang="en">Red Bull TV</title>
+    <desc lang="en">Red Bull TV takes you directly into the real-world communities, personalities and moments that push the boundaries of sports and culture.</desc>
     <category lang="en">Sport</category>
-    <icon src="https://d2fw02wfy9kwvd.cloudfront.net/evision/epg/920X1080/DAZN%20Ringside%201920x1080.jpg" />
+    <icon src="https://evisioneand.com/image/catalog/user-8/Red Bull TV_1920x1080.jpg" />
   </programme>
-  <programme start="20261223060000 +0000" stop="20261223090000 +0000" channel="Starz_daznringside">
+  <programme start="20261223061000 +0000" stop="20261223090000 +0000" channel="Starz_daznringside">
     <title lang="en">To Be Announced</title>
     <desc lang="en">Program information is not yet available</desc>
     <category lang="en">Sport</category>
@@ -7852,7 +7851,13 @@
     <category lang="en">Sport</category>
     <icon src="https://d2fw02wfy9kwvd.cloudfront.net/evision/epg/920X1080/DAZN%20Ringside%201920x1080.jpg" />
   </programme>
-  <programme start="20261223055500 +0000" stop="20261223061428 +0000" channel="Starz_fifaplus">
+  <programme start="20261227060000 +0000" stop="20261227090000 +0000" channel="Starz_daznringside">
+    <title lang="en">To Be Announced</title>
+    <desc lang="en">Program information is not yet available</desc>
+    <category lang="en">Sport</category>
+    <icon src="https://d2fw02wfy9kwvd.cloudfront.net/evision/epg/920X1080/DAZN%20Ringside%201920x1080.jpg" />
+  </programme>
+  <programme start="20261223061000 +0000" stop="20261223061428 +0000" channel="Starz_fifaplus">
     <title lang="en">All Goals | FIFA Women's World Cup Australia &amp; New Zealand 2023™</title>
     <desc lang="en">Watch all goals scored so far at the FIFA Women's World Cup Australia &amp; New Zealand 2023™.</desc>
     <category lang="en">Sport</category>
@@ -8194,14 +8199,7 @@
     <category lang="en">Sport</category>
     <icon src="https://partner-upload-assets.wurl.com/sysdata_s_p_a/123260.jpg" />
   </programme>
-  <programme start="20261223055500 +0000" stop="20261223060000 +0000" channel="Starz_criclifewoman">
-    <title lang="en">2024: England vs. West Indies - ICC Women's T20 World Cup Highlights</title>
-    <title lang="ar">آي سي سي وومنز تي٢٠ ورلد كب هايلايتس</title>
-    <desc lang="en">Highlights of the matches played in the ICC Women's T20 World Cup, wherein the national women's cricket teams compete to win the trophy.</desc>
-    <category lang="en">Sport</category>
-    <icon src="https://mena-img-epg-cdn-lb.aws.playco.com/assets/p33171723_b_h10_ab.jpg" />
-  </programme>
-  <programme start="20261223060000 +0000" stop="20261223065100 +0000" channel="Starz_criclifewoman">
+  <programme start="20261223061000 +0000" stop="20261223065100 +0000" channel="Starz_criclifewoman">
     <title lang="en">2025: South Africa vs Pakistan - ICC Women's Cricket World Cup Highlights</title>
     <title lang="ar">آي سي سي وومنز ورلد كب كريكيت</title>
     <desc lang="en">Women's cricket teams from various countries compete against each other to emerge victorious at the ICC Women's Cricket World Cup.</desc>
@@ -8802,7 +8800,7 @@
     <category lang="en">Sport</category>
     <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/H9DhuVsS.jpg" />
   </programme>
-  <programme start="20261223055500 +0000" stop="20261223063000 +0000" channel="Starz_abudhabisportshdr">
+  <programme start="20261223061000 +0000" stop="20261223063000 +0000" channel="Starz_abudhabisportshdr">
     <title lang="en">Abu Dhabi Sports HDR</title>
     <desc lang="en">Abu Dhabi Sports HDR</desc>
     <category lang="en">Sport</category>
@@ -9384,13 +9382,7 @@
     <category lang="en">Sport</category>
     <icon src="https://d21egrkhbash7t.cloudfront.net/dasimages/channel/landscape/1056x594/xVZXeYBL.jpg" />
   </programme>
-  <programme start="20261223055500 +0000" stop="20261223060000 +0000" channel="Starz_admnyastv">
-    <title lang="en">Program : Saheel 2026-2027</title>
-    <desc lang="en">Program : Saheel 2026-2027</desc>
-    <category lang="en">Sport</category>
-    <icon src="http://mena-img-cdn-lb.aws.playco.com/admn-ingest-inhouse/ADMNYASY2025MAR/ADMNYASY2025MAR-landscape-poster-v1.jpg" />
-  </programme>
-  <programme start="20261223060000 +0000" stop="20261223080000 +0000" channel="Starz_admnyastv">
+  <programme start="20261223061000 +0000" stop="20261223080000 +0000" channel="Starz_admnyastv">
     <title lang="en">Special Program: FEI Endurance World Championship</title>
     <desc lang="en">Special Program: FEI Endurance World Championship 2026</desc>
     <category lang="en">Sport</category>
@@ -9822,7 +9814,7 @@
     <category lang="en">Sport</category>
     <icon src="http://mena-img-cdn-lb.aws.playco.com/admn-ingest-inhouse/ADMNYASY2025MAR/ADMNYASY2025MAR-landscape-poster-v1.jpg" />
   </programme>
-  <programme start="20261223055500 +0000" stop="20261223094000 +0000" channel="Starz_adfight">
+  <programme start="20261223061000 +0000" stop="20261223094000 +0000" channel="Starz_adfight">
     <title lang="en">AD World Professional Jiu Jitsu Championship 2026</title>
     <desc lang="en">AD World Professional Jiu Jitsu Championship 2026 (18th Edition )</desc>
     <category lang="en">Sport</category>
