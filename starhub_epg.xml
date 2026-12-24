@@ -24,11 +24,6 @@
     <display-name lang="en">Hub Premier 6</display-name>
     <icon src="https://poster.starhubgo.com/Linear_Channels2/226_1920x1080_HTV.png?w=272" />
   </channel>
-  <programme start="20261223130000 +0000" stop="20261223140000 +0000" channel="HubPremier1.sg">
-    <title lang="en">GENERATION xG - MON 21 DEC</title>
-    <desc lang="en">A deep dive into the tactical trends and statistical insights of modern football, with input from players, managers and data experts.</desc>
-    <category lang="en">Sport</category>
-  </programme>
   <programme start="20261223140000 +0000" stop="20261223150000 +0000" channel="HubPremier1.sg">
     <title lang="en">REVIEW - MW16</title>
     <desc lang="en">An extensive recap of Matchweek 16, showcasing the thrills, spills and major talking points from each Premier League fixture.</desc>
@@ -654,6 +649,11 @@
     <desc lang="en">Frank Lampard faces his former club as Coventry City host Chelsea in the early kick off. That's followed by Manchester United against Nottingham Forest and Crystal Palace taking on Arsenal.</desc>
     <category lang="en">Sport</category>
   </programme>
+  <programme start="20261227135000 +0000" stop="20261227162000 +0000" channel="HubPremier1.sg">
+    <title lang="en">Coventry City v Chelsea (MW17) (271226)</title>
+    <desc lang="en">This is the first meeting between Coventry and Chelsea in all competitions since March 2009, a 2-0 win for the Blues in the FA Cup quarter-final.</desc>
+    <category lang="en">Sport</category>
+  </programme>
   <programme start="20261223100000 +0000" stop="20261223160000 +0000" channel="HubPremier2.sg">
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
@@ -821,6 +821,11 @@
   <programme start="20261227120000 +0000" stop="20261227140000 +0000" channel="HubPremier2.sg">
     <title lang="en">Hull City vs Liverpool (MW17)</title>
     <desc lang="en">Premier League 2026/27 · Hull have won their last three Premier League home games against Liverpool – the last team to win four in a row against the Reds were Manchester United between 2010 and 2013.</desc>
+    <category lang="en">Sport</category>
+  </programme>
+  <programme start="20261227140000 +0000" stop="20261227160000 +0000" channel="HubPremier2.sg">
+    <title lang="en">Newcastle United vs Manchester City (MW17)</title>
+    <desc lang="en">Premier League 2026/27 · Newcastle have won just one of their last 14 Premier League games against Man City (D3 L10), though it was in this exact fixture last season (2-1).</desc>
     <category lang="en">Sport</category>
   </programme>
   <programme start="20261223100000 +0000" stop="20261223160000 +0000" channel="HubPremier3.sg">
