@@ -1,16 +1,30 @@
 name: check site
 # a quick look from outside at how a web address answers (owner's own domain saudi1tv.uk, 18 Dec 2026)
+# lists=1: every playlist's own list of groups (and Strong's / Dream4k's channels, which never ask the provider),
+# 6 rounds: how many items each time (24 Dec 2026: an empty list made every group "Other")
 on:
   workflow_dispatch:
     inputs:
       url:
         description: address
         default: http://saudi1tv.uk/tv/
+      lists:
+        description: "1 = check every playlist's lists"
+        default: "0"
 jobs:
   look:
     runs-on: ubuntu-latest
     steps:
-      - run: |
+      - if: inputs.lists != '1'
+        run: |
           for u in "${{ inputs.url }}" "https://saudi1tv.uk/tv/" "http://saudi1tv.uk/"; do
             echo "== $u"; curl -sS -m 20 -o /tmp/b -D - "$u" | head -12; head -c 300 /tmp/b; echo
+          done
+      - if: inputs.lists == '1'
+        run: |
+          one() { c=$(curl -sS -m 40 -o /tmp/b -w '%{http_code}' "https://$1.1saifsaudi.workers.dev/player_api.php?username=check&password=check&action=$2"); n=$(python3 -c 'import json;print(len(json.load(open("/tmp/b"))))' 2>/dev/null || echo bad); echo "LIST $1 $2 http=$c items=$n"; }
+          for i in 1 2 3 4 5 6; do
+            for p in strong dream4k argon hydra family4k up1 aroma; do one $p get_live_categories; done
+            for p in strong dream4k; do one $p get_live_streams; done
+            sleep 25
           done
