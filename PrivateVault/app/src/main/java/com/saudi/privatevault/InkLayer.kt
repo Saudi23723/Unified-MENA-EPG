@@ -107,7 +107,7 @@ class InkLayer(ctx: Context, private val file: File) : View(ctx) {
         if (Stylus.erasing(e)) {
             parent?.requestDisallowInterceptTouchEvent(true)
             current = null
-            if (e.actionMasked == MotionEvent.ACTION_DOWN || e.actionMasked == MotionEvent.ACTION_MOVE) erase(e.x, e.y)
+            if (e.actionMasked == MotionEvent.ACTION_DOWN || e.actionMasked == MotionEvent.ACTION_MOVE) Stylus.along(e) { ex, ey -> erase(ex, ey) }
             return true
         }
         if (tool == Tool.NONE) return false
@@ -140,7 +140,7 @@ class InkLayer(ctx: Context, private val file: File) : View(ctx) {
     private fun erase(x: Float, y: Float) {
         val r = 18 * d
         val before = strokes.size
-        strokes.removeAll { s -> val xy = screen(s.pts); (0 until xy.size / 2).any { Math.hypot((xy[2 * it] - x).toDouble(), (xy[2 * it + 1] - y).toDouble()) < r } }
+        strokes.removeAll { s -> Stylus.away(screen(s.pts).toList(), x, y) < r }
         if (strokes.size != before) save()
     }
 

@@ -517,7 +517,7 @@ class InkSheet(ctx: Context) : View(ctx) {
         if (rubbing) {
             when (e.actionMasked) {
                 MotionEvent.ACTION_DOWN -> { parent?.requestDisallowInterceptTouchEvent(true); erase(x, y) }
-                MotionEvent.ACTION_MOVE -> erase(x, y)
+                MotionEvent.ACTION_MOVE -> Stylus.along(e) { ex, ey -> erase(ex, ey) }
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> rubbing = false
             }
             invalidate()

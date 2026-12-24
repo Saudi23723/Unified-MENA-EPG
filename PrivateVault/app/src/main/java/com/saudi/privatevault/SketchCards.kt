@@ -980,7 +980,9 @@ var f=getComputedStyle(e).fill;var fo=getComputedStyle(e).fillOpacity||1;if(f&&f
         }
 
         override fun onTouchEvent(e: MotionEvent): Boolean {
-            if (!on) return false
+            // The pen turned over rubs out even when the pens are put away.
+            if (!on && !(Stylus.turnedOver(e) && strokes.isNotEmpty())) return false
+            if (Stylus.erasing(e)) sel = null
             // Pen only: a finger still scrolls the card.
             if (penOnly && e.actionMasked == MotionEvent.ACTION_DOWN && !Stylus.isPen(e)) return false
             val w = width.toFloat().coerceAtLeast(1f)

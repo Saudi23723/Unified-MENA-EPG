@@ -310,7 +310,7 @@ class ScratchPadActivity : BaseActivity() {
             val list = pages.getOrPut(tab) { ArrayList() }
             when (e.actionMasked) {
                 MotionEvent.ACTION_DOWN -> if (kind == 3 || Stylus.erasing(e)) erase(list, x, y) else cur = arrayListOf(x, y)
-                MotionEvent.ACTION_MOVE -> if (kind == 3 || Stylus.erasing(e)) { cur = null; erase(list, x, y) } else cur?.let { cu ->
+                MotionEvent.ACTION_MOVE -> if (kind == 3 || Stylus.erasing(e)) { cur = null; Stylus.along(e) { ex, ey -> erase(list, ex / width, ey / width) } } else cur?.let { cu ->
                     for (h in 0 until e.historySize) { cu.add(e.getHistoricalX(h) / width); cu.add(e.getHistoricalY(h) / width) }
                     cu.add(x); cu.add(y)
                 }
@@ -328,7 +328,7 @@ class ScratchPadActivity : BaseActivity() {
 
         private fun erase(list: ArrayList<Stroke>, x: Float, y: Float) {
             val r = 16 * d / width
-            val hit = list.filter { s -> (0 until s.pts.size / 2).any { i -> Math.hypot((s.pts[2 * i] - x).toDouble(), (s.pts[2 * i + 1] - y).toDouble()) < r } }
+            val hit = list.filter { s -> Stylus.away(s.pts.asList(), x, y) < r }
             if (hit.isNotEmpty()) { list.removeAll(hit.toSet()); (erased ?: ArrayList<Stroke>().also { erased = it }).addAll(hit) }
         }
     }

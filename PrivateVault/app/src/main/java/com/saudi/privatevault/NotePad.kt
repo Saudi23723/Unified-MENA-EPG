@@ -199,7 +199,7 @@ class NoteCanvas(ctx: Context, val book: NoteBook) : View(ctx) {
                 if (rub) erase(x, y) else current = arrayListOf(x, y)
             }
             MotionEvent.ACTION_MOVE -> {
-                if (rub) { current = null; erase(x, y) }
+                if (rub) { current = null; Stylus.along(e) { ex, ey -> erase((ex - box.left) / scale, (ey - box.top) / scale) } }
                 else current?.let { cur ->
                     for (h in 0 until e.historySize) { cur.add((e.getHistoricalX(h) - box.left) / scale); cur.add((e.getHistoricalY(h) - box.top) / scale) }
                     cur.add(x); cur.add(y)
@@ -222,7 +222,7 @@ class NoteCanvas(ctx: Context, val book: NoteBook) : View(ctx) {
     /** The eraser takes whole strokes it touches, as in most note apps. */
     private fun erase(x: Float, y: Float) {
         val r = 18f
-        val hit = strokes.filter { s -> (0 until s.pts.size / 2).any { i -> Math.hypot((s.pts[2 * i] - x).toDouble(), (s.pts[2 * i + 1] - y).toDouble()) < r + s.width / 2 } }
+        val hit = strokes.filter { s -> Stylus.away(s.pts.asList(), x, y) < r + s.width / 2 }
         if (hit.isNotEmpty()) { strokes.removeAll(hit.toSet()); onChange() }
     }
 

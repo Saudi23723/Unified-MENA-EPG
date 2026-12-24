@@ -151,6 +151,14 @@ class NeonLayer(ctx: Context, var fade: Boolean) : View(ctx) {
     private val path = Path()
 
     override fun onTouchEvent(e: MotionEvent): Boolean {
+        // The pen's eraser end, or its side button.
+        if (Stylus.erasing(e)) {
+            current?.let { strokes.remove(it) }; current = null
+            if (e.actionMasked == MotionEvent.ACTION_DOWN || e.actionMasked == MotionEvent.ACTION_MOVE)
+                Stylus.along(e) { x, y -> strokes.removeAll { Stylus.away(it.pts, x, y) < 18 * d } }
+            invalidate()
+            return true
+        }
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> { current = Stroke(color, arrayListOf(e.x, e.y)).also { strokes.add(it) } }
             MotionEvent.ACTION_MOVE -> current?.let { s ->

@@ -25,8 +25,11 @@ class SignaturePad(act: Activity) : View(act) {
         strokeJoin = Paint.Join.ROUND
     }
     private val guide = Paint().apply { color = 0xFFB0BEC5.toInt(); strokeWidth = act.resources.displayMetrics.density }
-    var empty = true
-        private set
+    /** Each stroke on its own, so the pen's eraser can take one away. */
+    private val strokes = ArrayList<ArrayList<Float>>()
+    val empty get() = strokes.isEmpty()
+
+    private var writing = false
 
     init { setBackgroundColor(0xFFFFFFFF.toInt()) }
 
@@ -38,21 +41,24 @@ class SignaturePad(act: Activity) : View(act) {
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(e: MotionEvent): Boolean {
         parent?.requestDisallowInterceptTouchEvent(true)
+        val r = 16 * resources.displayMetrics.density
         when (e.actionMasked) {
-            MotionEvent.ACTION_DOWN -> { path.moveTo(e.x, e.y); path.lineTo(e.x + 0.5f, e.y); empty = false }
-            MotionEvent.ACTION_MOVE -> {
-                for (h in 0 until e.historySize) path.lineTo(e.getHistoricalX(h), e.getHistoricalY(h))
-                path.lineTo(e.x, e.y)
+            MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE -> when {
+                Stylus.erasing(e) -> { Stylus.along(e) { x, y -> strokes.removeAll { Stylus.away(it, x, y) < r } }; writing = false }
+                e.actionMasked == MotionEvent.ACTION_DOWN -> { strokes.add(arrayListOf(e.x, e.y, e.x + 0.5f, e.y)); writing = true }
+                writing -> strokes.lastOrNull()?.let { s -> Stylus.along(e) { x, y -> s.add(x); s.add(y) } }
             }
-            MotionEvent.ACTION_UP -> path.lineTo(e.x, e.y)
+            MotionEvent.ACTION_UP -> { if (writing) strokes.lastOrNull()?.let { it.add(e.x); it.add(e.y) }; writing = false }
         }
+        path.reset()
+        for (s in strokes) { path.moveTo(s[0], s[1]); for (k in 1 until s.size / 2) path.lineTo(s[2 * k], s[2 * k + 1]) }
         invalidate()
         return true
     }
 
     fun clear() {
         path.reset()
-        empty = true
+        strokes.clear()
         invalidate()
     }
 

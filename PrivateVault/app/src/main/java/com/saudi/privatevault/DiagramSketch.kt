@@ -100,9 +100,11 @@ class DiagramSketch(ctx: Context, private val plane: Bitmap, private val metres:
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(e: MotionEvent): Boolean {
         val pt = PointF(e.x, e.y)
+        // The pen's eraser end, or its side button, rubs out whatever tool is chosen.
+        val rub = tool == Tool.ERASER || Stylus.erasing(e)
         when (e.actionMasked) {
-            MotionEvent.ACTION_DOWN -> if (tool == Tool.ERASER) erase(pt) else current = Mark(tool, color, arrayListOf(pt), pen)
-            MotionEvent.ACTION_MOVE -> if (tool == Tool.ERASER) erase(pt) else current?.let {
+            MotionEvent.ACTION_DOWN -> if (rub) erase(pt) else current = Mark(tool, color, arrayListOf(pt), pen)
+            MotionEvent.ACTION_MOVE -> if (rub) { current = null; Stylus.along(e) { ex, ey -> erase(PointF(ex, ey)) } } else current?.let {
                 if (tool == Tool.PEN || tool == Tool.HIGHLIGHT) it.pts.add(pt)
                 else { if (it.pts.size > 1) it.pts[1] = pt else it.pts.add(pt) }
             }
@@ -116,7 +118,7 @@ class DiagramSketch(ctx: Context, private val plane: Bitmap, private val metres:
     private fun erase(pt: PointF) {
         val r = 22 * d
         marks.removeAll { m ->
-            if (m.pts.size == 1 || m.tool == Tool.PEN || m.tool == Tool.HIGHLIGHT || m.tool == Tool.PLANE) m.pts.any { Math.hypot((it.x - pt.x).toDouble(), (it.y - pt.y).toDouble()) < r }
+            if (m.pts.size == 1 || m.tool == Tool.PEN || m.tool == Tool.HIGHLIGHT || m.tool == Tool.PLANE) Stylus.away(m.pts.flatMap { listOf(it.x, it.y) }, pt.x, pt.y) < r
             else {
                 // Near any point of the straight line between the ends.
                 val a = m.pts.first(); val b = m.pts.last()

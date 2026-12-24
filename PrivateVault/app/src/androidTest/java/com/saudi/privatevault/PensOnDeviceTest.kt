@@ -60,13 +60,13 @@ class PensOnDeviceTest {
     private fun <T> ui(f: () -> T): T { val r = AtomicReference<T>(); ins.runOnMainSync { r.set(f()) }; return r.get() }
 
     /** Fingers, each along its own line, in absolute screen places. */
-    private fun fingers(vararg paths: Pair<FloatArray, FloatArray>, steps: Int = 8, hold: Long = 0) {
+    private fun fingers(vararg paths: Pair<FloatArray, FloatArray>, steps: Int = 8, hold: Long = 0, tool: Int = MotionEvent.TOOL_TYPE_FINGER) {
         val down = SystemClock.uptimeMillis()
-        val props = Array(paths.size) { i -> MotionEvent.PointerProperties().apply { id = i; toolType = MotionEvent.TOOL_TYPE_FINGER } }
+        val props = Array(paths.size) { i -> MotionEvent.PointerProperties().apply { id = i; toolType = tool } }
         fun at(k: Int) = Array(paths.size) { i -> MotionEvent.PointerCoords().apply {
             val (a, b) = paths[i]; x = a[0] + (b[0] - a[0]) * k / steps; y = a[1] + (b[1] - a[1]) * k / steps; pressure = 1f; size = 1f } }
         fun send(action: Int, n: Int, k: Int) {
-            val e = MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, n, props, at(k), 0, 0, 1f, 1f, 0, 0, InputDevice.SOURCE_TOUCHSCREEN, 0)
+            val e = MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, n, props, at(k), 0, 0, 1f, 1f, 0, 0, if (tool == MotionEvent.TOOL_TYPE_FINGER) InputDevice.SOURCE_TOUCHSCREEN else InputDevice.SOURCE_STYLUS or InputDevice.SOURCE_TOUCHSCREEN, 0)
             ins.uiAutomation.injectInputEvent(e, true); e.recycle()
         }
         send(MotionEvent.ACTION_DOWN, 1, 0)
@@ -79,6 +79,8 @@ class PensOnDeviceTest {
     }
     private fun p(x: Number, y: Number) = floatArrayOf(x.toFloat(), y.toFloat())
     private fun drag(a: FloatArray, b: FloatArray) = fingers(a to b)
+    /** The pen turned over, its eraser end on the glass. */
+    private fun rub(a: FloatArray, b: FloatArray) = fingers(a to b, tool = MotionEvent.TOOL_TYPE_ERASER)
     private fun tap(at: FloatArray) = fingers(at to at, steps = 1)
     private fun tap(v: View) { val r = ui { Rect().also { r -> val o = IntArray(2); v.getLocationOnScreen(o); r.set(o[0], o[1], o[0] + v.width, o[1] + v.height) } }; tap(p(r.exactCenterX(), r.exactCenterY())) }
 
@@ -186,6 +188,9 @@ class PensOnDeviceTest {
         fingers(pt(.4, .5) to pt(.3, .5), pt(.6, .5) to pt(.7, .5)); assertEquals("a zoom leaves no point", 1.0, num(web, "strokes.length"), 0.0)
         tap(pt(.5, .4)); assertEquals(2.0, num(web, "strokes.length"), 0.0)
         js(web, "pen.tool=\"pen\""); tap(pt(.3, .3)); shot("fig2d_dot"); assertEquals("the pen's dot", 3.0, num(web, "strokes.length"), 0.0)
+        // A line, and the pen turned over across it: gone, with the writing pen still chosen, and with the hand.
+        js(web, "strokes.push({tool:'line',color:'#d81b1b',size:4,pts:[toChart(innerWidth*.2,innerHeight*.6),toChart(innerWidth*.8,innerHeight*.6)]}),redraw()"); assertEquals(4.0, num(web, "strokes.length"), 0.0)
+        rub(pt(.5, .56), pt(.5, .64)); assertEquals("rubbed out by the pen's end", 3.0, num(web, "strokes.length"), 0.0); note("eraser end: ${js(web, "pen.tool")}")
         press(web, "[data-m=ins]"); shot("fig3_instruments"); press(web, "#insTray [data-i=wind]"); rest(); shot("fig4_wind")
         assertEquals("block", js(web, "getComputedStyle(document.getElementById(\"insBar\")).display"))
         // The app's own flight computer over the figure.
@@ -315,9 +320,14 @@ class PensOnDeviceTest {
         val knot = on(.25, .7); fingers(knot to p(knot[0], knot[1] + 1), hold = 800); rest(); drag(knot, on(.25, .8)); rest(); shot("page9_knot")
         assertEquals(7, strokes()); assertEquals("still three points", 6, last().getJSONArray("p").length())
         tap(on(.8, .15)); rest(); assertEquals("put down, nothing written", 7, strokes())
+        // The pen turned over rubs out whatever tool is chosen, and with Draw closed too.
+        rub(on(.65, .25), on(.65, .35)); rest(); assertEquals("the right angle rubbed out", 6, strokes())
+        val sk = await<View>("sketch") { it.javaClass.simpleName == "SketchView" }
+        fun live(v: Boolean) = ui { sk.javaClass.getMethod("setLive", Boolean::class.javaPrimitiveType).invoke(sk, v) }
+        live(false); rub(on(.25, .5), on(.35, .58)); rest(); shot("page9b_rubbed"); live(true); assertEquals("the stem rubbed out with Draw closed", 5, strokes())
         // The flight computer over the page: 70 turned under the 10, and the red arrow reads 85.7.
         choose("Computer"); val fc = await<FlightComputer>("flight computer") { it is FlightComputer && it.isShown }; settled(fc); shot("page10_computer"); turnTo70(fc, "page11_computer_turned")
-        val r0 = strokes(); assertEquals("nothing written by turning it", 7, r0)
+        val r0 = strokes(); assertEquals("nothing written by turning it", 5, r0)
         dev.setOrientationNatural(); rest(2500); shot("page12_computer_turned_round"); assertTrue("still out on the page drawn again", anywhere<FlightComputer> { it is FlightComputer && it.isShown } != null)
         choose("Computer"); assertTrue("put away", anywhere<FlightComputer> { it is FlightComputer && it.isShown } == null)
         ui { act.finish() }
@@ -444,6 +454,7 @@ class PensOnDeviceTest {
         note("off: ${ui { ink.said }}"); assertTrue(ui { ink.said }.contains("left · Turn") && ui { ink.said }.contains("right →"))
         assertEquals(4, count())
         pick("pen"); tap(at(.6, .6)); rest(300); shot("chart6b_dot"); assertEquals("the pen's dot", 5, count())
+        rub(at(.6, .58), at(.6, .62)); rest(300); assertEquals("the dot rubbed out", 4, count()); tap(at(.6, .6)); rest(300); assertEquals(5, count())
         ui { ink.undo() }; assertEquals(4, count())
         // The right angle among the shapes, and the slide rule over the chart.
         tap(await<View>("map tools") { it.contentDescription == "Tools" && it.isShown }); rest(300); tap(await<View>("shapes") { it.contentDescription == "shape" && it.isShown }); rest(300); shot("chart6c_shapes")

@@ -628,6 +628,7 @@ class StudyBookReaderActivity : BaseActivity() {
         val dlg = android.app.Dialog(this, android.R.style.Theme_Black_NoTitleBar_Fullscreen)
         val box = android.widget.FrameLayout(this).apply { setBackgroundColor(0xFF0B0E13.toInt()) }
         val figureDeck = FlightDeck(this)
+        val rubbing = java.util.concurrent.atomic.AtomicBoolean(false)
         val web = android.webkit.WebView(this).apply {
             setBackgroundColor(0xFF0B0E13.toInt())
             settings.javaScriptEnabled = true
@@ -645,10 +646,15 @@ class StudyBookReaderActivity : BaseActivity() {
                     .put("w", opts.outWidth).put("h", opts.outHeight).put("saved", saved ?: JSONObject()).toString()
                 @android.webkit.JavascriptInterface
                 fun save(state: String) { latest.set(state) }
+                // The page cannot tell the pen's eraser end from its point: it asks.
+                @android.webkit.JavascriptInterface
+                fun rubbing(): Boolean = rubbing.get()
                 // The flight computer, over the figure and under the ✕.
                 @android.webkit.JavascriptInterface
                 fun computer() { runOnUiThread { if (dlg.isShowing) figureDeck.toggle(box, 1) } }
             }, "Kit")
+            // Noted before the page hears of the touch.
+            setOnTouchListener { _, e -> if (e.actionMasked == MotionEvent.ACTION_DOWN || e.actionMasked == MotionEvent.ACTION_MOVE) rubbing.set(Stylus.erasing(e)); false }
             loadUrl("file:///android_asset/chartkit.html")
         }
         box.addView(web, android.widget.FrameLayout.LayoutParams(-1, -1))
@@ -1886,7 +1892,8 @@ class StudyBookReaderActivity : BaseActivity() {
         override fun onHoverEvent(e: MotionEvent) = false
 
         override fun onTouchEvent(e: MotionEvent): Boolean {
-            if (!live) return false
+            // The pen turned over rubs out even when Draw is not open.
+            if (!live && !(Stylus.turnedOver(e) && strokes.isNotEmpty())) return false
             if (penOnly && e.actionMasked == MotionEvent.ACTION_DOWN && e.getToolType(0) != MotionEvent.TOOL_TYPE_STYLUS &&
                 e.getToolType(0) != MotionEvent.TOOL_TYPE_ERASER) return false
             val w = pxWidth().toFloat()
@@ -1900,14 +1907,10 @@ class StudyBookReaderActivity : BaseActivity() {
                 val r = 16 * resources.displayMetrics.density / w
                 val before = strokes.size
                 // Anywhere along a stroke, not only at its points: a straight line has only two.
-                strokes.removeAll { st ->
-                    val pts = st.third
-                    val reach = r + (if (st.twin != 0) st.second * resources.displayMetrics.density * 1.2f / w else 0f)
-                    (0 until pts.size / 2 - 1).any { k ->
-                        val ax = pts[2 * k]; val ay = pts[2 * k + 1]; val dx = pts[2 * k + 2] - ax; val dy = pts[2 * k + 3] - ay
-                        val l2 = dx * dx + dy * dy
-                        val u = if (l2 <= 0f) 0f else (((x - ax) * dx + (y - ay) * dy) / l2).coerceIn(0f, 1f)
-                        Math.hypot((ax + u * dx - x).toDouble(), (ay + u * dy - y).toDouble()) < reach
+                Stylus.along(e) { ex, ey ->
+                    strokes.removeAll { st ->
+                        val reach = r + (if (st.twin != 0) st.second * resources.displayMetrics.density * 1.2f / w else 0f)
+                        Stylus.away(st.third, ex / w, (ey + off) / w) < reach
                     }
                 }
                 if (strokes.size != before) commit()
