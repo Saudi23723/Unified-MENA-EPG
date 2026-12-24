@@ -328,7 +328,11 @@ class VodActivity : BaseActivity() {
     }
 
     private var perf: Perf? = null
-    override fun onPause() { perf?.stop(this); perf = null; Sync.onPulled = null; super.onPause() }
+    /** while Movies / Series stay open, what another device of this customer adds keeps arriving (owner, 23 Dec 2026:
+     *  a movie put in Favorites on the phone never showed on the TV that already had Movies open: it only asked the
+     *  server when the screen opened) */
+    private val pullTick = object : Runnable { override fun run() { Sync.soon(); heroHandler.postDelayed(this, 20_000L) } }
+    override fun onPause() { heroHandler.removeCallbacks(pullTick); perf?.stop(this); perf = null; Sync.onPulled = null; super.onPause() }
 
     override fun onDestroy() { heroHandler.removeCallbacksAndMessages(null); super.onDestroy() }
 
@@ -342,6 +346,7 @@ class VodActivity : BaseActivity() {
             if (current == RESUME || current == FAV) cats.firstOrNull { c -> c.id == current }?.let { open(it) }
         } } }
         Sync.soon()
+        heroHandler.removeCallbacks(pullTick); heroHandler.postDelayed(pullTick, 20_000L)
         if (current == RESUME || current == DL) open(cats.first { it.id == current })
         else if (lastPos >= 0) {
             // back from a movie: the focus stays on the poster that was opened (not the groups)

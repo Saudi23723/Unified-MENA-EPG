@@ -60,7 +60,7 @@ object Sync {
         val cur = items(k, App.prefs.all[k]); val e = meta.edit(); var any = false
         for ((vk, v) in cur) { val m = read(vk); val h = fp(v); if (m == null || m.h != h) { e.putString(vk, "$now|$h|1"); any = true } }
         for (vk in metaKeys(k)) if (vk !in cur) { val m = read(vk); if (m != null && m.h.isNotEmpty()) { e.putString(vk, "$now||1"); any = true } }
-        if (any) { e.apply(); soon(15_000) }
+        if (any) { e.apply(); soon(if (k.startsWith("vfav_") || k == "favorites") 2_000 else 15_000) }
     }
 
     /** everything checked again (a change the watcher missed); the very first time all counts as old (time 1) */
