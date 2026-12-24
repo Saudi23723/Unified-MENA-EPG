@@ -729,13 +729,14 @@ class StudyBookActivity : BaseActivity() {
                     if (choices(alt) > choices(parsed)) parsed = alt
                 }
             }
+            synchronized(diag) { diag.setLength(0) }
+            keepShape(parsed) {
             // A lesson keeps the shape the page had it in, each point with its depth and marker.
             if (parsed.optString("kind") != "qa") o?.optJSONArray("pts")?.let { parsed.put("plist", it) }
             pending = parsed
             question.setText(if (parsed.optString("kind") == "qa") parsed.optString("q")
                 else parsed.optString("head").ifEmpty { parsed.optString("q") })
             showPending()
-            synchronized(diag) { diag.setLength(0) }
             note("capture " + (web.url ?: "") + " figs=" + (o?.optJSONArray("figs")?.length() ?: 0) + " kind=" + hint)
             // What was read off the page, word for word, so a wrong question or choice can be traced to its cause.
             note("--- WALKED TEXT\n" + text.take(6000))
@@ -754,6 +755,7 @@ class StudyBookActivity : BaseActivity() {
                     Toast.LENGTH_LONG).show()
                 }
               }
+            }
             }
         }
         }, wait)
@@ -1283,8 +1285,39 @@ class StudyBookActivity : BaseActivity() {
         }, 1400)
     }
 
+    /** Finds given words on the page and gives them back with the page's own lines and columns (studyshape.js). */
+    private val shapeJs by lazy { try { assets.open("studyshape.js").bufferedReader().use { it.readText() } } catch (e: Exception) { "" } }
+    private fun tabs(t: String) = t.replace('\u2409', '\t')
+    private fun squeeze(t: String) = t.filterNot { it.isWhitespace() || it == '\u00a0' || it == '|' }
+    private val videoLine = Regex("\\s*Click here to watch a video explanation\\.?", RegexOption.IGNORE_CASE)
+
+    /**
+     * The question, its choices and their reasons set out as the page has them: a list of what is given
+     * stays a list, each thing beside its figure, with the blank lines between. The words are the ones
+     * already read; what cannot be found again word for word stays as it was read.
+     */
+    private fun keepShape(p: JSONObject, done: () -> Unit) {
+        if (p.optString("kind") != "qa" || shapeJs.isEmpty()) { done(); return }
+        val ask = JSONArray(); val put = ArrayList<(String) -> Unit>()
+        fun want(t: String, f: (String) -> Unit) { if (t.length > 1) { ask.put(t); put.add(f) } }
+        want(p.optString("q")) { p.put("q", it) }
+        want(p.optString("why")) { p.put("why", it).put("wx", 1) }
+        p.optJSONArray("ch")?.let { ch -> for (k in 0 until ch.length()) { val c = ch.optJSONObject(k) ?: continue
+            want(c.optString("t")) { c.put("t", it) }
+            want(c.optString("why")) { c.put("why", it).put("wx", 1) }
+        } }
+        web.evaluateJavascript(shapeJs.trim() + "(" + ask.toString() + ")") { raw ->
+            try {
+                val r = JSONArray(unJs(raw))
+                for (i in put.indices) r.optString(i).let { if (it.isNotEmpty()) put[i](videoLine.replace(tabs(it), "").trim('\n')) }
+                note("layout kept: " + (0 until r.length()).count { r.optString(it).isNotEmpty() } + " of " + ask.length() + "\n" + p.optString("q"))
+            } catch (e: Exception) { note("layout: " + e.message) }
+            done()
+        }
+    }
+
     /** The answer's explanation now on the page: which letter it is for, right or wrong, and what it says. */
-    private val whyJs = """(function(){
+    private val whyJs by lazy { """(function(){
         var re = /^\s*Answer\s*\(([A-E])\)\s*is\s*(correct|incorrect)/i;
         var els = document.querySelectorAll('div,td,p,span,section');
         var best = null, len = 1e9;
@@ -1328,8 +1361,10 @@ class StudyBookActivity : BaseActivity() {
             if (cand){ try { vid = new URL(cand, location.href).href; } catch (x) { vid = cand; } }
             else vid = 'js:';
         }
-        return JSON.stringify({ l: m[1].toUpperCase(), ok: /^correct$/i.test(m[2]), t: body, v: vid, vr: raw });
-    })()"""
+        var as = '';
+        try { as = JSON.parse((${shapeJs.trim().ifEmpty { "function(){ return '[]'; }" }})([body]))[0] || ''; } catch (x) {}
+        return JSON.stringify({ l: m[1].toUpperCase(), ok: /^correct$/i.test(m[2]), t: body, x: as, v: vid, vr: raw });
+    })()""" }
 
     /** The answer button for a letter (A, B, C at the foot of the question), tapped. */
     private fun letterJs(l: String) = """(function(L){
@@ -1373,6 +1408,9 @@ class StudyBookActivity : BaseActivity() {
                     val c = ch.optJSONObject(k) ?: continue
                     if (!c.optString("l").equals(l, true)) continue
                     if (c.optString("why").isEmpty()) c.put("why", t.replace(Regex("\\s*Click here to watch a video explanation\\.?", RegexOption.IGNORE_CASE), ""))
+                    // As the page sets it out, when these are the same words.
+                    val x = videoLine.replace(tabs(w?.optString("x").orEmpty()), "").trim('\n')
+                    if (x.isNotEmpty() && !c.has("wx") && squeeze(videoLine.replace(t, "")) == squeeze(c.optString("why"))) c.put("why", x).put("wx", 1)
                     if (!c.has("ok")) c.put("ok", ok)
                     // Its video, fetched onto the phone under the question's name.
                     val v = w?.optString("v").orEmpty()
@@ -2112,7 +2150,7 @@ class StudyBookActivity : BaseActivity() {
             .put("u", prefs.getString("study_last_url", "") ?: "")
             .put("at", System.currentTimeMillis())
         val pages = load()
-        val detected = topicOf(q + " " + page.optString("head") + " " + page.optString("why") + " " + page.optString("acs") + " " + mine.text.toString())
+        val detected = topicOf(q.replace(Regex("\\s+"), " ") + " " + page.optString("head") + " " + page.optString("why") + " " + page.optString("acs") + " " + mine.text.toString())
         // Whether this page carries on from the one before it: the same numbered section (1.1 and
         // 1.1 again, or a heading-less part of it), a figure on its own, or the same unit and
         // subunit of the bank. If so it stays with that page's subject instead of being filed anew.

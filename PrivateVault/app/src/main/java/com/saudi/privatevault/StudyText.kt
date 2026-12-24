@@ -6,6 +6,31 @@ package com.saudi.privatevault
  */
 object StudyText {
     sealed class Block
+    /** Text kept exactly as its page set it out: lines as they stand, or rows of cells side by side. */
+    class Lines(val text: String) : Block()
+    class Grid(val rows: List<List<String>>) : Block() {
+        val cols = rows.maxOf { it.size }
+        fun cell(r: Int, c: Int) = rows[r].getOrElse(c) { "" }
+        /** A column of nothing but figures is lined up on its right, as figures are. */
+        fun figures(c: Int) = rows.indices.map { cell(it, c) }.filter { it.isNotEmpty() }
+            .let { v -> v.count { NUMBER.matches(it) } >= 2 && v.drop(1).all { NUMBER.matches(it) } }
+    }
+    private val NUMBER = Regex("[-−–+]?\\$?[\\d,]*\\.?\\d+%?")
+
+    /** Text with its page's own lines and columns (a tab goes to the next column), in the order it is read. */
+    fun exact(text: String): List<Block> {
+        val out = ArrayList<Block>(); val lines = ArrayList<String>(); val rows = ArrayList<List<String>>()
+        fun flush() {
+            if (lines.isNotEmpty()) { lines.joinToString("\n").trim('\n').let { if (it.isNotBlank()) out.add(Lines(it)) }; lines.clear() }
+            if (rows.isNotEmpty()) { out.add(Grid(ArrayList(rows))); rows.clear() }
+        }
+        for (l in text.split('\n')) {
+            if (l.contains('\t')) { if (lines.isNotEmpty()) flush(); rows.add(l.split('\t').map { it.trim() }) }
+            else { if (rows.isNotEmpty()) flush(); lines.add(l.trimEnd()) }
+        }
+        flush()
+        return out
+    }
     class Para(val text: String) : Block()
     class Row(val label: String, val nums: List<String>)
     class Table(val head: List<String>, val rows: List<Row>, val cols: Int) : Block()

@@ -226,6 +226,40 @@ class PensOnDeviceTest {
         ui { act.finish() }
     }
 
+    /** A question captured off a page of a bank keeps its page's lines and columns, in the question, the reasons and the book. */
+    @Test fun capture() {
+        prefs.edit().putString("study_last_url", "about:blank").putString("study_book_pages", "[]").commit()
+        val act = open(StudyBookActivity::class.java)
+        fun <T> field(n: String): T? = ui { @Suppress("UNCHECKED_CAST") (act.javaClass.getDeclaredField(n).apply { isAccessible = true }.get(act) as T?) }
+        val web = field<WebView>("web")!!
+        val given = listOf("Distance between A and B" to "70 NM", "Forecast wind" to "310° at 15 kt.", "Pressure altitude" to "8,000 ft.", "Ambient temperature" to "−10°C", "True course" to "270°")
+        val a = "On a cross-country flight, point A is crossed at 1500 hours and the plan is to reach point B at 1530 hours. Use the following information to determine the indicated airspeed required to reach point B on schedule."
+        val z = "The required indicated airspeed would be approximately"
+        val html = "<html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width'></head><body style='font:16px sans-serif'><table><tr><td valign=top width=90>" +
+            (1..12).joinToString("") { "<div>$it (3.7.${it + 60})</div>" } + "</td><td><table><tr><td valign=top width=120>Question: 738</td><td>$a<table style='margin:12px 0'>" +
+            given.joinToString("") { "<tr><td width=250>${it.first}</td><td>${it.second}</td></tr>" } + "</table>$z</td></tr></table><table style='margin-top:30px'>" +
+            "<tr><td>A.</td><td>137 knots.</td></tr><tr><td></td><td><div id=xA>Answer (A) is <b>correct</b>. (FAA-H-8083-25 Chap 16)<br>First determine the moments of everything on board:<table>" +
+            listOf("" to listOf("Weight", "Moment"), "Empty weight" to listOf("1,350", "51.5"), "Pilot" to listOf("380", "14.2")).joinToString("") { r -> "<tr><td width=200>${r.first}</td>" + r.second.joinToString("") { "<td width=90 align=right>$it</td>" } + "</tr>" } +
+            "</table>Then find the true airspeed.</div></td></tr><tr><td>B.</td><td>152 knots.</td></tr><tr><td></td><td><div id=xB style='display:none'>Answer (B) is <b>incorrect</b>.<br>This is your required true airspeed, not indicated airspeed.</div></td></tr>" +
+            "<tr><td>C.</td><td>126 knots.</td></tr></table>Mark For Review</td></tr></table><script>function s(l){xA.style.display=l=='A'?'':'none';xB.style.display=l=='B'?'':'none'}</script><button onclick=\"s('A')\">A</button> <button onclick=\"s('B')\">B</button></body></html>"
+        ui { web.loadDataWithBaseURL("https://bank.test/q", html, "text/html", "utf-8", null) }; rest(2500); shot("cap1_page")
+        ui { act.javaClass.getDeclaredMethod("capture").apply { isAccessible = true }.invoke(act) }
+        fun why(k: Int) = field<org.json.JSONObject>("pending")?.optJSONArray("ch")?.optJSONObject(k)?.optString("why").orEmpty()
+        for (i in 0 until 60) { if (why(1).isNotEmpty()) break; SystemClock.sleep(300) }; rest(3000); shot("cap2_read")
+        val got = field<org.json.JSONObject>("pending")!!; note("captured: $got")
+        assertEquals("the question as its page has it", a + "\n\n" + given.joinToString("\n") { it.first + "\t" + it.second } + "\n\n" + z, got.getString("q"))
+        assertEquals("the reason too", "First determine the moments of everything on board:\n\tWeight\tMoment\nEmpty weight\t1,350\t51.5\nPilot\t380\t14.2\nThen find the true airspeed.", why(0))
+        assertEquals("This is your required true airspeed, not indicated airspeed.", why(1))
+        ui { act.javaClass.getDeclaredMethod("addPage").apply { isAccessible = true }.invoke(act) }; rest()
+        val kept = JSONArray(prefs.getString("study_book_pages", "[]")); assertEquals(1, kept.length()); assertEquals(got.getString("q"), kept.getJSONObject(0).getString("q"))
+        ui { act.finish() }
+        val book = open(StudyBookReaderActivity::class.java); rest(1500); shot("cap3_book")
+        val name = await<View>("a name") { it is android.widget.TextView && it.text.toString() == "Forecast wind" && it.isShown }; val value = await<View>("its figure") { it is android.widget.TextView && it.text.toString() == "310° at 15 kt." && it.isShown }
+        val next = await<View>("the next") { it is android.widget.TextView && it.text.toString() == "Pressure altitude" && it.isShown }
+        assertTrue("side by side", Math.abs(box(name).top - box(value).top) < 4 && box(value).left > box(name).right - 4); assertTrue("one under the other", box(next).top >= box(name).bottom - 2 && box(next).left == box(name).left)
+        ui { book.finish() }
+    }
+
     /** Every maneuver of the book opens and draws; a few are photographed, and the animated ones play. */
     @Test fun book() {
         prefs.edit().putBoolean("map_disclaimer_seen", true).commit()

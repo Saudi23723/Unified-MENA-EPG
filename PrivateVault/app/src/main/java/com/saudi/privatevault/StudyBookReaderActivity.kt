@@ -352,7 +352,7 @@ class StudyBookReaderActivity : BaseActivity() {
         if (tags.childCount > 0) col.addView(tags)
 
         label(col, "QUESTION" + p.optString("n").let { if (it.isEmpty()) "" else "  $it" }, 0xFF64D2FF.toInt())
-        col.addView(EfbUi.text(this, p.optString("q"), 16f, 0xFFFFFFFF.toInt(), bold = true))
+        exact(col, p.optString("q"), 16f, 0xFFFFFFFF.toInt(), 0, bold = true)
 
         val ans = p.optString("ans")
         val ch = p.optJSONArray("ch")
@@ -374,9 +374,9 @@ class StudyBookReaderActivity : BaseActivity() {
                 line.addView(EfbUi.text(this, letter + if (!judged) "" else if (right) "  ✓" else "  ✗", 14f,
                     if (!judged) 0xFF8E9BA8.toInt() else if (right) 0xFF30D158.toInt() else 0xFFFF6B6B.toInt(), bold = true),
                     LinearLayout.LayoutParams(dp(42), -2))
-                line.addView(EfbUi.text(this, o.optString("t"), 14.5f,
-                    if (right && judged) 0xFFE8F5EC.toInt() else 0xFFC2CBD6.toInt(), bold = right && judged),
-                    LinearLayout.LayoutParams(0, -2, 1f))
+                val words = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+                exact(words, o.optString("t"), 14.5f, if (right && judged) 0xFFE8F5EC.toInt() else 0xFFC2CBD6.toInt(), 0, bold = right && judged)
+                line.addView(words, LinearLayout.LayoutParams(0, -2, 1f))
                 card.addView(line)
                 val reason = o.optString("why")
                 if (reason.isNotEmpty()) {
@@ -384,7 +384,8 @@ class StudyBookReaderActivity : BaseActivity() {
                         if (right) 0xFF5BBF7A.toInt() else 0xFFC9757E.toInt(), bold = true).apply {
                         letterSpacing = 0.12f; setPadding(dp(42), dp(8), 0, dp(3))
                     })
-                    rich(card, reason, 13f, if (right) 0xFFB7D9C2.toInt() else 0xFFD9B7BC.toInt(), dp(42))
+                    val tint = if (right) 0xFFB7D9C2.toInt() else 0xFFD9B7BC.toInt()
+                    if (o.optInt("wx") == 1) exact(card, reason, 13f, tint, dp(42)) else rich(card, reason, 13f, tint, dp(42))
                 }
                 // Its video explanation, when the bank gave one: played from the phone once fetched.
                 // Both ways to watch it: on the phone, once it was saved, and online on its own page.
@@ -411,7 +412,32 @@ class StudyBookReaderActivity : BaseActivity() {
         val carried = (0 until (ch?.length() ?: 0)).any { ch?.optJSONObject(it)?.optString("why")?.isNotEmpty() == true }
         if (why.isNotEmpty() && !carried) {
             label(col, "WHY" + (if (ans.isNotEmpty()) "  ·  ($ans) IS CORRECT" else ""), 0xFF30D158.toInt())
-            rich(col, why, 14.5f, 0xFFB7D9C2.toInt(), 0)
+            if (p.optInt("wx") == 1) exact(col, why, 14.5f, 0xFFB7D9C2.toInt(), 0) else rich(col, why, 14.5f, 0xFFB7D9C2.toInt(), 0)
+        }
+    }
+
+    /** Text with the lines, blank lines and columns its page gave it, each thing beside its figure. */
+    private fun exact(into: LinearLayout, text: String, size: Float, colour: Int, left: Int, bold: Boolean = false) {
+        if (!text.contains('\t')) { into.addView(EfbUi.text(this, text, size, colour, bold = bold).apply { if (left > 0) setPadding(left, dp(2), 0, dp(2)) }); return }
+        for (b in StudyText.exact(text)) {
+            if (b is StudyText.Lines) {
+                into.addView(EfbUi.text(this, b.text, size, colour, bold = bold).apply { setPadding(left, dp(2), 0, dp(2)) })
+                continue
+            }
+            val g = b as StudyText.Grid
+            val table = android.widget.TableLayout(this)
+            // Only a column of words gives way when the row is wider than the page: the figures stay whole.
+            var gives = false
+            for (c in 0 until g.cols) if (g.rows.indices.any { g.cell(it, c).length > 24 }) { table.setColumnShrinkable(c, true); gives = true }
+            for (r in g.rows.indices) table.addView(android.widget.TableRow(this).apply {
+                for (c in 0 until g.cols) addView(EfbUi.text(this@StudyBookReaderActivity, g.cell(r, c), size, colour, bold = bold).apply {
+                    setPadding(0, dp(3), if (c < g.cols - 1) dp(32) else 0, dp(3))
+                    gravity = if (g.figures(c)) Gravity.END else Gravity.START
+                })
+            })
+            val lp = LinearLayout.LayoutParams(-1, -2).apply { setMargins(left, dp(8), 0, dp(8)) }
+            if (gives) into.addView(table, lp)
+            else into.addView(android.widget.HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(table) }, lp)
         }
     }
 
@@ -728,13 +754,19 @@ class StudyBookReaderActivity : BaseActivity() {
         if (count == 0) { Toast.makeText(this, "Nothing of that kind in the book yet", Toast.LENGTH_SHORT).show(); return }
         val title = when (which) { 0 -> "Study book — lessons"; 1 -> "Study book — questions"; else -> "Study book" }
         fun e(x: String) = x.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\n", "<br>")
+        /** The same, with its columns as a table. */
+        fun x(t: String) = if (!t.contains('\t')) e(t) else StudyText.exact(t).joinToString("") { b ->
+            if (b is StudyText.Grid) b.rows.indices.joinToString("", "<table class='as'>", "</table>") { r ->
+                (0 until b.cols).joinToString("", "<tr>", "</tr>") { c -> "<td${if (b.figures(c)) " align='right'" else ""}>${e(b.cell(r, c))}</td>" } }
+            else "<div>${e((b as StudyText.Lines).text)}</div>"
+        }
         val dir = java.io.File(filesDir, "studybook")
         val sb = StringBuilder()
         sb.append("<html><head><meta charset='utf-8'><style>body{font-family:sans-serif;font-size:11pt;color:#111;margin:18px}" +
             "h1{font-size:20pt;margin:0 0 4px}.pg{page-break-inside:avoid;border-top:1px solid #ccc;padding:10px 0}" +
             ".meta{color:#666;font-size:9pt}.q{font-weight:bold;margin:6px 0}.ch{margin:3px 0;padding:4px 8px;border-radius:6px;background:#f3f3f5}" +
             ".ok{background:#e3f4e8;font-weight:bold}.why{color:#2e6b40;font-size:10pt;margin-left:22px}.note{background:#fff7d6;padding:6px 8px;border-radius:6px;margin-top:6px}" +
-            "img{max-width:100%;max-height:420px;display:block;margin:6px 0;border:1px solid #ddd}li{margin:2px 0}table.tb{border-collapse:collapse;margin:6px 0 6px 28px}table.tb td{padding:2px 10px}</style></head><body>")
+            "img{max-width:100%;max-height:420px;display:block;margin:6px 0;border:1px solid #ddd}li{margin:2px 0}table.tb{border-collapse:collapse;margin:6px 0 6px 28px}table.tb td{padding:2px 10px}table.as{border-collapse:collapse;margin:6px 0;font:inherit}table.as td{padding:2px 28px 2px 0;vertical-align:top}</style></head><body>")
         sb.append("<h1>${e(title)}</h1><div class='meta'>$count pages</div>")
         for (i in 0 until pages.length()) {
             val p = pages.optJSONObject(i) ?: continue
@@ -745,15 +777,15 @@ class StudyBookReaderActivity : BaseActivity() {
             if (head.isNotEmpty()) sb.append("<div class='q'>${e(head)}</div>")
             if (p.optString("kind") == "qa") {
                 val n = p.optString("n")
-                sb.append("<div class='q'>${if (n.isNotEmpty()) "Q$n. " else ""}${e(p.optString("q"))}</div>")
+                sb.append("<div class='q'>${if (n.isNotEmpty()) "Q$n. " else ""}${x(p.optString("q"))}</div>")
                 val ans = p.optString("ans")
                 p.optJSONArray("ch")?.let { ch -> for (k in 0 until ch.length()) {
                     val o = ch.optJSONObject(k) ?: continue
                     val right = if (o.has("ok")) o.optBoolean("ok") else o.optString("l").equals(ans, true)
-                    sb.append("<div class='ch${if (right) " ok" else ""}'>${e(o.optString("l"))}${if (right) " ✓" else ""} &nbsp; ${e(o.optString("t"))}</div>")
-                    if (o.optString("why").isNotEmpty()) sb.append("<div class='why'>${if (right) "" else "✗ "}${e(o.optString("why"))}</div>")
+                    sb.append("<div class='ch${if (right) " ok" else ""}'>${e(o.optString("l"))}${if (right) " ✓" else ""} &nbsp; ${x(o.optString("t"))}</div>")
+                    if (o.optString("why").isNotEmpty()) sb.append("<div class='why'>${if (right) "" else "✗ "}${x(o.optString("why"))}</div>")
                 } }
-                if (p.optString("why").isNotEmpty()) sb.append("<div class='why'>${e(p.optString("why"))}</div>")
+                if (p.optString("why").isNotEmpty()) sb.append("<div class='why'>${x(p.optString("why"))}</div>")
             } else {
                 val pl = p.optJSONArray("plist")
                 if (pl != null && pl.length() > 0) {
@@ -1599,7 +1631,7 @@ class StudyBookReaderActivity : BaseActivity() {
                     (p.optJSONArray("imgs")?.length() ?: 0) > 0) "  🖼" else ""
                 val sub = p.optString("sub").let { s2 -> RE_SUB_NO.find(s2)?.let { "§${it.groupValues[1]}  " } ?: "" }
                 val kind = if (p.optString("kind") == "qa") "❓ " else "📖 "
-                box.addView(EfbUi.text(this, "${i + 1}.  $kind$sub${p.optString("q").replace("\n", " ").take(60)}$mark$figure",
+                box.addView(EfbUi.text(this, "${i + 1}.  $kind$sub${p.optString("q").replace(Regex("\\s+"), " ").take(60)}$mark$figure",
                     13.5f, if (i == at) 0xFFFFFFFF.toInt() else 0xFFC2CBD6.toInt(), bold = i == at).apply {
                     setPadding(dp(20), dp(10), dp(16), dp(10))
                     setOnClickListener { dlg.dismiss(); go(i) }
