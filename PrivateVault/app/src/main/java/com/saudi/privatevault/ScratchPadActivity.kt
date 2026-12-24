@@ -297,7 +297,9 @@ class ScratchPadActivity : BaseActivity() {
                     quadTo(pts[i - 2] * width, pts[i - 1] * width, (pts[i - 2] + pts[i]) / 2 * width, (pts[i - 1] + pts[i + 1]) / 2 * width); i += 2
                 }
                 lineTo(pts[pts.size - 2] * width, pts[pts.size - 1] * width)
-                if (InkDot.has(FloatArray(pts.size) { pts[it] * width })) InkDot.into(this, pts[0] * width, pts[1] * width)
+                if (InkDot.has(FloatArray(pts.size) { pts[it] * width }, InkDot.tremble(w))) {
+                    InkDot.into(this, pts[0] * width, pts[1] * width); if (s.kind == 0) p.strokeWidth = w * InkDot.FULL
+                }
             }
             c.drawPath(path, p)
         }

@@ -876,6 +876,9 @@ class InkSheet(ctx: Context) : View(ctx) {
                         Tool.POLY -> { p.color = m.color; p.strokeWidth = 2.6f * d * m.w; p.strokeCap = Paint.Cap.ROUND }
                         else -> { p.color = m.color; p.strokeWidth = 3.2f * d * m.w; p.strokeCap = Paint.Cap.ROUND }
                     }
+                    if (m.tool == Tool.PEN && InkDot.has(m.pts.toFloatArray(), InkDot.tremble(p.strokeWidth))) {
+                        InkDot.into(path, m.pts[0], m.pts[1]); p.strokeWidth *= InkDot.FULL
+                    }
                     c.drawPath(path, p)
                     if (m.tool == Tool.POLY) drawLegs(c, m)
                     if (m.tool == Tool.RULER && m.pts.size >= 4) {

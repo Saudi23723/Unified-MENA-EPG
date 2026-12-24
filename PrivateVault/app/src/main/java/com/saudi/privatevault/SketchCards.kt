@@ -1070,7 +1070,9 @@ var f=getComputedStyle(e).fill;var fo=getComputedStyle(e).fillOpacity||1;if(f&&f
                 val path = Path(); path.moveTo(p[0] * w, p[1] * w)
                 var i = 2
                 while (i + 1 < p.size) { path.lineTo(p[i] * w, p[i + 1] * w); i += 2 }
-                if (InkDot.has(FloatArray(p.size) { p[it] * w })) InkDot.into(path, p[0] * w, p[1] * w)
+                if (InkDot.has(FloatArray(p.size) { p[it] * w }, InkDot.tremble(st.w * d))) {
+                    InkDot.into(path, p[0] * w, p[1] * w); if ((st.c ushr 24) == 0xFF) pen.strokeWidth = st.w * d * InkDot.FULL
+                }
                 c.drawPath(path, pen)
             }
             // What is picked up: a light dashed box and small rings to grab.

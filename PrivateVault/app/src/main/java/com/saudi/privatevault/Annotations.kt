@@ -459,6 +459,12 @@ object InkDot {
         return true
     }
 
+    /** How much fuller than its line a pen's dot is, so it is seen beside the letters. */
+    const val FULL = 1.6f
+
+    /** How far a hand may tremble and still have made a dot, for a line this wide. */
+    fun tremble(width: Float) = maxOf(0.9f, width * 0.6f)
+
     /** The path of a dot at a place: a round-ended pen makes it a round dot of its own width. */
     fun into(p: Path, x: Float, y: Float) { p.reset(); p.moveTo(x - 0.5f, y); p.lineTo(x + 0.5f, y) }
 }
@@ -492,7 +498,7 @@ object PenInk {
             PenStyle.MARKER -> at(w * 2.2f, 0xD0)
             PenStyle.FOUNTAIN, PenStyle.BRUSH, PenStyle.CALLIGRAPHY -> at(w * 1.5f, 255)
             PenStyle.NEON -> { at(w * 4f, 0x40); at(w * 2f, 0x90); p.color = 0xFFFFFFFF.toInt(); at(w * 0.6f, 0xE0) }
-            else -> at(w * 1.2f, 255)
+            else -> at(w * InkDot.FULL, 255)
         }
         p.style = Paint.Style.STROKE
     }
@@ -514,7 +520,7 @@ object PenInk {
         if (xy.size < 2) return
         val base = color or 0xFF000000.toInt()
         p.pathEffect = null
-        if (InkDot.has(xy, maxOf(0.9f, w * 0.3f))) { dot(c, style, base, w, xy[0], xy[1]); return }
+        if (InkDot.has(xy, InkDot.tremble(w))) { dot(c, style, base, w, xy[0], xy[1]); return }
         when (style) {
             PenStyle.BALLPOINT, PenStyle.FINE -> {
                 p.color = base; p.strokeCap = Paint.Cap.ROUND

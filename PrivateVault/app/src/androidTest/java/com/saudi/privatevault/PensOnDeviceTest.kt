@@ -204,13 +204,13 @@ class PensOnDeviceTest {
         js(web, "sheet.classList.remove(\"open\")")
         // Turned on its side: still open, nothing lost.
         dev.setOrientationLeft(); rest(2500); shot("fig6_turned")
-        assertTrue("still open", ui { web.isShown }); assertEquals(2.0, num(web, "strokes.length"), 0.0)
+        assertTrue("still open", ui { web.isShown }); assertEquals(3.0, num(web, "strokes.length"), 0.0)
         dev.setOrientationNatural(); rest(2000)
         val x = await<View>("close") { it is android.widget.TextView && it.text == "✕" && it.isShown }
         tap(x); rest(1500)
         assertTrue("closed", !ui { web.isShown }); assertTrue(!act.isFinishing)
         val kept = JSONArray(prefs.getString("study_book_pages", "[]")).getJSONObject(0).optJSONObject("kink")?.optJSONObject("fig.png")
-        assertNotNull("kept with the page", kept); assertEquals(2, kept!!.getJSONArray("strokes").length())
+        assertNotNull("kept with the page", kept); assertEquals("the dot is kept too", 3, kept!!.getJSONArray("strokes").length())
         ui { img.performClick() }
         val again = await<WebView>("kit again") { it is WebView && it !== web && it.isShown && it.width > 0 }
         val ms2 = painted(again, 8000); note("second opening: $ms2 ms"); shot("fig7_again")

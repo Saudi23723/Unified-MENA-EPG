@@ -1893,7 +1893,7 @@ class StudyBookReaderActivity : BaseActivity() {
                     strokes.getOrNull(picked)?.let { st ->
                         val pts = st.third
                         // A dot has no ends to pull: it is only moved.
-                        if (InkDot.has(FloatArray(pts.size) { pts[it] * w })) {}
+                        if (InkDot.has(FloatArray(pts.size) { pts[it] * w }, InkDot.tremble(st.second * d))) {}
                         else if (pts.size == 4) {
                             if (Math.hypot((pts[0] - x).toDouble(), (pts[1] - y).toDouble()) < r) grab = 0
                             else if (Math.hypot((pts[2] - x).toDouble(), (pts[3] - y).toDouble()) < r) grab = 2
@@ -2069,7 +2069,9 @@ class StudyBookReaderActivity : BaseActivity() {
                 path.moveTo(pts[0] * w, pts[1] * w)
                 var i = 2
                 while (i + 1 < pts.size) { path.lineTo(pts[i] * w, pts[i + 1] * w); i += 2 }
-                if (InkDot.has(FloatArray(pts.size) { pts[it] * w })) InkDot.into(path, pts[0] * w, pts[1] * w)
+                if (InkDot.has(FloatArray(pts.size) { pts[it] * w }, InkDot.tremble(wid * d))) {
+                    InkDot.into(path, pts[0] * w, pts[1] * w); if (!isMark) brush.strokeWidth = wid * d * InkDot.FULL
+                }
                 c.drawPath(path, brush)
             }
             c.restore()

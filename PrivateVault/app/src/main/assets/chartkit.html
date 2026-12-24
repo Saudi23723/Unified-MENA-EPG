@@ -331,6 +331,8 @@ function strokeStyle(s){ctx.lineCap='round';ctx.lineJoin='round';ctx.setLineDash
   ctx.strokeStyle=s.color;ctx.fillStyle=s.color;ctx.lineWidth=s.tool=='hl'?s.size*3.2:s.size}
 function drawStroke(s){
   strokeStyle(s);const p=s.pts;if(!p.length)return;ctx.beginPath();
+  // a dot is a little fuller than the line, so it is seen beside the letters
+  if(s.tool=='pen'&&!s.straight&&p.every(q=>Math.hypot(q.x-p[0].x,q.y-p[0].y)<=s.size*.6)){ctx.arc(p[0].x,p[0].y,s.size*.8,0,7);ctx.fill();return}
   if(s.tool=='text'){ctx.font=`600 ${12+s.size*2}px -apple-system,Segoe UI,sans-serif`;ctx.textBaseline='middle';ctx.fillText(s.text,p[0].x,p[0].y);return}
   const a=p[0],b=p[p.length-1];
   if(s.tool=='circle'){ctx.ellipse((a.x+b.x)/2,(a.y+b.y)/2,Math.abs(b.x-a.x)/2,Math.abs(b.y-a.y)/2,0,0,7);ctx.stroke();return}
