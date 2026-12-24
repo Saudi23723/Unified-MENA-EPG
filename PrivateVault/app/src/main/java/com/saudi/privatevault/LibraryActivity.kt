@@ -31,7 +31,7 @@ class LibraryActivity : BaseActivity() {
 
     private val books = listOf(
         Book("🎓", "Checkride & Knowledge Test Prep", "Everything to know, by ACS area, with flash cards", null, "cr:", null),
-        Book("📘", "Jeppesen · Private Pilot Maneuvers", "Your copy as an app book: 33 maneuvers, figures, search", null, "jepp:", null),
+        Book("📘", "Jeppesen · Private Pilot Maneuvers", "40 maneuvers: figures, clear steps, FAA standards, search", null, "jepp:", null),
         Book("🛩", "Private Pilot Maneuvers", "Every maneuver animated · SportStar speeds · ACS standards", null, "man:", null),
         Book("🗓", "Private Pilot Syllabus", "22 lessons in three stages, ticked off with dates and notes · 61.109", null, "syl:", null),
         Book("📄", "AC 91-78A · Use of Electronic Flight Bags", "FAA, 23 Feb 2024 · in the app", "AC 91-78A · Use of Electronic Flight Bags.pdf", "", null, "library/AC_91-78A_EFB.pdf"),

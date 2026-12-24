@@ -85,7 +85,7 @@ class ManeuversActivity : BaseActivity() {
         }
         // The book's other maneuvers: its own pages.
         val animated = ManeuverBook.FOR.values.toSet()
-        col.addView(EfbUi.section(this, "More from the Jeppesen book"))
+        col.addView(EfbUi.section(this, "More from the maneuvers book"))
         val more = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; background = EfbUi.cardBg(this@ManeuversActivity); layoutDirection = View.LAYOUT_DIRECTION_LTR }
         for ((i, e) in ManeuverBook.ENTRIES.filter { it.no !in animated }.withIndex()) {
             if (i > 0) more.addView(View(this).apply { setBackgroundColor(EfbUi.CARD_LINE) }, LinearLayout.LayoutParams(-1, 1).apply { marginStart = dp(62) })
@@ -165,9 +165,9 @@ class ManeuversActivity : BaseActivity() {
         col.addView(EfbUi.ltr(EfbUi.text(this, m.line, 19f, EfbUi.TEXT, bold = true)).apply { setPadding(dp(2), dp(8), dp(2), 0) })
 
         ManeuverBook.entry(ManeuverBook.FOR[m.id])?.let { e ->
-            block("📖  In your Jeppesen book") { c ->
+            block("📖  In the maneuvers book") { c ->
                 c.addView(EfbUi.text(this, "Maneuver ${e.no} · ${e.title}", 15.5f, EfbUi.TEXT, bold = true))
-                c.addView(EfbUi.text(this, "The book's full text, figures and ACS table", 12.5f, EfbUi.DIM))
+                c.addView(EfbUi.text(this, "The idea, steps, figures, common errors and FAA standards", 12.5f, EfbUi.DIM))
                 c.addView(chip("📖  Read it", true) { JeppBookActivity.open(this, e.no) }.apply {
                     (layoutParams as LinearLayout.LayoutParams).topMargin = dp(10)
                 })

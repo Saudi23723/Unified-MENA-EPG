@@ -208,6 +208,34 @@ class PensOnDeviceTest {
         ui { act.finish() }
     }
 
+    /** Every maneuver of the book opens and draws; a few are photographed, and the animated ones play. */
+    @Test fun book() {
+        prefs.edit().putBoolean("map_disclaimer_seen", true).commit()
+        val all = JeppBookActivity.maneuvers(ctx).map { it.second.getInt("no") }
+        assertEquals((1..40).toList(), all)
+        assertEquals(all, ManeuverBook.ENTRIES.map { it.no })
+        fun show(no: Int): android.app.Activity {
+            val a = ins.startActivitySync(Intent(ctx, JeppBookActivity::class.java).putExtra(JeppBookActivity.EXTRA_NO, no).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+            ins.waitForIdleSync(); return a
+        }
+        for (no in all) {
+            val a = show(no)
+            val scroll = await<android.widget.ScrollView>("page $no") { it is android.widget.ScrollView && it.isShown }
+            assertTrue("maneuver $no has a page", ui { scroll.getChildAt(0).height } > 1500)
+            if (no in listOf(5, 15, 21, 25, 32, 35)) {
+                rest(900)
+                val step = ui { scroll.height * 9 / 10 }
+                for (k in 0..2) { ui { scroll.scrollTo(0, step * k) }; rest(300); shot("book%02d_%d".format(no, k)) }
+                ui { scroll.scrollTo(0, scroll.getChildAt(0).height) }; rest(300); shot("book%02d_end".format(no))
+            }
+            ui { a.finish() }
+        }
+        val a = open(JeppBookActivity::class.java); shot("book_contents"); ui { a.finish() }
+        for (m in Maneuvers.ALL) { val an = m.anim(); for (k in 0..40) an.at(k / 40f) }
+        val l = open(ManeuversActivity::class.java); shot("maneuvers_list"); ui { l.finish() }
+        note("book: ${all.size} maneuvers opened, ${Maneuvers.ALL.size} animated")
+    }
+
     @Test fun page() {
         val act = open(StudyBookReaderActivity::class.java)
         val draw = await<View>("draw") { it is android.widget.TextView && it.text.toString() == "✎ Draw" && it.isShown }

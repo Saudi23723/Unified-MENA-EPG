@@ -24,7 +24,7 @@ class CheckrideActivity : BaseActivity() {
     private fun dp(v: Int) = EfbUi.dp(this, v)
 
     private fun far(part: String, label: String = "14 CFR $part") = Link("⚖️ $label") { RegsActivity.open(it, 14, part) }
-    private fun book(no: Int) = Link("📘 Jeppesen maneuver $no") { JeppBookActivity.open(it, no) }
+    private fun book(no: Int) = Link("📘 Maneuver $no in the book") { JeppBookActivity.open(it, no) }
     private fun anim(id: String) = Link("▶ Animated: ${Maneuvers.byId(id)?.title ?: id}") { ManeuversActivity.open(it, id) }
     private val library = Link("📚 Library (PHAK, AFH, AIM, ACS)") { it.startActivity(Intent(it, LibraryActivity::class.java)) }
 

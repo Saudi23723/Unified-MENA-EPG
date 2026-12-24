@@ -25,13 +25,15 @@ object Maneuvers {
         val anim: () -> ManeuverAnim,
     )
 
+    const val G_BASIC = "Basic maneuvers"
+    const val G_INST = "Basic instrument maneuvers"
     const val G_TKO = "Takeoffs, landings & go-arounds"
     const val G_PERF = "Performance maneuvers"
     const val G_GND = "Ground reference maneuvers"
     const val G_SLOW = "Slow flight & stalls"
     const val G_EMER = "Emergency operations"
     const val G_APT = "Airport operations"
-    val GROUPS = listOf(G_APT, G_TKO, G_PERF, G_GND, G_SLOW, G_EMER)
+    val GROUPS = listOf(G_BASIC, G_APT, G_TKO, G_PERF, G_GND, G_SLOW, G_INST, G_EMER)
 
     private fun pk(sec: Float, vararg k: ProfileKeys.Key, setup: ManeuverScene.() -> Unit = {}): ManeuverAnim =
         ProfileKeys(sec, k.toList()).apply {
@@ -46,6 +48,81 @@ object Maneuvers {
         ProfileKeys.Key(t, x, y, pitch, ias, flaps, warn, bank).also { if (label != null) labels[it] = label }
 
     val ALL: List<M> by lazy { listOf(
+        // ---------------------------------------------------------------- basics
+        M("climb", G_BASIC, "Climbs", "PA.VIII.B",
+            "Power and pitch together, right rudder",
+            "Climb at a constant airspeed on a heading and level off exactly at the altitude you want.",
+            listOf("Vx" to "56 KIAS (flaps 0°)", "Vy" to "65 KIAS (flaps 0°)", "Level-off lead" to "10 % of the climb rate"),
+            listOf(
+                "Clear the area ahead and above. Raise the nose to the climb attitude and add climb power.",
+                "Add right rudder to keep the ball centered.",
+                "Hold the attitude, wait for the airspeed, make a small change, and trim.",
+                "Lead the level-off: at 500 ft/min, begin 50 ft early.",
+                "Let the airplane accelerate, then set cruise power and trim.",
+            ),
+            listOf("Outside references" to "No separate ACS task; use your school's", "By instruments" to "±200 ft · ±20° · ±10 kt after the level-off"),
+            listOf("Nose too high: the climb gets weaker", "Not enough right rudder", "Reducing the power before the airplane has accelerated", "Climbing without looking under the nose"),
+            "Pitch, power, trim — going up and leveling off. Trim is always last.",
+        ) {
+            pk(8.5f,
+                K(0f, 0f, 3000f, 1f, 84f, 0, "Clear · cruise"),
+                K(0.16f, 1300f, 3010f, 7f, 76f, 0, "Nose up · climb power · right rudder"),
+                K(0.34f, 2500f, 3110f, 8f, 65f, 0, "Climb at Vy 65 · trim"),
+                K(0.7f, 5000f, 3440f, 8f, 65f, 0, "50 ft early: begin to level off"),
+                K(0.8f, 5800f, 3500f, 2f, 71f, 0, "Hold altitude · accelerate"),
+                K(1f, 7600f, 3500f, 1f, 84f, 0, "Cruise power · trim"),
+            ) { horizonOnly = true }
+        },
+
+        M("descent", G_BASIC, "Descents", "PA.VIII.C",
+            "Pitch for speed, power for rate",
+            "Descend at a chosen airspeed and rate, and level off exactly at the altitude you want.",
+            listOf("Normal descent" to "About 500 ft/min", "Best glide" to "59 KIAS", "Level-off lead" to "10 % of the descent rate"),
+            listOf(
+                "Clear the area ahead and below. Carb heat as the POH says; reduce the power.",
+                "Let the nose go down to the descent attitude and trim.",
+                "Control the airspeed with pitch and the rate of descent with power.",
+                "Lead the level-off: at 500 ft/min, begin 50 ft early, and add power.",
+                "Set cruise power and trim.",
+            ),
+            listOf("Outside references" to "No separate ACS task; use your school's", "By instruments" to "±200 ft · ±20° · ±10 kt after the level-off"),
+            listOf("Diving instead of reducing power", "Letting the airspeed build", "Forgetting to add power at the level-off"),
+            "This is a final approach at altitude: same hands, same scan.",
+        ) {
+            pk(8.5f,
+                K(0f, 0f, 3500f, 1f, 84f, 0, "Clear · cruise"),
+                K(0.16f, 1300f, 3480f, -2f, 80f, 0, "Reduce the power"),
+                K(0.34f, 2700f, 3360f, -3f, 78f, 0, "Descend at 500 ft/min · trim"),
+                K(0.7f, 5700f, 3050f, -3f, 78f, 0, "50 ft early: begin to level off"),
+                K(0.8f, 6500f, 3000f, 1f, 78f, 0, "Level · cruise power"),
+                K(1f, 8200f, 3000f, 1f, 84f, 0, "Trim"),
+            ) { horizonOnly = true }
+        },
+
+        M("turns", G_BASIC, "Level turns", "PA.VIII.D",
+            "Bank, back pressure, roll out half a bank early",
+            "Turn to a heading with the ball centered and the altitude constant.",
+            listOf("Medium bank" to "30°", "Load factor at 30°" to "1.15 g", "Rollout lead" to "Half of the bank angle"),
+            listOf(
+                "Clear the area on the side you will turn to.",
+                "Roll in with aileron and rudder together.",
+                "Neutralize the ailerons at 30°, and add a little back pressure.",
+                "Watch the nose move along the horizon; check altitude and bank.",
+                "Roll out 15° before the heading and release the back pressure.",
+            ),
+            listOf("Outside references" to "No separate ACS task; use your school's", "By instruments" to "±200 ft · standard rate · ±10° rollout · ±10 kt"),
+            listOf("Leading with the rudder: a skid", "Forgetting the back pressure", "Rolling out late", "Not clearing the turn"),
+            "The rudder is needed most while the ailerons are moving. Once the bank is set, only a little stays in.",
+        ) {
+            GroundTrack(8.5f)
+                .start(0f, -500f, 0f, 3500f, 84f)
+                .straight(420f, label = "Clear left · roll in")
+                .turn(-90f, 380f, label = "30° of bank · light back pressure")
+                .straight(500f, label = "Roll out 15° early")
+                .turn(90f, 380f, label = "Clear right · turn right")
+                .straight(420f, label = "Wings level · on heading")
+        },
+
         // ---------------------------------------------------------------- airport operations
         M("pattern", G_APT, "Traffic pattern", "PA.III.B",
             "Takeoff to landing around a left-hand pattern",
@@ -242,9 +319,9 @@ object Maneuvers {
                 "Full flaps early on a longer final; trim for the short-field approach speed.",
                 "Steeper glidepath; aim point just beyond the obstacle. Power to hold the path, pitch to hold the speed exactly.",
                 "Little or no float: reduce power smoothly and touch down firmly at the aim point at minimum speed.",
-                "After touchdown: flaps up (for weight on the wheels), elevator back, maximum braking without skidding.",
+                "After touchdown: flaps up if the POH says so (more weight on the wheels), elevator back, firm braking without skidding.",
             ),
-            listOf("Approach speed" to "+5/−0 kt", "Touchdown" to "Within 200 ft beyond the point", "Drift" to "None; centerline", "Stopping" to "Shortest distance, safely"),
+            listOf("Approach speed" to "+10/−5 kt, gust factor applied", "Touchdown" to "Within 200 ft beyond the point", "Drift" to "None; centerline", "Stopping" to "Shortest distance, safely"),
             listOf("Too fast: long float", "Too slow on final: hard landing or stall", "Floating to find the “perfect” landing", "Skidding the tires with too much braking"),
             "Every 1 kt too fast adds about 2 % to the landing distance — on a short field, speed is the whole game.",
         ) {
@@ -282,7 +359,7 @@ object Maneuvers {
             ) { soft = true; runway = floatArrayOf(4100f, 7400f) }
         },
 
-        M("slip", G_TKO, "Forward slip to a landing", "PA.IV.G",
+        M("slip", G_TKO, "Forward slip to a landing", "PA.IV.M",
             "Lose altitude without speed: wing down, opposite rudder",
             "Descend steeply without gaining airspeed — when too high on final or with no flaps — while keeping the airplane on the extended centerline, and recover before the touchdown.",
             listOf("Airspeed" to "60 KIAS — keep it constant", "Bank" to "Into the wind", "Rudder" to "Opposite, to keep the track"),
@@ -347,7 +424,7 @@ object Maneuvers {
             ),
             listOf("Bank" to "45° ±5°", "Altitude" to "±100 ft", "Airspeed" to "±10 kt", "Rollout heading" to "±10°"),
             listOf("Not enough back pressure: losing altitude", "Overbanking tendency not checked", "Looking at the instruments instead of outside", "Late or early rollout", "Uncoordinated: ball not centered"),
-            "Fix your eyes on the cowling’s position on the horizon at 45°. If the nose drops below it, reduce the bank first, then pull.",
+            "Fix your eyes on the cowling’s position on the horizon at 45°. If the nose drops below it, reduce the bank slightly first, then add back pressure.",
         ) {
             GroundTrack(9f)
                 .start(0f, -400f, 0f, 3500f, 84f)
@@ -361,7 +438,7 @@ object Maneuvers {
         M("rect", G_GND, "Rectangular course", "PA.V.B",
             "Wind correction around a field",
             "Fly a uniform distance around a rectangular field at a constant altitude, correcting for the wind on every leg — the traffic pattern’s skills, practiced at altitude.",
-            listOf("Altitude" to "600–1,000 ft AGL", "Airspeed" to "≈ 80 KIAS", "Distance" to "About ¼–½ mile from the boundary", "Bank" to "Steepest when downwind, ≤ 45°"),
+            listOf("Altitude" to "600–1,000 ft AGL", "Airspeed" to "≈ 80 KIAS", "Distance" to "The same on every side, close enough to see the edge", "Bank" to "Steepest when downwind, ≤ 45°"),
             listOf(
                 "Pick a field with suitable forced-landing areas nearby; enter at 45° to the downwind leg.",
                 "Downwind: fastest groundspeed — begin the turn to base early and use the steepest bank.",
@@ -371,7 +448,7 @@ object Maneuvers {
             ),
             listOf("Altitude" to "±100 ft", "Airspeed" to "±10 kt", "Track" to "Uniform distance; proper wind correction", "Separation" to "Clear of obstacles"),
             listOf("Turning at the same bank on every corner", "Not crabbing: the legs bend inward or outward", "Gaining or losing altitude in the turns", "Watching the field and forgetting other traffic"),
-            "A corner is late when the ground track overshoots: begin the turn when the boundary is just ahead of the wingtip, not abeam.",
+            "Begin each turn when you are abeam the corner. Downwind to base turns more than 90°, because you roll out with a crab; base to upwind turns less than 90°.",
         ) {
             GroundTrack(10f, 270f, 15f)
                 .start(0f, 1050f, 90f, 800f, 80f)
@@ -415,15 +492,15 @@ object Maneuvers {
             "Circle a prominent point on the ground at a constant radius and altitude, varying the bank with the groundspeed.",
             listOf("Altitude" to "600–1,000 ft AGL", "Airspeed" to "≈ 80 KIAS", "Entry" to "Downwind, at the chosen radius", "Bank" to "Steepest downwind, ≤ 45°"),
             listOf(
-                "Choose an isolated point; enter heading downwind at the radius you want, on the left side of it.",
+                "Choose an isolated point; enter heading downwind at the radius you want, with the point off your left side.",
                 "Steepest bank when heading downwind (highest groundspeed).",
                 "Shallow it as you turn crosswind and upwind; shallowest when heading straight into the wind.",
-                "Steepen again as you turn back downwind; keep the point at the same spot near the wingtip.",
+                "Steepen again as you turn back downwind. Judge the distance to the point: with a crab, the wing does not point exactly at it.",
                 "Complete at least two turns; exit on the entry heading.",
             ),
             listOf("Altitude" to "±100 ft", "Airspeed" to "±10 kt", "Radius" to "Constant; proper wind correction", "Bank" to "≤ 45°"),
-            listOf("Constant bank: the circle drifts downwind", "Point sliding forward or behind the wingtip", "Losing altitude at the steepest bank"),
-            "The wingtip is your sight: if the point moves ahead of it, steepen; if it falls behind, shallow.",
+            listOf("Constant bank: the circle drifts downwind", "Holding the wingtip on the point instead of judging the distance", "Losing altitude at the steepest bank"),
+            "Watch the distance, not the wingtip: if the point is getting closer, shallow the bank; if it is getting farther away, steepen it.",
         ) {
             GroundTrack(9.5f, 360f, 14f)
                 .start(-350f, 650f, 180f, 800f, 80f)
@@ -471,8 +548,8 @@ object Maneuvers {
                 "Recover at once: reduce the angle of attack (push), level the wings, full power, right rudder.",
                 "Flaps to 15°, climb at Vx/Vy; then flaps up, Vy 65 KIAS.",
             ),
-            listOf("Heading" to "±10° straight, or bank ≤ 20° ±5° in turns", "Recovery" to "Promptly: reduce AoA first", "Climb" to "Vx or Vy", "Altitude loss" to "Minimum; no secondary stall"),
-            listOf("Adding power before reducing the angle of attack", "Using aileron to pick up a dropping wing (rudder first)", "Retracting all the flaps at once", "Secondary stall from pulling up too fast"),
+            listOf("Heading" to "±10° straight, or bank ≤ 20° ±10° in turns", "Recovery" to "Promptly: reduce AoA first", "Climb" to "Vx or Vy", "Altitude loss" to "Minimum; no secondary stall"),
+            listOf("Adding power before reducing the angle of attack", "Using aileron alone to pick up a dropping wing before the angle of attack is reduced", "Retracting all the flaps at once", "Secondary stall from pulling up too fast"),
             "Reduce the AoA first — that alone ends the stall. Power only shortens the altitude loss.",
         ) {
             pk(9f,
@@ -499,7 +576,7 @@ object Maneuvers {
                 "Recover: reduce the angle of attack, level the wings with coordinated controls, full power.",
                 "Climb at Vx/Vy and return to the specified altitude and heading.",
             ),
-            listOf("Heading" to "±10° straight, or bank ≤ 20° ±5° in turns", "Recovery" to "Promptly: reduce AoA first", "Climb" to "Vx or Vy", "Altitude loss" to "Minimum"),
+            listOf("Heading" to "±10° straight, or bank ≤ 20° ±10° in turns", "Recovery" to "Promptly: reduce AoA first", "Climb" to "Vx or Vy", "Altitude loss" to "Minimum"),
             listOf("Too little right rudder at high power: a wing drops (spin entry)", "Not holding the pitch: the stall never comes", "Pushing too far: negative g and lost altitude"),
             "With the engine at climb power the left-turning tendency is strong — keep the ball centered all the way to the break.",
         ) {
@@ -528,7 +605,7 @@ object Maneuvers {
                 "Communicate: 121.5 or the frequency in use, squawk 7700 (when not simulated).",
                 "Secure the airplane for the landing per the POH; flaps when the field is made.",
             ),
-            listOf("Glide" to "Best glide ±10 kt", "Field" to "Suitable, within range", "Checklist" to "Completed from memory, then the POH", "Plan" to "Pattern reaches the field"),
+            listOf("Glide" to "Best glide ±10 kt", "Field" to "Suitable, within range", "Checklist" to "Appropriate checklist completed", "Plan" to "Pattern reaches the field"),
             listOf("Delaying the pitch for best glide", "Picking a field behind you or too far", "Getting too low before the base turn", "Stretching the glide by pulling up"),
             "Aim for the first third of the field; it’s far better to land long at slow speed than short into the fence.",
         ) {
@@ -543,6 +620,81 @@ object Maneuvers {
                 .straight(260f, 0f, 45f, 50, label = "Touch down in the first third")
                 .straight(220f, 0f, 12f, 50)
                 .apply { scene.runway = floatArrayOf(0f, -40f, 0f, 700f); scene.soft = true }
+        },
+
+        M("emer_desc", G_EMER, "Emergency descent", "PA.IX.A",
+            "Idle, 30–45° bank, never past the limit",
+            "Lose altitude as quickly as the airplane safely allows — for a fire, smoke or a medical emergency — then recover smoothly at the altitude you chose.",
+            listOf("Power" to "Idle", "Bank" to "30° to 45°", "Flaps out" to "Never above VFE 70 KIAS", "Rough air" to "Not above VA 90 KIAS", "Never exceed" to "VNE 146 KIAS", "Procedure" to "Configuration and speed from the POH"),
+            listOf(
+                "Clear the area below you. Throttle to idle; set the configuration that the POH gives.",
+                "Roll into 30° to 45° of bank and lower the nose. The bank keeps the load on the wings positive and lets you look below.",
+                "Hold the speed for the procedure, and never go above the limit. Do the checklist; call, and squawk 7700 in a real emergency.",
+                "Start the level-off at least 100 ft early: wings level first, then raise the nose gently.",
+                "Restore the power slowly, and continue to a landing or to cruise.",
+            ),
+            listOf("Airspeed" to "+0/−10 kt", "Bank" to "Between 30° and 45°", "Level-off" to "±100 ft of the specified altitude", "Load" to "Positive throughout"),
+            listOf("Letting the speed pass the limit", "Pulling before the wings are level", "Fixating inside and not clearing below", "Practicing for too long at idle, which cools the engine"),
+            "The speed keeps rising after you lower the nose. Stop the nose early and wait for it.",
+        ) {
+            GroundTrack(9f)
+                .start(0f, -700f, 0f, 4500f, 84f)
+                .straight(420f, 4500f, 78f, label = "Clear below · idle")
+                .turn(-360f, 330f, 3300f, 88f, label = "Bank 30–45° · nose down")
+                .turn(-180f, 330f, 2650f, 88f, label = "Hold the speed · checklist")
+                .straight(420f, 2500f, 80f, label = "Wings level first, then the nose")
+                .straight(420f, 2500f, 78f, label = "Level · power back slowly")
+        },
+
+        // ---------------------------------------------------------------- basic instrument
+        M("unusual_high", G_INST, "Unusual attitude: nose high", "PA.VIII.E",
+            "Speed falling: power, nose down, wings level",
+            "Recognize a nose-high attitude on the instruments alone and recover before the airplane stalls.",
+            listOf("Clue" to "Airspeed falling, altitude rising", "Danger" to "Stall", "Order" to "Power · pitch · bank"),
+            listOf(
+                "Look at the airspeed first. If it is falling, the nose is high.",
+                "Add full power.",
+                "Lower the nose to the horizon bar to reduce the angle of attack.",
+                "Level the wings with coordinated aileron and rudder.",
+                "When the airspeed is normal, return to the altitude and heading; trim.",
+            ),
+            listOf("Recognition" to "Correct attitude, from the instruments", "Recovery" to "Correct inputs in the correct order", "Limits" to "No stall, no excessive load"),
+            listOf("Leveling the wings first while the speed keeps falling", "Pushing far below the horizon", "Trusting your body instead of the instruments"),
+            "Ask one question: is the airspeed falling or rising? The answer chooses the whole recovery.",
+        ) {
+            pk(8.5f,
+                K(0f, 0f, 3500f, 1f, 80f, 0, "Eyes closed: the airplane drifts"),
+                K(0.22f, 1500f, 3640f, 16f, 64f, 0, "Airspeed falling: nose high", bank = 25f),
+                K(0.36f, 2250f, 3760f, 19f, 52f, 0, "Full power", bank = 30f),
+                K(0.5f, 3000f, 3790f, 2f, 54f, 0, "Nose to the horizon", bank = 25f),
+                K(0.64f, 3900f, 3780f, 0f, 63f, 0, "Wings level", bank = 0f),
+                K(1f, 6200f, 3780f, 1f, 80f, 0, "Cruise speed · trim"),
+            ) { horizonOnly = true }
+        },
+
+        M("unusual_low", G_INST, "Unusual attitude: nose low", "PA.VIII.E",
+            "Speed rising: power off, wings level, nose up",
+            "Recognize a nose-low spiral on the instruments alone and recover before the airplane goes too fast or is overloaded.",
+            listOf("Clue" to "Airspeed rising, altitude falling", "Danger" to "Overspeed and overload", "Order" to "Power · bank · pitch"),
+            listOf(
+                "Look at the airspeed first. If it is rising, the nose is low.",
+                "Reduce the power to idle.",
+                "Level the wings with coordinated aileron and rudder. Do not pull yet.",
+                "Raise the nose smoothly to level flight.",
+                "As the speed returns to normal, set cruise power and trim.",
+            ),
+            listOf("Recognition" to "Correct attitude, from the instruments", "Recovery" to "Correct inputs in the correct order", "Limits" to "Below the speed and load limits"),
+            listOf("Pulling before the wings are level: it tightens the spiral", "Leaving the power on", "Raising the nose sharply at high speed"),
+            "Wings before nose. A pull in a steep bank turns you tighter, not up.",
+        ) {
+            pk(8.5f,
+                K(0f, 0f, 3500f, 1f, 80f, 0, "Eyes closed: the airplane drifts"),
+                K(0.24f, 1500f, 3330f, -10f, 90f, 0, "Airspeed rising: nose low", bank = -35f),
+                K(0.36f, 2300f, 3110f, -12f, 95f, 0, "Power to idle", bank = -38f),
+                K(0.5f, 3200f, 2890f, -9f, 95f, 0, "Wings level first", bank = 0f),
+                K(0.68f, 4500f, 2790f, 1f, 86f, 0, "Now raise the nose, gently"),
+                K(1f, 6800f, 2790f, 1f, 80f, 0, "Cruise power · trim"),
+            ) { horizonOnly = true }
         },
     ) }
 

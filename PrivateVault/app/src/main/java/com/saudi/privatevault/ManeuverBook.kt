@@ -6,6 +6,9 @@ object ManeuverBook {
     /** The book's maneuvers by number and title, with their pages in the file (1-based, inclusive). */
     class Entry(val no: Int, val title: String, val chapter: String, val pages: IntRange)
 
+    /** The last maneuver of the printed book; the ones after it are the app's additions. */
+    const val PRINTED = 33
+
     val ENTRIES = listOf(
         Entry(1, "Preflight Inspection", "Ground Operations", 9..14),
         Entry(2, "Engine Starting", "Ground Operations", 15..18),
@@ -40,6 +43,14 @@ object ManeuverBook {
         Entry(31, "Soft-Field Approach and Landing", "Performance Takeoffs and Landings", 130..131),
         Entry(32, "Basic Instrument Maneuvers", "Special Flight Operations", 135..145),
         Entry(33, "Night Operations", "Special Flight Operations", 146..152),
+        // In the FAA standards but not in the printed book: written for the app.
+        Entry(34, "Flight Deck Management", "Cockpit and Navigation Skills", IntRange.EMPTY),
+        Entry(35, "Radio Communications and Light Signals", "Cockpit and Navigation Skills", IntRange.EMPTY),
+        Entry(36, "Pilotage and Dead Reckoning", "Cockpit and Navigation Skills", IntRange.EMPTY),
+        Entry(37, "Navigation Systems and Radar Services", "Cockpit and Navigation Skills", IntRange.EMPTY),
+        Entry(38, "Diversion", "Cockpit and Navigation Skills", IntRange.EMPTY),
+        Entry(39, "Lost Procedures", "Cockpit and Navigation Skills", IntRange.EMPTY),
+        Entry(40, "Emergency Equipment and Survival Gear", "Cockpit and Navigation Skills", IntRange.EMPTY),
     )
 
     /** The book's maneuver for each of the app's animated ones. */
@@ -48,6 +59,7 @@ object ManeuverBook {
         "normal_ldg" to 13, "xwind_ldg" to 16, "short_ldg" to 29, "soft_ldg" to 31, "slip" to 14,
         "go_around" to 15, "steep" to 24, "rect" to 25, "sturns" to 26, "tap" to 27, "slow" to 20,
         "stall_off" to 21, "stall_on" to 22, "emer" to 19,
+        "climb" to 7, "descent" to 8, "turns" to 9, "emer_desc" to 18, "unusual_high" to 32, "unusual_low" to 32,
     )
 
     fun entry(no: Int?) = ENTRIES.firstOrNull { it.no == no }
