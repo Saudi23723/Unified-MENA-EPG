@@ -33,6 +33,14 @@ object Device {
             return c
         }
 
+    /** this device's own mark (a hash, not the id itself): the same after the app is removed and put back, so the site
+     *  gives the device the code it always had (owner, 24 Dec 2026: "one code for each device") */
+    private val hw by lazy {
+        val aid = try { android.provider.Settings.Secure.getString(App.app.contentResolver, android.provider.Settings.Secure.ANDROID_ID) } catch (e: Exception) { null }
+        if (aid.isNullOrBlank() || aid == "9774d56d682e549c") "" else java.security.MessageDigest.getInstance("SHA-256")
+            .digest(("saudi1-hw:" + BuildConfig.APPLICATION_ID + ":" + aid).toByteArray()).joinToString("") { "%02x".format(it) }.take(32)
+    }
+
     val pretty get() = code.substring(0, 4) + " " + code.substring(4)
 
     var manual: Boolean
@@ -145,11 +153,13 @@ object Device {
         } catch (e: Exception) { null }
     }
 
-    fun check(): String = try {
-        val u = "$API?code=$code&v=${BuildConfig.VERSION_CODE}&model=" + java.net.URLEncoder.encode(android.os.Build.MODEL, "UTF-8") + (if (Vpn.up) "&vpn=1" else "")
+    fun check(): String { val s = checkOnce(); return if (s == "moved") checkOnce() else s }
+    private fun checkOnce(): String = try {
+        val u = "$API?code=$code&hw=$hw&v=${BuildConfig.VERSION_CODE}&model=" + java.net.URLEncoder.encode(android.os.Build.MODEL, "UTF-8") + (if (Vpn.up) "&vpn=1" else "")
         App.http.newCall(Request.Builder().url(u).build()).execute().use { r ->
             val o = JSONObject(r.body!!.string())
             val st = o.optString("status")
+            if (st == "moved") o.optString("code").takeIf { it.length == 8 }?.let { App.prefs.edit().putString("device_code", it).commit() }
             if (st == "active") {
                 // the playlists the owner gave this device; the one picked on the Playlists screen stays picked
                 val arr = o.optJSONArray("playlists")

@@ -65,6 +65,9 @@ async function schema(db) {
     // devices the owner deleted (owner, 17 Dec 2026: "I delete a device and it comes back"): their app keeps asking,
     // and that no longer makes it again; a save / promo / payment for the code brings it back on purpose
     db.prepare("CREATE TABLE IF NOT EXISTS gone (code TEXT PRIMARY KEY, t INTEGER)"),
+    // one code for each device for ever (owner, 24 Dec 2026): the device's own mark (a hash of its Android id) and
+    // the code it was opened with, so the app put back after a removal gets that code again
+    db.prepare("CREATE TABLE IF NOT EXISTS hw (hw TEXT PRIMARY KEY, code TEXT)"),
     // where a new code came from (owner, 18 Dec 2026: "find out where these come from first — hackers?"):
     // the browser / app, the network (company), the place and which site opened it
     db.prepare("CREATE TABLE IF NOT EXISTS src (code TEXT PRIMARY KEY, t INTEGER, ua TEXT, org TEXT, asn INTEGER, country TEXT, city TEXT, site TEXT)"),
@@ -260,6 +263,16 @@ const app = {
       const code = (url.searchParams.get("code") || "").replace(/\D/g, "");
       if (code.length !== 8) return json({ status: "bad code" }, 400);
       const now = Date.now();
+      const hw = (url.searchParams.get("hw") || "").match(/^[a-f0-9]{32}$/)?.[0] || "";
+      const own = hw ? await env.DB.prepare("SELECT h.code FROM hw h JOIN devices d ON d.code=h.code WHERE h.hw=? AND d.login IS NOT NULL").bind(hw).first() : null;
+      if (own && own.code !== code) {
+        // the app was removed and put back on a device we know: its own code again (never over a code already opened)
+        const me = await env.DB.prepare("SELECT login FROM devices WHERE code=?").bind(code).first();
+        if (!me || !me.login) {
+          await env.DB.prepare("DELETE FROM devices WHERE code=? AND login IS NULL").bind(code).run();
+          return json({ status: "moved", code: own.code });
+        }
+      }
       if (await env.DB.prepare("SELECT code FROM devices WHERE code=?").bind(code).first()) await place(env, req, code);
       const d = await env.DB.prepare("SELECT * FROM devices WHERE code=?").bind(code).first();
       if (!d) {
@@ -278,6 +291,7 @@ const app = {
         return json({ status: "pending" });
       }
       await env.DB.prepare("UPDATE devices SET seen=? WHERE code=?").bind(now, code).run();
+      if (hw && d.login && (!own || own.code !== code)) await env.DB.prepare("INSERT OR REPLACE INTO hw (hw, code) VALUES (?,?)").bind(hw, code).run();
       if (!d.active) return json({ status: "stopped" });
       if (d.expires && d.expires < now) return json({ status: "expired", expires: d.expires });
       if (!d.login || !d.playlist) return json({ status: "pending" });
