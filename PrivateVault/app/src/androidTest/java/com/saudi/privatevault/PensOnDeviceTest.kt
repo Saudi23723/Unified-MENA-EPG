@@ -93,6 +93,15 @@ class PensOnDeviceTest {
         while (SystemClock.uptimeMillis() < end) { anywhere<T>(ok)?.let { return it }; SystemClock.sleep(150) }
         shot("missing_$what"); throw AssertionError("not on the screen: $what")
     }
+    /** Until the view has kept its place for a second: the device may still be bringing in its own task bar, which moves the whole window. */
+    private fun settled(v: View): Rect {
+        var was = box(v); var since = SystemClock.uptimeMillis(); val end = since + 15000
+        while (SystemClock.uptimeMillis() < end) {
+            SystemClock.sleep(100); val now = box(v)
+            if (now != was) { was = now; since = SystemClock.uptimeMillis() } else if (now.width() > 0 && SystemClock.uptimeMillis() - since > 1000) break
+        }
+        return was
+    }
     private fun box(v: View) = ui { val o = IntArray(2); v.getLocationOnScreen(o); Rect(o[0], o[1], o[0] + v.width, o[1] + v.height) }
 
     private fun js(web: WebView, code: String): Any? {
@@ -214,25 +223,32 @@ class PensOnDeviceTest {
         val all = JeppBookActivity.maneuvers(ctx).map { it.second.getInt("no") }
         assertEquals((1..40).toList(), all)
         assertEquals(all, ManeuverBook.ENTRIES.map { it.no })
-        fun show(no: Int): android.app.Activity {
-            val a = ins.startActivitySync(Intent(ctx, JeppBookActivity::class.java).putExtra(JeppBookActivity.EXTRA_NO, no).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
-            ins.waitForIdleSync(); return a
+        // These pages play an animation, so the app is never idle: started without waiting for that, and waited for by what is on the screen.
+        fun start(i: Intent) = ctx.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+        fun column(what: String, title: String): android.widget.ScrollView {
+            await<View>(what) { it is android.widget.TextView && it.text.toString().startsWith(title) && it.isShown }
+            return await("$what scroll") { it is android.widget.ScrollView && it.isShown && it.height > 0 && it.getChildAt(0).height > 0 }
         }
         for (no in all) {
-            val a = show(no)
-            val scroll = await<android.widget.ScrollView>("page $no") { it is android.widget.ScrollView && it.isShown }
+            start(Intent(ctx, JeppBookActivity::class.java).putExtra(JeppBookActivity.EXTRA_NO, no))
+            val scroll = column("maneuver $no", "$no — ")
             assertTrue("maneuver $no has a page", ui { scroll.getChildAt(0).height } > 1500)
-            if (no in listOf(5, 15, 21, 25, 32, 35)) {
-                rest(900)
+            if (no in listOf(9, 15, 21, 25, 32, 35)) {
+                SystemClock.sleep(1500)
                 val step = ui { scroll.height * 9 / 10 }
-                for (k in 0..2) { ui { scroll.scrollTo(0, step * k) }; rest(300); shot("book%02d_%d".format(no, k)) }
-                ui { scroll.scrollTo(0, scroll.getChildAt(0).height) }; rest(300); shot("book%02d_end".format(no))
+                for (k in 0..2) { ui { scroll.scrollTo(0, step * k) }; SystemClock.sleep(500); shot("book%02d_%d".format(no, k)) }
+                ui { scroll.scrollTo(0, scroll.getChildAt(0).height) }; SystemClock.sleep(500); shot("book%02d_end".format(no))
             }
-            ui { a.finish() }
         }
-        val a = open(JeppBookActivity::class.java); shot("book_contents"); ui { a.finish() }
+        start(Intent(ctx, JeppBookActivity::class.java)); column("contents", "Private Pilot"); SystemClock.sleep(800); shot("book_contents")
         for (m in Maneuvers.ALL) { val an = m.anim(); for (k in 0..40) an.at(k / 40f) }
-        val l = open(ManeuversActivity::class.java); shot("maneuvers_list"); ui { l.finish() }
+        for (id in listOf("climb", "emer_desc", "unusual_high", "unusual_low")) {
+            start(Intent(ctx, ManeuversActivity::class.java).putExtra(ManeuversActivity.EXTRA_ID, id))
+            val m = Maneuvers.byId(id)!!; await<View>(id) { it is android.widget.TextView && it.text.toString() == m.line && it.isShown }
+            SystemClock.sleep(5000); shot("anim_$id")
+        }
+        start(Intent(ctx, ManeuversActivity::class.java)); await<View>("list") { it is android.widget.TextView && it.text.toString() == Maneuvers.byId("climb")!!.title }
+        SystemClock.sleep(1500); shot("maneuvers_list")
         note("book: ${all.size} maneuvers opened, ${Maneuvers.ALL.size} animated")
     }
 
@@ -242,8 +258,8 @@ class PensOnDeviceTest {
         tap(draw); rest()
         val tools = await<View>("tools") { it.contentDescription == "Tools" && it.isShown }
         tap(tools); rest(); shot("page1_tray")
-        val sheet = ui { (tools.parent.parent as View) }; val b = box(sheet)
-        val bar = box(ui { tools.parent as View }); note("page $b, bar $bar"); assertTrue("the whole bar is on the page", b.contains(bar))
+        val sheet = ui { (tools.parent.parent as View) }; val b = settled(sheet)
+        val bar = settled(ui { tools.parent as View }); note("page $b, bar $bar"); assertTrue("the whole bar is on the page", b.contains(bar))
         fun strokes() = ui { act.javaClass.getDeclaredMethod("save").apply { isAccessible = true }.invoke(act)
             JSONArray(prefs.getString("study_book_pages", "[]")).getJSONObject(0).optJSONArray("ink")?.length() ?: 0 }
         drag(p(b.left + b.width() * .2, b.top + b.height() * .12), p(b.left + b.width() * .7, b.top + b.height() * .12)); shot("page2_line")
