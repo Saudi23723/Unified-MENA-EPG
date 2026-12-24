@@ -23,7 +23,7 @@ import android.view.View
  * picture and the pen underneath.
  */
 @SuppressLint("ViewConstructor", "ClickableViewAccessibility")
-class WindSide(ctx: Context, start: Float = 150f, private val onClose: () -> Unit) : View(ctx) {
+class WindSide(ctx: Context, start: Float = 150f, private val onFlip: (() -> Unit)? = null, private val onClose: () -> Unit) : View(ctx) {
     private val d = ctx.resources.displayMetrics.density
     private var cx = 0f
     private var cy = 0f
@@ -71,13 +71,14 @@ class WindSide(ctx: Context, start: Float = 150f, private val onClose: () -> Uni
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 val r = Math.hypot((x - cx).toDouble(), (y - cy).toDouble()).toFloat()
-                for (i in 0..2) {
+                for (i in 0..(if (onFlip == null) 2 else 3)) {
                     val (bx, by) = btn(i)
                     if (Math.hypot((x - bx).toDouble(), (y - by).toDouble()) < 14 * d) {
                         when (i) {
                             0 -> { onClose(); return true }
                             1 -> alphaStep = (alphaStep + 1) % alphas.size
                             2 -> dotDir = Float.NaN
+                            3 -> { onFlip?.invoke(); return true }
                         }
                         invalidate(); return true
                     }
@@ -197,7 +198,7 @@ class WindSide(ctx: Context, start: Float = 150f, private val onClose: () -> Uni
         }
 
         // Buttons on the rim.
-        for ((i, s) in listOf("✕", "◐", "⌫").withIndex()) {
+        for ((i, s) in (if (onFlip == null) listOf("✕", "◐", "⌫") else listOf("✕", "◐", "⌫", "⇄")).withIndex()) {
             val (bx, by) = btn(i)
             fill.color = col(0x2A3B4D, 255); c.drawCircle(bx, by, 12 * d, fill)
             tx.color = 0xFFFFFFFF.toInt(); tx.textSize = 12 * d; c.drawText(s, bx, by + 4.5f * d, tx)

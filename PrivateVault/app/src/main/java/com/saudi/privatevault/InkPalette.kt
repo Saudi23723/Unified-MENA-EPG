@@ -26,7 +26,9 @@ import android.widget.TextView
 @SuppressLint("ViewConstructor", "ClickableViewAccessibility")
 class InkSheet(ctx: Context) : View(ctx) {
     enum class Tool { HAND, PEN, MARKER, PENCIL, ERASER, RULER, PLANE, NEON, NEON_FADE, HILINE, SHAPE, MEASURE, POLY, POINT, MOVE, RADIAL, CIRCLE, OFF }
-    enum class Shape { LINE, ARROW, RECT, OVAL, TRIANGLE }
+    enum class Shape { LINE, ARROW, RECT, OVAL, TRIANGLE,
+        /** Two lines at a right angle: along first and then down (or up), or the other way about. */
+        CORNER, CORNER_UP }
 
     private class Mark(val tool: Tool, val color: Int, val pts: ArrayList<Float>, var t: Long = 0L, var w: Float = 1f,
                        var shape: Shape? = null, var open: Boolean = false) {
@@ -584,7 +586,12 @@ class InkSheet(ctx: Context) : View(ctx) {
             MotionEvent.ACTION_MOVE -> {
                 when (tool) {
                     Tool.ERASER -> erase(x, y)
-                    Tool.MEASURE, Tool.SHAPE -> cur?.let { m -> if (m.pts.size >= 4) { m.pts[2] = x; m.pts[3] = y } }
+                    Tool.MEASURE, Tool.SHAPE -> cur?.let { m -> if (m.pts.size >= 4) {
+                        // A right angle sets off the way the finger does.
+                        if ((m.shape == Shape.CORNER || m.shape == Shape.CORNER_UP) && Math.hypot((x - m.pts[0]).toDouble(), (y - m.pts[1]).toDouble()) < 24 * d)
+                            m.shape = if (Math.abs(y - m.pts[1]) > Math.abs(x - m.pts[0])) Shape.CORNER_UP else Shape.CORNER
+                        m.pts[2] = x; m.pts[3] = y
+                    } }
                     Tool.MOVE -> {}
                     Tool.POINT -> {}
                     Tool.RADIAL -> cur?.let { m -> m.pts[2] = x; m.pts[3] = y }
@@ -655,11 +662,15 @@ class InkSheet(ctx: Context) : View(ctx) {
         return true
     }
 
+    /** Where a right angle turns. */
+    private fun bend(m: Mark) = if (m.shape == Shape.CORNER) m.pts[2] to m.pts[1] else m.pts[0] to m.pts[3]
+
     private fun outline(m: Mark) {
         if (m.pts.size < 4) return
         val l = minOf(m.pts[0], m.pts[2]); val r = maxOf(m.pts[0], m.pts[2]); val t = minOf(m.pts[1], m.pts[3]); val b = maxOf(m.pts[1], m.pts[3])
         val q = when (m.shape) {
             Shape.RECT -> listOf(l, t, r, t, r, b, l, b, l, t)
+            Shape.CORNER, Shape.CORNER_UP -> bend(m).let { (kx, ky) -> listOf(m.pts[0], m.pts[1], kx, ky, m.pts[2], m.pts[3]) }
             Shape.TRIANGLE -> listOf((l + r) / 2, t, r, b, l, b, (l + r) / 2, t)
             Shape.OVAL -> (0..72).flatMap { i -> val a = Math.toRadians(i * 5.0); listOf(((l + r) / 2 + (r - l) / 2 * Math.cos(a)).toFloat(), ((t + b) / 2 + (b - t) / 2 * Math.sin(a)).toFloat()) }
             else -> return
@@ -799,6 +810,7 @@ class InkSheet(ctx: Context) : View(ctx) {
                 Shape.LINE, Shape.ARROW -> distSeg(x, y, p[0], p[1], p[2], p[3])
                 Shape.RECT -> minOf(minOf(distSeg(x, y, l, t, r, t), distSeg(x, y, r, t, r, b)), minOf(distSeg(x, y, r, b, l, b), distSeg(x, y, l, b, l, t)))
                 Shape.TRIANGLE -> minOf(distSeg(x, y, (l + r) / 2, t, r, b), minOf(distSeg(x, y, r, b, l, b), distSeg(x, y, l, b, (l + r) / 2, t)))
+                Shape.CORNER, Shape.CORNER_UP -> bend(m).let { (kx, ky) -> minOf(distSeg(x, y, p[0], p[1], kx, ky), distSeg(x, y, kx, ky, p[2], p[3])) }
                 Shape.OVAL -> {
                     val cx = (l + r) / 2; val cy = (t + b) / 2; val rx = maxOf(1f, (r - l) / 2); val ry = maxOf(1f, (b - t) / 2)
                     val k = Math.hypot(((x - cx) / rx).toDouble(), ((y - cy) / ry).toDouble()).toFloat()
@@ -921,6 +933,7 @@ class InkSheet(ctx: Context) : View(ctx) {
                     (m.pts[2] + h * Math.cos(a + s)).toFloat(), (m.pts[3] + h * Math.sin(a + s)).toFloat(), p)
             }
             Shape.RECT -> c.drawRect(l, t, r, b, p)
+            Shape.CORNER, Shape.CORNER_UP -> bend(m).let { (kx, ky) -> c.drawPath(Path().apply { moveTo(m.pts[0], m.pts[1]); lineTo(kx, ky); lineTo(m.pts[2], m.pts[3]) }, p) }
             Shape.OVAL -> c.drawOval(android.graphics.RectF(l, t, r, b), p)
             Shape.TRIANGLE -> c.drawPath(Path().apply { moveTo((l + r) / 2, t); lineTo(r, b); lineTo(l, b); close() }, p)
             null -> {}
@@ -1230,7 +1243,7 @@ class InkSheet(ctx: Context) : View(ctx) {
             // The shapes, in the tray when the shapes tile is tapped: line, arrow, box, circle, triangle.
             val shapes = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL; visibility = View.GONE; setPadding(dp(4), dp(2), dp(4), dp(4)) }
             val shapeIcon = mapOf(Shape.LINE to R.drawable.ic_tool_line, Shape.ARROW to R.drawable.ic_tool_arrow, Shape.RECT to R.drawable.ic_tool_rect,
-                Shape.OVAL to R.drawable.ic_tool_oval, Shape.TRIANGLE to R.drawable.ic_tool_triangle)
+                Shape.OVAL to R.drawable.ic_tool_oval, Shape.TRIANGLE to R.drawable.ic_tool_triangle, Shape.CORNER to R.drawable.ic_tool_corner)
             ink.shape = try { Shape.valueOf(prefs.getString("ink_shape", "LINE") ?: "LINE") } catch (e: Exception) { Shape.LINE }
             val names = mapOf(Tool.HAND to "Hand", Tool.PEN to "Pen", Tool.MARKER to "Marker", Tool.SHAPE to "Shapes", Tool.ERASER to "Eraser",
                 Tool.MOVE to "Select", Tool.RULER to "Ruler", Tool.POINT to "Points", Tool.MEASURE to "Measure", Tool.POLY to "Route",
@@ -1261,11 +1274,12 @@ class InkSheet(ctx: Context) : View(ctx) {
                 } else tiles.add(tile(v, names[t] ?: ""))
             }
             for ((sh, res) in shapeIcon) {
+                // Six of them: as wide as the tray is on a phone.
                 shapes.addView(icon(res) {
                     ink.shape = sh; prefs.edit().putString("ink_shape", sh.name).apply()
                     toolViews[Tool.SHAPE]?.setImageResource(res); toolRes[Tool.SHAPE] = res
                     ink.tool = Tool.SHAPE; mark(); shapes.visibility = View.GONE; closeTray()
-                }, LinearLayout.LayoutParams(dp(48), dp(44)).apply { marginEnd = dp(6) })
+                }, LinearLayout.LayoutParams(dp(44), dp(44)).apply { marginEnd = dp(2) })
             }
             section("Draw")
             grid(tiles)
@@ -1315,12 +1329,19 @@ class InkSheet(ctx: Context) : View(ctx) {
                     closeTray()
                 }
             }
+            // The slide-rule side of the flight computer, the wind side behind it.
+            val discBtn = icon(R.drawable.ic_tool_disc) {}
+            discBtn.contentDescription = "disc"
+            val deck = FlightDeck(act, if (chart != null) AircraftProfile.current(act).cruiseTas.toFloat().takeIf { it > 0 } ?: 150f else 150f) { on ->
+                discBtn.background = if (on) GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0x552D8CFF) } else null
+            }
+            discBtn.setOnClickListener { deck.toggle(box, if (chart != null) 0 else 1); closeTray() }
             // How big the instruments are drawn: the pilot's, and kept.
             fun sized(by: Float) { Instrument.resize(act, by); ink.invalidate(); plotter?.invalidate(); chart?.ground?.redraw() }
             fun sign(t: String, by: Float) = TextView(act).apply { text = t; textSize = 20f; gravity = Gravity.CENTER; setTextColor(0xFFFFFFFF.toInt()); contentDescription = if (by > 1) "Bigger" else "Smaller"
                 setTypeface(typeface, android.graphics.Typeface.BOLD); background = GradientDrawable().apply { cornerRadius = dp(7).toFloat(); setColor(0xFF0E1A26.toInt()) }; setOnClickListener { sized(by) } }
             section("Chart")
-            grid(listOf(tile(plotBtn, "Plotter"), tile(calcBtn, "Computer"), tile(windBtn, "Wind side"), tile(numBtn, "Labels")))
+            grid(listOf(tile(plotBtn, "Plotter"), tile(discBtn, "E6B disc"), tile(calcBtn, "Computer"), tile(windBtn, "Wind side"), tile(numBtn, "Labels")))
             // The colour: a ringed dot on the capsule; the colours and sizes in the tray.
             val swatch = View(act)
             fun paintSwatch() { swatch.background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(ink.color); setStroke(dp(2), 0xFFFFFFFF.toInt()) } }

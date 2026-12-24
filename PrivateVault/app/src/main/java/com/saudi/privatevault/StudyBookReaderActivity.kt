@@ -59,6 +59,8 @@ class StudyBookReaderActivity : BaseActivity() {
     /** The eraser in use, and the double line (two straight lines side by side) with its second colour (0 the same). */
     private var eraserTool = false
     private var doubleTool = false
+    /** The flight computer over the page. */
+    private val deck by lazy { FlightDeck(this) }
     private var ink2 = 0
     /** Where the page is scrolled to, kept while the same page is drawn again (the pen put out or away). */
     private var pageScroll = 0
@@ -294,6 +296,8 @@ class StudyBookReaderActivity : BaseActivity() {
         sk.colour2 = ink2
         curSheet = sheet
         sheet.addView(sk, android.widget.FrameLayout.LayoutParams(-1, -1))
+        // The flight computer stays out, as it was left, when the page is drawn again or turned.
+        deck.carry(sheet, 2)
         body.addView(sheet, LinearLayout.LayoutParams(-1, 0, 1f))
 
         // ---- the pen tray, when the pen is out ----
@@ -623,6 +627,7 @@ class StudyBookReaderActivity : BaseActivity() {
         val latest = java.util.concurrent.atomic.AtomicReference<String?>(null)
         val dlg = android.app.Dialog(this, android.R.style.Theme_Black_NoTitleBar_Fullscreen)
         val box = android.widget.FrameLayout(this).apply { setBackgroundColor(0xFF0B0E13.toInt()) }
+        val figureDeck = FlightDeck(this)
         val web = android.webkit.WebView(this).apply {
             setBackgroundColor(0xFF0B0E13.toInt())
             settings.javaScriptEnabled = true
@@ -640,6 +645,9 @@ class StudyBookReaderActivity : BaseActivity() {
                     .put("w", opts.outWidth).put("h", opts.outHeight).put("saved", saved ?: JSONObject()).toString()
                 @android.webkit.JavascriptInterface
                 fun save(state: String) { latest.set(state) }
+                // The flight computer, over the figure and under the ✕.
+                @android.webkit.JavascriptInterface
+                fun computer() { runOnUiThread { if (dlg.isShowing) figureDeck.toggle(box, 1) } }
             }, "Kit")
             loadUrl("file:///android_asset/chartkit.html")
         }
@@ -1288,7 +1296,7 @@ class StudyBookReaderActivity : BaseActivity() {
         return dot
     }
 
-    private fun currentTool() = when { eraserTool -> 5; doubleTool -> 6; shapeTool == 1 -> 3; shapeTool == 2 -> 4; marker -> 2; freePen -> 1; else -> 0 }
+    private fun currentTool() = when { eraserTool -> 5; doubleTool -> 6; shapeTool == 1 -> 3; shapeTool == 2 -> 4; shapeTool == 3 -> 8; shapeTool == 4 -> 9; marker -> 2; freePen -> 1; else -> 0 }
 
     /** The picture of a tool: the pens drawn, the shapes and the double line as glyphs, the eraser. */
     private fun toolIcon(k: Int): View = when (k) {
@@ -1296,7 +1304,8 @@ class StudyBookReaderActivity : BaseActivity() {
         // The same line icons as the map's palette, each its own shape at this size.
         else -> android.widget.ImageView(this).apply {
             setImageResource(when (k) { 0 -> R.drawable.ic_tool_line; 1 -> R.drawable.ic_tool_pen; 2 -> R.drawable.ic_tool_highlight; 3 -> R.drawable.ic_tool_oval
-                4 -> R.drawable.ic_tool_rect; 5 -> R.drawable.ic_tool_eraser; else -> R.drawable.ic_delete })
+                4 -> R.drawable.ic_tool_rect; 5 -> R.drawable.ic_tool_eraser
+                8 -> R.drawable.ic_tool_corner; 9 -> R.drawable.ic_tool_poly; 10 -> R.drawable.ic_tool_disc; else -> R.drawable.ic_delete })
             setColorFilter(0xFFE8EDF5.toInt()); scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
         }
     }
@@ -1374,12 +1383,13 @@ class StudyBookReaderActivity : BaseActivity() {
         }
         fun close() { (box.parent as? android.view.ViewGroup)?.removeView(box); trayView = null }
         // The tools, four to a row, each with its name.
-        val tools = listOf(0 to "Straight", 1 to "Free", 2 to "Marker", 3 to "Circle", 4 to "Square", 6 to "Double", 5 to "Eraser", 7 to "Clear")
+        val tools = listOf(0 to "Straight", 1 to "Free", 2 to "Marker", 9 to "Connect", 8 to "90°", 3 to "Circle", 4 to "Square", 6 to "Double",
+            5 to "Eraser", 7 to "Clear", 10 to "Computer")
         var row: LinearLayout? = null
         for ((i, t) in tools.withIndex()) {
             if (i % 4 == 0) row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }.also { box.addView(it) }
             val (k, name) = t
-            val on = k == currentTool()
+            val on = if (k == 10) deck.open else k == currentTool()
             val tile = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
                 background = if (on) roundBg(0x332D7FF9, 14, 0xFF2D7FF9.toInt()) else roundBg(0xFF1C2330.toInt(), 14)
@@ -1395,13 +1405,18 @@ class StudyBookReaderActivity : BaseActivity() {
                             .setNegativeButton(R.string.cancel, null).show()
                         return@setOnClickListener
                     }
-                    eraserTool = k == 5; doubleTool = k == 6; shapeTool = if (k == 3) 1 else if (k == 4) 2 else 0
+                    if (k == 10) { curSheet?.let { deck.toggle(it, 2) }; close(); return@setOnClickListener }
+                    if (k == 9) Toast.makeText(this@StudyBookReaderActivity, "Tap each point · tap the last one again to finish", Toast.LENGTH_SHORT).show()
+                    if (k == 8 || k == 9) marker = false
+                    eraserTool = k == 5; doubleTool = k == 6; shapeTool = when (k) { 3 -> 1; 4 -> 2; 8 -> 3; 9 -> 4; else -> 0 }
                     when (k) { 0 -> { marker = false; freePen = false }; 1 -> { marker = false; freePen = true }; 2 -> marker = true; 6 -> marker = false }
                     close(); refreshPalette()
                 }
             }
             row!!.addView(tile, LinearLayout.LayoutParams(0, dp(58), 1f).apply { setMargins(dp(3), dp(3), dp(3), dp(3)) })
         }
+        // The last row is not full: its tiles keep the size of the others.
+        repeat((4 - tools.size % 4) % 4) { row?.addView(View(this), LinearLayout.LayoutParams(0, dp(58), 1f).apply { setMargins(dp(3), dp(3), dp(3), dp(3)) }) }
         fun dots(label: String?, now: Int, set: (Int) -> Unit, same: (() -> Unit)? = null) {
             val r = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(3), dp(10), dp(3), 0) }
             if (label != null) r.addView(TextView(this).apply { text = label; textSize = 11f; setTextColor(0xFF8A96A8.toInt()) }, LinearLayout.LayoutParams(dp(46), -2))
@@ -1607,6 +1622,7 @@ class StudyBookReaderActivity : BaseActivity() {
         Maneuvers.byId(StudyBookActivity.maneuverFor(page().optString("t")))?.let { m ->
             items.add("▶  ${m.title}" to { ManeuversActivity.open(this, m.id) })
         }
+        items.add("🧮  Flight computer" to { curSheet?.let { deck.toggle(it, 2) } })
         items.add("📚  Library" to { startActivity(Intent(this, LibraryActivity::class.java)) })
         items.add("✕  Take this page out of the book" to {
             MaterialAlertDialogBuilder(this).setMessage("Take page ${at + 1} out of the book?")
@@ -1728,7 +1744,9 @@ class StudyBookReaderActivity : BaseActivity() {
      * at all, and the page scrolls and reads as if it were not there.
      */
     /** One stroke of ink: colour, width, points; [twin] set, a double line whose second line has that colour. */
-    private data class Ink(val first: Int, val second: Float, val third: ArrayList<Float>, val twin: Int = 0)
+    private data class Ink(val first: Int, val second: Float, val third: ArrayList<Float>, val twin: Int = 0,
+        /** 1: points joined by straight lines, each point shown; 2: two lines at a right angle. */
+        val kind: Int = 0)
 
     inner class SketchView(ctx: Context) : View(ctx) {
         /** The eraser tool in use; the double line, and its second line's colour (0 the same as the first). */
@@ -1750,6 +1768,7 @@ class StudyBookReaderActivity : BaseActivity() {
         var freePen = false
         /** 1 a circle, 2 a square: dragged out from where the pen came down to where it is. */
         var shape = 0
+            set(v) { if (v != field && chain != null) { endChain(); commit() }; field = v }
         /** Only a pen (or its eraser end) draws; a finger goes through to the page and scrolls it. */
         var penOnly = false
         private var sx0 = 0f; private var sy0 = 0f
@@ -1759,6 +1778,9 @@ class StudyBookReaderActivity : BaseActivity() {
         private var moved = false
         /** This touch only put a held stroke down or closed the tray: a tap for that leaves no dot. */
         private var letGo = false
+        /** The right angle being drawn goes up or down first. The first of the points to be joined is under the finger. */
+        private var upright = false
+        private var firstPoint = false
         /** True while the finger is moving a stroke that was taken hold of, not drawing. */
         private var handling = false
         private var candidate = -1
@@ -1766,7 +1788,7 @@ class StudyBookReaderActivity : BaseActivity() {
             val cur = current ?: return@Runnable
             if (moved || candidate !in strokes.indices) return@Runnable
             strokes.removeAll { it.third === cur }
-            current = null
+            current = null; chain = null
             picked = strokes.indexOfFirst { it.third === candidateStroke } 
             handling = picked >= 0; grab = -1
             performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
@@ -1827,7 +1849,7 @@ class StudyBookReaderActivity : BaseActivity() {
                 val o = a.optJSONObject(i) ?: continue
                 val pts = ArrayList<Float>()
                 o.optJSONArray("p")?.let { for (k in 0 until it.length()) pts.add(it.optDouble(k).toFloat()) }
-                if (pts.size >= 4) strokes.add(Ink(o.optInt("c"), o.optDouble("w", 3.5).toFloat(), pts, o.optInt("d2", 0)))
+                if (pts.size >= 4) strokes.add(Ink(o.optInt("c"), o.optDouble("w", 3.5).toFloat(), pts, o.optInt("d2", 0), o.optInt("k", 0)))
             }
         }
 
@@ -1837,13 +1859,28 @@ class StudyBookReaderActivity : BaseActivity() {
                 val o = JSONObject().put("c", st.first).put("w", st.second.toDouble())
                     .put("p", JSONArray().apply { for (v in st.third) put(v.toDouble()) })
                 if (st.twin != 0) o.put("d2", st.twin)
+                if (st.kind != 0) o.put("k", st.kind)
                 a.put(o)
             }
             if (a.length() > 0) page().put("ink", a) else page().remove("ink")
         }
 
-        fun undo() { if (strokes.isNotEmpty()) { strokes.removeAt(strokes.size - 1); commit(); invalidate() } }
-        fun clearAll() { strokes.clear(); commit(); invalidate() }
+        /** The points being joined, while the last one is still open to another. */
+        private var chain: ArrayList<Float>? = null
+        private fun lone(p: List<Float>) = p.size == 4 && p[0] == p[2] && p[1] == p[3]
+        /** The points are done with: one that was joined to nothing is taken away. */
+        private fun endChain() { chain?.let { ch -> if (lone(ch)) strokes.removeAll { it.third === ch } }; chain = null }
+
+        fun undo() {
+            // While points are being joined, one point back.
+            chain?.let { ch ->
+                picked = -1
+                if (lone(ch)) { endChain() } else if (ch.size > 4) { ch.removeAt(ch.size - 1); ch.removeAt(ch.size - 1) } else { ch[2] = ch[0]; ch[3] = ch[1] }
+                commit(); invalidate(); return
+            }
+            if (strokes.isNotEmpty()) { strokes.removeAt(strokes.size - 1); commit(); invalidate() }
+        }
+        fun clearAll() { chain = null; strokes.clear(); commit(); invalidate() }
 
         // The pen's hover goes on to the words beneath, for translating them.
         override fun onHoverEvent(e: MotionEvent) = false
@@ -1857,6 +1894,7 @@ class StudyBookReaderActivity : BaseActivity() {
             // The pen's side button rubs out what it passes over.
             if (Stylus.erasing(e) || erasing) {
                 if (current != null) { strokes.removeAll { it.third === current }; current = null }
+                endChain()
                 hold.removeCallbacks(takeHold)
                 picked = -1
                 val r = 16 * resources.displayMetrics.density / w
@@ -1894,6 +1932,9 @@ class StudyBookReaderActivity : BaseActivity() {
                         val pts = st.third
                         // A dot has no ends to pull: it is only moved.
                         if (InkDot.has(FloatArray(pts.size) { pts[it] * w }, InkDot.tremble(st.second * d))) {}
+                        // Joined points and right angles are held by any of their points.
+                        else if (st.kind != 0) (0 until pts.size / 2).minByOrNull { Math.hypot((pts[2 * it] - x).toDouble(), (pts[2 * it + 1] - y).toDouble()) }
+                            ?.let { k -> if (Math.hypot((pts[2 * k] - x).toDouble(), (pts[2 * k + 1] - y).toDouble()) < r) grab = 100 + k }
                         else if (pts.size == 4) {
                             if (Math.hypot((pts[0] - x).toDouble(), (pts[1] - y).toDouble()) < r) grab = 0
                             else if (Math.hypot((pts[2] - x).toDouble(), (pts[3] - y).toDouble()) < r) grab = 2
@@ -1912,6 +1953,19 @@ class StudyBookReaderActivity : BaseActivity() {
                     if (handling) { invalidate(); return true }
                     // A tap away from it lets it go, and the pen carries on as usual.
                     picked = -1
+                    free = false; moved = false; sx0 = x; sy0 = y; downX = e.x; downY = e.y
+                    if (shape == 4) {
+                        // A tap that only put something down, or closed the tray, places no point.
+                        if (letGo) { current = null; return true }
+                        chain?.let { ch ->
+                            if (Math.hypot((ch[ch.size - 2] - x).toDouble(), (ch[ch.size - 1] - y).toDouble()) < 20 * d / w) {
+                                // The last point again: the line is finished.
+                                endChain(); current = null; commit(); performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK); invalidate(); return true
+                            }
+                            if (lone(ch)) { ch[2] = x; ch[3] = y } else { ch.add(x); ch.add(y) }
+                            firstPoint = false; current = ch; invalidate(); return true
+                        }
+                    }
                     // Pressed and held on a straight line or a highlight: take hold of it.
                     candidate = -1; candidateStroke = null
                     val near = nearest(x, y, 18 * d / w)
@@ -1920,12 +1974,15 @@ class StudyBookReaderActivity : BaseActivity() {
                         hold.removeCallbacks(takeHold); hold.postDelayed(takeHold, 450)
                     }
                     current = ArrayList<Float>().apply { add(x); add(y); add(x); add(y) }
+                    if (shape == 4) chain = current
+                    firstPoint = shape == 4; upright = false
                     free = freePen && !marker && shape == 0 && !double; moved = false
                     sx0 = x; sy0 = y
                     // The highlighter keeps its colour see-through and its band wide.
                     val c = if (marker) (colour and 0x00FFFFFF) or 0x66000000 else colour
                     strokes.add(Ink(c, if (marker) maxOf(nibDp * 4f, 12f) else nibDp, current!!,
-                        if (double && !marker && shape == 0) (if (colour2 != 0) colour2 else colour) else 0))
+                        if (double && !marker && shape == 0) (if (colour2 != 0) colour2 else colour) else 0,
+                        when (shape) { 4 -> 1; 3 -> 2; else -> 0 }))
                     downX = e.x; downY = e.y
                 }
                 MotionEvent.ACTION_MOVE -> {
@@ -1963,6 +2020,16 @@ class StudyBookReaderActivity : BaseActivity() {
                                         pts[2 * k + 1] = ay + (pts[2 * k + 1] - ay) * fy
                                     }
                                 }
+                                in 100..Int.MAX_VALUE -> {
+                                    val k = grab - 100
+                                    if (st.kind == 2 && pts.size == 6) {
+                                        // The angle stays a right one: the corner follows the ends, or takes them along.
+                                        val along = pts[1] == pts[3]
+                                        pts[2 * k] = x; pts[2 * k + 1] = y
+                                        if (k == 1) { if (along) { pts[1] = y; pts[4] = x } else { pts[0] = x; pts[5] = y } }
+                                        else if (along) { pts[2] = pts[4]; pts[3] = pts[1] } else { pts[2] = pts[0]; pts[3] = pts[5] }
+                                    } else { pts[2 * k] = x; pts[2 * k + 1] = y }
+                                }
                                 else -> {
                                     val dx = x - lastX; val dy = y - lastY
                                     for (k in 0 until pts.size / 2) { pts[2 * k] += dx; pts[2 * k + 1] += dy }
@@ -1975,7 +2042,17 @@ class StudyBookReaderActivity : BaseActivity() {
                             moved = true; hold.removeCallbacks(takeHold)
                         }
                         if (free) { add(x); add(y) }
-                        else if (shape != 0) {
+                        else if (shape == 4) {
+                            // The point goes with the finger until it lifts.
+                            if (this.size == 4 && strokes.lastOrNull()?.third === this && firstPoint) { set(0, x); set(1, y) }
+                            set(this.size - 2, x); set(this.size - 1, y)
+                        } else if (shape == 3) {
+                            // Along and then down, or down and then along: the way the finger sets off.
+                            if (Math.hypot((e.x - downX).toDouble(), (e.y - downY).toDouble()) < 24 * d) upright = Math.abs(e.y - downY) > Math.abs(e.x - downX)
+                            clear(); add(sx0); add(sy0)
+                            if (upright) { add(sx0); add(y) } else { add(x); add(sy0) }
+                            add(x); add(y)
+                        } else if (shape != 0) {
                             clear()
                             if (shape == 2) {
                                 for ((px, py) in listOf(sx0 to sy0, x to sy0, x to y, sx0 to y, sx0 to sy0)) { add(px); add(py) }
@@ -2004,7 +2081,7 @@ class StudyBookReaderActivity : BaseActivity() {
                         // A tap of the writing pen is a dot, over an i or under a ب; of a line, a shape or the highlighter it is no stroke.
                         val bb = bounds(cur)
                         val dot = free && !letGo && e.actionMasked == MotionEvent.ACTION_UP
-                        if (!dot && Math.max(bb[2] - bb[0], bb[3] - bb[1]) * w < 4 * d) strokes.removeAll { it.third === cur }
+                        if (cur !== chain && !dot && Math.max(bb[2] - bb[0], bb[3] - bb[1]) * w < 4 * d) strokes.removeAll { it.third === cur }
                     }
                     current = null
                     free = false
@@ -2073,9 +2150,16 @@ class StudyBookReaderActivity : BaseActivity() {
                     InkDot.into(path, pts[0] * w, pts[1] * w); if (!isMark) brush.strokeWidth = wid * d * InkDot.FULL
                 }
                 c.drawPath(path, brush)
+                // Joined points: each of them a ring on the line.
+                if (st.kind == 1) for (k in 0 until pts.size / 2) {
+                    val q = maxOf(4.5f * d, wid * d * 1.25f)
+                    knot.color = col2; c.drawCircle(pts[2 * k] * w, pts[2 * k + 1] * w, q, knot)
+                    knot.color = 0xFFFFFFFF.toInt(); c.drawCircle(pts[2 * k] * w, pts[2 * k + 1] * w, q * 0.5f, knot)
+                }
             }
             c.restore()
         }
+        private val knot = Paint(Paint.ANTI_ALIAS_FLAG)
 
         override fun onDraw(c: Canvas) {
             val w = pxWidth().toFloat()
@@ -2086,7 +2170,8 @@ class StudyBookReaderActivity : BaseActivity() {
             c.save(); c.translate(0f, -off)
             strokes.getOrNull(picked)?.let { st ->
                 val pts = st.third
-                if (pts.size == 4) {
+                if (st.kind != 0) for (k in 0 until pts.size / 2) c.drawCircle(pts[2 * k] * w, pts[2 * k + 1] * w, 7 * d, handle)
+                else if (pts.size == 4) {
                     // A line: a small ring on each end, to pull it longer or shorter, that hides no words.
                     c.drawCircle(pts[0] * w, pts[1] * w, 5 * d, handle); c.drawCircle(pts[2] * w, pts[3] * w, 5 * d, handle)
                 } else {

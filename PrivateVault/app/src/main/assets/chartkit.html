@@ -185,6 +185,7 @@ table.wb .mo{text-align:right;color:var(--dim);font-variant-numeric:tabular-nums
     <button data-i="comp"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8" stroke-dasharray="3 2"/><path d="M12 13l6-3"/></svg>Compass</button>
     <button data-i="wind"><svg viewBox="0 0 24 24"><path d="M3 8h11a3 3 0 10-3-3M3 12h15a3 3 0 11-3 3M3 16h7"/></svg>Wind</button>
     <button data-i="e6bw"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.5"/><path d="M12 3v3"/><circle cx="12" cy="12" r="1"/></svg>E6B wind</button>
+    <button data-i="fc" id="fcBtn"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 3v3M21 12h-3M12 21v-3M3 12h3"/><circle cx="12" cy="12" r="1"/></svg>Computer</button>
     <button data-i="off"><svg viewBox="0 0 24 24"><path d="M4 20L20 4" stroke-dasharray="3 2"/><path d="M4 20l6-14"/><path d="M10 6l10-2"/></svg>Off course</button>
     <button data-i="plot"><svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="5"/><path d="M8 9l12 9"/></svg>Plotter</button>
   </div>
@@ -305,6 +306,8 @@ const ctx=ink.getContext('2d');ctx.scale(INKS,INKS);
 const COLORS=['#111827','#e11d48','#2563eb','#16a34a','#f59e0b'];
 const TOOLS=[
  ['line','Straight','<path d="M5 19L19 5"/><circle cx="5" cy="19" r="1.5"/><circle cx="19" cy="5" r="1.5"/>'],
+ ['poly','Connect','<circle cx="4.5" cy="18" r="2"/><circle cx="12" cy="6" r="2"/><circle cx="19.5" cy="18" r="2"/><path d="M5.6 16.2L11 7.8M13 7.8l5.4 8.4"/>'],
+ ['corner','90°','<path d="M4 6h14v14"/>'],
  ['pen','Free','<path d="M4 20l4-1 11-11-3-3L5 16z"/>'],
  ['hl','Marker','<path d="M9 15l-4 5h6l2-2"/><path d="M9 15l7-11 4 3-7 11z"/>'],
  ['dash','Dashed','<path d="M5 19l2.5-2.5M10 14l2.5-2.5M15 9l2.5-2.5"/>'],
@@ -324,7 +327,11 @@ const SIZES=[2,4,7,12];
 let pen={tool:KIT?'line':'line',color:COLORS[1],size:4,snap:true,stylus:false,nums:true};let route=null;
 let strokes=[],cur=null,sel=null,history=[];
 const isShape=t=>t=='circle'||t=='rect'||t=='tri';
-const isTwoPoint=s=>s.tool=='line'||s.tool=='arrow'||s.tool=='dash'||s.tool=='measure'||isShape(s.tool)||s.straight;
+const isTwoPoint=s=>s.tool=='line'||s.tool=='arrow'||s.tool=='dash'||s.tool=='measure'||s.tool=='corner'||isShape(s.tool)||s.straight;
+// points joined by lines: with their miles and courses (route), or plain (poly)
+const isChain=t=>t=='route'||t=='poly';
+// where a right angle turns
+const bend=s=>{const a=s.pts[0],b=s.pts[s.pts.length-1];return s.v?{x:a.x,y:b.y}:{x:b.x,y:a.y}};
 function snapshot(){history.push(JSON.stringify(strokes));if(history.length>60)history.shift()}
 function strokeStyle(s){ctx.lineCap='round';ctx.lineJoin='round';ctx.setLineDash(s.tool=='dash'?[s.size*3,s.size*2.4]:[]);
   ctx.globalAlpha=s.tool=='hl'?.38:1;ctx.globalCompositeOperation=s.tool=='hl'?'multiply':'source-over';
@@ -339,8 +346,10 @@ function drawStroke(s){
   if(s.tool=='tri'){const x0=Math.min(a.x,b.x),x1=Math.max(a.x,b.x),y0=Math.min(a.y,b.y),y1=Math.max(a.y,b.y);ctx.moveTo((x0+x1)/2,y0);ctx.lineTo(x1,y1);ctx.lineTo(x0,y1);ctx.closePath();ctx.stroke();return}
   if(s.tool=='point'){ctx.beginPath();ctx.arc(a.x,a.y,4+s.size,0,7);ctx.fill();if(pen.nums)tagText(String(s.n),a.x+8+s.size,a.y-8-s.size,s.color);return}
   if(s.tool=='plane'){drawPlane(a,b,s);return}
-  if(s.tool=='route'){ctx.moveTo(a.x,a.y);p.forEach(q=>ctx.lineTo(q.x,q.y));ctx.stroke();
+  if(s.tool=='corner'){const k=bend(s);ctx.moveTo(a.x,a.y);ctx.lineTo(k.x,k.y);ctx.lineTo(b.x,b.y);ctx.stroke();return}
+  if(isChain(s.tool)){ctx.moveTo(a.x,a.y);p.forEach(q=>ctx.lineTo(q.x,q.y));ctx.stroke();
     p.forEach((q,i)=>{ctx.beginPath();ctx.fillStyle='#fff';ctx.arc(q.x,q.y,3+s.size*.6,0,7);ctx.fill();ctx.lineWidth=2;ctx.strokeStyle=s.color;ctx.stroke()});
+    if(s.tool=='poly')return;
     if(pen.nums)for(let i=1;i<p.length;i++){const u=p[i-1],v=p[i];tagText(`${NMs(Math.hypot(v.x-u.x,v.y-u.y))} · ${fmtDeg(tcOf(v.x-u.x,v.y-u.y))}`,(u.x+v.x)/2+8,(u.y+v.y)/2-8,s.color)}
     timeMarks(p,s.color);
     if(pen.nums&&p.length>2){let t=0;for(let i=1;i<p.length;i++)t+=Math.hypot(p[i].x-p[i-1].x,p[i].y-p[i-1].y);tagText('Total '+NMs(t)+(pen.gs>0&&scaleSet?` · ${hm(t/pxPerNM/pen.gs*60)}`:''),p[p.length-1].x+10,p[p.length-1].y+16,s.color)}
@@ -378,7 +387,7 @@ function bounds(s){if(s.tool=='point'||s.tool=='plane'){const q=s.pts[0],r=s.too
   if(s.tool=='text'){ctx.font=`600 ${12+s.size*2}px sans-serif`;const w=ctx.measureText(s.text).width,h=12+s.size*2;return{x0:s.pts[0].x,y0:s.pts[0].y-h/2,x1:s.pts[0].x+w,y1:s.pts[0].y+h/2}}
   const xs=s.pts.map(p=>p.x),ys=s.pts.map(p=>p.y);return{x0:Math.min(...xs),y0:Math.min(...ys),x1:Math.max(...xs),y1:Math.max(...ys)}}
 function handlesOf(s){if(s.tool=='text')return[];if(isShape(s.tool)){const b=bounds(s);return[{x:b.x0,y:b.y0},{x:b.x1,y:b.y0},{x:b.x0,y:b.y1},{x:b.x1,y:b.y1}]}
-  if(s.tool=='route')return s.pts;if(isTwoPoint(s))return[s.pts[0],s.pts[s.pts.length-1]];
+  if(isChain(s.tool))return s.pts;if(isTwoPoint(s))return[s.pts[0],s.pts[s.pts.length-1]];
   if(isFree(s)){if(!loops(s))return[s.pts[0],s.pts[s.pts.length-1]];const b=bounds(s);return[{x:b.x0,y:b.y0},{x:b.x1,y:b.y0},{x:b.x0,y:b.y1},{x:b.x1,y:b.y1}]}return[]}
 // drawn by hand: sized by its two ends, or by its corners when it comes back to where it began
 const isFree=s=>(s.tool=='pen'||s.tool=='hl')&&!s.straight&&s.pts.length>2;
@@ -390,7 +399,7 @@ function paintInk(){inkDue=false;ctx.setTransform(INKS,0,0,INKS,0,0);ctx.setLine
     ctx.strokeRect(b.x0-pad,b.y0-pad,b.x1-b.x0+2*pad,b.y1-b.y0+2*pad);ctx.setLineDash([]);
     const hk=Math.max(.3,Math.min(2,1/view.s));for(const h of handlesOf(sel)){ctx.beginPath();ctx.arc(h.x,h.y,11*hk,0,7);ctx.lineWidth=5*hk;ctx.strokeStyle='#fff';ctx.stroke();ctx.lineWidth=2.6*hk;ctx.strokeStyle='#1aa5f0';ctx.stroke()}}}
 // a line drawn almost level or upright lands exactly level/upright (and 45°)
-function snapEnd(a,b,tool){if(!pen.snap||tool=='measure'||tool=='route')return b;const dx=b.x-a.x,dy=b.y-a.y,an=Math.atan2(dy,dx)*180/Math.PI,r=Math.hypot(dx,dy);
+function snapEnd(a,b,tool){if(!pen.snap||tool=='measure'||tool=='corner'||isChain(tool))return b;const dx=b.x-a.x,dy=b.y-a.y,an=Math.atan2(dy,dx)*180/Math.PI,r=Math.hypot(dx,dy);
   for(const t of[-180,-135,-90,-45,0,45,90,135,180])if(Math.abs(an-t)<6){const q=t*Math.PI/180;return{x:a.x+r*Math.cos(q),y:a.y+r*Math.sin(q)}}return b}
 const px=n=>n/view.s;
 function hitStroke(c){const inside=pen.tool=='select'||mode!='pen';for(let k=strokes.length-1;k>=0;k--){const s=strokes[k];
@@ -401,7 +410,7 @@ function hitStroke(c){const inside=pen.tool=='select'||mode!='pen';for(let k=str
     if(s.tool=='circle'){const q=Math.hypot((c.x-cx)/w,(c.y-cy)/h);if(Math.abs(q-1)*Math.min(w,h)<t)return s;continue}
     const e=s.tool=='rect'?[[b.x0,b.y0],[b.x1,b.y0],[b.x1,b.y1],[b.x0,b.y1]]:[[cx,b.y0],[b.x1,b.y1],[b.x0,b.y1]];
     if(e.some((u,i)=>{const v=e[(i+1)%e.length],L=(v[0]-u[0])**2+(v[1]-u[1])**2||1,z=Math.max(0,Math.min(1,((c.x-u[0])*(v[0]-u[0])+(c.y-u[1])*(v[1]-u[1]))/L));return Math.hypot(u[0]+z*(v[0]-u[0])-c.x,u[1]+z*(v[1]-u[1])-c.y)<t}))return s;continue}
-  const p=isTwoPoint(s)?[s.pts[0],s.pts[s.pts.length-1]]:s.pts,tol=px(14)+s.size/2;
+  const p=s.tool=='corner'?[s.pts[0],bend(s),s.pts[s.pts.length-1]]:isTwoPoint(s)?[s.pts[0],s.pts[s.pts.length-1]]:s.pts,tol=px(14)+s.size/2;
   for(let i=0;i<p.length;i++){const a=p[i],q=p[i+1]||a;const L=(q.x-a.x)**2+(q.y-a.y)**2||1;const t=Math.max(0,Math.min(1,((c.x-a.x)*(q.x-a.x)+(c.y-a.y)*(q.y-a.y))/L));
     if(Math.hypot(a.x+t*(q.x-a.x)-c.x,a.y+t*(q.y-a.y)-c.y)<tol)return s}}return null}
 
@@ -604,7 +613,7 @@ stage.addEventListener('pointerdown',e=>{
   if(sel){let hi=-1,hd=px(26);handlesOf(sel).forEach((h,i)=>{const q=Math.hypot(h.x-c.x,h.y-c.y);if(q<hd){hd=q;hi=i}});
     if(hi>=0){snapshot();const h=handlesOf(sel)[hi];drag={resize:hi,from:c,at:{...h},orig:JSON.parse(JSON.stringify(sel.pts)),hs:JSON.parse(JSON.stringify(handlesOf(sel)))};return}
     if(hitStroke(c)===sel){snapshot();drag={move:true,from:c,orig:JSON.parse(JSON.stringify(sel.pts))};return}
-    sel=null;letGo=true;redraw();if(draws&&['select','point','route','text'].includes(pen.tool)){drag={done:true};return}}
+    sel=null;letGo=true;redraw();if(draws&&['select','point','route','poly','text'].includes(pen.tool)){drag={done:true};return}}
   // On the ruler's edge the pen draws along it rather than picking the ruler up; through the protractor it writes.
   const edge0=draws&&!sel&&['line','pen','hl','dash','arrow','measure'].includes(pen.tool)?rulerEdge(c):null;
   if(!(edge0&&(!grab||grab.part=='body'))&&!(draws&&grab&&grab.ins=='prot'&&grab.part=='body')){
@@ -619,7 +628,7 @@ stage.addEventListener('pointerdown',e=>{
     if(pen.tool=='erase'){snapshot();eraseAt(c);drag={erase:true};return}
     holdOn(c,e);
     // placed when the finger lifts, so two fingers zooming never leave a point behind
-    if(['point','route','text'].includes(pen.tool)){tap={k:pen.tool,c,x:e.clientX,y:e.clientY};return}
+    if(['point','route','poly','text'].includes(pen.tool)){tap={k:pen.tool,c,x:e.clientX,y:e.clientY};return}
     if(pen.tool=='laser'){cur={tool:'laser',color:'#ff2d55',size:4,pts:[c],start:c};return}
     if(pen.tool=='plane'){cur={tool:'plane',color:pen.color,size:pen.size,pts:[c,{x:c.x,y:c.y-1}],start:c};return}
     const edge=edge0;
@@ -629,7 +638,7 @@ stage.addEventListener('pointerdown',e=>{
 stage.addEventListener('pointermove',e=>{
   if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(press&&pressAt&&Math.hypot(e.clientX-pressAt.x,e.clientY-pressAt.y)>10){clearTimeout(press);press=null}
-  if(tap&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>14&&tap.k!='route'&&tap.k!='point')tap=null;
+  if(tap&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>14&&!isChain(tap.k)&&tap.k!='point')tap=null;
   if(pinch&&pinch.on&&pts.size==2){const [a,b]=[...pts.values()],f=Math.hypot(a.x-b.x,a.y-b.y)/pinch.d,k=Math.max(.05,Math.min(8,pinch.k0*f));
     if(pinch.on=='plot'){pK=k;drawPlot();return}
     const o=ins[pinch.on];if(!o)return;
@@ -651,7 +660,7 @@ stage.addEventListener('pointermove',e=>{
     const q0=c;{const c={x:drag.at.x+q0.x-drag.from.x,y:drag.at.y+q0.y-drag.from.y};
     if(isShape(sel.tool)){const hs=[[0,0],[1,0],[0,1],[1,1]][drag.resize],o=drag.orig,b={x0:Math.min(o[0].x,o[1].x),y0:Math.min(o[0].y,o[1].y),x1:Math.max(o[0].x,o[1].x),y1:Math.max(o[0].y,o[1].y)};
       const fx=hs[0]?b.x0:b.x1,fy=hs[1]?b.y0:b.y1;sel.pts=[{x:fx,y:fy},c]}
-    else if(sel.tool=='route'){sel.pts=drag.orig.map((q,i)=>i==drag.resize?c:q)}
+    else if(isChain(sel.tool)){sel.pts=drag.orig.map((q,i)=>i==drag.resize?c:q)}
     else if(isFree(sel)&&drag.hs.length==4){const f=drag.hs[3-drag.resize],a=drag.at,m=px(10),r=(n,o,x)=>{const w=o-x;if(Math.abs(w)<px(2))return 1;const v=(n-x)/w,l=m/Math.abs(w);return Math.abs(v)<l?(v<0?-l:l):v},kx=r(c.x,a.x,f.x),ky=r(c.y,a.y,f.y);
       sel.pts=drag.orig.map(p=>({...p,x:f.x+(p.x-f.x)*kx,y:f.y+(p.y-f.y)*ky}))}
     else if(isFree(sel)){const f=drag.hs[1-drag.resize],a=drag.at,ux=a.x-f.x,uy=a.y-f.y,L=ux*ux+uy*uy||1,vx=c.x-f.x,vy=c.y-f.y,A=(ux*vx+uy*vy)/L,B=(ux*vy-uy*vx)/L;
@@ -666,6 +675,8 @@ stage.addEventListener('pointermove',e=>{
       // free pen: hold still half a second at the end → becomes a straight line
       clearTimeout(s.hold);s.hold=setTimeout(()=>{if(cur===s&&s.pts.length>4){s.straight=true;s.pts=[s.pts[0],snapEnd(s.pts[0],s.pts[s.pts.length-1])];redraw()}},500);
       if(s.straight)s.pts=[s.pts[0],snapEnd(s.pts[0],c)]}
+    // a right angle sets off the way the finger does
+    else if(s.tool=='corner'){if(Math.hypot(c.x-s.start.x,c.y-s.start.y)<px(24))s.v=Math.abs(c.y-s.start.y)>Math.abs(c.x-s.start.x);s.pts=[s.pts[0],c]}
     else s.pts=[s.pts[0],isShape(s.tool)?c:snapEnd(s.pts[0],c,s.tool)];
     redraw();return}
   if(drag&&drag.pan){view={...drag.v,x:drag.v.x+e.clientX-drag.sx,y:drag.v.y+e.clientY-drag.sy};keepIn();applyView()}
@@ -678,7 +689,7 @@ function place(t,c){
   if(t.k=='text'){ask('Text on the figure','','',false,v=>{if(v){snapshot();strokes.push({tool:'text',color:pen.color,size:pen.size,pts:[c],text:v});redraw()}});return}
   const last=route&&route.pts[route.pts.length-1];
   if(route&&Math.hypot(last.x-c.x,last.y-c.y)<px(18)){if(route.pts.length<2)strokes=strokes.filter(x=>x!==route);route=null;hint.style.display='none';redraw();return}
-  snapshot();if(!route){route={tool:'route',color:pen.color,size:pen.size,pts:[c]};strokes.push(route);hint.style.display='block';hint.textContent='Tap each turn point · tap the last one again to finish'}else route.pts.push(c);redraw()}
+  snapshot();if(!route){route={tool:t.k,color:pen.color,size:pen.size,pts:[c]};strokes.push(route);hint.style.display='block';hint.textContent='Tap each turn point · tap the last one again to finish'}else route.pts.push(c);redraw()}
 function up(e){if(e.pointerId===penDown)penDown=null;if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);clearTimeout(press);press=null;
   if(tap&&!pts.size){const t=tap;tap=null;drag=null;if(e.type=='pointerup')place(t,t.k=='calib'?t.c:toChart(e.clientX,e.clientY));return}
   if(pts.size<2){if(pinch&&pinch.on&&ins.prot)delete ins.prot._f;if(pinch&&pinch.on)drag={done:true};else if(pinch)redraw();pinch=null}clearTimeout(press);press=null;
@@ -697,7 +708,7 @@ function setMode(m){mode=m;[...dock.querySelectorAll('button[data-m]')].forEach(
   if(m!='pen'){tray.classList.remove('open');sel=null;route=null;if(!calib)hint.style.display='none';redraw()}}
 dock.onclick=e=>{const b=e.target.closest('button');if(!b)return;const m=b.dataset.m;
   if(m=='undo'){const now=JSON.stringify(strokes);let was=null;while(history.length&&(was=history.pop())===now)was=null;
-    if(was!=null){strokes=JSON.parse(was);sel=null;const l=strokes[strokes.length-1];if(route){route=l&&l.tool=='route'?l:null;if(!route)hint.style.display='none'}redraw()}return}
+    if(was!=null){strokes=JSON.parse(was);sel=null;const l=strokes[strokes.length-1];if(route){route=l&&isChain(l.tool)?l:null;if(!route)hint.style.display='none'}redraw()}return}
   if(m=='ins'){insTray.classList.toggle('open');if(mode=='pen')setMode('hand');tray.classList.remove('open');return}
   if(m=='e6b'){openSheet('e6b');return}
   if(m=='calc'){openSheet('calc');return}
@@ -705,7 +716,7 @@ dock.onclick=e=>{const b=e.target.closest('button');if(!b)return;const m=b.datas
   setMode(m)};
 const toolsEl=document.getElementById('tools');
 TOOLS.forEach(([k,n,ic])=>{const b=document.createElement('button');b.innerHTML=`<svg viewBox="0 0 24 24">${ic}</svg>${n}`;b.dataset.k=k;
-  b.onclick=()=>{pen.tool=k;if(k!='route'){route=null;hint.style.display='none'}[...toolsEl.children].forEach(x=>x.classList.toggle('on',x==b));paintPrev();
+  b.onclick=()=>{pen.tool=k;route=null;hint.style.display='none';[...toolsEl.children].forEach(x=>x.classList.toggle('on',x==b));paintPrev();
     // chosen: the tray gives the figure back (one kept along the side covers nothing, and stays)
     if(!tray.classList.contains('side'))tray.classList.remove('open')};toolsEl.appendChild(b)});
 toolsEl.children[0].classList.add('on');
@@ -742,8 +753,11 @@ function insBarShow(){const t=document.getElementById('insBar');if(!t)return;
   for(const [id,on] of[['windTas',ins.wind],['windRuler',ins.wind&&ins.ruler],['windOut',ins.wind],['offOut',ins.off],['compR',ins.comp],['compDraw',ins.comp]])document.getElementById(id).style.display=on?'':'none';
   t.style.display=(plotOn||Object.values(ins).some(Boolean))&&!sel&&!insTray.classList.contains('open')&&!tray.classList.contains('open')?'block':'none'}
 new MutationObserver(insBarShow).observe(insTray,{attributes:true,attributeFilter:['class']});new MutationObserver(insBarShow).observe(tray,{attributes:true,attributeFilter:['class']});
+// the flight computer is the app's own, laid over the figure
+if(!(window.Kit&&Kit.computer))document.getElementById('fcBtn').style.display='none';
 document.getElementById('insBar').onclick=e=>insTray.onclick(e);
-insTray.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.i&&mode=='pen')setMode('hand');if(b.dataset.i=='e6bw'){wsOpen(!WS.on);insTray.classList.remove('open');return}if(b.dataset.i){toggleIns(b.dataset.i);insTray.classList.remove('open');return}
+insTray.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.i&&mode=='pen')setMode('hand');if(b.dataset.i=='fc'){insTray.classList.remove('open');Kit.computer();return}
+  if(b.dataset.i=='e6bw'){wsOpen(!WS.on);insTray.classList.remove('open');return}if(b.dataset.i){toggleIns(b.dataset.i);insTray.classList.remove('open');return}
   if(b.id=='scaleBtn'){insTray.classList.remove('open');document.getElementById('calBtn').onclick();return}
   if(b.id=='windTas'&&ins.wind){ask('True airspeed','Knots',ins.wind.tas,true,v=>{if(v>0&&ins.wind){ins.wind.tas=v;drawIns()}})}
   if(b.id=='windRuler'&&ins.wind){if(ins.ruler){ins.wind.tc=Math.round(tcOf(Math.cos(R(ins.ruler.ang)),Math.sin(R(ins.ruler.ang))));ins.wind.o={x:ins.ruler.x,y:ins.ruler.y};drawIns()}else {hint.style.display='block';hint.textContent='Put the ruler on the course first';setTimeout(()=>{if(!calib&&!route)hint.style.display='none'},2200)}}

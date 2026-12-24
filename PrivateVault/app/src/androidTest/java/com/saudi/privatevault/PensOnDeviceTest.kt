@@ -188,6 +188,9 @@ class PensOnDeviceTest {
         js(web, "pen.tool=\"pen\""); tap(pt(.3, .3)); shot("fig2d_dot"); assertEquals("the pen's dot", 3.0, num(web, "strokes.length"), 0.0)
         press(web, "[data-m=ins]"); shot("fig3_instruments"); press(web, "#insTray [data-i=wind]"); rest(); shot("fig4_wind")
         assertEquals("block", js(web, "getComputedStyle(document.getElementById(\"insBar\")).display"))
+        // The app's own flight computer over the figure.
+        press(web, "[data-m=ins]"); press(web, "#insTray [data-i=fc]"); val fc = await<FlightComputer>("flight computer") { it is FlightComputer && it.isShown }; settled(fc)
+        turnTo70(fc, "fig4b_computer"); press(web, "[data-m=ins]"); press(web, "#insTray [data-i=fc]"); assertTrue(anywhere<FlightComputer> { it is FlightComputer && it.isShown } == null)
         press(web, "[data-m=e6b]"); rest(600)
         // A number typed: the field stays above the keyboard.
         press(web, "#sheet input"); rest(2000); shot("fig5_keyboard")
@@ -250,7 +253,19 @@ class PensOnDeviceTest {
         }
         start(Intent(ctx, ManeuversActivity::class.java)); await<View>("list") { it is android.widget.TextView && it.text.toString() == Maneuvers.byId("climb")!!.title }
         SystemClock.sleep(1500); shot("maneuvers_list")
+        // The flight computer on the E6B page, both sides of it.
+        start(Intent(ctx, E6bActivity::class.java)); tap(await<View>("computer") { it is android.widget.TextView && it.text.toString().startsWith("Flight computer") && it.isShown })
+        val fc = await<FlightComputer>("flight computer") { it is FlightComputer && it.isShown }; settled(fc); turnTo70(fc, "e6b_computer")
         note("book: ${all.size} maneuvers opened, ${Maneuvers.ALL.size} animated")
+    }
+
+    private fun turnTo70(fc: FlightComputer, name: String) {
+        val o = box(fc); fun place(deg: Double, part: Float) = ui { fc.place(deg, part) }.let { p(o.left + it[0], o.top + it[1]) }
+        // Round in two goes, as a hand does.
+        val from = FlightDisc.angle(70.0) + ui { fc.turn }; val way = ((-from + 180) % 360 + 360) % 360 - 180
+        drag(place(from, .7f), place(from + way / 2, .7f)); drag(place(from + way / 2, .7f), place(from + way, .7f)); tap(place(0.0, .9f)); rest(300); shot(name)
+        note("70 under the 10: arrow ${ui { fc.arrow() }}, ${ui { fc.atLine() }}"); assertEquals("speed under the arrow", 85.7, ui { fc.arrow() }.toDouble(), 1.5)
+        assertTrue("the red line reads both scales", ui { fc.atLine() }?.contains("over") == true)
     }
 
     @Test fun page() {
@@ -282,6 +297,29 @@ class PensOnDeviceTest {
         tap(on(.7, .7)); rest(); assertEquals("a tap to put it down writes nothing", 5, strokes())
         tap(await<View>("tools") { it.contentDescription == "Tools" && it.isShown }); rest(); tap(on(.15, .3)); rest(); shot("page7_dots")
         assertEquals("closing the tray writes nothing", 5, strokes())
+        fun last() = ui { act.javaClass.getDeclaredMethod("save").apply { isAccessible = true }.invoke(act)
+            JSONArray(prefs.getString("study_book_pages", "[]")).getJSONObject(0).getJSONArray("ink").let { it.getJSONObject(it.length() - 1) } }
+        fun choose(name: String) {
+            if (anywhere<View> { it is android.widget.TextView && it.text.toString() == name && it.isShown } == null) tap(await<View>("tools") { it.contentDescription == "Tools" && it.isShown }); rest()
+            tap(await<View>(name) { it is android.widget.TextView && it.text.toString() == name && it.isShown }); rest()
+        }
+        // A right angle: along and down, one stroke, its corner square.
+        choose("90°"); drag(on(.55, .3), on(.8, .4)); rest(); assertEquals("the right angle", 6, strokes())
+        last().getJSONArray("p").let { q -> assertEquals(6, q.length()); assertEquals(q.getDouble(1), q.getDouble(3), 0.0); assertEquals(q.getDouble(2), q.getDouble(4), 0.0) }
+        // Points joined by lines: each tap a point, the last one again ends it, and the next tap begins another.
+        choose("Connect"); tap(on(.1, .55)); tap(on(.25, .7)); tap(on(.4, .6)); tap(on(.55, .72)); rest(); shot("page8_connect")
+        assertEquals("one line", 7, strokes()); assertEquals("four points", 8, last().getJSONArray("p").length()); assertEquals(1, last().getInt("k"))
+        tap(await<View>("undo") { it.contentDescription == "Undo" && it.isShown }); rest(); assertEquals("one point back", 6, last().getJSONArray("p").length())
+        tap(on(.4, .6)); rest(); assertEquals("finished", 7, strokes()); assertEquals(6, last().getJSONArray("p").length())
+        // Held by a point, the point is moved.
+        val knot = on(.25, .7); fingers(knot to p(knot[0], knot[1] + 1), hold = 800); rest(); drag(knot, on(.25, .8)); rest(); shot("page9_knot")
+        assertEquals(7, strokes()); assertEquals("still three points", 6, last().getJSONArray("p").length())
+        tap(on(.8, .15)); rest(); assertEquals("put down, nothing written", 7, strokes())
+        // The flight computer over the page: 70 turned under the 10, and the red arrow reads 85.7.
+        choose("Computer"); val fc = await<FlightComputer>("flight computer") { it is FlightComputer && it.isShown }; settled(fc); shot("page10_computer"); turnTo70(fc, "page11_computer_turned")
+        val r0 = strokes(); assertEquals("nothing written by turning it", 7, r0)
+        dev.setOrientationNatural(); rest(2500); shot("page12_computer_turned_round"); assertTrue("still out on the page drawn again", anywhere<FlightComputer> { it is FlightComputer && it.isShown } != null)
+        choose("Computer"); assertTrue("put away", anywhere<FlightComputer> { it is FlightComputer && it.isShown } == null)
         ui { act.finish() }
     }
 
@@ -407,6 +445,13 @@ class PensOnDeviceTest {
         assertEquals(4, count())
         pick("pen"); tap(at(.6, .6)); rest(300); shot("chart6b_dot"); assertEquals("the pen's dot", 5, count())
         ui { ink.undo() }; assertEquals(4, count())
+        // The right angle among the shapes, and the slide rule over the chart.
+        tap(await<View>("map tools") { it.contentDescription == "Tools" && it.isShown }); rest(300); tap(await<View>("shapes") { it.contentDescription == "shape" && it.isShown }); rest(300); shot("chart6c_shapes")
+        ui { ink.shape = InkSheet.Shape.CORNER }; drag(at(.55, .55), at(.8, .7)); rest(300); shot("chart6d_corner"); assertEquals(5, count()); ui { ink.undo() }; assertEquals(4, count())
+        tap(await<View>("map tools") { it.contentDescription == "Tools" && it.isShown }); rest(300); tap(await<View>("disc") { it.contentDescription == "disc" && it.isShown }); rest(500)
+        val fc = await<FlightComputer>("flight computer") { it is FlightComputer && it.isShown }; turnTo70(fc, "chart6e_disc"); assertEquals(4, count())
+        tap(await<View>("map tools") { it.contentDescription == "Tools" && it.isShown }); rest(300); tap(await<View>("disc") { it.contentDescription == "disc" && it.isShown }); rest(300)
+        assertTrue("the slide rule is away", anywhere<FlightComputer> { it is FlightComputer && it.isShown } == null)
 
         tap(await<View>("map tools") { it.contentDescription == "Tools" && it.isShown }); rest(300)
         tap(await<View>("Plotter") { it is android.widget.TextView && it.text == "Plotter" && it.isShown }); rest(500); shot("chart7_plotter")
