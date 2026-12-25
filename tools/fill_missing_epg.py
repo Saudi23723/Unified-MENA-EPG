@@ -121,7 +121,8 @@ NAMES_LIE = {"a:showtimewest.us": r"showtime", "a:Playlist.fertequeESPN2us": r"^
              "a:AlJazeeraDocumentary.qa": r"english"}
 # One cleaned name, two channels: Bulgaria's Travel TV is not the Travel Channel; "beIN Sports 4K HDR" is an event slot;
 # beIN VIP 5 is not Turkey's beIN Sports 5; FOX 29 is a station in four cities.
-NOT_ONE = {("BG", "TRAVEL"), ("AR", "BEINSPORT"), (None, "BEINSPORT"), ("TR", "BEINSPORT5"), ("US", "FOX29")}
+NOT_ONE = {("BG", "TRAVEL"), ("AR", "BEINSPORT"), (None, "BEINSPORT"), ("TR", "BEINSPORT5"), ("US", "FOX29"),
+           ("AR", "الشرقية")}                                            # Iraq's Al Sharqiya and Kalba's in the Emirates
 PROVIDER = re.compile(r"^Playlist\.(?:([A-Z]{2})\d|(?:iptvepg|ferteque).*?(uk|us|fr|de|it|es|pt|tr|au|ca|nl|pl|ro|bg)$)")
 
 
