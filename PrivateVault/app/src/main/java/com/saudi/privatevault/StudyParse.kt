@@ -94,18 +94,59 @@ object StudyParse {
     /**
      * Choices the page ran onto one line ("B. 78.2, normal category. C. 80.4, utility category.") put
      * each on its own line: a choice's line is cut where the next letter in order starts after a full stop.
+     * The same after a choice's reason, which the page may run on into the choice below it.
      */
     private fun splitChoices(t: String): String = t.lines().joinToString("\n") { line ->
         var l = line
         var out = ""
         while (true) {
-            val m = Regex("""^[ \t]*([A-D])[.)]\s""").find(l) ?: break
-            val next = m.groupValues[1][0] + 1
-            val cut = Regex("""(?<=[.?!)])\s+(?=""" + next + """[.)]\s)""").find(l, m.range.last + 1) ?: break
+            val m = Regex("""^[ \t]*([A-D])[.)]\s""").find(l)
+            val v = if (m == null) Regex("""^[ \t]*Answer\s*\(?([A-D])\)?\s*is\s*(?:in)?correct\b""", RegexOption.IGNORE_CASE).find(l) else null
+            val next = ((m ?: v ?: break).groupValues[1][0] + 1).uppercaseChar()
+            val cut = if (m != null) Regex("""(?<=[.?!)])\s+(?=""" + next + """[.)]\s)""").find(l, m.range.last + 1)
+                else if (Regex("""^[ \t]*$next[.)]\s""", RegexOption.MULTILINE).containsMatchIn(t)) null
+                else follows(l, next)
+            if (cut == null) break
             out += l.substring(0, cut.range.first) + "\n"
             l = l.substring(cut.range.last + 1)
         }
         out + l
+    }
+
+    /** Where, after a reason, the choice [next] begins: the last such place, after a sentence's end if there is one. */
+    private fun follows(t: String, next: Char, strict: Boolean = false): MatchResult? =
+        Regex("""(?:(?<=[.?!)\]"”])\s+|\n\s*)(?=$next[.)]\s+\S)""").findAll(t).lastOrNull()
+            ?: if (strict) null else Regex("""(?<!Class|Area|Part|Point|Appendix|Figure|Chart)\s+(?=$next[.)]\s+\S)""").findAll(t).lastOrNull()
+
+    /** A page kept with a choice inside the reason of the one before it: the choice gets its own place. True if one was found. */
+    fun mend(p: JSONObject): Boolean {
+        if (p.optString("kind") != "qa") return false
+        val ch = p.optJSONArray("ch") ?: return false
+        val all = (0 until ch.length()).mapNotNull { ch.optJSONObject(it) }.toMutableList()
+        val ans = p.optString("ans")
+        var found = false
+        var i = 0
+        while (i < all.size && all.size < 5) {
+            val c = all[i++]
+            val next = (c.optString("l").firstOrNull() ?: continue) + 1
+            if (next !in 'B'..'E' || (next > 'C' && c.optString("why").isNotEmpty()) || all.any { it.optString("l") == next.toString() }) continue
+            // Out of its reason; or, one found so a moment ago, out of the words of that one.
+            val from = if (c.optString("why").isNotEmpty()) "why" else if (c.has("mended")) "t" else continue
+            val text = c.optString(from)
+            val at = follows(text, next, strict = true) ?: continue
+            val rest = text.substring(at.range.last + 1).trim().drop(2).trim()
+            if (rest.isEmpty() || rest.length > 400) continue
+            val was = text.substring(0, at.range.first).trimEnd()
+            if (p.optString("why") == text) p.put("why", was)
+            c.put(from, was)
+            val o = JSONObject().put("l", next.toString()).put("t", rest).put("mended", 1)
+            if (ans.isNotEmpty()) o.put("ok", ans.equals(next.toString(), true))
+            all.add(i, o); found = true
+        }
+        if (!found) return false
+        for (c in all) if (c.has("mended")) { c.remove("mended"); c.put("t", c.optString("t").replace(Regex("""\s+"""), " ").trim()) }
+        p.put("ch", JSONArray().apply { all.forEach { put(it) } })
+        return true
     }
 
     // ---- a question ----

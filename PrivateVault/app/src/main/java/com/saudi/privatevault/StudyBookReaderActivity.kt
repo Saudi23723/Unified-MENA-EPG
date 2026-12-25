@@ -72,6 +72,7 @@ class StudyBookReaderActivity : BaseActivity() {
         window.statusBarColor = 0xFF0F141A.toInt()
         window.navigationBarColor = 0xFF0F141A.toInt()
         pages = try { JSONArray(prefs.getString(KEY, "[]")) } catch (e: Exception) { JSONArray() }
+        mendAll()
         if (pages.length() == 0) { finish(); return }
         if (prefs.getBoolean(KEY_AUTO, true)) autoSort()
         at = intent.getIntExtra(EXTRA_AT, prefs.getInt(KEY_AT, 0)).coerceIn(0, pages.length() - 1)
@@ -98,10 +99,14 @@ class StudyBookReaderActivity : BaseActivity() {
         StudyBookSync.soon(this) { n ->
             if (n > 0 && !isFinishing) {
                 pages = try { JSONArray(prefs.getString(KEY, "[]")) } catch (e: Exception) { pages }
+                mendAll()
                 if (pages.length() > 0) { at = at.coerceIn(0, pages.length() - 1); paint() }
             }
         }
     }
+
+    /** Questions kept with a choice swallowed by the reason above it are put right as the book opens. */
+    private fun mendAll() { for (i in 0 until pages.length()) try { pages.optJSONObject(i)?.let { StudyParse.mend(it) } } catch (e: Exception) { } }
 
     override fun onDestroy() { super.onDestroy(); CardPrep.onField = null }
 

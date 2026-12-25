@@ -489,6 +489,16 @@ class StudyBookActivity : BaseActivity() {
             // "Empty weight / Pilot / Fuel / Oil" in one cell and their figures in the next) is read
             // across, line by line, so each item keeps its own figures instead of running together.
             function rowLines(row){
+                // A row holding the choices themselves: each choice and each reason keeps the line it has on the page.
+                var own = (row.innerText || '').split(/\n/).map(function(x){ return x.replace(/\s+/g, ' ').trim(); }).filter(function(x){ return x.length > 0; });
+                if (own.filter(function(x){ return /^[A-E][.)](\s|$)/.test(x); }).length > 1){
+                    var kept = [];
+                    for (var i = 0; i < own.length; i++){
+                        if (!kept.length || /^[A-E][.)](\s|$)/.test(own[i]) || /^Answer\s*\([A-E]\)\s*is/i.test(own[i])) kept.push(own[i]);
+                        else kept[kept.length - 1] += ' ' + own[i];
+                    }
+                    return kept;
+                }
                 var cs = row.cells || [], cols = [], n = 0;
                 for (var i = 0; i < cs.length; i++){
                     var ls = (cs[i].innerText || '').split(/\n/).map(function(x){ return x.replace(/\s+/g, ' ').trim(); })

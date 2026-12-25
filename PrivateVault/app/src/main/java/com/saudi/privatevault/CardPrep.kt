@@ -49,6 +49,7 @@ object CardPrep {
             "Keep the book's facts and numbers exactly; never contradict the book.\n\n" + WRITING + "\n\n" + pageText
 
     fun pageText(p: JSONObject): String {
+        StudyParse.mend(p)
         val sb = StringBuilder()
         if (p.optString("kind") == "qa") {
             sb.append("QUESTION: ").append(p.optString("q")).append("\n")

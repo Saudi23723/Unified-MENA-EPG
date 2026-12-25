@@ -326,7 +326,39 @@ class PensOnDeviceTest {
         val next = await<View>("the next") { it is android.widget.TextView && it.text.toString() == "Pressure altitude" && it.isShown }
         assertTrue("side by side", Math.abs(box(name).top - box(value).top) < 4 && box(value).left > box(name).right - 4); assertTrue("one under the other", box(next).top >= box(name).bottom - 2 && box(next).left == box(name).left)
         ui { book.finish() }; rest(2500)   // it writes the book once more as it goes
-        littlePicture()
+        littlePicture(); rest(2500); shortReason()
+    }
+
+    /** Question 752: all the choices in one row of the page, a short reason under B, and C right after it. */
+    private fun shortReason() {
+        prefs.edit().putString("study_last_url", "about:blank").putString("study_book_pages", "[]").commit()
+        val act = open(StudyBookActivity::class.java)
+        fun field(n: String): Any? = ui { act.javaClass.getDeclaredField(n).apply { isAccessible = true }.get(act) }
+        fun call(n: String) = ui { act.javaClass.getDeclaredMethod(n).apply { isAccessible = true }.invoke(act) }
+        val web = field("web") as WebView
+        val why = mapOf("A" to "The airplane would require a groundspeed of 120 knots to travel 15.00 NM in 7.5 minutes.", "C" to "The airplane would require a groundspeed of 116 knots to travel 14.50 NM in 7.5 minutes.",
+            "B" to "To determine the distance traveled in 7.5 minutes at 114 knots, first determine the distance traveled per minute (114 ÷ 60 = 1.9). Find 7.5 minutes on the inner scale, above which is 14.25 miles.")
+        val said = mapOf("A" to "15.00 NM", "B" to "14.25 NM.", "C" to "14.50 NM.")
+        val html = "<html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width'></head><body style='font:16px sans-serif'><table><tr><td valign=top width=90>" +
+            (1..12).joinToString("") { "<div>$it (3.7.${it + 60})</div>" } + "</td><td valign=top><table><tr><td valign=top width=120>Question: 752</td><td>How far will an aircraft travel in 7.5 minutes with a ground speed of 114 knots?</td></tr></table><table><tr><td>" +
+            said.keys.joinToString("") { "<table><tr><td valign=top>$it.</td><td>${said[it]}<div id=x$it style='border:3px solid #888;margin:20px${if (it == "B") "" else ";display:none"}'>Answer ($it) is <b>${if (it == "B") "correct" else "incorrect"}</b>. (FAA-H-8083-25 Chap 16)<br>${why[it]}</div></td></tr></table>" } +
+            "</td></tr></table>Mark For Review<div>How Can We Help " + "with the page you are reading today, ".repeat(20) + "</div><button onclick=\"s('A')\">A</button> <button onclick=\"s('B')\">B</button> <button onclick=\"s('C')\">C</button></td></tr></table><script>function s(l){for(var k of 'ABC')document.getElementById('x'+k).style.display=l==k?'':'none'}</script></body></html>"
+        ui { web.loadDataWithBaseURL("https://bank.test/q", html, "text/html", "utf-8", null) }
+        val up = AtomicReference(""); for (i in 0 until 90) { ui { web.evaluateJavascript("document.body ? document.body.innerText.length : 0") { up.set(it) } }; SystemClock.sleep(500); if ((up.get().toIntOrNull() ?: 0) > 200) break }
+        rest(1500); shot("cap7_page"); call("capture")
+        fun ch() = (field("pending") as? org.json.JSONObject)?.optJSONArray("ch")
+        for (i in 0 until 60) { if (ch()?.optJSONObject(2)?.optString("why").orEmpty().isNotEmpty()) break; SystemClock.sleep(300) }; rest(3000)
+        note("captured 752: ${field("pending")}"); assertEquals("three choices", 3, ch()?.length() ?: 0)
+        for ((i, l) in listOf("A", "B", "C").withIndex()) { val c = ch()!!.getJSONObject(i); assertEquals(l, c.optString("l")); assertEquals("the words of $l", said[l], c.optString("t")); assertEquals("the reason of $l", why[l], c.optString("why")); assertEquals("$l judged", l == "B", c.optBoolean("ok")) }
+        call("addPage"); rest()
+        // The way the update before this one kept it: C inside the reason of B.
+        val pages = JSONArray(prefs.getString("study_book_pages", "[]")); assertEquals(1, pages.length())
+        pages.getJSONObject(0).getJSONArray("ch").apply { getJSONObject(1).put("why", why["B"] + "\n\nC.\t14.50 NM.").put("wx", 1); remove(2) }
+        prefs.edit().putString("study_book_pages", pages.toString()).commit(); ui { act.finish() }
+        val book = open(StudyBookReaderActivity::class.java); rest(1500); shot("cap8_mended")
+        for (t in said.values) await<View>(t) { it is android.widget.TextView && it.text.toString() == t && it.isShown }
+        await<View>("the reason of B alone") { it is android.widget.TextView && it.text.toString() == why["B"] && it.isShown }
+        ui { book.finish() }
     }
 
     /** Question 747: the reason sits in the choice's own cell, with an altitude printed as a picture in the middle of its sentence. */
