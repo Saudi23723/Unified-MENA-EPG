@@ -735,7 +735,10 @@ class PensOnDeviceTest {
         touch("a wrong one", named("choice " + "ABC".first { it.toString() != q0.right })); await<View>("told at once", says("The reason for ${q0.right}")); shot("p16_practice"); ui { act.finish() }; rest()
         val find = page("search"); val field = await<android.widget.EditText>("the field") { it is android.widget.EditText && it.isShown }
         ui { field.setText("724") }; rest(1200); shot("p17_found"); touch("the question", says("Made-up question number 724")); val book = comes(StudyBookReaderActivity::class.java); await<View>("its page", says("number 724")); shot("p18_in_book"); ui { book.finish(); find.finish() }; rest(2500)
-        page("results"); page("tools")
+        page("results"); page("tools"); val fg = box(await<View>("a figure", named("figure"))); val dpx = ctx.resources.displayMetrics.density
+        assertTrue("a figure's card is as tall as its picture: ${fg.height() / dpx} dp", fg.height() / dpx in 140f..170f)
+        touch("the figure", named("figure")); await<View>("the kit again") { it is WebView && it.isShown }; rest(3000); shot("p2_tools_open"); dev.pressBack(); rest(1500)
+        touch("the sheet", words("Open a blank sheet")); await<View>("the sheet's kit") { it is WebView && it.isShown }; rest(3000); shot("p2_sheet"); dev.pressBack(); rest(1500)
         // Captured again: the same page, brought up to date, its note kept.
         val was = JSONArray(prefs.getString("study_book_pages", "[]")).length()
         val cap = open(StudyBookActivity::class.java)
@@ -777,8 +780,8 @@ class PensOnDeviceTest {
         ctx.startActivity(Intent(ctx, ChairFlyActivity::class.java).putExtra("id", "steep").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)); rest(1500)
         val chair = comes(ChairFlyActivity::class.java); rest(1500); shot("f15_chair")
         fun step() = ui { chair.javaClass.getDeclaredField("at").apply { isAccessible = true }.getInt(chair) }
-        touch("skip", named("Next step")); touch("skip", named("Next step")); assertEquals(2, step()); touch("play", named("Play")); val from = SystemClock.uptimeMillis()
-        while (step() < 3 && SystemClock.uptimeMillis() - from < 60000) SystemClock.sleep(200); note("a step took ${SystemClock.uptimeMillis() - from} ms, voice ${ui { chair.javaClass.getDeclaredField("heard").apply { isAccessible = true }.get(chair) }}"); assertEquals("on to the next step", 3, step()); assertTrue("time to hear or read it", SystemClock.uptimeMillis() - from > 5000); shot("f16_step")
+        touch("skip", named("Next step")); touch("skip", named("Next step")); assertEquals(2, step()); val from = SystemClock.uptimeMillis(); touch("play", named("Play"))   // counted from before the tap: the wait after it can outlast the step
+        while (step() < 3 && SystemClock.uptimeMillis() - from < 60000) SystemClock.sleep(200); note("a step took ${SystemClock.uptimeMillis() - from} ms, voice ${ui { chair.javaClass.getDeclaredField("heard").apply { isAccessible = true }.get(chair) }}"); assertEquals("on to the next step", 3, step()); assertTrue("time to hear or read it", SystemClock.uptimeMillis() - from > 6000); shot("f16_step")
         touch("pause", named("Pause")); val last = ui { (chair.javaClass.getDeclaredField("flight").apply { isAccessible = true }.get(chair)).let { fl2 -> (fl2.javaClass.getDeclaredMethod("getSays").apply { isAccessible = true }.invoke(fl2) as List<*>).size } }
         ui { chair.javaClass.getDeclaredField("at").apply { isAccessible = true }.setInt(chair, last - 1) }; touch("play", named("Play")); val f2 = SystemClock.uptimeMillis()
         while (PrepStore.chair(ctx, "steep") == null && SystemClock.uptimeMillis() - f2 < 60000) SystemClock.sleep(200); rest(); shot("f17_done"); assertEquals(1, PrepStore.chair(ctx, "steep")!!.getInt("n"))

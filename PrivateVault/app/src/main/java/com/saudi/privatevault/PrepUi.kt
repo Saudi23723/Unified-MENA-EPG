@@ -96,7 +96,7 @@ object PrepUi {
         val gap = EfbUi.dp(ctx, 10)
         for (part in list.chunked(cols)) {
             val r = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
-            for (k in 0 until cols) r.addView(part.getOrNull(k) ?: View(ctx), LinearLayout.LayoutParams(0, if (k < part.size) -1 else 1, 1f).apply { if (k > 0) marginStart = gap })
+            for (k in 0 until cols) r.addView(part.getOrNull(k) ?: android.widget.Space(ctx), LinearLayout.LayoutParams(0, -1, 1f).apply { if (k > 0) marginStart = gap })
             into.addView(r, LinearLayout.LayoutParams(-1, -2).apply { topMargin = gap })
         }
     }
