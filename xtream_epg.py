@@ -110,12 +110,12 @@ def fmt(t):
     return datetime.datetime.fromtimestamp(t, datetime.timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
 
 
-def item(cid, start, stop, title, desc):
+def item(cid, start, stop, title, desc, back=0):
     try:
         st, sp = ts(start), ts(stop)
     except Exception:
         return None
-    if sp < lo or st > hi:
+    if sp < lo - datetime.timedelta(minutes=back) or st > hi:
         return None
     title = " ".join(html.unescape(title or "").split())
     desc = " ".join(html.unescape(desc or "").split())
@@ -133,6 +133,20 @@ def split(epg):
     if epg.startswith(("u:", "o:", "a:", "r:", "l:", "e:")):
         return epg[0], epg[2:]
     return "u", epg
+
+
+def late(sp, name):
+    """A channel that says it runs late carries its channel's guide that much later (owner, 24 Dec 2026: every guide
+    right). "Bein Sports 3 -12H" showed what beIN 3 had on now, not what the channel plays: twenty-four channels of
+    the delay group, 2 to 12 hours out; "GOLD+1" the same by one. A guide that is itself the +1 one is left alone."""
+    if not sp or sp[0] not in "uoa" or "@+" in sp[1]:
+        return sp
+    m = re.search(r"\s-\s?(\d{1,2})\s?H\s*$", name or "", re.I)
+    if m and 1 <= int(m.group(1)) <= 24:
+        return sp[0], f"{sp[1]}@+{int(m.group(1)) * 60}"
+    if sp[0] == "a" and re.search(r"\+\s?1\b", name or "") and not re.search(r"1\.?(?:[a-z]{2}\d?)?$", sp[1], re.I):
+        return sp[0], f"{sp[1]}@+60"
+    return sp
 
 
 # Channel logos (owner, 27 October 2026): repo logos first, then the public tv-logos collection (channel_logos.py);
@@ -227,6 +241,7 @@ for f in sorted(glob.glob("xtream/*/channel_map.json")):
             sp = split(_web[c["stream_id"]])
         else:
             sp = split(official_fill.override(c["name"]) or c.get("epg") or official_fill.fill(c["name"], c["group"]))
+        sp = late(sp, c["name"])
         _g = c["group"].translate(_SMALLCAPS)
         if not sp and not xtream_order.EVENT_GROUP.search(c["group"]) and ((FILLER_247.search(_g) and not NOT_247.search(_g + " " + c["name"]))
                 or re.search(r"24\s*/\s*7|LIVE\s?NOW|NEWS\s?NOW", c["name"], re.I)):
@@ -391,6 +406,7 @@ for f in sorted(glob.glob("xtream/*/channel_map.json")):
                 sp = split(_web[c["stream_id"]])
             else:
                 sp = split(official_fill.override(c["name"]) or _extra.get(c["stream_id"]) or c.get("epg") or official_fill.fill(c["name"], g))
+            sp = late(sp, c["name"])
             _g = g.translate(_SMALLCAPS)
             if not sp and not xtream_order.EVENT_GROUP.search(g) and (FILLER_247.search(_g) or "24/7" in c["name"]) \
                     and not NOT_247.search(_g + " " + c["name"]):
@@ -497,12 +513,15 @@ for f in sorted(glob.glob("xtream/*/channel_map.json")):
         print(f"{name}: {len(copies)} channel copies for SAUDI.TV")
 
 listings = {k: {c: [] for c in v} for k, v in want.items()}
-# a shifted copy ("<id>@+180", see 2a) needs its base guide read too
+# a shifted copy ("<id>@+180", see 2a) needs its base guide read too, and as far back as it is shifted: what a
+# channel twelve hours behind plays now was on twelve hours ago
+back = {}
 for _k in ("u", "o", "a"):
     for _c in list(listings[_k]):
         _m = re.fullmatch(r"(.+)@\+(\d{1,4})", _c)
         if _m:
             listings[_k].setdefault(_m.group(1), [])
+            back[_k, _m.group(1)] = max(back.get((_k, _m.group(1)), 0), int(_m.group(2)))
 
 # 2) this repository's own guides: the unified one, and the broadcasters' own (official_sports_epg.py)
 for kind, path in (("u", SRC), ("o", OFFICIAL), ("o", OFFICIAL_TV), ("a", ATT)):
@@ -518,7 +537,7 @@ for kind, path in (("u", SRC), ("o", OFFICIAL), ("o", OFFICIAL_TV), ("a", ATT)):
         t = re.search(r"<title\b[^>]*>(.*?)</title>", m.group(2), re.S)
         d = re.search(r"<desc\b[^>]*>(.*?)</desc>", m.group(2), re.S)
         it = item(c, re.search(r'start="([^"]*)"', a).group(1), re.search(r'stop="([^"]*)"', a).group(1),
-                  t and t.group(1), d and d.group(1))
+                  t and t.group(1), d and d.group(1), back.get((kind, c), 0))
         if it:
             listings[kind][c].append(it)
     del src
@@ -534,8 +553,11 @@ for kind in ("u", "o", "a"):
         shift = mins * 60
         for it in listings[kind].get(base, []):
             s, e = int(it["start_timestamp"]) + shift, int(it["stop_timestamp"]) + shift
-            listings[kind][c].append(dict(it, id=str(s), epg_id=c, channel_id=c, start=fmt(s), end=fmt(e),
-                                          start_timestamp=str(s), stop_timestamp=str(e)))
+            if e >= int(lo.timestamp()) and s <= int(hi.timestamp()):
+                listings[kind][c].append(dict(it, id=str(s), epg_id=c, channel_id=c, start=fmt(s), end=fmt(e),
+                                              start_timestamp=str(s), stop_timestamp=str(e)))
+for (kind, c) in back:   # the base itself keeps the usual window
+    listings[kind][c] = [it for it in listings[kind][c] if int(it["stop_timestamp"]) >= int(lo.timestamp())]
 
 # 2b) the repository's other own guides ("r:<file>/<id>")
 by_file = {}

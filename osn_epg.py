@@ -40,6 +40,7 @@ from datetime import datetime, timedelta, timezone
 
 import xml.etree.ElementTree as ET
 
+import elcinema_jo
 from epg_lib import add_programme, log, norm, resolve_overlaps, utc_now, warn
 from mbc_epg import LOGO_BASE, XMLTV_TIME, read_feed, rows_in
 
@@ -133,6 +134,34 @@ CHANNELS = [
 
 KEEP_BEHIND = timedelta(days=1)
 
+# ELCINEMA'S TV GUIDE, for the channels it lists: every one of open-epg's
+# files above has answered 404 since 21 October 2026. For two months these
+# channels carried nothing but "لم يُعلن البث" in every hour, and every check
+# read that as a guide that works, because there was always a row on the air.
+# Its clock is read as elcinema_jo reads it, off TV Jordan's own bulletins.
+# The Arabic channels are read in Arabic, the others under the names their
+# films were made with. Read on 25 December 2026: three days ahead.
+ELCINEMA = {
+    "OSNOne.osn": (1393, "en"),
+    "OSNShowcase.osn": (1394, "en"),
+    "OSNComedy.osn": (1257, "en"),
+    "OSNCrime.osn": (1395, "en"),
+    "OSNMoviesPremiere.osn": (1213, "en"),
+    "OSNMoviesHollywood.osn": (1391, "en"),
+    "OSNMoviesAction.osn": (1211, "en"),
+    "OSNMoviesFamily.osn": (1392, "en"),
+    "OSNYaHala.osn": (1205, "ar"),
+    "OSNYaHalaAflam.osn": (1285, "ar"),
+    "OSNYaHalaBilArabi.osn": (1390, "ar"),
+}
+# Asked again only when what is already published runs short: the page gives
+# three days and changes once a day, and this runs every half hour.
+ENOUGH_AHEAD = timedelta(hours=20)
+
+# A row that says nobody listed anything. Never carried as a programme: that
+# is how two months of nothing were re-published as "153 programme(s)".
+A_STANDIN = ("No listing published", "لم يُعلن البث")
+
 
 def carry_forward(path: str) -> dict[str, list[dict]]:
     """What the guide already holds for each OSN channel."""
@@ -154,11 +183,29 @@ def carry_forward(path: str) -> dict[str, list[dict]]:
             stop = datetime.strptime(programme.get("stop"), XMLTV_TIME).astimezone(UTC)
         except (TypeError, ValueError):
             continue
+        title = norm(programme.findtext("title") or "")
+        if any(words in title for words in A_STANDIN):
+            continue
         out.setdefault(cid, []).append({
-            "start": start, "stop": stop,
-            "title": norm(programme.findtext("title") or ""),
+            "start": start, "stop": stop, "title": title,
             "desc": norm(programme.findtext("desc") or "")})
     return out
+
+
+def from_elcinema(session, xmltv_id: str, name: str,
+                  floor: datetime) -> list[dict]:
+    """One channel's rows off elcinema, or [] — never an exception."""
+    if xmltv_id not in ELCINEMA:
+        return []
+    number, lang = ELCINEMA[xmltv_id]
+    try:
+        rows = elcinema_jo.any_channel(session, number, lang)
+    except Exception as exc:                                      # noqa: BLE001
+        warn(f"OSN: elcinema's page of {name} failed ({exc})")
+        return []
+    return [{"start": row["start"], "stop": row["stop"],
+             "title": row["name"] or name, "desc": ""}
+            for row in rows if row["stop"] >= floor]
 
 
 def collect(session, previous_path: str = "") -> dict[str, list[dict]]:
@@ -195,10 +242,18 @@ def collect(session, previous_path: str = "") -> dict[str, list[dict]]:
                 rows, used = found, name
         if not rows:
             rows = [r for r in carried.get(xmltv_id, []) if r["stop"] >= floor]
-            if rows:
+            used = "carried" if rows else ""
+            if (not rows or max(r["stop"] for r in rows)
+                    < utc_now() + ENOUGH_AHEAD):
+                fresh = from_elcinema(session, xmltv_id, names[0], floor)
+                if fresh:
+                    # what has already been on stays from the last reading
+                    begins = min(r["start"] for r in fresh)
+                    rows = [r for r in rows if r["stop"] <= begins] + fresh
+                    used = "elcinema"
+            if rows and used == "carried" and xmltv_id not in ELCINEMA:
                 warn(f"OSN: no feed answered for {names[0]} — running on the "
                      f"{len(rows)} programme(s) already published")
-                used = "carried"
         if rows:
             out[xmltv_id] = rows
             log(f"  {names[0]:22} {len(rows):4} programmes from {used}")
@@ -211,9 +266,9 @@ def emit(root: ET.Element, per_channel: dict[str, list[dict]]) -> int:
     """Declare the OSN channels that have programmes and write them."""
     total = 0
     for xmltv_id, key, names, _sources in CHANNELS:
-        rows = per_channel.get(xmltv_id)
-        if not rows:
-            continue
+        # Declared with or without programmes: the build then says "لم يُعلن
+        # البث" in its hours, instead of the channel leaving the guide.
+        rows = per_channel.get(xmltv_id) or []
         channel = ET.SubElement(root, "channel", id=xmltv_id)
         # "OSN One" under both language tags first — a player set to
         # Arabic shows the first Arabic name, and a search for "OSN" has

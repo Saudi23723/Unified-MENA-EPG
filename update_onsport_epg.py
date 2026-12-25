@@ -16,6 +16,8 @@ import xml.etree.ElementTree as ET
 import requests
 from bs4 import BeautifulSoup
 
+from epg_lib import lftv_kickoff, lftv_marked
+
 # Badge appended to every real match block.
 #
 # It marks the programme as a LIVE BROADCAST — the standard EPG meaning —
@@ -447,14 +449,12 @@ SOURCE_PRIORITY = {
     # line of text, so it cannot mistake a neighbouring word for a name.
     "LiveFootballTV-home": 105,
     "LiveFootballTV": 100,
-    # Ranked BELOW both, deliberately. It is the source that finds the
-    # fixtures the others miss — the four channel pages are archives and
-    # the front page drops a day as it passes — so it must be able to ADD
-    # a match. It should not be able to overrule an Egyptian publisher on
-    # the details of an Egyptian match, and it does not: where two
-    # sources have the same fixture, the higher one keeps the kick-off,
-    # the spelling and the commentator, and this one changes nothing.
-    "yallakora": 90,
+    # Below FilGoal and ABOVE livefootballtv since 25 December 2026. It is
+    # the Egyptian publisher of the two that are left (FilGoal's articles
+    # are gone), it names the clubs in Arabic, and it had the hour right on
+    # every match the two disagreed about while the page above it was read
+    # an hour late.
+    "yallakora": 110,
 }
 
 
@@ -1010,11 +1010,8 @@ def parse_lftv_channel(html: str, channel_id: str, source_url: str) -> list[dict
         if parsed:
             competition, home, away = parsed
             try:
-                local = datetime(
-                    current_date.year, current_date.month, current_date.day,
-                    hh, mm, tzinfo=CAIRO,
-                )
-                start_utc = local.astimezone(UTC)
+                # the page's own clock is the Gulf's, not Cairo's
+                start_utc = lftv_kickoff(current_date, hh, mm)
             except Exception:
                 start_utc = None
 
@@ -1095,11 +1092,9 @@ def parse_lftv_home(html: str) -> list[dict]:
         if marked.tzinfo is None:
             marked = marked.replace(tzinfo=UTC)
 
-        # The date from the markup, the clock from the cell, read as Cairo.
-        day = marked.astimezone(SOURCE_TZ).date()
-        start_local = datetime(day.year, day.month, day.day,
-                               int(m.group(1)), int(m.group(2)), tzinfo=SOURCE_TZ)
-        start_utc = start_local.astimezone(UTC)
+        # The day from the markup, the hour from the cell, which is the
+        # Gulf's clock (epg_lib.LFTV_CLOCK) whatever Egypt's is that month.
+        start_utc = lftv_marked(marked, int(m.group(1)), int(m.group(2)))
         if abs(start_utc - marked.astimezone(UTC)) > LFTV_META_TOLERANCE:
             dropped += 1
             continue

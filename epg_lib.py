@@ -23,6 +23,7 @@ import unicodedata
 from difflib import SequenceMatcher
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 from html import unescape
 
 import requests
@@ -107,6 +108,37 @@ def fetch(session: requests.Session, url: str, *, params=None, headers=None,
                 warn(f"retry {attempt}/{retries - 1} after {wait:.0f}s | {url} | {exc}")
                 time.sleep(wait)
     raise last  # type: ignore[misc]
+
+
+# LIVEFOOTBALLTV'S CLOCK, READ ONE WAY BY EVERY GUIDE.
+#
+# The page prints the Gulf's clock (UTC+3, no summer time) and its markup's
+# startDate runs an hour fast as UTC. today_matches_epg measured both and was
+# right; ON Sport and Fajer read the printed clock as Cairo's, which is the
+# same thing only while Egypt keeps summer time. From 30 October 2026 every
+# ON Sport match taken from the page was an hour late: السكة الحديد - فاركو,
+# 25 December, stood at 15:30 Cairo while the club, FilGoal and four papers
+# said 14:30. The Jordan guide read the markup as true UTC and was an hour
+# late all year.
+LFTV_CLOCK = ZoneInfo("Asia/Riyadh")
+LFTV_MARKUP_IS_FAST_BY = timedelta(hours=1)
+
+
+def lftv_kickoff(day, hour: int, minute: int) -> datetime:
+    """The instant of a kickoff printed on livefootballtv, as UTC."""
+    return datetime(day.year, day.month, day.day, hour, minute,
+                    tzinfo=LFTV_CLOCK).astimezone(UTC)
+
+
+def lftv_marked(published: datetime, hour: int, minute: int) -> datetime:
+    """The same, for a row that has the printed clock and the markup: the
+    clock gives the hour, the markup (less its hour) says which day."""
+    if published.tzinfo is None:
+        published = published.replace(tzinfo=UTC)
+    near = published.astimezone(UTC) - LFTV_MARKUP_IS_FAST_BY
+    around = near.astimezone(LFTV_CLOCK).date()
+    return min((lftv_kickoff(around + timedelta(days=step), hour, minute)
+                for step in (-1, 0, 1)), key=lambda at: abs(at - near))
 
 
 def xmltv_time(dt: datetime) -> str:

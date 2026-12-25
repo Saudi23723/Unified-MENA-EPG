@@ -3315,6 +3315,231 @@ def gate_the_round_is_read_from_the_leagues_own_page() -> None:
           [event["title"] for event in both],
           ["الوحدات - الفيصلي", "العربي - السلط"])
 
+def gate_nothing_is_not_a_programme() -> None:
+    """Two months of "No listing published", carried as programmes.
+
+    open-epg's files answered 404 from 21 October 2026. The OSN reader fell
+    back on "the 153 programme(s) already published" — which were the rows
+    the build itself had written to say nobody lists anything — and wrote
+    them again, every half hour, until the owner asked on 24 December why
+    his guides are always said to be right. So: a stand-in is never carried,
+    the channel stays declared, and elcinema's page is read instead.
+    """
+    print("\nNothing is not a programme — osn_epg, mbc_epg, elcinema")
+    import os
+    import tempfile
+    import xml.etree.ElementTree as ET
+    from datetime import datetime, timedelta, timezone
+
+    import elcinema_jo
+    import mbc_epg
+    import osn_epg
+
+    now = datetime.now(timezone.utc).replace(minute=0, second=0, microsecond=0)
+    stamp = "%Y%m%d%H%M%S +0000"
+
+    def rows(channel):
+        return "".join(
+            f'<programme start="{(now + timedelta(hours=h)).strftime(stamp)}" '
+            f'stop="{(now + timedelta(hours=h + 1)).strftime(stamp)}" '
+            f'channel="{channel}"><title>{title}</title></programme>'
+            for h, title in ((0, "لم يُعلن البث — No listing published"),
+                             (1, "Gossip Girl"),
+                             (2, "No listing published")))
+
+    with tempfile.TemporaryDirectory() as folder:
+        path = os.path.join(folder, "guide.xml")
+        with open(path, "w", encoding="utf-8") as handle:
+            handle.write("<tv>" + rows("OSNOne.osn") + rows("Wanasah")
+                         + "</tv>")
+        check("NOTHING", "only the programme is carried, not the stand-ins",
+              [[row["title"] for row in osn_epg.carry_forward(path)["OSNOne.osn"]],
+               [row["title"] for row in mbc_epg.carry_forward(path)["Wanasah"]]],
+              [["Gossip Girl"], ["Gossip Girl"]])
+
+    root = ET.Element("tv")
+    osn_epg.emit(root, {})
+    mbc_epg.emit(root, {})
+    check("NOTHING", "a channel with no programmes is still declared",
+          [len(root.findall("channel")), len(root.findall("programme"))],
+          [len(osn_epg.CHANNELS) + len(mbc_epg.CHANNELS), 0])
+
+    def box(clock, minutes, name, lang):
+        words = ({"AM": "صباحاً", "PM": "مساءً"}, "دقيقة", "")
+        if lang == "en":
+            words = ({"AM": "AM", "PM": "PM"}, "minutes", "/en")
+        half = clock[-2:]
+        return (f'<div class="boxed-category-1"><ul><li>{clock[:-3]} '
+                f'{words[0][half]}</li><li>[{minutes} {words[1]}]</li></ul>'
+                f'<a href="{words[2]}/work/1/">{name}</a></div>')
+
+    # The visitor's clock is Amman's less two hours on this visit: the seven
+    # o'clock news is printed at five.
+    pages = {
+        "/ar/tvguide/1314/": box("05:00 AM", 30, "نشرة أخبار السابعة", "ar")
+        + box("01:00 PM", 30, "نشرة أخبار الثالثة", "ar"),
+        "/en/tvguide/1393/": box("11:30 PM", 60, "Gossip Girl", "en")
+        + box("12:30 AM", 45, "Christian", "en"),
+        "/ar/tvguide/1205/": box("08:00 PM", 100, "شوجر دادي", "ar"),
+    }
+
+    class Site:
+        def request(self, method, url, **kw):
+            class Answer:
+                text = next(page for path, page in pages.items()
+                            if url.endswith(path))
+                content = text.encode()
+                status_code = 200
+
+                def raise_for_status(self):
+                    return None
+            return Answer()
+
+    site = Site()
+    english = elcinema_jo.any_channel(site, 1393, "en")
+    arabic = elcinema_jo.any_channel(site, 1205, "ar")
+    check("NOTHING", "elcinema's page reads the same in both languages, on "
+          "the clock Jordan TV's bulletins give",
+          [(row["name"], f"{row['start']:%H:%M}",
+            int((row["stop"] - row["start"]).total_seconds() // 60))
+           for row in english + arabic],
+          [("Gossip Girl", "22:30", 60), ("Christian", "23:30", 45),
+           ("شوجر دادي", "19:00", 100)])
+
+
+def gate_the_hours_are_compared() -> None:
+    """"Every two or three days I tell you to make sure the guides are
+    right, and every time you say all of it is" — the owner, 24 December.
+
+    The checks asked whether a channel had a row on the air. This one, run
+    every half hour, asks whether the hours are the right ones: one match
+    in every guide that shows it, against the boards and a score service.
+    """
+    print("\nThe hours are compared, not only counted — tools/guide_truth")
+    import importlib.util
+    import os
+    from datetime import datetime, timedelta, timezone
+
+    import today_matches_epg
+
+    here = os.path.dirname(os.path.abspath(__file__))
+    spec = importlib.util.spec_from_file_location(
+        "guide_truth", os.path.join(here, "tools", "guide_truth.py"))
+    truth = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(truth)
+
+    check("TRUTH", "a row's title comes down to its two sides",
+          [truth.fixture(title) for title in (
+              "\u2067🔴 مباشر \u2068·\u2069 \u2068Hull City - Liverpool · beIN 1 "
+              "· Sky Main Event\u2069\u2069",
+              "Aston Villa vs Leeds United - English Premier League 2026/2027 "
+              "- Week 17 \u200e• Live 🔵\u200e",
+              "🔴 LIVE · الرمثا - الوحدات")],
+          ["Hull City - Liverpool", "Aston Villa vs Leeds United",
+           "الرمثا - الوحدات"])
+
+    noon = datetime(2026, 12, 25, 12, 30, tzinfo=timezone.utc)
+
+    def rows(*spread):
+        return sorted((noon + timedelta(minutes=late), "Dayrout - Tersana",
+                       name, name) for name, late in spread)
+
+    def wrong(outside, *spread):
+        found, _compared, _known = truth.clashes(
+            rows(*spread), outside, today_matches_epg.same_match)
+        return [(w["channel"], c["by"]) for c in found for w in c["wrong"]]
+
+    scores = [(noon, "Dayrout - Tersana")]
+    check("TRUTH", "a guide an hour late is named, by the board or the scores",
+          [wrong([], ("TodayMatches", 0), ("ON Sport MAX", 60)),
+           wrong(scores, ("ON Sport MAX", 60))],
+          [[("ON Sport MAX", "board")], [("ON Sport MAX", "scores")]])
+    check("TRUTH", "a broadcast that opens an hour before its match is right",
+          [wrong([], ("beIN 1", -30), ("beIN EN 1", -60)),
+           wrong(scores, ("beIN 1", -30), ("beIN EN 1", -60))], [[], []])
+    check("TRUTH", "one that opens three hours before it is not",
+          wrong([], ("beIN 1", 0), ("Somewhere", -180)),
+          [("Somewhere", "guides")])
+
+    # The board's own line on Boxing Day: three matches begin at 12:30, and
+    # the title names the one the page puts first.
+    from zoneinfo import ZoneInfo
+    day = noon.astimezone(today_matches_epg.VIEWER).date()
+    events = [{"title": title, "start": noon,
+               "stop": noon + timedelta(hours=2), "channels": []}
+              for title in ("Aston Villa - Leeds", "Sheffield Utd - "
+                            "Middlesbrough", "Bolton - Burnley")]
+    title = today_matches_epg.day_title(day, events, noon
+                                        + timedelta(minutes=5))
+    check("TRUTH", "of the matches that begin together, the title names the "
+          "first", "Aston Villa - Leeds" in title, True)
+
+
+def gate_one_page_one_clock() -> None:
+    """livefootballtv's clock is the Gulf's in every guide that reads it.
+
+    السكة الحديد - فاركو, 25 December 2026, 14:30 in Cairo. The page prints
+    15:30, the Gulf's hour; its markup says 13:30Z, an hour fast. ON Sport
+    read 15:30 as Cairo's — right only while Egypt keeps summer time — and
+    had been an hour late since 30 October.
+    """
+    print("\nOne page, one clock — livefootballtv")
+    from datetime import date, datetime, timezone
+
+    import epg_lib
+    import today_matches_epg as today
+    import update_onsport_epg as onsport
+
+    def utc(*when):
+        return datetime(*when, tzinfo=timezone.utc)
+
+    check("CLOCK", "15:30 on the page is 12:30 UTC, winter",
+          epg_lib.lftv_kickoff(date(2026, 12, 25), 15, 30),
+          utc(2026, 12, 25, 12, 30))
+    check("CLOCK", "and in summer, when Cairo and the Gulf agree",
+          epg_lib.lftv_kickoff(date(2026, 8, 20), 20, 0),
+          utc(2026, 8, 20, 17, 0))
+    check("CLOCK", "a kickoff printed after midnight lands on its own day",
+          epg_lib.lftv_marked(utc(2026, 12, 25, 22, 30), 0, 30),
+          utc(2026, 12, 25, 21, 30))
+
+    row = ('<table><tr><td class="hora">15:30</td>'
+           '<td class="local"><span title="Al-Sekka Al-Hadid"></span></td>'
+           '<td class="visitante"><span title="Pharco FC"></span></td>'
+           '<td class="canales"><meta itemprop="startDate" '
+           'content="2026-12-25T13:30:00"/><meta itemprop="url" '
+           'content="x/egyptian-second-division-a"/>'
+           '<ul class="listaCanales"><li title="ON Sport 1">ON Sport 1</li>'
+           '</ul></td></tr></table>')
+    held, onsport.in_window = onsport.in_window, lambda at: True
+    try:
+        read = onsport.parse_lftv_home(row)
+    finally:
+        onsport.in_window = held
+    check("CLOCK", "ON Sport's row is at Cairo's 14:30",
+          [event["start"] for event in read], [utc(2026, 12, 25, 12, 30)])
+    from bs4 import BeautifulSoup
+    check("CLOCK", "the board reads the same row the same way",
+          today.kickoff_of(BeautifulSoup(row, "html.parser").find("tr")),
+          utc(2026, 12, 25, 12, 30))
+    check("CLOCK", "and Egypt's own publisher outranks the page",
+          onsport.SOURCE_PRIORITY["yallakora"]
+          > onsport.SOURCE_PRIORITY["LiveFootballTV-home"], True)
+
+    check("CLOCK", "a World Cup final aired at Christmas is not a match",
+          [today.a_replayed_tournament(
+              {"title": title, "start": at}) for title, at in (
+              ("2026 FIFA World Cup: Final - Spain vs. Argentina",
+               utc(2026, 12, 25, 20, 0)),
+              ("2026 FIFA World Cup: Final - Spain vs. Argentina",
+               utc(2026, 7, 19, 19, 0)),
+              ("2026 FIFA U-17 World Cup: Spain vs. Mali",
+               utc(2026, 11, 20, 16, 0)),
+              ("Vancouver Whitecaps FC vs. Toronto FC",
+               utc(2026, 9, 5, 23, 0)))],
+          [True, False, False, False])
+
+
 def gate_the_federation_says_when_its_league_plays() -> None:
     """الجزيرة - العربي, played on the 24th and announced for the 25th.
 
@@ -7235,6 +7460,9 @@ def main() -> int:
                  gate_the_second_board_keeps_the_readers_order,
                  gate_the_round_is_read_from_the_leagues_own_page,
                  gate_the_federation_says_when_its_league_plays,
+                 gate_one_page_one_clock,
+                 gate_nothing_is_not_a_programme,
+                 gate_the_hours_are_compared,
                  gate_a_board_that_is_built_is_a_board_that_is_published,
                  gate_one_channel_spelled_two_ways_is_one_channel,
                  gate_the_window_keeps_moving,

@@ -30,6 +30,13 @@ jobs:
           mkdir -p _prev && (git fetch -q --depth 1 origin epg-status && git archive FETCH_HEAD | tar -x -C _prev) || true
       - name: Check every guide
         run: python tools/epg_monitor.py _xd _prev _out
+      # Is what the guides say TRUE: the same match compared in every guide and with a score service, and the channels
+      # that say nothing at all (owner, 24 Dec 2026). It never stops the check above from being published.
+      - name: Compare the hours
+        continue-on-error: true
+        run: |
+          pip install -q -r requirements.txt
+          python tools/guide_truth.py _xd _out
       - name: Publish
         run: |
           cd _out && git init -q -b epg-status && git add -A \

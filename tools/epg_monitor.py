@@ -70,6 +70,11 @@ PROG_RE = re.compile(r'<programme\b[^>]*\bstart="(\d{14})\s*([+-]\d{4})?"[^>]*>\
 FILLER = re.compile(r"لا توجد مباراة|لا يوجد|مباراة لم تُعلن|لم يُعلن البث|No listing published|PPV — حسب المباراة|Tanıtım|24/7|Program 24/7", re.I)
 
 
+# "nobody listed anything" in every hour of the day is a channel without a guide, however many rows say it. Counted as
+# a guide that works, it hid OSN for two months and Alkass for ten days (owner, 24 Dec 2026).
+NOTHING = re.compile(r"No listing published|لم يُعلن البث")
+
+
 def epoch(st, tz):
     t = time.mktime(time.strptime(st, "%Y%m%d%H%M%S")) - time.timezone
     if tz:
@@ -315,6 +320,10 @@ def playlist(pl, xd, prev, upd):
                      ts(nx, "start_timestamp") if nx else 0, ts(nx, "stop_timestamp") if nx else 0]
             ahead = round((max(ts(x, "stop_timestamp") for x in l) - NOW) / 3600, 1)
         st = "none" if not epg else "missing" if l is None else "empty" if not l or (ahead is not None and ahead < 0) else "ok"
+        if st == "ok":
+            day = [b64(x.get("title")) for x in l if ts(x, "stop_timestamp") > NOW and ts(x, "start_timestamp") < NOW + 86400]
+            if day and all(NOTHING.search(t) for t in day):
+                st = "empty"
         kind = split_id(epg)[0] if epg else ""
         rows.append([sid, c.get("name", ""), grp, epg, st, now_t, nxt_t, desc, ahead, seen[str(sid)] if seen[str(sid)] > base else 0,
                      kind, upd.get(kind, 0) if kind else 0, how, *times, ndesc])

@@ -26,7 +26,7 @@ from datetime import datetime, timedelta, timezone
 
 from epg_lib import fetch, log, warn
 
-PAGE = "https://elcinema.com/ar/tvguide/{id}/"
+PAGE = "https://elcinema.com/{lang}/tvguide/{id}/"
 JORDAN_TV = 1314
 AMMAN = timezone(timedelta(hours=3))      # Jordan's clock all year since 2022
 UNNAMED = "برنامج"
@@ -43,19 +43,26 @@ def clean(title: str) -> str:
     return "" if title == UNNAMED else title
 
 
-def read_page(session, channel: int) -> tuple[int, list[tuple[str, int, int]]]:
-    """(first row's printed minute of day, [(name, minutes from first, length)])."""
-    url = PAGE.format(id=channel)
+def read_page(session, channel: int,
+              lang: str = "ar") -> tuple[int, list[tuple[str, int, int]]]:
+    """(first row's printed minute of day, [(name, minutes from first, length)]).
+
+    The English page is the same table with its words in English — "01:10 AM
+    [85 minutes]" for "01:10 صباحاً [85 دقيقة]" — and gives a foreign film
+    the name it was made under."""
+    url = PAGE.format(id=channel, lang=lang)
     page = fetch(session, url, timeout=60).text
     rows, offset, last, first = [], 0, None, None
     for box in page.split('class="boxed-category-')[1:]:
-        when = re.search(r"(\d{1,2}):(\d{2})\s*(صباح|مساء)", box)
+        when = re.search(r"(\d{1,2}):(\d{2})\s*(صباح|مساء|AM\b|PM\b)", box)
         if not when:
             continue
-        length = re.search(r"\[(\d+)\s*دقيقة\]", box)
-        name = re.search(r'<a href="/work/\d+/">([^<]+)</a>', box) or \
+        length = re.search(r"\[(\d+)\s*(?:دقيقة|minutes?)\]", box)
+        name = re.search(r'<a href="(?:/[a-z]{2})?/work/\d+/">([^<]+)</a>',
+                         box) or \
             re.search(r'<ul class="unstyled no-margin">\s*<li>([^<]+)</li>', box)
-        minute = (int(when.group(1)) % 12 + (12 if when.group(3) == "مساء" else 0)) \
+        minute = (int(when.group(1)) % 12
+                  + (12 if when.group(3) in ("مساء", "PM") else 0)) \
             * 60 + int(when.group(2))
         if last is None:
             first = minute
@@ -119,3 +126,22 @@ def channel(session, channel_id: int) -> list[dict]:
     if channel_id != JORDAN_TV:
         first, rows = read_page(session, channel_id)
     return timeline(first, rows, clock)
+
+
+_CLOCK: dict[int, timedelta | None] = {}
+
+
+def any_channel(session, channel_id: int, lang: str = "ar") -> list[dict]:
+    """Any channel's elcinema rows on the same trusted clock, or [].
+
+    The page prints the visitor's clock, so the clock TV Jordan's bulletins
+    give holds for every page read on the same visit: it is asked for once.
+    """
+    key = id(session)
+    if key not in _CLOCK:
+        first, rows = read_page(session, JORDAN_TV)
+        _CLOCK[key] = bulletin_clock(first, rows)
+    if _CLOCK[key] is None:
+        return []
+    first, rows = read_page(session, channel_id, lang)
+    return timeline(first, rows, _CLOCK[key])

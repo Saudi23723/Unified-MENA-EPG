@@ -512,7 +512,9 @@ def parse_lftv_microdata(html: str) -> list[dict]:
             continue
         if start_utc.tzinfo is None:
             start_utc = start_utc.replace(tzinfo=UTC)
-        start_utc = start_utc.astimezone(UTC)
+        # The markup runs an hour fast — see epg_lib.LFTV_CLOCK.
+        start_utc = (start_utc.astimezone(UTC)
+                     - epg_lib.LFTV_MARKUP_IS_FAST_BY)
 
         if not in_window(start_utc):
             continue

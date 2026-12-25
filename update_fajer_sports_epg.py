@@ -36,6 +36,8 @@ from bs4 import BeautifulSoup
 from PIL import Image, ImageEnhance, ImageFilter, ImageOps
 import pytesseract
 
+from epg_lib import lftv_kickoff
+
 
 OUTPUT = "fajer_sports_epg.xml"
 
@@ -2902,19 +2904,12 @@ def _lftv_event_from_block(day, clock, block):
     hh, mm = map(int, clock.split(":"))
 
     try:
-        local = datetime(
-            day.year,
-            day.month,
-            day.day,
-            hh,
-            mm,
-            tzinfo=CAIRO,
-        )
+        start = lftv_kickoff(day, hh, mm)
     except ValueError:
         return None
 
     return {
-        "start": local.astimezone(UTC),
+        "start": start,
         "title": f"{home} - {away}",
         "source_name": "LiveFootballTV",
     }

@@ -67,6 +67,7 @@ SHAHID_ID = {
     "MBC 5": "387937", "MBC Action": "400921", "MBC Bollywood": "409387",
     "MBC Drama": "387251", "MBC+ Drama": "387296", "MBC Masr": "387290",
     "MBC Masr 2": "387293", "MBC Max": "400924", "MBC Iraq": "387294",
+    "Wanasah": "414449",
 }
 
 LOGO_BASE = ("https://raw.githubusercontent.com/Saudi23723/"
@@ -192,9 +193,12 @@ def carry_forward(path: str) -> dict[str, list[dict]]:
             stop = datetime.strptime(programme.get("stop"), XMLTV_TIME).astimezone(UTC)
         except (TypeError, ValueError):
             continue
+        title = norm(programme.findtext("title") or "")
+        # "nobody listed anything" is not a programme to carry forward
+        if "No listing published" in title or "لم يُعلن البث" in title:
+            continue
         out.setdefault(cid, []).append({
-            "start": start, "stop": stop,
-            "title": norm(programme.findtext("title") or ""),
+            "start": start, "stop": stop, "title": title,
             "desc": norm(programme.findtext("desc") or "")})
     return out
 
@@ -258,9 +262,8 @@ def emit(root: ET.Element, per_channel: dict[str, list[dict]]) -> int:
     """Declare the MBC channels that have programmes and write them."""
     total = 0
     for xmltv_id, key, names, _sources in CHANNELS:
-        rows = per_channel.get(xmltv_id)
-        if not rows:
-            continue
+        # declared with or without programmes — see osn_epg.emit
+        rows = per_channel.get(xmltv_id) or []
         channel = ET.SubElement(root, "channel", id=xmltv_id)
         # THE NAME A PLAYER SHOWS IS "MBC 1" IN EITHER LANGUAGE. A player
         # set to Arabic shows a channel's first Arabic display-name, and

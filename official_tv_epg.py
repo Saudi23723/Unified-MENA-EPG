@@ -54,6 +54,9 @@ for region, words in {
     BBC[f"bbc_one_{region}"] = (f"BBCOne{region.title().replace('_', '')}.uk", [f"BBC One {w}" for w in words])
 BBC_WORLD = ("BBCWorldNews.int", ["BBC World News", "BBC News International"], "p00fzl9l")
 SHAHID = "https://api3.shahid.net/proxy/v2.1"
+# Channels with a guide there that the list of live channels leaves out. Wanasah's other feed has been gone since
+# October 2026.
+MORE_ON_SHAHID = {"414449": "وناسة"}
 SHAHID_H = dict(UA, Origin="https://shahid.mbc.net", Referer="https://shahid.mbc.net/")
 EMPTY = "جدول البرامج غير متاح"
 
@@ -144,6 +147,8 @@ def main() -> int:
         failed.append(f"{BBC_WORLD[0]}: {exc}")
     try:
         chans = shahid_channels()
+        for sid, title in MORE_ON_SHAHID.items():
+            chans.setdefault(sid, title)
         got = shahid_guide(sorted(chans))
         for sid, title in chans.items():
             guides.append((f"Shahid{sid}.mbc", [title], got.get(sid, [])))

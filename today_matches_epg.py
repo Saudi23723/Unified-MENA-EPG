@@ -1665,6 +1665,27 @@ def collapse_duplicates(events: list[dict]) -> list[dict]:
     return kept
 
 
+# TOURNAMENTS THAT ARE OVER. A broadcaster's own grid lists what it airs, and
+# at Christmas TSN2 airs "2026 FIFA World Cup: Final - Spain vs. Argentina"
+# (20:00 UTC, 25 December 2026) — played on 19 July. The grid does not say
+# replay, and the board announced the World Cup final for that evening.
+FINISHED_TOURNAMENTS = (
+    (re.compile(r"\b2026\s+FIFA\s+World\s+Cup\b"
+                r"(?!.*\b(?:women|U-?\d\d|qualif|futsal|beach))", re.I),
+     datetime(2026, 7, 20, tzinfo=UTC)),
+    (re.compile(r"\bFIFA\s+World\s+Cup\s+2026\b"
+                r"(?!.*\b(?:women|U-?\d\d|qualif|futsal|beach))", re.I),
+     datetime(2026, 7, 20, tzinfo=UTC)),
+)
+
+
+def a_replayed_tournament(event: dict) -> bool:
+    """Is this a match of a tournament that had already ended by then?"""
+    said = f"{event.get('title') or ''} {event.get('competition') or ''}"
+    return any(name.search(said) and event["start"] >= over
+               for name, over in FINISHED_TOURNAMENTS)
+
+
 def absorb(into: dict, extra: dict) -> None:
     """Add what the second page knew and the first one did not."""
     for channel in extra["channels"]:
@@ -2158,7 +2179,12 @@ def day_title(day: date, events: list[dict], now: datetime) -> str:
 
     live = [e for e in events if status_of(e, now) == "live"]
     if live:
-        event = live[-1]
+        # Of the matches that kicked off last, the FIRST the day lists: the
+        # list is in the board's own order, and taking its last row named
+        # Bolton - Burnley on Boxing Day while Aston Villa - Leeds, begun at
+        # the same minute, stood at the top of the page under it.
+        latest = max(e["start"] for e in live)
+        event = next(e for e in live if e["start"] == latest)
         return in_reading_order(
             f"{LIVE_MARK} مباشر {isolate('·')} {isolate(fixture_of(event))}",
             names=event["title"])
@@ -2590,7 +2616,7 @@ def build() -> int:
     dressed = [dict(event,
                      title=fixture_lead_free(event["title"]),
                      competition=canadas_competition(event))
-               for event in canadian]
+               for event in canadian if not a_replayed_tournament(event)]
     everything = unify(everything, dressed)
     if dressed:
         log(f"  canadian feeds: {len(dressed)} football row(s) offered from "
