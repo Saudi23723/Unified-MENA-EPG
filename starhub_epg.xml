@@ -24,11 +24,6 @@
     <display-name lang="en">Hub Premier 6</display-name>
     <icon src="https://poster.starhubgo.com/Linear_Channels2/226_1920x1080_HTV.png?w=272" />
   </channel>
-  <programme start="20261224133000 +0000" stop="20261224140000 +0000" channel="HubPremier1.sg">
-    <title lang="en">THE BIG INTERVIEW</title>
-    <desc lang="en">Extended sit-downs and more informal 'out and about' interview with the Premier League's biggest stars, providing players with a platform to tell their story in their own words.</desc>
-    <category lang="en">Sport</category>
-  </programme>
   <programme start="20261224140000 +0000" stop="20261224143000 +0000" channel="HubPremier1.sg">
     <title lang="en">FANTASY SHOW - THU 24 DEC</title>
     <desc lang="en">Haaland or Ekitike? Saka or Palmer? Cunha or Joao Pedro? Picking your Fantasy team is never easy, but the Fantasy Show is on hand to help FPL Managers with those big decisions.</desc>
@@ -664,6 +659,11 @@
     <desc lang="en">Each Premier League game from the 2026/27 season condensed into an individual 26-minute highlights show.</desc>
     <category lang="en">Sport</category>
   </programme>
+  <programme start="20261228140000 +0000" stop="20261228143000 +0000" channel="HubPremier1.sg">
+    <title lang="en">MATCH HIGHLIGHTS 26/27 MW17 Coventry City v Chelsea</title>
+    <desc lang="en">Each Premier League game from the 2026/27 season condensed into an individual 26-minute highlights show.</desc>
+    <category lang="en">Sport</category>
+  </programme>
   <programme start="20261224100000 +0000" stop="20261224160000 +0000" channel="HubPremier2.sg">
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
@@ -890,6 +890,11 @@
   <programme start="20261228120000 +0000" stop="20261228140000 +0000" channel="HubPremier2.sg">
     <title lang="en">Crystal Palace vs Arsenal (MW17)</title>
     <desc lang="en">Premier League 2026/27 · Arsenal have won 11 of their 17 Premier League away games against Crystal Palace (D4 L2), winning each of their last four visits.</desc>
+    <category lang="en">Sport</category>
+  </programme>
+  <programme start="20261228140000 +0000" stop="20261228160000 +0000" channel="HubPremier2.sg">
+    <title lang="en">Coventry City vs Chelsea (MW17)</title>
+    <desc lang="en">Premier League 2026/27 · This is the first meeting between Coventry and Chelsea in all competitions since March 2009, a 2-0 win for the Blues in the FA Cup quarter-final.</desc>
     <category lang="en">Sport</category>
   </programme>
   <programme start="20261224100000 +0000" stop="20261224160000 +0000" channel="HubPremier3.sg">
