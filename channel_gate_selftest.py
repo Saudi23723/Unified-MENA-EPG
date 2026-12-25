@@ -3654,6 +3654,18 @@ def gate_the_hours_are_compared() -> None:
           wrong([], ("beIN 1", 0), ("Somewhere", -180)),
           [("Somewhere", "guides")])
 
+    # A whole channel three hours off, every programme there: beIN Movies.
+    films = [int(noon.timestamp()) + minutes * 60
+             for minutes in (0, 135, 225, 345, 480, 600, 735, 880)]
+    same, by, share = truth.shift(films, [at + 180 * 60 for at in films])
+    row = {"name": "beIN Movies 2", "ours": 8, "same": same, "shift": by,
+           "share": share}
+    check("TRUTH", "a channel whose whole day is three hours late is named",
+          ([r["name"] for r in truth.moved([row])], by),
+          (["beIN Movies 2"], 180))
+    check("TRUTH", "and one that agrees is not",
+          truth.moved([{**row, "same": 0.9, "shift": 0, "share": 0.9}]), [])
+
     # The board's own line on Boxing Day: three matches begin at 12:30, and
     # the title names the one the page puts first.
     from zoneinfo import ZoneInfo

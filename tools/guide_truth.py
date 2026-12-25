@@ -169,19 +169,19 @@ def clashes(rows: list[tuple], outside: list[tuple], same) -> tuple[list[dict], 
     return out, compared, known
 
 
-# elcinema's number of a channel -> the guides the apps use for it (kind/id)
+# elcinema's number of a channel -> its name, and the guide the apps use for it, taken from somewhere else (kind/id): a
+# channel this repository reads off elcinema itself (arab_tv_epg.py, osn_epg.py) proves nothing here
 ARAB = {
-    1127: ["o/Shahid387238.mbc"], 1128: ["o/Shahid400917.mbc"], 1129: ["o/Shahid400919.mbc"], 1194: ["o/Shahid387251.mbc"],
-    1239: ["o/Shahid387290.mbc"], 1299: ["u/Roya_RoyaTV"], 1298: ["u/AmmanTV.jo"], 1341: ["u/LBCSat.lb"], 1216: ["u/AlJadeed.lb"],
-    1296: ["o/Shahid49923518527492.mbc"], 1289: ["u/RotanaCinemaKSA.sa"], 1148: ["u/RotanaCinemaEgypt.sa"], 1358: ["u/RotanaComedy.sa"],
-    1147: ["u/RotanaDrama.sa"], 1217: ["u/RotanaClassic.sa"], 1188: ["u/SharjahTV.ae"], 1169: ["u/DubaiTV.ae", "a/Playlist.AE1Dubaiae"],
-    1177: ["u/SamaDubai.ae", "a/Playlist.AE1SamaDubaiae"], 1261: ["u/ZeeAlwan.ae"], 1136: ["u/AbuDhabiTV.ae"], 1135: ["u/AlEmaratTV.ae"],
-    1198: ["a/Playlist.AE1CBCae"], 1199: ["a/Playlist.AE1CBCDramaae"], 1290: ["a/Playlist.AE1DMCae"], 1292: ["a/Playlist.AE1DMCDramaae"],
-    1280: ["a/Playlist.AE1Tenae"], 1176: ["a/Playlist.AE1Cimaae"], 1174: ["a/Playlist.AE1AlKaheraWalNasae"],
-    1252: ["a/Playlist.AE1AlKaheraWalNas2ae"], 1134: ["a/Playlist.AE1OnDramaae"], 1156: ["a/Playlist.AE1NileDramaae"],
-    1336: ["a/Playlist.AE1MasperoZamanae"], 1223: ["a/Playlist.AE1AlNaharDramaae"], 1297: ["a/Playlist.AE1SBCHDae"],
-    1317: ["a/Playlist.AE1OmanTVHDae"], 1373: ["a/Playlist.AE1MixOneae"], 1382: ["a/Playlist.FR1Alaraby2fr"],
-    1119: ["a/Playlist.CH1AlMasriyach"], 1399: ["u/MBC_Masr_Drama"], 1323: ["u/beINMovies2.qa"], 1327: ["u/beINSeries1.qa"],
+    1127: ("MBC 1", "o/Shahid387238.mbc"), 1128: ("MBC 2", "o/Shahid400917.mbc"), 1129: ("MBC 4", "o/Shahid400919.mbc"),
+    1194: ("MBC Drama", "o/Shahid387251.mbc"), 1239: ("MBC Masr", "o/Shahid387290.mbc"), 1399: ("MBC Masr Drama", "u/MBC_Masr_Drama"),
+    1299: ("رؤيا", "u/Roya_RoyaTV"), 1341: ("LBC", "u/LBCSat.lb"), 1216: ("الجديد", "u/AlJadeed.lb"),
+    1296: ("MTV Lebanon", "o/Shahid49923518527492.mbc"), 1289: ("روتانا سينما", "u/RotanaCinemaKSA.sa"),
+    1148: ("روتانا سينما مصر", "u/RotanaCinemaEgypt.sa"), 1358: ("روتانا كوميديا", "u/RotanaComedy.sa"),
+    1147: ("روتانا دراما", "u/RotanaDrama.sa"), 1217: ("روتانا كلاسيك", "u/RotanaClassic.sa"), 1188: ("الشارقة", "u/SharjahTV.ae"),
+    1169: ("دبي", "a/Playlist.AE1Dubaiae"), 1177: ("سما دبي", "a/Playlist.AE1SamaDubaiae"), 1136: ("أبوظبي", "u/AbuDhabiTV.ae"),
+    1135: ("الإمارات", "u/AlEmaratTV.ae"), 1322: ("beIN Movies 1", "u/beINMovies1.qa"), 1323: ("beIN Movies 2", "u/beINMovies2.qa"),
+    1324: ("beIN Movies 3", "u/beINMovies3.qa"), 1325: ("beIN Movies 4", "u/beINMovies4.qa"), 1327: ("beIN Series 1", "u/beINSeries1.qa"),
+    1328: ("beIN Series 2", "u/beINSeries2.qa"),
 }
 
 
@@ -204,25 +204,30 @@ def arab(xd: str) -> list[dict]:
     session, out = new_session(), []
     elcinema_jo.PATIENCE = 400.0
     lo, hi = time.time() - 3 * 3600, time.time() + 26 * 3600
-    for number, refs in ARAB.items():
+    for number, (name, ref) in ARAB.items():
         try:
             page = [r for r in elcinema_jo.any_channel(session, number) if lo <= r["start"].timestamp() < hi]
         except Exception as exc:  # noqa: BLE001
             print(f"  elcinema {number} not read: {str(exc)[:80]}")
             continue
-        for ref in refs:
-            try:
-                rows = json.load(open(os.path.join(xd, "epg", ref + ".json"), encoding="utf-8"))["epg_listings"]
-            except (OSError, ValueError, KeyError):
-                rows = []
-            ours = [r for r in rows if lo <= int(r["start_timestamp"]) < hi]
-            same, by, share = shift([int(r["start"].timestamp()) for r in page], [int(r["start_timestamp"]) for r in ours])
-            now = next((base64.b64decode(r["title"]).decode("utf-8", "replace") for r in ours
-                        if int(r["start_timestamp"]) <= time.time() < int(r["stop_timestamp"])), "")
-            said = next((r["name"] for r in page if r["start"].timestamp() <= time.time() < r["stop"].timestamp()), "")
-            out.append({"number": number, "guide": ref, "theirs": len(page), "ours": len(ours), "same": round(same, 2),
-                        "shift": by, "share": round(share, 2), "now": now[:60], "elcinema_now": said[:60]})
+        try:
+            rows = json.load(open(os.path.join(xd, "epg", ref + ".json"), encoding="utf-8"))["epg_listings"]
+        except (OSError, ValueError, KeyError):
+            rows = []
+        ours = [r for r in rows if lo <= int(r["start_timestamp"]) < hi]
+        same, by, share = shift([int(r["start"].timestamp()) for r in page], [int(r["start_timestamp"]) for r in ours])
+        now = next((base64.b64decode(r["title"]).decode("utf-8", "replace") for r in ours
+                    if int(r["start_timestamp"]) <= time.time() < int(r["stop_timestamp"])), "")
+        said = next((r["name"] for r in page if r["start"].timestamp() <= time.time() < r["stop"].timestamp()), "")
+        out.append({"number": number, "name": name, "guide": ref, "theirs": len(page), "ours": len(ours),
+                    "same": round(same, 2), "shift": by, "share": round(share, 2), "now": now[:60], "elcinema_now": said[:60]})
     return out
+
+
+def moved(rows: list[dict]) -> list[dict]:
+    """the channels whose whole day stands beside elcinema's by the same number of minutes: beIN's film channels were
+    three hours late for months and every programme was there"""
+    return [r for r in rows if r["ours"] >= 6 and abs(r["shift"]) >= 25 and r["share"] >= 0.8 and r["same"] <= 0.45]
 
 
 def on_the_page(out: str, report: dict, clock) -> None:
@@ -240,15 +245,27 @@ def on_the_page(out: str, report: dict, clock) -> None:
     wrong, nothing = report["clashes"], report["silent"]
     said = [f"{c['match']}: {', '.join(w['channel'] for w in c['wrong'][:3])} "
             f"{hour(c['wrong'][0]['start'])} والصح {hour(c['kickoff'])}" for c in wrong[:6]]
+    off = moved(report.get("arab") or [])
+    said = [f"{r['name']}: كل اليوم مزاح {r['shift']} دقيقة" for r in off[:6]] + said
     names = [f"{x['guide'].split('/', 1)[1]} ({x['channels']})" for x in nothing[:12]]
-    rows = [("ساعات المباريات", "مقارنة الأدلة ببعضها وبموقع نتائج", "down" if wrong else "ok",
-             "وقت غلط — " + " | ".join(said) if wrong else f"{report['matches']} مباراة، الساعات متطابقة"),
+    rows = [("ساعات البرامج", "مقارنة الأدلة ببعضها وبموقع نتائج وبدليل السينما", "down" if said else "ok",
+             "وقت غلط — " + " | ".join(said) if said else
+             f"{report['matches']} مباراة و{len(report.get('arab') or [])} قناة عربية، الساعات متطابقة"),
             ("قنوات مصدرها ساكت", "لم يُعلن البث طول اليوم", "warn" if nothing else "ok",
              f"{sum(x['channels'] for x in nothing)} قناة: " + "، ".join(names) if nothing else "ولا قناة")]
     summary["sources"] = [{"name": name, "file": what, "channels": 0, "programmes": "", "next48": 0, "ahead_h": None,
                            "updated": report["made"], "state": state, "why": why, "built": False}
                           for name, what, state, why in rows] + summary["sources"]
     json.dump(summary, open(path, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+
+
+def last_arab(folder: str) -> tuple[list, int]:
+    """the last daily comparison, for the checks between two of them"""
+    try:
+        old = json.load(open(os.path.join(folder, "truth.json"), encoding="utf-8"))
+        return [r for r in old.get("arab") or [] if "name" in r], int(old.get("arab_made") or 0)
+    except (OSError, ValueError):
+        return [], 0
 
 
 def main(xd: str, out: str) -> int:
@@ -259,10 +276,14 @@ def main(xd: str, out: str) -> int:
     nothing = silent(xd)
     report = {"made": int(time.time()), "matches": compared, "with_scores": known, "clashes": found, "silent": nothing}
     if "--arab" in sys.argv:
-        report["arab"] = arab(xd)
+        report["arab"], report["arab_made"] = arab(xd), int(time.time())
         for x in report["arab"]:
-            print(f"  ARAB | {x['number']} {x['guide']} | {x['theirs']} / {x['ours']} rows | same hours {x['same']:.0%} | best at "
+            print(f"  ARAB | {x['name']} {x['guide']} | {x['theirs']} / {x['ours']} rows | same hours {x['same']:.0%} | best at "
                   f"{x['shift']:+d} min {x['share']:.0%} | now: {x['now']} | elcinema: {x['elcinema_now']}")
+    else:
+        report["arab"], report["arab_made"] = last_arab(os.environ.get("LAST_STATUS", "_prev"))
+    for x in moved(report["arab"]):
+        print(f"  WRONG HOUR | {x['name']} {x['guide']} | its whole day is {x['shift']:+d} min off")
     os.makedirs(out, exist_ok=True)
     json.dump(report, open(os.path.join(out, "truth.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     on_the_page(out, report, today_matches_epg.VIEWER)
