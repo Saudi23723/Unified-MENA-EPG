@@ -325,7 +325,7 @@ class PensOnDeviceTest {
         val name = await<View>("a name") { it is android.widget.TextView && it.text.toString() == "Forecast wind" && it.isShown }; val value = await<View>("its figure") { it is android.widget.TextView && it.text.toString() == "310° at 15 kt." && it.isShown }
         val next = await<View>("the next") { it is android.widget.TextView && it.text.toString() == "Pressure altitude" && it.isShown }
         assertTrue("side by side", Math.abs(box(name).top - box(value).top) < 4 && box(value).left > box(name).right - 4); assertTrue("one under the other", box(next).top >= box(name).bottom - 2 && box(next).left == box(name).left)
-        ui { book.finish() }
+        ui { book.finish() }; rest(2500)   // it writes the book once more as it goes
         littlePicture()
     }
 
@@ -416,8 +416,10 @@ class PensOnDeviceTest {
         val act = open(StudyBookReaderActivity::class.java)
         val draw = await<View>("draw") { it is android.widget.TextView && it.text.toString() == "✎ Draw" && it.isShown }
         tap(draw); rest()
-        val tools = await<View>("tools") { it.contentDescription == "Tools" && it.isShown }
+        var tools = await<View>("tools") { it.contentDescription == "Tools" && it.isShown }
         tap(tools); rest(); shot("page1_tray")
+        // The device's own bar may come in late: the page is then laid out anew, with new views.
+        for (i in 0 until 5) { settled(tools); if (ui { tools.isAttachedToWindow }) break; tools = await("tools once more") { it.contentDescription == "Tools" && it.isShown } }
         val sheet = ui { (tools.parent.parent as View) }; val b = settled(sheet)
         val bar = settled(ui { tools.parent as View }); note("page $b, bar $bar"); assertTrue("the whole bar is on the page", b.contains(bar))
         fun strokes() = ui { act.javaClass.getDeclaredMethod("save").apply { isAccessible = true }.invoke(act)
