@@ -191,9 +191,10 @@ def shift(theirs: list[int], ours: list[int]) -> tuple[float, int, float]:
         return 0.0, 0, 0.0
     few = min(len(theirs), len(ours))
 
-    def share(by):
-        return sum(any(abs(t + by * 60 - o) <= 300 for o in ours) for t in theirs) / few
-    best = max(range(-720, 721, 5), key=lambda by: (round(share(by), 3), -abs(by)))
+    def share(by, near=300):
+        return sum(any(abs(t + by * 60 - o) <= near for o in ours) for t in theirs) / few
+    # five minutes either way fit as well as the true shift; the one most programmes stand at exactly is it
+    best = max(range(-720, 721, 5), key=lambda by: (round(share(by), 3), round(share(by, 60), 3), -abs(by)))
     return min(1.0, share(0)), best, min(1.0, share(best))
 
 
