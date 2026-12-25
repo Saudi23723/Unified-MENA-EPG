@@ -7,7 +7,9 @@ by its cleaned-up name and ONLY within the same country (or the Arabic world for
   2. this repository's own guides (unified_mena_epg.xml, the official ones, every *_epg.xml here)
   3. the owner's own TiviMate links (OWNER_LINKS in xtream_epg.py), each for its own country
   4. US local stations: by their call sign (KABB, WFLD...) in a US guide
-An exact match of the cleaned name only; a name with two different guides is left alone (never a guess).
+An exact match of the cleaned name only. When several guides of the same country bear the name, they must agree: the
+one nearest the source (this repository's, the official, the provider's plain id, its copies) is given if another of
+them begins its programmes at the same minutes, and none if they contradict each other (never a guess).
 
 A guide with no programme in it is no guide (24 Dec 2026). The provider's file names 29,000 channels and has a
 schedule for 14,000: the others are a name and a logo, and thousands of channels had been given one of those and
@@ -113,12 +115,20 @@ ROW = re.compile(r'<programme\b([^>]*)>\s*<title[^>]*>([^<]*)')
 WHEN = re.compile(r'\b(start|stop|channel)="([^"]*)"')
 
 
-def with_programmes(raw: bytes) -> set[str]:
-    """the channels of a guide with a programme in the next day that says something"""
+# Ids the provider's file also files under another channel's name: only the names that fit are read.
+NAMES_LIE = {"a:showtimewest.us": r"showtime", "a:Playlist.fertequeESPN2us": r"^(?!.*\+).*espn"}
+# One cleaned name, two channels: Bulgaria's Travel TV is not the Travel Channel; "beIN Sports 4K HDR" is an event slot.
+NOT_ONE = {("BG", "TRAVEL"), ("AR", "BEINSPORT"), (None, "BEINSPORT")}
+PROVIDER = re.compile(r"^Playlist\.(?:([A-Z]{2})\d|(?:iptvepg|ferteque).*?(uk|us|fr|de|it|es|pt|tr|au|ca|nl|pl|ro|bg)$)")
+
+
+def with_programmes(raw: bytes) -> dict[str, tuple[set, int]]:
+    """the channels of a guide with a programme in the next day that says something: {id: (the minutes its programmes
+    begin at, how many seconds of the day they cover)}"""
     if raw[:2] == b"\x1f\x8b":
         raw = gzip.decompress(raw)
     now = time.time()
-    out = set()
+    out: dict[str, tuple[set, int]] = {}
 
     def epoch(stamp):
         t = calendar.timegm(time.strptime(stamp[:14], "%Y%m%d%H%M%S"))
@@ -128,13 +138,16 @@ def with_programmes(raw: bytes) -> set[str]:
     for m in ROW.finditer(raw.decode("utf-8", "replace")):
         a = dict(WHEN.findall(m.group(1)))
         cid = html.unescape(a.get("channel", ""))
-        if cid in out or not m.group(2).strip() or NOTHING.search(m.group(2)):
+        if not m.group(2).strip() or NOTHING.search(m.group(2)):
             continue
         try:
-            if epoch(a["stop"]) > now and epoch(a["start"]) < now + 86400:
-                out.add(cid)
+            start, stop = epoch(a["start"]), epoch(a["stop"])
         except (KeyError, ValueError):
             continue
+        if stop > now and start < now + 86400:
+            starts, covered = out.get(cid, (set(), 0))
+            starts.add(int(start) // 60)
+            out[cid] = (starts, covered + int(min(stop, now + 86400) - max(start, now)))
     return out
 
 
@@ -159,7 +172,7 @@ def main():
     # 2) + 3) sources: (country family, key) -> set of epg refs ; callsigns for US
     index = collections.defaultdict(set)
     calls = collections.defaultdict(set)
-    known, alive = set(), set()       # every guide read, and those with programmes
+    known, alive = set(), {}          # every guide read, and those with programmes: {ref: (starts, seconds covered)}
 
     def dead(e):
         e = e if e[:2] in ("u:", "o:", "a:", "r:", "l:", "e:", "f:") else "u:" + e
@@ -168,10 +181,16 @@ def main():
     def add(ref, cid, names, default_cc, live):
         known.add(ref)
         if live:
-            alive.add(ref)
+            alive[ref] = live
         elif ref[:2] in ("a:", "l:"):
             return
-        cc = fam(country_of_id(cid, default_cc))
+        if "/Playlist.Guide." in ref:            # a copy made for one playlist's player, not a guide of its own
+            return
+        if ref in NAMES_LIE:
+            names = [n for n in names if re.search(NAMES_LIE[ref], n, re.I)]
+        m = PROVIDER.match(cid)                  # the provider writes its country in front, or with no dot before it
+        cc = fam({"UK": "GB"}.get((m.group(1) or m.group(2)).upper(), (m.group(1) or m.group(2)).upper())) if m \
+            else fam(country_of_id(cid, default_cc))
         for n in names + [re.sub(r"\.[a-z]{2}$", "", cid)]:
             k = key(n)
             if len(k) >= 2:
@@ -187,13 +206,13 @@ def main():
         kind = "u:" if f == "unified_mena_epg.xml" else ("o:" if f.startswith("official_") else "r:" + f[:-4] + "/")
         raw = open(f, "rb").read(); live = with_programmes(raw)
         for cid, names in xml_channels(raw):
-            add(kind + cid, cid, names, None, cid in live)
+            add(kind + cid, cid, names, None, live.get(cid))
     # this repository's US guide (AT&T / Pluto / Samsung, branch att-epg; the workflow puts it here)
     att = next((f for f in ("att_epg.xml.gz", os.environ.get("ATT_EPG", "")) if f and os.path.isfile(f)), None)
     if att:
         raw = open(att, "rb").read(); live = with_programmes(raw)
         for cid, names in xml_channels(raw):
-            add("a:" + cid, cid, names, None, cid in live)
+            add("a:" + cid, cid, names, None, live.get(cid))
         print(f"att_epg read: {len(live)} channels with programmes")
     links = dict(re.findall(r'^\s*"(\w+)":\s*"(https?://[^"]+)"', open("xtream_epg.py", encoding="utf-8").read().split("OWNER_LINKS = {", 1)[1].split("}", 1)[0], re.M))
     link_cc = {"italy": "IT", "swiss": "CH", "germany": "DE", "portugal": "PT", "turkey": "TR", "romania": "RO", "slovenia": "SI"}
@@ -202,7 +221,7 @@ def main():
             raw = urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=300).read()
             n0 = len(index); live = with_programmes(raw)
             for cid, names in xml_channels(raw):
-                add(f"l:{src}/{cid}", cid, names, link_cc.get(src), cid in live)
+                add(f"l:{src}/{cid}", cid, names, link_cc.get(src), live.get(cid))
             print(f"owner link {src}: read ({len(index) - n0} new names)")
         except Exception as exc:  # noqa: BLE001
             print(f"owner link {src}: not read ({exc})")
@@ -221,6 +240,9 @@ def main():
 
     def pick(refs):
         refs = {r for r in refs if r in alive} or set(refs)
+        # one guide in its own file and in the merged one is one guide: every Arab channel of this repository stood
+        # in both, was a name "with two different guides", and was never given (25 Dec 2026)
+        refs = {r for r in refs if not (r.startswith("r:") and "u:" + r.split("/", 1)[1] in refs)}
         if len(refs) == 1:
             return next(iter(refs))
         # several ids that are one channel in several qualities ("Alwan1_sport", "Alwan1_sport_hd", "Alwan1_sports"):
@@ -232,6 +254,15 @@ def main():
         own = [r for r in refs if "Playlist." not in r]
         if len(own) == 1 and len(refs) <= 6:
             return own[0]
+        # several guides of one name: the nearest to the source, if another of them says the same day
+        full = [r for r in refs if r in alive and alive[r][1] >= 0.7 * max(alive[x][1] for x in refs if x in alive)]
+        if not 1 < len(full) <= 12:
+            return None
+        rank = {"u": 0, "r": 1, "o": 2, "l": 3, "a": 4}
+        best = min(full, key=lambda r: (rank.get(r[0], 5), "Playlist." in r, len(r), r))
+        mine = alive[best][0]
+        if any(len(mine & alive[r][0]) >= 0.6 * min(len(mine), len(alive[r][0])) for r in full if r != best):
+            return best
         return None
 
     report, total = [], 0
@@ -245,7 +276,7 @@ def main():
                 continue
             g = c.get("group", ""); cc = fam(country_of_group(g, c["name"])); k = key(c["name"])
             hit = None
-            if (len(k) >= 5 or (len(k) >= 3 and cc)) and not GENERIC.match(k):
+            if (len(k) >= 5 or (len(k) >= 3 and cc)) and not GENERIC.match(k) and (cc, k) not in NOT_ONE:
                 tw = twins.get((cc, k))
                 if tw and len(tw) == 1:
                     hit = next(iter(tw))
@@ -255,6 +286,11 @@ def main():
                     hit = pick(r for r in by_key.get(k, ()) if fam(ref_country(r)) in ("AR", None))
             if not hit and cc == "US":
                 cs = callsign(c["name"])
+                # a call sign is in brackets or beside its network. "Bulls vs. Nets - Week 9" and "Gardening With Monty
+                # Don" are not the stations WEEK of Peoria and WITH of Ithaca, whose guides they had (25 Dec 2026)
+                if cs and not re.search(r"[(\[#]\s*" + cs + r"|\b(ABC|CBS|NBC|FOX|CW|PBS|MNT|MYNETWORK|TELEMUNDO|UNIVISION|ION)\b",
+                                        c["name"].upper()):
+                    cs = None
                 if cs:
                     refs = calls.get(cs, set())
                     # a station's main channel, not one of its sub-channels (Decades, MeTV, Comet...): the network
@@ -263,7 +299,8 @@ def main():
                     if net:
                         refs = {r for r in refs if net.group(1) in r.upper()}
                     hit = pick(refs)
-            if hit and (not same_country(hit, cc) or hit == old or (old and dead(hit))):
+            if hit and (not same_country(hit, cc) or hit == old or (old and dead(hit))
+                        or (cc is None and fam(ref_country(hit)) not in ("AR", None))):
                 hit = None
             if hit and old:
                 again += 1
