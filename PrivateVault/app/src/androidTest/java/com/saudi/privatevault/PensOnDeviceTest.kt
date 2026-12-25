@@ -82,6 +82,19 @@ class PensOnDeviceTest {
     /** The pen turned over, its eraser end on the glass. */
     private fun rub(a: FloatArray, b: FloatArray) = fingers(a to b, tool = MotionEvent.TOOL_TYPE_ERASER)
     private fun tap(at: FloatArray) = fingers(at to at, steps = 1)
+    /** A zero, begun and ended at the same place. */
+    private fun ring(cx: Float, cy: Float, r: Float) = (0..40).map { val t = -1.2 - it / 40.0 * 2 * Math.PI; p(cx + r * .75 * Math.cos(t), cy + r * Math.sin(t)) }
+    /** The pen along a way of its own, in absolute screen places. */
+    private fun pen(way: List<FloatArray>) {
+        val down = SystemClock.uptimeMillis()
+        for ((k, q) in way.withIndex() + IndexedValue(-1, way.last())) {
+            val e = stylus(down, if (k == 0) MotionEvent.ACTION_DOWN else if (k < 0) MotionEvent.ACTION_UP else MotionEvent.ACTION_MOVE, q); ins.uiAutomation.injectInputEvent(e, true); e.recycle(); SystemClock.sleep(6)
+        }
+        rest(200)
+    }
+    private fun stylus(down: Long, action: Int, q: FloatArray) = MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, 1,
+        arrayOf(MotionEvent.PointerProperties().apply { id = 0; toolType = MotionEvent.TOOL_TYPE_STYLUS }), arrayOf(MotionEvent.PointerCoords().apply { x = q[0]; y = q[1]; pressure = 1f; size = 1f }),
+        0, 0, 1f, 1f, 0, 0, InputDevice.SOURCE_STYLUS or InputDevice.SOURCE_TOUCHSCREEN, 0)
     private fun tap(v: View) { val r = ui { Rect().also { r -> val o = IntArray(2); v.getLocationOnScreen(o); r.set(o[0], o[1], o[0] + v.width, o[1] + v.height) } }; tap(p(r.exactCenterX(), r.exactCenterY())) }
 
     private fun <T : View> find(root: View, ok: (View) -> Boolean): T? {
@@ -188,6 +201,13 @@ class PensOnDeviceTest {
         fingers(pt(.4, .5) to pt(.3, .5), pt(.6, .5) to pt(.7, .5)); assertEquals("a zoom leaves no point", 1.0, num(web, "strokes.length"), 0.0)
         tap(pt(.5, .4)); assertEquals(2.0, num(web, "strokes.length"), 0.0)
         js(web, "pen.tool=\"pen\""); tap(pt(.3, .3)); shot("fig2d_dot"); assertEquals("the pen's dot", 3.0, num(web, "strokes.length"), 0.0)
+        // A zero ends where it began: it is a zero, not a dot, with the figure as it opens and close up.
+        for (z in listOf(1, 3)) {
+            js(web, "view.s*=$z,view.x-=($z-1)*innerWidth/2,view.y-=($z-1)*innerHeight/2,applyView()")
+            val c = pt(.62, .32); pen(ring(c[0], c[1], 45f)); shot("fig2e_zero$z"); assertEquals("a zero at $z", 4.0, num(web, "strokes.length"), 0.0)
+            assertTrue("a whole zero at $z", js(web, "(()=>{const q=strokes[3].pts,x=q.map(o=>o.x),y=q.map(o=>o.y);return q.length>15&&!strokes[3].straight&&(Math.max(...y)-Math.min(...y))*view.s>20&&(Math.max(...x)-Math.min(...x))*view.s>15})()") == true)
+            js(web, "strokes.pop(),view.x+=($z-1)*innerWidth/2,view.y+=($z-1)*innerHeight/2,view.s/=$z,applyView(),redraw()")
+        }
         // A line, and the pen turned over across it: gone, with the writing pen still chosen, and with the hand.
         js(web, "strokes.push({tool:'line',color:'#d81b1b',size:4,pts:[toChart(innerWidth*.2,innerHeight*.6),toChart(innerWidth*.8,innerHeight*.6)]}),redraw()"); assertEquals(4.0, num(web, "strokes.length"), 0.0)
         rub(pt(.5, .56), pt(.5, .64)); assertEquals("rubbed out by the pen's end", 3.0, num(web, "strokes.length"), 0.0); note("eraser end: ${js(web, "pen.tool")}")
@@ -224,6 +244,51 @@ class PensOnDeviceTest {
         val ms2 = painted(again, 8000); note("second opening: $ms2 ms"); shot("fig7_again")
         assertTrue("shows again", ms2 >= 0)
         ui { act.finish() }
+    }
+
+    /** A zero written with every pen of the app is a zero: ink all the way round and none in the middle. */
+    @Test fun zero() {
+        val den = ctx.resources.displayMetrics.density; val bad = ArrayList<String>(); val sheet = Bitmap.createBitmap(1000, 1000, Bitmap.Config.ARGB_8888); var n = 0
+        fun check(name: String, w: Int, h: Int, touch: (MotionEvent) -> Unit, draw: (Canvas) -> Unit) {
+            for ((k, r) in listOf(18f, 60f).withIndex()) try {
+                fun look() = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888).also { b -> ui { draw(Canvas(b)) } }
+                val cx = w * (if (k == 0) .3f else .65f); val cy = h * .45f; val way = ring(cx, cy, r * den); val was = look(); val down = SystemClock.uptimeMillis()
+                ui { for ((i, q) in way.withIndex() + IndexedValue(-1, way.last())) { val e = stylus(down, if (i == 0) MotionEvent.ACTION_DOWN else if (i < 0) MotionEvent.ACTION_UP else MotionEvent.ACTION_MOVE, q); touch(e); e.recycle() } }
+                val now = look()
+                fun inked(q: FloatArray) = (-3..3).any { dx -> (-3..3).any { dy -> val x = (q[0] + dx).toInt(); val y = (q[1] + dy).toInt(); now.getPixel(x, y) != was.getPixel(x, y) } }
+                val round = way.count { inked(it) }; val mid = inked(p(cx, cy))
+                note("zero $name r$r: $round of ${way.size} round, middle ${if (mid) "inked" else "clear"}"); if (round < way.size - 2 || mid) bad.add("$name r$r")
+                if (n < 16) { val s = (r * den * 1.3f).toInt(); Canvas(sheet).drawBitmap(now, Rect(cx.toInt() - s, cy.toInt() - s, cx.toInt() + s, cy.toInt() + s), Rect(n % 4 * 250 + 4, n / 4 * 250 + 4, n % 4 * 250 + 246, n / 4 * 250 + 246), null); n++ }
+            } catch (e: Throwable) { bad.add("$name r$r: $e"); note("zero $name: ${android.util.Log.getStackTraceString(e).take(900)}") }
+        }
+        fun view(name: String, make: () -> View) {
+            val v = try { ui { make().apply { measure(View.MeasureSpec.makeMeasureSpec(1400, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(1000, View.MeasureSpec.EXACTLY)); layout(0, 0, 1400, 1000) } } }
+                catch (e: Throwable) { bad.add("$name: $e"); return }
+            check(name, 1400, 1000, { v.onTouchEvent(it) }, { v.draw(it) })
+        }
+        fun live(name: String, v: View) = check(name, v.width, v.height, { v.onTouchEvent(it) }, { v.draw(it) })
+        val act = open(StudyBookReaderActivity::class.java)
+        view("notes") { NoteCanvas(ctx, NoteBook.create(ctx, NoteBook.Style.BLANK, "t")) }
+        view("notes highlighter") { NoteCanvas(ctx, NoteBook.create(ctx, NoteBook.Style.BLANK, "t")).apply { tool = NotePad.Tool.HIGHLIGHTER } }
+        view("neon") { NeonLayer(ctx, false) }
+        view("airport diagram") { DiagramSketch(ctx, Bitmap.createBitmap(9, 9, Bitmap.Config.ARGB_8888)) { _, _ -> null } }
+        view("airport diagram highlighter") { DiagramSketch(ctx, Bitmap.createBitmap(9, 9, Bitmap.Config.ARGB_8888)) { _, _ -> null }.apply { tool = DiagramSketch.Tool.HIGHLIGHT } }
+        view("rules") { InkLayer(ctx, File(ctx.cacheDir, "z1.json")).apply { tool = InkLayer.Tool.PEN } }
+        view("rules highlighter") { InkLayer(ctx, File(ctx.cacheDir, "z2.json")).apply { tool = InkLayer.Tool.HIGHLIGHT } }
+        view("signature") { SignaturePad(act) }
+        for (t in listOf(InkSheet.Tool.PEN, InkSheet.Tool.PENCIL, InkSheet.Tool.MARKER, InkSheet.Tool.NEON)) view("sheet and map $t") { InkSheet(ctx).apply { tool = t } }
+        view("PDF") { AnnotatedPageView(ctx).apply { setImageBitmap(Bitmap.createBitmap(1400, 1000, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.WHITE) }); tool = Tool.PEN } }
+        view("PDF, lines made straight") { AnnotatedPageView(ctx).apply { setImageBitmap(Bitmap.createBitmap(1400, 1000, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.WHITE) }); tool = Tool.PEN; straighten = true } }
+        view("cards") { val c = Class.forName("com.saudi.privatevault.SketchCards\$InkLayer"); (c.getDeclaredConstructor(android.content.Context::class.java).apply { isAccessible = true }.newInstance(ctx) as View)
+            .also { v -> c.getDeclaredField("tool").apply { isAccessible = true }.setInt(v, 1); c.getDeclaredField("on").apply { isAccessible = true }.setBoolean(v, true) } }
+        val map = ui { org.osmdroid.views.MapView(ctx).apply { layout(0, 0, 1400, 1000); controller.setZoom(9.0); controller.setCenter(org.osmdroid.util.GeoPoint(36.0, -115.0)) } }
+        val over = ui { MapDrawOverlay(map).apply { tool = MapDrawOverlay.MapTool.PEN } }
+        check("map drawings", 1400, 1000, { over.onTouchEvent(it, map) }, { over.draw(it, map, false) })
+        live("study page", await<StudyBookReaderActivity.SketchView>("sketch") { it is StudyBookReaderActivity.SketchView && it.width > 0 && it.height > 0 }.also { v -> ui { v.live = true; v.freePen = true; v.marker = false; v.shape = 0 } })
+        ui { act.finish() }
+        val pad = open(ScratchPadActivity::class.java); live("scratchpad", await("pad") { it.javaClass.name.endsWith("ScratchPadActivity\$Pad") && it.width > 0 }); ui { pad.finish() }
+        File(File(ctx.getExternalFilesDir(null), "shots").apply { mkdirs() }, "zero_all.jpg").outputStream().use { Bitmap.createBitmap(1000, 1000, Bitmap.Config.ARGB_8888).also { b -> Canvas(b).run { drawColor(0xFF445566.toInt()); drawBitmap(sheet, 0f, 0f, null) } }.compress(Bitmap.CompressFormat.JPEG, 80, it) }
+        assertTrue("not a zero: $bad", bad.isEmpty())
     }
 
     /** A question captured off a page of a bank keeps its page's lines and columns, in the question, the reasons and the book. */

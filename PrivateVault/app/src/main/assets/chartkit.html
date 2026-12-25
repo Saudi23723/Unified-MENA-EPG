@@ -402,6 +402,9 @@ function paintInk(){inkDue=false;ctx.setTransform(INKS,0,0,INKS,0,0);ctx.setLine
 function snapEnd(a,b,tool){if(!pen.snap||tool=='measure'||tool=='corner'||isChain(tool))return b;const dx=b.x-a.x,dy=b.y-a.y,an=Math.atan2(dy,dx)*180/Math.PI,r=Math.hypot(dx,dy);
   for(const t of[-180,-135,-90,-45,0,45,90,135,180])if(Math.abs(an-t)<6){const q=t*Math.PI/180;return{x:a.x+r*Math.cos(q),y:a.y+r*Math.sin(q)}}return b}
 const px=n=>n/view.s;
+// a stroke meant as a line, whatever the hand's wobble: a letter, a zero or a circle is none
+function nearLine(p){const a=p[0],b=p[p.length-1],L=Math.hypot(b.x-a.x,b.y-a.y);if(!L)return false;const ux=(b.x-a.x)/L,uy=(b.y-a.y)/L;
+  return p.every(q=>{const t=(q.x-a.x)*ux+(q.y-a.y)*uy;return Math.abs((q.x-a.x)*uy-(q.y-a.y)*ux)<=.15*L&&t>-.15*L&&t<1.15*L})}
 function hitStroke(c){const inside=pen.tool=='select'||mode!='pen';for(let k=strokes.length-1;k>=0;k--){const s=strokes[k];
   if(s.tool=='text'||s.tool=='point'||s.tool=='plane'||isShape(s.tool)){const b=bounds(s),m=px(12);if(!(c.x>b.x0-m&&c.x<b.x1+m&&c.y>b.y0-m&&c.y<b.y1+m))continue;
     if(!isShape(s.tool)||inside)return s;
@@ -678,8 +681,8 @@ stage.addEventListener('pointermove',e=>{
     if(s.tool=='laser'){s.pts.push(c);redraw();return}
     if(s.tool=='plane'){if(Math.hypot(c.x-s.start.x,c.y-s.start.y)>4)s.pts[1]=c;redraw();return}
     if(s.tool=='pen'||s.tool=='hl'){s.pts.push(c);
-      // free pen: hold still half a second at the end → becomes a straight line
-      clearTimeout(s.hold);s.hold=setTimeout(()=>{if(cur===s&&s.pts.length>4){s.straight=true;s.pts=[s.pts[0],snapEnd(s.pts[0],s.pts[s.pts.length-1])];redraw()}},500);
+      // free pen: hold still half a second at the end of a near straight stroke → becomes a straight line
+      clearTimeout(s.hold);s.hold=setTimeout(()=>{if(cur===s&&s.pts.length>4&&nearLine(s.pts)){s.straight=true;s.pts=[s.pts[0],snapEnd(s.pts[0],s.pts[s.pts.length-1])];redraw()}},500);
       if(s.straight)s.pts=[s.pts[0],snapEnd(s.pts[0],c)]}
     // a right angle sets off the way the finger does
     else if(s.tool=='corner'){if(Math.hypot(c.x-s.start.x,c.y-s.start.y)<px(24))s.v=Math.abs(c.y-s.start.y)>Math.abs(c.x-s.start.x);s.pts=[s.pts[0],c]}
@@ -701,7 +704,7 @@ function up(e){if(e.pointerId===penDown)penDown=null;if(!pts.has(e.pointerId))re
   if(pts.size<2){if(pinch&&pinch.on&&ins.prot)delete ins.prot._f;if(pinch&&pinch.on)drag={done:true};else if(pinch)redraw();pinch=null}clearTimeout(press);press=null;
   if(cur&&cur.tool=='laser'){cur.t=Date.now();lasers.push(cur);cur=null;fadeLoop();drag=null;return}
   if(cur&&cur.tool=='plane'){snapshot();delete cur.start;strokes.push(cur);cur=null;redraw();drag=null;return}
-  if(cur){clearTimeout(cur.hold);const moved=cur.pts.length>1&&Math.hypot(cur.pts[cur.pts.length-1].x-cur.start.x,cur.pts[cur.pts.length-1].y-cur.start.y)>3;
+  if(cur){clearTimeout(cur.hold);const o=cur.start,far=Math.min(3,px(3)),moved=cur.pts.some(q=>Math.hypot(q.x-o.x,q.y-o.y)>far); // how far it ever went, not where it ended: a zero ends where it began
     // a tap of the writing pen is a dot
     const dot=!moved&&cur.tool=='pen'&&!cur.edge&&!letGo&&e.type=='pointerup';if(dot){delete cur.straight;cur.pts=[cur.start,{x:cur.start.x+.1,y:cur.start.y}]}
     if(moved||dot){snapshot();delete cur.start;delete cur.edge;strokes.push(cur)}cur=null;redraw()}drag=null}
