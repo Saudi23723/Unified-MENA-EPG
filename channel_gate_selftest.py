@@ -3407,6 +3407,34 @@ def gate_nothing_is_not_a_programme() -> None:
            ("شوجر دادي", "19:00", 100)])
 
 
+def gate_shahid_reads_the_rows_own_instant() -> None:
+    """Dortmund - Mainz of Friday 8 January, under Saturday the 2nd."""
+    print("\nShahid reads the row's own instant — update_shahid_sports_epg")
+    import contextlib
+    import io
+    from datetime import timedelta, timezone
+
+    with contextlib.redirect_stdout(io.StringIO()):
+        import update_shahid_sports_epg as shahid
+    kickoff = (shahid.NOW.astimezone(timezone.utc) + timedelta(days=5)) \
+        .replace(hour=19, minute=30, second=0, microsecond=0)
+    page = (f'<table><tr class="drow"><td>{shahid.NOW:%A, %-d %B}</td></tr>'
+            f'<tr class="matchrow"><td><span class="ts" '
+            f'dv="{int(kickoff.timestamp() * 1000)}">2:30pm</span></td>'
+            f'<td class="matchcol"><a>Borussia Dortmund vs Mainz 05</a></td>'
+            f'</tr></table>')
+    real = shahid.fetch
+    shahid.fetch = lambda *_a, **_k: page
+    try:
+        with contextlib.redirect_stdout(io.StringIO()):
+            found = shahid.parse_livesoccertv()
+    finally:
+        shahid.fetch = real
+    check("SHAHID", "the day is the row's own, not the heading's above it",
+          [row["start"].astimezone(timezone.utc) == kickoff for row in found],
+          [True])
+
+
 def gate_alkass_keeps_its_matches() -> None:
     """alkass.net can no longer be read; its matches still can."""
     print("\nAlkass keeps its matches — alkass_epg")
@@ -7558,6 +7586,7 @@ def main() -> int:
                  gate_the_hours_are_compared,
                  gate_a_channel_has_its_own_guide,
                  gate_alkass_keeps_its_matches,
+                 gate_shahid_reads_the_rows_own_instant,
                  gate_a_board_that_is_built_is_a_board_that_is_published,
                  gate_one_channel_spelled_two_ways_is_one_channel,
                  gate_the_window_keeps_moving,

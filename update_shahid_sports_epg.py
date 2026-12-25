@@ -12,6 +12,8 @@ from bs4 import BeautifulSoup
 from zoneinfo import ZoneInfo
 import xml.etree.ElementTree as ET
 
+import live_soccer_tv
+
 from epg_lib import (
     COMPETITION_NAME, fill_wait, fold_name, is_channel_name, is_not_a_team,
     label_fixtures, merge_transliterations,
@@ -790,6 +792,22 @@ def parse_livesoccertv():
                     "source": LIVE_SOCCER_TV,
                     "source_name": "LiveSoccerTV",
                 })
+
+    # THE ROW'S OWN INSTANT DECIDES. Every row carries its kickoff as an
+    # epoch beside the printed hour (live_soccer_tv.py reads the same
+    # attribute). The heading above it put Dortmund - Mainz of Friday 8
+    # January under Saturday the 2nd: a heading this reader does not know for
+    # one leaves every match after it on the day before (25 December 2026).
+    exact = {}
+    for row in soup.find_all("tr"):
+        clock = row.select_one("span.ts[dv]")
+        instant = live_soccer_tv.instant(clock.get("dv")) if clock else None
+        title = instant and fixture_from_cells(
+            [norm(cell.get_text(" ", strip=True)) for cell in row.find_all("td")])
+        if title:
+            exact[title_signature(title)] = instant.astimezone(LIVE_SOCCER_TV_TZ)
+    for event in events:
+        event["start"] = exact.get(title_signature(event["title"]), event["start"])
 
     events = dedupe(events)
     log(f"LiveSoccerTV Shahid fixtures detected: {len(events)}")
