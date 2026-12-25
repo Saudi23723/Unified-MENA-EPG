@@ -76,7 +76,7 @@ object VideoNotes {
             if (was != null && j.set.isEmpty()) j.set = was.set
             if (was != null && was.state in setOf(State.WAIT, State.RUN)) { was.set = j.set; continue }
             if (was != null) jobs.remove(was); jobs += j }
-        save(ctx); stop = false; NotesService.start(ctx)
+        save(ctx); stop = false; out.clear(); NotesService.start(ctx)
     }
     /** Makes the notes from the very beginning again. */
     fun forget(ctx: Context, id: String) { dir(ctx, id).deleteRecursively() }
@@ -115,22 +115,22 @@ object VideoNotes {
         val lines: List<NoteLine>; val long: Double; val shows = ArrayList<Pair<Double, String>>()
         if (!linesF.exists()) {
             say("Taking the sound out of the video", 2)
-            val audio = File(d, "sound.m4a")
+            val audio = File(d, "sound.m4a"); room = d
             if (!File(d, "sound.ok").exists()) { sound(ctx, src(ctx, j), audio, 0, -1); File(d, "sound.ok").writeText("1") }
             long = seconds(ctx, Uri.fromFile(audio)); if (long < 1) throw Stop("This video has no sound to write down")
             listen(ctx, j, d, audio, long, say)
             lines = NoteText.read(JSONArray(linesF.readText())); audio.delete(); File(d, "sound.ok").delete()
         } else { lines = NoteText.read(JSONArray(linesF.readText())); long = File(d, "long.txt").readText().toDouble() }
         captions(ctx, j.id, lines)
-        if (lines.sumOf { it.en.length } < 60) throw Stop("Almost nothing is said in this video, so there is nothing to make notes of")
+        if (lines.filterNot { it.en.startsWith("[Gemini") }.sumOf { it.en.length } < 60) throw Stop("Almost nothing is said in this video, so there is nothing to make notes of")
         try { JSONArray(showsF.readText()).let { a -> for (i in 0 until a.length()) a.getJSONObject(i).let { shows += it.getDouble("t") to it.getString("what") } } } catch (e: Exception) { }
         hold()
-        val s = if (sheetF.exists()) JSONObject(sheetF.readText()) else study(ctx, j, lines, long, shows, say).also { sheetF.writeText(it.toString()) }
+        room = d; val s = if (sheetF.exists()) JSONObject(sheetF.readText()) else study(ctx, j, lines, long, shows, say).also { sheetF.writeText(it.toString()) }
         hold(); say("Printing the PDF", 94)
         val figs = NoteSheet.figures(asset(ctx, "figures.txt")); val craft = NoteCraft(asset(ctx, "aircraft.txt")); val tasks = PrepReady.TASKS.associate { it.acs to it.title }
         val mm = open(ctx, src(ctx, j))
         val html = try { NoteSheet.html(s, lines, title(j.name), long, NoteSheet.Parts({ figs[it] }, { t -> mm?.let { m -> frame(m, t, 960, 82) }?.let { "data:image/jpeg;base64," + Base64.encodeToString(it, Base64.NO_WRAP) } },
-            { AvGlossary.exact(it) }, { craft.find(it) }, { tasks[it] })) } finally { mm?.release() }
+            { AvGlossary.exact(it) }, { craft.find(it) }, { tasks[it] }), File(d, "lite.txt").exists()) } finally { mm?.release() }
         val out = VaultStore.downloadTarget("notes.pdf")
         try { NotePrinter.print(ctx, html, s.optString("title").ifBlank { title(j.name) }, out) } catch (e: Exception) { out.delete(); throw e }
         j.pdf = keep(j.pdf.ifEmpty { File(d, "pdf.txt").takeIf { it.exists() }?.readText().orEmpty() }, out, title(j.name) + " - Study notes.pdf", j.folder)
@@ -162,13 +162,15 @@ object VideoNotes {
                 // Rich sound weighs more than one question may carry.
                 if (f.length() > 13_000_000 && piece > 61) { piece /= 2; continue }
                 val data = JSONObject().put("inline_data", JSONObject().put("mime_type", "audio/mp4").put("data", Base64.encodeToString(f.readBytes(), Base64.NO_WRAP)))
-                val a = ask(ctx, listOf(data, text(NoteText.first(terms))), false)?.let { NoteText.lines(it, at, len) }
+                var gap = ""
+                val a = try { ask(ctx, listOf(data, text(NoteText.first(terms))), Ear.DRAFT)?.let { NoteText.lines(it, at, len) } } catch (e: Shy) { gap = e.message.orEmpty(); emptyList() }
+                if (gap.isNotEmpty()) { all += NoteLine(at, at + len, "[Gemini held this part back ($gap): play the video here]", ""); at += len; part.writeText(JSONObject().put("at", at).put("lines", NoteText.json(all)).put("shows", shows).toString()); continue }
                 // Too much said for one answer: the piece is halved.
                 if (a == null) { if (piece <= 61) throw Stop("The answer for $where was not complete. Try again."); piece /= 2; continue }
                 hold(); say("Listening again to check it · $where", pct(0.5))
                 val pics = ArrayList<JSONObject>()
                 if (mm != null && a.isNotEmpty()) for (i in 0 until 8) { val t = len * (i + 0.5) / 8; frame(mm, at + t, 640, 68)?.let { pics += text("Picture at ${NoteSheet.clock(t)}:"); pics += JSONObject().put("inline_data", JSONObject().put("mime_type", "image/jpeg").put("data", Base64.encodeToString(it, Base64.NO_WRAP))) } }
-                val o = if (a.isEmpty()) JSONObject() else ask(ctx, listOf(data) + pics + text(NoteText.second(a, at)), false)
+                val o = if (a.isEmpty()) JSONObject() else try { ask(ctx, listOf(data) + pics + text(NoteText.second(a, at)), Ear.CHECK) } catch (e: Shy) { JSONObject() }
                 if (o == null) { if (piece <= 61) throw Stop("The answer for $where was not complete. Try again."); piece /= 2; continue }
                 f.delete()
                 var b = NoteText.lines(o, at, len); if (b.isEmpty()) b = a else NoteText.doubt(a, b)
@@ -186,17 +188,19 @@ object VideoNotes {
     private fun study(ctx: Context, j: Job, lines: List<NoteLine>, long: Double, shows: List<Pair<Double, String>>, say: (String, Int) -> Unit): JSONObject {
         say("Making the lesson", 72)
         val tasks = PrepReady.TASKS.joinToString("; ") { "${it.acs} ${it.title}" }
-        val s = ask(ctx, listOf(text(NoteText.sheet(title(j.name), long, lines, shows, asset(ctx, "figures.txt"), tasks, AvGlossary.names().joinToString(", ")))), true)?.takeIf { (it.optJSONArray("sections")?.length() ?: 0) > 0 }
+        // The lesson is kept before it is checked: a share that runs out in between costs no second lesson.
+        val draft = room?.let { File(it, "draft.json") }
+        val s = (try { draft?.takeIf { it.exists() }?.let { JSONObject(it.readText()) } ?: ask(ctx, listOf(text(NoteText.sheet(title(j.name), long, lines, shows, asset(ctx, "figures.txt"), tasks, AvGlossary.names().joinToString(", ")))), Ear.THINK) } catch (e: Shy) { throw Stop("Google held the lesson back (${e.message}). The captions are made and kept.") })?.takeIf { (it.optJSONArray("sections")?.length() ?: 0) > 0 }
             ?: throw Stop("The lesson came back incomplete. Try again: what was written down is kept.")
-        hold(); say("Checking the facts and the sums", 84)
+        draft?.writeText(s.toString()); hold(); say("Checking the facts and the sums", 84)
         var fixed = 0
         for (turn in 0..1) {
             val sums = NoteSheet.wrong(s); if (turn == 1 && sums.isEmpty()) break
-            val r = try { ask(ctx, listOf(text(NoteText.review(s, lines, sums))), true) } catch (e: Stop) { if (e.all) throw e; null }
+            val r = try { ask(ctx, listOf(text(NoteText.review(s, lines, sums))), Ear.THINK) } catch (e: Shy) { null } catch (e: Stop) { if (e.all) throw e; null }
             r?.optJSONArray("fixes")?.let { a -> for (i in 0 until a.length()) a.optJSONObject(i)?.let { if (NoteText.patch(s, it.optString("path"), it.opt("now"))) fixed++ } }
             hold()
         }
-        NoteSheet.drop(s)
+        NoteSheet.drop(s); draft?.delete()
         return NoteText.settle(s)
     }
 
@@ -261,16 +265,24 @@ object VideoNotes {
     private fun text(s: String) = JSONObject().put("text", s)
 
     /**
-     * One question, answered in JSON; null when the answer was cut off or was no JSON. The careful models first
-     * ([hard]: the most careful one the key has), the next when one is busy or its share for the day is used.
+     * One question, answered in JSON; null when the answer was cut off or was no JSON. The models are
+     * asked in the order that suits the work ([Ear]), the next one when one is busy or its share for the day is used.
      */
-    private fun ask(ctx: Context, parts: List<JSONObject>, hard: Boolean): JSONObject? {
-        val key = Gemini.key(ctx); var quota = false; var net = 0; var bad = ""; var cut = false
+    private enum class Ear { DRAFT, CHECK, THINK }
+    /** Models that will not answer again today, and why; asked again when the pilot taps to go on. */
+    private val out = java.util.concurrent.ConcurrentHashMap<String, NoteText.No>()
+    /** The folder of the video being worked on. */
+    @Volatile private var room: File? = null
+    private val FLASH = listOf("gemini-flash-latest", "gemini-2.5-flash"); private val LITE = listOf("gemini-flash-lite-latest", "gemini-2.5-flash-lite"); private val PRO = listOf("gemini-pro-latest", "gemini-2.5-pro")
+    private fun ask(ctx: Context, parts: List<JSONObject>, ear: Ear): JSONObject? {
+        val key = Gemini.key(ctx); val no = LinkedHashMap<String, NoteText.No>(); var net = false; var said = ""; var cut = false; var shy = ""
         val body = JSONObject().put("contents", JSONArray().put(JSONObject().put("role", "user").put("parts", JSONArray(parts))))
-            .put("generationConfig", JSONObject().put("temperature", if (hard) 0.3 else 0.0).put("maxOutputTokens", 65536).put("responseMimeType", "application/json")).toString().toByteArray()
-        for (model in (if (hard) listOf("gemini-pro-latest", "gemini-2.5-pro") else emptyList()) + listOf("gemini-flash-latest", "gemini-2.5-flash")) {
+            .put("generationConfig", JSONObject().put("temperature", if (ear == Ear.THINK) 0.3 else 0.0).put("maxOutputTokens", 65536).put("responseMimeType", "application/json")).toString().toByteArray()
+        // Each model has its own share of the day, and Flash has a small one: the first draft is the lighter model's.
+        for (model in when (ear) { Ear.DRAFT -> LITE + FLASH; Ear.CHECK -> FLASH + LITE; Ear.THINK -> PRO + FLASH + LITE }) {
+            out[model]?.let { no[model] = it }; if (out.containsKey(model)) continue
             var tries = 0
-            while (tries++ < 3) {
+            while (tries++ < 4) {
                 hold()
                 val c = URL("$host/v1beta/models/$model:streamGenerateContent?alt=sse").openConnection() as HttpURLConnection
                 try {
@@ -282,28 +294,31 @@ object VideoNotes {
                         val sb = StringBuilder(); var end = ""
                         c.inputStream.bufferedReader().useLines { for (l in it) { hold(); if (!l.startsWith("data:")) continue
                             val o = try { JSONObject(l.substring(5).trim()) } catch (e: Exception) { continue }
+                            o.optJSONObject("promptFeedback")?.optString("blockReason")?.takeIf { f -> f.isNotEmpty() }?.let { f -> end = f }
                             val x = o.optJSONArray("candidates")?.optJSONObject(0) ?: continue; x.optString("finishReason").takeIf { f -> f.isNotEmpty() }?.let { f -> end = f }
                             x.optJSONObject("content")?.optJSONArray("parts")?.let { p -> for (i in 0 until p.length()) p.optJSONObject(i)?.let { y -> if (!y.optBoolean("thought")) sb.append(y.optString("text")) } } } }
-                        NoteText.obj(sb.toString())?.takeIf { end != "MAX_TOKENS" }?.let { return it }
                         if (end == "MAX_TOKENS") return null
-                        cut = true; continue
+                        NoteText.obj(sb.toString())?.takeIf { end.isEmpty() || end == "STOP" }?.let { if (ear != Ear.DRAFT && model in LITE) room?.let { d -> File(d, "lite.txt").writeText("1") }; return it }
+                        // Google holds back an answer on purpose: asking the same model again only spends the share.
+                        if (end.isNotEmpty() && end != "STOP") { shy = end; break }
+                        cut = true; if (tries < 2) continue; break
                     }
                     val msg = try { c.errorStream?.bufferedReader()?.readText().orEmpty() } catch (e: Exception) { "" }
-                    if (code == 401 || code == 403 || (code == 400 && msg.contains("API key", true))) { if (model.contains("pro")) break; throw Stop("Google refused the Gemini key. Check it and try again.", true) }
-                    if (code == 429) { quota = true
-                        // "Try again in 34s" is a full minute; anything longer is the day's share.
-                        val s = Regex("\"retryDelay\"\\s*:\\s*\"(\\d+)").find(msg)?.groupValues?.get(1)?.toIntOrNull()
-                        if (s != null && s <= 75 && !msg.contains("PerDay") && tries < 3) { nap(s + 2); continue }; break }
-                    if (code >= 500 && tries < 3) { nap(4 * tries); continue }
-                    bad = "HTTP $code ${try { JSONObject(msg).optJSONObject("error")?.optString("message")?.take(140) } catch (e: Exception) { "" } ?: ""}"; break
-                } catch (e: java.io.IOException) { net++; if (tries < 3) nap(3 * tries) } finally { c.disconnect() }
+                    val (why, wait) = NoteText.refusal(code, msg); no[model] = why
+                    if (why == NoteText.No.MINUTE && tries < 4) { nap(wait + 2); continue }
+                    if (why == NoteText.No.BUSY && tries < 3) { nap(4 * tries); continue }
+                    if (why == NoteText.No.OTHER) said = "HTTP $code " + (try { JSONObject(msg).optJSONObject("error")?.optString("message")?.take(160) } catch (e: Exception) { null } ?: "")
+                    if (why in setOf(NoteText.No.DAY, NoteText.No.NONE, NoteText.No.GONE)) out[model] = why
+                    break
+                } catch (e: java.io.IOException) { if (tries < 3) nap(3 * tries) else { net = true; break } } finally { c.disconnect() }
             }
         }
         if (cut) return null
-        if (quota) throw Stop("Today's free share of Gemini is used up. What is done is kept: tap to go on tomorrow.", true)
-        if (net > 0 && bad.isEmpty()) throw Stop("No internet. What is done is kept: tap to go on.", true)
-        throw Stop("Gemini could not answer ($bad)")
+        if (shy.isNotEmpty()) throw Shy(shy)
+        throw Stop(NoteText.stopped(no, net, said), NoteText.No.OTHER !in no.values)
     }
+    /** Google held the answer back ([message] is its word for why), as it may with words that are published elsewhere. */
+    private class Shy(m: String) : Exception(m)
 
     private fun nap(s: Int) { for (i in 0 until s * 4) { hold(); Thread.sleep(250) } }
 }

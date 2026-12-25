@@ -6,6 +6,35 @@ import org.json.JSONObject
 
 /** What the listener is asked, and what is made of its answers. Nothing here touches the phone, so all of it can be tried at a desk. */
 object NoteText {
+    /** Why a model did not answer: wait a minute, its day is used, the key has no use of it, the key is refused, Google is busy, it is gone, else. */
+    enum class No(val said: String) { MINUTE("too many at once"), DAY("today's share used"), NONE("not in the free plan"), KEY("key refused"), BUSY("busy"), GONE("no longer offered"), OTHER("refused") }
+
+    /** What Google's refusal means, and after how many seconds it says to ask again. */
+    fun refusal(code: Int, msg: String): Pair<No, Int> {
+        if (code == 401 || code == 403 || (code == 400 && msg.contains("API key", true))) return No.KEY to 0
+        if (code == 404) return No.GONE to 0
+        if (code >= 500) return No.BUSY to 0
+        if (code != 429) return No.OTHER to 0
+        if (Regex("(?i)prepay|credits? (are|is|have)|spend(ing)? (cap|limit)").containsMatchIn(msg)) return No.OTHER to 0
+        if (Regex("limit: 0(?![\\d.])|\"quotaValue\"\\s*:\\s*\"0\"").containsMatchIn(msg)) return No.NONE to 0
+        val s = Regex("\"retryDelay\"\\s*:\\s*\"(\\d+)|retry in (\\d+)").find(msg)?.let { it.groupValues[1].ifEmpty { it.groupValues[2] }.toIntOrNull() }
+        return if (msg.contains("PerDay") || (s != null && s > 75)) No.DAY to 0 else No.MINUTE to (s ?: 20)
+    }
+
+    /** What to tell the pilot when no model answered. [no]: each model's reason, [net]: the line itself failed. */
+    fun stopped(no: Map<String, No>, net: Boolean, said: String): String {
+        val open = no.values.filter { it != No.GONE && it != No.NONE }
+        val head = when {
+            No.KEY in open && open.all { it == No.KEY } -> "Google refused the Gemini key. Check it and try again."
+            net -> "The internet dropped. What is done is kept: tap to go on."
+            No.OTHER in open -> "Gemini could not answer: ${said.ifBlank { "no reason given" }}"
+            No.MINUTE in open || No.BUSY in open -> "Gemini is busy right now. What is done is kept: go on in a few minutes."
+            No.DAY in open -> "Today's free share of Gemini is used up. What is done is kept: tap to go on tomorrow."
+            No.NONE in no.values -> "Google gives this key no free use of Gemini. Check its plan in Google AI Studio."
+            else -> "Gemini could not answer. Try again later." }
+        return head + if (no.isEmpty() || No.KEY in open) "" else "\n" + no.entries.joinToString(" · ") { "${it.key.removePrefix("gemini-")}: ${it.value.said}" }
+    }
+
     /** "3:07", "01:03:07.5" or 187.5, in seconds; NaN when it is none of these. */
     fun secs(v: Any?): Double = when (v) {
         is Number -> v.toDouble()

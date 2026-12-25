@@ -831,7 +831,7 @@ class PensOnDeviceTest {
 
     /** A stand-in for Gemini on the device itself: it answers as the real one is asked to, and is out of its daily share once. */
     private class Teacher(val sheet: String) : Thread() {
-        val sock = java.net.ServerSocket(0, 20, java.net.InetAddress.getByName("127.0.0.1")); val seen = java.util.concurrent.CopyOnWriteArrayList<String>(); @Volatile var poor = true; @Volatile var pics = 0; @Volatile var sound = 0
+        val sock = java.net.ServerSocket(0, 20, java.net.InetAddress.getByName("127.0.0.1")); val seen = java.util.concurrent.CopyOnWriteArrayList<String>(); @Volatile var poor = true; @Volatile var thin = false; val asked = java.util.concurrent.CopyOnWriteArrayList<String>(); @Volatile var pics = 0; @Volatile var sound = 0
         override fun run() { while (!sock.isClosed) try { sock.accept().use { s -> one(s) } } catch (e: Exception) { } }
         private fun one(s: java.net.Socket) {
             val i = java.io.DataInputStream(s.getInputStream().buffered()); @Suppress("DEPRECATION") val head = i.readLine() ?: return; var n = 0; while (true) { @Suppress("DEPRECATION") val l = i.readLine() ?: break; if (l.isEmpty()) break; if (l.startsWith("Content-Length:", true)) n = l.substringAfter(':').trim().toInt() }
@@ -839,7 +839,9 @@ class PensOnDeviceTest {
             val ask = (0 until parts.length()).joinToString("") { parts.getJSONObject(it).optString("text") }
             val kind = when { ask.startsWith("This is a piece of the sound") -> "first"; ask.contains("Below is a first draft") -> "second"; ask.startsWith("You are a careful flight instructor") -> "sheet"; ask.startsWith("You are checking") -> "review"; else -> "?" }
             fun say(code: Int, b: String) { val x = b.toByteArray(); s.getOutputStream().run { write("HTTP/1.1 $code X\r\nContent-Type: text/event-stream\r\nContent-Length: ${x.size}\r\nConnection: close\r\n\r\n".toByteArray()); write(x); flush() } }
-            if (head.contains("-pro")) { say(429, "{\"error\":{\"code\":429,\"message\":\"quota GenerateRequestsPerDayPerProject\"}}"); return }
+            if (head.contains("-pro")) { say(429, "{\"error\":{\"code\":429,\"message\":\"limit: 0, model: pro GenerateRequestsPerDayPerProject\"}}"); return }
+            // The better model's share is used up, the lighter one's is not.
+            asked += head.substringAfter("models/").substringBefore(":"); if (thin && !head.contains("lite")) { say(429, "{\"error\":{\"code\":429,\"message\":\"limit: 20 PerDay\"}}"); return }
             // The day's share runs out at the second piece, until tomorrow.
             if (kind == "first" && poor && seen.count { it == "first" } >= 1) { say(429, "{\"error\":{\"code\":429,\"message\":\"PerDay\"}}"); return }
             seen += kind
@@ -865,11 +867,11 @@ class PensOnDeviceTest {
         fun job() = VideoNotes.jobs.first { it.id == items[0].id }
         fun wait(s: VideoNotes.State, secs: Int) { for (i in 0 until secs * 2) { if (job().state == s) return; SystemClock.sleep(500) }; shot("n_stuck"); throw AssertionError("${job().state} ${job().step} instead of $s; asked ${t.seen}") }
         wait(VideoNotes.State.FAIL, 120); rest(1200); shot("n03_share_used"); assertTrue(job().step, job().step.contains("free share")); assertEquals(listOf("first", "second"), t.seen.toList())
-        t.poor = false; tap(await<View>("go on", words("Go on"))); wait(VideoNotes.State.DONE, 180); rest(1500); shot("n04_ready")
+        assertEquals("the first draft is the lighter model's", "gemini-flash-lite-latest", t.asked[0]); assertEquals("the check is the better one's", "gemini-flash-latest", t.asked[1]); t.poor = false; t.thin = true; tap(await<View>("go on", words("Go on"))); wait(VideoNotes.State.DONE, 180); rest(1500); shot("n04_ready")
         note("asked: ${t.seen}, pictures ${t.pics}, sound ${t.sound}"); assertEquals(listOf("first", "second", "first", "second", "sheet", "review"), t.seen.toList().take(6)); assertEquals(8, t.pics); assertEquals(2, t.sound)
         val pdf = VaultStore.fileOf(VaultStore.item(job().pdf)!!); assertEquals(items[0].folderId, VaultStore.item(job().pdf)!!.folderId)
         val said = com.tom_roush.pdfbox.pdmodel.PDDocument.load(pdf).use { d -> note("pages ${d.numberOfPages}, ${pdf.length() / 1024} KB"); com.tom_roush.pdfbox.text.PDFTextStripper().getText(d) }
-        for (w in listOf("What makes an airplane turn", "Worked problems", "68.6 seconds", "Cessna 172 Skyhawk", "Everything that was said", "FAA-H-8083-25C, Figure 5-53", "From the video at 6:40", "1 / ")) assertTrue("in the PDF: $w", said.contains(w))
+        for (w in listOf("What makes an airplane turn", "Worked problems", "68.6 seconds", "Cessna 172 Skyhawk", "Everything that was said", "FAA-H-8083-25C, Figure 5-53", "From the video at 6:40", "lighter", "1 / ")) assertTrue("in the PDF: $w", said.contains(w))
         android.graphics.pdf.PdfRenderer(android.os.ParcelFileDescriptor.open(pdf, android.os.ParcelFileDescriptor.MODE_READ_ONLY)).use { r -> for (i in 0 until minOf(r.pageCount, 5)) r.openPage(i).use { p ->
             val b = Bitmap.createBitmap(900, 900 * p.height / p.width, Bitmap.Config.ARGB_8888); b.eraseColor(-1); p.render(b, null, null, android.graphics.pdf.PdfRenderer.Page.RENDER_MODE_FOR_PRINT); File(File(ctx.getExternalFilesDir(null), "shots"), "n1${i}_page.jpg").outputStream().use { b.compress(Bitmap.CompressFormat.JPEG, 72, it) } } }
         // The number heard two ways is marked, and the player shows the new captions at once.
@@ -883,6 +885,7 @@ class PensOnDeviceTest {
         val all = VaultStore.item(VideoNotes.whole(ctx, set)) ?: throw AssertionError("no PDF of the folder: ${VideoNotes.jobs.map { it.state.name + it.step }}")
         fun count(f: File) = com.tom_roush.pdfbox.pdmodel.PDDocument.load(f).use { it.numberOfPages }
         assertEquals(VideoNotes.jobs.filter { it.set == set }.sumOf { count(VaultStore.fileOf(VaultStore.item(it.pdf)!!)) }, count(VaultStore.fileOf(all)))
+        note("models: ${t.asked}"); assertTrue("a used share is not asked again: ${t.asked}", t.asked.count { it == "gemini-flash-latest" } <= 4)
         assertEquals("each video once", 2, VideoNotes.jobs.size)
         ui { NotesActivity.read(list, all.id) }; rest(3500); shot("n31_pdf"); t.sock.close()
     }

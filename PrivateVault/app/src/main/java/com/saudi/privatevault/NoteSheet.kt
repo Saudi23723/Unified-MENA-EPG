@@ -99,7 +99,7 @@ object NoteSheet {
 
     // ---- the page ----
 
-    fun html(s: JSONObject, lines: List<NoteLine>, name: String, long: Double, p: Parts): String {
+    fun html(s: JSONObject, lines: List<NoteLine>, name: String, long: Double, p: Parts, lite: Boolean = false): String {
         val b = StringBuilder(); val used = HashSet<String>()
         fun chip(t: Double) = if (t.isNaN() || t < 0 || (long > 0 && t > long + 5)) "" else " <span class=t>▶ ${clock(t)}</span>"
         fun arBox(t: String) = if (t.isBlank() || t == "null") "" else "<div class=ar dir=rtl>${ar(t)}</div>"
@@ -163,7 +163,7 @@ object NoteSheet {
 
         if (lines.isNotEmpty()) {
             val doubt = lines.count { it.unsure.isNotEmpty() }
-            b.append("<section class=tr><h2>Everything that was said</h2><p class=cap>${if (doubt == 0) "The sound was listened to twice." else "The sound was listened to twice. Words <u>underlined like this</u> were not clear: play the video at that time to be sure."}</p>")
+            b.append("<section class=tr><h2>Everything that was said</h2><p class=cap>${if (doubt == 0) "The sound was listened to twice." else "The sound was listened to twice. Words <u>underlined like this</u> were not clear: play the video at that time to be sure."}${if (lite) " Google's lighter model wrote part of these notes, because the day's share of the better one was used: check them with more care." else ""}</p>")
             for (g in group(lines)) b.append("<div class=l><span class=t>${clock(g[0].t)}</span><div>${g.joinToString(" ") { said(it) }}</div><div dir=rtl class=la>${g.joinToString(" ") { ar(it.ar) }}</div></div>")
             b.append("</section>")
         }
