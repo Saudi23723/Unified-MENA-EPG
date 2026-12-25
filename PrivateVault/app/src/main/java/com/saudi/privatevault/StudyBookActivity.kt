@@ -739,7 +739,8 @@ class StudyBookActivity : BaseActivity() {
         web.evaluateJavascript(js) { raw ->
             val o = try { JSONObject(unJs(raw)) } catch (e: Exception) { null }
             val text = o?.optString("text").orEmpty()
-            if (text.isBlank()) {
+            // The walk can turn a whole page away for the list of links beside it; its plain words are still there.
+            if (text.isBlank() && o?.optString("plain").isNullOrBlank()) {
                 Toast.makeText(this, "Nothing on this page to read", Toast.LENGTH_SHORT).show()
                 return@evaluateJavascript
             }
