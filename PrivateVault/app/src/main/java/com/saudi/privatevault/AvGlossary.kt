@@ -25,6 +25,16 @@ import java.util.Locale
 object AvGlossary {
     class Term(val en: String, val ar: String, val def: String, val defAr: String = "", val learned: Boolean = false)
 
+    /** The dictionary's own words, for a listener or a writer to spell them by. */
+    fun names(): List<String> = CORE.map { it.en }
+
+    /** The term of exactly this name ("AoA", "angle of attack"): its name, its Arabic, its meaning. */
+    fun exact(name: String): Triple<String, String, String>? {
+        val n = name.trim().lowercase(); if (n.isEmpty()) return null
+        val t = CORE.firstOrNull { x -> val e = x.en.lowercase(); e == n || e.substringBefore(" (") == n || (e.contains("($n)")) || (" / " in e && n in e.split(" / ")) } ?: return null
+        return Triple(t.en, t.ar, t.def)
+    }
+
     private val CORE = listOf(
         // Aerodynamics and controls
         Term("Lift", "قوة الرفع", "The upward aerodynamic force made by the wing, at right angles to the relative wind."),

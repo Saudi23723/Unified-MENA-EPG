@@ -187,9 +187,28 @@ class VideoPlayerActivity : BaseActivity() {
             topMargin = (24 * d).toInt(); rightMargin = (24 * d).toInt()
         })
         ccBtn = btn
+        // Study notes of this video, beside it: they bring the careful captions with them.
+        val notes = android.widget.TextView(this).apply {
+            text = "PDF"; contentDescription = getString(R.string.notes_pdf); textSize = 16f; typeface = android.graphics.Typeface.DEFAULT_BOLD; setTextColor(0xFFFFFFFF.toInt())
+            setPadding((14 * d).toInt(), (6 * d).toInt(), (14 * d).toInt(), (6 * d).toInt())
+            background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = 8 * d; setColor(0x66000000); setStroke((2 * d).toInt(), 0xFFFFFFFF.toInt()) }
+            setOnClickListener { player?.let { p -> p.pause(); p.currentMediaItem?.let { m -> notesOf(m) } } }
+        }
+        if (!tv) (b.player.overlayFrameLayout ?: b.player).addView(notes, android.widget.FrameLayout.LayoutParams(-2, -2, android.view.Gravity.TOP or android.view.Gravity.END).apply {
+            topMargin = (24 * d).toInt(); rightMargin = (100 * d).toInt()
+        })
         // With the controls: shown and hidden together.
-        b.player.setControllerVisibilityListener(androidx.media3.ui.PlayerView.ControllerVisibilityListener { v -> btn.visibility = v })
+        b.player.setControllerVisibilityListener(androidx.media3.ui.PlayerView.ControllerVisibilityListener { v -> btn.visibility = v; notes.visibility = v })
         btn.visibility = if (b.player.isControllerFullyVisible) android.view.View.VISIBLE else android.view.View.GONE
+        notes.visibility = btn.visibility
+    }
+
+    private fun notesOf(m: MediaItem) {
+        val name = m.mediaMetadata.title?.toString() ?: "Video"
+        val local = VaultStore.item(m.mediaId)
+        NotesActivity.one(this, when { m.mediaId.startsWith("laptop:") -> VideoNotes.Job(m.mediaId, name, "", null)
+            local != null && !local.isLink -> NotesActivity.localJob(local)
+            else -> VideoNotes.Job(m.mediaId, name, m.localConfiguration?.uri.toString(), local?.folderId) })
     }
 
     private var lastPos = 0L

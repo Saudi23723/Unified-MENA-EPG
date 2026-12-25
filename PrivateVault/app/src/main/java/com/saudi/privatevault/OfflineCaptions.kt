@@ -34,7 +34,9 @@ class OfflineCaptions(private val ctx: Context, private val id: String, private 
     @Volatile var startedAt = -1L
     @Volatile var upTo = -1L
 
-    private val cache = File(File(ctx.filesDir, "cc").apply { mkdirs() }, id.replace(Regex("[^A-Za-z0-9_-]"), "_") + ".cues.json")
+    private val cache = fileOf(ctx, id)
+    /** Written down with the study notes, start to end: nothing is left for this device to hear. */
+    private val pro = File(cache.path + ".pro").exists()
 
     init { load() }
 
@@ -43,6 +45,7 @@ class OfflineCaptions(private val ctx: Context, private val id: String, private 
 
     /** Writes down the sound from [ms] on, unless that part is already done. */
     fun from(ms: Long) {
+        if (pro) return
         val done = cues.isNotEmpty() && ms >= (cues.first().start - 2000) && ms <= (cues.last().end + 3000) && complete
         if (done) return
         if (worker != null && ms >= startedAt && ms <= upTo + 15000) return
@@ -201,6 +204,8 @@ class OfflineCaptions(private val ctx: Context, private val id: String, private 
     }
 
     private fun save() {
+        // Better captions may have come in the meantime.
+        if (File(cache.path + ".pro").exists()) return
         try {
             val a = JSONArray()
             for (c in cues) a.put(JSONObject().put("s", c.start).put("e", c.end).put("en", c.en).put("ar", c.ar))
@@ -210,6 +215,7 @@ class OfflineCaptions(private val ctx: Context, private val id: String, private 
     }
 
     companion object {
+        fun fileOf(ctx: Context, id: String) = File(File(ctx.filesDir, "cc").apply { mkdirs() }, id.replace(Regex("[^A-Za-z0-9_-]"), "_") + ".cues.json")
         @Volatile private var sharedModel: Model? = null
         @Volatile private var translator: com.google.mlkit.nl.translate.Translator? = null
 

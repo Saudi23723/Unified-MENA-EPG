@@ -343,8 +343,10 @@ class MainActivity : BaseActivity() {
         when (e) {
             is Entry.FolderEntry -> {
                 popup.menuInflater.inflate(R.menu.folder_menu, popup.menu)
+                popup.menu.findItem(R.id.d_notes).isVisible = VaultStore.subtree(e.folder.id).any { f -> VaultStore.itemsIn(f).any { it.kind == Kind.VIDEO && !it.isLink } }
                 popup.setOnMenuItemClickListener { mi ->
                     when (mi.itemId) {
+                        R.id.d_notes -> NotesActivity.folder(this, e.folder.name, e.folder.id, VaultStore.subtree(e.folder.id).flatMap { VaultStore.itemsIn(it) })
                         R.id.d_rename -> askName(getString(R.string.rename), e.folder.name) {
                             e.folder.name = it
                             VaultStore.save()
@@ -367,9 +369,11 @@ class MainActivity : BaseActivity() {
                 val item = e.item
                 popup.menuInflater.inflate(R.menu.file_menu, popup.menu)
                 popup.menu.findItem(R.id.f_export).isVisible = !item.isLink
+                popup.menu.findItem(R.id.f_notes).isVisible = item.kind == Kind.VIDEO && !item.isLink
                 popup.setOnMenuItemClickListener { mi ->
                     when (mi.itemId) {
                         R.id.f_open_with -> openWith(item)
+                        R.id.f_notes -> NotesActivity.one(this, NotesActivity.localJob(item))
                         R.id.f_rename -> askName(getString(R.string.rename), item.name) {
                             item.name = it
                             VaultStore.save()

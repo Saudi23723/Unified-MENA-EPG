@@ -1,0 +1,305 @@
+package com.saudi.privatevault
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.media.MediaMetadataRetriever
+import android.net.Uri
+import android.os.Build
+import android.os.Handler
+import android.os.Looper
+import android.util.Base64
+import androidx.annotation.OptIn
+import androidx.media3.common.MediaItem
+import androidx.media3.common.MimeTypes
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.transformer.Composition
+import androidx.media3.transformer.EditedMediaItem
+import androidx.media3.transformer.ExportException
+import androidx.media3.transformer.ExportResult
+import androidx.media3.transformer.Transformer
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.ByteArrayOutputStream
+import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
+import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+
+/**
+ * Study notes out of a video: its sound is written down piece by piece and listened to a second time, the lesson is
+ * made of that with the app's own figures, terms and airplane list, checked again, every sum worked out by the app,
+ * and printed as a PDF beside the video. The same words become the video's captions. Every step is kept as it is
+ * done, so notes that were stopped go on from where they were.
+ */
+object VideoNotes {
+    enum class State { WAIT, RUN, DONE, FAIL }
+    /** [uri]: where the video plays from. [folder]: where its PDF goes. [set]: the name of the one PDF it belongs to, or "". */
+    class Job(val id: String, val name: String, val uri: String, val folder: String?, val set: String = "") {
+        @Volatile var state = State.WAIT; @Volatile var step = ""; @Volatile var pct = 0
+        /** The PDF, as an item of the vault. */
+        @Volatile var pdf = ""
+        fun json(): JSONObject = JSONObject().put("id", id).put("name", name).put("uri", uri).put("folder", folder ?: "").put("set", set).put("state", state.name).put("step", step).put("pdf", pdf)
+    }
+    /** What stopped the work, in words for the pilot. [all]: the next video would stop on it too. */
+    class Stop(m: String, val all: Boolean = false) : Exception(m)
+
+    val jobs = CopyOnWriteArrayList<Job>()
+    private var loaded = false
+    @Volatile var stop = false
+    @Volatile var running = false
+    /** Where the questions go; the device test puts its own here. */
+    @Volatile var host = "https://generativelanguage.googleapis.com"
+    private const val PIECE = 480.0
+
+    fun safe(id: String) = id.replace(Regex("[^A-Za-z0-9_-]"), "_")
+    private fun home(ctx: Context) = File(ctx.filesDir, "notes").apply { mkdirs() }
+    private fun dir(ctx: Context, id: String) = File(home(ctx), safe(id)).apply { mkdirs() }
+
+    @Synchronized fun load(ctx: Context) {
+        if (loaded) return; loaded = true
+        try { val a = JSONArray(File(home(ctx), "jobs.json").readText())
+            for (i in 0 until a.length()) a.getJSONObject(i).let { o -> jobs += Job(o.getString("id"), o.getString("name"), o.getString("uri"), o.optString("folder").ifEmpty { null }, o.optString("set")).apply {
+                state = State.valueOf(o.getString("state")).let { if (it == State.RUN) State.WAIT else it }; step = if (state == State.WAIT) "" else o.optString("step"); pdf = o.optString("pdf") } }
+        } catch (e: Exception) { }
+    }
+    @Synchronized fun save(ctx: Context) { try { val f = File(home(ctx), "jobs.json"); val t = File(f.path + ".new"); t.writeText(JSONArray().apply { jobs.forEach { put(it.json()) } }.toString()); t.renameTo(f) } catch (e: Exception) { } }
+
+    fun of(ctx: Context, id: String): Job? { load(ctx); return jobs.lastOrNull { it.id == id } }
+
+    /** Puts these videos in line and starts; one that is in line already stays as it is. */
+    fun start(ctx: Context, list: List<Job>) {
+        load(ctx)
+        for (j in list) { val was = jobs.firstOrNull { it.id == j.id && it.set == j.set }
+            if (was != null && was.state in setOf(State.WAIT, State.RUN)) continue
+            if (was != null) jobs.remove(was); jobs += j }
+        save(ctx); stop = false; NotesService.start(ctx)
+    }
+    /** Makes the notes from the very beginning again. */
+    fun forget(ctx: Context, id: String) { dir(ctx, id).deleteRecursively() }
+    fun remove(ctx: Context, j: Job) { jobs.remove(j); if (j.state != State.DONE) forget(ctx, j.id); save(ctx) }
+
+    /** Works through the line until it is empty; off the main thread. */
+    fun work(ctx: Context, tell: () -> Unit) {
+        load(ctx); running = true
+        try {
+            while (!stop) {
+                val j = jobs.firstOrNull { it.state == State.WAIT } ?: break
+                j.state = State.RUN; j.pct = 0; tell()
+                try { make(ctx, j) { s, p -> j.step = s; j.pct = p; tell() }; j.state = State.DONE; j.step = ""; j.pct = 100 }
+                catch (e: Stop) { j.state = if (stop) State.WAIT else State.FAIL; j.step = if (stop) "" else e.message ?: ""
+                    // No key, no quota or no internet stops them all; the rest wait instead of failing one after the other.
+                    if (e.all) { stop = true } }
+                catch (e: Exception) { j.state = if (stop) State.WAIT else State.FAIL; j.step = if (stop) "" else "Something went wrong: ${e.javaClass.simpleName} ${e.message?.take(120) ?: ""}" }
+                catch (e: OutOfMemoryError) { j.state = State.FAIL; j.step = "The device ran out of memory. Close other apps and try again." }
+                save(ctx); if (j.set.isNotEmpty()) together(ctx, j.set, tell); tell()
+            }
+        } finally { running = false; save(ctx) }
+    }
+
+    /** The vault's list belongs to the screens' thread. */
+    private fun <T> onMain(f: () -> T): T { val task = java.util.concurrent.FutureTask { f() }; Handler(Looper.getMainLooper()).post(task); return task.get() }
+
+    // ---- one video ----
+
+    private fun asset(ctx: Context, f: String) = ctx.assets.open("notes/$f").bufferedReader().use { it.readText() }
+    private fun src(ctx: Context, j: Job): Uri = Uri.parse(if (j.id.startsWith("laptop:")) LaptopClient.fileUrl(ctx, j.id.removePrefix("laptop:")) else j.uri)
+    private fun hold() { if (stop) throw Stop("Stopped") }
+
+    private fun make(ctx: Context, j: Job, say: (String, Int) -> Unit) {
+        if (Gemini.key(ctx).isEmpty()) throw Stop("Add your Gemini key first", true)
+        val d = dir(ctx, j.id); val linesF = File(d, "lines.json"); val showsF = File(d, "shows.json"); val sheetF = File(d, "sheet.json")
+        val lines: List<NoteLine>; val long: Double; val shows = ArrayList<Pair<Double, String>>()
+        if (!linesF.exists()) {
+            say("Taking the sound out of the video", 2)
+            val audio = File(d, "sound.m4a")
+            if (!File(d, "sound.ok").exists()) { sound(ctx, src(ctx, j), audio, 0, -1); File(d, "sound.ok").writeText("1") }
+            long = seconds(ctx, Uri.fromFile(audio)); if (long < 1) throw Stop("This video has no sound to write down")
+            listen(ctx, j, d, audio, long, say)
+            lines = NoteText.read(JSONArray(linesF.readText())); audio.delete(); File(d, "sound.ok").delete()
+        } else { lines = NoteText.read(JSONArray(linesF.readText())); long = File(d, "long.txt").readText().toDouble() }
+        captions(ctx, j.id, lines)
+        if (lines.sumOf { it.en.length } < 60) throw Stop("Almost nothing is said in this video, so there is nothing to make notes of")
+        try { JSONArray(showsF.readText()).let { a -> for (i in 0 until a.length()) a.getJSONObject(i).let { shows += it.getDouble("t") to it.getString("what") } } } catch (e: Exception) { }
+        hold()
+        val s = if (sheetF.exists()) JSONObject(sheetF.readText()) else study(ctx, j, lines, long, shows, say).also { sheetF.writeText(it.toString()) }
+        hold(); say("Printing the PDF", 94)
+        val figs = NoteSheet.figures(asset(ctx, "figures.txt")); val craft = NoteCraft(asset(ctx, "aircraft.txt")); val tasks = PrepReady.TASKS.associate { it.acs to it.title }
+        val mm = open(ctx, src(ctx, j))
+        val html = try { NoteSheet.html(s, lines, title(j.name), long, NoteSheet.Parts({ figs[it] }, { t -> mm?.let { m -> frame(m, t, 960, 82) }?.let { "data:image/jpeg;base64," + Base64.encodeToString(it, Base64.NO_WRAP) } },
+            { AvGlossary.exact(it) }, { craft.find(it) }, { tasks[it] })) } finally { mm?.release() }
+        val out = VaultStore.downloadTarget("notes.pdf")
+        try { NotePrinter.print(ctx, html, s.optString("title").ifBlank { title(j.name) }, out) } catch (e: Exception) { out.delete(); throw e }
+        j.pdf = keep(j.pdf.ifEmpty { File(d, "pdf.txt").takeIf { it.exists() }?.readText().orEmpty() }, out, title(j.name) + " - Study notes.pdf", j.folder)
+        File(d, "pdf.txt").writeText(j.pdf)
+    }
+
+    fun title(name: String) = name.replace(Regex("\\.(mp4|mkv|mov|webm|avi|m4v|3gp|ts|mp3|m4a)$", RegexOption.IGNORE_CASE), "").replace('_', ' ').trim()
+
+    /** The PDF goes in the vault; made again, it takes the place of the one before. */
+    private fun keep(was: String, f: File, name: String, folder: String?): String {
+        return onMain {
+            VaultStore.items.firstOrNull { it.id == was }?.let { VaultStore.deleteItem(it) }
+            VaultStore.adopt(f, name, "application/pdf", folder?.takeIf { x -> VaultStore.folder(x) != null }).id
+        }
+    }
+
+    private fun listen(ctx: Context, j: Job, d: File, audio: File, long: Double, say: (String, Int) -> Unit) {
+        val all = ArrayList<NoteLine>(); val shows = JSONArray(); val part = File(d, "part.json"); var at = 0.0
+        try { JSONObject(part.readText()).let { o -> at = o.getDouble("at"); all += NoteText.read(o.getJSONArray("lines")); o.getJSONArray("shows").let { a -> for (i in 0 until a.length()) shows.put(a.get(i)) } } } catch (e: Exception) { }
+        val terms = AvGlossary.names().joinToString(", ")
+        val mm = open(ctx, src(ctx, j))
+        try {
+            var piece = PIECE
+            while (at < long - 0.5) {
+                hold()
+                val len = minOf(piece, long - at); val pct = { x: Double -> (5 + 65 * (at + len * x) / long).toInt() }; val where = "${NoteSheet.clock(at)} of ${NoteSheet.clock(long)}"
+                say("Writing down what is said · $where", pct(0.05))
+                val f = File(d, "piece.m4a"); f.delete(); sound(ctx, Uri.fromFile(audio), f, (at * 1000).toLong(), ((at + len) * 1000).toLong())
+                val data = JSONObject().put("inline_data", JSONObject().put("mime_type", "audio/mp4").put("data", Base64.encodeToString(f.readBytes(), Base64.NO_WRAP)))
+                val a = ask(ctx, listOf(data, text(NoteText.first(terms))), false)?.let { NoteText.lines(it, at, len) }
+                // Too much said for one answer: the piece is halved.
+                if (a == null) { if (piece <= 61) throw Stop("The answer for $where was not complete. Try again."); piece /= 2; continue }
+                hold(); say("Listening again to check it · $where", pct(0.5))
+                val pics = ArrayList<JSONObject>()
+                if (mm != null && a.isNotEmpty()) for (i in 0 until 8) { val t = len * (i + 0.5) / 8; frame(mm, at + t, 640, 68)?.let { pics += text("Picture at ${NoteSheet.clock(t)}:"); pics += JSONObject().put("inline_data", JSONObject().put("mime_type", "image/jpeg").put("data", Base64.encodeToString(it, Base64.NO_WRAP))) } }
+                val o = if (a.isEmpty()) JSONObject() else ask(ctx, listOf(data) + pics + text(NoteText.second(a, at)), false)
+                if (o == null) { if (piece <= 61) throw Stop("The answer for $where was not complete. Try again."); piece /= 2; continue }
+                f.delete()
+                var b = NoteText.lines(o, at, len); if (b.isEmpty()) b = a else NoteText.doubt(a, b)
+                o.optJSONArray("shows")?.let { x -> for (i in 0 until x.length()) x.optJSONObject(i)?.let { p -> val t = NoteText.secs(p.opt("t")); if (!t.isNaN() && t <= len) shows.put(JSONObject().put("t", at + t).put("what", p.optString("what"))) } }
+                // A sentence cut by the end of the piece is left for the next one, which begins with it.
+                val last = at + len >= long - 0.5; val cut = b.lastOrNull()
+                val keep = if (!last && b.size > 1 && cut!!.e > at + len - 2 && cut.t > at + len * 0.5) b.dropLast(1) else b
+                all += keep; at = if (keep.size < b.size) cut!!.t else at + len
+                part.writeText(JSONObject().put("at", at).put("lines", NoteText.json(all)).put("shows", shows).toString())
+            }
+        } finally { mm?.release() }
+        File(d, "shows.json").writeText(shows.toString()); File(d, "long.txt").writeText("$long"); File(d, "lines.json").writeText(NoteText.json(all).toString()); part.delete()
+    }
+
+    private fun study(ctx: Context, j: Job, lines: List<NoteLine>, long: Double, shows: List<Pair<Double, String>>, say: (String, Int) -> Unit): JSONObject {
+        say("Making the lesson", 72)
+        val tasks = PrepReady.TASKS.joinToString("; ") { "${it.acs} ${it.title}" }
+        val s = ask(ctx, listOf(text(NoteText.sheet(title(j.name), long, lines, shows, asset(ctx, "figures.txt"), tasks, AvGlossary.names().joinToString(", ")))), true)?.takeIf { (it.optJSONArray("sections")?.length() ?: 0) > 0 }
+            ?: throw Stop("The lesson came back incomplete. Try again: what was written down is kept.")
+        hold(); say("Checking the facts and the sums", 84)
+        var fixed = 0
+        for (turn in 0..1) {
+            val sums = NoteSheet.wrong(s); if (turn == 1 && sums.isEmpty()) break
+            val r = try { ask(ctx, listOf(text(NoteText.review(s, lines, sums))), true) } catch (e: Stop) { if (e.all) throw e; null }
+            r?.optJSONArray("fixes")?.let { a -> for (i in 0 until a.length()) a.optJSONObject(i)?.let { if (NoteText.patch(s, it.optString("path"), it.opt("now"))) fixed++ } }
+            hold()
+        }
+        NoteSheet.drop(s)
+        return NoteText.settle(s)
+    }
+
+    /** Several videos' notes in one PDF, in their order, once they are all done. */
+    private fun together(ctx: Context, set: String, tell: () -> Unit) {
+        val list = jobs.filter { it.set == set }; if (list.any { it.state != State.DONE } || list.size < 2) return
+        try {
+            val out = VaultStore.downloadTarget("notes.pdf"); val name = set.substringAfter('|')
+            NotePrinter.join(ctx, onMain { list.sortedWith(compareBy(NaturalOrder) { it.name }).mapNotNull { j -> VaultStore.items.firstOrNull { it.id == j.pdf }?.let { title(j.name) to VaultStore.fileOf(it) } } }, out)
+            val mark = File(home(ctx), "set_" + safe(set) + ".txt")
+            mark.writeText(keep(if (mark.exists()) mark.readText() else "", out, "$name - All study notes.pdf", list[0].folder))
+        } catch (e: Exception) { }
+        tell()
+    }
+    fun whole(ctx: Context, set: String): String = try { File(home(ctx), "set_" + safe(set) + ".txt").readText() } catch (e: Exception) { "" }
+
+    // ---- the captions ----
+
+    /** The words become the captions of the video, in place of what the device heard by itself. */
+    private fun captions(ctx: Context, id: String, l: List<NoteLine>) {
+        try { val f = OfflineCaptions.fileOf(ctx, id); if (File(f.path + ".pro").exists()) return
+            f.writeText(NoteText.cues(l).toString()); File(f.path + ".done").writeText("1"); File(f.path + ".pro").writeText("1") } catch (e: Exception) { }
+    }
+
+    // ---- sound and pictures ----
+
+    /** The sound alone, from [from] to [to] in milliseconds (-1: to the end). */
+    @OptIn(UnstableApi::class)
+    private fun sound(ctx: Context, src: Uri, out: File, from: Long, to: Long) {
+        val done = CountDownLatch(1); var err: Exception? = null; var t: Transformer? = null; val main = Handler(Looper.getMainLooper())
+        out.delete()
+        main.post {
+            try {
+                t = Transformer.Builder(ctx).setAudioMimeType(MimeTypes.AUDIO_AAC).addListener(object : Transformer.Listener {
+                    override fun onCompleted(composition: Composition, result: ExportResult) { done.countDown() }
+                    override fun onError(composition: Composition, result: ExportResult, exception: ExportException) { err = exception; done.countDown() }
+                }).build()
+                val m = MediaItem.Builder().setUri(src)
+                if (from > 0 || to > 0) m.setClippingConfiguration(MediaItem.ClippingConfiguration.Builder().setStartPositionMs(from).apply { if (to > 0) setEndPositionMs(to) }.build())
+                t!!.start(EditedMediaItem.Builder(m.build()).setRemoveVideo(true).build(), out.path)
+            } catch (e: Exception) { err = e; done.countDown() }
+        }
+        while (!done.await(500, TimeUnit.MILLISECONDS)) if (stop) { main.post { try { t?.cancel() } catch (e: Exception) { } }; out.delete(); throw Stop("Stopped") }
+        if (err != null || out.length() == 0L) { out.delete(); throw Stop("The sound of this video could not be read" + (err?.let { " (${it.message?.take(80)})" } ?: "")) }
+    }
+
+    private fun open(ctx: Context, u: Uri): MediaMetadataRetriever? = try { MediaMetadataRetriever().apply { if (u.scheme == "http" || u.scheme == "https") setDataSource(u.toString(), HashMap()) else setDataSource(ctx, u) } } catch (e: Exception) { null }
+    private fun seconds(ctx: Context, u: Uri): Double { val m = open(ctx, u) ?: return 0.0; return try { (m.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0L) / 1000.0 } finally { m.release() } }
+
+    private fun frame(m: MediaMetadataRetriever, t: Double, wide: Int, q: Int): ByteArray? = try {
+        val us = (t * 1_000_000).toLong(); val w = m.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)?.toIntOrNull() ?: 0; val h = m.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)?.toIntOrNull() ?: 0
+        if (w == 0 || h == 0) null else {
+            val k = minOf(1.0, wide.toDouble() / maxOf(w, h)); val side = (maxOf(w, h) * k).toInt()
+            val b = if (Build.VERSION.SDK_INT >= 27) m.getScaledFrameAtTime(us, MediaMetadataRetriever.OPTION_CLOSEST_SYNC, side, side)
+                else m.getFrameAtTime(us, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)?.let { Bitmap.createScaledBitmap(it, (it.width * k).toInt().coerceAtLeast(1), (it.height * k).toInt().coerceAtLeast(1), true) }
+            b?.let { val o = ByteArrayOutputStream(); it.compress(Bitmap.CompressFormat.JPEG, q, o); it.recycle(); o.toByteArray() }
+        }
+    } catch (e: Exception) { null }
+
+    // ---- asking ----
+
+    private fun text(s: String) = JSONObject().put("text", s)
+
+    /**
+     * One question, answered in JSON; null when the answer was cut off or was no JSON. The careful models first
+     * ([hard]: the most careful one the key has), the next when one is busy or its share for the day is used.
+     */
+    private fun ask(ctx: Context, parts: List<JSONObject>, hard: Boolean): JSONObject? {
+        val key = Gemini.key(ctx); var quota = false; var net = 0; var bad = ""; var cut = false
+        val body = JSONObject().put("contents", JSONArray().put(JSONObject().put("role", "user").put("parts", JSONArray(parts))))
+            .put("generationConfig", JSONObject().put("temperature", if (hard) 0.3 else 0.0).put("maxOutputTokens", 65536).put("responseMimeType", "application/json")).toString().toByteArray()
+        for (model in (if (hard) listOf("gemini-pro-latest", "gemini-2.5-pro") else emptyList()) + listOf("gemini-flash-latest", "gemini-2.5-flash")) {
+            var tries = 0
+            while (tries++ < 3) {
+                hold()
+                val c = URL("$host/v1beta/models/$model:streamGenerateContent?alt=sse").openConnection() as HttpURLConnection
+                try {
+                    c.requestMethod = "POST"; c.doOutput = true; c.connectTimeout = 15000; c.readTimeout = 240000
+                    c.setRequestProperty("x-goog-api-key", key); c.setRequestProperty("Content-Type", "application/json"); c.setFixedLengthStreamingMode(body.size)
+                    c.outputStream.use { it.write(body) }
+                    val code = c.responseCode
+                    if (code == 200) {
+                        val sb = StringBuilder(); var end = ""
+                        c.inputStream.bufferedReader().useLines { for (l in it) { hold(); if (!l.startsWith("data:")) continue
+                            val o = try { JSONObject(l.substring(5).trim()) } catch (e: Exception) { continue }
+                            val x = o.optJSONArray("candidates")?.optJSONObject(0) ?: continue; x.optString("finishReason").takeIf { f -> f.isNotEmpty() }?.let { f -> end = f }
+                            x.optJSONObject("content")?.optJSONArray("parts")?.let { p -> for (i in 0 until p.length()) p.optJSONObject(i)?.let { y -> if (!y.optBoolean("thought")) sb.append(y.optString("text")) } } } }
+                        NoteText.obj(sb.toString())?.takeIf { end != "MAX_TOKENS" }?.let { return it }
+                        if (end == "MAX_TOKENS") return null
+                        cut = true; continue
+                    }
+                    val msg = try { c.errorStream?.bufferedReader()?.readText().orEmpty() } catch (e: Exception) { "" }
+                    if (code == 401 || code == 403 || (code == 400 && msg.contains("API key", true))) { if (model.contains("pro")) break; throw Stop("Google refused the Gemini key. Check it and try again.", true) }
+                    if (code == 429) { quota = true
+                        // "Try again in 34s" is a full minute; anything longer is the day's share.
+                        val s = Regex("\"retryDelay\"\\s*:\\s*\"(\\d+)").find(msg)?.groupValues?.get(1)?.toIntOrNull()
+                        if (s != null && s <= 75 && !msg.contains("PerDay") && tries < 3) { nap(s + 2); continue }; break }
+                    if (code >= 500 && tries < 3) { nap(4 * tries); continue }
+                    bad = "HTTP $code ${try { JSONObject(msg).optJSONObject("error")?.optString("message")?.take(140) } catch (e: Exception) { "" } ?: ""}"; break
+                } catch (e: java.io.IOException) { net++; if (tries < 3) nap(3 * tries) } finally { c.disconnect() }
+            }
+        }
+        if (cut) return null
+        if (quota) throw Stop("Today's free share of Gemini is used up. What is done is kept: tap to go on tomorrow.", true)
+        if (net > 0 && bad.isEmpty()) throw Stop("No internet. What is done is kept: tap to go on.", true)
+        throw Stop("Gemini could not answer ($bad)")
+    }
+
+    private fun nap(s: Int) { for (i in 0 until s * 4) { hold(); Thread.sleep(250) } }
+}

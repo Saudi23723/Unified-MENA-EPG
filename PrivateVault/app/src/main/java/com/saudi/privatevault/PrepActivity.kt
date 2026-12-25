@@ -130,6 +130,8 @@ class PrepActivity : BaseActivity() {
         val g = PrepUi.group(this)
         g.addView(PrepUi.row(this, "📐", 0xFF2D8CFF.toInt(), "Pens and instruments", "Ruler, plotter, protractor, dividers, compass, wind and calculator, on any figure or a blank sheet") { open(this, "tools") })
         PrepUi.rule(this, g, 70)
+        g.addView(PrepUi.row(this, "🎬", 0xFFFF375F.toInt(), "Video study notes", "Your videos written down and made into PDF lessons") { NotesActivity.open(this) })
+        PrepUi.rule(this, g, 70)
         g.addView(PrepUi.row(this, "📊", 0xFF34C759.toInt(), "My tests", PrepStore.exams(this).size.let { if (it == 0) "None yet" else PrepUi.s(it, "test") + " kept" }) { open(this, "results") })
         if (b.twice > 0) { PrepUi.rule(this, g, 70); g.addView(PrepUi.row(this, "⧉", 0xFFFF9F0A.toInt(), "Saved twice", "${PrepUi.s(b.twice, "older copy", "older copies")} in the study book, to be joined with the newer one") { join() }) }
         put(g)

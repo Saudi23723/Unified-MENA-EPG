@@ -828,4 +828,61 @@ class PensOnDeviceTest {
         ctx.startActivity(Intent(ctx, ManeuversActivity::class.java).putExtra(ManeuversActivity.EXTRA_ID, "steep").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)); rest(1200); val m = comes(ManeuversActivity::class.java); await<View>("its note", says("Look outside")); shot("f19_maneuver"); ui { m.finish() }
         val home = open(EfbHomeActivity::class.java); rest(1500); val card = await<View>("the way in") { it.tag == "prep" }; ui { card.requestRectangleOnScreen(Rect(0, 0, card.width, card.height), true) }; rest(500); anywhere<View>(words("Later"))?.let { tap(it); rest(700) }; shot("f20_home"); tap(card); comes(PrepActivity::class.java)
     }
+
+    /** A stand-in for Gemini on the device itself: it answers as the real one is asked to, and is out of its daily share once. */
+    private class Teacher(val sheet: String) : Thread() {
+        val sock = java.net.ServerSocket(0, 20, java.net.InetAddress.getByName("127.0.0.1")); val seen = java.util.concurrent.CopyOnWriteArrayList<String>(); @Volatile var poor = true; @Volatile var pics = 0; @Volatile var sound = 0
+        override fun run() { while (!sock.isClosed) try { sock.accept().use { s -> one(s) } } catch (e: Exception) { } }
+        private fun one(s: java.net.Socket) {
+            val i = java.io.DataInputStream(s.getInputStream().buffered()); @Suppress("DEPRECATION") val head = i.readLine() ?: return; var n = 0; while (true) { @Suppress("DEPRECATION") val l = i.readLine() ?: break; if (l.isEmpty()) break; if (l.startsWith("Content-Length:", true)) n = l.substringAfter(':').trim().toInt() }
+            val body = ByteArray(n).also { i.readFully(it) }.toString(Charsets.UTF_8); val parts = JSONObject(body).getJSONArray("contents").getJSONObject(0).getJSONArray("parts")
+            val ask = (0 until parts.length()).joinToString("") { parts.getJSONObject(it).optString("text") }
+            val kind = when { ask.startsWith("This is a piece of the sound") -> "first"; ask.contains("Below is a first draft") -> "second"; ask.startsWith("You are a careful flight instructor") -> "sheet"; ask.startsWith("You are checking") -> "review"; else -> "?" }
+            fun say(code: Int, b: String) { val x = b.toByteArray(); s.getOutputStream().run { write("HTTP/1.1 $code X\r\nContent-Type: text/event-stream\r\nContent-Length: ${x.size}\r\nConnection: close\r\n\r\n".toByteArray()); write(x); flush() } }
+            if (head.contains("-pro")) { say(429, "{\"error\":{\"code\":429,\"message\":\"quota GenerateRequestsPerDayPerProject\"}}"); return }
+            // The day's share runs out at the second piece, until tomorrow.
+            if (kind == "first" && poor && seen.count { it == "first" } >= 1) { say(429, "{\"error\":{\"code\":429,\"message\":\"PerDay\"}}"); return }
+            seen += kind
+            fun lines(ar: Boolean) = JSONArray().also { a -> val say = listOf("In a turn the lift leans over with the wings." to "بالـ turn قوة الـ Lift بتميل مع الـ wings.", "At 45 degrees of bank the load factor is 1.41." to "على 45° من الـ bank الـ load factor بصير 1.41.", "In the Skyhawk, enter at ${if (ar) 95 else 90} knots." to "بالـ Skyhawk ادخل على 95 kt.")
+                for (k in 0 until (if (seen.count { it == "first" } > 1) 11 else 68)) a.put(JSONObject().put("t", "%d:%02d".format(k * 7 / 60, k * 7 % 60)).put("e", "%d:%02d".format((k * 7 + 6) / 60, (k * 7 + 6) % 60)).put("en", say[k % 3].first + " Part $k.").apply { if (ar) put("ar", say[k % 3].second) }) }
+            val answer = when (kind) {
+                "first" -> { if ((0 until parts.length()).any { parts.getJSONObject(it).optJSONObject("inline_data")?.optString("mime_type") == "audio/mp4" }) sound++; JSONObject().put("lines", lines(false)).toString() }
+                "second" -> { pics = maxOf(pics, (0 until parts.length()).count { parts.getJSONObject(it).optJSONObject("inline_data")?.optString("mime_type") == "image/jpeg" }); JSONObject().put("lines", lines(true)).put("shows", JSONArray().put(JSONObject().put("t", "1:30").put("what", "load factor chart"))).toString() }
+                "sheet" -> sheet
+                else -> "{\"fixes\":[{\"path\":\"sections[0].h\",\"now\":\"What makes an airplane turn\",\"why\":\"\"},{\"path\":\"problems[2].steps[0].value\",\"now\":100}]}" }
+            // In pieces, as it streams.
+            say(200, answer.chunked(3000).joinToString("") { "data: " + JSONObject().put("candidates", JSONArray().put(JSONObject().put("content", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", it)))))) + "\n\n" } + "data: {\"candidates\":[{\"finishReason\":\"STOP\"}]}\n\n")
+        }
+    }
+
+    /** Study notes of a video, from its menu to the printed PDF and the captions, with a stand-in for Gemini. */
+    @Test fun notes() {
+        fun asset(n: String) = ins.context.assets.open(n).use { it.readBytes() }
+        File(ctx.filesDir, "notes").deleteRecursively(); val t = Teacher(String(asset("sheet.json"))); t.start(); VideoNotes.host = "http://127.0.0.1:${t.sock.localPort}"; prefs.edit().putString("gemini_key", "made-up-key").commit()
+        val items = ui { val f = VaultStore.addFolder("Turns", null); listOf("1 Turns and load factor.mp4", "2 Overbanking.mp4").map { n -> VaultStore.adopt(VaultStore.downloadTarget(n).apply { writeBytes(asset("clip.mp4")) }, n, "video/mp4", f.id) } }
+        val hub = open(PrepActivity::class.java); rest(900); ui { NotesActivity.one(hub, NotesActivity.localJob(items[0])) }; rest(700); shot("n01_ask")
+        tap(await<View>("start", { v -> v is android.widget.TextView && v.text.toString().equals("Make the notes", true) && v.isShown })); comes(NotesActivity::class.java); rest(1200); shot("n02_working")
+        fun job() = VideoNotes.jobs.first { it.id == items[0].id }
+        fun wait(s: VideoNotes.State, secs: Int) { for (i in 0 until secs * 2) { if (job().state == s) return; SystemClock.sleep(500) }; shot("n_stuck"); throw AssertionError("${job().state} ${job().step} instead of $s; asked ${t.seen}") }
+        wait(VideoNotes.State.FAIL, 120); rest(1200); shot("n03_share_used"); assertTrue(job().step, job().step.contains("free share")); assertEquals(listOf("first", "second"), t.seen.toList())
+        t.poor = false; tap(await<View>("go on", words("Go on"))); wait(VideoNotes.State.DONE, 180); rest(1500); shot("n04_ready")
+        note("asked: ${t.seen}, pictures ${t.pics}, sound ${t.sound}"); assertEquals(listOf("first", "second", "first", "second", "sheet", "review"), t.seen.toList().take(6)); assertEquals(8, t.pics); assertEquals(2, t.sound)
+        val pdf = VaultStore.fileOf(VaultStore.item(job().pdf)!!); assertEquals(items[0].folderId, VaultStore.item(job().pdf)!!.folderId)
+        val said = com.tom_roush.pdfbox.pdmodel.PDDocument.load(pdf).use { d -> note("pages ${d.numberOfPages}, ${pdf.length() / 1024} KB"); com.tom_roush.pdfbox.text.PDFTextStripper().getText(d) }
+        for (w in listOf("What makes an airplane turn", "Worked problems", "68.6 seconds", "Cessna 172 Skyhawk", "Everything that was said", "FAA-H-8083-25C, Figure 5-53", "From the video at 6:40", "1 / ")) assertTrue("in the PDF: $w", said.contains(w))
+        android.graphics.pdf.PdfRenderer(android.os.ParcelFileDescriptor.open(pdf, android.os.ParcelFileDescriptor.MODE_READ_ONLY)).use { r -> for (i in 0 until minOf(r.pageCount, 5)) r.openPage(i).use { p ->
+            val b = Bitmap.createBitmap(900, 900 * p.height / p.width, Bitmap.Config.ARGB_8888); b.eraseColor(-1); p.render(b, null, null, android.graphics.pdf.PdfRenderer.Page.RENDER_MODE_FOR_PRINT); File(File(ctx.getExternalFilesDir(null), "shots"), "n1${i}_page.jpg").outputStream().use { b.compress(Bitmap.CompressFormat.JPEG, 72, it) } } }
+        // The number heard two ways is marked, and the player shows the new captions at once.
+        val lines = NoteText.read(JSONArray(File(ctx.filesDir, "notes/${items[0].id}/lines.json").readText())); assertTrue(lines.any { "95" in it.unsure }); assertTrue("both pieces", lines.last().t > 500); assertEquals("in order", lines.map { it.t }.sorted(), lines.map { it.t })
+        ctx.startActivity(Intent(ctx, VideoPlayerActivity::class.java).putExtra(Viewers.EXTRA_ID, items[0].id).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)); comes(VideoPlayerActivity::class.java)
+        await<View>("the caption", says("the lift leans over")); shot("n20_captions"); ui { now().finish() }
+        // Both of the folder in one PDF.
+        ctx.startActivity(Intent(ctx, NotesActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)); val list = comes(NotesActivity::class.java); rest(700)
+        val set = items[0].folderId + "|Turns"; VideoNotes.start(ctx, items.map { NotesActivity.localJob(it, set) })
+        for (i in 0 until 400) { if (VideoNotes.whole(ctx, set).isNotEmpty()) break; SystemClock.sleep(500) }; rest(1500); shot("n30_folder")
+        val all = VaultStore.item(VideoNotes.whole(ctx, set)) ?: throw AssertionError("no PDF of the folder: ${VideoNotes.jobs.map { it.state.name + it.step }}")
+        fun count(f: File) = com.tom_roush.pdfbox.pdmodel.PDDocument.load(f).use { it.numberOfPages }
+        assertEquals(VideoNotes.jobs.filter { it.set == set }.sumOf { count(VaultStore.fileOf(VaultStore.item(it.pdf)!!)) }, count(VaultStore.fileOf(all)))
+        ui { NotesActivity.read(list, all.id) }; rest(3500); shot("n31_pdf"); t.sock.close()
+    }
 }

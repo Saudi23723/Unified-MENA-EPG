@@ -349,11 +349,14 @@ class LaptopActivity : BaseActivity() {
     private fun showMenu(e: Entry, anchor: View) {
         val popup = PopupMenu(this, anchor)
         if (e is Entry.FileEntry) popup.menu.add(0, 1, 0, R.string.download_to_phone)
+        val videos = when (e) { is Entry.FileEntry -> listOf(e.item); is Entry.FolderEntry -> subtree(e.folder.id).let { ids -> items.filter { it.folderId in ids } } }.filter { it.kind == Kind.VIDEO }
+        if (videos.isNotEmpty()) popup.menu.add(0, 3, 0, if (e is Entry.FileEntry) R.string.notes_pdf else R.string.notes_pdf_folder)
         popup.menu.add(0, 2, 1, R.string.cloud_delete)
         popup.setOnMenuItemClickListener {
             when (it.itemId) {
                 1 -> (e as? Entry.FileEntry)?.let { f -> downloadToPhone(f.item) }
                 2 -> confirmDelete(e)
+                3 -> if (e is Entry.FolderEntry) NotesActivity.cloud(this, e.folder.name, e.folder.id, videos) else NotesActivity.one(this, NotesActivity.cloudJob(videos[0]))
             }
             true
         }
