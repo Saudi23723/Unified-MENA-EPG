@@ -18,7 +18,6 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.lifecycle.lifecycleScope
-import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import coil.load
 import kotlinx.coroutines.Dispatchers
@@ -48,7 +47,7 @@ class SearchActivity : BaseActivity() {
             hint = "Search channels, movies and series…"; setSingleLine(); textSize = 22f
             setBackgroundResource(R.drawable.edit_bg); setPadding((20 * d).toInt(), 0, (20 * d).toInt(), 0)
             imeOptions = EditorInfo.IME_ACTION_SEARCH
-            setOnEditorActionListener { _, _, _ -> hideKeyboard(); firstResult()?.requestFocus(); true }
+            setOnEditorActionListener { _, _, _ -> hideKeyboard(); toResults(); true }
         }
         col.addView(box, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (60 * d).toInt()))
         info = TextView(this).apply { textSize = 15f; setTextColor(getColor(R.color.text2)); setPadding((6 * d).toInt(), (10 * d).toInt(), 0, 0); text = "Type 3 letters or more" }
@@ -90,7 +89,11 @@ class SearchActivity : BaseActivity() {
 
     private fun hideKeyboard() = (getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager).hideSoftInputFromWindow(box.windowToken, 0)
 
-    private fun firstResult(): View? = listOf(live, progs, movies, series).sortedBy { it.order }.firstOrNull { it.items.isNotEmpty() }?.rv?.getChildAt(0)
+    /** to the first row that found something, on the one that was lit there last */
+    private fun toResults(): Boolean {
+        val r = listOf(live, progs, movies, series).sortedBy { it.order }.firstOrNull { it.items.isNotEmpty() } ?: return false
+        r.rv.jump(r.rv.lit.coerceAtLeast(0)); return true
+    }
 
     // every title made searchable once (accents and capitals taken off), not again for each letter typed
     @Volatile private var idxMovies: List<Pair<String, VodItem>> = emptyList()
@@ -138,7 +141,9 @@ class SearchActivity : BaseActivity() {
         }
     }
 
-    private class Item(val name: String, val image: String, val channel: Channel?, val vod: VodItem?, val series: Boolean, val sub: String = "")
+    private class Item(val name: String, val image: String, val channel: Channel?, val vod: VodItem?, val series: Boolean, val sub: String = "") {
+        fun same(o: Item?) = o != null && name == o.name && channel?.id == o.channel?.id && vod?.id == o.vod?.id && series == o.series && sub == o.sub
+    }
 
     private fun open(it: Item) {
         it.channel?.let { c ->
@@ -152,7 +157,7 @@ class SearchActivity : BaseActivity() {
     override fun dispatchKeyEvent(e: KeyEvent): Boolean {
         // ▼ from the search box goes to the first results row
         if (e.action == KeyEvent.ACTION_DOWN && e.keyCode == KeyEvent.KEYCODE_DPAD_DOWN && box.hasFocus()) {
-            firstResult()?.let { hideKeyboard(); it.requestFocus(); return true }
+            if (toResults()) { hideKeyboard(); return true }
         }
         return super.dispatchKeyEvent(e)
     }
@@ -161,7 +166,7 @@ class SearchActivity : BaseActivity() {
     private inner class Row(val kind: Int) {
         var items: List<Item> = emptyList()
         var order = 0
-        lateinit var rv: RecyclerView
+        lateinit var rv: RemoteList
         lateinit var title: TextView
         lateinit var name: String
         private val adapter = object : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
@@ -203,15 +208,22 @@ class SearchActivity : BaseActivity() {
                 textSize = 18f; setTypeface(typeface, Typeface.BOLD); setTextColor(getColor(R.color.accent))
                 setPadding((6 * d).toInt(), (20 * d).toInt(), 0, (8 * d).toInt()); visibility = View.GONE
             }
-            rv = RecyclerView(this@SearchActivity).apply {
-                layoutManager = LinearLayoutManager(this@SearchActivity, LinearLayoutManager.HORIZONTAL, false)
+            rv = RemoteList(this@SearchActivity).apply {
+                across = true
                 adapter = this@Row.adapter; visibility = View.GONE; clipToPadding = false; setPadding(0, 0, (200 * d).toInt(), 0)
             }
             col.addView(title); col.addView(rv, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         }
 
         fun set(l: List<Item>) {
-            items = l; adapter.notifyDataSetChanged(); rv.scrollToPosition(0)
+            // the same words are searched again when the movies, the series or the guides have come in behind the screen:
+            // what is lit stays lit (owner, 25 Dec 2026: the row went back to its start and nothing was lit)
+            if (l.size != items.size || l.indices.any { !l[it].same(items[it]) }) {
+                val lit = items.getOrNull(rv.lit).takeIf { rv.hasFocus() }
+                val to = l.indexOfFirst { it.same(lit) }.coerceAtLeast(0)
+                rv.keep({ to }) { items = l; adapter.notifyDataSetChanged() }
+                if (!rv.hasFocus()) rv.scrollToPosition(0)
+            }
             title.text = "$name   ${l.size}"
             title.visibility = if (l.isEmpty()) View.GONE else View.VISIBLE
             rv.visibility = title.visibility

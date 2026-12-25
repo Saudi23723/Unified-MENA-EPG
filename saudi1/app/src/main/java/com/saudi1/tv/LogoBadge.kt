@@ -13,9 +13,10 @@ import coil.load
 /** A channel with no logo, or a logo that does not load, still gets one (owner, 1 Dec 2026: "make sure you include
  *  all logos"): a neat rounded tile in a colour of its own with the channel's short name, drawn on the TV itself. */
 class LogoBadge(name: String) : Drawable() {
-    private val text = short(name)
-    private val bg = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = brand(text) ?: COLORS[Math.floorMod(text.hashCode(), COLORS.size)] }
-    private val fg = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFFFFFFF.toInt(); typeface = Typeface.create("sans-serif-condensed", Typeface.BOLD); textAlign = Paint.Align.CENTER }
+    private val tile = tileOf(name)
+    private val text = tile.text
+    private val bg = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = tile.color }
+    private val fg = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFFFFFFF.toInt(); typeface = face; textAlign = Paint.Align.CENTER }
     private val r = RectF()
 
     override fun draw(c: Canvas) {
@@ -39,7 +40,14 @@ class LogoBadge(name: String) : Drawable() {
     override fun setColorFilter(cf: ColorFilter?) { fg.colorFilter = cf }
     @Deprecated("Deprecated in Java") override fun getOpacity() = PixelFormat.TRANSLUCENT
 
+    private class Tile(val text: String, val color: Int)
+
     companion object {
+        private val face by lazy { Typeface.create("sans-serif-condensed", Typeface.BOLD) }
+        /** a name's tile, worked out once (owner, 25 Dec 2026: lag in the channel list): a dozen searches in the name,
+         *  for every row, each time it came by */
+        private val tiles = android.util.LruCache<String, Tile>(1500)
+        private fun tileOf(name: String): Tile = tiles.get(name) ?: short(name).let { t -> Tile(t, brand(t) ?: COLORS[Math.floorMod(t.hashCode(), COLORS.size)]) }.also { tiles.put(name, it) }
         private val COLORS = intArrayOf(0xFF2563EB.toInt(), 0xFF7C3AED.toInt(), 0xFFDB2777.toInt(), 0xFFDC2626.toInt(), 0xFFEA580C.toInt(),
             0xFF0D9488.toInt(), 0xFF059669.toInt(), 0xFF4F46E5.toInt(), 0xFF9333EA.toInt(), 0xFF0284C7.toInt())
         /** the channel's own colour where it has one (owner, 2 Dec 2026, Up1's Mozaik group: "nice colours"):
@@ -75,9 +83,10 @@ class LogoBadge(name: String) : Drawable() {
         private val SC = "ᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴘǫʀꜱᴛᴜᴠᴡʏᴢ"; private val PL = "abcdefghijklmnopqrstuvwyz"
         // + Up1's Mozaik group (owner, 2 Dec 2026: "beIN Mozaik and tabii Spor Mozaik like the others"): all name tiles
         private val loopGroup = Regex("shoof|noor\\s*play|solo\\s*sport|on\\s*demand|mozaik")
+        private val loops = java.util.concurrent.ConcurrentHashMap<String, Boolean>()
         fun loop(c: Channel): Boolean {
-            val g = (Api.group(c.group)?.name ?: return false).map { ch -> SC.indexOf(ch).let { i -> if (i >= 0) PL[i] else ch } }.joinToString("").lowercase()
-            return loopGroup.containsMatchIn(g)
+            val n = Api.group(c.group)?.name ?: return false
+            return loops[n] ?: loopGroup.containsMatchIn(n.map { ch -> SC.indexOf(ch).let { i -> if (i >= 0) PL[i] else ch } }.joinToString("").lowercase()).also { loops[n] = it }
         }
         /** a channel: its logo, or the name tile (no logo, a stand-in picture, or a loop group) */
         fun into(v: ImageView, c: Channel, w: Int = 124, h: Int = 80) = into(v, if (loop(c)) "" else c.logo, c.name, w, h)

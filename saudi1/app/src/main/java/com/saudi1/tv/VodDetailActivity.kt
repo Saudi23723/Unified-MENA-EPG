@@ -316,8 +316,8 @@ class VodDetailActivity : BaseActivity() {
             head.addView(title, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)); head.addView(count)
             box.addView(head, LinearLayout.LayoutParams(dm().widthPixels - dp(88), ViewGroup.LayoutParams.WRAP_CONTENT))
             val cardW = dp(262); val cardH = cardW * 9 / 16 + dp(3) + dp(36)
-            val hg: RecyclerView = if (isTouch) RecyclerView(this@VodDetailActivity).apply {
-                layoutManager = androidx.recyclerview.widget.LinearLayoutManager(this@VodDetailActivity, RecyclerView.HORIZONTAL, false)
+            val hg: RecyclerView = if (isTouch) RemoteList(this@VodDetailActivity).apply {
+                across = true
                 clipToPadding = false; clipChildren = false; setPadding(dp(10), dp(13), dp(44), dp(13)); itemAnimator = null
                 overScrollMode = View.OVER_SCROLL_NEVER
                 addItemDecoration(object : RecyclerView.ItemDecoration() {

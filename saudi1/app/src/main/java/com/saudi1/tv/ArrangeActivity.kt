@@ -10,7 +10,6 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.lifecycle.lifecycleScope
-import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -31,8 +30,8 @@ class ArrangeActivity : BaseActivity() {
     private var gMove = -1
     private var cMove = -1
     private val moveBg by lazy { android.graphics.drawable.GradientDrawable().apply { cornerRadius = 10 * d; setColor(getColor(R.color.accent)) } }
-    private lateinit var gRv: RecyclerView
-    private lateinit var cRv: RecyclerView
+    private lateinit var gRv: RemoteList
+    private lateinit var cRv: RemoteList
     private lateinit var cTitle: TextView
     private val tabs = ArrayList<TextView>()
     private val gAd = GroupAdapter()
@@ -53,8 +52,8 @@ class ArrangeActivity : BaseActivity() {
                 setTextColor(android.content.res.ColorStateList(arrayOf(intArrayOf(android.R.attr.state_focused), intArrayOf()),
                     intArrayOf(getColor(R.color.textOnFocus), getColor(R.color.text)))); setPadding(px(18), px(8), px(18), px(8))
                 setOnClickListener { pick(i) }
-                // a tab switches on focus only when the remote really goes there, never while a jump scrolls the list
-                setOnFocusChangeListener { _, f -> if (f && tab != i && !jumping) pick(i) }
+                // a tab switches on focus: the remote really went there (RemoteList never lets the light out by itself)
+                setOnFocusChangeListener { _, f -> if (f && tab != i) pick(i) }
             }
             tabs.add(v)
             tabRow.addView(v, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = px(10) })
@@ -65,10 +64,10 @@ class ArrangeActivity : BaseActivity() {
             textSize = 13f; setTextColor(0xFF9AA3AF.toInt()); setPadding(0, 0, 0, px(8))
         })
         val cols = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        gRv = RecyclerView(this).apply { layoutManager = LinearLayoutManager(context); adapter = gAd; itemAnimator = null; clipToPadding = false; setPadding(0, 0, 0, px(120)) }
+        gRv = RemoteList(this).apply { adapter = gAd; clipToPadding = false; setPadding(0, 0, 0, px(120)) }
         val right = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(px(16), 0, 0, 0) }
         cTitle = TextView(this).apply { textSize = 16f; setTextColor(getColor(R.color.accent)); setTypeface(typeface, Typeface.BOLD); setPadding(px(6), 0, 0, px(6)) }
-        cRv = RecyclerView(this).apply { layoutManager = LinearLayoutManager(context); adapter = cAd; itemAnimator = null; clipToPadding = false; setPadding(0, 0, 0, px(120)) }
+        cRv = RemoteList(this).apply { adapter = cAd; clipToPadding = false; setPadding(0, 0, 0, px(120)) }
         right.addView(cTitle); right.addView(cRv, LinearLayout.LayoutParams(-1, -1))
         cols.addView(gRv, LinearLayout.LayoutParams(0, -1, 1f))
         cols.addView(right, LinearLayout.LayoutParams(0, -1, 1.2f))
@@ -118,8 +117,8 @@ class ArrangeActivity : BaseActivity() {
             }
         }
         cTitle.text = groups[i].second + "  ·  " + chans.size + " channels"
-        cAd.notifyDataSetChanged(); cRv.scrollToPosition(0)
-        cRv.post { cRv.findViewHolderForAdapterPosition(0)?.itemView?.requestFocus() }
+        cAd.notifyDataSetChanged()
+        if (chans.isNotEmpty()) cRv.jump(0)
         gAd.notifyItemChanged(i)
     }
 
@@ -185,25 +184,8 @@ class ArrangeActivity : BaseActivity() {
         "📰", "⚽", "🏀", "🏈", "⚾", "🏒", "🎾", "⛳", "🏏", "🥊", "🤼", "🏎", "🏇", "🎬", "🎞", "📺",
         "🧸", "🕌", "📻", "🎵", "🎤", "🍿", "👑", "💎", "❤️", "✅")
 
-    private var jumping = false
-    /** ◀: to the first group, ◀ again: to the last (owner, 26 Nov / 1 Dec 2026). The focus is moved only once the
-     *  target row is on screen; while the list scrolls the tabs ignore the focus (they used to take it and switch). */
-    private fun jump(to0: Int) {
-        if (groups.isEmpty()) return
-        val to = to0.coerceIn(0, groups.size - 1)
-        jumping = true
-        gRv.stopScroll()
-        (gRv.layoutManager as LinearLayoutManager).scrollToPositionWithOffset(to, px(40))
-        fun focus(tries: Int) {
-            val v = gRv.findViewHolderForAdapterPosition(to)?.itemView
-            when {
-                v != null -> { v.requestFocus(); gRv.post { jumping = false } }
-                tries > 0 -> gRv.postDelayed({ focus(tries - 1) }, 30)
-                else -> { (gRv.layoutManager as LinearLayoutManager).findViewByPosition(to)?.requestFocus() ?: gRv.getChildAt(0)?.requestFocus(); jumping = false }
-            }
-        }
-        gRv.post { focus(20) }
-    }
+    /** ◀: to the first group, ◀ again: to the last (owner, 26 Nov / 1 Dec 2026) */
+    private fun jump(to: Int) { if (groups.isNotEmpty()) gRv.jump(to) }
 
     /** carry the group from one place to another (the row keeps the focus while it moves) */
     private fun move(from: Int, to0: Int): Int {
@@ -211,7 +193,7 @@ class ArrangeActivity : BaseActivity() {
         val l = groups.toMutableList(); val g = l.removeAt(from); l.add(to, g); groups = l
         if (open == from) open = to else if (open in minOf(from, to)..maxOf(from, to)) open += if (to > from) -1 else 1
         gAd.notifyItemMoved(from, to); gAd.notifyItemChanged(to)
-        gRv.scrollToPosition(to); gRv.post { gRv.findViewHolderForAdapterPosition(to)?.itemView?.requestFocus() }
+        gRv.jump(to)
         saveGroups()
         return to
     }
@@ -234,7 +216,7 @@ class ArrangeActivity : BaseActivity() {
         val l = chans as? MutableList<Channel> ?: return from
         val c = l.removeAt(from); l.add(to, c)
         cAd.notifyItemMoved(from, to); cAd.notifyItemChanged(to)
-        cRv.scrollToPosition(to); cRv.post { cRv.findViewHolderForAdapterPosition(to)?.itemView?.requestFocus() }
+        cRv.jump(to)
         if (open >= 0) { Arrange.setChanOrder(groups[open].first, chans.map { it.id.toString() }); Api.groups = emptyList() }
         return to
     }
@@ -333,7 +315,9 @@ class ArrangeActivity : BaseActivity() {
             v.setOnKeyListener { _, k, e ->
                 if (e.action == KeyEvent.ACTION_DOWN && k == KeyEvent.KEYCODE_MENU) { val i = h.bindingAdapterPosition; if (i >= 0) chanMenu(i); true }
                 else if (e.action == KeyEvent.ACTION_DOWN && k == KeyEvent.KEYCODE_DPAD_LEFT && open >= 0) {
-                    gRv.findViewHolderForAdapterPosition(open)?.itemView?.requestFocus(); true
+                    gRv.jump(open); true
+                } else if (e.action == KeyEvent.ACTION_DOWN && k == KeyEvent.KEYCODE_DPAD_UP && h.bindingAdapterPosition == 0) {
+                    tabs[tab].requestFocus(); true      // the open tab (the nearest one above was another, and it switched to it)
                 } else false
             }
             return h

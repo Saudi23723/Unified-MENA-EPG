@@ -11,7 +11,6 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.lifecycle.lifecycleScope
-import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -62,8 +61,8 @@ class SportsActivity : BaseActivity() {
             text = "Loading the matches…  ·  times in your clock (" + java.util.TimeZone.getDefault().id + ")"
         }
         col.addView(info)
-        val rv = RecyclerView(this).apply {
-            layoutManager = LinearLayoutManager(this@SportsActivity); adapter = this@SportsActivity.adapter
+        val rv = RemoteList(this).apply {
+            light = { it.itemView.findViewById<View>(R.id.row).requestFocus() }; adapter = this@SportsActivity.adapter
             clipToPadding = false; setPadding(0, 0, 0, (120 * d).toInt())
         }
         col.addView(rv, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))

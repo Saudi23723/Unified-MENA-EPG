@@ -14,7 +14,6 @@ import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
-import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import coil.load
 import kotlinx.coroutines.Dispatchers
@@ -30,7 +29,7 @@ class VodActivity : BaseActivity() {
     private var items: List<VodItem> = emptyList()
     private var current = ""
     private var loadJob: Job? = null
-    private lateinit var catsRv: RecyclerView
+    private lateinit var catsRv: RemoteList
     // the TV grid (remote: one row at a time, the focused row stays at the same height); on a phone or tablet a
     // plain touch grid: the TV grid lays each column out on its own while a finger scrolls, so the posters slid
     // apart and left gaps (owner, 18 Nov 2026: "I move everything with my finger")
@@ -111,12 +110,9 @@ class VodActivity : BaseActivity() {
             }
             parent.removeViewAt(i); parent.addView(grid, i)
         }
-        // smooth ▲▼: the rows just off screen are always laid out, so the focus moves one row and the list glides
-        // there (no jump to a far position); no change animations that make the focus hop while a list updates
-        catsRv.layoutManager = object : LinearLayoutManager(this) {
-            override fun calculateExtraLayoutSpace(st: RecyclerView.State, extra: IntArray) { val h = height; extra[0] = h / 2; extra[1] = h / 2 }
-        }
-        catsRv.adapter = catAdapter; catsRv.itemAnimator = null
+        // the groups: ▲▼ as in Live TV (RemoteList), a new press at the end goes round to the other end
+        catsRv.round = true
+        catsRv.adapter = catAdapter
         // Google TV's own grid: ▲▼ move the focus one row and the list glides so the focused row stays in view
         // at the same height; held keys move steadily (no jumps, no stalls)
         tvGrid?.apply {
@@ -156,7 +152,7 @@ class VodActivity : BaseActivity() {
         // (owner, 9 Dec 2026, "A + C": Continue watching is the first thing seen when there is something to go on with)
         val startAt = if (hasResume) 1 else if (favs().isNotEmpty()) 2 else 1
         open(cats[startAt])
-        catsRv.post { catsRv.findViewHolderForAdapterPosition(startAt)?.itemView?.requestFocus() }
+        catsRv.jump(startAt)
         lifecycleScope.launch {
             val c = withContext(Dispatchers.IO) { try { Vod.cats(series) } catch (e: Exception) { null } }
             if (c == null) { android.widget.Toast.makeText(this@VodActivity, "Could not load the groups", android.widget.Toast.LENGTH_LONG).show(); return@launch }
@@ -166,17 +162,16 @@ class VodActivity : BaseActivity() {
             if (items.isEmpty() && current == RESUME && c.isNotEmpty()) {
                 val first = 4
                 open(cats[first])
-                (catsRv.layoutManager as LinearLayoutManager).scrollToPositionWithOffset(first, 120)
-                catsRv.post { catsRv.findViewHolderForAdapterPosition(first)?.itemView?.requestFocus() }
+                catsRv.jump(first)
             }
             // the groups themselves checked with the provider now and then
             // (every 10 minutes, was 3 hours: owner, 5 Dec 2026 "new movie and series groups don't come at once")
             if (Vod.catsAge(series) > 5 * 60_000L) {
                 val n = withContext(Dispatchers.IO) { try { Vod.cats(series, true) } catch (e: Exception) { null } }
                 if (n != null && n.isNotEmpty() && (n.size != c.size || n.indices.any { n[it].id != c[it].id || n[it].name != c[it].name })) {
-                    val focused = catsRv.focusedChild?.let { catsRv.getChildAdapterPosition(it) } ?: -1
-                    cats = fixed + Arrange.vod(series, n); catAdapter.notifyDataSetChanged()
-                    if (focused >= 0) catsRv.post { catsRv.findViewHolderForAdapterPosition(focused.coerceAtMost(cats.size - 1))?.itemView?.requestFocus() }
+                    val lit = cats.getOrNull(catsRv.lit)?.id
+                    val fresh = fixed + withContext(Dispatchers.IO) { Arrange.vod(series, n) }
+                    catsRv.keep({ cats.indexOfFirst { it.id == lit } }) { cats = fresh; catAdapter.notifyDataSetChanged() }
                 }
             }
             // the whole catalogue read once behind the screen: every group then opens at once, and Favorites know the newest episode
@@ -651,6 +646,15 @@ class VodActivity : BaseActivity() {
         if (v != null) v.requestFocus() else tvGrid?.setSelectedPositionSmooth(pos) ?: grid.smoothScrollToPosition(pos)
     }
 
+    /** the poster below / above on a box or tablet with a remote (it has no Google TV grid): the next row is brought in
+     *  here and now. Left to Android, ▼ kept pressed got ahead of the rows and fell out into the groups on the left
+     *  (owner, 25 Dec 2026). */
+    private fun stepTo(from: View, to: Int, d: Int) {
+        var v = grid.findViewHolderForAdapterPosition(to)?.itemView
+        if (v == null) { grid.stopScroll(); grid.scrollBy(0, d * (from.height + (12 * resources.displayMetrics.density).toInt())); v = grid.findViewHolderForAdapterPosition(to)?.itemView }
+        if (v != null) v.requestFocus() else moveTo(to)
+    }
+
     /** the end of the list goes round to the first row (same column): the focus is held on the posters
      *  until that row is built, so it never falls to the groups on the left */
     private fun wrapGrid(pos: Int) {
@@ -661,11 +665,6 @@ class VodActivity : BaseActivity() {
             if (n < 10) grid.postDelayed({ tryFocus(n + 1) }, 25)
         }
         grid.post { tryFocus(0) }
-    }
-
-    private fun wrapCats(pos: Int) {
-        (catsRv.layoutManager as LinearLayoutManager).scrollToPositionWithOffset(pos, 0)
-        catsRv.post { catsRv.findViewHolderForAdapterPosition(pos)?.itemView?.requestFocus() }
     }
 
     /** ▶ from the groups into the posters (owner, 9 Dec 2026: "I can't go right"): the first poster was taken only
@@ -685,10 +684,7 @@ class VodActivity : BaseActivity() {
     }
 
     private fun focusCats() {
-        val i = cats.indexOfFirst { it.id == current }.coerceAtLeast(0)
-        catsRv.layoutManager?.findViewByPosition(i)?.requestFocus() ?: run {
-            catsRv.scrollToPosition(i); catsRv.post { catsRv.layoutManager?.findViewByPosition(i)?.requestFocus() }
-        }
+        catsRv.jump(cats.indexOfFirst { it.id == current }.coerceAtLeast(0))
     }
 
     inner class CatAdapter : RecyclerView.Adapter<CatAdapter.H>() {
@@ -703,14 +699,7 @@ class VodActivity : BaseActivity() {
             h.itemView.setOnClickListener { open(c) }
             h.itemView.setOnKeyListener { _, k, e ->
                 if (e.action != KeyEvent.ACTION_DOWN) return@setOnKeyListener false
-                val p = h.bindingAdapterPosition
-                when {
-                    k == KeyEvent.KEYCODE_DPAD_RIGHT && items.isNotEmpty() -> { focusGrid(); true }
-                    // the end of the groups goes round to the first one, and ▲ on the first to the last (like Live TV)
-                    k == KeyEvent.KEYCODE_DPAD_DOWN && p == cats.size - 1 -> { wrapCats(0); true }
-                    k == KeyEvent.KEYCODE_DPAD_UP && p == 0 -> { wrapCats(cats.size - 1); true }
-                    else -> false
-                }
+                if (k == KeyEvent.KEYCODE_DPAD_RIGHT && items.isNotEmpty()) { focusGrid(); true } else false
             }
         }
     }
@@ -770,9 +759,9 @@ class VodActivity : BaseActivity() {
                 when (k) {
                     // the last row goes round to the first one (same column), like the lists
                     // ▼: the next row is the grid's own move; the last row goes round to the first row (same column)
-                    KeyEvent.KEYCODE_DPAD_DOWN -> { if (p + cols < items.size) false else if (p / cols < (items.size - 1) / cols) { moveTo(items.size - 1); true } else { wrapGrid(p % cols); true } }
+                    KeyEvent.KEYCODE_DPAD_DOWN -> { if (p + cols < items.size) { if (tvGrid != null) false else { stepTo(h.itemView, p + cols, 1); true } } else if (p / cols < (items.size - 1) / cols) { moveTo(items.size - 1); true } else { if (e.repeatCount == 0) wrapGrid(p % cols); true } }
                     // the first row: ▲ goes up to the sort button only on a new press (holding ▲ stops on the posters)
-                    KeyEvent.KEYCODE_DPAD_UP -> { if (p - cols >= 0) false else { if (e.repeatCount == 0) { sortCol = p % cols; findViewById<View>(R.id.vodSort).requestFocus() }; true } }
+                    KeyEvent.KEYCODE_DPAD_UP -> { if (p - cols >= 0) { if (tvGrid != null) false else { stepTo(h.itemView, p - cols, -1); true } } else { if (e.repeatCount == 0) { sortCol = p % cols; findViewById<View>(R.id.vodSort).requestFocus() }; true } }
                     KeyEvent.KEYCODE_DPAD_RIGHT -> { if (p % cols < cols - 1 && p + 1 < items.size) false else true }
                     KeyEvent.KEYCODE_DPAD_LEFT -> { if (p % cols > 0) false else { focusCats(); true } }
                     KeyEvent.KEYCODE_MENU -> { sortDialog(); true }

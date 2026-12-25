@@ -43,8 +43,8 @@ import java.util.Locale
 class LiveActivity : BaseActivity() {
     private lateinit var playerView: PlayerView
     private lateinit var player: ExoPlayer
-    private lateinit var groupsRv: RecyclerView
-    private lateinit var channelsRv: RecyclerView
+    private lateinit var groupsRv: RemoteList
+    private lateinit var channelsRv: RemoteList
     private lateinit var groupsPanel: View
     private lateinit var browse: View
     private lateinit var rightCol: View
@@ -53,7 +53,7 @@ class LiveActivity : BaseActivity() {
     private lateinit var banner: View
     private lateinit var fullClock: TextView
     private lateinit var epgPanel: View
-    private lateinit var epgList: RecyclerView
+    private lateinit var epgList: RemoteList
     private lateinit var toastV: TextView
 
     private var group: Group? = null
@@ -104,13 +104,12 @@ class LiveActivity : BaseActivity() {
         epgList = findViewById(R.id.epgList)
         toastV = findViewById(R.id.toast)
 
-        groupsRv.layoutManager = LinearLayoutManager(this)
-        groupsRv.adapter = groupAdapter
-        channelsRv.layoutManager = LinearLayoutManager(this)
-        channelsRv.adapter = channelAdapter
-        channelsRv.setItemViewCacheSize(20)
-        epgList.layoutManager = LinearLayoutManager(this)
-        epgList.adapter = guideAdapter
+        // ▲▼ in these lists: RemoteList. A new press at the end goes round to the other end, a held one stops there
+        groupsRv.round = true; groupsRv.adapter = groupAdapter
+        channelsRv.round = true; channelsRv.adapter = channelAdapter
+        // a list with nothing in it (Favorites): ◀ still opens the groups
+        channelsRv.setOnKeyListener { _, k, e -> if (k == KeyEvent.KEYCODE_DPAD_LEFT && e.action == KeyEvent.ACTION_DOWN && channelsRv.isFocused) { openGroups(); true } else false }
+        epgList.light = { it.itemView.findViewById<View>(R.id.row).requestFocus() }; epgList.adapter = guideAdapter
         findViewById<RecyclerView>(R.id.programs).apply {
             layoutManager = LinearLayoutManager(this@LiveActivity); adapter = programAdapter; isFocusable = false
         }
@@ -272,7 +271,7 @@ class LiveActivity : BaseActivity() {
         }
         if (Api.groups.isEmpty()) { toast("Could not load the channels"); return }
         started = true; seen = Api.groups
-        groupAdapter.notifyDataSetChanged()
+        groupAdapter.show(Api.groups)
         fun ok(c: Channel?) = c?.takeIf { ch -> !Parental.isLocked(ch.group, Api.group(ch.group)?.name ?: "") }
         val asked = if (intent.hasExtra("channel")) ok(Api.byId[intent.getIntExtra("channel", 0)]) else null
         // a guide screen (Sports today) is never "the last channel": Live TV opens on the real channels
@@ -307,17 +306,25 @@ class LiveActivity : BaseActivity() {
         }
     }
 
+    /** the lists were built again (every 15 minutes, back from Arrange, a new day's channels): shown at once, and the
+     *  group and the channel that are lit stay lit, wherever they are now (owner, 25 Dec 2026: the light was gone) */
     private fun refreshLists() {
-        seen = Api.groups
+        val gs = Api.groups; if (gs.isEmpty()) return
+        seen = gs
         val gid = group?.id; val fid = focused?.id
-        groupAdapter.notifyDataSetChanged()
+        val litG = groupAdapter.items.getOrNull(groupsRv.lit)?.id
+        groupsRv.keep({ groupAdapter.items.indexOfFirst { it.id == litG } }) { groupAdapter.show(gs) }
+        if (fid != null) focused = Api.byId[fid] ?: focused
+        playing = playing?.let { Api.byId[it.id] ?: it }
         val g = Api.group(gid) ?: return
         group = g
         if (searchQ != null) { searchRun(searchQ ?: ""); return }
-        channelAdapter.items = g.channels
-        channelAdapter.notifyDataSetChanged()
-        if (fid != null) focused = Api.byId[fid]
-        playing = playing?.let { Api.byId[it.id] ?: it }
+        findViewById<TextView>(R.id.groupName).text = g.name
+        findViewById<TextView>(R.id.groupCount).text = g.channels.size.toString()
+        if (channelAdapter.same(g.channels)) channelAdapter.swap(g.channels)     // nothing new in this group: nothing moves
+        else channelsRv.keep({ channelAdapter.items.indexOfFirst { it.id == fid } }) { channelAdapter.show(g.channels) }
+        // back from another screen with nothing lit: the list takes the light again
+        if (!full && currentFocus == null) focusChannel(focused)
     }
 
     private fun showGroup(g: Group, select: Channel? = null) {
@@ -327,16 +334,13 @@ class LiveActivity : BaseActivity() {
         if (g.id != Api.DASH) Prefs.lastGroup = g.id
         findViewById<TextView>(R.id.groupName).text = g.name
         findViewById<TextView>(R.id.groupCount).text = g.channels.size.toString()
-        channelAdapter.items = g.channels
-        channelAdapter.notifyDataSetChanged()
+        channelAdapter.show(g.channels)
         focusChannel(select)
-        groupAdapter.notifyDataSetChanged()
+        groupAdapter.notifyDataSetChanged()     // the mark of the open group
     }
 
     private fun focusChannel(c: Channel?) {
-        val pos = c?.let { s -> channelAdapter.items.indexOfFirst { it.id == s.id } }?.takeIf { it >= 0 } ?: 0
-        (channelsRv.layoutManager as LinearLayoutManager).scrollToPositionWithOffset(pos, 120)
-        channelsRv.post { channelsRv.findViewHolderForAdapterPosition(pos)?.itemView?.requestFocus() ?: channelsRv.requestFocus() }
+        channelsRv.jump(c?.let { s -> channelAdapter.items.indexOfFirst { it.id == s.id } }?.takeIf { it >= 0 } ?: 0)
     }
 
     /** The picture never changes size: it is always full screen and, in the list, only drawn smaller over the
@@ -761,8 +765,7 @@ class LiveActivity : BaseActivity() {
             guideAdapter.items = list.filter { it.stop > t }
             guideAdapter.notifyDataSetChanged()
             if (list.isEmpty()) toast("No guide for this channel")
-            epgList.scrollToPosition(0)
-            epgList.post { epgList.findViewHolderForAdapterPosition(0)?.itemView?.findViewById<View>(R.id.row)?.requestFocus() }
+            epgList.jump(0)
         }
         applyDim()
     }
@@ -1272,7 +1275,7 @@ class LiveActivity : BaseActivity() {
         searchQ = ""
         findViewById<View>(R.id.groupName).visibility = View.GONE
         searchBox.visibility = View.VISIBLE; searchBox.setText("")
-        channelAdapter.items = emptyList(); channelAdapter.notifyDataSetChanged()
+        channelAdapter.show(emptyList())
         findViewById<TextView>(R.id.groupCount).text = ""
         searchBox.requestFocus()
         searchBox.post { (getSystemService(INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager).showSoftInput(searchBox, 0) }        // the guides of the channels he uses (the group he was in, favorites, last watched) are read behind the search,
@@ -1304,12 +1307,13 @@ class LiveActivity : BaseActivity() {
             val byProg = if (q.length < 3) emptyList() else all.filter { c -> Api.guideHeld(c).any { it.stop > t && it.title.contains(q, true) } }
             (byProg + byName).distinctBy { it.id }.take(400)
         }
-        channelAdapter.items = hits; channelAdapter.notifyDataSetChanged()
+        val lit = channelAdapter.items.getOrNull(channelsRv.lit)?.id
+        channelsRv.keep({ hits.indexOfFirst { it.id == lit } }) { channelAdapter.show(hits) }
         findViewById<TextView>(R.id.groupCount).text = if (q.isEmpty()) "" else hits.size.toString()
     }
     private fun toResults() {
         (getSystemService(INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager).hideSoftInputFromWindow(searchBox.windowToken, 0)
-        if (channelAdapter.items.isNotEmpty()) { channelsRv.scrollToPosition(0); channelsRv.post { channelsRv.findViewHolderForAdapterPosition(0)?.itemView?.requestFocus() } }
+        if (channelAdapter.items.isNotEmpty()) channelsRv.jump(0)
     }
     private fun endSearchBox() {
         searchQ = null
@@ -1321,20 +1325,15 @@ class LiveActivity : BaseActivity() {
         group?.let { showGroup(it, focused) }
     }
 
-    private fun jumpTo(rv: RecyclerView, pos: Int) {
-        (rv.layoutManager as LinearLayoutManager).scrollToPositionWithOffset(pos, 120)
-        rv.post { rv.findViewHolderForAdapterPosition(pos)?.itemView?.requestFocus() }
-    }
-
     private fun openGroups() {
+        // lists built since this screen opened (the app reads them again behind Home): these are the groups to show
+        if (searchQ == null && Api.groups.isNotEmpty() && Api.groups !== seen) refreshLists()
         groupsPanel.visibility = View.VISIBLE
         if (overlay) groupsPanel.setBackgroundResource(R.drawable.panel_bg) else groupsPanel.setBackgroundColor(getColor(R.color.bg))
         // a short slide in, over the channel list: nothing else on the screen moves or resizes
         groupsPanel.alpha = 0f; groupsPanel.translationX = -30 * resources.displayMetrics.density
         groupsPanel.animate().alpha(1f).translationX(0f).setDuration(140).start()
-        val pos = Api.groups.indexOfFirst { it.id == group?.id }.coerceAtLeast(0)
-        (groupsRv.layoutManager as LinearLayoutManager).scrollToPositionWithOffset(pos, 120)
-        groupsRv.post { groupsRv.findViewHolderForAdapterPosition(pos)?.itemView?.requestFocus() }
+        groupsRv.jump(groupAdapter.items.indexOfFirst { it.id == group?.id }.coerceAtLeast(0))
     }
 
     private fun closeGroups() {
@@ -1345,8 +1344,27 @@ class LiveActivity : BaseActivity() {
     private fun fav(c: Channel) {
         val on = Api.toggleFavorite(c)
         toast(if (on) "★ Added to Favorites" else "Removed from Favorites")
-        channelAdapter.items.indexOfFirst { it.id == c.id }.takeIf { it >= 0 }?.let { channelAdapter.notifyItemChanged(it) }
-        groupAdapter.notifyItemChanged(0)
+        val i = channelAdapter.items.indexOfFirst { it.id == c.id }
+        if (!on && i >= 0 && group?.id == Api.FAV && searchQ == null) {
+            // in Favorites its row goes and the one after it is lit (owner, 25 Dec 2026: the row stayed, and from then on
+            // OK opened the channel under the lit one)
+            val left = channelAdapter.items.filter { it.id != c.id }
+            channelsRv.keep({ i.coerceAtMost(left.size - 1) }) { channelAdapter.show(left) }
+            findViewById<TextView>(R.id.groupCount).text = left.size.toString()
+        } else if (i >= 0) channelAdapter.notifyItemChanged(i)
+        groupAdapter.items.indexOfFirst { it.id == Api.FAV }.takeIf { it >= 0 }?.let { groupAdapter.notifyItemChanged(it) }
+    }
+
+    /** the finger counts like the remote (owner, 25 Dec 2026): the list over the picture, and the buttons, went away while
+     *  they were being moved by hand */
+    private var touchAt = 0L
+    override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean {
+        if (ev.actionMasked != android.view.MotionEvent.ACTION_MOVE || ev.eventTime - touchAt > 1000) {
+            touchAt = ev.eventTime
+            if (overlay) stayOverlay()
+            if (touchBar?.visibility == View.VISIBLE) stayTouch()
+        }
+        return super.dispatchTouchEvent(ev)
     }
 
     // the small window (phones and tablets) opens from the options only (Pip.kt); closed with its ✕: this screen ends
@@ -1452,10 +1470,15 @@ class LiveActivity : BaseActivity() {
         inner class H(v: View) : RecyclerView.ViewHolder(v) {
             val name: TextView = v.findViewById(R.id.name); val count: TextView = v.findViewById(R.id.count)
         }
-        override fun getItemCount() = Api.groups.size
+        /** this screen's own copy: the app builds the lists again behind the screens, and a list that became shorter
+         *  under the remote closed the app ("Inconsistency detected", owner, 25 Dec 2026) */
+        var items: List<Group> = emptyList()
+            private set
+        fun show(l: List<Group>) { items = l.toList(); notifyDataSetChanged() }
+        override fun getItemCount() = items.size
         override fun onCreateViewHolder(p: ViewGroup, t: Int) = H(LayoutInflater.from(p.context).inflate(R.layout.item_group_hp, p, false))
         override fun onBindViewHolder(h: H, i: Int) {
-            val g = Api.groups[i]
+            val g = items[i]
             h.name.text = g.name; h.count.text = if (g.id == Api.SEARCH) "" else "Total : " + g.channels.size
             h.itemView.isActivated = g.id == group?.id
             h.name.text = (if (Parental.isLocked(g.id, g.name)) "🔒 " else "") + g.name
@@ -1470,10 +1493,7 @@ class LiveActivity : BaseActivity() {
                 when {
                     k == KeyEvent.KEYCODE_DPAD_RIGHT -> { closeGroups(); true }
                     // ◀ to the first group, ◀ again on the first to the last (owner, 1 Dec 2026)
-                    k == KeyEvent.KEYCODE_DPAD_LEFT -> { jumpTo(groupsRv, if (p == 0) itemCount - 1 else 0); true }
-                    // the end of the list goes round to the other end
-                    k == KeyEvent.KEYCODE_DPAD_DOWN && p == itemCount - 1 -> { jumpTo(groupsRv, 0); true }
-                    k == KeyEvent.KEYCODE_DPAD_UP && p == 0 -> { jumpTo(groupsRv, itemCount - 1); true }
+                    k == KeyEvent.KEYCODE_DPAD_LEFT -> { if (e.repeatCount == 0) groupsRv.jump(if (p == 0) itemCount - 1 else 0); true }
                     else -> false
                 }
             }
@@ -1481,7 +1501,13 @@ class LiveActivity : BaseActivity() {
     }
 
     inner class ChannelAdapter : RecyclerView.Adapter<ChannelAdapter.H>() {
+        /** this screen's own copy (Favorites' list is changed by a held OK while it is on the screen) */
         var items: List<Channel> = emptyList()
+            private set
+        fun show(l: List<Channel>) { items = l.toList(); notifyDataSetChanged() }
+        /** the same channels in the same order, with the same names and logos */
+        fun same(l: List<Channel>) = l.size == items.size && l.indices.all { i -> val a = l[i]; val b = items[i]; a.id == b.id && a.num == b.num && a.name == b.name && a.logo == b.logo }
+        fun swap(l: List<Channel>) { items = l.toList() }
         inner class H(v: View) : RecyclerView.ViewHolder(v) {
             val num: TextView = v.findViewById(R.id.num); val logo: ImageView = v.findViewById(R.id.logo)
             val name: TextView = v.findViewById(R.id.name); val now: TextView = v.findViewById(R.id.now)
@@ -1490,10 +1516,13 @@ class LiveActivity : BaseActivity() {
         override fun getItemCount() = items.size
         override fun onCreateViewHolder(p: ViewGroup, t: Int): H {
             val h = H(LayoutInflater.from(p.context).inflate(R.layout.item_channel_hp, p, false))
-            // the focused channel's whole name scrolls (a long name was cut with "…")
+            // the focused channel's whole name scrolls (a long name was cut with "…"), once the remote rests on it:
+            // started at every step it laid the whole screen out again each time (the lag, owner, 25 Dec 2026)
+            val roll = Runnable { if (h.itemView.isFocused) h.name.isSelected = true }
             h.itemView.setOnFocusChangeListener { v, f ->
-                v.findViewById<TextView>(R.id.name)?.isSelected = f
-                if (f) items.getOrNull(h.bindingAdapterPosition)?.let { onFocusChannel(it) }
+                v.removeCallbacks(roll)
+                if (f) { v.postDelayed(roll, 450); items.getOrNull(h.bindingAdapterPosition)?.let { onFocusChannel(it) } }
+                else if (h.name.isSelected) h.name.isSelected = false
             }
             h.itemView.setOnClickListener {
                 val c = items.getOrNull(h.bindingAdapterPosition) ?: return@setOnClickListener
@@ -1506,23 +1535,9 @@ class LiveActivity : BaseActivity() {
             h.itemView.setOnLongClickListener { items.getOrNull(h.bindingAdapterPosition)?.let { fav(it) }; true }
             h.itemView.setOnKeyListener { _, k, e ->
                 if (e.action != KeyEvent.ACTION_DOWN) return@setOnKeyListener false
-                val p = h.bindingAdapterPosition
                 when {
                     k == KeyEvent.KEYCODE_DPAD_LEFT -> { openGroups(); true }
-                    // the end wraps to the top only on a fresh press: a held DOWN stops at the last channel
-                    k == KeyEvent.KEYCODE_DPAD_DOWN && p == itemCount - 1 && itemCount > 1 -> { if (e.repeatCount == 0) jumpTo(channelsRv, 0); true }
-                    k == KeyEvent.KEYCODE_DPAD_UP && p == 0 && itemCount > 1 && e.repeatCount == 0 -> { jumpTo(channelsRv, itemCount - 1); true }
-                    // one row at a time, always the next one (owner, 2 Dec 2026: holding DOWN sometimes jumped far back
-                    // instead of going on: the next row was not laid out yet and Android's focus search picked another)
-                    (k == KeyEvent.KEYCODE_DPAD_DOWN || k == KeyEvent.KEYCODE_DPAD_UP) && p != RecyclerView.NO_POSITION -> {
-                        val t = if (k == KeyEvent.KEYCODE_DPAD_DOWN) p + 1 else p - 1
-                        if (t in 0 until itemCount) {
-                            val v = channelsRv.findViewHolderForAdapterPosition(t)?.itemView
-                            if (v != null) v.requestFocus()
-                            else { channelsRv.scrollToPosition(t); channelsRv.post { channelsRv.findViewHolderForAdapterPosition(t)?.itemView?.requestFocus() } }
-                        }
-                        true
-                    }
+                    // ▲▼: RemoteList
                     else -> false
                 }
             }

@@ -1,0 +1,86 @@
+name: SAUDI.TV lists test
+
+# Every list of the app on an Android TV (emulator) with ▼ kept pressed, before a version goes to anyone (owner,
+# 25 Dec 2026: "in the channels list, when you keep moving down ... I do not want such faults again"). The app's build
+# (saudi1.yml) calls it for each new version: a version that fails, or that could not be tried, does not reach the
+# viewers. By hand it tries the version the viewers have now. Nothing here writes anywhere.
+on:
+  workflow_call:
+    inputs:
+      app: { type: string, required: false, default: "", description: "the artifact that holds SAUDI1_test.apk" }
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lists:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Android TV, api: 28, target: android-tv, arch: x86 }
+          # to the app this one is a box or a tablet: a finger, and a remote's keys too
+          - { name: box or tablet, api: 30, target: google_apis, arch: x86_64 }
+    steps:
+      - uses: actions/checkout@v4
+      - name: The new version
+        if: inputs.app != ''
+        uses: actions/download-artifact@v4
+        with: { name: "${{ inputs.app }}" }
+      - name: The version the viewers have
+        if: inputs.app == ''
+        run: curl -sSL -o SAUDI1_test.apk "https://github.com/${{ github.repository }}/releases/download/saudi1/SAUDI1.apk"; ls -la SAUDI1_test.apk
+      - name: Let the emulator use the machine's own processor
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+      # what it found is read below: a failure here can also be the emulator itself, then it is started once more
+      - name: Every list, ▼ kept pressed
+        id: first
+        continue-on-error: true
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: ${{ matrix.target }}
+          arch: ${{ matrix.arch }}
+          profile: tv_1080p
+          force-avd-creation: true
+          enable-hw-keyboard: true
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot
+          script: python3 tools/list_test.py SAUDI1_test.apk tried all --again
+      - name: Did it get to the end?
+        id: end
+        run: '[ -s shots/tried/results.txt ] && echo "tried=yes" >> "$GITHUB_OUTPUT" || echo "tried=no" >> "$GITHUB_OUTPUT"'
+      - name: Once more (the emulator had not started)
+        if: steps.end.outputs.tried == 'no'
+        continue-on-error: true
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: ${{ matrix.target }}
+          arch: ${{ matrix.arch }}
+          profile: tv_1080p
+          force-avd-creation: true
+          enable-hw-keyboard: true
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot
+          script: python3 tools/list_test.py SAUDI1_test.apk tried all --again
+      - name: What it found
+        run: |
+          R=shots/tried/results.txt
+          if [ ! -s "$R" ]; then echo "::error::the lists could not be tried on this emulator"; exit 1; fi
+          (echo "### ${{ matrix.name }}"; echo '```'; cat "$R"; echo '```') | tee -a "$GITHUB_STEP_SUMMARY"
+          if grep -q '^FAIL' "$R"; then echo "::error::$(grep '^FAIL' "$R" | head -3 | tr '\n' ' ')"; exit 1; fi
+      - name: Pictures and results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lists-${{ matrix.api }}
+          path: shots
+          retention-days: 7
+          if-no-files-found: ignore

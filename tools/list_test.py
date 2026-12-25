@@ -1,0 +1,766 @@
+#!/usr/bin/env python3
+"""The app's lists on an Android TV (emulator), with the remote's DOWN kept pressed, as the viewers do.
+
+Owner, 25 Dec 2026: "they complained: in the channels list, when you keep moving down... check, and I do not want such
+faults again". The real app runs with Strong's own list (every group, channel, name and logo) from a pretend provider
+on this machine; the emulator is off the internet, so nothing here reaches a viewer or a provider. Which row is lit is
+read from Android itself (the event it sends for every row that takes the focus), so any version can be tested, the one
+the viewers have included.
+
+  python3 tools/list_test.py APK NAME        # pictures and results.txt go to shots/NAME
+"""
+import base64, html, http.server, json, pathlib, re, struct, subprocess, sys, threading, time, urllib.parse, zlib
+
+PKG = "com.saudi1.tv"
+APK, NAME = sys.argv[1], sys.argv[2]
+ONLY = set(sys.argv[3].split(",")) if len(sys.argv) > 3 and sys.argv[3] not in ("", "all") else None
+AGAIN = "--again" in sys.argv       # before a version goes out
+OUT = pathlib.Path("shots") / NAME
+OUT.mkdir(parents=True, exist_ok=True)
+REPO = pathlib.Path(__file__).resolve().parent.parent
+PORT = 8099
+LEFT, RIGHT, UP, DOWN = 105, 106, 103, 108
+OK = 28
+results = []
+NOW = ""                # the list being tried
+MOVIE_GROUPS, MOVIES, EPISODES = 130, 300, 150
+
+
+# ------------------------------------------------------------------ the pretend provider
+class Provider:
+    """Strong's lists as its relay gives them; what the app asks for is kept in [asked]"""
+    def __init__(self):
+        self.cats = json.loads((REPO / "xtream/strong/live_categories.json").read_text("utf-8"))
+        self.streams = json.loads((REPO / "xtream/strong/live_streams.json").read_text("utf-8"))
+        for s in self.streams:      # the logos come from here too (the emulator is off the internet)
+            s["stream_icon"] = "http://127.0.0.1:%d/logo/%d.png" % (PORT, s["stream_id"] % 40) if s.get("stream_icon") else ""
+        self.groups = {}
+        for s in self.streams:
+            self.groups.setdefault(str(s["category_id"]), []).append(s)
+        self.cats = [c for c in self.cats if self.groups.get(str(c["category_id"]))]       # an empty group is not shown
+        seen = {}
+        for c in self.cats:         # two groups of one name could not be told apart here
+            k = c["category_name"].strip(); seen[k] = seen.get(k, 0) + 1
+            if seen[k] > 1:
+                c["category_name"] = "%s (%d)" % (k, seen[k])
+        self.by_num = {str(s["num"]): s for s in self.streams}
+        self.asked = []
+        self.wait = 0.0             # seconds before the channel list is answered
+        self.drop = 0               # groups taken off the end of the list (a new day's list is shorter)
+        self.logos = {}
+
+    def logo(self, n):
+        """a real picture of its own (512 x 320, see-through round it), so the app reads and draws one for every row"""
+        if n not in self.logos:
+            w, h, c = 512, 320, ((n * 53) % 200 + 40, (n * 97) % 200 + 30, (n * 151) % 200 + 30, 255)
+            rows = []
+            for y in range(h):
+                in_box = 20 <= y < h - 20; half = int(max(0, 80 ** 2 - (y - h // 2) ** 2) ** 0.5)
+                line = b"\0\0\0\0" * w if not in_box else b"\0\0\0\0" * 20 + bytes(c) * (w // 2 - 20 - half) + b"\xff" * 4 * (2 * half) + bytes(c) * (w // 2 - 20 - half) + b"\0\0\0\0" * 20
+                rows.append(b"\0" + line)
+            part = lambda k, d: struct.pack(">I", len(d)) + k + d + struct.pack(">I", zlib.crc32(k + d))
+            self.logos[n] = b"\x89PNG\r\n\x1a\n" + part(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 6, 0, 0, 0)) + part(b"IDAT", zlib.compress(b"".join(rows), 6)) + part(b"IEND", b"")
+        return self.logos[n]
+
+    def lists(self):
+        cats = self.cats[:len(self.cats) - self.drop] if self.drop else self.cats
+        keep = {str(c["category_id"]) for c in cats}
+        return cats, [s for s in self.streams if str(s["category_id"]) in keep]
+
+    def guide(self, sid):
+        """a program every half hour, its title says whose it is: "C<number> <n>" """
+        num = next((s["num"] for s in self.streams if s["stream_id"] == sid), 0)
+        t0 = int(time.time()) // 1800 * 1800 - 3600
+        e = lambda x: base64.b64encode(x.encode()).decode()
+        return {"epg_listings": [{"start_timestamp": str(t0 + i * 1800), "stop_timestamp": str(t0 + (i + 1) * 1800),
+                                  "title": e("C%s program %d" % (num, i)), "description": e("Test program")} for i in range(40)]}
+
+
+provider = Provider()
+
+
+class Handler(http.server.BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+
+    def log_message(self, *a):
+        pass
+
+    def send(self, body, kind="application/json", code=200):
+        self.send_response(code); self.send_header("Content-Type", kind); self.send_header("Content-Length", str(len(body))); self.end_headers()
+        try:
+            self.wfile.write(body)
+        except OSError:
+            pass
+
+    def do_GET(self):
+        u = urllib.parse.urlparse(self.path); q = dict(urllib.parse.parse_qsl(u.query))
+        provider.asked.append((time.time(), u.path + ("?" + q["action"] if "action" in q else "")))
+        if u.path.startswith("/logo/"):
+            return self.send(provider.logo(int(re.sub(r"\D", "", u.path) or 0)), "image/png")
+        if u.path == "/player_api.php":
+            a = q.get("action", "")
+            if a == "get_live_categories":
+                return self.send(json.dumps(provider.lists()[0]).encode())
+            if a == "get_live_streams":
+                body = json.dumps(provider.lists()[1]).encode(); time.sleep(provider.wait)
+                return self.send(body)
+            if a == "get_simple_data_table":
+                time.sleep(0.08)
+                return self.send(json.dumps(provider.guide(int(q.get("stream_id", 0)))).encode())
+            if a in ("get_vod_categories", "get_series_categories"):
+                return self.send(json.dumps([{"category_id": str(9000 + i), "category_name": "Shelf %03d" % i, "parent_id": 0} for i in range(MOVIE_GROUPS)]).encode())
+            if a in ("get_vod_streams", "get_series"):
+                g = [int(q["category_id"]) - 9000] if q.get("category_id") else range(MOVIE_GROUPS)
+                k = "series_id" if a == "get_series" else "stream_id"; pic = "cover" if a == "get_series" else "stream_icon"
+                return self.send(json.dumps([{k: 100000 + i * 1000 + n, "num": n, "name": "Film %03d-%04d" % (i, n), pic: "http://127.0.0.1:%d/logo/%d.png" % (PORT, n % 40),
+                                              "rating": "7.1", "added": str(1700000000 - n), "container_extension": "mp4", "category_id": str(9000 + i)} for i in g for n in range(MOVIES)]).encode())
+            if a == "get_series_info":
+                return self.send(json.dumps({"seasons": [], "info": {"name": "Test series", "cover": "", "plot": "", "last_modified": "1700000000"},
+                    "episodes": {"1": [{"id": str(500000 + n), "episode_num": n, "title": "Episode %03d" % n, "container_extension": "mp4", "info": {}} for n in range(1, EPISODES + 1)]}}).encode())
+            if a:
+                return self.send(b"[]")
+            return self.send(json.dumps({"user_info": {"auth": 1, "status": "Active", "exp_date": None}, "server_info": {"timezone": "UTC"}}).encode())
+        self.send(b"not here", "text/plain", 404)
+
+    do_POST = do_GET
+
+
+# ------------------------------------------------------------------ the device
+def adb(*a, t=120):
+    r = subprocess.run(["adb", *a], capture_output=True, text=True, errors="replace", timeout=t)
+    return r.stdout if r.stdout.strip() else r.stdout + r.stderr
+
+
+def sh(cmd, t=60):
+    return adb("shell", cmd, t=t)
+
+
+def keyboard():
+    """the emulator's key device: real presses go through the TV's own key repeat, as a remote's do"""
+    global OK
+    for part in re.split(r"(?m)^add device \d+: ", sh("getevent -p"))[1:]:
+        has = lambda c: re.search(r"\b%04x\b" % c, part)
+        ok = [c for c in (232, 28) if has(c)]
+        if ok and all(has(c) for c in (LEFT, RIGHT, UP, DOWN)):
+            OK = ok[0]
+            return part.split()[0]
+
+
+def press(code, held=0.06, wait=0.0, times=1, gap=0.0):
+    ev = "sendevent %s" % KB
+    one = "%s 1 %d 1; %s 0 0 0; sleep %.2f; %s 1 %d 0; %s 0 0 0" % (ev, code, ev, held, ev, code, ev)
+    sh("for i in $(seq 1 %d); do %s; sleep %.2f; done" % (times, one, gap) if times > 1 else one, t=90 + held * times)
+    time.sleep(wait)
+
+
+def shot(n):
+    data = subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True, timeout=60).stdout
+    (OUT / (n + ".png")).write_bytes(data)
+
+
+class Lit:
+    """every row that took the focus while the block runs, from Android's own events: (milliseconds, its words)"""
+    def __enter__(self):
+        self.f = open(OUT / "events.tmp", "w+", errors="replace")
+        self.p = subprocess.Popen(["adb", "shell", "uiautomator events"], stdout=self.f, stderr=subprocess.STDOUT)
+        for _ in range(12):     # Android takes a moment to let it listen
+            time.sleep(1.0)
+            if re.search(r"(?i)ui ?automation\W.*eventTypes", sh("dumpsys accessibility")):
+                break
+        time.sleep(1.5)
+        self.t0 = float(sh("cat /proc/uptime").split()[0]) * 1000
+        return self
+
+    def __exit__(self, *a):
+        time.sleep(0.8)
+        sh("pkill -f commands.uiautomator; pkill -f 'uiautomator events'")
+        try:
+            self.p.wait(8)
+        except subprocess.TimeoutExpired:
+            self.p.kill()
+        self.f.seek(0); self.raw = self.f.read(); self.f.close()
+        self.rows = []
+        for l in self.raw.splitlines():
+            m = re.search(r"EventType: TYPE_VIEW_FOCUSED; EventTime: (\d+);.*?ClassName: ([\w.$]+); Text: \[(.*?)\]; ContentDescription", l)
+            if m and "PackageName: " + PKG in l and int(m.group(1)) >= self.t0 - 50 and "RecyclerView" not in m.group(2):
+                self.rows.append((int(m.group(1)), m.group(3), m.group(2)))
+        with open(OUT / "lit.txt", "a", encoding="utf-8") as f:
+            f.write("--- %s\n" % NOW + "".join("%d  %s  [%s]\n" % r for r in self.rows))
+
+
+def number(words):
+    """a channel's row: its words end with the channel's number"""
+    m = re.search(r"(\d+)$", words)
+    return m.group(1) if m else None
+
+
+def lit_now():
+    """the row lit on the screen now: (its words, its place on the screen), None = nothing is lit (asked twice)"""
+    return look() or (time.sleep(0.6), look())[1]
+
+
+def look():
+    x = ""
+    for _ in range(6):      # a dump Android could not make (something was moving) is asked for again
+        sh("rm -f /sdcard/w.xml; uiautomator dump /sdcard/w.xml"); x = sh("cat /sdcard/w.xml")
+        if "<node" in x:
+            break
+        time.sleep(0.7)
+    else:
+        print("      (no picture of the screen's rows: %s)" % " ".join(x.split())[:120], flush=True)
+    for m in re.finditer(r"<node [^>]*focused=\"true\"[^>]*?bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]\"[^>]*?(/?)>", x):
+        rest = x[m.end():]; box = tuple(map(int, m.group(1, 2, 3, 4)))
+        own = re.search(r"text=\"([^\"]*)\"", m.group(0)).group(1)
+        inside = []
+        if not m.group(5):
+            depth = 1
+            for n in re.finditer(r"<node [^>]*?(/?)>|</node>", rest):
+                if n.group(0).startswith("</"):
+                    depth -= 1
+                    if depth == 0:
+                        break
+                else:
+                    t = re.search(r"text=\"([^\"]*)\"", n.group(0)).group(1)
+                    if t:
+                        inside.append(t)
+                    if not n.group(1):
+                        depth += 1
+        cls = re.search(r"class=\"([^\"]*)\"", m.group(0)).group(1)
+        if "RecyclerView" in cls:
+            return None
+        return html.unescape(", ".join([own] * bool(own) + inside)), box, cls
+    return None
+
+
+def visible(res):
+    """is the view with this id shown? (V), hidden (I / G) or not there"""
+    m = re.search(r"\{\w+ (\w)[^}]*app:id/%s\}" % res, sh("dumpsys activity top"))
+    return m.group(1) if m else None
+
+
+def pid():
+    return sh("pidof " + PKG).strip()
+
+
+def check(what, good, saw):
+    results.append((bool(good), what, saw))
+    print(("PASS  " if good else "FAIL  ") + what + "   ->   " + saw, flush=True)
+
+
+def crashed():
+    out = sh("logcat -d -b crash")
+    return out[out.rfind("FATAL EXCEPTION") - 60:][:900] if PKG in out else ""
+
+
+def steps(rows, order):
+    """the rows that were lit, as places in [order]; every move that was not to the next place"""
+    at = [(t, order[k]) for t, k in rows if k in order]
+    odd = [(a[1], b[1]) for a, b in zip(at, at[1:]) if b[1] - a[1] not in (0, 1)]
+    gaps = [b[0] - a[0] for a, b in zip(at, at[1:]) if b[1] != a[1]]
+    return at, odd, gaps
+
+
+def pace(gaps):
+    if not gaps:
+        return "no moves"
+    g = sorted(gaps)
+    return "%d moves, one every %d ms (the middle one), slowest %d ms" % (len(g), g[len(g) // 2], g[-1])
+
+
+def wants(k):
+    return ONLY is None or k in ONLY
+
+
+PREFS = """<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <string name="server">http://127.0.0.1:%d</string>
+    <string name="user">test</string>
+    <string name="pass">test</string>
+    <boolean name="intro_done" value="true" />
+    <boolean name="showcase" value="false" />
+    <string name="tz_mode">device</string>
+    %s
+</map>
+"""
+
+
+def fresh(extra=""):
+    """the app as on the first evening: only the pretend login, and [extra] settings"""
+    sh("am force-stop " + PKG); sh("pm clear " + PKG); time.sleep(0.5)
+    f = OUT / "saudi1.xml"; f.write_text(PREFS % (PORT, extra), "utf-8")
+    adb("push", str(f), "/data/local/tmp/saudi1.xml")
+    d = "/data/data/" + PKG
+    own = sh("stat -c %U:%G " + d).strip()
+    sh("mkdir -p {d}/shared_prefs {d}/files; cp /data/local/tmp/saudi1.xml {d}/shared_prefs/saudi1.xml; chown -R {o} {d}/shared_prefs {d}/files; chmod 660 {d}/shared_prefs/saudi1.xml; restorecon -R {d}".format(d=d, o=own))
+    sh("logcat -b all -c")
+
+
+def screen(cls, extra="", wait=6.0):
+    r = sh("am start -W -n %s/.%s %s" % (PKG, cls, extra)); time.sleep(wait)
+    return r
+
+
+LONG, SHORT = "NBC", "JORDAN"
+EVENT = re.compile("PPV|ᴘᴘᴠ|EVENT|ᴇᴠᴇɴᴛ|ᴱᵛᵉⁿᵗ|PACKAGE|\\+|PEACOCK|PARAMOUNT|PASS|DAZN|STAN|SOCCER|NBA|NFL|NHL|MLB|NCAA|FLO", re.I)
+
+
+def chosen(name):
+    """a long and a short group of Strong's list, by name; when the list no longer has them, others like them"""
+    size = lambda c: len(provider.groups[str(c["category_id"])])
+    plain = [c for c in provider.cats if not EVENT.search(c["category_name"])]
+    return next((c for c in provider.cats if name in c["category_name"]), None) or (
+        max(plain, key=size) if name == LONG else next(c for c in plain if 8 <= size(c) <= 30))
+
+
+def group(name):
+    g = chosen(name)
+    l = provider.groups[str(g["category_id"])]
+    return str(g["category_id"]), l, {str(s["num"]): i for i, s in enumerate(l)}
+
+
+def smooth(tag, act):
+    """how smooth the screen was while [act] ran, by Android's own count of the frames"""
+    sh("dumpsys gfxinfo %s reset" % PKG); act(); out = sh("dumpsys gfxinfo " + PKG)
+    g = lambda k: (re.search(k + r": (\d+)", out) or [0, "0"])[1]
+    ui = []
+    for block in re.findall(r"---PROFILEDATA---\n(.*?)---PROFILEDATA---", sh("dumpsys gfxinfo %s framestats" % PKG), re.S):
+        lines = block.strip().splitlines(); head = lines[0].split(",")
+        try:
+            a, b = head.index("HandleInputStart"), head.index("SyncQueued")
+        except ValueError:
+            continue
+        for l in lines[1:]:
+            v = l.split(",")
+            if v[0] == "0" and len(v) > b and int(v[b]) > int(v[a]) > 0:
+                ui.append((int(v[b]) - int(v[a])) / 1e6)
+    ui.sort()
+    line = "%s frames, half of them under %s ms, 9 of 10 under %s ms" % (g("Total frames rendered"), g("50th percentile"), g("90th percentile"))
+    if ui:
+        line += "; the app's own work per frame: middle %.1f ms, 9 of 10 under %.1f ms" % (ui[len(ui) // 2], ui[len(ui) * 9 // 10])
+    print("INFO  " + tag + "   ->   " + line, flush=True)
+    results.append((None, tag, line))
+
+
+# ------------------------------------------------------------------ the evening, list by list
+def cost(act):
+    """milliseconds of the app's main thread (and of its drawing thread) while [act] runs"""
+    def used():
+        p = pid(); out = sh("for t in /proc/%s/task/*; do echo $(cat $t/comm) '|' $(cat $t/stat); done" % p)
+        g = lambda name: sum(sum(map(int, l.split("|", 1)[1].rsplit(")", 1)[1].split()[11:13])) for l in out.splitlines() if l.startswith(name))
+        main = next((l for l in out.splitlines() if "| %s (" % p in l), "")
+        return (sum(map(int, main.rsplit(")", 1)[1].split()[11:13])) if main else 0) * 10, g("RenderThread") * 10
+    a = used(); act(); b = used()
+    return b[0] - a[0], b[1] - a[1]
+
+
+def full_screen():
+    """OK on the lit channel until the picture fills the screen"""
+    for _ in range(5):
+        if visible("browse") != "V":
+            return True
+        press(OK, wait=1.6)
+    return visible("browse") != "V"
+
+
+def live_list():
+    """the channel list of a long group: DOWN kept pressed, then pressed quickly, then UP"""
+    gid, l, order = group(LONG)
+    fresh(); screen("LiveActivity", "--es group " + gid, 9)
+    if lit_now() is None:
+        press(DOWN, wait=0.6)
+    shot("live_0_open")
+    with Lit() as e:
+        press(DOWN, held=10, wait=0.6)
+    at, odd, gaps = steps([(t, number(w)) for t, w, c in e.rows], order)
+    check("channels, DOWN held 10 s: always the next channel, never back", len(at) > 40 and not odd,
+          "%s · from place %s to %s%s" % (pace(gaps), at[0][1] + 1 if at else "-", at[-1][1] + 1 if at else "-", " · JUMPS " + ", ".join("%d→%d" % (a + 1, b + 1) for a, b in odd[:8]) if odd else ""))
+    now = lit_now(); shot("live_1_after_held")
+    check("  … and the lit channel is on the screen, whole", now is not None and number(now[0]) in order and now[1][3] <= 1068,
+          "%s, at %s" % (now[0], now[1]) if now else "NOTHING IS LIT")
+    check("  … and nothing moves after the button is let go", now is not None and at and order.get(number(now[0])) == at[-1][1], now[0] if now else "NOTHING IS LIT")
+    first = order.get(number(now[0]), 0) if now else 0
+    with Lit() as e:
+        press(DOWN, times=30, held=0.03, gap=0.05, wait=0.8)
+    now = lit_now(); there = order.get(number(now[0])) if now else None
+    check("channels, DOWN pressed 30 times quickly: 30 channels further", there == first + 30, "from place %d to %s" % (first + 1, there + 1 if there is not None else "NOTHING IS LIT"))
+    with Lit() as e:
+        press(UP, held=4, wait=0.6)
+    at, odd, gaps = steps([(t, number(w)) for t, w, c in reversed(e.rows)], order)
+    check("channels, UP held 4 s: always the one before", len(at) > 15 and not odd, "%s%s" % (pace([-g for g in gaps]), " · JUMPS " + str(odd[:6]) if odd else ""))
+    now = lit_now(); a = order.get(number(now[0]), 0) if now else 0; spent = []
+    smooth("channels, DOWN held 8 s, the frames", lambda: spent.append(cost(lambda: press(DOWN, held=8, wait=0.3))))
+    now = lit_now(); b = order.get(number(now[0]), 0) if now else 0; m, r = spent[0]
+    line = "%d rows, %.1f ms of the app's main thread for each, %.1f ms of drawing" % (b - a, m / max(1, b - a), r / max(1, b - a))
+    results.append((None, "channels, the work of one step", line)); print("INFO  channels, the work of one step   ->   " + line, flush=True)
+
+
+def live_end():
+    """the end of a group: held DOWN stops on the last channel; pressed again it goes round to the first"""
+    gid, l, order = group(SHORT)
+    fresh(); screen("LiveActivity", "--es group " + gid, 9)
+    if lit_now() is None:
+        press(DOWN, wait=0.6)
+    with Lit() as e:
+        press(DOWN, held=1.5 + len(l) * 0.09, wait=0.6)
+    now = lit_now(); shot("live_2_the_end")
+    at, odd, gaps = steps([(t, number(w)) for t, w, c in e.rows], order)
+    check("a group of %d, DOWN held to its end: stops on the last channel" % len(l), now is not None and order.get(number(now[0])) == len(l) - 1 and not odd, now[0] if now else "NOTHING IS LIT")
+    press(DOWN, wait=1.0); now = lit_now()
+    check("  … DOWN pressed once more: round to the first", now is not None and order.get(number(now[0])) == 0, now[0] if now else "NOTHING IS LIT")
+
+
+def nodes():
+    """(its words, the middle of it) of everything on the screen, from top to bottom"""
+    for _ in range(6):
+        sh("rm -f /sdcard/w.xml; uiautomator dump /sdcard/w.xml"); x = sh("cat /sdcard/w.xml")
+        if "<node" in x:
+            break
+        time.sleep(0.7)
+    out = []
+    for m in re.finditer(r"<node [^>]*?text=\"([^\"]+)\"[^>]*?bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]\"", x):
+        a, b, c, d = map(int, m.group(2, 3, 4, 5)); out.append((html.unescape(m.group(1)), ((a + c) // 2, (b + d) // 2)))
+    return sorted(out, key=lambda n: n[1][1])
+
+
+def tap(words):
+    """a finger on the row with these words, the list pushed up until it is there"""
+    for _ in range(25):
+        n = next((n for n in nodes() if re.search(words, n[0]) and 150 < n[1][1] < 1000), None)
+        if n:
+            sh("input tap %d %d" % n[1]); return True
+        sh("input touchscreen swipe 500 850 500 450 400"); time.sleep(0.4)
+    return False
+
+
+def changed_by_finger():
+    """a phone or a tablet: the list pushed up by hand, a channel of this group hidden in Arrange, and back"""
+    gid, l, order = group(LONG)
+    if not TOUCH:
+        return
+    fresh(); screen("LiveActivity", "--es group " + gid, 9)
+    for _ in range(12):
+        sh("input touchscreen swipe 300 900 300 300 300")
+    time.sleep(1.5); here = [n[0] for n in nodes() if n[0] in order and n[1][0] < 820]; shot("finger_0_pushed_up")
+    screen("ArrangeActivity", wait=4); a = tap(re.escape(chosen(LONG)["category_name"].strip())); time.sleep(1.5); b = tap(r"^✓\s+1\."); time.sleep(0.8)
+    sh("input keyevent 4"); time.sleep(6); there = [n[0] for n in nodes() if n[0] in order and n[1][0] < 820]; shot("finger_1_back")
+    far = abs(order.get(there[0], -99) - order.get(here[0], 99)) if here and there else 999
+    check("moved by hand, a channel hidden in Arrange, back: the list is where the finger left it", a and b and here and order[here[0]] > 15 and far <= 2,
+          "%s → %s%s" % (here[:3], there[:3], "" if a and b else " (Arrange was not reached)"))
+
+
+def changed_behind():
+    """the lists are built again while this screen is open (a new day's names, Arrange): the lit channel stays"""
+    gid, l, order = group(LONG)
+    fresh(); screen("LiveActivity", "--es group " + gid, 9)
+    if lit_now() is None:
+        press(DOWN, wait=0.6)
+    press(DOWN, held=3, wait=0.8); before = lit_now()
+    # Arrange over it: the first channel of this very group hidden (every one after it moves up), and back
+    screen("ArrangeActivity", wait=4); press(DOWN, wait=0.8)
+    i = provider.cats.index(chosen(LONG))
+    press(DOWN, times=i, held=0.04, gap=0.12, wait=0.6); press(OK, wait=1.6); one = lit_now(); press(OK, wait=1.0); two = lit_now(); shot("live_3_in_arrange")
+    check("Arrange: OK on a channel hides it, and it stays lit", one and two and "✓" in one[0] and "✕" in two[0] and one[0].split()[-3:] == two[0].split()[-3:], "%s → %s" % (one[0] if one else "NOTHING", two[0] if two else "NOTHING"))
+    sh("input keyevent 4"); time.sleep(6)
+    after = lit_now(); shot("live_3_after_arrange")
+    check("back from Arrange: the same channel is still lit", before and after and number(before[0]) == number(after[0]), "%s → %s" % (before[0] if before else "-", after[0] if after else "NOTHING IS LIT"))
+    with Lit() as e:
+        press(DOWN, held=2.5, wait=0.6)
+    at, odd, gaps = steps([(t, number(w)) for t, w, c in e.rows], order)
+    start = order.get(number(before[0]), 0) if before else 0
+    check("  … and DOWN goes on from there", at and at[0][1] in (start, start + 1) and not odd, "from place %d: %s" % (start + 1, " ".join(str(p + 1) for _, p in at[:12])))
+
+
+def groups_list():
+    """the list of groups: the same way of moving"""
+    gid, l, order = group(LONG)
+    names = {}
+    fresh(); screen("LiveActivity", "--es group " + str(provider.cats[0]["category_id"]), 9)
+    if lit_now() is None:
+        press(DOWN, wait=0.6)
+    press(LEFT, wait=1.2); shot("groups_0_open")
+    words = lambda w: re.sub(r"^🔒 ", "", w.rsplit(", Total : ", 1)[0])
+    for i, c in enumerate(provider.cats):
+        names.setdefault(c["category_name"].strip(), i)
+    with Lit() as e:
+        press(DOWN, held=3.5, wait=0.6)
+    at, odd, gaps = steps([(t, words(w)) for t, w, c in e.rows], names)
+    check("groups, DOWN held 3.5 s: always the next group, never back", len(at) > 12 and not odd, "%s%s" % (pace(gaps), " · JUMPS " + ", ".join("%d→%d" % (a + 1, b + 1) for a, b in odd[:8]) if odd else ""))
+    with Lit() as e:
+        press(DOWN, held=9, wait=0.6)
+    at, odd, gaps = steps([(t, words(w)) for t, w, c in e.rows], names)
+    now = lit_now(); shot("groups_1_the_end")
+    check("groups, DOWN held to the end: stops on the last one, as in the channels", now is not None and names.get(words(now[0])) == len(provider.cats) - 1 and not odd,
+          "%s%s" % (now[0] if now else "NOTHING IS LIT", " · JUMPS " + ", ".join("%d→%d" % (a + 1, b + 1) for a, b in odd[:8]) if odd else ""))
+    press(DOWN, wait=1.0); now = lit_now()
+    check("  … DOWN pressed once more: round to the first", now is not None and "Favorites" in now[0], now[0] if now else "NOTHING IS LIT")
+
+
+def groups_swapped():
+    """the app opened, Live TV at once, the groups: the day's fresh list (shorter) arrives while he moves down"""
+    fresh(); screen("LiveActivity", "--es group " + str(provider.cats[0]["category_id"]), 9)     # the copy on the TV
+    sh("am force-stop " + PKG); time.sleep(1)
+    provider.wait, provider.drop = 14.0, 12
+    try:
+        screen("HomeActivity", wait=3.5); p0 = pid()
+        screen("LiveActivity", "--es group " + str(provider.cats[0]["category_id"]), 3)
+        if lit_now() is None:
+            press(DOWN, wait=0.4)
+        press(LEFT, wait=0.8)
+        for _ in range(4):
+            press(DOWN, held=4.5, wait=0.3)
+        time.sleep(1); now = lit_now() if pid() == p0 else None; shot("groups_2_swapped"); c = crashed()
+        check("the lists change while he is in the groups: the app stays open", bool(p0) and pid() == p0 and not c, "still open, lit: %s" % (now[0] if now else "NOTHING") if pid() == p0 and not c else "THE APP CLOSED: " + " ".join(c.split())[:420])
+    finally:
+        provider.wait, provider.drop = 0.0, 0
+
+
+def favorites():
+    """Favorites: one taken off with a held OK, then on down the list"""
+    gid, l, order = group(LONG)
+    favs = [s for s in l[:40]]
+    fresh('<set name="favorites">%s</set>' % "".join("<string>%d</string>" % s["stream_id"] for s in favs))
+    screen("LiveActivity", "--es group __fav", 9)
+    if lit_now() is None:
+        press(DOWN, wait=0.6)
+    place = {str(s["num"]): i for i, s in enumerate(favs)}
+    press(DOWN, wait=0.3); press(DOWN, wait=0.6); now = lit_now(); p0 = pid()
+    gone = number(now[0]) if now else None
+    press(OK, held=1.1, wait=2.0); shot("favorites_0_one_off")
+    after = lit_now()
+    check("a favorite taken off (OK held): its row goes", after is not None and gone and number(after[0]) != gone, "%s → %s" % (now[0] if now else "-", after[0] if after else "NOTHING IS LIT"))
+    press(DOWN, wait=0.8); now = lit_now(); provider.asked.clear(); press(OK, wait=3.0)
+    want = provider.by_num.get(number(now[0]) or "") if now else None
+    asked = [p for _, p in provider.asked if p.startswith("/live/")]
+    got = re.search(r"/(\d+)\.", asked[0]).group(1) if asked else None
+    byid = {str(s["stream_id"]): s for s in provider.streams}
+    check("  … then DOWN and OK: the channel that is lit opens", want is not None and got == str(want["stream_id"]), "lit: %s · opened: %s" % (now[0] if now else "-", (byid.get(got) or {}).get("name", got)))
+    press(DOWN, held=6, wait=1.0); now = lit_now() if pid() == p0 else None; c = crashed()
+    check("  … and DOWN held to the end: the app stays open, on the last one", pid() == p0 and not c and now is not None and place.get(number(now[0])) == len(favs) - 1,
+          (now[0] if now else "NOTHING IS LIT") if pid() == p0 and not c else "THE APP CLOSED: " + " ".join(c.split())[:420])
+
+
+def over_the_picture():
+    """the list over the picture (full screen, ◀): it stays as long as he moves in it"""
+    gid, l, order = group(LONG)
+    fresh('<int name="last_channel" value="%d" /><string name="last_group">%s</string>' % (l[0]["stream_id"], gid))
+    screen("LiveActivity", wait=8); touch = TOUCH
+    if lit_now() is None:
+        press(DOWN, wait=0.6)
+    whole = full_screen()
+    press(LEFT, wait=1.2); seen = visible("browse") if whole else "no full screen"; shot("over_0_open")
+    with Lit() as e:
+        press(DOWN, held=15, wait=0.4)
+    at, odd, gaps = steps([(t, number(w)) for t, w, c in e.rows], order); still = visible("browse"); shot("over_1_after_15s")
+    check("the list over the picture, DOWN held 15 s: it stays, always the next channel", seen == "V" and still == "V" and len(at) > 60 and not odd,
+          "%s · the list %s%s" % (pace(gaps), "is there" if still == "V" else "HAS GONE", " · JUMPS " + str([(a + 1, b + 1) for a, b in odd[:6]]) if odd else ""))
+    if not touch:
+        return
+    time.sleep(14)      # gone by itself, as it should
+    away = visible("browse") != "V"; press(LEFT, wait=1.0); t0 = time.time(); gone_at = None if away and visible("browse") == "V" else -1
+    while time.time() - t0 < 20 and gone_at is None:
+        sh("input touchscreen swipe 300 900 300 420 350")
+        if visible("browse") != "V":
+            gone_at = time.time() - t0; break
+    shot("over_2_finger")
+    check("the list over the picture, moved with the finger for 20 s: it stays", gone_at is None, "it stayed" if gone_at is None else "IT WENT AWAY after %d s" % gone_at)
+
+
+def tv_guide():
+    """the TV guide (channels down, time across)"""
+    gid, l, order = group(LONG)
+    fresh('<string name="last_group">%s</string>' % gid)
+    screen("LiveActivity", "--es group " + gid, 8); screen("GuideActivity", wait=6); shot("guide_0_open")
+    whose = lambda w: (re.match(r"C(\d+) ", w) or [0, None])[1]
+    with Lit() as e:
+        press(DOWN, held=8, wait=0.8)
+    at, odd, gaps = steps([(t, whose(w)) for t, w, c in e.rows], order)
+    other = [w for t, w, c in e.rows if whose(w) is None]
+    now = lit_now(); shot("guide_1_after_held")
+    check("TV guide, DOWN held 8 s: always the next channel, never away", len(at) > 15 and not odd and now is not None and whose(now[0]) in order,
+          "%s · now lit: %s%s%s" % (pace(gaps), now[0][:50] if now else "NOTHING", " · JUMPS " + ", ".join("%d→%d" % (a + 1, b + 1) for a, b in odd[:8]) if odd else "", " · WENT TO: " + " | ".join(other[:4]) if other else ""))
+
+
+def guide_hours():
+    """the TV guide, along the hours: ▶ past the edge of the screen and ◀ back, on the same channel"""
+    gid, l, order = group(LONG)
+    fresh('<string name="last_group">%s</string>' % gid)
+    screen("LiveActivity", "--es group " + gid, 8); screen("GuideActivity", wait=6)
+    what = lambda w: re.match(r"C(\d+) program (\d+)", w)
+    press(DOWN, times=3, gap=0.25, wait=0.8); a = lit_now(); m = what(a[0]) if a else None
+    press(RIGHT, times=12, gap=0.35, wait=1.0); b = lit_now(); n = what(b[0]) if b else None; shot("guide_2_hours_on")
+    check("TV guide, ▶ 12 times: 12 programs on, the same channel", m and n and n.group(1) == m.group(1) and int(n.group(2)) == int(m.group(2)) + 12, "%s → %s" % (a[0] if a else "-", b[0] if b else "NOTHING IS LIT"))
+    press(DOWN, times=2, gap=0.3, wait=0.8); c = lit_now(); o = what(c[0]) if c else None
+    check("  … ▼ ▼: two channels down, in the same hour", n and o and int(o.group(1)) == int(n.group(1)) + 2 and o.group(2) == n.group(2), c[0] if c else "NOTHING IS LIT")
+    press(LEFT, times=5, gap=0.35, wait=1.0); e = lit_now(); q = what(e[0]) if e else None
+    check("  … ◀ 5 times: 5 programs back", o and q and q.group(1) == o.group(1) and int(q.group(2)) == int(o.group(2)) - 5, e[0] if e else "NOTHING IS LIT")
+    press(UP, times=5, gap=0.3, wait=0.8); f = lit_now(); r = what(f[0]) if f else None
+    press(UP, wait=0.8); g = lit_now()
+    check("  … ▲ to the first channel, ▲ again: the group's name", r and r.group(1) == str(l[0]["num"]) and g and "▾" in g[0], "%s, then %s" % (f[0] if f else "NOTHING", g[0] if g else "NOTHING"))
+
+
+def arrange():
+    """Arrange: the groups on the left, the channels of one on the right"""
+    fresh(); screen("LiveActivity", "--es group " + str(provider.cats[0]["category_id"]), 8); screen("ArrangeActivity", wait=4); press(DOWN, wait=0.8)
+    names = {c["category_name"].strip(): i for i, c in enumerate(provider.cats)}
+    clean = lambda w: re.sub(r"^\S+\s{3}", "", w).split("   ")[0].strip()
+    with Lit() as e:
+        press(DOWN, held=6, wait=0.6)
+    at, odd, gaps = steps([(t, clean(w)) for t, w, c in e.rows], names); shot("arrange_0_groups")
+    check("Arrange, the groups, DOWN held 6 s: always the next one", len(at) > 20 and not odd, "%s%s" % (pace(gaps), " · JUMPS " + ", ".join("%d→%d" % (a + 1, b + 1) for a, b in odd[:8]) if odd else ""))
+    i = provider.cats.index(chosen(LONG))
+    press(LEFT, wait=1.0)
+    now = lit_now(); here = names.get(clean(now[0])) if now else None
+    if here is None:
+        check("Arrange, the channels, DOWN held 8 s: always the next one", False, "NOTHING IS LIT"); return
+    if i != here:
+        press(DOWN if i > here else UP, times=abs(i - here), held=0.04, gap=0.12, wait=0.8)
+    press(OK, wait=1.8)
+    place = lambda w: (re.search(r"(\d+)\.  ", w) or [0, None])[1]
+    with Lit() as e:
+        press(DOWN, held=8, wait=0.6)
+    at, odd, gaps = steps([(t, place(w)) for t, w, c in e.rows], {str(k): k for k in range(1, 2000)}); shot("arrange_1_channels")
+    check("Arrange, the channels, DOWN held 8 s: always the next one", len(at) > 25 and not odd, "%s%s" % (pace(gaps), " · JUMPS " + ", ".join("%d→%d" % (a, b) for a, b in odd[:8]) if odd else ""))
+
+
+def one_channel():
+    """full screen, ▶: the channel's own guide, a list of its programs"""
+    gid, l, order = group(LONG)
+    fresh('<int name="last_channel" value="%d" /><string name="last_group">%s</string>' % (l[0]["stream_id"], gid))
+    screen("LiveActivity", wait=8)
+    if lit_now() is None:
+        press(DOWN, wait=0.6)
+    full_screen(); press(RIGHT, wait=2.0); shot("one_0_open")
+    n = lambda w: (re.search(r"program (\d+)", w) or [0, None])[1]
+    with Lit() as e:
+        press(DOWN, held=3, wait=0.6)
+    at, odd, gaps = steps([(t, n(w)) for t, w, c in e.rows], {str(i): i for i in range(60)}); now = lit_now(); shot("one_1_after_held")
+    check("a channel's own guide, DOWN held 3 s: always the next program", len(at) > 15 and not odd and now is not None and n(now[0]), "%s · now lit: %s%s" % (pace(gaps), now[0][:60] if now else "NOTHING", " · JUMPS " + str(odd[:6]) if odd else ""))
+
+
+def movies():
+    """Movies: the groups on the left, then the posters"""
+    fresh(); screen("LiveActivity", "--es group " + str(provider.cats[0]["category_id"]), 8); screen("VodActivity", wait=8); shot("movies_0_open")
+    n = lambda w: (re.search(r"Shelf (\d+)", w) or [0, None])[1]
+    if lit_now() is None:
+        press(DOWN, wait=0.6)
+    with Lit() as e:
+        press(DOWN, held=6, wait=0.6)
+    at, odd, gaps = steps([(t, n(w)) for t, w, c in e.rows], {"%03d" % i: i for i in range(MOVIE_GROUPS)}); now = lit_now()
+    check("Movies, the groups, DOWN held 6 s: always the next one", len(at) > 20 and not odd and now is not None, "%s · now lit: %s%s" % (pace(gaps), now[0][:40] if now else "NOTHING", " · JUMPS " + ", ".join("%d→%d" % (a, b) for a, b in odd[:8]) if odd else ""))
+    press(OK, wait=3.0); press(RIGHT, wait=1.2); shot("movies_1_posters")
+    f = lambda w: (re.search(r"Film \d+-(\d+)", w) or [0, None])[1]
+    with Lit() as e:
+        press(DOWN, held=6, wait=0.6)
+    at = [(t, int(f(w))) for t, w, c in e.rows if f(w)]; hops = [b[1] - a[1] for a, b in zip(at, at[1:]) if b[1] != a[1]]; now = lit_now(); shot("movies_2_after_held")
+    row = max(set(hops), key=hops.count) if hops else 0; gaps = [b[0] - a[0] for a, b in zip(at, at[1:]) if b[1] != a[1]]
+    check("Movies, the posters, DOWN held 6 s: always the row below", len(hops) > 15 and row > 1 and all(h == row for h in hops) and now is not None,
+          "%s, %d a row · now lit: %s%s" % (pace(gaps), row, now[0][:40] if now else "NOTHING", "" if all(h == row for h in hops) else " · ODD MOVES " + str([h for h in hops if h != row][:8])))
+    last = f(now[0]) if now else None
+    press(DOWN, wait=1.5); now = lit_now(); first = f(now[0]) if now else None; shot("movies_3_round")
+    check("  … held to the end it stops on the last row; pressed again, round to the first", last and int(last) >= MOVIES - row and first and int(first) < max(row, 1), "%s, then %s" % (last, first if now else "NOTHING IS LIT"))
+
+
+def search():
+    """Search: the channels found, a row that goes to the right (more results come in behind it while he moves)"""
+    fresh(); screen("LiveActivity", "--es group " + str(provider.cats[0]["category_id"]), 8); screen("SearchActivity", wait=4)
+    first = lambda w: (re.match(r"(\d+), ", w) or [0, None])[1]
+    order = {str(s["num"]): i for i, s in enumerate([s for s in provider.streams if "nbc" in s["name"].lower()][:200])}
+    if len(order) < 60:
+        print("      (Strong has no long run of NBC channels any more: not tried)"); return
+    sh("input text NBC"); time.sleep(3); now = None
+    for _ in range(4):          # the TV's keyboard may be over the results
+        press(DOWN, wait=1.0); now = lit_now()
+        if now and first(now[0]) in order:
+            break
+        sh("input keyevent 4"); time.sleep(0.8)
+    shot("search_0_found")
+    with Lit() as e:
+        press(RIGHT, held=6, wait=0.6)
+    at, odd, gaps = steps([(t, first(w)) for t, w, c in e.rows], order); time.sleep(3); now = lit_now(); shot("search_1_after_held")
+    check("Search, the channels found, ▶ held 6 s: always the next one, and it stays there", len(at) > 20 and not odd and now is not None and at and order.get(first(now[0])) == at[-1][1],
+          "%s · now lit: %s%s" % (pace(gaps), now[0][:50] if now else "NOTHING", " · JUMPS " + ", ".join("%d→%d" % (a + 1, b + 1) for a, b in odd[:8]) if odd else ""))
+
+
+def episodes():
+    """a series with a long season, its episodes"""
+    fresh(); screen("LiveActivity", "--es group " + str(provider.cats[0]["category_id"]), 8)
+    screen("VodDetailActivity", "--ez series true --ei id 100001 --es name 'Test series'", 8)
+    n = lambda w: (re.search(r"E(\d+)\. ", w) or [0, None])[1]
+    now = None
+    for _ in range(4):
+        press(DOWN, wait=1.2); now = lit_now()
+        if now and n(now[0]):
+            break
+    shot("episodes_0_open")
+    with Lit() as e:
+        press(RIGHT, held=5, wait=0.6)
+    at, odd, gaps = steps([(t, n(w)) for t, w, c in e.rows], {str(i): i for i in range(1, EPISODES + 1)}); now = lit_now(); shot("episodes_1_after_held")
+    check("a series' episodes, ▶ held 5 s: always the next one", len(at) > 15 and not odd and now is not None and n(now[0]),
+          "%s · now lit: %s%s" % (pace(gaps), now[0][:50] if now else "NOTHING", " · JUMPS " + str(odd[:6]) if odd else ""))
+
+
+# ------------------------------------------------------------------
+adb("wait-for-device"); print("root:", adb("root").strip()); time.sleep(6); adb("wait-for-device")
+if "uid=0" not in sh("id"):
+    sys.exit("no root on this emulator image")
+sh("settings put global stay_on_while_plugged_in 7; input keyevent 224")
+online = lambda: any("bytes from" in sh("ping -c 1 -W 2 " + ip) for ip in ("1.1.1.1", "8.8.8.8"))
+# nothing leaves the emulator except to this machine (adb reverse, on its own loopback); Android still says there is a
+# network, so the app reads its pictures as it does at a viewer's
+sh("for t in iptables ip6tables; do $t -I OUTPUT ! -o lo -j REJECT; done"); time.sleep(1)
+if online():
+    sh("svc wifi disable; svc data disable; ip link set wlan0 down; ip link set eth0 down; ip link set radio0 down"); time.sleep(4)
+    if online():
+        sys.exit("the emulator is still on the internet")
+http.server.ThreadingHTTPServer.daemon_threads = True
+server = http.server.ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
+threading.Thread(target=server.serve_forever, daemon=True).start()
+print("reverse:", adb("reverse", "tcp:%d" % PORT, "tcp:%d" % PORT).strip())
+adb("uninstall", PKG)
+print("install:", adb("install", "-r", APK, t=300).strip()[-60:], "·", (re.search(r"versionName=\S+", sh("dumpsys package " + PKG)) or ["?"])[0], "· Android", sh("getprop ro.build.version.release").strip())
+FEAT = sh("pm list features")
+TOUCH = "android.software.leanback" not in FEAT and "android.hardware.touchscreen" in FEAT
+print("a phone / tablet to the app" if TOUCH else "a TV to the app")
+KB = keyboard(); print("keys through", KB, "· OK is key", OK)
+if not KB:
+    print(sh("getevent -p")[:3000]); sys.exit("no key device found")
+press(DOWN, wait=0.5)
+
+LISTS = (("live", live_list), ("end", live_end), ("changed", changed_behind), ("finger", changed_by_finger), ("groups", groups_list), ("swapped", groups_swapped),
+         ("favorites", favorites), ("over", over_the_picture), ("one", one_channel), ("guide", tv_guide), ("hours", guide_hours),
+         ("arrange", arrange), ("movies", movies), ("episodes", episodes), ("search", search))
+
+
+def run(key, f):
+    """one list; what it found is returned, not yet added to the results"""
+    global NOW
+    NOW = key; before = len(results)
+    print("\n--- " + (f.__doc__ or key).strip(), flush=True)
+    try:
+        f()
+    except Exception as x:
+        import traceback; traceback.print_exc()
+        check(key + ": the test itself ran", False, "%s: %s" % (type(x).__name__, x)); shot("broke_" + key)
+    c = crashed()
+    if c and key not in ("swapped", "favorites"):
+        check(key + ": no crash", False, " ".join(c.split())[:500])
+    (OUT / ("log_%s.txt" % key)).write_text(sh("logcat -d -t 400 SAUDI:V AndroidRuntime:E '*:S'"), "utf-8", errors="replace")
+    mine = results[before:]; del results[before:]
+    return mine
+
+
+for key, f in LISTS:
+    if not wants(key):
+        continue
+    mine = run(key, f)
+    if AGAIN and any(r[0] is False for r in mine):
+        # a slow machine can lose a press: a list that failed is tried once more, and both answers are told
+        print("      again", flush=True); second = run(key, f)
+        mine = second if any(r[0] is False for r in second) else second + [(None, key + ", the first try failed", "; ".join(r[1] + ": " + r[2][:160] for r in mine if r[0] is False))]
+    results.extend(mine)
+
+(OUT / "events.tmp").unlink(missing_ok=True)
+bad = [r for r in results if r[0] is False]; real = [r for r in results if r[0] is not None]
+(OUT / "results.txt").write_text("\n".join(({True: "PASS  ", False: "FAIL  ", None: "INFO  "}[g]) + w + "   ->   " + s for g, w, s in results) + "\n", "utf-8")
+print("\n%s: %d of %d good" % (NAME, len(real) - len(bad), len(real)))
+sys.exit(1 if bad else 0)
