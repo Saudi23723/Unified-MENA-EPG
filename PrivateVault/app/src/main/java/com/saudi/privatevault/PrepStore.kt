@@ -35,7 +35,7 @@ object PrepStore {
 
     // ---- the book as a bank
 
-    class Book(val pages: JSONArray, val qs: List<PrepBank.Q>, val twice: Int, val unknown: Int) {
+    class Book(val pages: JSONArray, val saved: List<PrepBank.Q>, val qs: List<PrepBank.Q>, val twice: Int, val unknown: Int) {
         val byKey = qs.associateBy { it.key }
     }
     private var book: Book? = null
@@ -46,9 +46,8 @@ object PrepStore {
         val now = VaultLock.prefs(ctx).getString(KEY, "[]") ?: "[]"
         synchronized(this) { book?.let { if (raw == now) return it } }
         val pages = try { JSONArray(now) } catch (e: Exception) { JSONArray() }
-        val qs = PrepBank.bank(pages)
-        val unknown = (0 until pages.length()).count { i -> pages.optJSONObject(i)?.let { it.optString("kind") == "qa" && !PrepBank.Q(it).askable } == true }
-        val b = Book(pages, qs, PrepBank.copies(pages).sumOf { it.size - 1 }, unknown)
+        val saved = PrepBank.saved(pages); val qs = saved.filter { it.askable }
+        val b = Book(pages, saved, qs, PrepBank.copies(pages).sumOf { it.size - 1 }, saved.size - qs.size)
         synchronized(this) { book = b; raw = now }
         return b
     }
@@ -57,6 +56,25 @@ object PrepStore {
         val app = ctx.applicationContext
         Thread { val b = bank(app); Handler(Looper.getMainLooper()).post { done(b) } }.start()
     }
+
+    // ---- the book against the bank's own list
+
+    fun listing(ctx: Context) = PrepGaps.listing(get(ctx).optJSONObject("list"))
+    fun gaps(ctx: Context, b: Book) = PrepGaps.find(b.saved, listing(ctx), obj(ctx, "codes"))
+    /** A list just read off the site: kept if it is the one to count by. Not on the main thread. */
+    fun listed(ctx: Context, now: PrepGaps.Listing) {
+        val b = bank(ctx); val old = listing(ctx)
+        if (!PrepGaps.better(old, now, b.saved)) return
+        synchronized(this) {
+            // What the old list knew of the saved questions is put down before its order is gone.
+            var codes = JSONObject(obj(ctx, "codes").toString())
+            if (old != null) codes = PrepGaps.codes(b.saved, old, codes)
+            get(ctx).put("codes", PrepGaps.codes(b.saved, now, codes)).put("list", now.json())
+        }
+        save(ctx)
+    }
+    /** The total told by hand, for a site whose list cannot be read; 0 takes it back. */
+    fun total(ctx: Context, n: Int) { if (n < 2) get(ctx).remove("list") else get(ctx).put("list", PrepGaps.Listing(n, emptyList(), PrepGaps.HAND).json()); save(ctx) }
 
     // ---- each question's record
 

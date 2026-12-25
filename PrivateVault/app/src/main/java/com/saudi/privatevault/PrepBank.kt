@@ -105,7 +105,7 @@ object PrepBank {
      */
     fun merge(old: JSONObject, now: JSONObject, shape: (String) -> Double = { 0.0 }): JSONObject {
         val out = JSONObject(old.toString())
-        for (k in listOf("q", "n", "ans", "why", "wx", "acs", "src", "unit", "sub", "head", "u", "inl")) {
+        for (k in listOf("q", "n", "ans", "why", "wx", "acs", "src", "unit", "sub", "head", "u", "inl", "bid", "of")) {
             val v = now.opt(k) ?: continue
             if (v == JSONObject.NULL || v.toString().isEmpty()) continue
             // What was cut short this time does not take the place of the whole.
@@ -175,7 +175,10 @@ object PrepBank {
     // ---- the bank
 
     /** Every question of the book that can be asked, each once, the newest copy of it. */
-    fun bank(pages: JSONArray): List<Q> {
+    fun bank(pages: JSONArray): List<Q> = saved(pages).filter { it.askable }
+
+    /** Every question of the book, each once, whether or not its answer is known. */
+    fun saved(pages: JSONArray): List<Q> {
         val skip = copies(pages).flatMap { it.dropLast(1) }.toSet()
         val out = ArrayList<Q>()
         for (i in 0 until pages.length()) {
@@ -183,9 +186,9 @@ object PrepBank {
             val p = pages.optJSONObject(i) ?: continue
             if (p.optString("kind") != "qa") continue
             try { StudyParse.mend(p) } catch (e: Exception) { }
-            Q(p).takeIf { it.askable }?.let(out::add)
+            out.add(Q(p))
         }
-        return out.distinctBy { it.key }
+        return out.sortedBy { !it.askable }.distinctBy { it.key }
     }
 
     /**

@@ -39,7 +39,7 @@ class PrepActivity : BaseActivity() {
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
         col = EfbUi.screen(this, when (page) { "topics" -> "Practice by subject"; "weak" -> "Weak spots"; "search" -> "Find a question"; "ready" -> "Checkride readiness"
-            "notes" -> "Instructor's notes"; "results" -> "My tests"; "result" -> "Result"; "tools" -> "Pens and instruments"; else -> "Test prep" })
+            "notes" -> "Instructor's notes"; "results" -> "My tests"; "result" -> "Result"; "tools" -> "Pens and instruments"; "gaps" -> "What's missing"; else -> "Test prep" })
         col.layoutDirection = View.LAYOUT_DIRECTION_LTR
         val side = if (resources.configuration.screenWidthDp >= 840) dp(32) else dp(14); col.setPadding(side, dp(8), side, dp(40))
     }
@@ -52,7 +52,7 @@ class PrepActivity : BaseActivity() {
     }
 
     private fun draw(b: PrepStore.Book) { when (page) {
-        "topics" -> topics(b); "weak" -> weak(b); "search" -> search(b); "ready" -> ready(b); "notes" -> notes(); "results" -> results(); "result" -> result(); "tools" -> tools(b); else -> hub(b) } }
+        "topics" -> topics(b); "weak" -> weak(b); "search" -> search(b); "ready" -> ready(b); "notes" -> notes(); "results" -> results(); "result" -> result(); "tools" -> tools(b); "gaps" -> gaps(b); else -> hub(b) } }
 
     private fun say(t: String, size: Float = 14f, colour: Int = EfbUi.DIM) = EfbUi.text(this, t, size, colour).apply { setPadding(dp(4), dp(8), dp(4), dp(4)) }
     private fun put(v: View, top: Int = 10) = col.addView(v, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(top) })
@@ -91,6 +91,16 @@ class PrepActivity : BaseActivity() {
         hero.addView(EfbUi.text(this, (if (full < PrepBank.REAL_COUNT) "$full questions for now, 2 hours, 70 to pass. The FAA's private pilot test has ${PrepBank.REAL_COUNT}." else "$full questions, 2 hours, 70 to pass, as the FAA's private pilot test.") + " The questions are drawn from your study book.", 13f, 0xCCFFFFFF.toInt()).apply { setPadding(dp(2), dp(10), dp(2), 0) })
         put(hero, 6)
         if (b.qs.isEmpty()) { put(say("Your study book has no question with a known answer yet. Capture questions in the study book and they appear here by themselves.", 15f, EfbUi.TEXT)) }
+
+        // How much of the bank is in the book.
+        if (b.saved.isNotEmpty() || PrepStore.listing(this) != null) {
+            val g = PrepStore.gaps(this, b); val box = PrepUi.group(this)
+            val left = g.missing.size
+            box.addView(PrepUi.row(this, if (g.listed && left == 0) "✓" else "📥", EfbUi.GOOD, if (g.listed) "${g.have} of ${g.of} questions captured" else "${PrepUi.s(b.saved.size, "question")} captured",
+                if (!g.listed) "Open the bank once and its total shows here" else if (left == 0) "You have the whole list" else "$left to go. Tap to see which") { open(this, "gaps") }.apply { contentDescription = "What's missing" })
+            if (g.listed) box.addView(PrepUi.Strip(this, g.have.toFloat() / g.of, 0f, EfbUi.GOOD), LinearLayout.LayoutParams(-1, dp(8)).apply { setMargins(dp(16), 0, dp(16), dp(16)) })
+            put(box, 14)
+        }
 
         // What the instructor said last, before the next lesson.
         val open = PrepStore.notes(this, openOnly = true)
@@ -154,6 +164,63 @@ class PrepActivity : BaseActivity() {
                 val gone = joinCopies(this, pages, sets)
                 android.widget.Toast.makeText(this, "${PrepUi.s(gone, "copy", "copies")} joined", android.widget.Toast.LENGTH_SHORT).show(); onUnlockedResume()
             }.setNegativeButton("Cancel", null).show()
+    }
+
+    // ---------------------------------------------------------------- the book against the bank's list
+
+    private fun gaps(b: PrepStore.Book) {
+        val l = PrepStore.listing(this); val g = PrepStore.gaps(this, b); val left = g.missing.size
+        val top = PrepUi.rows(this).apply { background = EfbUi.cardBg(this@PrepActivity, EfbUi.CARD, 22).apply { setStroke(0, 0) }; gravity = Gravity.CENTER_HORIZONTAL; setPadding(dp(20), dp(24), dp(20), dp(22)) }
+        fun mid(t: String, size: Float, c: Int, bold: Boolean = false) = top.addView(EfbUi.text(this, t, size, c, bold = bold).apply { gravity = Gravity.CENTER; setPadding(0, dp(if (bold) 14 else 4), 0, 0) }, LinearLayout.LayoutParams(-1, -2))
+        if (g.listed) {
+            top.addView(PrepUi.Ring(this, g.have * 100 / g.of, "${g.have}", EfbUi.GOOD), LinearLayout.LayoutParams(dp(150), dp(150)))
+            mid(if (left == 0) "You have all ${g.of}" else "$left to go", 24f, EfbUi.TEXT, true); mid("${g.have} of the ${g.of} questions in the bank's list are in your study book", 15f, EfbUi.DIM)
+        } else {
+            mid("${PrepUi.s(b.saved.size, "question")} captured", 24f, EfbUi.TEXT, true)
+            mid("The total is not known yet. Open the bank in the study book with your session on the screen, and its list is read by itself.", 15f, EfbUi.DIM)
+        }
+        put(top, 8)
+        if (!g.listed) put(PrepUi.button(this, "Open the bank") { startActivity(Intent(this, StudyBookActivity::class.java)) }, 14)
+        else if (left > 0) put(PrepUi.button(this, "Capture the next one: ${g.missing[0]}") { StudyBookActivity.goTo(this, g.missing[0], l!!.id(g.missing[0])) }, 14)
+        if (g.loose.isNotEmpty()) put(say("${PrepUi.s(g.loose.size, "saved question")} could not be matched to a number in the list" + (if (left > 0) ", so some of the numbers below may already be in your book." else ".") +
+            " This happens when questions come from another session, because each session has its own order."))
+
+        if (left > 0) {
+            head(if (g.listed) "Not captured yet" else "Skipped so far")
+            put(say(if (g.listed) "Tap a number to open the bank at that question." else "Numbers missing below ${g.of}, the highest you have. Tap one to open the bank at it."), 2)
+            val coded = l?.coded == true
+            fun chips(nums: List<Int>) = PrepUi.Flow(this).apply { for (r in PrepGaps.runs(nums)) addView(PrepUi.chip(this@PrepActivity, if (r.first == r.last) "${r.first}" else "${r.first}–${r.last}", false) { StudyBookActivity.goTo(this@PrepActivity, r.first, l?.id(r.first).orEmpty()) }.apply { contentDescription = "missing ${r.first}" }) }
+            // By study unit where the list says which question is of which.
+            if (coded) {
+                val names = b.saved.mapNotNull { q -> Regex("^Unit (\\d+) · (.+)").find(q.p.optString("unit"))?.let { it.groupValues[1] to it.groupValues[2] } }.toMap()
+                val all = l!!.ids.groupingBy { it.substringBefore('.') }.eachCount()
+                for ((u, nums) in g.missing.groupBy { l.id(it).substringBefore('.') }.entries.sortedBy { it.key.toIntOrNull() ?: 99 }) {
+                    put(EfbUi.text(this, (if (u.isEmpty()) "Other" else "Unit $u" + (names[u]?.let { ": $it" } ?: "")) + "  ·  ${nums.size} of ${all[u] ?: 0}", 15f, EfbUi.TEXT).apply { typeface = EfbUi.MEDIUM; setPadding(dp(4), dp(10), dp(4), 0) }, 8)
+                    put(chips(nums), 8)
+                }
+            } else put(chips(g.missing), 10)
+        }
+
+        val dark = b.saved.filter { !it.askable }
+        if (dark.isNotEmpty()) {
+            head("Saved without an answer")
+            put(say("Capture these again to have them in your tests. Tap one to see its page."), 2)
+            val box = PrepUi.group(this)
+            for ((i, q) in dark.take(40).withIndex()) { if (i > 0) PrepUi.rule(this, box, 70)
+                box.addView(PrepUi.row(this, q.n.ifEmpty { "?" }, 0xFFFF9F0A.toInt(), InlineArt.plain(q.text, q.p.optJSONArray("inl")).replace(Regex("\\s+"), " ").trim().take(120), PrepUi.topic(q.topic)) { StudyBookReaderActivity.openPage(this, q.at) }.apply {
+                    (getChildAt(0) as TextView).apply { textSize = if (text.length > 2) 13f else 16f; setTextColor(EfbUi.TEXT) } }) }
+            put(box, 10); if (dark.size > 40) put(say("The first 40 of ${dark.size}."))
+        }
+        put(PrepUi.button(this, if (g.listed) "The total is not right" else "I know the total", EfbUi.ACCENT, false) { total(g) }, 26)
+    }
+
+    /** The total typed in, for when the site's list could not be read or a different one was. */
+    private fun total(g: PrepGaps.Gaps) {
+        val f = EditText(this).apply { inputType = InputType.TYPE_CLASS_NUMBER; hint = "Number of questions"; setTextColor(EfbUi.TEXT); setHintTextColor(EfbUi.DIM); if (g.listed) setText("${g.of}"); contentDescription = "total" }
+        val box = PrepUi.rows(this).apply { setPadding(dp(22), dp(8), dp(22), 0); addView(f) }
+        MaterialAlertDialogBuilder(this).setTitle("How many questions?").setMessage("The last number in the list beside the question, on the bank's own page. The next time that list is read, it takes the place of what you type.").setView(box)
+            .setPositiveButton("Save") { _, _ -> val n = f.text.toString().toIntOrNull() ?: 0; if (n in 2..9999) { PrepStore.total(this, n); onUnlockedResume() } }
+            .setNegativeButton("Cancel", null).also { if (g.listed) it.setNeutralButton("Read it again") { _, _ -> PrepStore.total(this, 0); onUnlockedResume() } }.show()
     }
 
     // ---------------------------------------------------------------- practice by subject

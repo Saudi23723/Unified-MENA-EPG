@@ -756,6 +756,44 @@ class PensOnDeviceTest {
         try { theme("light"); page("hub"); shot("p30_day"); page("weak"); shot("p31_day_weak"); val e2 = PrepStore.exams(ctx).first { it.optString("kind") == "real" }.optLong("at"); PrepExamActivity.look(now(), e2, false, 5); comes(PrepExamActivity::class.java); shot("p32_day_question") } finally { theme("dark") }
     }
 
+    /** The book held against the site's own list: 751 saved of 920, which are missing, and going to one of them. */
+    @Test fun gaps() {
+        File(ctx.filesDir, "prep.json").delete(); PrepStore.forget()
+        val subs = listOf("Airplanes and Aerodynamics", "Airplane Instruments", "Airports, ATC, and Airspace", "Federal Aviation Regulations")
+        fun code(n: Int) = "${n % 11 + 1}.${n / 90 + 1}.${n % 90 + 1}"
+        fun kept(n: Int) = question(n - 700).put("unit", "Unit ${n % 11 + 1} · ${subs[n % 4].let { if (n % 11 < 4) subs[n % 11] else it }}")
+        val dark = kept(20).apply { put("ans", ""); getJSONArray("ch").let { a -> for (k in 0 until a.length()) a.getJSONObject(k).remove("ok") } }
+        prefs.edit().putString("study_last_url", "about:blank").putString("study_book_pages", JSONArray().also { a -> for (n in 1..753) if (n != 44 && n != 45) a.put(if (n == 20) dark else kept(n)) }.toString()).commit()
+        val hub = open(PrepActivity::class.java); await<View>("no total yet", says("751 questions captured")); rest(1200); shot("g01_no_list"); touch("the page", named("What's missing")); comes(PrepActivity::class.java)
+        await<View>("a skipped one", named("missing 44")); rest(); shot("g02_no_list_page")
+        // The bank's page, opened at question 754.
+        StudyBookActivity.goTo(now(), 754, code(754)); val cap = comes(StudyBookActivity::class.java)
+        fun field(n: String): Any? = ui { cap.javaClass.getDeclaredField(n).apply { isAccessible = true }.get(cap) }
+        fun call(n: String) = ui { cap.javaClass.getDeclaredMethod(n).apply { isAccessible = true }.invoke(cap) }
+        val web = field("web") as WebView
+        val html = "<html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width'></head><body style='font:16px sans-serif'><table><tr><td valign=top>Study Unit 7: Aviation Weather | Subunit 9: Fog | ACS Code: PA.I.C.K3<br>Source: AWS<br><br>Question: <span id=n>716</span> When the temperature and the dew point come together at dusk, what is to be expected?" +
+            "<br><br>A. Fog.<br><div>Answer (A) is <b>correct</b>. (AWS)<br>Air cooled to its dew point lets go of its water as fog.</div>B. Hail.<br>C. Clear skies.<br>Mark For Review</td><td valign=top width=140><nav>" +
+            (1..920).joinToString("") { n -> "?queNumCheck=716&amp;goToNumber=$n&amp;moveButton=GoTo".let { h -> "<div><a class='goTo question' href='$h' onclick='return go($n)'>&#9679;</a><a class='goTo question' href='$h' onclick='return go($n)'>$n (${code(n)})</a></div>" } } +
+            "</nav></td></tr></table><script>function go(k){n.textContent=k;return false}</script></body></html>"
+        ui { web.loadDataWithBaseURL("https://bank.test/testprep/faa/ppkt?action=study", html, "text/html", "utf-8", null) }
+        val at = AtomicReference(""); for (i in 0 until 120) { ui { web.evaluateJavascript("document.getElementById('n') ? document.getElementById('n').textContent : ''") { at.set(it) } }; SystemClock.sleep(500); if (at.get().contains("754")) break }
+        assertTrue("gone to the question asked for: ${at.get()}", at.get().contains("754")); rest(1500); shot("g03_bank")
+        for (i in 0 until 40) { if (PrepStore.listing(ctx) != null) break; SystemClock.sleep(250) }
+        val l = PrepStore.listing(ctx)!!; assertEquals(920, l.of); assertEquals(code(754), l.id(754)); note("the list read: ${l.of}, from ${l.src}")
+        PrepStore.gaps(ctx, PrepStore.bank(ctx)).let { assertEquals(751, it.have); assertEquals(listOf(44, 45) + (754..920), it.missing); assertEquals(0, it.loose.size) }
+        call("capture"); fun got() = field("pending") as? JSONObject
+        for (i in 0 until 60) { if (got() != null) break; SystemClock.sleep(300) }; rest(9000); note("captured: ${got()}"); assertEquals("754", got()!!.optString("n"))
+        call("addPage"); rest(800); val last = JSONArray(prefs.getString("study_book_pages", "[]")).let { it.getJSONObject(it.length() - 1) }; assertEquals(code(754), last.optString("bid")); assertEquals(920, last.optInt("of"))
+        ui { cap.finish() }; rest(1500)
+        val page = comes(PrepActivity::class.java); await<View>("one fewer", words("168 to go")); await<View>("the next one", says("Capture the next one: 44")); shot("g04_missing")
+        assertTrue("754 is no longer missing", anywhere<View>(named("missing 754")) == null)
+        ui { (find<android.widget.ScrollView>(page.window.decorView) { it is android.widget.ScrollView })!!.fullScroll(View.FOCUS_DOWN) }; rest(700); shot("g05_missing_end"); await<View>("the one with no answer", says("Made-up question number 20:"))
+        ui { page.finish() }; comes(PrepActivity::class.java); await<View>("the hub counts", words("752 of 920 questions captured")); rest(900); shot("g06_hub")
+        prefs.edit().putString("theme_mode", "light").commit(); ui { EfbUi.applyTheme(ctx) }
+        try { ctx.startActivity(Intent(ctx, PrepActivity::class.java).putExtra("page", "gaps").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)); rest(2500); shot("g07_day") }
+        finally { prefs.edit().putString("theme_mode", "dark").commit(); ui { EfbUi.applyTheme(ctx) } }
+    }
+
     @Test fun fly() {
         File(ctx.filesDir, "prep.json").delete(); PrepStore.forget()
         prefs.edit().putString("study_book_pages", JSONArray().also { a -> for (i in 0 until 30) a.put(question(i)) }.toString()).commit()

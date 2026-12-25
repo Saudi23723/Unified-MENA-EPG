@@ -156,6 +156,7 @@ class StudyBookActivity : BaseActivity() {
                 if (!url.isNullOrEmpty()) prefs.edit().putString("study_last_url", url).apply()
                 // The sign-in typed on this site is remembered, and the login form filled with it.
                 web.evaluateJavascript(SitePasswords.hookJs(SitePasswords.load(this@StudyBookActivity, url)), null)
+                web.postDelayed({ if (!isDestroyed) readList() }, 1200)
             }
         }
         web.addJavascriptInterface(SitePasswords.Bridge(applicationContext, web), "SbLogin")
@@ -194,10 +195,31 @@ class StudyBookActivity : BaseActivity() {
         web.loadUrl(prefs.getString("study_last_url", HOME) ?: HOME)
         // Sent here from the book to save a video for watching offline: fetched in the background
         // with the signed-in session this screen holds.
+        intent.getIntExtra(EXTRA_GOTO, 0).let { if (it > 0) Toast.makeText(this, "Opening question $it. If the site asks, sign in and open your session first.", Toast.LENGTH_LONG).show() }
         intent.getStringExtra(EXTRA_GRAB_URL)?.let { u ->
             val n = intent.getStringExtra(EXTRA_GRAB_NAME) ?: "Video.mp4"
             Toast.makeText(this, "📥 Saving the video for offline… (about 30 s)", Toast.LENGTH_LONG).show()
             web.postDelayed({ fetchVideo(u, n) }, 2500)
+        }
+    }
+
+    /** The site's own list of the session's questions, as last read: which are in the book is told against it. */
+    private var list: PrepGaps.Listing? = null
+
+    /** Reads that list off the page, and goes to the question this screen was opened for once the list is there. */
+    private fun readList() {
+        web.evaluateJavascript(PrepGaps.JS) { raw ->
+            val now = try { PrepGaps.listing(JSONObject(unJs(raw))) } catch (e: Exception) { null } ?: return@evaluateJavascript
+            val src = android.net.Uri.parse(web.url ?: "").let { (it.host.orEmpty() + it.path.orEmpty()).trimEnd('/') }
+            val l = PrepGaps.Listing(now.of, now.ids, src)
+            val same = list?.let { it.of == l.of && it.src == l.src && it.ids == l.ids } == true
+            list = l
+            if (!same) { val app = applicationContext; Thread { PrepStore.listed(app, l) }.start() }
+            val asked = intent.getIntExtra(EXTRA_GOTO, 0); if (asked < 1) return@evaluateJavascript
+            // Where the bank's code of it is known, its number in the list as it is now, in case the session is another one.
+            val n = l.ids.indexOf(intent.getStringExtra(EXTRA_GOTO_ID).orEmpty().ifEmpty { "-" }).let { if (it >= 0) it + 1 else asked }; intent.removeExtra(EXTRA_GOTO)
+            web.evaluateJavascript(PrepGaps.goJs(n)) { r ->
+                Toast.makeText(this, if (unJs(r) == "gone") "Question $n" else "Question $n is not in this session's list", Toast.LENGTH_SHORT).show() }
         }
     }
 
@@ -2178,6 +2200,8 @@ class StudyBookActivity : BaseActivity() {
             .put("figk", JSONObject().apply { for (n in figures) figAt[n]?.let { put(n, it) } })
             .put("u", prefs.getString("study_last_url", "") ?: "")
             .put("at", System.currentTimeMillis())
+        // Which question of the bank it is, by the site's list: its number there holds for this session only.
+        if (page.optString("kind") == "qa") list?.let { l -> page.put("of", l.of); l.id(page.optString("n").toIntOrNull() ?: 0).let { if (it.isNotEmpty()) page.put("bid", it) } }
         val pages = load()
         // Already in the book: that page is brought up to date in its place, and what was drawn and written on it stays.
         val twin = PrepBank.find(pages, page)
@@ -2259,6 +2283,10 @@ class StudyBookActivity : BaseActivity() {
         fun open(ctx: Context) = ctx.startActivity(Intent(ctx, StudyBookActivity::class.java))
         const val EXTRA_GRAB_URL = "grab_url"
         const val EXTRA_GRAB_NAME = "grab_name"
+        private const val EXTRA_GOTO = "goto"
+        private const val EXTRA_GOTO_ID = "goto_id"
+        /** The bank opened at question [n] of its list ([code]: the bank's own code of it, where known). */
+        fun goTo(ctx: Context, n: Int, code: String) = ctx.startActivity(Intent(ctx, StudyBookActivity::class.java).putExtra(EXTRA_GOTO, n).putExtra(EXTRA_GOTO_ID, code))
 
         /** What a question is about, read off the words in it, so the book files itself. */
         fun topicOf(text: String): String {
