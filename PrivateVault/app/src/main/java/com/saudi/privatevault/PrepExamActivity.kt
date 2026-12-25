@@ -150,6 +150,9 @@ class PrepExamActivity : BaseActivity() {
         s.translationY = -scroll.scrollY.toFloat()
     }
 
+    /** The words fall differently on an upright page and a wide one, so each has its own writing, and turning back brings it back. */
+    private fun leaf(w: Int) = "$pos" + if (w >= dp(840)) "w" else ""
+
     /** The writing kept with its question, measured against the width of the page so that a turned tablet finds it again. */
     private fun keepInk() {
         if (!ready || look) return
@@ -157,11 +160,11 @@ class PrepExamActivity : BaseActivity() {
         if (s.width == 0) return
         val o = s.exportMarks(Matrix().apply { setScale(1000f / s.width, 1000f / s.width) })
         val all = PrepStoreObj("ink")
-        if ((o.optJSONArray("m")?.length() ?: 0) > 0) all.put("$pos", o) else all.remove("$pos")
+        if ((o.optJSONArray("m")?.length() ?: 0) > 0) all.put(leaf(s.width), o) else all.remove(leaf(s.width))
     }
 
     private fun showInk() {
-        val o = if (look) null else run.optJSONObject("ink")?.optJSONObject("$pos")
+        val o = if (look) null else run.optJSONObject("ink")?.optJSONObject(leaf(stage.width.takeIf { it > 0 } ?: resources.displayMetrics.widthPixels))
         if (InkSheet.sheetIn(stage) == null) { if (o == null) return; InkSheet.toggle(this, stage); InkSheet.showBar(stage, false) }
         // At once where the page has its width, so that a quick second step never takes one question's writing for the next one's.
         fun put() { val w = stage.width; if (w > 0) InkSheet.sheetIn(stage)?.importMarks(o, Matrix().apply { setScale(w / 1000f, w / 1000f) }) }

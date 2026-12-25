@@ -88,7 +88,7 @@ class PrepActivity : BaseActivity() {
         }
         val full = minOf(PrepBank.REAL_COUNT, b.qs.size)
         hero.addView(PrepUi.button(this, "Take a full test", 0xFF2D8CFF.toInt()) { real(b) }.apply { contentDescription = "Take a full test" }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(if (PrepStore.running(this@PrepActivity) != null) 10 else 20) })
-        hero.addView(EfbUi.text(this, "$full questions, 2 hours, 70 to pass, as the FAA's private pilot test. The questions are drawn from your study book.", 13f, 0xCCFFFFFF.toInt()).apply { setPadding(dp(2), dp(10), dp(2), 0) })
+        hero.addView(EfbUi.text(this, (if (full < PrepBank.REAL_COUNT) "$full questions for now, 2 hours, 70 to pass. The FAA's private pilot test has ${PrepBank.REAL_COUNT}." else "$full questions, 2 hours, 70 to pass, as the FAA's private pilot test.") + " The questions are drawn from your study book.", 13f, 0xCCFFFFFF.toInt()).apply { setPadding(dp(2), dp(10), dp(2), 0) })
         put(hero, 6)
         if (b.qs.isEmpty()) { put(say("Your study book has no question with a known answer yet. Capture questions in the study book and they appear here by themselves.", 15f, EfbUi.TEXT)) }
 
@@ -106,10 +106,10 @@ class PrepActivity : BaseActivity() {
         val openQ = PrepStore.open(this, b)
         val worst = PrepStore.marks(this, b) { it.topic }.filter { it.asked >= 3 }.minByOrNull { it.pct }
         PrepUi.tiles(this, col, listOf(
-            PrepUi.tile(this, "↻", 0xFFFF9F0A.toInt(), "Review", if (due.isNotEmpty()) "${PrepUi.s(due.size, "question")} due today" else if (openQ.isNotEmpty()) "Nothing due today, ${openQ.size} to come" else "What you miss comes back here") { review(b, due, openQ) },
-            PrepUi.tile(this, "☰", 0xFF2D8CFF.toInt(), "By subject", "Pick subjects, answers told at once") { open(this, "topics") },
-            PrepUi.tile(this, "◔", 0xFFFF453A.toInt(), "Weak spots", if (worst == null) "Shows after a few answers" else "${PrepUi.topic(worst.name)}, ${worst.pct}%") { open(this, "weak") },
-            PrepUi.tile(this, "⌕", 0xFF34C759.toInt(), "Find a question", "By its number or a word") { open(this, "search") }))
+            PrepUi.tile(this, "🔁", 0xFFFF9F0A.toInt(), "Review", if (due.isNotEmpty()) "${PrepUi.s(due.size, "question")} due today" else if (openQ.isNotEmpty()) "Nothing due today, ${openQ.size} to come" else "What you miss comes back here") { review(b, due, openQ) },
+            PrepUi.tile(this, "📚", 0xFF2D8CFF.toInt(), "By subject", "Pick subjects, answers told at once") { open(this, "topics") },
+            PrepUi.tile(this, "📉", 0xFFFF453A.toInt(), "Weak spots", if (worst == null) "Shows after a few answers" else "${PrepUi.topic(worst.name)}, ${worst.pct}%") { open(this, "weak") },
+            PrepUi.tile(this, "🔍", 0xFF34C759.toInt(), "Find a question", "By its number or a word") { open(this, "search") }))
         head("Maneuvers")
         PrepUi.tiles(this, col, listOf(
             PrepUi.tile(this, "🎧", 0xFF5E5CE6.toInt(), "Chair flying", "The steps read aloud while you move") { ChairFlyActivity.open(this) },
@@ -272,14 +272,14 @@ class PrepActivity : BaseActivity() {
         val top = PrepUi.rows(this).apply { background = EfbUi.cardBg(this@PrepActivity, EfbUi.CARD, 22).apply { setStroke(0, 0) }; gravity = Gravity.CENTER_HORIZONTAL; setPadding(dp(20), dp(26), dp(20), dp(24)) }
         val c = if (real) (if (pct >= PrepBank.PASS) EfbUi.GOOD else EfbUi.BAD) else PrepUi.score(pct)
         top.addView(PrepUi.Ring(this, pct, "$pct", c), LinearLayout.LayoutParams(dp(176), dp(176)))
-        top.addView(EfbUi.text(this, if (!real) "$right of $total right" else if (pct >= PrepBank.PASS) "Passed" else "Not yet: 70 to pass", 24f, EfbUi.TEXT, bold = true).apply { setPadding(0, dp(16), 0, dp(2)) })
-        top.addView(EfbUi.text(this, (if (real) "$right of $total right, in " else "${kindName(e)}, ") + PrepUi.clock(e.optInt("secs")), 15f, EfbUi.DIM))
+        top.addView(EfbUi.text(this, if (!real) "$right of $total right" else if (pct >= PrepBank.PASS) "Passed" else "Not yet: 70 to pass", 24f, EfbUi.TEXT, bold = true).apply { gravity = Gravity.CENTER; setPadding(0, dp(16), 0, dp(2)) }, LinearLayout.LayoutParams(-1, -2))
+        top.addView(EfbUi.text(this, (if (real) "$right of $total right, in " else "${kindName(e)}, ") + PrepUi.clock(e.optInt("secs")), 15f, EfbUi.DIM).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(-1, -2))
         put(top, 8)
         val acts = PrepUi.rows(this)
         if (missed.isNotEmpty()) acts.addView(PrepUi.button(this, "See the ${missed.size} missed, with the reasons") { PrepExamActivity.look(this, e.optLong("at"), true) }, LinearLayout.LayoutParams(-1, -2))
         acts.addView(PrepUi.button(this, "Look through all $total", EfbUi.ACCENT, false) { PrepExamActivity.look(this, e.optLong("at"), false) }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
         put(acts, 14)
-        if (missed.isNotEmpty()) put(say("The missed ones come back in Review tomorrow."))
+        if (missed.any { it.optString("a").isNotEmpty() }) put(say("The ones you got wrong come back in Review tomorrow."))
         head("By subject")
         val g = PrepUi.group(this)
         for ((i, x) in qs.groupBy { it.optString("t") }.entries.sortedBy { (_, l) -> l.count { it.optBoolean("ok") } * 100 / l.size }.withIndex()) { if (i > 0) PrepUi.rule(this, g)
@@ -301,7 +301,7 @@ class PrepActivity : BaseActivity() {
         put(LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL
             for ((i, l) in listOf(2 to "Ready", 1 to "Close", 0 to "Not yet").withIndex()) addView(PrepUi.rows(this@PrepActivity).apply {
                 gravity = Gravity.CENTER; background = EfbUi.cardBg(this@PrepActivity, EfbUi.CARD, 16).apply { setStroke(0, 0) }; setPadding(dp(8), dp(14), dp(8), dp(14))
-                addView(EfbUi.text(this@PrepActivity, "${n[l.first]}", 30f, PrepUi.LEVEL[l.first], bold = true)); addView(EfbUi.text(this@PrepActivity, l.second, 13.5f, EfbUi.DIM))
+                addView(EfbUi.text(this@PrepActivity, "${n[l.first]}", 30f, PrepUi.LEVEL[l.first], bold = true).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(-1, -2)); addView(EfbUi.text(this@PrepActivity, l.second, 13.5f, EfbUi.DIM).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(-1, -2))
             }, LinearLayout.LayoutParams(0, -2, 1f).apply { if (i > 0) marginStart = dp(10) }) }, 8)
         put(say("From your answers, your practice and your instructor's notes. A maneuver turns green only when you mark it as flown to the standard with your instructor. This is a study aid: your instructor decides when you are ready."))
         for ((area, tasks) in PrepReady.AREAS) {

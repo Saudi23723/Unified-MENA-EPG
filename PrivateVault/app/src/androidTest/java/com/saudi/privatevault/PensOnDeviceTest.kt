@@ -698,7 +698,7 @@ class PensOnDeviceTest {
         val twin = question(3).put("at", 60000L)
         prefs.edit().putString("study_book_pages", JSONArray().also { a -> for (i in 0 until 66) a.put(question(i)); a.getJSONObject(3).put("e", "my own note"); a.put(twin) }.toString()).commit()
         val hub = open(PrepActivity::class.java); await<View>("the hub") { it.contentDescription == "Take a full test" }; rest(1500); shot("p01_hub")
-        ui { (find<android.widget.ScrollView>(hub.window.decorView) { it is android.widget.ScrollView })!!.fullScroll(View.FOCUS_DOWN) }; rest(700); shot("p02_hub_end")
+        now().let { hub -> ui { (find<android.widget.ScrollView>(hub.window.decorView) { it is android.widget.ScrollView })!!.fullScroll(View.FOCUS_DOWN) } }; rest(700); shot("p02_hub_end")
         // A full test.
         touch("full test", named("Take a full test")); var act: android.app.Activity = comes(PrepExamActivity::class.java); shot("p03_question")
         val run = PrepStore.running(ctx)!!; val keys = run.getJSONArray("keys"); assertEquals(60, keys.length()); assertEquals(7200, run.getInt("limit"))
@@ -716,7 +716,7 @@ class PensOnDeviceTest {
         val f = qs.indexOfFirst { it.figures.isNotEmpty() }; goTo(f); rest(900); shot("p07_figure")
         touch("figure", named("figure")); val web = await<View>("the kit") { it is WebView && it.isShown }; rest(3500); shot("p08_kit"); dev.pressBack(); rest(1500)
         assertTrue("the kit is closed", anywhere<View> { it === web && it.isShown } == null)
-        dev.setOrientationRight(); rest(3000); shot("p09_turned"); dev.setOrientationNatural(); rest(3000)
+        if (f != 0) goTo(0); dev.setOrientationRight(); rest(3000); shot("p09_turned"); assertEquals("the upright page has its own writing", 0, marks()); dev.setOrientationNatural(); rest(3000); assertEquals("turned back, the line is there", 1, marks()); if (f != 0) goTo(f)
         // Left in the middle, and gone on with.
         touch("close", named("Close")); val again = comes(PrepActivity::class.java); shot("p10_go_on"); touch("go on", says("Go on:")); act = comes(PrepExamActivity::class.java)
         assertEquals("where it was", f, PrepStore.running(ctx)!!.getInt("pos"))
@@ -778,13 +778,13 @@ class PensOnDeviceTest {
         val chair = comes(ChairFlyActivity::class.java); rest(1500); shot("f15_chair")
         fun step() = ui { chair.javaClass.getDeclaredField("at").apply { isAccessible = true }.getInt(chair) }
         touch("skip", named("Next step")); touch("skip", named("Next step")); assertEquals(2, step()); touch("play", named("Play")); val from = SystemClock.uptimeMillis()
-        while (step() < 3 && SystemClock.uptimeMillis() - from < 60000) SystemClock.sleep(200); note("a step took ${SystemClock.uptimeMillis() - from} ms, voice ${ui { chair.javaClass.getDeclaredField("heard").apply { isAccessible = true }.get(chair) }}"); assertEquals("on to the next step", 3, step()); shot("f16_step")
+        while (step() < 3 && SystemClock.uptimeMillis() - from < 60000) SystemClock.sleep(200); note("a step took ${SystemClock.uptimeMillis() - from} ms, voice ${ui { chair.javaClass.getDeclaredField("heard").apply { isAccessible = true }.get(chair) }}"); assertEquals("on to the next step", 3, step()); assertTrue("time to hear or read it", SystemClock.uptimeMillis() - from > 5000); shot("f16_step")
         touch("pause", named("Pause")); val last = ui { (chair.javaClass.getDeclaredField("flight").apply { isAccessible = true }.get(chair)).let { fl2 -> (fl2.javaClass.getDeclaredMethod("getSays").apply { isAccessible = true }.invoke(fl2) as List<*>).size } }
         ui { chair.javaClass.getDeclaredField("at").apply { isAccessible = true }.setInt(chair, last - 1) }; touch("play", named("Play")); val f2 = SystemClock.uptimeMillis()
         while (PrepStore.chair(ctx, "steep") == null && SystemClock.uptimeMillis() - f2 < 60000) SystemClock.sleep(200); rest(); shot("f17_done"); assertEquals(1, PrepStore.chair(ctx, "steep")!!.getInt("n"))
         dev.setOrientationRight(); rest(3000); shot("f18_chair_turned"); dev.setOrientationNatural(); rest(2000); now().let { a -> ui { a.finish() } }
         // On the maneuver's own page, and the front page.
         ctx.startActivity(Intent(ctx, ManeuversActivity::class.java).putExtra(ManeuversActivity.EXTRA_ID, "steep").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)); rest(1200); val m = comes(ManeuversActivity::class.java); await<View>("its note", says("Look outside")); shot("f19_maneuver"); ui { m.finish() }
-        val home = open(EfbHomeActivity::class.java); rest(1500); val card = await<View>("the way in") { it.tag == "prep" }; ui { card.requestRectangleOnScreen(Rect(0, 0, card.width, card.height), true) }; rest(500); shot("f20_home"); tap(card); comes(PrepActivity::class.java)
+        val home = open(EfbHomeActivity::class.java); rest(1500); val card = await<View>("the way in") { it.tag == "prep" }; ui { card.requestRectangleOnScreen(Rect(0, 0, card.width, card.height), true) }; rest(500); anywhere<View>(words("Later"))?.let { tap(it); rest(700) }; shot("f20_home"); tap(card); comes(PrepActivity::class.java)
     }
 }

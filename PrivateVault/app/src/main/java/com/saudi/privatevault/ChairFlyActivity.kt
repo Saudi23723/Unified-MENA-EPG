@@ -145,9 +145,9 @@ class ChairFlyActivity : BaseActivity() {
             t.setSpeechRate(speed)
             t.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
                 override fun onStart(id: String?) {}
-                override fun onDone(id: String?) { hand.post { spoken(id) } }
-                @Deprecated("Deprecated in Java") override fun onError(id: String?) { hand.post { spoken(id) } }
-                override fun onError(id: String?, code: Int) { hand.post { spoken(id) } }
+                override fun onDone(id: String?) { hand.post { said(id) } }
+                @Deprecated("Deprecated in Java") override fun onError(id: String?) { hand.post { said(id) } }
+                override fun onError(id: String?, code: Int) { hand.post { said(id) } }
             })
             heard = true
         } }
@@ -177,7 +177,17 @@ class ChairFlyActivity : BaseActivity() {
         val spokenAloud = heard && tts?.speak((if (s.move && s.head.startsWith("Step")) s.head.substringBefore(" of") + ". " else "") + words, TextToSpeech.QUEUE_FLUSH, null, "$me") == TextToSpeech.SUCCESS
         // Without a voice, as long as reading it takes; with one, a limit in case it never says it is done.
         val read = 1200L + words.length * 65L
+        began = android.os.SystemClock.uptimeMillis(); reading = read; least = words.length * 25L
         hand.postDelayed({ spoken("$me") }, if (spokenAloud) read * 3 + 8000 else read)
+    }
+
+    /** The voice says it is done. One that failed, or finished sooner than anyone can speak, said nothing: then the step stays as long as reading it takes. */
+    private var began = 0L; private var reading = 0L; private var least = 0L
+    private fun said(id: String?) {
+        if (id != "$turn" || !playing) return
+        val took = android.os.SystemClock.uptimeMillis() - began
+        if (took >= least) { spoken(id); return }
+        hand.removeCallbacksAndMessages(null); hand.postDelayed({ spoken(id) }, (reading - took).coerceAtLeast(0))
     }
 
     private fun spoken(id: String?) {
