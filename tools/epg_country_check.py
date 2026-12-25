@@ -68,6 +68,8 @@ REPLACE = {
     ("bg", "l:iptvx/nickelodeon-ru"): "a:Playlist.BG1Nickelodeonbg",
     ("bg", "l:iptvx/viasat-nature"): "a:Playlist.BG1ViasatNaturebg",
     ("sa", "a:Playlist.IN1MBCin"): "o:Shahid387238.mbc",
+    **{("tr", f"u:beINSports{n}.qa"): f"r:bein_sports_turkey_epg/beINSPORTS{n}.tr" for n in range(1, 6)},
+    **{("tr", f"u:beINSportsMax{n}.qa"): f"r:bein_sports_turkey_epg/beINSPORTSMAX{n}.tr" for n in (1, 2)},
 }
 # The country fits and the rows are another channel's all the same.
 WRONG = {
@@ -102,6 +104,7 @@ KEEP = {
     ("eu", "a:Playlist.DE1Eurosport1de"), ("eu", "a:Playlist.DE1Eurosport2de"), ("bg", "l:iptvx/balkanika"),
     ("uk", "a:Playlist.FR1CanalFootfr"), ("uk", "a:Playlist.FR1Infosportfr"), ("ae", "a:Playlist.FR1M6Musicfr"),
     ("ca", "a:Playlist.US2ESPNHDus2"), ("ca", "a:Playlist.US2ESPN2HDus2"),
+    ("uk", "u:beINSportsEn1.qa"), ("uk", "u:beINSportsEn2.qa"),
 }
 
 
@@ -144,7 +147,9 @@ def right(name: str, group: str, epg: str) -> str:
 def main():
     write = "--write" in sys.argv
     total = 0
-    for f in sorted(glob.glob(os.path.join(ROOT, "xtream", "*", "channel_map.json"))):
+    # the maps, and the export the hidden groups take their guides from (xtream_epg.py)
+    files = [f for name in ("channel_map.json", "channels.json") for f in glob.glob(os.path.join(ROOT, "xtream", "*", name))]
+    for f in sorted(files):
         text = open(f, encoding="utf-8").read()
         m = json.loads(text); n = 0
         for c in m:
@@ -155,10 +160,21 @@ def main():
             n += 1; c["epg"] = new
             print(f"  {c['name'][:38]} | {c.get('group', '')[:22]} | {old} -> {new or 'none'}")
         total += n
-        print(os.path.basename(os.path.dirname(f)), n)
+        print("/".join(f.split(os.sep)[-2:]), n)
         if write and n:
             style = {"indent": 1} if text.startswith("[\n") else {"separators": (",", ":")}
             open(f, "w", encoding="utf-8").write(json.dumps(m, ensure_ascii=False, **style))
+    # the hidden groups' other list: stream id -> guide, with no name or group to go by
+    for f in sorted(glob.glob(os.path.join(ROOT, "xtream", "*", "extra_epg.json"))):
+        text = open(f, encoding="utf-8").read()
+        extra = json.loads(text)
+        n = sum(1 for epg in extra.values() if epg in WRONG)
+        total += n
+        print("/".join(f.split(os.sep)[-2:]), n)
+        if write and n:
+            fixed = {k: WRONG.get(v, v) for k, v in extra.items()}
+            style = {"indent": 0} if text.startswith("{\n\"") else {"separators": (",", ":")}
+            open(f, "w", encoding="utf-8").write(json.dumps({k: v for k, v in fixed.items() if v}, ensure_ascii=False, **style))
     print("guides of another country or channel put right:", total, "(written)" if write else "(dry run)")
     return total
 

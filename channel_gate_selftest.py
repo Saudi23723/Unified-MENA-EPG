@@ -3407,6 +3407,78 @@ def gate_nothing_is_not_a_programme() -> None:
            ("شوجر دادي", "19:00", 100)])
 
 
+def gate_bein_films_are_on_the_wall_clock() -> None:
+    """Every film of beIN Movies three hours late, and nobody could tell.
+
+    The store's hours were taken for UTC because the page's other view stood
+    three hours after them. They are measured now, by the sports channels
+    the same store carries, whose hours another API gives as instants.
+    """
+    print("\nbeIN's films are on the wall's clock — bein_entertainment_epg")
+    import contextlib
+    import io
+    import json
+    import xml.etree.ElementTree as ET
+    from datetime import datetime, timedelta, timezone
+
+    import bein_entertainment_epg as bein
+
+    day = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0,
+                                             microsecond=0)
+    stamp = "%Y%m%d%H%M%S +0000"
+    root = ET.Element("tv")
+    matches = [(day + timedelta(minutes=47 * n), f"Match {n} vs Side {n}")
+               for n in range(20)]
+    for start, title in matches:
+        row = ET.SubElement(root, "programme", start=start.strftime(stamp),
+                            stop=(start + timedelta(minutes=40)).strftime(stamp),
+                            channel="beINSports1.qa")
+        ET.SubElement(row, "title").text = title
+    film = day + timedelta(hours=18)
+
+    def answer(printed_ahead, wanted):
+        late = timedelta(hours=printed_ahead)
+        files = {"165.json": [(film, film + timedelta(hours=2), "Speed")],
+                 "7.json": [(start, start + timedelta(minutes=40), title)
+                            for start, title in matches]}
+        sets = {"sports": [{"file": "7.json", "image": "SPORTS1.png"}],
+                "entertainment": [{"file": "165.json",
+                                   "image": "MOVIES2_ACTION.png"}]}
+
+        page = f"const channelSets = {json.dumps(sets)};\n"
+
+        class Reply:
+            text = page
+
+            def __init__(self, rows=()):
+                self.rows = rows
+
+            def json(self):
+                return {"responseObj": [
+                    {"StartTime": (a + late).strftime("%Y-%m-%dT%H:%M:%S"),
+                     "EndTime": (b + late).strftime("%Y-%m-%dT%H:%M:%S"),
+                     "Title": {"English": title}} for a, b, title in self.rows]}
+
+        def fetch(_session, url, **_kw):
+            if url == bein.PAGE:
+                return Reply()
+            on, file = url.rsplit("/", 2)[-2:]
+            return Reply(files[file] if on == day.date().isoformat() else ())
+
+        real = bein.fetch
+        bein.fetch = fetch
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                rows = bein.read_store(None, root)
+        finally:
+            bein.fetch = real
+        return list(rows["beINMovies2.qa"]) == [wanted]
+
+    check("BEIN FILMS", "a store on Mecca's clock is brought to UTC, one on "
+          "UTC is left as it is", [answer(3, film), answer(0, film)],
+          [True, True])
+
+
 def gate_shahid_reads_the_rows_own_instant() -> None:
     """Dortmund - Mainz of Friday 8 January, under Saturday the 2nd."""
     print("\nShahid reads the row's own instant — update_shahid_sports_epg")
@@ -7587,6 +7659,7 @@ def main() -> int:
                  gate_a_channel_has_its_own_guide,
                  gate_alkass_keeps_its_matches,
                  gate_shahid_reads_the_rows_own_instant,
+                 gate_bein_films_are_on_the_wall_clock,
                  gate_a_board_that_is_built_is_a_board_that_is_published,
                  gate_one_channel_spelled_two_ways_is_one_channel,
                  gate_the_window_keeps_moving,

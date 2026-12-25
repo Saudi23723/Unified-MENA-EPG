@@ -161,16 +161,126 @@ PAGE = "https://www.bein.com/en/tv-guide/"
 STORE = "https://storagebeincom-b4dvftgkaebcayar.z01.azurefd.net/epg/"
 
 
-def the_page_channels(session) -> list[tuple[str, str]]:
-    """(file, logo) for every entertainment channel the page lists."""
+def the_page_sets(session) -> dict[str, list[tuple[str, str]]]:
+    """{set: [(file, logo)]} for every set of channels the page lists."""
     html = fetch(session, PAGE).text
     found = re.search(r"const channelSets = (\{.*?\});\s*\n", html, re.S)
     if not found:
         raise ValueError("the guide page no longer lists its channels")
     import json
     sets = json.loads(found.group(1))
-    return [(one["file"], one.get("image") or "")
-            for one in sets.get("entertainment") or []]
+    return {name: [(one["file"], one.get("image") or "")
+                   for one in some or [] if one.get("file")]
+            for name, some in sets.items() if isinstance(some, list)}
+
+
+def file_rows(session, file: str, days) -> list[dict]:
+    """One channel's rows on some days, at the hours the file prints."""
+    out = []
+    for day in days:
+        try:
+            items = fetch(session, f"{STORE}{day.isoformat()}/{file}",
+                          retries=1).json().get("responseObj") or []
+        except Exception:                                   # noqa: BLE001
+            continue
+        for item in items:
+            try:
+                start = datetime.fromisoformat(item["StartTime"]).replace(
+                    tzinfo=timezone.utc)
+            except (KeyError, TypeError, ValueError):
+                continue
+            title = item.get("Title") or {}
+            out.append({"start": start, "titles": {
+                plain(text) for text in title.values()
+                if isinstance(text, str) and plain(text)}
+                if isinstance(title, dict) else set()})
+    return out
+
+
+def plain(text: str) -> str:
+    return re.sub(r"[\W_]+", "", text or "").casefold()
+
+
+# WHOSE HOURS THE FILE PRINTS. They were taken for UTC because the page's
+# other view, asked for Mecca, stood three hours after them. Two outputs of
+# one site cannot say which of them is the clock on the wall: on 25 December
+# 2026 elcinema had every film of beIN Movies 2 three hours before this
+# guide, with the other channels it lists agreeing to the minute, and the
+# hour most films began at here was midnight in Mecca and not nine in the
+# evening. So it is measured each time: by the sports channels the same
+# store carries, whose hours beinsports.com gives as instants, and when it
+# has none of them, by elcinema's pages of the four film channels.
+WITNESS = {"beINMovies1.qa": 1322, "beINMovies2.qa": 1323,
+           "beINMovies3.qa": 1324, "beINMovies4.qa": 1325}
+
+
+def ahead_of(printed: list[tuple], known: dict) -> tuple[int, int, int]:
+    """(minutes the printed hours are ahead, rows that say so, rows that
+    say the next best thing) from (start, titles) and {title: {start}}."""
+    votes: dict[int, int] = {}
+    for start, titles in printed:
+        for minutes in range(-300, 301, 30):
+            true = start - timedelta(minutes=minutes)
+            if any(abs((true - at).total_seconds()) <= 240
+                   for title in titles for at in known.get(title, ())):
+                votes[minutes] = votes.get(minutes, 0) + 1
+    if not votes:
+        return 0, 0, 0
+    best = max(votes, key=lambda m: (votes[m], -abs(m)))
+    return best, votes[best], max(
+        [n for m, n in votes.items() if m != best], default=0)
+
+
+def by_the_sports(session, sets, root) -> int | None:
+    """Minutes the store is ahead of UTC, off its own sports channels."""
+    known: dict[str, set] = {}
+    for programme in root.iter("programme"):
+        try:
+            start = datetime.strptime(programme.get("start"),
+                                      "%Y%m%d%H%M%S %z")
+        except (TypeError, ValueError):
+            continue
+        for title in programme.findall("title"):
+            known.setdefault(plain(title.text), set()).add(start)
+    others = [file for name, some in sets.items() if name != "entertainment"
+              for file, _logo in some][:6]
+    today = datetime.now(timezone.utc).date()
+    printed = [(row["start"], row["titles"]) for file in others
+               for row in file_rows(session, file,
+                                    (today, today + timedelta(days=1)))]
+    best, votes, next_best = ahead_of(printed, known)
+    log(f"  bein.com sets: " + ", ".join(f"{name} {len(some)}"
+                                         for name, some in sets.items())
+        + f"; {len(printed)} rows of its other channels, {votes} at "
+        f"{best:+d} min of the sports guide, {next_best} at the next best")
+    return best if votes >= 8 and votes >= 2 * next_best else None
+
+
+def by_elcinema(session, rows) -> int | None:
+    """Minutes the store is ahead of UTC, off elcinema's four pages."""
+    import elcinema_jo
+    said = []
+    for xid, number in WITNESS.items():
+        ours = [start.timestamp() for start in rows.get(xid, {})]
+        try:
+            theirs = [row["start"].timestamp()
+                      for row in elcinema_jo.any_channel(session, number)]
+        except Exception as exc:                            # noqa: BLE001
+            warn(f"elcinema's page of {xid} failed ({exc})")
+            continue
+        if len(theirs) < 8 or not ours:
+            continue
+        share = {minutes: sum(any(abs(at + minutes * 60 - our) <= 420
+                                  for our in ours) for at in theirs)
+                 / len(theirs) for minutes in range(-300, 301, 60)}
+        best = max(share, key=lambda m: (share[m], -abs(m)))
+        log(f"  elcinema {number}: {share[0]:.0%} of its films at our hour, "
+            f"{share[best]:.0%} at {best:+d} min")
+        if share[best] >= 0.7 and (best == 0 or share[0] <= 0.4):
+            said.append(best)
+    if len(said) >= 2 and len(set(said)) == 1:
+        return said[0]
+    return None
 
 
 def text_of(pair) -> str:
@@ -181,10 +291,11 @@ def text_of(pair) -> str:
     return arabic or (pair.get("English") or "").strip()
 
 
-def read_store(session) -> dict[str, dict[datetime, dict]]:
+def read_store(session, root=None) -> dict[str, dict[datetime, dict]]:
     rows: dict[str, dict[datetime, dict]] = {}
     first = datetime.now(timezone.utc).date() - timedelta(days=1)
-    for file, logo in the_page_channels(session):
+    sets = the_page_sets(session)
+    for file, logo in sets.get("entertainment") or []:
         known = which(logo)
         if not known:
             continue
@@ -213,13 +324,28 @@ def read_store(session) -> dict[str, dict[datetime, dict]]:
                             or text_of(item.get("Remarks")),
                     "category": text_of(item.get("Category")),
                 }
-    return rows
+    if not rows:
+        return rows
+    ahead = by_the_sports(session, sets, root) if root is not None else None
+    if ahead is None:
+        ahead = by_elcinema(session, rows)
+    if ahead is None:
+        warn("bein.com's clock could not be measured this run — read as UTC")
+        return rows
+    log(f"  bein.com prints UTC{ahead / 60:+.1f}h (measured this run)")
+    if not ahead:
+        return rows
+    late = timedelta(minutes=ahead)
+    return {xid: {start - late: {**row, "start": row["start"] - late,
+                                 "stop": row["stop"] - late}
+                  for start, row in found.items()}
+            for xid, found in rows.items()}
 
 
-def read_all(session) -> dict[str, dict[datetime, dict]]:
+def read_all(session, root=None) -> dict[str, dict[datetime, dict]]:
     """The page's own data first; the HTML grid when that gives nothing."""
     try:
-        rows = read_store(session)
+        rows = read_store(session, root)
         if rows:
             log(f"  bein.com guide data: {sum(len(v) for v in rows.values())}"
                 f" rows on {len(rows)} channel(s)")
@@ -256,7 +382,7 @@ def add_to(root, session=None) -> tuple[int, int]:
     Returns (channels, programmes). write_xml_atomic puts channels
     before programmes however they were appended.
     """
-    rows = read_all(session or new_session())
+    rows = read_all(session or new_session(), root)
     for _piece, xid, names in CHANNELS:
         if not rows.get(xid):
             continue
