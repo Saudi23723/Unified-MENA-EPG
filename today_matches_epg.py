@@ -2545,6 +2545,14 @@ def build() -> int:
     # the channel can: الأردن الرياضية shows one match at a time, and it
     # is the same channel however a page spells it.
     jordanian = jordan_football.fetch_events(session, floor, ceiling)
+    # AND ITS HOURS ARE THE ONLY ONES. The federation moved six matches ten
+    # days ahead; the listings page kept the old hours, and its English copy
+    # of الفيصلي - البقعة stood on the board two hours from the real one.
+    # When the federation has answered, a match between two of its clubs is
+    # taken from it and from nowhere else.
+    if jordanian:
+        everything = jordan_football.without_the_federations(
+            everything, "a listings page")
     unseen = [event for event in jordanian
               if not already_on_air(event, everything)]
     if len(unseen) != len(jordanian):

@@ -91,7 +91,25 @@ NOT_PLAYED_YET = re.compile(r"^\s*(?:VS|vs\.?|ضد)\s*$", re.I)
 # "المحترفين" is not inside "للمحترفين" — the ل joins the word and the
 # match fails. The professional league, the one thing this file exists
 # for, was silently dropped by that one letter.
-PROFESSIONAL = re.compile(r"محترفين|كأس الأردن|درع الاتحاد|سوبر", re.I)
+PROFESSIONAL = re.compile(r"محترفين|كأس الأردن|سوبر", re.I)
+
+# THE SHIELD IS UNDER-21 FOOTBALL, and nothing on the page says so.
+#
+# Owner, 24 December 2026, photographing his television: الجزيرة - العربي
+# had been played that afternoon and finished 0-1, and this channel's guide
+# announced it for the next day at 16:00. Both existed. From 2026/27 the
+# federation runs درع الاتحاد as an under-21 competition whose rounds copy
+# the league's — the same two clubs, one day later, at ستاد الأمير محمد
+# (Petra, 24 Dec 2026: "بطولة درع الاتحاد تحت 21 عاماً، للاعبين مواليد
+# 2005 و2006") — while its own fixture table still heads them "درع الاتحاد
+# الاردني", with no age beside it. So every round put a youth match on this
+# channel as though it were the league, and one_match_at_a_time then dropped
+# the real league match standing next to it: الرمثا - الوحدات, the 25th at
+# 17:00, was not in the guide at all.
+#
+# Refused by name. If the first teams ever play for it again, this is the
+# line to take out — after the federation says so, not before.
+UNDER_21_SHIELD = re.compile(r"درع\s*الاتحاد")
 A_CUP = re.compile(r"كأس الأردن", re.I)
 NATIONAL = re.compile(r"تصفيات|كأس آسيا|كأس العرب|كأس العالم|منتخب", re.I)
 # No definite article in any stem, and that is not a style choice. Arabic
@@ -154,13 +172,11 @@ def club_key(name: str) -> str:
 
 def in_the_league(name: str) -> bool:
     """Is this one of the ten clubs that play the professional league?"""
-    key = club_key(name)
-    return any(club in key or key in club for club in PRO_LEAGUE_CLUBS)
+    return bool(the_club(name))
 
 
 JORDAN_SPORT = "الأردن الرياضية"
-CARRIED_BY_JORDAN_SPORT = re.compile(r"محترفين|كأس الأردن|درع الاتحاد"
-                                     r"|سوبر", re.I)
+CARRIED_BY_JORDAN_SPORT = re.compile(r"محترفين|كأس الأردن|سوبر", re.I)
 
 
 # The national team's own name, as a side, once folded by club_key(). A
@@ -217,7 +233,7 @@ def carried_by(competition: str, home: str = "", away: str = "") -> list[str]:
     guarantee: loosen the board's filter once to show a youth final and
     the wrong channel is printed the same day.
     """
-    if A_YOUTH_GRADE.search(competition):
+    if A_YOUTH_GRADE.search(competition) or UNDER_21_SHIELD.search(competition):
         return []
     if CARRIED_BY_JORDAN_SPORT.search(competition):
         return [JORDAN_SPORT]
@@ -268,7 +284,7 @@ def wanted_here(competition: str, home: str = "", away: str = "") -> bool:
     does not carry it — and there are more of those fixtures than of the
     ones anybody opened the board to find.
     """
-    if A_YOUTH_GRADE.search(competition):
+    if A_YOUTH_GRADE.search(competition) or UNDER_21_SHIELD.search(competition):
         return False
     return bool(PROFESSIONAL.search(competition)
                 or NATIONAL.search(competition)
@@ -283,8 +299,8 @@ def the_clubs_belong(competition: str, home: str, away: str) -> bool:
     this file. So the clubs are asked as well, and the two questions are
     different competitions:
 
-    THE LEAGUE, THE SHIELD AND THE SUPER CUP are contested by the ten
-    professional clubs and nobody else, so BOTH sides must be among them.
+    THE LEAGUE AND THE SUPER CUP are contested by the ten professional
+    clubs and nobody else, so BOTH sides must be among them.
 
     THE CUP is not: it draws first-division and amateur clubs in with the
     professionals, and a tie like الوحدات against a lower side is real,
@@ -322,6 +338,75 @@ TOURNAMENTS = (
 
 A_STADIUM_LINE = re.compile(r"(\d{4})-(\d{2})-(\d{2})\s*-?\s*\|?\s*"
                             r"(\d{1,2}):(\d{2})")
+
+# THE SCHEDULE ITSELF — جدول المباريات, every round of the competition with
+# the stadium, the hour and the day of each match the federation has set:
+#
+#     الجزيرة · VS · العربي      ملعب البترا الساعة 15:00 2026-12-24
+#
+# The other two pages carry only what is still to be played, so a match left
+# the guide the moment it kicked off and the day read "no programme". This
+# one keeps it, and it is where the federation writes a change of date (ten
+# days before this was written it moved six matches of rounds 12 and 13).
+_TITLE = ("&title=%D8%AC%D8%AF%D9%88%D9%84-"
+          "%D8%A7%D9%84%D9%85%D8%A8%D8%A7%D8%B1%D9%8A%D8%A7%D8%AA")
+SCHEDULES = (
+    ("https://jfa.jo/match_schedule_tourn.php?id=1" + _TITLE,
+     "الدوري الأردني للمحترفين - CFI"),
+    ("https://jfa.jo/match_schedule_tourn.php?id=9" + _TITLE,
+     "كأس الأردن CFI"),
+)
+A_SCORE = re.compile(r"^\s*\d{1,2}\s*-\s*\d{1,2}\s*$")
+
+
+def collect_schedule(html: str, competition: str) -> list[dict]:
+    """Every dated match on one competition's schedule page, played or not.
+
+    Read in the order the page is written: a club, VS (or the score), a
+    club, and then the match's own stadium line — up to the next club. A
+    match whose line holds no hour, or two different days, is refused: an
+    undated match is never dated from its neighbour.
+    """
+    soup = BeautifulSoup(html, "html.parser")
+    for tag in soup(["script", "style", "noscript"]):
+        tag.decompose()
+    words = [word for word in (norm(text) for text in soup.stripped_strings)
+             if word]
+    marks = [at for at, word in enumerate(words)
+             if NOT_PLAYED_YET.match(word) or A_SCORE.match(word)]
+
+    out: list[dict] = []
+    undated = strangers = 0
+    for number, at in enumerate(marks):
+        if at == 0 or at + 1 >= len(words):
+            continue
+        home, away = words[at - 1], words[at + 1]
+        if not the_clubs_belong(competition, home, away):
+            strangers += 1
+            continue
+        until = marks[number + 1] - 1 if number + 1 < len(marks) else len(words)
+        line = " ".join(words[at + 2:max(at + 2, until)])
+        days, clocks = set(A_DATE.findall(line)), A_CLOCK.findall(line)
+        if len(days) != 1 or not clocks:
+            undated += 1
+            continue
+        year, month, day = (int(part) for part in days.pop())
+        try:
+            start = datetime(year, month, day, int(clocks[0][0]),
+                             int(clocks[0][1]), tzinfo=AMMAN)
+        except ValueError:
+            undated += 1
+            continue
+        out.append({
+            "start": start,
+            "title": f"{home} - {away}",
+            "competition": competition,
+            "channels": carried_by(competition, home, away),
+        })
+    log(f"  jfa.jo schedule, {competition}: {len(out)} match(es) with their "
+        f"day and hour, {undated} not set yet, {strangers} between other "
+        f"clubs")
+    return out
 
 
 def collect_tournament(html: str, competition: str) -> list[dict]:
@@ -490,44 +575,214 @@ def collect(html: str) -> list[dict]:
     return out
 
 
-def fetch_events(session, floor: datetime, ceiling: datetime) -> list[dict]:
-    """The fixtures inside the guide's window, from every page that has any.
+def _clubs(title: str) -> frozenset:
+    """A fixture's two clubs, whichever is written first and in either
+    script: "Al Faisaly - Al Buqa'a Club" is الفيصلي - البقعة."""
+    sides = re.split(r"\s+(?:-|–|×|vs\.?|v)\s+", norm(title), maxsplit=1,
+                     flags=re.I)
+    return frozenset(the_club(side) or club_key(side) for side in sides)
 
-    TWO pages, because one is not enough and that was found the hard way.
-    The homepage lists the nearest handful — one professional fixture out
-    of sixteen rows — and the league's own page lists the round. A reader
-    photographed الوحدات - الفيصلي on the federation's app while this file
-    was reporting the federation did not publish it.
 
-    Merged on the clubs and the kickoff, so a fixture on both pages is one
-    row rather than two.
+# How the English listings write the ten clubs. Only ever asked about a match
+# on this channel, or one whose competition says Jordan — the same names
+# belong to clubs in Saudi Arabia, the Emirates, Qatar and Kuwait.
+IN_ENGLISH = (
+    (r"shabab\s+al[\s-]*[ou]rd[ou]n|shabab\s+(?:al[\s-]*)?jordan",
+     "شباب الاردن"),
+    (r"ram[iy]?tha", "رمثا"),
+    (r"jaz(?:ee|i|e)?ra", "جزيره"),
+    (r"huss?[ae][iy]?n", "حسين"),
+    (r"w[aei]h[ei]?dat", "وحدات"),
+    (r"arabi", "عربي"),
+    (r"fa[iy]s[ae]l[iy]", "فيصلي"),
+    (r"b[ua]q\W?a", "بقعه"),
+    (r"salt", "سلط"),
+    (r"do[uw]?[gq][ua]*r?ra", "دوقره"),
+)
+
+
+def the_club(name: str) -> str:
+    """Which of the ten this name is, as PRO_LEAGUE_CLUBS writes it, in
+    either script; empty when it is none of them."""
+    key = re.sub(r"^نادي\s+(?:ال)?", "", club_key(name))
+    for club in PRO_LEAGUE_CLUBS:
+        # The club's name first, then its town if any: الحسين إربد is
+        # الحسين. اتحاد الرمثا is another club, not الرمثا.
+        if key == club or key.startswith(club + " "):
+            return club
+    for spelling, club in IN_ENGLISH:
+        if re.search(r"\b(?:" + spelling + r")\w?\b", key):
+            return club
+    return ""
+
+
+OTHER_BALL = re.compile(r"basket|volley|handball|futsal|سلة|طائرة|يد\b"
+                        r"|صالات", re.I)
+SAYS_JORDAN = re.compile(r"jordan|الأردن|الاردن|أردني|اردني", re.I)
+
+
+def the_federation_sets_it(event: dict) -> bool:
+    """Is this a football match between two of the ten clubs?
+
+    Then its day and hour are the federation's to say and nobody else's.
+    A listings page had الجزيرة - العربي an hour late and الرمثا - الوحدات
+    a day early for a week after the federation moved them, and this
+    channel's guide printed both.
     """
-    everything: list[dict] = []
-    try:
-        everything += collect(fetch(session, SOURCE).text)
-    except Exception as exc:                                  # noqa: BLE001
-        warn(f"jfa.jo is unreachable ({exc}) — the board keeps the "
-             f"fixtures the other sources gave it")
+    competition = norm(event.get("competition") or event.get("category") or "")
+    if OTHER_BALL.search(competition):
+        return False
+    if not (SAYS_JORDAN.search(competition)
+            or on_jordan_sport(event.get("channels"))):
+        return False
+    sides = re.split(r"\s+(?:-|–|×|vs\.?|v)\s+",
+                     norm(event.get("title") or ""), maxsplit=1, flags=re.I)
+    return len(sides) == 2 and all(the_club(side) for side in sides)
 
+
+def without_the_federations(events: list[dict], what: str = "") -> list[dict]:
+    """Other pages' rows, less the matches the federation itself dates."""
+    kept = [event for event in events if not the_federation_sets_it(event)]
+    for event in events:
+        if the_federation_sets_it(event):
+            log(f"    {what or 'another page'}: {event['title']} "
+                f"{event['start'].astimezone(AMMAN):%d-%m %H:%M} left out — "
+                f"the federation's own schedule says when it is")
+    return kept
+
+
+# Its last good answer, for a pass in which the site does not answer: the
+# alternative was other pages' dates, and those were the wrong ones.
+KEPT = "jordan_federation.json"
+
+
+def _keep(events: list[dict]) -> None:
+    rows = [{"start": event["start"].isoformat(), "title": event["title"],
+             "competition": event["competition"],
+             "channels": event["channels"]} for event in events]
+    try:
+        with open(KEPT + ".tmp", "w", encoding="utf-8") as handle:
+            json.dump(rows, handle, ensure_ascii=False, indent=1)
+        os.replace(KEPT + ".tmp", KEPT)
+    except OSError as exc:
+        warn(f"{KEPT} could not be written ({exc})")
+
+
+def _kept() -> list[dict]:
+    try:
+        with open(KEPT, encoding="utf-8") as handle:
+            return [dict(row, start=datetime.fromisoformat(row["start"]))
+                    for row in json.load(handle)]
+    except (OSError, ValueError, KeyError, TypeError):
+        return []
+
+
+# Two pages may hold one match at two hours (one of them written before the
+# federation moved it). Inside this distance it is one match, and the better
+# page's hour stands.
+ONE_FIXTURE = timedelta(days=5)
+
+
+def one_row_each(events: list[dict]) -> list[dict]:
+    """The list with each match once: the first page that has it wins."""
+    kept: list[dict] = []
+    for event in events:
+        twin = next((other for other in kept
+                     if _clubs(other["title"]) == _clubs(event["title"])
+                     and (other["start"] == event["start"]
+                          or bool(A_CUP.search(other["competition"]))
+                          == bool(A_CUP.search(event["competition"]))
+                          and abs(other["start"] - event["start"])
+                          < ONE_FIXTURE)), None)
+        if twin is None:
+            kept.append(event)
+        elif twin["start"] != event["start"]:
+            log(f"    {event['title']}: {twin['start']:%d-%m %H:%M} on the "
+                f"schedule, {event['start']:%d-%m %H:%M} on another of its "
+                f"pages — the schedule's stands")
+    return kept
+
+
+def _reader(session):
+    """The federation's pages, one after another. Once the site itself does
+    not answer, the pages after it are not waited for: five of them with
+    their retries would eat a ten-minute build."""
+    silent: list[str] = []
+
+    def page(url: str) -> str:
+        if silent:
+            raise OSError("the site did not answer a moment ago")
+        try:
+            return fetch(session, url, retries=2, timeout=20).text
+        except Exception as exc:                              # noqa: BLE001
+            if getattr(exc, "response", None) is None:
+                silent.append(url)
+            raise
+    return page
+
+
+def fetch_events(session, floor: datetime, ceiling: datetime) -> list[dict]:
+    """The federation's fixtures inside the window, each once.
+
+    THREE pages, best first: the competition's own schedule (every round,
+    played and to come), the league's page (the round), the homepage (the
+    nearest handful, and the national team). A match on two of them is one
+    row, at the hour the better page gives.
+    """
+    page = _reader(session)
+    schedule: list[dict] = []
+    for url, competition in SCHEDULES:
+        try:
+            schedule += collect_schedule(page(url), competition)
+        except Exception as exc:                              # noqa: BLE001
+            warn(f"jfa.jo schedule of {competition} is unreachable ({exc})")
+
+    rounds: list[dict] = []
     for url, competition in TOURNAMENTS:
         try:
-            everything += collect_tournament(fetch(session, url).text,
-                                             competition)
+            rounds += collect_tournament(page(url), competition)
         except Exception as exc:                              # noqa: BLE001
             warn(f"jfa.jo {competition} is unreachable ({exc}) — the round "
                  f"is missing from this pass")
 
-    seen: set[tuple] = set()
-    inside: list[dict] = []
-    for event in everything:
-        if not (floor <= event["start"] < ceiling):
-            continue
-        key = (event["start"], event["title"])
-        if key in seen:
-            continue
-        seen.add(key)
-        inside.append(event)
+    # The league's page holds each match in a table of its own, so its hours
+    # cannot be paired wrongly. The schedule is read in page order; if the
+    # two disagree on most of the matches they share, the page has changed
+    # shape and the schedule is not believed.
+    shared = agree = 0
+    for event in rounds:
+        for other in schedule:
+            if (_clubs(other["title"]) == _clubs(event["title"])
+                    and abs(other["start"] - event["start"]) < ONE_FIXTURE):
+                shared += 1
+                agree += other["start"] == event["start"]
+                break
+    if schedule and shared >= 2 and agree * 2 < shared:
+        warn(f"jfa.jo: the schedule and the round agree on {agree} of "
+             f"{shared} matches — the schedule is not used in this pass")
+        schedule = []
 
+    homepage: list[dict] = []
+    try:
+        homepage = collect(page(SOURCE))
+    except Exception as exc:                                  # noqa: BLE001
+        warn(f"jfa.jo is unreachable ({exc})")
+
+    everything = one_row_each(schedule + rounds + homepage)
+    if everything:
+        # What the pages no longer show but showed a moment ago — a match
+        # that has kicked off, when only the lesser pages answered.
+        if not schedule:
+            everything = one_row_each(everything + _kept())
+        _keep(sorted(everything, key=lambda one: one["start"]))
+    else:
+        everything = _kept()
+        if everything:
+            log(f"  jfa.jo: nothing read, its last answer is used "
+                f"({len(everything)} match(es))")
+
+    inside = [event for event in everything
+              if floor <= event["start"] < ceiling]
     log(f"  jfa.jo: {len(inside)} inside the window")
     return sorted(inside, key=lambda one: one["start"])
 

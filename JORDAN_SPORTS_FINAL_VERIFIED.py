@@ -1001,8 +1001,13 @@ def collect_events() -> list[dict]:
     # jordan_football.remember_what_it_carries.
     try:
         floor, ceiling = window_bounds()
+        # …except when the match is one the federation dates itself: the
+        # board also reads listings pages that keep an old hour for days.
         board = jordan_football.not_already_carried(
-            jordan_football.what_it_carries(floor, ceiling), events)
+            jordan_football.without_the_federations(
+                [dict(row, channels=[jordan_football.JORDAN_SPORT])
+                 for row in jordan_football.what_it_carries(floor, ceiling)],
+                "the board"), events)
         log(f"Board matches naming this channel, not already here: "
             f"{len(board)}")
         for ev in board:
@@ -1026,11 +1031,39 @@ def collect_events() -> list[dict]:
     try:
         football = parse_lftv_jordan_sports(fetch_text(LFTV_JORDAN_SPORTS))
         log(f"Jordan Sports confirmed football matches detected: {len(football)}")
-        events.extend(football)
+        events.extend(jordan_football.without_the_federations(
+            [dict(row, channels=[jordan_football.JORDAN_SPORT])
+             for row in football], "livefootballtv"))
     except Exception as exc:
         warn(f"Jordan Sports football parsing failed: {exc}")
 
-    return one_match_at_a_time(dedupe(events))
+    return a_match_before_a_programme(one_match_at_a_time(dedupe(events)))
+
+
+def a_match_before_a_programme(events: list[dict]) -> list[dict]:
+    """A studio show does not cut into a match.
+
+    رياضة كافيه is written down for Tuesdays at 17:00, and on 29 December
+    2026 the league plays العربي - الحسين at 16:00 on the same Tuesday: the
+    guide showed the match, an hour of the show in the middle of it, and
+    then the match again. The channel shows the match.
+    """
+    def ends(event):
+        return event["start"] + timedelta(
+            minutes=int(event.get("duration_minutes", 60)))
+
+    matches = [ev for ev in events if ev.get("priority", 0) >= 200]
+    kept = []
+    for ev in events:
+        over = next((m for m in matches if m is not ev
+                     and ev.get("priority", 0) < 200
+                     and ev["start"] < ends(m) and m["start"] < ends(ev)), None)
+        if over is None:
+            kept.append(ev)
+        else:
+            log(f"  {ev['title']} {ev['start'].astimezone(AMMAN):%d-%m %H:%M} "
+                f"gives way to {over['title']}")
+    return kept
 
 
 def _pair(title: str) -> frozenset:

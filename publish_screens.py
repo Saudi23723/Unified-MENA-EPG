@@ -153,6 +153,7 @@ SHARED_FILES = (
     "weather.json",
     # Every board match on الأردن الرياضية, for that channel's guide.
     "jordan_sport_fixtures.json",
+    "jordan_federation.json",
     "jordan_sport_other_sports.json",
                 "prayer_times.json",
                 # The Formula 1 calendar, kept for when its sources are down.

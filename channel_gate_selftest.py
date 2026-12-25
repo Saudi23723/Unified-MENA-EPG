@@ -2525,8 +2525,15 @@ def gate_the_jordanian_league_is_read() -> None:
           [True] * 10)
     check("JOR", "and nobody else is",
           [jordan_football.in_the_league(name) for name in
-           ("عمان FC", "الكرمل", "كفرسوم", "جرش", "معان")],
-          [False] * 5)
+           ("عمان FC", "الكرمل", "كفرسوم", "جرش", "معان", "اتحاد الرمثا",
+            "الأردن")],
+          [False] * 7)
+    check("JOR", "the ten as the English listings write them",
+          [jordan_football.the_club(name) for name in
+           ("Ramtha SC", "Al Jazeera", "Al-Hussein SC", "Al Wehdat",
+            "Al Arabi Irbid", "Al Faisaly", "Shabab Al Ordon",
+            "Al Buqa'a Club", "Al Salt", "Doqarah")],
+          list(jordan_football.PRO_LEAGUE_CLUBS))
     # The cup is the one that legitimately draws lower clubs in, so ONE
     # professional side is enough there — which still refuses the
     # preliminary round this channel does not televise.
@@ -2609,8 +2616,15 @@ def gate_the_jordanian_league_is_read() -> None:
     check("JOR", "while the senior competitions still name it",
           [jordan_football.carried_by(name) for name in
            ("الدوري الأردني للمحترفين - CFI", "كأس الأردن",
-            "درع الاتحاد", "كأس السوبر الأردني")],
-          [["الأردن الرياضية"]] * 4)
+            "كأس السوبر الأردني")],
+          [["الأردن الرياضية"]] * 3)
+    # The shield is under-21 since 2026/27 and the fixture table does not
+    # say so: its الجزيرة - العربي, a day after the league's, was on this
+    # channel's guide as though the match were still to be played.
+    check("JOR", "the under-21 shield is on neither the channel nor the board",
+          [(jordan_football.carried_by(name), jordan_football.wanted_here(name))
+           for name in ("درع الاتحاد", "درع الاتحاد الاردني")],
+          [([], False)] * 2)
 
     # The board carries the professional game and the national team, and
     # the reader drew that line himself: "خلي المحترفين و مباريات الاردن
@@ -2620,9 +2634,9 @@ def gate_the_jordanian_league_is_read() -> None:
     # matches somebody opened it to find.
     check("JOR", "the professional game and the national team are shown",
           [jordan_football.wanted_here(name) for name in
-           ("الدوري الأردني للمحترفين - CFI", "كأس الأردن", "درع الاتحاد",
+           ("الدوري الأردني للمحترفين - CFI", "كأس الأردن",
             "كأس السوبر الأردني", "تصفيات كأس العالم", "كأس العرب")],
-          [True] * 6)
+          [True] * 5)
     check("JOR", "and nothing else the federation publishes beside them",
           [jordan_football.wanted_here(name) for name in
            ("دوري الدرجة الأولى", "دوري الدرجة الثانية",
@@ -3287,10 +3301,164 @@ def gate_the_round_is_read_from_the_leagues_own_page() -> None:
 
     floor = datetime(2026, 9, 1, tzinfo=timezone.utc)
     ceiling = datetime(2026, 9, 30, tzinfo=timezone.utc)
-    both = jordan_football.fetch_events(OnePageEach(), floor, ceiling)
+    import os
+    import tempfile
+    with tempfile.TemporaryDirectory() as folder:
+        # never the real file: what this gate reads is made up
+        real, jordan_football.KEPT = (jordan_football.KEPT,
+                                      os.path.join(folder, "kept.json"))
+        try:
+            both = jordan_football.fetch_events(OnePageEach(), floor, ceiling)
+        finally:
+            jordan_football.KEPT = real
     check("JFA", "a fixture on both pages reaches the board once",
           [event["title"] for event in both],
           ["الوحدات - الفيصلي", "العربي - السلط"])
+
+def gate_the_federation_says_when_its_league_plays() -> None:
+    """الجزيرة - العربي, played on the 24th and announced for the 25th.
+
+    The owner photographed his television on 24 December 2026: the match had
+    finished 0-1 and the channel's guide had it the next day at 16:00. Three
+    faults stood on top of one another, and each has its line here:
+
+    * the 25th was the UNDER-21 shield, the same two clubs a day later;
+    * the listings page still had the hours from before the federation moved
+      the round, and its rows were believed beside the federation's;
+    * a match left the guide at its kickoff, because the pages read showed
+      only what was still to be played.
+
+    The schedule page is written here the way it reads: a club, VS, a club,
+    then the stadium, the hour and the day of that match.
+    """
+    print("\nThe federation says when its own league plays — jfa.jo schedule")
+    import json
+    import os
+    import tempfile
+    from datetime import datetime, timezone
+
+    import jordan_football
+
+    def match(home, verdict, away, line):
+        return (f'<table><tr><td><span class="team1">{home}</span></td>'
+                f'<td><span class="rrresult">{verdict}</span></td>'
+                f'<td><span class="team2">{away}</span></td></tr>'
+                f'<tr><td>{line}</td></tr></table>')
+
+    LEAGUE = "الدوري الأردني للمحترفين - CFI"
+    page = ("<h3>الأسبوع 12</h3>"
+            + match("السلط", "1 - 2", "دوقرة",
+                    "ستاد الملك عبد الله الساعة 16:00 <b>2026-12-23</b>")
+            + match("الجزيرة", "VS", "العربي",
+                    "ملعب البترا الساعة 15:00 <b>2026-12-24</b>")
+            + match("الرمثا", "VS", "الوحدات",
+                    "ستاد الملك عبد الله الساعة 17:00 <b>2026-12-25</b>")
+            + match("الفيصلي", "VS", "البقعة",
+                    "ستاد عمان الدولي الساعة 18:00 <b>2026-12-26</b>")
+            + "<h3>الأسبوع 14</h3>" + match("السلط", "VS", "البقعة", ""))
+    read = jordan_football.collect_schedule(page, LEAGUE)
+    check("JFA", "every dated match of the round, played or not, at its own "
+          "hour, and none without one",
+          [(event["title"], f"{event['start']:%d %H:%M}") for event in read],
+          [("السلط - دوقرة", "23 16:00"), ("الجزيرة - العربي", "24 15:00"),
+           ("الرمثا - الوحدات", "25 17:00"), ("الفيصلي - البقعة", "26 18:00")])
+
+    def head(name, day, clock):
+        return (f'<tr><td colspan="5"><span class="haly">{name}</span>'
+                f'<span class="haly1">{day} | {clock}</span></td></tr>')
+
+    def clubs(home, away):
+        return (f'<tr><td><span class="team1">{home}</span></td>'
+                f'<td><span class="rrresult">VS</span></td>'
+                f'<td><span class="team2">{away}</span></td></tr>')
+
+    homepage = "<table>" + "".join([
+        head("درع الاتحاد الاردني", "2026-12-25", "16:00"),
+        clubs("الجزيرة", "العربي"),
+        head(LEAGUE, "2026-12-25", "17:00"), clubs("الرمثا", "الوحدات"),
+        head("درع الاتحاد الاردني", "2026-12-26", "16:00"),
+        clubs("الرمثا", "الوحدات"),
+        head(LEAGUE, "2026-12-26", "20:00"), clubs("الفيصلي", "البقعة"),
+    ]) + "</table>"
+    round_page = "".join(match(home, "VS", away, line) for home, away, line in (
+        ("الرمثا", "الوحدات", "ستاد الملك عبد الله - 2026-12-25 - 17:00"),
+        ("الفيصلي", "البقعة", "ستاد عمان الدولي - 2026-12-26 - 18:00")))
+
+    class Site:
+        def __init__(self, up=True, schedule=page):
+            self.up, self.schedule = up, schedule
+
+        def request(self, method, url, **kw):
+            if not self.up:
+                raise OSError("the site does not answer")
+
+            class Answer:
+                text = (("" if "id=9" in url else self.schedule)
+                        if "match_schedule" in url
+                        else round_page if "tourn.php" in url else homepage)
+                status_code = 200
+
+                def raise_for_status(self):
+                    return None
+            return Answer()
+
+    floor = datetime(2026, 12, 23, tzinfo=timezone.utc)
+    ceiling = datetime(2027, 1, 5, tzinfo=timezone.utc)
+    want = [("السلط - دوقرة", "23 13:00"), ("الجزيرة - العربي", "24 12:00"),
+            ("الرمثا - الوحدات", "25 14:00"), ("الفيصلي - البقعة", "26 15:00")]
+
+    def told(site):
+        return [(event["title"],
+                 f"{event['start'].astimezone(timezone.utc):%d %H:%M}")
+                for event in jordan_football.fetch_events(site, floor, ceiling)]
+
+    with tempfile.TemporaryDirectory() as folder:
+        # never the real file: what this gate reads is made up
+        real, jordan_football.KEPT = (jordan_football.KEPT,
+                                      os.path.join(folder, "kept.json"))
+        try:
+            check("JFA", "the league's round, each match once at the "
+                  "schedule's hour, and no under-21 match beside it",
+                  told(Site()), want)
+            check("JFA", "the answer is kept", len(json.load(open(
+                jordan_football.KEPT, encoding="utf-8"))), 4)
+            check("JFA", "and stands when the site does not answer",
+                  told(Site(up=False)), want)
+            # A page that changed shape: every hour handed to the next match.
+            shifted = page.replace("2026-12-25", "2026-12-28").replace(
+                "2026-12-26", "2026-12-29")
+            check("JFA", "a schedule the round's own page contradicts is not "
+                  "believed", told(Site(schedule=shifted))[-2:], want[-2:])
+        finally:
+            jordan_football.KEPT = real
+
+    # The listings page that kept the old hours for ten days.
+    at = datetime(2026, 12, 24, 16, 0, tzinfo=timezone.utc)
+    rows = [{"start": at, "title": title, "competition": competition,
+             "channels": channels} for title, competition, channels in (
+        ("Ramtha SC - Al Wehdat", "Jordanian Pro League", ["Jordan Sports"]),
+        ("Al Faisaly - Al Buqa'a Club", "Jordan League", []),
+        ("الفيصلي - الوحدات", "دوري السلة", ["الأردن الرياضية"]),
+        ("Jordan - Syria", "Friendly", ["Jordan Sports"]),
+        ("Al Jazira - Al Wahda", "UAE Pro League", ["AD Sports 1"]),
+        ("Al Arabi - Al Faisaly", "AFC Cup", ["beIN 1"]))]
+    check("JFA", "its rows for the league are left out, and only those",
+          [row["title"] for row in
+           jordan_football.without_the_federations(rows)],
+          ["الفيصلي - الوحدات", "Jordan - Syria", "Al Jazira - Al Wahda",
+           "Al Arabi - Al Faisaly"])
+
+    import JORDAN_SPORTS_FINAL_VERIFIED as guide
+    show = {"start": datetime(2026, 12, 29, 14, 0, tzinfo=timezone.utc),
+            "title": "رياضة كافيه", "duration_minutes": 60, "priority": 100}
+    game = {"start": datetime(2026, 12, 29, 13, 0, tzinfo=timezone.utc),
+            "title": "العربي - الحسين", "duration_minutes": 135,
+            "priority": 340}
+    check("JFA", "a studio show does not cut into a match",
+          [event["title"] for event in
+           guide.a_match_before_a_programme([game, show])],
+          ["العربي - الحسين"])
+
 
 def gate_a_board_that_is_built_is_a_board_that_is_published() -> None:
     """A channel is only on the television if it is in the file that loads.
@@ -7066,6 +7234,7 @@ def main() -> int:
                  gate_the_american_game_names_its_network,
                  gate_the_second_board_keeps_the_readers_order,
                  gate_the_round_is_read_from_the_leagues_own_page,
+                 gate_the_federation_says_when_its_league_plays,
                  gate_a_board_that_is_built_is_a_board_that_is_published,
                  gate_one_channel_spelled_two_ways_is_one_channel,
                  gate_the_window_keeps_moving,
