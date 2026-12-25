@@ -2094,7 +2094,7 @@
   "stream_id": 71198,
   "name": "Thikrayat HD",
   "group": "🇸🇦 | SAUDI ARABIA",
-  "epg": "a:Playlist.Logo.ThikrayatTV.sa"
+  "epg": "u:Thikrayat.sa"
  },
  {
   "stream_id": 99414,
@@ -4028,7 +4028,8 @@
  {
   "stream_id": 145627,
   "name": "Al Dhafra",
-  "group": "🇦🇪 | UAE ▶ الإمارات"
+  "group": "🇦🇪 | UAE ▶ الإمارات",
+  "epg": "u:AlDhafra.ae"
  },
  {
   "stream_id": 99090,
@@ -4069,7 +4070,7 @@
   "stream_id": 179874,
   "name": "Fujairah TV",
   "group": "🇦🇪 | UAE ▶ الإمارات",
-  "epg": "a:Playlist.Logo.FujairahTV.ae"
+  "epg": "u:FujairahTV.ae"
  },
  {
   "stream_id": 270446,
@@ -4399,7 +4400,8 @@
  {
   "stream_id": 69831,
   "name": "MIX TV",
-  "group": "🇪🇬 | EGYPT ▶ مصر"
+  "group": "🇪🇬 | EGYPT ▶ مصر",
+  "epg": "u:Mix.eg"
  },
  {
   "stream_id": 1061024,

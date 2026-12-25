@@ -1249,7 +1249,8 @@
  {
   "stream_id": 585107,
   "name": "VIP Al Dhafra",
-  "group": "🇸🇦 | STC ᴇxᴄʟᴜѕɪᴠᴇ"
+  "group": "🇸🇦 | STC ᴇxᴄʟᴜѕɪᴠᴇ",
+  "epg": "u:AlDhafra.ae"
  },
  {
   "stream_id": 585108,
@@ -1512,7 +1513,7 @@
   "stream_id": 585152,
   "name": "VIP Fujairah TV",
   "group": "🇸🇦 | STC ᴇxᴄʟᴜѕɪᴠᴇ",
-  "epg": "a:Playlist.Logo.FujairahTV.ae"
+  "epg": "u:FujairahTV.ae"
  },
  {
   "stream_id": 585153,
@@ -8140,7 +8141,7 @@
   "stream_id": 578124,
   "name": "قناة العربي 2",
   "group": "🇯🇴 | JORDAN",
-  "epg": "a:Playlist.Logo.AlArabyTV2.qa"
+  "epg": "u:AlAraby2.qa"
  },
  {
   "stream_id": 578125,
@@ -8588,13 +8589,13 @@
   "stream_id": 535980,
   "name": "ONE MOVIES",
   "group": "🇪🇬 | EGYPT ▶ مصر",
-  "epg": "a:Playlist.Logo.OneMovies.eg"
+  "epg": "u:OneMovies.eg"
  },
  {
   "stream_id": 466326,
   "name": "MIX BEL ARABY",
   "group": "🇪🇬 | EGYPT ▶ مصر",
-  "epg": "a:Playlist.Logo.MixBelAraby.eg"
+  "epg": "u:MixBelAraby.eg"
  },
  {
   "stream_id": 434945,
