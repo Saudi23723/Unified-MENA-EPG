@@ -14,7 +14,11 @@ since Egypt left summer time, and all of them passed. This asks two other questi
 Reads the guides of this repository and what the apps get; asks no provider anything. Writes <out>/truth.json (branch
 epg-status, beside the monitor's own files) and prints the findings.
 
-    python tools/guide_truth.py <xtream-data dir> <out dir>
+With --arab (once a day) a third question: the Arab channels' own day against elcinema's page of the same channel, by
+the hours their programmes begin at, whatever language the names are in. The MBC channels, whose guide is Shahid's
+own, are read with them: when those agree the page's clock is right.
+
+    python tools/guide_truth.py <xtream-data dir> <out dir> [--arab]
 """
 from __future__ import annotations
 
@@ -165,6 +169,62 @@ def clashes(rows: list[tuple], outside: list[tuple], same) -> tuple[list[dict], 
     return out, compared, known
 
 
+# elcinema's number of a channel -> the guides the apps use for it (kind/id)
+ARAB = {
+    1127: ["o/Shahid387238.mbc"], 1128: ["o/Shahid400917.mbc"], 1129: ["o/Shahid400919.mbc"], 1194: ["o/Shahid387251.mbc"],
+    1239: ["o/Shahid387290.mbc"], 1299: ["u/Roya_RoyaTV"], 1298: ["u/AmmanTV.jo"], 1341: ["u/LBCSat.lb"], 1216: ["u/AlJadeed.lb"],
+    1296: ["o/Shahid49923518527492.mbc"], 1289: ["u/RotanaCinemaKSA.sa"], 1148: ["u/RotanaCinemaEgypt.sa"], 1358: ["u/RotanaComedy.sa"],
+    1147: ["u/RotanaDrama.sa"], 1217: ["u/RotanaClassic.sa"], 1188: ["u/SharjahTV.ae"], 1169: ["u/DubaiTV.ae", "a/Playlist.AE1Dubaiae"],
+    1177: ["u/SamaDubai.ae", "a/Playlist.AE1SamaDubaiae"], 1261: ["u/ZeeAlwan.ae"], 1136: ["u/AbuDhabiTV.ae"], 1135: ["u/AlEmaratTV.ae"],
+    1198: ["a/Playlist.AE1CBCae"], 1199: ["a/Playlist.AE1CBCDramaae"], 1290: ["a/Playlist.AE1DMCae"], 1292: ["a/Playlist.AE1DMCDramaae"],
+    1280: ["a/Playlist.AE1Tenae"], 1176: ["a/Playlist.AE1Cimaae"], 1174: ["a/Playlist.AE1AlKaheraWalNasae"],
+    1252: ["a/Playlist.AE1AlKaheraWalNas2ae"], 1134: ["a/Playlist.AE1OnDramaae"], 1156: ["a/Playlist.AE1NileDramaae"],
+    1336: ["a/Playlist.AE1MasperoZamanae"], 1223: ["a/Playlist.AE1AlNaharDramaae"], 1297: ["a/Playlist.AE1SBCHDae"],
+    1317: ["a/Playlist.AE1OmanTVHDae"], 1373: ["a/Playlist.AE1MixOneae"], 1382: ["a/Playlist.FR1Alaraby2fr"],
+    1119: ["a/Playlist.CH1AlMasriyach"], 1399: ["u/MBC_Masr_Drama"], 1323: ["u/beINMovies2.qa"], 1327: ["u/beINSeries1.qa"],
+}
+
+
+def shift(theirs: list[int], ours: list[int]) -> tuple[float, int, float]:
+    """(share of the day that begins at the same minutes, the shift in minutes that fits best, its share)"""
+    if min(len(theirs), len(ours)) < 4:
+        return 0.0, 0, 0.0
+    few = min(len(theirs), len(ours))
+
+    def share(by):
+        return sum(any(abs(t + by * 60 - o) <= 300 for o in ours) for t in theirs) / few
+    best = max(range(-720, 721, 5), key=lambda by: (round(share(by), 3), -abs(by)))
+    return min(1.0, share(0)), best, min(1.0, share(best))
+
+
+def arab(xd: str) -> list[dict]:
+    """the Arab channels' day beside elcinema's"""
+    import elcinema_jo
+    from epg_lib import new_session
+    session, out = new_session(), []
+    elcinema_jo.PATIENCE = 400.0
+    lo, hi = time.time() - 3 * 3600, time.time() + 26 * 3600
+    for number, refs in ARAB.items():
+        try:
+            page = [r for r in elcinema_jo.any_channel(session, number) if lo <= r["start"].timestamp() < hi]
+        except Exception as exc:  # noqa: BLE001
+            print(f"  elcinema {number} not read: {str(exc)[:80]}")
+            continue
+        for ref in refs:
+            try:
+                rows = json.load(open(os.path.join(xd, "epg", ref + ".json"), encoding="utf-8"))["epg_listings"]
+            except (OSError, ValueError, KeyError):
+                rows = []
+            ours = [r for r in rows if lo <= int(r["start_timestamp"]) < hi]
+            same, by, share = shift([int(r["start"].timestamp()) for r in page], [int(r["start_timestamp"]) for r in ours])
+            now = next((base64.b64decode(r["title"]).decode("utf-8", "replace") for r in ours
+                        if int(r["start_timestamp"]) <= time.time() < int(r["stop_timestamp"])), "")
+            said = next((r["name"] for r in page if r["start"].timestamp() <= time.time() < r["stop"].timestamp()), "")
+            out.append({"number": number, "guide": ref, "theirs": len(page), "ours": len(ours), "same": round(same, 2),
+                        "shift": by, "share": round(share, 2), "now": now[:60], "elcinema_now": said[:60]})
+    return out
+
+
 def on_the_page(out: str, report: dict, clock) -> None:
     """both answers as the first two rows of the admin site's list of guides (summary.json, written by epg_monitor.py
     just before this): the page shows any row it finds there, so nothing in the page itself changes"""
@@ -198,6 +258,11 @@ def main(xd: str, out: str) -> int:
     found, compared, known = clashes(rows, scores(), today_matches_epg.same_match)
     nothing = silent(xd)
     report = {"made": int(time.time()), "matches": compared, "with_scores": known, "clashes": found, "silent": nothing}
+    if "--arab" in sys.argv:
+        report["arab"] = arab(xd)
+        for x in report["arab"]:
+            print(f"  ARAB | {x['number']} {x['guide']} | {x['theirs']} / {x['ours']} rows | same hours {x['same']:.0%} | best at "
+                  f"{x['shift']:+d} min {x['share']:.0%} | now: {x['now']} | elcinema: {x['elcinema_now']}")
     os.makedirs(out, exist_ok=True)
     json.dump(report, open(os.path.join(out, "truth.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     on_the_page(out, report, today_matches_epg.VIEWER)

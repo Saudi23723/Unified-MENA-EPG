@@ -66,7 +66,7 @@ import xml.etree.ElementTree as ET
 
 from epg_lib import (
     add_programme, fetch, log, new_session, resolve_overlaps, run_main,
-    utc_now, warn, write_xml_atomic,
+    utc_now, warn, with_live_badge, write_xml_atomic,
 )
 
 OUTPUT = "alkass_epg.xml"
@@ -188,6 +188,38 @@ def fetch_day(session, suffix: str) -> dict[int, list[tuple[str, str, str]]]:
     return parse_page(page)
 
 
+# WHILE ALKASS.NET CANNOT BE READ. The site was rebuilt in the middle of
+# December 2026 as a page that is empty until a browser runs its scripts, and
+# the grid this reader lives on is gone from it: from 15 December every hour of
+# the eight channels said "لم يُعلن البث", and nobody was told. yallakora's
+# match centre names the channel of every match, "الكاس 1" among them, so the
+# matches at least are here until the broadcaster's own day can be read again.
+NAMED = re.compile(r"(?:الك[اأ]س|al\s?kass?)\s*(?:HD\s*)?([1-8٠-٩])", re.I)
+MATCH_LASTS = timedelta(hours=2)
+
+
+def kass_numbers(label: str) -> list[int]:
+    """"الكاس 1" -> [1]; "الكأس HD 2 - الكأس ٣" -> [2, 3]."""
+    return [n for n in dict.fromkeys(int(d) for d in NAMED.findall(label or ""))
+            if 1 <= n <= 8]
+
+
+def matches_elsewhere(session) -> dict[int, list[dict]]:
+    """{alkass number: [match rows]} from yallakora, or {}."""
+    import yallakora
+    floor = utc_now() - timedelta(hours=6)
+    out: dict[int, list[dict]] = {}
+    for one in yallakora.fetch_events(session, floor, floor + timedelta(days=4)):
+        for label in one["channels"]:
+            for number in kass_numbers(label):
+                out.setdefault(number, []).append({
+                    "start": one["start"], "stop": one["start"] + MATCH_LASTS,
+                    "title": with_live_badge(one["title"])})
+                log(f"  Alkass {number}: {one['start']:%d-%m %H:%M} UTC "
+                    f"{one['title']} (yallakora)")
+    return out
+
+
 def build() -> int:
     log("ALKASS (الكأس) EPG | alkass.net official guide")
     session = new_session()
@@ -216,6 +248,15 @@ def build() -> int:
         for number, rows in parsed.items():
             per_channel.setdefault(number, []).extend(to_datetimes(rows, day))
 
+    borrowed = False
+    if not per_channel:
+        warn("alkass.net gave no schedule: the matches come from yallakora")
+        try:
+            per_channel = matches_elsewhere(session)
+        except Exception as exc:                            # noqa: BLE001
+            warn(f"yallakora failed too: {exc}")
+        borrowed = bool(per_channel)
+
     if not per_channel:
         # write_xml_atomic keeps the previous file rather than publishing an
         # empty one, so a bad fetch costs nothing.
@@ -224,7 +265,8 @@ def build() -> int:
         return 0
 
     root = ET.Element("tv", {"generator-info-name": "Unified MENA EPG — Alkass"})
-    with_data = [c for c in CHANNELS if per_channel.get(c[0])]
+    # with matches alone, a channel without one today is declared all the same
+    with_data = [c for c in CHANNELS if borrowed or per_channel.get(c[0])]
     missing = [c[3] for c in CHANNELS if not per_channel.get(c[0])]
     if missing:
         log(f"No schedule published for: {', '.join(missing)}")
@@ -238,7 +280,8 @@ def build() -> int:
 
     total = 0
     for number, xid, _en_name, _ar_name, _key in with_data:
-        for ev in resolve_overlaps(per_channel[number]):
+        for ev in resolve_overlaps(sorted(per_channel.get(number, []),
+                                          key=lambda e: e["start"])):
             add_programme(root, xid, ev["start"], ev["stop"], ev["title"],
                           category="الرياضة")
             total += 1

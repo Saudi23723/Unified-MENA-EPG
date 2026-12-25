@@ -36,7 +36,9 @@ jobs:
         continue-on-error: true
         run: |
           pip install -q -r requirements.txt
-          python tools/guide_truth.py _xd _out
+          # the Arab channels against elcinema's pages: once a day, and whenever the check is started by hand
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "$(date -u +%H)" = "03" ]; then ARAB=--arab; fi
+          python tools/guide_truth.py _xd _out $ARAB
       - name: Publish
         run: |
           cd _out && git init -q -b epg-status && git add -A \

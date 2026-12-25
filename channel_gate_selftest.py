@@ -3407,6 +3407,37 @@ def gate_nothing_is_not_a_programme() -> None:
            ("شوجر دادي", "19:00", 100)])
 
 
+def gate_alkass_keeps_its_matches() -> None:
+    """alkass.net can no longer be read; its matches still can."""
+    print("\nAlkass keeps its matches — alkass_epg")
+    from datetime import datetime, timedelta, timezone
+
+    import alkass_epg
+    import yallakora
+
+    check("ALKASS", "the channel's number is read however it is written",
+          [alkass_epg.kass_numbers(label) for label in (
+              "الكاس 1", "الكأس HD 2 - الكأس ٣", "Al Kass 5",
+              "بى ان سبورت 1HD", "ON Sport", "")],
+          [[1], [2, 3], [5], [], [], []])
+    kickoff = datetime.now(timezone.utc) + timedelta(hours=3)
+    real = yallakora.fetch_events
+    yallakora.fetch_events = lambda *_a: [
+        {"start": kickoff, "title": "الأولمبي الباجي - الصفاقسي",
+         "channels": ["الكاس 1"], "competition": "الدوري التونسي"},
+        {"start": kickoff, "title": "الأهلي - سيراميكا",
+         "channels": ["ON Sport"], "competition": "الدوري المصري"}]
+    try:
+        rows = alkass_epg.matches_elsewhere(None)
+    finally:
+        yallakora.fetch_events = real
+    check("ALKASS", "a match yallakora puts on it is on it, at its hour",
+          [(number, row["start"] == kickoff,
+            row["title"].startswith("الأولمبي الباجي - الصفاقسي"))
+           for number, found in rows.items() for row in found],
+          [(1, True, True)])
+
+
 def gate_a_channel_has_its_own_guide() -> None:
     """The owner's rule of 11 November, asked at last of every id.
 
@@ -7526,6 +7557,7 @@ def main() -> int:
                  gate_nothing_is_not_a_programme,
                  gate_the_hours_are_compared,
                  gate_a_channel_has_its_own_guide,
+                 gate_alkass_keeps_its_matches,
                  gate_a_board_that_is_built_is_a_board_that_is_published,
                  gate_one_channel_spelled_two_ways_is_one_channel,
                  gate_the_window_keeps_moving,
