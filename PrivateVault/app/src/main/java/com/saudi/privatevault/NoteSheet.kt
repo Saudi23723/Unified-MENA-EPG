@@ -136,13 +136,13 @@ object NoteSheet {
         }
 
         list(s, "problems").takeIf { it.isNotEmpty() }?.let { ps ->
-            b.append("<section><h2>Worked problems</h2>")
+            b.append("<section><h2>Worked problems</h2><p class=cap>The app worked out every line of these again itself.</p>")
             ps.forEachIndexed { i, x -> b.append("<div class=pb><p><b class=no>${i + 1}</b>${en(x.optString("q"))}${chip(x.optDouble("t"))}</p>")
                 val st = list(x, "steps")
                 st.forEachIndexed { j, y -> val v = NoteMath.of(y.optString("expr")) ?: return@forEachIndexed
                     b.append("<div class=st><span>${en(y.optString("say"))}</span><span class=ex>${esc(pretty(y.optString("expr")))} = <b${if (j == st.size - 1) " class=an" else ""}>${NoteMath.show(v)}${unit(y.optString("unit"))}</b></span></div>") }
                 b.append(arBox(x.optString("ar"))).append("</div>") }
-            b.append("<p class=cap>The app worked out every line of these again itself.</p></section>")
+            b.append("</section>")
         }
         list(s, "careful").takeIf { it.isNotEmpty() }?.let { cs -> b.append("<section><h2>Check this with your instructor</h2>")
             for (x in cs) b.append("<div class=w><p><b>In the video:</b> ${en(x.optString("said"))}${chip(x.optDouble("t"))}</p><p><b>The FAA says:</b> ${en(x.optString("right"))} <span class=src>${esc(x.optString("src"))}</span></p></div>")

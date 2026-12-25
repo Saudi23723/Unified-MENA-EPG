@@ -883,6 +883,7 @@ class PensOnDeviceTest {
         val all = VaultStore.item(VideoNotes.whole(ctx, set)) ?: throw AssertionError("no PDF of the folder: ${VideoNotes.jobs.map { it.state.name + it.step }}")
         fun count(f: File) = com.tom_roush.pdfbox.pdmodel.PDDocument.load(f).use { it.numberOfPages }
         assertEquals(VideoNotes.jobs.filter { it.set == set }.sumOf { count(VaultStore.fileOf(VaultStore.item(it.pdf)!!)) }, count(VaultStore.fileOf(all)))
+        assertEquals("each video once", 2, VideoNotes.jobs.size)
         ui { NotesActivity.read(list, all.id) }; rest(3500); shot("n31_pdf"); t.sock.close()
     }
 }

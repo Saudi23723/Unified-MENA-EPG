@@ -36,7 +36,7 @@ import java.util.concurrent.TimeUnit
 object VideoNotes {
     enum class State { WAIT, RUN, DONE, FAIL }
     /** [uri]: where the video plays from. [folder]: where its PDF goes. [set]: the name of the one PDF it belongs to, or "". */
-    class Job(val id: String, val name: String, val uri: String, val folder: String?, val set: String = "") {
+    class Job(val id: String, val name: String, val uri: String, val folder: String?, @Volatile var set: String = "") {
         @Volatile var state = State.WAIT; @Volatile var step = ""; @Volatile var pct = 0
         /** The PDF, as an item of the vault. */
         @Volatile var pdf = ""
@@ -71,8 +71,10 @@ object VideoNotes {
     /** Puts these videos in line and starts; one that is in line already stays as it is. */
     fun start(ctx: Context, list: List<Job>) {
         load(ctx)
-        for (j in list) { val was = jobs.firstOrNull { it.id == j.id && it.set == j.set }
-            if (was != null && was.state in setOf(State.WAIT, State.RUN)) continue
+        // A video is in the list once, and stays part of its folder's PDF when it is made again alone.
+        for (j in list) { val was = jobs.firstOrNull { it.id == j.id }
+            if (was != null && j.set.isEmpty()) j.set = was.set
+            if (was != null && was.state in setOf(State.WAIT, State.RUN)) { was.set = j.set; continue }
             if (was != null) jobs.remove(was); jobs += j }
         save(ctx); stop = false; NotesService.start(ctx)
     }
