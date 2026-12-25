@@ -45,12 +45,13 @@ object NoteText {
     private fun norm(w: String): String { val x = w.lowercase().replace(",", ""); val i = WORDS.indexOf(x)
         return when { x == "niner" -> "9"; i in 0..20 -> "$i"; i in 21..27 -> "${(i - 18) * 10}"; else -> x } }
 
+    /** "Forty-five" heard as words and written as 45 is the same thing. */
+    private fun tens(s: String) = Regex("(?i)\\b(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)[- ](one|two|three|four|five|six|seven|eight|nine)\\b").replace(s) { "${norm(it.groupValues[1]).toInt() + norm(it.groupValues[2]).toInt()}" }
+
     /** Marks in [b], the second hearing, each number or turning word that the first hearing [a] did not have near that time. */
     fun doubt(a: List<NoteLine>, b: List<NoteLine>) {
-        for (l in b) { val near = a.filter { it.e >= l.t - 8 && it.t <= l.e + 8 }.flatMap { facts(it.en) }.map(::norm).toSet()
-            // "Forty-five" heard as words and written as 45 is the same thing.
-            val joined = near + near.flatMap { x -> near.mapNotNull { y -> val p = x.toIntOrNull(); val q = y.toIntOrNull(); if (p != null && q != null && p in 20..90 && p % 10 == 0 && q in 1..9) "${p + q}" else null } }
-            for (w in facts(l.en)) if (norm(w) !in joined && l.unsure.none { it.equals(w, true) }) l.unsure += w }
+        for (l in b) { val near = a.filter { it.e >= l.t - 8 && it.t <= l.e + 8 }.flatMap { facts(tens(it.en)) }.map(::norm).toSet()
+            for (w in facts(tens(l.en))) if (norm(w) !in near && l.unsure.none { it.equals(w, true) }) l.unsure += w }
     }
 
     /** Changes one value in the sheet: "sections[2].en". Only what is there already, and only a text or a number. */

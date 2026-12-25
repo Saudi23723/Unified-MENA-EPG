@@ -875,7 +875,7 @@ class PensOnDeviceTest {
         // The number heard two ways is marked, and the player shows the new captions at once.
         val lines = NoteText.read(JSONArray(File(ctx.filesDir, "notes/${items[0].id}/lines.json").readText())); assertTrue(lines.any { "95" in it.unsure }); assertTrue("both pieces", lines.last().t > 500); assertEquals("in order", lines.map { it.t }.sorted(), lines.map { it.t })
         ctx.startActivity(Intent(ctx, VideoPlayerActivity::class.java).putExtra(Viewers.EXTRA_ID, items[0].id).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)); comes(VideoPlayerActivity::class.java)
-        await<View>("the caption", says("the lift leans over")); shot("n20_captions"); ui { now().finish() }
+        await<View>("the caption", says("the lift leans over")); shot("n20_captions"); now().let { a -> ui { a.finish() } }
         // Both of the folder in one PDF.
         ctx.startActivity(Intent(ctx, NotesActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)); val list = comes(NotesActivity::class.java); rest(700)
         val set = items[0].folderId + "|Turns"; VideoNotes.start(ctx, items.map { NotesActivity.localJob(it, set) })

@@ -128,7 +128,9 @@ object NoteSheet {
             val wide = shot != null || (f != null && f.ratio >= 2.1)
             val pic = when { f != null -> "<figure${if (f.ratio < 0.75) " class=tall" else ""}><img src=\"${f.src}\"><figcaption>${esc(f.from)}. ${esc(f.caption.trimEnd('.'))}.</figcaption></figure>"
                 shot != null -> "<figure><img src=\"${shot.first}\"><figcaption>From the video at ${clock(shot.second)}</figcaption></figure>"; else -> "" }
-            b.append("<section><h2>${esc(x.optString("h"))}${chip(x.optDouble("t"))}</h2>")
+            // A short idea stays on one page with its picture.
+            val short = words.length < 900 && table.isEmpty() && !words.contains("<ol>")
+            b.append("<section${if (short) " class=k" else ""}><h2>${esc(x.optString("h"))}${chip(x.optDouble("t"))}</h2>")
             if (pic.isEmpty()) b.append(words) else if (wide) b.append(words).append(pic) else b.append("<div class=two><div>").append(words).append("</div>").append(pic).append("</div>")
             b.append(table).append(arBox(x.optString("ar"))).append("</section>")
         }
@@ -185,13 +187,13 @@ object NoteSheet {
     }
 
     private val CSS = listOf(400, 600, 700).joinToString("") { w -> "@font-face{font-family:Plex;font-weight:$w;src:url(arabic$w.woff2);unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF}@font-face{font-family:Plex;font-weight:$w;src:url(latin$w.woff2)}" } + """
-@page{margin:0}*{box-sizing:border-box}body{margin:0;font:10.6pt/1.5 Plex,sans-serif;color:#16202c;-webkit-print-color-adjust:exact}
+@page{size:A4;margin:13mm 14mm 15mm}*{box-sizing:border-box}body{margin:0;font:10.6pt/1.5 Plex,sans-serif;color:#16202c;-webkit-print-color-adjust:exact}
 h1{font-size:28pt;line-height:1.1;margin:0;font-weight:700;letter-spacing:-.02em}h2{font-size:16pt;margin:0 0 2.5mm;font-weight:700;color:#0d3b78;line-height:1.25;break-after:avoid}
 .hero{padding:9mm 10mm 8mm;border-radius:5mm;margin-bottom:6mm;background:linear-gradient(120deg,#0b1a33,#153a6b 60%,#1f6fc4);color:#fff}.hero p{margin:3mm 0 0;font-size:11.5pt;color:#dbe8f7}.har{line-height:1.7}
 .tag{display:inline-block;font-size:9pt;font-weight:600;background:#ffffff26;border-radius:20px;padding:1mm 3.5mm;margin:0 2mm 3mm 0}
 .t{font-size:8.6pt;font-weight:600;color:#8a4b00;background:#ffe9c7;border-radius:20px;padding:.5mm 2.6mm;white-space:nowrap;vertical-align:middle}
 .ar{font-size:11pt;line-height:1.75;color:#24405f;background:#eef5fd;border-radius:3mm;padding:2.6mm 4mm;margin:2.5mm 0 0;break-inside:avoid}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:7mm;align-items:start}figure{margin:0 0 1mm;break-inside:avoid}img{display:block;width:100%;border-radius:2.5mm}.tall img{width:auto;max-width:100%;max-height:105mm;margin:0 auto}figcaption,.cap{font-size:8.3pt;color:#5d6b7e;margin-top:1.2mm}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:7mm;align-items:start}figure{margin:0 0 1mm;break-inside:avoid}img{display:block;width:100%;border-radius:2.5mm}.two img{width:auto;max-width:100%;max-height:78mm;margin:0 auto}.k{break-inside:avoid}.tall img,.two .tall img{width:auto;max-width:100%;max-height:105mm;margin:0 auto}figcaption,.cap{font-size:8.3pt;color:#5d6b7e;margin-top:1.2mm}
 .n{display:grid;gap:3mm;margin:0 0 6mm;break-inside:avoid}.n div{background:#f3f6fa;border-radius:3mm;padding:3mm 3.5mm;font-size:9pt;color:#5a6a7e}.n b{display:block;font-size:15pt;line-height:1.25;color:#0d3b78}
 section{margin-bottom:6.5mm}p{margin:0 0 2mm;orphans:3;widows:3}mark{background:#fff08a;color:inherit;padding:.2mm .8mm;border-radius:1mm;-webkit-box-decoration-break:clone}
 ol{margin:0;padding:0;list-style:none;counter-reset:s}ol li{counter-increment:s;position:relative;padding:0 0 2.6mm 10mm;break-inside:avoid}ol li:before{content:counter(s);position:absolute;left:0;top:.2mm;width:6.4mm;height:6.4mm;border-radius:50%;background:#1c5fb8;color:#fff;font-weight:600;font-size:9.5pt;text-align:center;line-height:6.4mm}
