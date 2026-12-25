@@ -43,6 +43,8 @@ class PlayerActivity : BaseActivity() {
     private val nextUrls = ArrayList<String>(); private val nextTitles = ArrayList<String>(); private val nextKeys = ArrayList<String>()
     private var pendingSeek: Long? = null
     private var seekJob: Job? = null
+    private var seekAt = 0L             // when the box of ◀ ▶ last moved
+    private var seekBar = false         // the bar is up only because of ◀ ▶: they keep moving the film until it goes
     private var nextBox: View? = null
     private var nextJob: Job? = null
     private val d by lazy { resources.displayMetrics.density }
@@ -94,7 +96,7 @@ class PlayerActivity : BaseActivity() {
                 topSe.text = seOf(title); topSe.visibility = if (topSe.text.isEmpty()) View.GONE else View.VISIBLE
                 topTitle.text = nameOf(title)
                 fillChips(); showPlot(); drawMarks(); tickLeft(); playIcon()
-            } else { if (rowMode) leaveRow(); if (scrubMode) leaveScrub() }
+            } else { seekBar = false; if (rowMode) leaveRow(); if (scrubMode) leaveScrub() }
             topBar.animate().alpha(if (v == View.VISIBLE) 1f else 0f).setDuration(180).start()
         })
         // a series: its sound is listened to for the intro (IntroPrint); a film: the player as always
@@ -165,7 +167,7 @@ class PlayerActivity : BaseActivity() {
             }
         })
         lifecycleScope.launch { while (isActive) { tellNow(); delay(15_000); save() } }
-        lifecycleScope.launch { while (isActive) { delay(500); skipTick(); if (barShown || topBar.alpha > 0f) tickLeft(); hideIfIdle() } }
+        lifecycleScope.launch { while (isActive) { delay(500); skipTick(); if (barShown || topBar.alpha > 0f) tickLeft(); hideIfIdle(); seekIdle() } }
     }
 
     private var reconnects = 0
@@ -201,6 +203,7 @@ class PlayerActivity : BaseActivity() {
         // straight to the provider (one trip less), and going on from the nearest key picture (the exact frame took
         // a second more to find); the relay's link again if the provider's own one fails
         origUrl = u
+        pendingSeek = null; seekLabel.visibility = View.GONE   // a jump meant for the film before is not this one's
         player.setMediaItem(MediaItem.fromUri(if (u.startsWith("http")) Vod.fastUrl(u) else u))
         if (from > 0) { player.setSeekParameters(androidx.media3.exoplayer.SeekParameters.CLOSEST_SYNC); player.seekTo(from) }
         player.prepare(); player.playWhenReady = true
@@ -372,7 +375,26 @@ class PlayerActivity : BaseActivity() {
 
     private fun fmt(ms: Long): String { val t = ms / 1000; return if (t >= 3600) "%d:%02d:%02d".format(t / 3600, t / 60 % 60, t % 60) else "%d:%02d".format(t / 60, t % 60) }
 
+    /** ◀ ▶ on the picture: the box says where to, the film goes there when the key is let go */
+    private fun seekKey(e: KeyEvent) {
+        if (e.action != KeyEvent.ACTION_DOWN) { commitSeek(); return }
+        if (!barShown) seekBar = true
+        val dir = if (e.keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) 1 else -1
+        val base = pendingSeek ?: player.currentPosition
+        val max = if (player.duration > 0) (player.duration - 1000).coerceAtLeast(0) else Long.MAX_VALUE
+        val to = (base + dir * seekStep(e.repeatCount)).coerceIn(0, max)
+        pendingSeek = to
+        showSeek(to)
+    }
+
+    /** the box never stays on the picture: when the key's release did not arrive, the jump is made here */
+    private fun seekIdle() {
+        if (seekLabel.visibility != View.VISIBLE || android.os.SystemClock.uptimeMillis() - seekAt < 1500) return
+        if (pendingSeek != null) commitSeek() else seekLabel.visibility = View.GONE
+    }
+
     private fun showSeek(target: Long) {
+        seekAt = android.os.SystemClock.uptimeMillis()
         val diff = target - player.currentPosition
         seekLabel.text = (if (diff >= 0) "+" else "−") + fmt(kotlin.math.abs(diff)) + "     " + fmt(target) +
             (if (player.duration > 0) "  /  " + fmt(player.duration) else "")
@@ -405,6 +427,16 @@ class PlayerActivity : BaseActivity() {
         askBox?.let {
             if (e.keyCode == KeyEvent.KEYCODE_BACK) { if (e.action == KeyEvent.ACTION_UP) { askJob?.cancel(); finish() }; return true }
             return super.dispatchKeyEvent(e)
+        }
+        // ◀ ▶ that began to move the film stay with it until they are let go, whatever came on the screen meanwhile
+        // (owner, 24 Dec 2026, Dunkirk: the bar that ▶ itself brings up took the key's release since 16 Dec, so the
+        // jump was never made, its box stayed on the picture, and ◀ 38 minutes later counted from that old place: 0:21)
+        val side = e.keyCode == KeyEvent.KEYCODE_DPAD_LEFT || e.keyCode == KeyEvent.KEYCODE_DPAD_RIGHT
+        if (side && pendingSeek != null && (e.action == KeyEvent.ACTION_UP || menus.isEmpty())) { seekKey(e); return true }
+        // any other key of the remote takes the bar over: ◀ ▶ then go along its buttons
+        when (e.keyCode) {
+            KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN,
+            KeyEvent.KEYCODE_MENU, KeyEvent.KEYCODE_SETTINGS, KeyEvent.KEYCODE_INFO -> seekBar = false
         }
         // the menus (bottom bar, side panels): Back closes the top one, the other keys move in them
         if (menus.isNotEmpty()) {
@@ -459,9 +491,9 @@ class PlayerActivity : BaseActivity() {
                 KeyEvent.KEYCODE_BACK -> { if (!down) leaveScrub(); return true }
             }
         }
-        // paused with the bar up: ◀ ▶ go along the bar's buttons (owner, 16 Dec 2026), never seek
-        if (!rowMode && barShown && !overlayOpen && nextBox == null && skipBtn == null && askBox == null &&
-            (e.keyCode == KeyEvent.KEYCODE_DPAD_LEFT || e.keyCode == KeyEvent.KEYCODE_DPAD_RIGHT)) {
+        // the bar called up (OK, ▼, a pause): ◀ ▶ go along its buttons (owner, 16 Dec 2026), never seek; a bar that
+        // came up by ◀ ▶ themselves leaves them to the film
+        if (side && !rowMode && barShown && !seekBar && !overlayOpen && nextBox == null && skipBtn == null && askBox == null) {
             if (e.action == KeyEvent.ACTION_DOWN) { enterRow(); rowStep(if (e.keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) 1 else -1) }
             return true
         }
@@ -501,16 +533,7 @@ class PlayerActivity : BaseActivity() {
         if (!overlayOpen && nextBox == null) {
             val down = e.action == KeyEvent.ACTION_DOWN
             when (e.keyCode) {
-                KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT -> {
-                    if (down) {
-                        val dir = if (e.keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) 1 else -1
-                        val base = pendingSeek ?: player.currentPosition
-                        val max = if (player.duration > 0) player.duration - 1000 else Long.MAX_VALUE
-                        pendingSeek = (base + dir * seekStep(e.repeatCount)).coerceIn(0, max)
-                        showSeek(pendingSeek!!)
-                    } else commitSeek()
-                    return true
-                }
+                KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT -> { seekKey(e); return true }
                 KeyEvent.KEYCODE_MEDIA_FAST_FORWARD -> { if (down) { player.seekTo(player.currentPosition + 60_000); view.showController() }; return true }
                 KeyEvent.KEYCODE_MEDIA_REWIND -> { if (down) { player.seekTo((player.currentPosition - 60_000).coerceAtLeast(0)); view.showController() }; return true }
                 KeyEvent.KEYCODE_MEDIA_NEXT -> { if (down && nextUrls.isNotEmpty()) playNext(); return true }
