@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-25T03:51:15.523Z",
+  "updated_at": "2026-12-25T03:56:26.845Z",
   "source": "Open-Meteo",
   "cities": [
     {
@@ -57,14 +57,14 @@
           "code": 45,
           "max": 13.3,
           "min": 5.0,
-          "rain": 3
+          "rain": 0
         },
         {
           "date": "2026-12-31",
           "code": 3,
           "max": 13.0,
           "min": 7.1,
-          "rain": 5
+          "rain": 15
         }
       ],
       "today_max": 21.6,
@@ -135,7 +135,7 @@
           "code": 3,
           "max": 19.0,
           "min": 13.8,
-          "rain": 5
+          "rain": 8
         }
       ],
       "today_max": 28.8,
@@ -277,7 +277,7 @@
           "code": 3,
           "max": 24.5,
           "min": 14.7,
-          "rain": 5
+          "rain": 2
         }
       ],
       "today_max": 23.4,
