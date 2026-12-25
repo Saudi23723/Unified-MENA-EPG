@@ -92,6 +92,11 @@ IN_ARABIC = {
     "a:Playlist.AE1DMCDramaae": "u:DMCDrama.eg", "a:Playlist.AE1AlNaharDramaae": "u:AlNaharDrama.eg",
     "a:Playlist.AE1OnDramaae": "u:ONDrama.eg", "a:Playlist.AE1Tenae": "u:TeN.eg",
     "a:Playlist.AE1AlKaheraWalNasae": "u:AlKaheraWalNas.eg", "a:Playlist.AE1AlKaheraWalNas2ae": "u:AlKaheraWalNas2.eg",
+    "a:Playlist.AE1NileDramaae": "u:NileDrama.eg", "a:Playlist.AE1MasperoZamanae": "u:MasperoZaman.eg",
+    "a:Playlist.CH1AlMasriyach": "u:AlMasriya.eg",
+    # these three do not begin together: elcinema agrees to the minute with the seventeen Arab channels whose guide is
+    # their broadcaster's own, and the English file had another channel's day under ten names
+    "a:Playlist.AE1SBCHDae": "u:SBC.sa", "a:Playlist.AE1Cimaae": "u:Cima.eg", "a:Playlist.AE1MixOneae": "u:MixOne.eg",
 }
 # One channel under two flags, looked at one by one.
 KEEP = {
