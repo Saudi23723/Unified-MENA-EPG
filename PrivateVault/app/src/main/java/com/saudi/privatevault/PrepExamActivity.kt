@@ -117,6 +117,8 @@ class PrepExamActivity : BaseActivity() {
         stage.addView(scroll, FrameLayout.LayoutParams(-1, -1))
         // What is written lies on the page: as tall as it, and moving with it.
         col.addOnLayoutChangeListener { _, _, t, _, bt, _, t0, _, b0 -> if (bt - t != b0 - t0) stage.post { sizeInk() } }
+        // Turned: the writing is laid again once the page has its new width.
+        stage.addOnLayoutChangeListener { _, l, _, r, _, l0, _, r0, _ -> if (r0 > l0 && r - l != r0 - l0) stage.post { if (ready) showInk() } }
         root.addView(stage, LinearLayout.LayoutParams(-1, 0, 1f))
         val foot = PrepUi.line(this).apply { setPadding(dp(12), dp(9), dp(12), dp(9)) }
         back = PrepUi.button(this, "‹  Back", EfbUi.ACCENT, false) { go(pos - 1) }
@@ -161,7 +163,10 @@ class PrepExamActivity : BaseActivity() {
     private fun showInk() {
         val o = if (look) null else run.optJSONObject("ink")?.optJSONObject("$pos")
         if (InkSheet.sheetIn(stage) == null) { if (o == null) return; InkSheet.toggle(this, stage); InkSheet.showBar(stage, false) }
-        stage.post { sizeInk(); val w = stage.width; if (w > 0) InkSheet.sheetIn(stage)?.importMarks(o, Matrix().apply { setScale(w / 1000f, w / 1000f) }) }
+        // At once where the page has its width, so that a quick second step never takes one question's writing for the next one's.
+        fun put() { val w = stage.width; if (w > 0) InkSheet.sheetIn(stage)?.importMarks(o, Matrix().apply { setScale(w / 1000f, w / 1000f) }) }
+        if (stage.width > 0) put() else stage.post { put() }
+        stage.post { sizeInk() }
     }
 
     private fun figure(name: String) {
