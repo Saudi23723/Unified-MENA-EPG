@@ -85,6 +85,14 @@ WRONG = {
     "a:Playlist.UK1AyozatTVuk": "", "a:ayozattv.uk": "", "a:AyozatTV.uk": "",      # Sky Sports Tennis's
     "a:Playlist.US2TheWordNetworkus2": "",                        # given to two ESPN+ slots by number
 }
+# The same day in Arabic. The provider's Arab source gives these channels' programmes in a translator's English ("Dad
+# And Mum Gang"); elcinema's page of the same channel, read by arab_tv_epg.py, begins them at the same minutes.
+IN_ARABIC = {
+    "a:Playlist.AE1CBCae": "u:CBC.eg", "a:CBC.eg": "u:CBC.eg", "a:Playlist.AE1CBCDramaae": "u:CBCDrama.eg",
+    "a:Playlist.AE1DMCDramaae": "u:DMCDrama.eg", "a:Playlist.AE1AlNaharDramaae": "u:AlNaharDrama.eg",
+    "a:Playlist.AE1OnDramaae": "u:ONDrama.eg", "a:Playlist.AE1Tenae": "u:TeN.eg",
+    "a:Playlist.AE1AlKaheraWalNasae": "u:AlKaheraWalNas.eg", "a:Playlist.AE1AlKaheraWalNas2ae": "u:AlKaheraWalNas2.eg",
+}
 # One channel under two flags, looked at one by one.
 KEEP = {
     ("us", "a:Playlist.UK1More4HDuk"), ("us", "a:Playlist.UK1SkyArtsHDuk"), ("us", "a:Playlist.UK1PBSAmericauk"),
@@ -136,6 +144,8 @@ def right(name: str, group: str, epg: str) -> str:
     """the guide a channel should have: the same one, its own country's, or none"""
     if epg in WRONG:
         return WRONG[epg]
+    if epg in IN_ARABIC:
+        return IN_ARABIC[epg]
     g, e = flag(group), country_of(epg)
     if not g or not e or fits(g, e):
         return epg

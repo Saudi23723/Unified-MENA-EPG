@@ -1277,13 +1277,13 @@
   "stream_id": 585112,
   "name": "VIP Al Kahera Wal Nas",
   "group": "🇸🇦 | STC ᴇxᴄʟᴜѕɪᴠᴇ",
-  "epg": "a:Playlist.AE1AlKaheraWalNasae"
+  "epg": "u:AlKaheraWalNas.eg"
  },
  {
   "stream_id": 585113,
   "name": "VIP Al Kahera Wal Nas 2",
   "group": "🇸🇦 | STC ᴇxᴄʟᴜѕɪᴠᴇ",
-  "epg": "a:Playlist.AE1AlKaheraWalNas2ae"
+  "epg": "u:AlKaheraWalNas2.eg"
  },
  {
   "stream_id": 585114,
@@ -1306,7 +1306,7 @@
   "stream_id": 585117,
   "name": "VIP Al Nahar Drama",
   "group": "🇸🇦 | STC ᴇxᴄʟᴜѕɪᴠᴇ",
-  "epg": "a:Playlist.AE1AlNaharDramaae"
+  "epg": "u:AlNaharDrama.eg"
  },
  {
   "stream_id": 585118,
@@ -1385,13 +1385,13 @@
   "stream_id": 585131,
   "name": "VIP CBC",
   "group": "🇸🇦 | STC ᴇxᴄʟᴜѕɪᴠᴇ",
-  "epg": "a:Playlist.AE1CBCae"
+  "epg": "u:CBC.eg"
  },
  {
   "stream_id": 585132,
   "name": "VIP CBC Drama",
   "group": "🇸🇦 | STC ᴇxᴄʟᴜѕɪᴠᴇ",
-  "epg": "a:Playlist.AE1CBCDramaae"
+  "epg": "u:CBCDrama.eg"
  },
  {
   "stream_id": 585133,
@@ -1942,7 +1942,7 @@
   "stream_id": 585230,
   "name": "VIP Ten",
   "group": "🇸🇦 | STC ᴇxᴄʟᴜѕɪᴠᴇ",
-  "epg": "a:Playlist.AE1Tenae"
+  "epg": "u:TeN.eg"
  },
  {
   "stream_id": 585231,
@@ -8600,7 +8600,7 @@
   "stream_id": 302611,
   "name": "Al Nahar Drama HD",
   "group": "🇪🇬 | EGYPT ▶ مصر",
-  "epg": "a:Playlist.AE1AlNaharDramaae"
+  "epg": "u:AlNaharDrama.eg"
  },
  {
   "stream_id": 302612,
@@ -8649,7 +8649,7 @@
   "stream_id": 302620,
   "name": "ON Drama HD",
   "group": "🇪🇬 | EGYPT ▶ مصر",
-  "epg": "a:Playlist.AE1OnDramaae"
+  "epg": "u:ONDrama.eg"
  },
  {
   "stream_id": 302621,
@@ -8739,7 +8739,7 @@
   "stream_id": 302635,
   "name": "DMC Drama",
   "group": "🇪🇬 | EGYPT ▶ مصر",
-  "epg": "a:Playlist.AE1DMCDramaae"
+  "epg": "u:DMCDrama.eg"
  },
  {
   "stream_id": 302636,
@@ -8788,7 +8788,7 @@
   "stream_id": 302644,
   "name": "Al Kahera Wal Nas 2",
   "group": "🇪🇬 | EGYPT ▶ مصر",
-  "epg": "a:Playlist.AE1AlKaheraWalNas2ae"
+  "epg": "u:AlKaheraWalNas2.eg"
  },
  {
   "stream_id": 302647,
@@ -8799,13 +8799,13 @@
   "stream_id": 302649,
   "name": "CBC TV",
   "group": "🇪🇬 | EGYPT ▶ مصر",
-  "epg": "a:Playlist.AE1CBCae"
+  "epg": "u:CBC.eg"
  },
  {
   "stream_id": 302650,
   "name": "CBC Drama TV",
   "group": "🇪🇬 | EGYPT ▶ مصر",
-  "epg": "a:Playlist.AE1CBCDramaae"
+  "epg": "u:CBCDrama.eg"
  },
  {
   "stream_id": 302651,
@@ -8844,7 +8844,7 @@
   "stream_id": 302657,
   "name": "TeN TV",
   "group": "🇪🇬 | EGYPT ▶ مصر",
-  "epg": "a:Playlist.AE1Tenae"
+  "epg": "u:TeN.eg"
  },
  {
   "stream_id": 302658,

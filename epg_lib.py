@@ -100,8 +100,11 @@ def fetch(session: requests.Session, url: str, *, params=None, headers=None,
         except Exception as exc:  # noqa: BLE001 - deliberately broad, retried
             last = exc
             response = getattr(exc, "response", None)
-            if response is not None and response.status_code == 403:
-                warn(f"permanent 403 — not retrying {url}")
+            # 404 and 410 the same way: a page that is not there is not there
+            # ten seconds later either. open-epg's dead files were asked for
+            # three times each, two months long — three minutes of every pass.
+            if response is not None and response.status_code in (403, 404, 410):
+                warn(f"permanent {response.status_code} — not retrying {url}")
                 break
             if attempt < retries:
                 wait = HTTP_BACKOFF * attempt

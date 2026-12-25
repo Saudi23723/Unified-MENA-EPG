@@ -15,9 +15,9 @@ elcinema.com keeps a page for each of these channels: three days, in Arabic,
 every programme with its hour and its length. Its clock is the visitor's, so
 it is read as elcinema_jo reads it, off TV Jordan's own news bulletins.
 
-A page is asked for only when what is already published runs short, and at
-most PAGES_A_PASS of them in one pass: this runs every half hour and the
-pages change once a day.
+A page is asked for only when what is already published runs short: this
+runs every half hour and the pages change once a day. One page takes a fifth
+of a second, measured on 25 December, so all of them fit one pass.
 
 This is a reader, not a guide of its own: roya_jordan_epg.py calls it.
 """
@@ -38,7 +38,7 @@ LOGO_BASE = ("https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/"
 LOGO_DIR = os.path.join("logos", "arab")
 KEEP_BEHIND = timedelta(hours=12)
 ENOUGH_AHEAD = timedelta(hours=36)
-PAGES_A_PASS = 14
+PAGES_A_PASS = 40
 A_STANDIN = ("No listing published", "لم يُعلن البث")
 
 # (xmltv id, logo stem, [every name a playlist uses — the first is the one
