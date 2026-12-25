@@ -157,6 +157,8 @@ object VideoNotes {
                 val len = minOf(piece, long - at); val pct = { x: Double -> (5 + 65 * (at + len * x) / long).toInt() }; val where = "${NoteSheet.clock(at)} of ${NoteSheet.clock(long)}"
                 say("Writing down what is said · $where", pct(0.05))
                 val f = File(d, "piece.m4a"); f.delete(); sound(ctx, Uri.fromFile(audio), f, (at * 1000).toLong(), ((at + len) * 1000).toLong())
+                // Rich sound weighs more than one question may carry.
+                if (f.length() > 13_000_000 && piece > 61) { piece /= 2; continue }
                 val data = JSONObject().put("inline_data", JSONObject().put("mime_type", "audio/mp4").put("data", Base64.encodeToString(f.readBytes(), Base64.NO_WRAP)))
                 val a = ask(ctx, listOf(data, text(NoteText.first(terms))), false)?.let { NoteText.lines(it, at, len) }
                 // Too much said for one answer: the piece is halved.
