@@ -877,11 +877,11 @@ class InkSheet(ctx: Context) : View(ctx) {
                             if (m.tool == Tool.NEON_FADE) live = true
                             p.strokeCap = Paint.Cap.ROUND
                             // Neon as a sign glows: a wide soft halo, a strong coloured tube, a white-hot core.
-                            p.color = (m.color and 0x00FFFFFF) or ((0x50 * fade).toInt() shl 24); p.strokeWidth = 24 * d * m.w
+                            p.color = (m.color and 0x00FFFFFF) or ((0x50 * fade).toInt() shl 24); p.strokeWidth = 16 * d * m.w
                             c.drawPath(path, p)
-                            p.color = (m.color and 0x00FFFFFF) or ((0xE6 * fade).toInt() shl 24); p.strokeWidth = 10 * d * m.w
+                            p.color = (m.color and 0x00FFFFFF) or ((0xE6 * fade).toInt() shl 24); p.strokeWidth = 8 * d * m.w
                             c.drawPath(path, p)
-                            p.color = 0x00FFFFFF or ((0xF0 * fade).toInt() shl 24); p.strokeWidth = 3.5f * d * m.w
+                            p.color = 0x00FFFFFF or ((0xF0 * fade).toInt() shl 24); p.strokeWidth = 3f * d * m.w
                         }
                         Tool.RULER -> { p.color = m.color; p.strokeWidth = 3 * d * m.w; p.strokeCap = Paint.Cap.ROUND }
                         Tool.HILINE -> { p.color = (m.color and 0x00FFFFFF) or 0x66000000; p.strokeWidth = 16 * d * m.w; p.strokeCap = Paint.Cap.ROUND }

@@ -734,7 +734,7 @@ class StudyBookActivity : BaseActivity() {
             // A lesson keeps the shape the page had it in, each point with its depth and marker.
             if (parsed.optString("kind") != "qa") o?.optJSONArray("pts")?.let { parsed.put("plist", it) }
             pending = parsed
-            question.setText(if (parsed.optString("kind") == "qa") parsed.optString("q")
+            question.setText(if (parsed.optString("kind") == "qa") InlineArt.dress(this, parsed.optString("q"), parsed.optJSONArray("inl"), question.textSize)
                 else parsed.optString("head").ifEmpty { parsed.optString("q") })
             showPending()
             note("capture " + (web.url ?: "") + " figs=" + (o?.optJSONArray("figs")?.length() ?: 0) + " kind=" + hint)
@@ -1288,7 +1288,7 @@ class StudyBookActivity : BaseActivity() {
     /** Finds given words on the page and gives them back with the page's own lines and columns (studyshape.js). */
     private val shapeJs by lazy { try { assets.open("studyshape.js").bufferedReader().use { it.readText() } } catch (e: Exception) { "" } }
     private fun tabs(t: String) = t.replace('\u2409', '\t')
-    private fun squeeze(t: String) = t.filterNot { it.isWhitespace() || it == '\u00a0' || it == '|' }
+    private fun squeeze(t: String) = t.filterNot { it.isWhitespace() || it == '\u00a0' || it == '|' || InlineArt.has(it) }
     private val videoLine = Regex("\\s*Click here to watch a video explanation\\.?", RegexOption.IGNORE_CASE)
 
     /**
@@ -1307,12 +1307,27 @@ class StudyBookActivity : BaseActivity() {
             want(c.optString("why")) { c.put("why", it).put("wx", 1) }
         } }
         web.evaluateJavascript(shapeJs.trim() + "(" + ask.toString() + ")") { raw ->
+            val o = try { JSONObject(unJs(raw)) } catch (e: Exception) { note("layout: " + e.message); null }
+            withPictures(o?.optJSONArray("im")) { im ->
             try {
-                val r = JSONArray(unJs(raw))
-                for (i in put.indices) r.optString(i).let { if (it.isNotEmpty()) put[i](videoLine.replace(tabs(it), "").trim('\n')) }
+                val r = o?.optJSONArray("t") ?: JSONArray()
+                for (i in put.indices) r.optString(i).let { if (it.isNotEmpty()) put[i](InlineArt.keep(p, videoLine.replace(tabs(it), "").trim('\n'), im)) }
+                note("little pictures: " + im.length() + " kept " + (p.optJSONArray("inl")?.length() ?: 0))
                 note("layout kept: " + (0 until r.length()).count { r.optString(it).isNotEmpty() } + " of " + ask.length() + "\n" + p.optString("q"))
             } catch (e: Exception) { note("layout: " + e.message) }
             done()
+            }
+        }
+    }
+
+    /** The little pictures of a text, each with its data: one the page would not hand over is asked for as the page asks. */
+    private fun withPictures(im: JSONArray?, then: (JSONArray) -> Unit) {
+        val a = im ?: JSONArray()
+        val need = (0 until a.length()).mapNotNull { a.optJSONObject(it) }.filter { it.optString("d").isEmpty() && it.optString("u").startsWith("http") }
+        if (need.isEmpty()) { then(a); return }
+        lifecycleScope.launch {
+            withContext(Dispatchers.IO) { for (o in need) fetchBytes(o.optString("u"))?.takeIf { it.size < 90_000 }?.let { o.put("d", android.util.Base64.encodeToString(it, android.util.Base64.NO_WRAP)) } }
+            then(a)
         }
     }
 
@@ -1362,8 +1377,9 @@ class StudyBookActivity : BaseActivity() {
             else vid = 'js:';
         }
         var as = '';
-        try { as = JSON.parse((${shapeJs.trim().ifEmpty { "function(){ return '[]'; }" }})([body]))[0] || ''; } catch (x) {}
-        return JSON.stringify({ l: m[1].toUpperCase(), ok: /^correct$/i.test(m[2]), t: body, x: as, v: vid, vr: raw });
+        var im = [];
+        try { var sh = JSON.parse((${shapeJs.trim().ifEmpty { "function(){ return '{}'; }" }})([body])); as = sh.t[0] || ''; im = as ? sh.im : []; } catch (x) {}
+        return JSON.stringify({ l: m[1].toUpperCase(), ok: /^correct$/i.test(m[2]), t: body, x: as, im: im, v: vid, vr: raw });
     })()""" }
 
     /** The answer button for a letter (A, B, C at the foot of the question), tapped. */
@@ -1410,7 +1426,10 @@ class StudyBookActivity : BaseActivity() {
                     if (c.optString("why").isEmpty()) c.put("why", t.replace(Regex("\\s*Click here to watch a video explanation\\.?", RegexOption.IGNORE_CASE), ""))
                     // As the page sets it out, when these are the same words.
                     val x = videoLine.replace(tabs(w?.optString("x").orEmpty()), "").trim('\n')
-                    if (x.isNotEmpty() && !c.has("wx") && squeeze(videoLine.replace(t, "")) == squeeze(c.optString("why"))) c.put("why", x).put("wx", 1)
+                    if (x.isNotEmpty() && !c.has("wx") && squeeze(videoLine.replace(t, "")) == squeeze(c.optString("why"))) {
+                        c.put("wx", 1)
+                        withPictures(w?.optJSONArray("im")) { im -> c.put("why", InlineArt.keep(p, x, im)) }
+                    }
                     if (!c.has("ok")) c.put("ok", ok)
                     // Its video, fetched onto the phone under the question's name.
                     val v = w?.optString("v").orEmpty()
@@ -1626,7 +1645,7 @@ class StudyBookActivity : BaseActivity() {
 
     /** A video's name in the vault: the question it explains (one video per question, whichever choice links it). */
     private fun videoName(p: JSONObject, letter: String): String {
-        val q = p.optString("q").replace(Regex("[\\s/\\\\:*?\"<>|]+"), " ").trim().take(60)
+        val q = InlineArt.plain(p.optString("q"), null).replace(Regex("[\\s/\\\\:*?\"<>|]+"), " ").trim().take(60)
         val n = p.optString("n").let { if (it.isEmpty()) "" else "Q$it " }
         return "${n}– $q.mp4"
     }

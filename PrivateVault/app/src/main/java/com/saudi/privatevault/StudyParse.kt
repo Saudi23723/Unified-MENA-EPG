@@ -26,12 +26,18 @@ object StudyParse {
      * page whose question did not parse used to be filed as a lesson and come out as nonsense.
      */
     fun parse(raw: String, hint: String = ""): JSONObject {
-        val text = splitChoices(strip(raw.replace("\r", "").replace(" ", " "))).trim()
+        val text = splitChoices(strip(VERDICT_IN_LINE.replace(raw, "\n").replace("\r", "").replace(" ", " "))).trim()
         if (hint == "note") return passage(text)
         val q = question(text) ?: looseQuestion(text)
         if (q != null) return q
         return passage(text).also { if (hint == "qa") it.put("kind", "qa").put("partial", true) }
     }
+
+    /** A short reason is in the choice's own cell and is read on the choice's line: it starts a line of its own. */
+    private val VERDICT_IN_LINE = Regex("""(?<=\S)[ \t\u00a0]*(?=\bAnswer\s*\([A-E]\)\s*is\s*(?:in)?correct\b)""", RegexOption.IGNORE_CASE)
+
+    /** A choice's words alone. Pages kept before had the reason run on after them. */
+    fun choiceOnly(t: String): String = Regex("""\s*\bAnswer\s*\([A-E]\)\s*is\s*(?:in)?correct\b[\s\S]*$""", RegexOption.IGNORE_CASE).replace(t, "").ifBlank { t }
 
     /**
      * A question whose wording the strict reading missed. Where a page has lettered choices and a

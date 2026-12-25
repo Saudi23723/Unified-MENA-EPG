@@ -56,7 +56,7 @@ object CardPrep {
             p.optJSONArray("ch")?.let { ch -> for (k in 0 until ch.length()) {
                 val o = ch.optJSONObject(k) ?: continue
                 val right = if (o.has("ok")) o.optBoolean("ok") else o.optString("l").equals(ans, true)
-                sb.append(o.optString("l")).append(". ").append(o.optString("t"))
+                sb.append(o.optString("l")).append(". ").append(StudyParse.choiceOnly(o.optString("t")))
                 if (ans.isNotEmpty() || o.has("ok")) sb.append(if (right) "   [CORRECT]" else "   [WRONG]")
                 sb.append("\n")
                 if (o.optString("why").isNotEmpty()) sb.append("   Book's reason: ").append(o.optString("why")).append("\n")
@@ -72,7 +72,7 @@ object CardPrep {
             } else sb.append(p.optString("q"))
         }
         listOf("unit", "sub", "acs", "src").forEach { k -> p.optString(k).takeIf { it.isNotEmpty() }?.let { sb.append(k.uppercase()).append(": ").append(it).append("\n") } }
-        return sb.toString().take(12000)
+        return InlineArt.plain(sb.toString(), p.optJSONArray("inl")).take(12000)
     }
 
 

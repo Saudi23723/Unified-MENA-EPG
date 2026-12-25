@@ -326,6 +326,42 @@ class PensOnDeviceTest {
         val next = await<View>("the next") { it is android.widget.TextView && it.text.toString() == "Pressure altitude" && it.isShown }
         assertTrue("side by side", Math.abs(box(name).top - box(value).top) < 4 && box(value).left > box(name).right - 4); assertTrue("one under the other", box(next).top >= box(name).bottom - 2 && box(next).left == box(name).left)
         ui { book.finish() }
+        littlePicture()
+    }
+
+    /** Question 747: the reason sits in the choice's own cell, with an altitude printed as a picture in the middle of its sentence. */
+    private fun littlePicture() {
+        prefs.edit().putString("study_last_url", "about:blank").putString("study_book_pages", "[]").commit()
+        val act = open(StudyBookActivity::class.java)
+        fun field(n: String): Any? = ui { act.javaClass.getDeclaredField(n).apply { isAccessible = true }.get(act) }
+        fun call(n: String) = ui { act.javaClass.getDeclaredMethod(n).apply { isAccessible = true }.invoke(act) }
+        val web = field("web") as WebView
+        val pic = java.io.ByteArrayOutputStream().also { o -> Bitmap.createBitmap(80, 88, Bitmap.Config.ARGB_8888).also { b -> Canvas(b).run { drawColor(0xFFFFFFFF.toInt())
+            val k = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { textSize = 36f; textAlign = android.graphics.Paint.Align.CENTER }
+            drawText("110", 40f, 36f, k); drawRect(4f, 42f, 76f, 46f, k); drawText("30", 40f, 80f, k) } }.compress(Bitmap.CompressFormat.PNG, 100, o) }
+        val one = "Dallas Executive Airport (Fig. 25, Area 3) has a segmented blue circle around it depicting Class D airspace. Dallas Executive Airport also underlies Class B airspace as depicted by solid blue lines. The altitudes of the Class B airspace are shown as"
+        val two = "to the southeast of the airport. The bottom number denotes the floor of the Class B airspace to be 3,000 feet MSL."
+        val html = "<html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width'></head><body style='font:16px sans-serif'><table><tr><td valign=top width=90>" +
+            (1..12).joinToString("") { "<div>$it (3.7.${it + 60})</div>" } + "</td><td><table><tr><td valign=top width=120>Question: 747</td><td>(Refer to Area 3.) The floor of Class B airspace at DALLAS EXECUTIVE (RBD) airport is</td></tr></table>" +
+            "<table><tr><td valign=top>A.</td><td>3,000 feet MSL.<div style='border:3px solid #888;margin:20px'>Answer (A) is <b>correct</b>. (SEC and 14 CFR 71.9)<br>$one <img style='vertical-align:middle;margin:0 8px' width=40 height=44 src='data:image/png;base64," +
+            android.util.Base64.encodeToString(pic.toByteArray(), android.util.Base64.NO_WRAP) + "'> $two</div></td></tr><tr><td>B.</td><td>3,100 feet MSL.</td></tr><tr><td>C.</td><td>at the surface.</td></tr></table>Mark For Review</td></tr></table></body></html>"
+        ui { web.loadDataWithBaseURL("https://bank.test/q", html, "text/html", "utf-8", null) }
+        val up = AtomicReference(""); for (i in 0 until 90) { ui { web.evaluateJavascript("document.body ? document.body.innerText.length : 0") { up.set(it) } }; SystemClock.sleep(500); if ((up.get().toIntOrNull() ?: 0) > 200) break }
+        rest(1500); shot("cap4_page"); call("capture")
+        fun a() = (field("pending") as? org.json.JSONObject)?.optJSONArray("ch")?.optJSONObject(0)
+        for (i in 0 until 60) { if (a()?.optString("why").orEmpty().any { InlineArt.has(it) }) break; SystemClock.sleep(300) }; rest(3000); shot("cap5_read")
+        val got = field("pending") as? org.json.JSONObject ?: throw AssertionError("nothing was read off the page"); note("captured 747: " + got.toString().take(1500))
+        assertEquals("the choice alone", "3,000 feet MSL.", a()!!.optString("t")); assertEquals("one sentence, its picture in it", "$one [small picture] $two", InlineArt.plain(a()!!.optString("why"), got.optJSONArray("inl")))
+        assertEquals("one picture", 1, got.optJSONArray("inl")?.length() ?: 0)
+        call("addPage"); rest()
+        // A page kept before the reason was told apart from its choice is shown right too.
+        val pages = JSONArray(prefs.getString("study_book_pages", "[]")); assertEquals(1, pages.length())
+        pages.getJSONObject(0).getJSONArray("ch").getJSONObject(1).put("t", "3,100 feet MSL. Answer (B) is incorrect. An old page.")
+        prefs.edit().putString("study_book_pages", pages.toString()).commit(); ui { act.finish() }
+        val book = open(StudyBookReaderActivity::class.java); rest(1500); shot("cap6_book")
+        for (t in listOf("3,000 feet MSL.", "3,100 feet MSL.")) await<View>(t) { it is android.widget.TextView && it.text.toString() == t && it.isShown }
+        await<View>("the sentence with its picture") { it is android.widget.TextView && it.isShown && it.text.toString().let { t -> t.startsWith(one) && t.endsWith(two) && t.any { c -> InlineArt.has(c) } } }
+        ui { book.finish() }
     }
 
     /** Every maneuver of the book opens and draws; a few are photographed, and the animated ones play. */

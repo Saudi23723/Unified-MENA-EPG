@@ -2,9 +2,32 @@
 // is given those words, finds them on the page, and gives them back with the page's own lines, blank lines and
 // columns, by where every piece of text stands on the screen. No word is ever changed: what does not hold the
 // same words comes back empty, and the line as it was read is kept.
-// In: a list of texts. Out: a list as long; "\n" ends a line, "␉" goes to the next column.
+// In: a list of texts. Out: { t: a list as long, im: the little pictures }; "\n" ends a line, "␉" goes to the next
+// column, and a picture standing in the sentence (a fraction, a chart's sign) is one letter, U+E000 + its place in im.
 (function(fields){
   var TAB = '\u2409', SKIP = {script:1,style:1,noscript:1,template:1,select:1,textarea:1,svg:1,canvas:1,iframe:1,option:1};
+  var im = [], known = new Map();
+  // A picture in the line of words: its letter, or '' for the site's own furniture and for what cannot be read.
+  function picture(e){
+    if (known.has(e)) return known.get(e);
+    var r = e.getBoundingClientRect(), c = '', src = e.currentSrc || e.src || '', alt = (e.alt || '').trim();
+    if (e.getAttribute('data-sb-k') === null && r.width >= 6 && r.height >= 8 && r.width <= 320 && r.height <= 110 && im.length < 40 &&
+        !/spacer|blank\.|pixel|\/icons?\/|\/images\/tp5\/|\/logo|arrow|video/i.test(src + ' ' + e.id + ' ' + e.className) &&
+        !(e.closest && e.closest('button,nav,header,footer'))){
+      var d = '';
+      try {
+        var k = Math.min(1, 480 / Math.max(e.naturalWidth || r.width, 1)), cv = document.createElement('canvas');
+        cv.width = Math.max(1, Math.round((e.naturalWidth || r.width) * k)); cv.height = Math.max(1, Math.round((e.naturalHeight || r.height) * k));
+        var g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(e, 0, 0, cv.width, cv.height);
+        d = cv.toDataURL('image/png').split('base64,')[1] || '';
+      } catch (x) {}
+      if (d || /^http/.test(src)){
+        c = String.fromCharCode(0xE000 + im.length);
+        im.push({ d: d, u: d ? '' : src, a: alt, s: Math.round(r.height / (parseFloat(getComputedStyle(e.parentElement).fontSize) || 16) * 100) / 100 });
+      }
+    }
+    known.set(e, c); return c;
+  }
   function seen(el){
     if (!el.getClientRects || el.getClientRects().length === 0) return false;
     var st = getComputedStyle(el);
@@ -31,7 +54,7 @@
         t = t.replace(/[\s\u00a0]+/g, ' ');
         if (!cur) cur = { t: lead || '', x: a.left, y: a.top, h: a.height, r: a.right, b: a.bottom, cell: el.closest('td,th') };
         // Two words set far apart on one line are two columns, not a sentence.
-        else if (cur.last && Math.abs(a.top - cur.last.top) < a.height * .5 && a.left - cur.last.right > a.height * 1.6) t = TAB + t;
+        else if (cur.last && Math.abs(a.top - cur.last.top) < a.height * .5 && a.left - cur.last.right > a.height * 1.6 && cur.t.length < 90) t = TAB + t;
         cur.t += t; cur.last = z;
         for (var k = 0; k < rs.length; k++){ cur.x = Math.min(cur.x, rs[k].left); cur.r = Math.max(cur.r, rs[k].right); cur.b = Math.max(cur.b, rs[k].bottom); }
         lead = '';
@@ -45,7 +68,17 @@
         if (c.nodeType !== 1) continue;
         var tg = c.tagName.toLowerCase();
         if (tg === 'br'){ end(); continue; }
-        if (SKIP[tg] || !seen(c)) continue;
+        if (tg === 'img'){
+          if (!seen(c)) continue;
+          var ch = picture(c), q = c.getBoundingClientRect();
+          // Where a picture stands between two words there is no gap of a column.
+          if (!ch){ if (cur && !/spacer|blank\.|pixel/i.test(c.currentSrc || c.src || '')) cur.last = null; continue; }
+          if (!cur){ cur = { t: lead || '', x: q.left, y: q.top, h: Math.min(q.height, 24), r: q.right, b: q.bottom, cell: el.closest('td,th') }; if (lead) cur.lead = 1; lead = ''; }
+          cur.t += ch; cur.last = null; cur.r = Math.max(cur.r, q.right); cur.b = Math.max(cur.b, q.bottom);
+          continue;
+        }
+        if (SKIP[tg]){ if (cur && /svg|canvas/.test(tg) && seen(c)) cur.last = null; continue; }
+        if (!seen(c)) continue;
         var st = getComputedStyle(c);
         if (/^inline/.test(st.display) && st.display !== 'inline-table' && st.float === 'none' && !/absolute|fixed/.test(st.position)){ lead = go(c, lead, depth); continue; }
         end();
@@ -112,7 +145,7 @@
     }
     return out.join('\n');
   }
-  var VOID = /[\s\u00a0\u200b\u2060\u2409|]/;
+  var VOID = /[\s\u00a0\u200b\u2060\u2409\ue000-\ue0ff|]/;
   function key(t){ var s = ''; for (var i = 0; i < t.length; i++) if (!VOID.test(t[i])) s += t[i]; return s; }
   function count(s){ var m = {}; for (var i = 0; i < s.length; i++) m[s[i]] = (m[s[i]] || 0) + 1; return m; }
   function holds(big, small){ var a = count(big), b = count(small); for (var k in b) if ((a[k] || 0) < b[k]) return false; return true; }
@@ -145,15 +178,19 @@
     // A list's own number in front of the first word goes with it.
     var o = laid.lastIndexOf('\u0001', from), e = laid.lastIndexOf('\u0002', from);
     if (o >= 0 && e > o && !/\S/.test(laid.slice(e + 1, from))) from = o;
+    // So does a picture at either end of it.
+    var pre = laid.slice(0, from).match(/(?:[\ue000-\ue0ff][ \u00a0]*)+$/); if (pre) from -= pre[0].length;
+    var post = laid.slice(to).match(/^(?:[ \u00a0\n]*[\ue000-\ue0ff])+/); if (post) to += post[0].length;
     return laid.slice(from, to).replace(/[\u0001\u0002]/g, '');
   }
-  return JSON.stringify(fields.map(function(f){
+  var res = fields.map(function(f){
     try {
       var k = key(f || ''); if (k.length < 2) return '';
       var el = home(k); if (!el) return '';
       var laid = lay(el), r = fit(k, laid, false) || fit(k, laid, true);
       r = r.split('\n').map(function(l){ return l.replace(/[ \u00a0]+/g, ' ').replace(/ ?\u2409 ?/g, TAB).replace(/[ \u2409]+$/, ''); }).join('\n').replace(/\n{3,}/g, '\n\n').replace(/^\n+|\n+$/g, '');
-      return /[\n\u2409]/.test(r) ? r : '';
+      return /[\n\u2409\ue000-\ue0ff]/.test(r) ? r : '';
     } catch (x) { return ''; }
-  }));
+  });
+  return JSON.stringify({ t: res, im: im });
 })
