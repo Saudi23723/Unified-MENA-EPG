@@ -799,7 +799,7 @@
   "stream_id": 70368,
   "name": "Cheddar News",
   "group": "🇺🇲 | USA",
-  "epg": "a:Playlist.Logo.CheddarNews.us"
+  "epg": "a:CheddarNews.us"
  },
  {
   "stream_id": 219727,
@@ -5851,13 +5851,13 @@
   "stream_id": 313475,
   "name": "NBC",
   "group": "🇺🇸 | US ʟᴏᴄᴀʟ NBC",
-  "epg": "a:Playlist.Logo.NBC.us"
+  "epg": "a:Playlist.iptvepgNBC4Kus"
  },
  {
   "stream_id": 179454,
   "name": "NBC HD",
   "group": "🇺🇸 | US ʟᴏᴄᴀʟ NBC",
-  "epg": "a:Playlist.Logo.NBC.us"
+  "epg": "a:Playlist.iptvepgNBC4Kus"
  },
  {
   "stream_id": 219781,
@@ -6400,7 +6400,7 @@
   "stream_id": 70411,
   "name": "Fanduel Racing",
   "group": "🇺🇸 | US ʟᴏᴄᴀʟ",
-  "epg": "a:Playlist.Logo.FanDuelRacing.us"
+  "epg": "l:combined/FanDuelRacing.us"
  },
  {
   "stream_id": 70400,
@@ -8000,7 +8000,7 @@
   "stream_id": 220906,
   "name": "50 Cent Action",
   "group": "🇺🇲 | US ꜱᴘᴏʀᴛꜱ",
-  "epg": "a:Playlist.Logo.50CentAction.us"
+  "epg": "l:combined/50CentAction.us"
  },
  {
   "stream_id": 90125,
@@ -9816,7 +9816,7 @@
   "stream_id": 1020995,
   "name": "Sky Sports Action HD",
   "group": "🌍 | INTERNATIONAL ꜱᴘᴏʀᴛꜱ",
-  "epg": "r:alkass_epg/Playlist.Guide.Playlist.iptvepgSkySportsActionuk"
+  "epg": "l:iptvx/sky-sports-action"
  },
  {
   "stream_id": 1020996,
@@ -10948,7 +10948,7 @@
   "stream_id": 90130,
   "name": "Animal Planet HD",
   "group": "🇺🇲 | US ᴅᴏᴄᴜᴍᴇɴᴛᴀʀʏ",
-  "epg": ""
+  "epg": "l:combined/AnimalPlanet.us"
  },
  {
   "stream_id": 90134,
@@ -11692,7 +11692,7 @@
   "stream_id": 28892,
   "name": "TRT 4K",
   "group": "🇹🇷 | ULUSAL",
-  "epg": "a:Playlist.Logo.TRT4K.tr"
+  "epg": "l:turkey/TRT4K.tr"
  },
  {
   "stream_id": 474158,
@@ -13803,13 +13803,13 @@
   "stream_id": 936140,
   "name": "Planète+ Aventure",
   "group": "🇫🇷 | FRANCE",
-  "epg": "a:Playlist.Logo.PlanetePlusAventure.fr"
+  "epg": "a:planeteadventureexperience.fr"
  },
  {
   "stream_id": 936141,
   "name": "Planète+ Crime",
   "group": "🇫🇷 | FRANCE",
-  "epg": "a:Playlist.Logo.PlanetePlusCrime.fr"
+  "epg": "a:planetecrimeinvestigation.fr"
  },
  {
   "stream_id": 70654,
@@ -14081,7 +14081,7 @@
   "stream_id": 70744,
   "name": "EuroNews HD",
   "group": "🇫🇷 | FRANCE ɴᴇᴡꜱ",
-  "epg": "a:Playlist.Logo.EuronewsRussian.fr"
+  "epg": "a:Playlist.FR1Euronewsfr"
  },
  {
   "stream_id": 70640,

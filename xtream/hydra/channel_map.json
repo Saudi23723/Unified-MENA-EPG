@@ -4839,7 +4839,7 @@
   "stream_id": 335127,
   "name": "Al Araby 2 TV",
   "group": "Qatar",
-  "epg": "r:alkass_epg/Playlist.Guide.Playlist.FR1Alaraby2fr"
+  "epg": "a:Playlist.FR1Alaraby2fr"
  },
  {
   "stream_id": 33051,
@@ -7506,7 +7506,7 @@
   "stream_id": 242392,
   "name": "HBO 2",
   "group": "🇨🇦 | ᴄᴀɴᴀᴅᴀ - ᴛꜱɴ - ꜱɴ 🍁",
-  "epg": ""
+  "epg": "l:combined/HBO2.ca"
  },
  {
   "stream_id": 242391,
@@ -7656,7 +7656,7 @@
   "stream_id": 242381,
   "name": "TLC",
   "group": "🇨🇦 | ᴄᴀɴᴀᴅᴀ - ᴛꜱɴ - ꜱɴ 🍁",
-  "epg": ""
+  "epg": "l:combined/TLC.ca"
  },
  {
   "stream_id": 242380,
@@ -7884,7 +7884,7 @@
   "stream_id": 770703,
   "name": "Disney Junior",
   "group": "🇨🇭 | SWITZERLAND",
-  "epg": ""
+  "epg": "l:swiss/DisneyJunior(DISJF).ch"
  },
  {
   "stream_id": 770677,

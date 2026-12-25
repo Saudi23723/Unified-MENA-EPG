@@ -1452,7 +1452,7 @@
   "stream_id": 585143,
   "name": "VIP Dubai",
   "group": "🇸🇦 | STC ᴇxᴄʟᴜѕɪᴠᴇ",
-  "epg": "a:Playlist.Logo.DubaiTV.ae"
+  "epg": "a:Playlist.AE1Dubaiae"
  },
  {
   "stream_id": 585144,
@@ -7463,7 +7463,7 @@
   "stream_id": 585947,
   "name": "العربية برامج",
   "group": "📰 | قنوات الأخبار ",
-  "epg": "a:Playlist.Logo.AlArabiyaPrograms.ae"
+  "epg": "l:combined/AlArabiyaPrograms.ae"
  },
  {
   "stream_id": 556562,
@@ -8438,7 +8438,7 @@
   "stream_id": 93965,
   "name": "Al Yawm",
   "group": "🇸🇾 | SYRIA ▶ سوريا",
-  "epg": "a:Playlist.Logo.AlYawm.ae"
+  "epg": "l:combined/AlYawm.ae"
  },
  {
   "stream_id": 154578,
@@ -10023,13 +10023,13 @@
   "stream_id": 417431,
   "name": "BeIN Sports Max 1 HD",
   "group": "🇹🇷 | TURKEY",
-  "epg": "a:beinsportsmax1.tr"
+  "epg": "r:bein_sports_turkey_epg/beINSPORTSMAX1.tr"
  },
  {
   "stream_id": 417432,
   "name": "BeIN Sports Max 2 HD",
   "group": "🇹🇷 | TURKEY",
-  "epg": "a:beinsportsmax2.tr"
+  "epg": "r:bein_sports_turkey_epg/beINSPORTSMAX2.tr"
  },
  {
   "stream_id": 417433,
@@ -11965,7 +11965,7 @@
   "stream_id": 438144,
   "name": "TELETOON HD",
   "group": "🇫🇷 | FRANCE",
-  "epg": "a:Playlist.Logo.TeletoonPlus.fr"
+  "epg": "a:teletoonplus.fr"
  },
  {
   "stream_id": 438145,
@@ -15662,7 +15662,8 @@
  {
   "stream_id": 282972,
   "name": "DISCOVERY",
-  "group": "🇨🇦 | CANADA"
+  "group": "🇨🇦 | CANADA",
+  "epg": "a:Playlist.CA2DiscoveryChannelca2"
  },
  {
   "stream_id": 282973,
@@ -15673,7 +15674,8 @@
  {
   "stream_id": 282974,
   "name": "DISNEY",
-  "group": "🇨🇦 | CANADA"
+  "group": "🇨🇦 | CANADA",
+  "epg": "a:Playlist.CA2DisneyChannelCanadaHDca2"
  },
  {
   "stream_id": 282975,
@@ -15767,13 +15769,13 @@
   "stream_id": 282991,
   "name": "HBO 2",
   "group": "🇨🇦 | CANADA",
-  "epg": ""
+  "epg": "l:combined/HBO2.ca"
  },
  {
   "stream_id": 282992,
   "name": "HGTV",
   "group": "🇨🇦 | CANADA",
-  "epg": ""
+  "epg": "a:Playlist.CA2HomeandGardenTelevisionca2"
  },
  {
   "stream_id": 282993,
@@ -15825,7 +15827,8 @@
  {
   "stream_id": 283001,
   "name": "NAT GEO WILD",
-  "group": "🇨🇦 | CANADA"
+  "group": "🇨🇦 | CANADA",
+  "epg": "a:Playlist.CA2NationalGeographicWildCanadaHDca2"
  },
  {
   "stream_id": 283002,
@@ -16214,7 +16217,7 @@
   "stream_id": 283072,
   "name": "HBO 2 HD",
   "group": "🇨🇦 | CANADA",
-  "epg": ""
+  "epg": "l:combined/HBO2.ca"
  },
  {
   "stream_id": 283073,
@@ -16393,7 +16396,8 @@
  {
   "stream_id": 283103,
   "name": "NAT GEO WILD HD",
-  "group": "🇨🇦 | CANADA"
+  "group": "🇨🇦 | CANADA",
+  "epg": "a:Playlist.CA2NationalGeographicWildCanadaHDca2"
  },
  {
   "stream_id": 283104,
@@ -16445,7 +16449,8 @@
  {
   "stream_id": 283112,
   "name": "DISCOVERY HD",
-  "group": "🇨🇦 | CANADA"
+  "group": "🇨🇦 | CANADA",
+  "epg": "a:Playlist.CA2DiscoveryChannelca2"
  },
  {
   "stream_id": 283113,
@@ -16568,7 +16573,7 @@
   "stream_id": 283134,
   "name": "BBC EARTH SD",
   "group": "🇨🇦 | CANADA",
-  "epg": ""
+  "epg": "l:combined/BBCEarth.ca"
  },
  {
   "stream_id": 283135,
@@ -16776,7 +16781,7 @@
   "stream_id": 581197,
   "name": "Pop",
   "group": "🏴󠁧󠁢󠁥󠁮󠁧󠁿 | ꜱᴋʏ ꜱᴘᴏʀᴛꜱ 🔺 ᴛɴᴛ",
-  "epg": ""
+  "epg": "a:Pop.uk"
  },
  {
   "stream_id": 581198,
@@ -17604,7 +17609,7 @@
   "stream_id": 581342,
   "name": "Sky Showcase",
   "group": "🏴󠁧󠁢󠁥󠁮󠁧󠁿 | ꜱᴋʏ ꜱᴘᴏʀᴛꜱ 🔺 ᴛɴᴛ",
-  "epg": ""
+  "epg": "l:combined/SkyShowcase.uk"
  },
  {
   "stream_id": 581343,
@@ -20371,7 +20376,7 @@
   "stream_id": 540744,
   "name": "Cheddar NEWS HD",
   "group": "🇺🇲 | USA",
-  "epg": "a:Playlist.Logo.CheddarNews.us"
+  "epg": "a:CheddarNews.us"
  },
  {
   "stream_id": 540745,
