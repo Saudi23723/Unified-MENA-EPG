@@ -675,4 +675,116 @@ class PensOnDeviceTest {
         assertEquals("kept for next time", 4, JSONArray(ui { again.mapInk!!.exportGround() }).length())
         ui { again.mapInk!!.clear(); again.finish() }; rest(500)
     }
+
+    // ---------------------------------------------------------------- test prep
+
+    private fun words(t: String) = { v: View -> v is android.widget.TextView && v.text.toString() == t && v.isShown }
+    private fun says(t: String) = { v: View -> v is android.widget.TextView && v.text.toString().contains(t) && v.isShown }
+    private fun named(t: String) = { v: View -> v.contentDescription?.toString() == t && v.isShown }
+    /** Pressed as a finger does, wherever on the page it is. */
+    private fun touch(what: String, ok: (View) -> Boolean) { val v = await<View>(what, ok); ui { v.requestRectangleOnScreen(Rect(0, 0, v.width, v.height), true) }; rest(350); tap(v); rest(450) }
+    private fun now(): android.app.Activity = ui { androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(androidx.test.runner.lifecycle.Stage.RESUMED).first() }
+    private fun <A : android.app.Activity> comes(c: Class<A>): A { for (i in 0 until 60) { val a = try { now() } catch (e: Exception) { null }; if (a != null && c.isInstance(a)) { rest(900); return c.cast(a)!! }; SystemClock.sleep(200) }; shot("missing_${c.simpleName}"); throw AssertionError("never opened: ${c.simpleName}") }
+
+    private val subjects = listOf("AIRSPACE" to "PA.I.E.K2", "WEATHER" to "PA.I.C.K3", "REGULATIONS" to "PA.I.A.K1", "PERFORMANCE" to "PA.I.F.K2", "SYSTEMS" to "PA.I.G.K1")
+    private fun question(i: Int) = JSONObject().put("kind", "qa").put("at", 50000L + i).put("n", "${700 + i}").put("t", subjects[i % 5].first).put("acs", subjects[i % 5].second)
+        .put("q", "Made-up question number ${700 + i}: when a pilot plans the flight number $i, what must be looked at first, and in what order does the rest follow?" + if (i % 6 == 0) " (Refer to the figure.)" else "")
+        .put("ch", JSONArray().also { a -> for ((k, l) in listOf("A", "B", "C").withIndex()) a.put(JSONObject().put("l", l).put("t", "Choice $l of question ${700 + i}, written out as long as a real one.").put("ok", k == i % 3)
+            .put("why", "The reason for $l: this is " + (if (k == i % 3) "correct" else "wrong") + ", as the handbook explains.")) })
+        .put("ans", "ABC".substring(i % 3, i % 3 + 1)).also { if (i % 6 == 0) it.put("img", "fig.png") }
+
+    @Test fun prep() {
+        File(ctx.filesDir, "prep.json").delete(); PrepStore.forget()
+        val twin = question(3).put("at", 60000L)
+        prefs.edit().putString("study_book_pages", JSONArray().also { a -> for (i in 0 until 66) a.put(question(i)); a.getJSONObject(3).put("e", "my own note"); a.put(twin) }.toString()).commit()
+        val hub = open(PrepActivity::class.java); await<View>("the hub") { it.contentDescription == "Take a full test" }; rest(1500); shot("p01_hub")
+        ui { (find<android.widget.ScrollView>(hub.window.decorView) { it is android.widget.ScrollView })!!.fullScroll(View.FOCUS_DOWN) }; rest(700); shot("p02_hub_end")
+        // A full test.
+        touch("full test", named("Take a full test")); var act: android.app.Activity = comes(PrepExamActivity::class.java); shot("p03_question")
+        val run = PrepStore.running(ctx)!!; val keys = run.getJSONArray("keys"); assertEquals(60, keys.length()); assertEquals(7200, run.getInt("limit"))
+        val by = PrepStore.bank(ctx).byKey; val qs = (0 until 60).map { by[keys.getString(it)]!! }
+        fun goTo(i: Int) { ui { act.javaClass.getDeclaredMethod("go", Int::class.javaPrimitiveType).apply { isAccessible = true }.invoke(act, i) }; rest(250) }
+        assertTrue("nothing told in a real test", anywhere<View>(says("The reason for")) == null)
+        touch("choice", named("choice " + qs[0].right)); assertEquals(qs[0].right, run.getJSONObject("ans").getString("0"))
+        assertTrue("still nothing told", anywhere<View>(says("The reason for")) == null); shot("p04_chosen")
+        // The pens over the question: drawn, left, and found again.
+        touch("pens", named("Pens and instruments")); val stage = ui { act.javaClass.getDeclaredField("stage").apply { isAccessible = true }.get(act) as android.widget.FrameLayout }
+        val b = settled(stage); drag(p(b.left + b.width() * .3, b.top + b.height() * .55), p(b.left + b.width() * .6, b.top + b.height() * .6)); rest(); shot("p05_pens")
+        fun marks() = ui { InkSheet.sheetIn(stage)?.exportMarks(android.graphics.Matrix())?.optJSONArray("m")?.length() ?: 0 }
+        assertEquals("one line drawn", 1, marks()); touch("next", says("Next")); assertEquals("a clean page", 0, marks()); touch("back", says("Back")); rest(); assertEquals("the line is back", 1, marks()); shot("p06_ink_kept")
+        ui { InkSheet.showBar(stage, false) }
+        val f = qs.indexOfFirst { it.figures.isNotEmpty() }; goTo(f); rest(900); shot("p07_figure")
+        touch("figure", named("figure")); val web = await<View>("the kit") { it is WebView && it.isShown }; rest(3500); shot("p08_kit"); dev.pressBack(); rest(1500)
+        assertTrue("the kit is closed", anywhere<View> { it === web && it.isShown } == null)
+        dev.setOrientationRight(); rest(3000); shot("p09_turned"); dev.setOrientationNatural(); rest(3000)
+        // Left in the middle, and gone on with.
+        touch("close", named("Close")); val again = comes(PrepActivity::class.java); shot("p10_go_on"); touch("go on", says("Go on:")); act = comes(PrepExamActivity::class.java)
+        assertEquals("where it was", f, PrepStore.running(ctx)!!.getInt("pos"))
+        for (i in 1 until 60) if (i != 59) PrepStore.running(ctx)!!.getJSONObject("ans").put("$i", if (i % 5 == 0) "ABC".first { it.toString() != qs[i].right }.toString() else qs[i].right)
+        goTo(59); touch("all", named("All questions")); shot("p11_all"); touch("close all") { it is android.widget.Button && it.text.toString().equals("Close", true) && it.isShown }
+        touch("finish", words("Finish")); rest(500); shot("p12_sure"); touch("sure") { it is android.widget.Button && it.text.toString().equals("Finish", true) && it.isShown }
+        val res = comes(PrepActivity::class.java); rest(900); shot("p13_result")
+        val e = PrepStore.exams(ctx).first(); note("test: ${e.getInt("right")} of ${e.getInt("total")}"); assertEquals(60, e.getInt("total")); assertEquals(48, e.getInt("right")); await<View>("passed", words("Passed"))
+        ui { (find<android.widget.ScrollView>(res.window.decorView) { it is android.widget.ScrollView })!!.fullScroll(View.FOCUS_DOWN) }; rest(700); shot("p14_result_end")
+        touch("missed", says("missed, with the reasons")); val look = comes(PrepExamActivity::class.java); await<View>("a reason", says("The reason for")); shot("p15_missed"); ui { look.finish() }; rest()
+        assertEquals("the missed ones come back", 11, PrepStore.open(ctx, PrepStore.bank(ctx)).size)
+        // The other pages.
+        fun page(n: String): PrepActivity { ctx.startActivity(Intent(ctx, PrepActivity::class.java).putExtra("page", n).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)); rest(1500); return comes(PrepActivity::class.java).also { shot("p2_$n") } }
+        page("weak"); page("topics"); touch("a subject", says("Weather  ")); touch("start", says("Start:")); act = comes(PrepExamActivity::class.java)
+        val q0 = PrepStore.bank(ctx).byKey[PrepStore.running(ctx)!!.getJSONArray("keys").getString(0)]!!; assertEquals("WEATHER", q0.topic)
+        touch("a wrong one", named("choice " + "ABC".first { it.toString() != q0.right })); await<View>("told at once", says("The reason for ${q0.right}")); shot("p16_practice"); ui { act.finish() }; rest()
+        val find = page("search"); val field = await<android.widget.EditText>("the field") { it is android.widget.EditText && it.isShown }
+        ui { field.setText("724") }; rest(1200); shot("p17_found"); touch("the question", says("Made-up question number 724")); val book = comes(StudyBookReaderActivity::class.java); await<View>("its page", says("number 724")); shot("p18_in_book"); ui { book.finish(); find.finish() }; rest(2500)
+        page("results"); page("tools")
+        // Captured again: the same page, brought up to date, its note kept.
+        val was = JSONArray(prefs.getString("study_book_pages", "[]")).length()
+        val cap = open(StudyBookActivity::class.java)
+        val newer = question(10).put("at", 70000L); newer.getJSONArray("ch").getJSONObject(0).put("why", "A newer reason.")
+        ui { cap.javaClass.getDeclaredField("pending").apply { isAccessible = true }.set(cap, newer); cap.javaClass.getDeclaredMethod("addPage").apply { isAccessible = true }.invoke(cap) }; rest(800); shot("p19_again")
+        val after = JSONArray(prefs.getString("study_book_pages", "[]")); assertEquals("no second page", was, after.length())
+        val kept = (0 until after.length()).map { after.getJSONObject(it) }.first { it.optString("n") == "710" }; assertEquals(50010L, kept.getLong("at")); assertEquals("A newer reason.", kept.getJSONArray("ch").getJSONObject(0).getString("why"))
+        ui { cap.finish() }; rest(1500)
+        // The two older copies joined.
+        val pages = JSONArray(prefs.getString("study_book_pages", "[]")); val sets = PrepBank.copies(pages); assertEquals(1, sets.size)
+        ui { PrepActivity.joinCopies(ctx, pages, sets) }; val one = JSONArray(prefs.getString("study_book_pages", "[]")); assertEquals(was - 1, one.length())
+        assertEquals("its note stays", "my own note", (0 until one.length()).map { one.getJSONObject(it) }.single { it.optString("n") == "703" }.optString("e"))
+        // By day.
+        fun theme(t: String) { prefs.edit().putString("theme_mode", t).commit(); ui { EfbUi.applyTheme(ctx) } }
+        try { theme("light"); page("hub"); shot("p30_day"); page("weak"); shot("p31_day_weak"); val e2 = PrepStore.exams(ctx).first { it.optString("kind") == "real" }.optLong("at"); PrepExamActivity.look(now(), e2, false, 5); comes(PrepExamActivity::class.java); shot("p32_day_question") } finally { theme("dark") }
+    }
+
+    @Test fun fly() {
+        File(ctx.filesDir, "prep.json").delete(); PrepStore.forget()
+        prefs.edit().putString("study_book_pages", JSONArray().also { a -> for (i in 0 until 30) a.put(question(i)) }.toString()).commit()
+        for (i in 0 until 12) PrepStore.answer(ctx, PrepStore.bank(ctx).qs[i].key, i % 4 != 0)
+        PrepStore.addNote(ctx, 24, "Look outside, and more back pressure passing 30 degrees of bank."); SystemClock.sleep(5); PrepStore.addNote(ctx, 0, "راجع الراديو قبل الدرس الجاي")
+        // Two steep turns, the second one sinking.
+        val t0 = 1760000000000L; val rows = StringBuilder("time,lat,lon,alt_ft,gs_kt,track\n"); var x = 0.0; var y = 0.0; var h = 0.0; var alt = 3500.0; var t = 0
+        fun go(sec: Int, rate: Double, climb: Double) { for (s in 0 until sec * 10) { h += rate / 10; x += 46.3 * Math.sin(Math.toRadians(h)) / 10; y += 46.3 * Math.cos(Math.toRadians(h)) / 10; alt += climb / 600; t++
+            if (t % 10 == 0) rows.append("${t0 + t * 100},${36 + y / 110574},${-115 + x / 90060},${Math.round(alt)},90,${Math.round((h % 360 + 360) % 360)}\n") } }
+        val w = Math.toDegrees(9.80665 / 46.3); go(60, 0.0, 0.0); go(30, 360.0 / 30, 0.0); go(60, 0.0, 0.0); go(30, -360.0 / 30, -600.0); go(90, 0.0, 0.0); note("turning at ${360.0 / 30} a second, 45 degrees of bank would be $w")
+        File(File(ctx.filesDir, "tracks").apply { mkdirs() }, "$t0.csv").writeText(rows.toString())
+        val list = open(FlightGradeActivity::class.java); await<View>("the flight", says("min · up to")); rest(); shot("f01_flights"); touch("the flight", says("min · up to"))
+        await<View>("a steep turn", named("check STEEP")); val fl = comes(FlightGradeActivity::class.java); rest(1200); shot("f02_check"); await<View>("in limits", words("In limits")); await<View>("out of limits", words("Out of limits"))
+        val sc = ui { find<android.widget.ScrollView>(fl.window.decorView) { it is android.widget.ScrollView }!! }
+        touch("keep", words("Keep this check")); assertEquals(1, PrepStore.grades(ctx).size); ui { sc.scrollBy(0, sc.height) }; rest(700); shot("f03_second"); ui { sc.fullScroll(View.FOCUS_DOWN) }; rest(700); shot("f04_by_hand")
+        touch("a part", words("Check this part")); rest(700); shot("f05_part"); ui { fl.finish(); list.finish() }; rest()
+        fun page(n: String): PrepActivity { ctx.startActivity(Intent(ctx, PrepActivity::class.java).putExtra("page", n).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)); rest(1500); return comes(PrepActivity::class.java).also { shot("f1_$n") } }
+        page("hub"); page("notes"); touch("fixed", named("Fixed")); rest(900); assertEquals(1, PrepStore.notes(ctx, openOnly = true).size); shot("f12_fixed")
+        page("ready"); touch("steep turns", named("PA.V.A")); shot("f13_task"); touch("flown", says("Flown to the ACS standard with my")); rest(900); assertTrue(PrepReady.signed(ctx, PrepReady.TASKS.first { it.acs == "PA.V.A" }) > 0)
+        // From the chair: the steps move on by themselves, with the voice or without one.
+        val chairs = open(ChairFlyActivity::class.java); shot("f14_chairs"); ui { chairs.finish() }; prefs.edit().putInt("chair_wait", 3).commit()
+        ctx.startActivity(Intent(ctx, ChairFlyActivity::class.java).putExtra("id", "steep").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)); rest(1500)
+        val chair = comes(ChairFlyActivity::class.java); rest(1500); shot("f15_chair")
+        fun step() = ui { chair.javaClass.getDeclaredField("at").apply { isAccessible = true }.getInt(chair) }
+        touch("skip", named("Next step")); touch("skip", named("Next step")); assertEquals(2, step()); touch("play", named("Play")); val from = SystemClock.uptimeMillis()
+        while (step() < 3 && SystemClock.uptimeMillis() - from < 60000) SystemClock.sleep(200); note("a step took ${SystemClock.uptimeMillis() - from} ms, voice ${ui { chair.javaClass.getDeclaredField("heard").apply { isAccessible = true }.get(chair) }}"); assertEquals("on to the next step", 3, step()); shot("f16_step")
+        touch("pause", named("Pause")); val last = ui { (chair.javaClass.getDeclaredField("flight").apply { isAccessible = true }.get(chair)).let { fl2 -> (fl2.javaClass.getDeclaredMethod("getSays").apply { isAccessible = true }.invoke(fl2) as List<*>).size } }
+        ui { chair.javaClass.getDeclaredField("at").apply { isAccessible = true }.setInt(chair, last - 1) }; touch("play", named("Play")); val f2 = SystemClock.uptimeMillis()
+        while (PrepStore.chair(ctx, "steep") == null && SystemClock.uptimeMillis() - f2 < 60000) SystemClock.sleep(200); rest(); shot("f17_done"); assertEquals(1, PrepStore.chair(ctx, "steep")!!.getInt("n"))
+        dev.setOrientationRight(); rest(3000); shot("f18_chair_turned"); dev.setOrientationNatural(); rest(2000); now().let { a -> ui { a.finish() } }
+        // On the maneuver's own page, and the front page.
+        ctx.startActivity(Intent(ctx, ManeuversActivity::class.java).putExtra(ManeuversActivity.EXTRA_ID, "steep").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)); rest(1200); val m = comes(ManeuversActivity::class.java); await<View>("its note", says("Look outside")); shot("f19_maneuver"); ui { m.finish() }
+        val home = open(EfbHomeActivity::class.java); rest(1500); val card = await<View>("the way in") { it.tag == "prep" }; ui { card.requestRectangleOnScreen(Rect(0, 0, card.width, card.height), true) }; rest(500); shot("f20_home"); tap(card); comes(PrepActivity::class.java)
+    }
 }

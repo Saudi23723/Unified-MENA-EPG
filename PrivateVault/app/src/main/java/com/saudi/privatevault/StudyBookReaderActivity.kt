@@ -76,6 +76,8 @@ class StudyBookReaderActivity : BaseActivity() {
         if (pages.length() == 0) { finish(); return }
         if (prefs.getBoolean(KEY_AUTO, true)) autoSort()
         at = intent.getIntExtra(EXTRA_AT, prefs.getInt(KEY_AT, 0)).coerceIn(0, pages.length() - 1)
+        // Sent here for one page, wherever the book's order has put it.
+        intent.getLongExtra(EXTRA_STAMP, 0L).let { st -> if (st > 0) (0 until pages.length()).firstOrNull { pages.optJSONObject(it)?.optLong("at") == st }?.let { at = it; if (at !in visible()) tab = "all" } }
         visible().let { v -> if (v.isEmpty()) tab = "all" else if (at !in v) at = v.first() }
         ink = prefs.getInt("study_ink", ink)
         nib = prefs.getFloat("study_nib", nib)
@@ -424,87 +426,9 @@ class StudyBookReaderActivity : BaseActivity() {
 
     /** The little pictures that stand among the words of the page being shown. */
     private var art: org.json.JSONArray? = null
-    private fun dressed(t: String, size: Float) = InlineArt.dress(this, t, art, size * resources.displayMetrics.scaledDensity)
 
-    /** Text with the lines, blank lines and columns its page gave it, each thing beside its figure. */
-    private fun exact(into: LinearLayout, text: String, size: Float, colour: Int, left: Int, bold: Boolean = false) {
-        if (!text.contains('\t')) { into.addView(EfbUi.text(this, dressed(text, size), size, colour, bold = bold).apply { if (left > 0) setPadding(left, dp(2), 0, dp(2)) }); return }
-        for (b in StudyText.exact(text)) {
-            if (b is StudyText.Lines) {
-                into.addView(EfbUi.text(this, dressed(b.text, size), size, colour, bold = bold).apply { setPadding(left, dp(2), 0, dp(2)) })
-                continue
-            }
-            val g = b as StudyText.Grid
-            val table = android.widget.TableLayout(this)
-            // Only a column of words gives way when the row is wider than the page: the figures stay whole.
-            var gives = false
-            for (c in 0 until g.cols) if (g.rows.indices.any { g.cell(it, c).length > 24 }) { table.setColumnShrinkable(c, true); gives = true }
-            for (r in g.rows.indices) table.addView(android.widget.TableRow(this).apply {
-                for (c in 0 until g.cols) addView(EfbUi.text(this@StudyBookReaderActivity, dressed(g.cell(r, c), size), size, colour, bold = bold).apply {
-                    setPadding(0, dp(3), if (c < g.cols - 1) dp(32) else 0, dp(3))
-                    gravity = if (g.figures(c)) Gravity.END else Gravity.START
-                })
-            })
-            val lp = LinearLayout.LayoutParams(-1, -2).apply { setMargins(left, dp(8), 0, dp(8)) }
-            if (gives) into.addView(table, lp)
-            else into.addView(android.widget.HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(table) }, lp)
-        }
-    }
-
-    /**
-     * An explanation as the book prints it. The page's text breaks a line wherever a link or a
-     * number sits in a sentence ("…empty weight in" / "Fig. 67" / "is given as…"); those pieces
-     * are put back into their sentence. And the schedule worked out under it — a label and its
-     * figures, row after row — is set as a table with its numbers lined up, as on the page,
-     * instead of running down the left as loose lines.
-     */
-    private fun rich(into: LinearLayout, raw: String, size: Float, colour: Int, left: Int) {
-        val text = raw.replace(Regex("\\s*Click here to watch a video explanation\\.?", RegexOption.IGNORE_CASE), "")
-        for (b in StudyText.blocks(text)) {
-            if (b is StudyText.Para) {
-                into.addView(EfbUi.text(this, b.text, size, colour).apply { setPadding(left, dp(2), 0, dp(2)) })
-                continue
-            }
-            val t = b as StudyText.Table
-            val table = android.widget.TableLayout(this).apply {
-                setPadding(dp(10), dp(6), dp(10), dp(6))
-                setColumnStretchable(0, true)
-            }
-            val cols = t.cols
-            if (t.head.isNotEmpty()) {
-                val tr = android.widget.TableRow(this)
-                tr.addView(EfbUi.text(this, "", size, colour))
-                val h = t.head.takeLast(cols)
-                for (k in 0 until cols) tr.addView(EfbUi.text(this, h.getOrElse(k - (cols - h.size)) { "" }, size - 1f, colour, bold = true).apply {
-                    gravity = Gravity.END; setPadding(dp(14), 0, 0, dp(3))
-                    paintFlags = paintFlags or android.graphics.Paint.UNDERLINE_TEXT_FLAG })
-                table.addView(tr)
-            }
-            for ((ri, r) in t.rows.withIndex()) {
-                val tr = android.widget.TableRow(this)
-                val total = r.label.isEmpty() && ri == t.rows.size - 1
-                tr.addView(EfbUi.text(this, if (total) "Total" else r.label, size, colour, bold = total))
-                val nums = r.nums
-                for (k in 0 until cols) {
-                    val v = nums.getOrElse(k - (cols - nums.size)) { "" }
-                    tr.addView(EfbUi.text(this, v, size, colour, bold = total).apply {
-                        gravity = Gravity.END; setPadding(dp(14), if (total) dp(4) else 0, 0, 0)
-                        typeface = android.graphics.Typeface.create(android.graphics.Typeface.MONOSPACE, if (total) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
-                    })
-                }
-                if (total) table.addView(android.view.View(this).apply { setBackgroundColor(colour and 0x00FFFFFF or 0x66000000) },
-                    android.widget.TableLayout.LayoutParams(-1, dp(1)).apply { topMargin = dp(3) })
-                table.addView(tr)
-            }
-            val box = android.widget.HorizontalScrollView(this).apply {
-                isFillViewport = true
-                addView(table)
-                background = android.graphics.drawable.GradientDrawable().apply {
-                    setColor(0x22000000); cornerRadius = dp(8).toFloat(); setStroke(dp(1), colour and 0x00FFFFFF or 0x44000000) }
-            }
-            into.addView(box, LinearLayout.LayoutParams(-1, -2).apply { setMargins(left, dp(6), 0, dp(6)) })
-        }
-    }
+    private fun exact(into: LinearLayout, text: String, size: Float, colour: Int, left: Int, bold: Boolean = false) = StudyView.exact(this, into, text, size, colour, left, art, bold)
+    private fun rich(into: LinearLayout, raw: String, size: Float, colour: Int, left: Int) = StudyView.rich(this, into, raw, size, colour, left)
 
     /**
      * A passage of the book: its numbered heading, and the points under it kept as points rather
@@ -646,100 +570,24 @@ class StudyBookReaderActivity : BaseActivity() {
     }
 
     /**
-     * A figure full screen in the chart kit (assets/chartkit.html): pinch and pan, pens, shapes, points,
-     * a route with each leg's length and course, the ruler to draw along, protractor, dividers, compass,
-     * plotter, the wind triangle and the wind side of the flight computer, the E6B and a calculator.
-     * The writing belongs to the figure and is kept with the page ("kink"); writing from the earlier
-     * palette ("fink") is read in by the kit and replaced once the figure is saved again.
+     * A figure full screen with the pens and the instruments. The writing belongs to the figure and is kept
+     * with the page ("kink"); writing from the earlier palette ("fink") is read in and replaced once the
+     * figure is saved again.
      */
     private fun zoomFigure(f: java.io.File) {
-        val opts = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        android.graphics.BitmapFactory.decodeFile(f.path, opts)
-        if (opts.outWidth <= 0 || opts.outHeight <= 0) return
         val pg0 = page()
         // The page's own mark, to find it again: the book can be read in afresh (a sync) while the figure is open.
         val stamp = pg0.optLong("at")
         val saved = pg0.optJSONObject("kink")?.optJSONObject(f.name) ?: pg0.optJSONObject("fink")?.optJSONObject(f.name)
-        val latest = java.util.concurrent.atomic.AtomicReference<String?>(null)
-        val dlg = android.app.Dialog(this, android.R.style.Theme_Black_NoTitleBar_Fullscreen)
-        val box = android.widget.FrameLayout(this).apply { setBackgroundColor(0xFF0B0E13.toInt()) }
-        val figureDeck = FlightDeck(this)
-        val rubbing = java.util.concurrent.atomic.AtomicBoolean(false)
-        val web = android.webkit.WebView(this).apply {
-            setBackgroundColor(0xFF0B0E13.toInt())
-            settings.javaScriptEnabled = true
-            settings.domStorageEnabled = true
-            settings.allowFileAccess = true
-            webViewClient = object : android.webkit.WebViewClient() {
-                // The page's process ended by the system (memory): what was drawn is kept and the figure closes, not the app.
-                override fun onRenderProcessGone(v: android.webkit.WebView, d: android.webkit.RenderProcessGoneDetail): Boolean {
-                    dlg.dismiss(); return true
-                }
-            }
-            addJavascriptInterface(object {
-                @android.webkit.JavascriptInterface
-                fun init(): String = JSONObject().put("src", android.net.Uri.fromFile(f).toString())
-                    .put("w", opts.outWidth).put("h", opts.outHeight).put("saved", saved ?: JSONObject()).toString()
-                @android.webkit.JavascriptInterface
-                fun save(state: String) { latest.set(state) }
-                // The page cannot tell the pen's eraser end from its point: it asks.
-                @android.webkit.JavascriptInterface
-                fun rubbing(): Boolean = rubbing.get()
-                // The flight computer, over the figure and under the ✕.
-                @android.webkit.JavascriptInterface
-                fun computer() { runOnUiThread { if (dlg.isShowing) figureDeck.toggle(box, 1) } }
-            }, "Kit")
-            // Noted before the page hears of the touch.
-            setOnTouchListener { _, e -> if (e.actionMasked == MotionEvent.ACTION_DOWN || e.actionMasked == MotionEvent.ACTION_MOVE) rubbing.set(Stylus.erasing(e)); false }
-            loadUrl("file:///android_asset/chartkit.html")
-        }
-        box.addView(web, android.widget.FrameLayout.LayoutParams(-1, -1))
-        fun keep(state: String?) {
-            val o = try { JSONObject(state ?: return) } catch (e: Exception) { return }
+        figureKeep = FigureKit.open(this, f, saved, { figureKeep = null }) { o ->
             val pg = if (stamp == 0L) pg0 else (0 until pages.length()).firstNotNullOfOrNull { i -> pages.optJSONObject(i)?.takeIf { it.optLong("at") == stamp } } ?: pg0
             val all = pg.optJSONObject("kink") ?: JSONObject()
-            if ((o.optJSONArray("strokes")?.length() ?: 0) > 0 || o.optDouble("pxPerNM", 0.0) > 0) all.put(f.name, o) else all.remove(f.name)
+            if (FigureKit.written(o)) all.put(f.name, o) else all.remove(f.name)
             if (all.length() > 0) pg.put("kink", all) else pg.remove("kink")
             // The earlier palette's writing now lives in the new form.
             pg.optJSONObject("fink")?.let { old -> old.remove(f.name); if (old.length() == 0) pg.remove("fink") }
             save()
         }
-        var closing = false
-        fun close() {
-            if (closing) return
-            closing = true
-            var done = false
-            fun end(state: String?) { if (done) return; done = true; keep(state); if (dlg.isShowing) dlg.dismiss() }
-            // The last strokes, even ones drawn since the kit last handed its state over; and closed anyway if it does not answer.
-            web.evaluateJavascript("window.kitState?kitState():null") { r ->
-                end((try { org.json.JSONTokener(r).nextValue() as? String } catch (e: Exception) { null }) ?: latest.get())
-            }
-            web.postDelayed({ end(latest.get()) }, 900)
-        }
-        box.addView(android.widget.TextView(this).apply {
-            text = "✕"; textSize = 20f; setTextColor(0xFFFFFFFF.toInt()); gravity = Gravity.CENTER
-            background = EfbUi.cardBg(this@StudyBookReaderActivity, 0xCC151A22.toInt(), 22)
-            setOnClickListener { close() }
-        }, android.widget.FrameLayout.LayoutParams(dp(44), dp(44), Gravity.TOP or Gravity.END).apply { setMargins(0, dp(20), dp(14), 0) })
-        dlg.setOnKeyListener { _, code, ev ->
-            if (code == android.view.KeyEvent.KEYCODE_BACK && ev.action == android.view.KeyEvent.ACTION_UP) { close(); true }
-            else code == android.view.KeyEvent.KEYCODE_BACK
-        }
-        figureKeep = { keep(latest.get()) }
-        dlg.setOnDismissListener { figureKeep = null; if (!closing) keep(latest.get()); box.removeView(web); web.destroy() }
-        dlg.setContentView(box)
-        // Clear of the gesture bar, and above the keyboard while a number is typed.
-        dlg.window?.let { w ->
-            w.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
-            androidx.core.view.WindowCompat.setDecorFitsSystemWindows(w, false)
-        }
-        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(box) { _, ins ->
-            val nav = ins.getInsets(androidx.core.view.WindowInsetsCompat.Type.navigationBars())
-            val ime = ins.getInsets(androidx.core.view.WindowInsetsCompat.Type.ime()).bottom
-            box.setPadding(nav.left, 0, nav.right, maxOf(nav.bottom, ime))
-            androidx.core.view.WindowInsetsCompat.CONSUMED
-        }
-        dlg.show()
     }
 
     private var printWeb: android.webkit.WebView? = null
@@ -1664,6 +1512,7 @@ class StudyBookReaderActivity : BaseActivity() {
             if (!auto) { autoSort(); save(); paint(); Toast.makeText(this, "The book has put itself in order", Toast.LENGTH_SHORT).show() }
             else Toast.makeText(this, "Order is yours now — move pages as you like", Toast.LENGTH_SHORT).show()
         })
+        items.add("🔍  Find a question" to { PrepActivity.open(this, "search") })
         items.add("↑  Move this page earlier" to { move(-1) })
         items.add("↓  Move this page later" to { move(1) })
         items.add("🏷  Change the subject" to { retopic() })
@@ -2243,6 +2092,9 @@ class StudyBookReaderActivity : BaseActivity() {
         private const val KEY_AT = "study_book_at"
         private const val KEY_AUTO = "study_book_auto"
         const val EXTRA_AT = "at"
+        private const val EXTRA_STAMP = "stamp"
+        /** The book opened at the page kept at [stamp]. */
+        fun openPage(ctx: Context, stamp: Long) = ctx.startActivity(Intent(ctx, StudyBookReaderActivity::class.java).putExtra(EXTRA_STAMP, stamp))
 
         val COLOURS = intArrayOf(
             0xFFFF375F.toInt(), 0xFFFF6B6B.toInt(), 0xFFFFB3A7.toInt(), 0xFFFF9F0A.toInt(), 0xFFFFC46B.toInt(), 0xFFFFD60A.toInt(), 0xFFFFF27A.toInt(), 0xFFB4F000.toInt(),

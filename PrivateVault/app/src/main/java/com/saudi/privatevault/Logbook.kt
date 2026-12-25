@@ -509,10 +509,10 @@ object FlightRecorder {
 
     private fun trackFile(ctx: Context, started: Long) = File(File(ctx.filesDir, "tracks").apply { mkdirs() }, "$started.csv")
 
-    /** One point every two seconds into the flight's track. */
+    /** One point a second into the flight's track: a steep turn goes round in half a minute. */
     private fun track(ctx: Context, started: Long, l: Location) {
         val now = System.currentTimeMillis()
-        if (now - trackAt < 2000) return
+        if (now - trackAt < 900) return
         trackAt = now
         val f = trackFile(ctx, started)
         if (!f.exists()) f.writeText("time,lat,lon,alt_ft,gs_kt,track\n")

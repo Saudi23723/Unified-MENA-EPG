@@ -245,6 +245,11 @@ class JeppBookActivity : BaseActivity() {
             }
         }
 
+        val at = col.childCount; var card: View? = null
+        val chair = ManeuverBook.FOR.entries.firstOrNull { it.value == no }?.key ?: "b$no".takeIf { m.getJSONArray("blocks").let { b -> (0 until b.length()).any { b.getJSONObject(it).optString("t") == "s" } } }
+        fun notes() { card?.let { col.removeView(it) }; card = PrepActivity.maneuverCard(this, no, chair) { notes() }.also { col.addView(it, at) } }
+        notes()
+
         render(m.getJSONArray("blocks"), intent.getStringExtra("q"))
 
         // Read, and the neighbours.

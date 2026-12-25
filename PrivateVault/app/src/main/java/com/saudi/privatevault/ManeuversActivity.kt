@@ -174,6 +174,12 @@ class ManeuversActivity : BaseActivity() {
             }
         }
 
+        ManeuverBook.FOR[m.id]?.let { no ->
+            val at = col.childCount; var card: View? = null
+            fun notes() { card?.let { col.removeView(it) }; card = PrepActivity.maneuverCard(this, no, m.id) { notes() }.also { col.addView(it, at) } }
+            notes()
+        }
+
         block("Objective") { it.addView(body(m.objective)) }
 
         block("SportStar MAX numbers") { c -> pairs(c, m.numbers, EfbUi.TEXT) }

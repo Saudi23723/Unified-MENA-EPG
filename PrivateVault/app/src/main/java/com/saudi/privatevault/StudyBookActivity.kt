@@ -2179,6 +2179,22 @@ class StudyBookActivity : BaseActivity() {
             .put("u", prefs.getString("study_last_url", "") ?: "")
             .put("at", System.currentTimeMillis())
         val pages = load()
+        // Already in the book: that page is brought up to date in its place, and what was drawn and written on it stays.
+        val twin = PrepBank.find(pages, page)
+        if (twin >= 0) {
+            val old = pages.getJSONObject(twin)
+            val now = PrepBank.merge(old, page) { PrepActivity.shape(this, it) }
+            pages.put(twin, now)
+            prefs.edit().putString(KEY, pages.toString()).apply()
+            PrepStore.rename(this, PrepBank.keyOf(old), PrepBank.keyOf(now))
+            CardPrep.queue(this, now.optLong("at"))
+            question.setText(""); mine.setText("")
+            clipFile = null; showClip()
+            pending = null; figures.clear(); showPending()
+            Toast.makeText(this, "Already in the book: question ${now.optString("n")} updated in its place, your notes and drawings kept", Toast.LENGTH_LONG).show()
+            StudyBookSync.soon(this)
+            return
+        }
         val detected = topicOf(q.replace(Regex("\\s+"), " ") + " " + page.optString("head") + " " + page.optString("why") + " " + page.optString("acs") + " " + mine.text.toString())
         // Whether this page carries on from the one before it: the same numbered section (1.1 and
         // 1.1 again, or a heading-less part of it), a figure on its own, or the same unit and

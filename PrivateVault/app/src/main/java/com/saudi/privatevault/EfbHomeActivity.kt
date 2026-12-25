@@ -32,6 +32,7 @@ class EfbHomeActivity : BaseActivity() {
     private lateinit var col: LinearLayout
     private lateinit var wx: LinearLayout
     private lateinit var clock: TextView
+    private var prepSub: TextView? = null
     private val prefs get() = VaultLock.prefs(this)
     private fun dp(v: Int) = EfbUi.dp(this, v)
 
@@ -133,6 +134,20 @@ class EfbHomeActivity : BaseActivity() {
         }
         col.addView(quick, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
 
+        // Test prep: the questions captured, the maneuvers and the checkride, in a place of their own.
+        val prep = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(16), dp(16), dp(16), dp(16)); tag = "prep"
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(0xFF3A1C71.toInt(), 0xFF5E3BC4.toInt(), 0xFF2D7FF9.toInt())).apply { cornerRadius = dp(18).toFloat() }
+        }
+        prep.addView(EfbUi.text(this, "🎯", 26f).apply { gravity = Gravity.CENTER; background = GradientDrawable().apply { cornerRadius = dp(14).toFloat(); setColor(0x33FFFFFF) } }, LinearLayout.LayoutParams(dp(52), dp(52)))
+        val pt = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(14), 0, dp(8), 0) }
+        pt.addView(EfbUi.text(this, getString(R.string.prep_title), 18f, 0xFFFFFFFF.toInt(), bold = true))
+        prepSub = EfbUi.text(this, getString(R.string.prep_sub), 13f, 0xDDFFFFFF.toInt()); pt.addView(prepSub)
+        prep.addView(pt, LinearLayout.LayoutParams(0, -2, 1f))
+        prep.addView(EfbUi.text(this, "›", 26f, 0xFFFFFFFF.toInt()).apply { scaleX = if (isRtl()) -1f else 1f })
+        EfbUi.pressable(prep) { open(PrepActivity::class.java) }
+        col.addView(prep, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
+
         // Every tool, grouped as a pilot uses them.
         group(R.string.home_plan, listOf(
             Item("🧭", 0xFF2D7FF9.toInt(), R.string.plan_title, R.string.sub_plan) { startActivity(Intent(this, MapActivity::class.java).putExtra(MapActivity.EXTRA_NAVLOG, true)) },
@@ -156,6 +171,7 @@ class EfbHomeActivity : BaseActivity() {
             Item("⏱", 0xFF00A6A6.toInt(), R.string.log_currency, R.string.sub_currency) { startActivity(Intent(this, LogbookActivity::class.java).putExtra(LogbookActivity.EXTRA_TAB, 3)) },
         ))
         group(R.string.home_study, listOf(
+            Item("🎯", 0xFF5E5CE6.toInt(), R.string.prep_row, R.string.prep_sub) { open(PrepActivity::class.java) },
             Item("🎓", 0xFF8E5CF7.toInt(), R.string.cr_title, R.string.cr_sub) { open(CheckrideActivity::class.java) },
             Item("📝", 0xFF30D158.toInt(), R.string.presolo_title, R.string.presolo_sub) { open(PreSoloActivity::class.java) },
             Item("📖", 0xFF00A6A6.toInt(), R.string.study_title, R.string.study_sub) { open(StudyBookActivity::class.java) },
@@ -270,6 +286,9 @@ class EfbHomeActivity : BaseActivity() {
         clock.removeCallbacks(tick)
         tick.run()
         showWeather()
+        PrepStore.load(this) { b -> if (!isDestroyed) prepSub?.let { v ->
+            val due = PrepStore.due(this, b).size; val notes = PrepStore.notes(this, openOnly = true).size
+            v.text = if (due + notes == 0) getString(R.string.prep_sub) else listOfNotNull(if (due > 0) getString(R.string.prep_due, due) else null, if (notes > 0) getString(R.string.prep_notes, notes) else null).joinToString(" · ") } }
     }
 
     override fun onPause() {

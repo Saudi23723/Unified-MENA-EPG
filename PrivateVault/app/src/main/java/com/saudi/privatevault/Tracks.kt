@@ -9,12 +9,14 @@ import java.util.TimeZone
 
 /** A recorded flight track, exported for Google Earth (3D, KML) or any flight app (GPX). */
 object Tracks {
-    class Point(val time: Long, val lat: Double, val lon: Double, val altFt: Double)
+    /** [gs] knots and [trk] degrees as the GPS gave them; NaN in a track kept without them. */
+    class Point(val time: Long, val lat: Double, val lon: Double, val altFt: Double, val gs: Double = Double.NaN, val trk: Double = Double.NaN)
 
     fun read(ctx: Context, path: String): List<Point> = try {
         File(ctx.filesDir, path).readLines().drop(1).mapNotNull { l ->
             val c = l.split(',')
-            if (c.size < 4) null else Point(c[0].toLong(), c[1].toDouble(), c[2].toDouble(), c[3].toDouble())
+            if (c.size < 4) null else Point(c[0].toLong(), c[1].toDouble(), c[2].toDouble(), c[3].toDouble(),
+                c.getOrNull(4)?.toDoubleOrNull() ?: Double.NaN, c.getOrNull(5)?.toDoubleOrNull() ?: Double.NaN)
         }
     } catch (e: Exception) {
         emptyList()
