@@ -761,7 +761,7 @@ class PensOnDeviceTest {
         File(ctx.filesDir, "prep.json").delete(); PrepStore.forget()
         val subs = listOf("Airplanes and Aerodynamics", "Airplane Instruments", "Airports, ATC, and Airspace", "Federal Aviation Regulations")
         fun code(n: Int) = "${n % 11 + 1}.${n / 90 + 1}.${n % 90 + 1}"
-        fun kept(n: Int) = question(n - 700).put("unit", "Unit ${n % 11 + 1} · ${subs[n % 4].let { if (n % 11 < 4) subs[n % 11] else it }}")
+        fun kept(n: Int) = question(n).let { q -> q.put("n", "$n").put("q", q.getString("q").replace("question number ${700 + n}", "question number $n")) }.put("unit", "Unit ${n % 11 + 1} · ${subs[n % 4].let { if (n % 11 < 4) subs[n % 11] else it }}")
         val dark = kept(20).apply { put("ans", ""); getJSONArray("ch").let { a -> for (k in 0 until a.length()) a.getJSONObject(k).remove("ok") } }
         prefs.edit().putString("study_last_url", "about:blank").putString("study_book_pages", JSONArray().also { a -> for (n in 1..753) if (n != 44 && n != 45) a.put(if (n == 20) dark else kept(n)) }.toString()).commit()
         val hub = open(PrepActivity::class.java); await<View>("no total yet", says("751 questions captured")); rest(1200); shot("g01_no_list"); touch("the page", named("What's missing")); comes(PrepActivity::class.java)
