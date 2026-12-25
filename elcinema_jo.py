@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import html as htmllib
 import re
+import time
 from datetime import datetime, timedelta, timezone
 
 from epg_lib import fetch, log, warn
@@ -43,15 +44,15 @@ def clean(title: str) -> str:
     return "" if title == UNNAMED else title
 
 
-def read_page(session, channel: int,
-              lang: str = "ar") -> tuple[int, list[tuple[str, int, int]]]:
+def read_page(session, channel: int, lang: str = "ar",
+              **patience) -> tuple[int, list[tuple[str, int, int]]]:
     """(first row's printed minute of day, [(name, minutes from first, length)]).
 
     The English page is the same table with its words in English — "01:10 AM
     [85 minutes]" for "01:10 صباحاً [85 دقيقة]" — and gives a foreign film
     the name it was made under."""
     url = PAGE.format(id=channel, lang=lang)
-    page = fetch(session, url, timeout=60).text
+    page = fetch(session, url, **(patience or {"timeout": 60})).text
     rows, offset, last, first = [], 0, None, None
     for box in page.split('class="boxed-category-')[1:]:
         when = re.search(r"(\d{1,2}):(\d{2})\s*(صباح|مساء|AM\b|PM\b)", box)
@@ -129,6 +130,10 @@ def channel(session, channel_id: int) -> list[dict]:
 
 
 _CLOCK: dict[int, timedelta | None] = {}
+# What one run gives this site, all its pages together: the script that asks
+# also carries Roya, MBC and OSN, and is stopped whole when it runs too long.
+PATIENCE = 110.0
+_spent = 0.0
 
 
 def any_channel(session, channel_id: int, lang: str = "ar") -> list[dict]:
@@ -137,11 +142,19 @@ def any_channel(session, channel_id: int, lang: str = "ar") -> list[dict]:
     The page prints the visitor's clock, so the clock TV Jordan's bulletins
     give holds for every page read on the same visit: it is asked for once.
     """
-    key = id(session)
-    if key not in _CLOCK:
-        first, rows = read_page(session, JORDAN_TV)
-        _CLOCK[key] = bulletin_clock(first, rows)
-    if _CLOCK[key] is None:
-        return []
-    first, rows = read_page(session, channel_id, lang)
-    return timeline(first, rows, _CLOCK[key])
+    global _spent
+    if _spent > PATIENCE:
+        raise TimeoutError("elcinema has had its time this run")
+    began = time.monotonic()
+    try:
+        key = id(session)
+        if key not in _CLOCK:
+            first, rows = read_page(session, JORDAN_TV, timeout=25, retries=2)
+            _CLOCK[key] = bulletin_clock(first, rows)
+        if _CLOCK[key] is None:
+            return []
+        first, rows = read_page(session, channel_id, lang, timeout=20,
+                                retries=1)
+        return timeline(first, rows, _CLOCK[key])
+    finally:
+        _spent += time.monotonic() - began

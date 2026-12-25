@@ -59,6 +59,7 @@ import filler_epg
 import jordan_tv_epg
 import amman_tv_epg
 import mamlaka_epg
+import arab_tv_epg
 import mbc_epg
 import osn_epg
 import palestine_channels_epg
@@ -338,6 +339,7 @@ def build() -> int:
                          ("MBC", mbc_epg),
                          ("OSN", osn_epg),
                          ("UAE", uae_epg),
+                         ("Arab", arab_tv_epg),
                          ("STARZPLAY Arab", starz_arabic_epg)):
         try:
             total += reader.emit(root, reader.collect(session, OUTPUT))

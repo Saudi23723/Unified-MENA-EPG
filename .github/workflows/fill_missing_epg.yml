@@ -28,6 +28,8 @@ jobs:
         run: |
           git fetch -q --depth 1 origin att-epg && git show FETCH_HEAD:att_epg.xml.gz > att_epg.xml.gz || rm -f att_epg.xml.gz
           python tools/fill_missing_epg.py --write
+          # and never another country's guide, whatever a name matched
+          python tools/epg_country_check.py --write
           rm -f att_epg.xml.gz
       - name: Commit and rebuild the Xtream data
         env:

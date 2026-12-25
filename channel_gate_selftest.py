@@ -3407,6 +3407,68 @@ def gate_nothing_is_not_a_programme() -> None:
            ("شوجر دادي", "19:00", 100)])
 
 
+def gate_a_channel_has_its_own_guide() -> None:
+    """The owner's rule of 11 November, asked at last of every id.
+
+    "Make sure no channel takes its guide from another country." The check
+    read the country after a dot at the end; the provider writes it in
+    front. A US "ABC NEWS" stood on Albania's ABC News, "MTV" on France's
+    and "AMC" on Portugal's until 25 December. And within the right country
+    the Arab source filed one channel's day under another's name: Newshour
+    under Al Qahera News, BBC News under Rotana Clip.
+    """
+    print("\nA channel has its own guide — epg_country_check, att_epg")
+    import importlib
+    import os
+    import sys
+    import xml.etree.ElementTree as ET
+
+    here = os.path.dirname(os.path.abspath(__file__))
+    sys.path.insert(0, os.path.join(here, "tools"))
+    try:
+        country = importlib.import_module("epg_country_check")
+    finally:
+        sys.path.pop(0)
+    check("OWN GUIDE", "the country is read wherever the id carries it",
+          [country.country_of(epg) for epg in (
+              "a:Playlist.CH1ABCNewsch", "a:Playlist.US2CNBCHDus2",
+              "a:Playlist.fertequeskycinemapremiereuk", "a:amc.us",
+              "beINDisney.qa", "u:OSNOne.osn", "l:iptvx/city-tv-bg",
+              "l:turkey/TV8.tr")],
+          ["ch", "us", "uk", "us", "qa", "ae", "bg", "tr"])
+    check("OWN GUIDE", "another country's guide gives way to the channel's "
+          "own, or to none",
+          [country.right("ABC NEWS HD", "🇺🇲 | USA", "a:Playlist.CH1ABCNewsch"),
+           country.right("Red TV", "🇱🇧 | LEBANON", "a:Playlist.RS1RedTVrs"),
+           country.right("NICKELODEON HD", "🇫🇷 | FRANCE", "a:nickelodeon.fr"),
+           country.right("RT NEWS", "🇺🇲 | USA", "a:Playlist.RS1RTNewsrs"),
+           country.right("AMC HD", "🇺🇲 | USA", "a:amc.us")],
+          ["a:abcnewslive.us", "", "a:Playlist.FR1Nickelodeonfr",
+           "a:Playlist.RS1RTNewsrs", "a:amc.us"])
+
+    import att_epg
+
+    def day(*titles):
+        rows = []
+        for hour, title in enumerate(titles):
+            row = ET.Element("programme",
+                             start=f"202612250{hour}0000 +0000",
+                             stop=f"202612250{hour + 1}0000 +0000")
+            ET.SubElement(row, "title").text = title
+            rows.append(row)
+        return rows
+
+    news = ("Newshour", "Witness", "Inside Story", "News Live", "101 East")
+    found = {"Al.Jazeera.English.HD.ae": day(*news),
+             "Al.Qahera.News.ae": day(*news),
+             "Nile.TV.ae": day("Hello", "Arirang Special", "One", "Two"),
+             "CBC.ae": day("One", "Two", "Three", "Four"),
+             "CBC.HD.ae": day("One", "Two", "Three", "Four")}
+    check("OWN GUIDE", "a day filed under two channels stays with the one "
+          "it belongs to", sorted(att_epg.not_a_neighbours(found)),
+          ["Al.Jazeera.English.HD.ae", "CBC.HD.ae", "CBC.ae"])
+
+
 def gate_the_hours_are_compared() -> None:
     """"Every two or three days I tell you to make sure the guides are
     right, and every time you say all of it is" — the owner, 24 December.
@@ -7463,6 +7525,7 @@ def main() -> int:
                  gate_one_page_one_clock,
                  gate_nothing_is_not_a_programme,
                  gate_the_hours_are_compared,
+                 gate_a_channel_has_its_own_guide,
                  gate_a_board_that_is_built_is_a_board_that_is_published,
                  gate_one_channel_spelled_two_ways_is_one_channel,
                  gate_the_window_keeps_moving,

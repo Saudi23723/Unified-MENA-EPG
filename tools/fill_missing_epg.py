@@ -8,13 +8,18 @@ by its cleaned-up name and ONLY within the same country (or the Arabic world for
   3. the owner's own TiviMate links (OWNER_LINKS in xtream_epg.py), each for its own country
   4. US local stations: by their call sign (KABB, WFLD...) in a US guide
 An exact match of the cleaned name only; a name with two different guides is left alone (never a guess).
+
+A guide with no programme in it is no guide (24 Dec 2026). The provider's file names 29,000 channels and has a
+schedule for 14,000: the others are a name and a logo, and thousands of channels had been given one of those and
+were never looked at again. Only a guide with programmes in the next day is given now, and a channel whose guide
+has none is looked for again - and keeps what it has when nothing better is found.
 Writes the maps (--write) and fill_missing_report.txt with what is still without a guide, group by group.
 
     python tools/fill_missing_epg.py [--write]
 """
 from __future__ import annotations
 
-import collections, glob, gzip, html, json, os, re, sys, unicodedata, urllib.request
+import calendar, collections, glob, gzip, html, json, os, re, sys, time, unicodedata, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
@@ -103,6 +108,36 @@ def xml_channels(raw: bytes):
         yield cid, names
 
 
+NOTHING = re.compile(r"No listing published|لم يُعلن البث")
+ROW = re.compile(r'<programme\b([^>]*)>\s*<title[^>]*>([^<]*)')
+WHEN = re.compile(r'\b(start|stop|channel)="([^"]*)"')
+
+
+def with_programmes(raw: bytes) -> set[str]:
+    """the channels of a guide with a programme in the next day that says something"""
+    if raw[:2] == b"\x1f\x8b":
+        raw = gzip.decompress(raw)
+    now = time.time()
+    out = set()
+
+    def epoch(stamp):
+        t = calendar.timegm(time.strptime(stamp[:14], "%Y%m%d%H%M%S"))
+        zone = re.search(r"([+-])(\d\d)(\d\d)$", stamp)
+        return t - (int(zone[1] + "1") * (int(zone[2]) * 3600 + int(zone[3]) * 60) if zone else 0)
+
+    for m in ROW.finditer(raw.decode("utf-8", "replace")):
+        a = dict(WHEN.findall(m.group(1)))
+        cid = html.unescape(a.get("channel", ""))
+        if cid in out or not m.group(2).strip() or NOTHING.search(m.group(2)):
+            continue
+        try:
+            if epoch(a["stop"]) > now and epoch(a["start"]) < now + 86400:
+                out.add(cid)
+        except (KeyError, ValueError):
+            continue
+    return out
+
+
 def main():
     write = "--write" in sys.argv
     maps = {f: json.load(open(f, encoding="utf-8")) for f in sorted(glob.glob("xtream/*/channel_map.json"))}
@@ -121,19 +156,21 @@ def main():
             return True
         return bool(loop["FILLER_247"].search(gs) and not loop["NOT_247"].search(gs + " " + c["name"]))
 
-    # 1) twins: (country family, key) -> guides
-    twins = collections.defaultdict(collections.Counter)
-    for m in maps.values():
-        for c in m:
-            e = has(c)
-            if e and not skip(c):
-                twins[(fam(country_of_group(c.get("group", ""), c["name"])), key(c["name"]))][e] += 1
-
     # 2) + 3) sources: (country family, key) -> set of epg refs ; callsigns for US
     index = collections.defaultdict(set)
     calls = collections.defaultdict(set)
+    known, alive = set(), set()       # every guide read, and those with programmes
 
-    def add(ref, cid, names, default_cc):
+    def dead(e):
+        e = e if e[:2] in ("u:", "o:", "a:", "r:", "l:", "e:", "f:") else "u:" + e
+        return e.startswith("e:") or (e in known and e not in alive)
+
+    def add(ref, cid, names, default_cc, live):
+        known.add(ref)
+        if live:
+            alive.add(ref)
+        elif ref[:2] in ("a:", "l:"):
+            return
         cc = fam(country_of_id(cid, default_cc))
         for n in names + [re.sub(r"\.[a-z]{2}$", "", cid)]:
             k = key(n)
@@ -148,22 +185,24 @@ def main():
         if not os.path.isfile(f) or f in ("argon_epg.xml", "hydra_epg.xml"):
             continue
         kind = "u:" if f == "unified_mena_epg.xml" else ("o:" if f.startswith("official_") else "r:" + f[:-4] + "/")
-        for cid, names in xml_channels(open(f, "rb").read()):
-            add(kind + cid, cid, names, None)
+        raw = open(f, "rb").read(); live = with_programmes(raw)
+        for cid, names in xml_channels(raw):
+            add(kind + cid, cid, names, None, cid in live)
     # this repository's US guide (AT&T / Pluto / Samsung, branch att-epg; the workflow puts it here)
     att = next((f for f in ("att_epg.xml.gz", os.environ.get("ATT_EPG", "")) if f and os.path.isfile(f)), None)
     if att:
-        for cid, names in xml_channels(open(att, "rb").read()):
-            add("a:" + cid, cid, names, None)
-        print("att_epg read")
+        raw = open(att, "rb").read(); live = with_programmes(raw)
+        for cid, names in xml_channels(raw):
+            add("a:" + cid, cid, names, None, cid in live)
+        print(f"att_epg read: {len(live)} channels with programmes")
     links = dict(re.findall(r'^\s*"(\w+)":\s*"(https?://[^"]+)"', open("xtream_epg.py", encoding="utf-8").read().split("OWNER_LINKS = {", 1)[1].split("}", 1)[0], re.M))
     link_cc = {"italy": "IT", "swiss": "CH", "germany": "DE", "portugal": "PT", "turkey": "TR", "romania": "RO", "slovenia": "SI"}
     for src, url in links.items():
         try:
             raw = urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=300).read()
-            n0 = len(index)
+            n0 = len(index); live = with_programmes(raw)
             for cid, names in xml_channels(raw):
-                add(f"l:{src}/{cid}", cid, names, link_cc.get(src))
+                add(f"l:{src}/{cid}", cid, names, link_cc.get(src), cid in live)
             print(f"owner link {src}: read ({len(index) - n0} new names)")
         except Exception as exc:  # noqa: BLE001
             print(f"owner link {src}: not read ({exc})")
@@ -172,8 +211,16 @@ def main():
     for (_, k2), v in index.items():
         by_key[k2] |= v
 
+    # 1) twins: (country family, key) -> guides
+    twins = collections.defaultdict(collections.Counter)
+    for m in maps.values():
+        for c in m:
+            e = has(c)
+            if e and not skip(c) and not dead(e):
+                twins[(fam(country_of_group(c.get("group", ""), c["name"])), key(c["name"]))][e] += 1
+
     def pick(refs):
-        refs = set(refs)
+        refs = {r for r in refs if r in alive} or set(refs)
         if len(refs) == 1:
             return next(iter(refs))
         # several ids that are one channel in several qualities ("Alwan1_sport", "Alwan1_sport_hd", "Alwan1_sports"):
@@ -190,10 +237,11 @@ def main():
     report, total = [], 0
     for f, m in maps.items():
         pl = f.split("/")[1]
-        got = left = 0
+        got = left = again = 0
         missing = collections.defaultdict(list)
         for c in m:
-            if has(c) or skip(c):
+            old = has(c)
+            if skip(c) or (old and not dead(old)) or (old and official_fill.override(c["name"])):
                 continue
             g = c.get("group", ""); cc = fam(country_of_group(g, c["name"])); k = key(c["name"])
             hit = None
@@ -203,8 +251,8 @@ def main():
                     hit = next(iter(tw))
                 if not hit:
                     hit = pick(index.get((cc, k), ()))
-                if not hit and cc is None:                       # a group with no country: one guide in the whole world only
-                    hit = pick(by_key.get(k, ()))
+                if not hit and cc is None:       # a group with no country: one Arab guide only, never a stranger's
+                    hit = pick(r for r in by_key.get(k, ()) if fam(ref_country(r)) in ("AR", None))
             if not hit and cc == "US":
                 cs = callsign(c["name"])
                 if cs:
@@ -215,14 +263,17 @@ def main():
                     if net:
                         refs = {r for r in refs if net.group(1) in r.upper()}
                     hit = pick(refs)
-            if hit and not same_country(hit, cc):
+            if hit and (not same_country(hit, cc) or hit == old or (old and dead(hit))):
                 hit = None
+            if hit and old:
+                again += 1
             if hit:
                 c["epg"] = hit; got += 1
             else:
                 left += 1; missing[g].append(c["name"])
         total += got
-        report.append(f"== {pl}: {got} channels got a guide now, {left} still without (events and 24/7 loops not counted)")
+        report.append(f"== {pl}: {got} channels got a guide now ({again} had one with nothing in it), {left} still without "
+                      f"(events and 24/7 loops not counted)")
         for g, v in sorted(missing.items(), key=lambda x: -len(x[1])):
             report.append(f"  {len(v):4d}  {g}  ·  " + " · ".join(v[:6]))
         print(report[-1 - len(missing)] if missing else report[-1])

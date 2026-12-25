@@ -426,7 +426,55 @@ def read_source(session, source: str, wanted, floor, ceiling, on_channel=None):
                     on_channel(el.get("id") or "",
                                [d.text or "" for d in el.findall("display-name")])
                 el.clear()
+    if source.startswith("AE1"):
+        found = not_a_neighbours(found)
     return one_schedule_many_names(found, called)
+
+
+# WHOSE DAY IT REALLY IS, where the Arab source files one under two names or
+# more. Read on 25 December 2026, each by its own titles: "Newshour" and
+# "Inside Story" stood under Al Qahera News and Al Hiwar, "BBC News" under
+# Rotana Music and Rotana Clip, Nile Sport's day under Al Ahly TV, Nile
+# News's under Halab Today, Al Nahar Drama's serials under Nile Family,
+# Maspero Zaman's under all of Panorama, Asharq Discovery's under Nile
+# Culture. The rule below lets two names pass, for copies and rebrands; for
+# these the owner is known, and the others get nothing.
+ITS_OWN = {"aljazeeraenglish", "france24english", "alnahardrama",
+           "masperozaman", "nilenews", "nilesport", "bbcworldnews",
+           "asharqdiscovery", "bahraintv"}
+# And four whose neighbour the source does not carry: what in their own rows
+# says the day is somebody else's.
+ANOTHERS = {"niletv": r"arirang", "majidkidstv": r"teen titans go",
+            "alwathaeqya": r"starligue|nba action|triathlon",
+            "omantvculture": r"starligue|nba action|triathlon"}
+
+
+def plain_id(cid: str) -> str:
+    """"Al.Jazeera.English.HD.ae" -> "aljazeeraenglish"."""
+    stem = re.sub(r"[^a-z0-9]", "", cid.rsplit(".", 1)[0].casefold())
+    return re.sub(r"(?:hd|sd)$", "", stem)
+
+
+def not_a_neighbours(found: dict) -> dict:
+    """The Arab source without the days it files under the wrong channel."""
+    by_rows: dict[tuple, list[str]] = {}
+    drop = set()
+    for cid, programmes in found.items():
+        titles = [(p.findtext("title") or "").strip() for p in programmes]
+        rows = tuple(sorted(zip((p.get("start") for p in programmes),
+                                titles))[:8])
+        if len(rows) >= 4:
+            by_rows.setdefault(rows, []).append(cid)
+        mark = ANOTHERS.get(plain_id(cid))
+        if mark and any(re.search(mark, title, re.I) for title in titles):
+            drop.add(cid)
+    for cids in by_rows.values():
+        if any(plain_id(cid) in ITS_OWN for cid in cids):
+            drop.update(cid for cid in cids if plain_id(cid) not in ITS_OWN)
+    if drop:
+        say("the Arab source: another channel's day left off "
+            + ", ".join(sorted(drop)))
+    return {cid: p for cid, p in found.items() if cid not in drop}
 
 
 def one_schedule_many_names(found: dict, called: dict) -> dict:
