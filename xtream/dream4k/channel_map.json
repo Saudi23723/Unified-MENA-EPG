@@ -3073,7 +3073,7 @@
   "stream_id": 156472,
   "name": "Dubai Sport 2",
   "group": "🌍 | ARABIC ꜱᴘᴏʀᴛꜱ",
-  "epg": "u:DubaiSports2.ae"
+  "epg": "a:Playlist.AE1DubaiSports2ae"
  },
  {
   "stream_id": 156473,
@@ -3106,13 +3106,13 @@
   "stream_id": 49593,
   "name": "Dubai Racing 2",
   "group": "🌍 | ARABIC ꜱᴘᴏʀᴛꜱ",
-  "epg": "u:DubaiRacing2.ae"
+  "epg": "a:Playlist.AE1DubaiRacing2ae"
  },
  {
   "stream_id": 1382,
   "name": "Dubai Sports 2",
   "group": "🌍 | ARABIC ꜱᴘᴏʀᴛꜱ",
-  "epg": "u:DubaiSports2.ae"
+  "epg": "a:Playlist.AE1DubaiSports2ae"
  },
  {
   "stream_id": 1386,
@@ -3248,7 +3248,7 @@
   "stream_id": 156469,
   "name": "Dubai Racing 2",
   "group": "🌍 | ARABIC ꜱᴘᴏʀᴛꜱ",
-  "epg": "u:DubaiRacing2.ae"
+  "epg": "a:Playlist.AE1DubaiRacing2ae"
  },
  {
   "stream_id": 156470,
@@ -3638,7 +3638,7 @@
   "stream_id": 468721,
   "name": "France 24 UHD (Arabic)",
   "group": "📰 | قنوات الأخبار ",
-  "epg": "a:Playlist.AE1France24Arabicae"
+  "epg": "a:Playlist.AE1enFrance24Arabicae"
  },
  {
   "stream_id": 1364,
@@ -4290,7 +4290,7 @@
   "stream_id": 690831,
   "name": "BBC One Yorkshire UHD",
   "group": "🇬🇧 | ᴜᴋ ᴠᴀʀɪᴇᴛʏ ᴄʜᴀɴɴᴇʟꜱ ",
-  "epg": "a:Playlist.iptvepgBBCOneYorkshireuk"
+  "epg": "l:combined/BBCOneYorkshire.uk"
  },
  {
   "stream_id": 690832,
@@ -4805,7 +4805,7 @@
   "stream_id": 968928,
   "name": "TNT SPORT 5",
   "group": "🇬🇧 | TNT ꜱᴘᴏʀᴛꜱ",
-  "epg": "a:Playlist.UK1TNTSports5HDuk"
+  "epg": "a:tntsports5.uk"
  },
  {
   "stream_id": 484357,
@@ -5298,7 +5298,7 @@
   "stream_id": 1244696,
   "name": "ITV West Country West",
   "group": "🇬🇧 | UK ᴇɴᴛᴇʀᴛᴀɪɴᴍᴇɴᴛ ",
-  "epg": "a:ITVWestcountry.uk"
+  "epg": "a:Playlist.fertequeitvwestcountrywestuk"
  },
  {
   "stream_id": 1244698,
@@ -10599,7 +10599,7 @@
   "stream_id": 76616,
   "name": "NBC 4 (KARK) Little Rock HD",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKARKus"
+  "epg": "a:Playlist.fertequekarkus"
  },
  {
   "stream_id": 76617,
@@ -10723,7 +10723,7 @@
   "stream_id": 76638,
   "name": "NBC 5 (KXAS) Fort Worth HD",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKXASus"
+  "epg": "a:Playlist.fertequekxasus"
  },
  {
   "stream_id": 76639,
@@ -10735,7 +10735,7 @@
   "stream_id": 76640,
   "name": "NBC 5 (WMAQ) Chicago HD",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWMAQus"
+  "epg": "a:nbc5wmaq.us"
  },
  {
   "stream_id": 76641,
@@ -10918,7 +10918,7 @@
   "stream_id": 76662,
   "name": "NBC 7 (WJHG) Panama City HD",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWJHGus"
+  "epg": "a:Playlist.fertequewjhgus"
  },
  {
   "stream_id": 278812,
@@ -11374,7 +11374,7 @@
   "stream_id": 76584,
   "name": "NBC 16 (WNDU) South Bend HD",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWNDUus"
+  "epg": "a:Playlist.fertequewnduus"
  },
  {
   "stream_id": 278861,
@@ -11417,7 +11417,7 @@
   "stream_id": 76587,
   "name": "NBC 18 (WLEX) Lexington HD",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWLEXus"
+  "epg": "a:Playlist.fertequewlexus"
  },
  {
   "stream_id": 278866,
@@ -11974,7 +11974,7 @@
   "stream_id": 76549,
   "name": "FOX 8 (WGHP) High Point HD",
   "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.fertequewghpus"
+  "epg": "a:Playlist.fertequewghpdtus"
  },
  {
   "stream_id": 76550,
@@ -12912,7 +12912,7 @@
   "stream_id": 99505,
   "name": "CBS (WINK) Fort Myers Florida",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.fertequewinkus"
+  "epg": "a:Playlist.fertequewinkdtus"
  },
  {
   "stream_id": 99506,
@@ -13403,7 +13403,7 @@
   "stream_id": 76846,
   "name": "CBS 7 (WBBJ-DT3) Jackson HD",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgABCWBBJus"
+  "epg": "a:Playlist.fertequewbbjus"
  },
  {
   "stream_id": 76847,
@@ -13631,7 +13631,7 @@
   "stream_id": 76702,
   "name": "CBS 11 (WINK) Fort Myers HD",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.fertequewinkus"
+  "epg": "a:Playlist.fertequewinkdtus"
  },
  {
   "stream_id": 76703,

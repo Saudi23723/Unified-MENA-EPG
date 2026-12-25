@@ -650,14 +650,14 @@
   "stream_id": 194179,
   "name": "TRT Spor FHD",
   "group": "TR | SPOR",
-  "epg": "a:Playlist.TR3TRTSportr",
+  "epg": "l:turkey/TRTSPOR.tr",
   "sort": 1
  },
  {
   "stream_id": 194180,
   "name": "TRT Spor HD",
   "group": "TR | SPOR",
-  "epg": "a:Playlist.TR3TRTSportr",
+  "epg": "l:turkey/TRTSPOR.tr",
   "sort": 1
  },
  {
@@ -692,14 +692,14 @@
   "stream_id": 194168,
   "name": "Eurosport 1 FHD",
   "group": "TR | SPOR",
-  "epg": "a:Playlist.TR3EUROSPORT1tr",
+  "epg": "l:turkey/Eurosport1.tr",
   "sort": 6
  },
  {
   "stream_id": 194169,
   "name": "Eurosport 1 HD",
   "group": "TR | SPOR",
-  "epg": "a:Playlist.TR3EUROSPORT1tr",
+  "epg": "l:turkey/Eurosport1.tr",
   "sort": 6
  },
  {
@@ -776,14 +776,14 @@
   "stream_id": 287074,
   "name": "TRT Spor 4K",
   "group": "TR | SPOR",
-  "epg": "a:Playlist.TR3TRTSportr",
+  "epg": "l:turkey/TRTSPOR.tr",
   "sort": 1
  },
  {
   "stream_id": 315678,
   "name": "TRT Spor RAW",
   "group": "TR | SPOR",
-  "epg": "a:Playlist.TR3TRTSportr",
+  "epg": "l:turkey/TRTSPOR.tr",
   "sort": 1
  },
  {
@@ -1462,14 +1462,14 @@
   "stream_id": 189598,
   "name": "TRT Haber FHD",
   "group": "TR | HABER",
-  "epg": "a:Playlist.TR3TRTHABERtr",
+  "epg": "l:turkey/TRTHaber.tr",
   "sort": 1
  },
  {
   "stream_id": 189599,
   "name": "TRT Haber HD",
   "group": "TR | HABER",
-  "epg": "a:Playlist.TR3TRTHABERtr",
+  "epg": "l:turkey/TRTHaber.tr",
   "sort": 1
  },
  {
@@ -1504,14 +1504,14 @@
   "stream_id": 189608,
   "name": "TGRT Haber FHD",
   "group": "TR | HABER",
-  "epg": "a:Playlist.TR3TGRTHABERHDtr",
+  "epg": "l:turkey/TGRTHaber.tr",
   "sort": 9
  },
  {
   "stream_id": 189609,
   "name": "TGRT Haber HD",
   "group": "TR | HABER",
-  "epg": "a:Playlist.TR3TGRTHABERHDtr",
+  "epg": "l:turkey/TGRTHaber.tr",
   "sort": 9
  },
  {
@@ -1546,7 +1546,7 @@
   "stream_id": 168661,
   "name": "Akit TV",
   "group": "TR | HABER",
-  "epg": "a:Playlist.TR3AKTTVtr"
+  "epg": "a:Playlist.TR1AKTTVtr"
  },
  {
   "stream_id": 168663,
@@ -1613,14 +1613,14 @@
   "stream_id": 168673,
   "name": "TGRT Haber",
   "group": "TR | HABER",
-  "epg": "a:Playlist.TR3TGRTHABERHDtr",
+  "epg": "l:turkey/TGRTHaber.tr",
   "sort": 9
  },
  {
   "stream_id": 168675,
   "name": "TRT Haber",
   "group": "TR | HABER",
-  "epg": "a:Playlist.TR3TRTHABERtr",
+  "epg": "l:turkey/TRTHaber.tr",
   "sort": 1
  },
  {
@@ -2801,7 +2801,7 @@
   "stream_id": 361604,
   "name": "TNT Sports 5 FHD",
   "group": "UK | TNT SPORTS",
-  "epg": "a:Playlist.UK1TNTSports5HDuk"
+  "epg": "a:tntsports5.uk"
  },
  {
   "stream_id": 180799,
@@ -3352,7 +3352,7 @@
   "stream_id": 181580,
   "name": "BBC One Yorkshire FHD",
   "group": "UK | GENERAL",
-  "epg": "a:Playlist.iptvepgBBCOneYorkshireuk"
+  "epg": "l:combined/BBCOneYorkshire.uk"
  },
  {
   "stream_id": 181570,
@@ -3507,7 +3507,7 @@
   "stream_id": 181661,
   "name": "ITV West Country West FHD",
   "group": "UK | GENERAL",
-  "epg": "a:ITVWestcountry.uk"
+  "epg": "a:Playlist.fertequeitvwestcountrywestuk"
  },
  {
   "stream_id": 181451,
@@ -4228,19 +4228,19 @@
   "stream_id": 181436,
   "name": "TRT World FHD",
   "group": "UK | NEWS",
-  "epg": "a:Playlist.UK1TRTWorlduk"
+  "epg": "l:combined/TRTWorld.uk"
  },
  {
   "stream_id": 181464,
   "name": "TRT World HD",
   "group": "UK | NEWS",
-  "epg": "a:Playlist.UK1TRTWorlduk"
+  "epg": "l:combined/TRTWorld.uk"
  },
  {
   "stream_id": 181557,
   "name": "TRT World SD",
   "group": "UK | NEWS",
-  "epg": "a:Playlist.UK1TRTWorlduk"
+  "epg": "l:combined/TRTWorld.uk"
  },
  {
   "stream_id": 361622,
@@ -4440,7 +4440,7 @@
   "stream_id": 221280,
   "name": "Sky Atlantic +1 SD",
   "group": "UK | ENTERTAINMENT",
-  "epg": "a:Playlist.UK1SkyAtlantic1uk"
+  "epg": "l:combined/SkyAtlantic+1.uk"
  },
  {
   "stream_id": 181404,
@@ -4482,7 +4482,7 @@
   "stream_id": 221283,
   "name": "Sky Crime +1 SD",
   "group": "UK | ENTERTAINMENT",
-  "epg": "a:Playlist.UK1SkyCrime1uk"
+  "epg": "l:combined/SkyCrime+1.uk"
  },
  {
   "stream_id": 180686,
@@ -4569,7 +4569,7 @@
   "stream_id": 221281,
   "name": "Sky Witness +1 SD",
   "group": "UK | ENTERTAINMENT",
-  "epg": "a:Playlist.UK1SkyWitness1uk"
+  "epg": "l:combined/SkyWitness+1.uk"
  },
  {
   "stream_id": 181601,
@@ -5248,7 +5248,7 @@
   "stream_id": 179777,
   "name": "Crime Investigation HD HEVC",
   "group": "UK | DOCUMENTARY",
-  "epg": "a:CrimeInvestigation.uk"
+  "epg": "a:crimeandinvestigationnetwork.uk"
  },
  {
   "stream_id": 179792,
@@ -5290,7 +5290,7 @@
   "stream_id": 179815,
   "name": "Crime Investigation FHD HEVC",
   "group": "UK | DOCUMENTARY",
-  "epg": "a:CrimeInvestigation.uk"
+  "epg": "a:crimeandinvestigationnetwork.uk"
  },
  {
   "stream_id": 180233,
@@ -5392,7 +5392,7 @@
   "stream_id": 179528,
   "name": "Golf Pass",
   "group": "US | SPORTS",
-  "epg": "a:Playlist.iptvepgGolfPassus"
+  "epg": "l:combined/GolfPass.us"
  },
  {
   "stream_id": 179536,
@@ -5528,7 +5528,7 @@
   "stream_id": 179519,
   "name": "Hallmark Drama",
   "group": "US | ENTERTAINMENT",
-  "epg": "a:Playlist.Logo.HallmarkDrama.us"
+  "epg": "a:HallmarkDrama.us"
  },
  {
   "stream_id": 179520,
