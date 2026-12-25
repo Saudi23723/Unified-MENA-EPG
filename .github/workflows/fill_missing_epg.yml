@@ -5,7 +5,9 @@ name: Fill missing guides (all playlists)
 on:
   workflow_dispatch:
   schedule:
-    - cron: "41 3 * * 1"
+    # every day: the provider renames its ids, and a channel keeps an id that no longer exists - 250 channels stood
+    # empty that way, Abu Dhabi, Dubai Sports 2 and TNT Sports 5 among them (25 Dec 2026)
+    - cron: "41 3 * * *"
 
 permissions:
   contents: write

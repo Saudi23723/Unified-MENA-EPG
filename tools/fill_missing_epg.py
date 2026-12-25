@@ -88,6 +88,7 @@ def key(name: str) -> str:
     # brackets keep a city or a call sign ("NBC 2 [BANGOR]", "FOX (KABB)") but not a one-letter or sound tag ("(D)", "(AAC)")
     n = re.sub(r"[\(\[]\s*([A-Z]{1,2}|AAC|AC3|DOLBY ATMOS|MULTI|BACKUP|\d{1,2})\s*[\)\]]", " ", n)
     n = n.replace("&", " AND ").replace("+", " PLUS ")
+    n = re.sub(r"\bMTV\s+LIVE\b", "MTVLIVE", n)              # a channel of its own, not MTV "live"
     n = QUAL.sub(" ", n)
     n = re.sub(r"\bSPORTS\b", "SPORT", n)
     n = re.sub(r"\b(TV|CHANNEL|CHANEL|القناة|قناة)\b", " ", n)
@@ -116,9 +117,11 @@ WHEN = re.compile(r'\b(start|stop|channel)="([^"]*)"')
 
 
 # Ids the provider's file also files under another channel's name: only the names that fit are read.
-NAMES_LIE = {"a:showtimewest.us": r"showtime", "a:Playlist.fertequeESPN2us": r"^(?!.*\+).*espn"}
-# One cleaned name, two channels: Bulgaria's Travel TV is not the Travel Channel; "beIN Sports 4K HDR" is an event slot.
-NOT_ONE = {("BG", "TRAVEL"), ("AR", "BEINSPORT"), (None, "BEINSPORT")}
+NAMES_LIE = {"a:showtimewest.us": r"showtime", "a:Playlist.fertequeESPN2us": r"^(?!.*\+).*espn",
+             "a:AlJazeeraDocumentary.qa": r"english"}
+# One cleaned name, two channels: Bulgaria's Travel TV is not the Travel Channel; "beIN Sports 4K HDR" is an event slot;
+# beIN VIP 5 is not Turkey's beIN Sports 5; FOX 29 is a station in four cities.
+NOT_ONE = {("BG", "TRAVEL"), ("AR", "BEINSPORT"), (None, "BEINSPORT"), ("TR", "BEINSPORT5"), ("US", "FOX29")}
 PROVIDER = re.compile(r"^Playlist\.(?:([A-Z]{2})\d|(?:iptvepg|ferteque).*?(uk|us|fr|de|it|es|pt|tr|au|ca|nl|pl|ro|bg)$)")
 
 
@@ -173,10 +176,13 @@ def main():
     index = collections.defaultdict(set)
     calls = collections.defaultdict(set)
     known, alive = set(), {}          # every guide read, and those with programmes: {ref: (starts, seconds covered)}
+    was_read = {"u:", "o:", "r:"}     # the families read this time; an id gone from a file that was read is dead too
 
     def dead(e):
+        e = e.split("@", 1)[0]
         e = e if e[:2] in ("u:", "o:", "a:", "r:", "l:", "e:", "f:") else "u:" + e
-        return e.startswith("e:") or (e in known and e not in alive)
+        family = e.split("/", 1)[0] if e.startswith("l:") else e[:2]
+        return e.startswith("e:") or (family in was_read and e not in alive)
 
     def add(ref, cid, names, default_cc, live):
         known.add(ref)
@@ -191,7 +197,7 @@ def main():
         m = PROVIDER.match(cid)                  # the provider writes its country in front, or with no dot before it
         cc = fam({"UK": "GB"}.get((m.group(1) or m.group(2)).upper(), (m.group(1) or m.group(2)).upper())) if m \
             else fam(country_of_id(cid, default_cc))
-        for n in names + [re.sub(r"\.[a-z]{2}$", "", cid)]:
+        for n in names + ([] if ref in NAMES_LIE else [re.sub(r"\.[a-z]{2}$", "", cid)]):
             k = key(n)
             if len(k) >= 2:
                 index[(cc, k)].add(ref)
@@ -213,6 +219,7 @@ def main():
         raw = open(att, "rb").read(); live = with_programmes(raw)
         for cid, names in xml_channels(raw):
             add("a:" + cid, cid, names, None, live.get(cid))
+        was_read.add("a:")
         print(f"att_epg read: {len(live)} channels with programmes")
     links = dict(re.findall(r'^\s*"(\w+)":\s*"(https?://[^"]+)"', open("xtream_epg.py", encoding="utf-8").read().split("OWNER_LINKS = {", 1)[1].split("}", 1)[0], re.M))
     link_cc = {"italy": "IT", "swiss": "CH", "germany": "DE", "portugal": "PT", "turkey": "TR", "romania": "RO", "slovenia": "SI"}
@@ -222,6 +229,7 @@ def main():
             n0 = len(index); live = with_programmes(raw)
             for cid, names in xml_channels(raw):
                 add(f"l:{src}/{cid}", cid, names, link_cc.get(src), live.get(cid))
+            was_read.add(f"l:{src}")
             print(f"owner link {src}: read ({len(index) - n0} new names)")
         except Exception as exc:  # noqa: BLE001
             print(f"owner link {src}: not read ({exc})")
