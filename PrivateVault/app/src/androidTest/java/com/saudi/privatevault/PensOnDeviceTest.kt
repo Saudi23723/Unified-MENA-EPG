@@ -307,9 +307,9 @@ class PensOnDeviceTest {
             listOf("" to listOf("Weight", "Moment"), "Empty weight" to listOf("1,350", "51.5"), "Pilot" to listOf("380", "14.2")).joinToString("") { r -> "<tr><td width=200>${r.first}</td>" + r.second.joinToString("") { "<td width=90 align=right>$it</td>" } + "</tr>" } +
             "</table>Then find the true airspeed.</div></td></tr><tr><td>B.</td><td>152 knots.</td></tr><tr><td></td><td><div id=xB style='display:none'>Answer (B) is <b>incorrect</b>.<br>This is your required true airspeed, not indicated airspeed.</div></td></tr>" +
             "<tr><td>C.</td><td>126 knots.</td></tr></table>Mark For Review</td></tr></table><script>function s(l){xA.style.display=l=='A'?'':'none';xB.style.display=l=='B'?'':'none'}</script><button onclick=\"s('A')\">A</button> <button onclick=\"s('B')\">B</button></body></html>"
-        ui { web.loadDataWithBaseURL("https://bank.test/q", html, "text/html", "utf-8", null) }
-        // The first web page on a device that has only just started can take many seconds to come up.
-        val up = AtomicReference(""); for (i in 0 until 90) { ui { web.evaluateJavascript("document.body ? document.body.innerText.length : 0") { up.set(it) } }; SystemClock.sleep(500); if ((up.get().toIntOrNull() ?: 0) > 200) break }
+        // The first web page on a device that has only just started can take many seconds to come up, and the screen's own
+        // first page (blank here) may come up after it and take its place: then it is asked for again.
+        val up = AtomicReference(""); for (i in 0 until 90) { if (i % 24 == 0) ui { web.loadDataWithBaseURL("https://bank.test/q", html, "text/html", "utf-8", null) }; ui { web.evaluateJavascript("document.body ? document.body.innerText.length : 0") { up.set(it) } }; SystemClock.sleep(500); if ((up.get().toIntOrNull() ?: 0) > 200) break }
         note("page of the bank: ${up.get()} letters"); rest(1500); shot("cap1_page")
         ui { act.javaClass.getDeclaredMethod("capture").apply { isAccessible = true }.invoke(act) }
         fun why(k: Int) = field<org.json.JSONObject>("pending")?.optJSONArray("ch")?.optJSONObject(k)?.optString("why").orEmpty()
@@ -785,7 +785,7 @@ class PensOnDeviceTest {
         for (i in 0 until 60) { if (got() != null) break; SystemClock.sleep(300) }; rest(9000); note("captured: ${got()}"); assertEquals("754", got()!!.optString("n"))
         call("addPage"); rest(800); val last = JSONArray(prefs.getString("study_book_pages", "[]")).let { it.getJSONObject(it.length() - 1) }; assertEquals(code(754), last.optString("bid")); assertEquals(920, last.optInt("of"))
         ui { cap.finish() }; rest(1500)
-        val page = comes(PrepActivity::class.java); await<View>("one fewer", words("168 to go")); await<View>("the next one", says("Capture the next one: 44")); shot("g04_missing")
+        val page = comes(PrepActivity::class.java); await<View>("one fewer", words("168 to go")); await<View>("the next one", says("Capture the next one: 44")); rest(900); shot("g04_missing")
         assertTrue("754 is no longer missing", anywhere<View>(named("missing 754")) == null)
         ui { (find<android.widget.ScrollView>(page.window.decorView) { it is android.widget.ScrollView })!!.fullScroll(View.FOCUS_DOWN) }; rest(700); shot("g05_missing_end"); await<View>("the one with no answer", says("Made-up question number 20:"))
         ui { page.finish() }; comes(PrepActivity::class.java); await<View>("the hub counts", words("752 of 920 questions captured")); rest(900); shot("g06_hub")

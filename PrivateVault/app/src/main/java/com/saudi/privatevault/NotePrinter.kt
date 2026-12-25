@@ -45,7 +45,7 @@ object NotePrinter {
                         if (once) return; once = true
                         // Printed only when every picture and the typeface are in.
                         v.evaluateJavascript("window.ok=0;Promise.all([document.fonts.ready].concat([].map.call(document.images,function(i){return i.complete?0:new Promise(function(r){i.onload=i.onerror=r})}))).then(function(){window.ok=1});0", null)
-                        fun look(n: Int) { v.evaluateJavascript("window.ok") { if (it == "1" || n > 60) v.postDelayed({ go() }, 200) else main.postDelayed({ look(n + 1) }, 250) } }
+                        fun look(n: Int) { v.evaluateJavascript("window.ok") { if (it == "1" || n > 60) main.postDelayed({ go() }, 200) else main.postDelayed({ look(n + 1) }, 250) } }
                         look(0)
                     }
                 }
