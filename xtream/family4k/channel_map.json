@@ -55,7 +55,7 @@
   "stream_id": 980237,
   "name": "Al Arabiya Business",
   "group": "📰 | قنوات الأخبار ",
-  "epg": "o:Shahid1003218.mbc"
+  "epg": "u:AlArabiyaBusiness.ae"
  },
  {
   "stream_id": 3523,
@@ -164,7 +164,8 @@
  {
   "stream_id": 297789,
   "name": "France 24 English",
-  "group": "📰 | قنوات الأخبار "
+  "group": "📰 | قنوات الأخبار ",
+  "epg": "a:Playlist.AE1France24Englishae"
  },
  {
   "stream_id": 3241,
@@ -259,7 +260,8 @@
  {
   "stream_id": 1965,
   "name": "Press TV HD",
-  "group": "📰 | قنوات الأخبار "
+  "group": "📰 | قنوات الأخبار ",
+  "epg": "a:Playlist.AE1PressTVHDae"
  },
  {
   "stream_id": 265147,
@@ -555,7 +557,8 @@
  {
   "stream_id": 393247,
   "name": "CW Sacramento",
-  "group": "🇺🇲 | USA"
+  "group": "🇺🇲 | USA",
+  "epg": "a:Playlist.fertequekmaxdtus"
  },
  {
   "stream_id": 393241,
@@ -787,7 +790,7 @@
   "stream_id": 70367,
   "name": "Cheddar Business",
   "group": "🇺🇲 | USA",
-  "epg": "a:Playlist.Logo.CheddarBusiness.us"
+  "epg": "a:CheddarBusiness.us"
  },
  {
   "stream_id": 179145,
@@ -823,7 +826,7 @@
   "stream_id": 314139,
   "name": "District of Columbia Network",
   "group": "🇺🇲 | USA",
-  "epg": "a:Playlist.Logo.DistrictofColumbiaNetwork.us"
+  "epg": "a:Playlist.fertequedistrictofcolumbianetworkus"
  },
  {
   "stream_id": 314140,
@@ -4096,7 +4099,7 @@
   "stream_id": 2703,
   "name": "Al Nahar HD",
   "group": "🇪🇬 | EGYPT ▶ مصر",
-  "epg": "a:Playlist.Logo.AlNahar.eg"
+  "epg": "u:AlNahar.eg"
  },
  {
   "stream_id": 2701,
@@ -4117,7 +4120,8 @@
  {
   "stream_id": 99712,
   "name": "Al Thanya",
-  "group": "🇪🇬 | EGYPT ▶ مصر"
+  "group": "🇪🇬 | EGYPT ▶ مصر",
+  "epg": "a:Playlist.AE1AlThanyaae"
  },
  {
   "stream_id": 24466,
@@ -4255,7 +4259,7 @@
   "stream_id": 14414,
   "name": "Al Hayat HD",
   "group": "🇪🇬 | EGYPT ▶ مصر",
-  "epg": "a:Playlist.Logo.AlhayatTV.eg"
+  "epg": "u:AlHayat.eg"
  },
  {
   "stream_id": 14214,
@@ -4316,7 +4320,7 @@
   "stream_id": 7200,
   "name": "Sada El Balad",
   "group": "🇪🇬 | EGYPT ▶ مصر",
-  "epg": "a:Playlist.Logo.SadaElbalad.eg"
+  "epg": "u:SadaElBalad.eg"
  },
  {
   "stream_id": 99725,
@@ -4327,7 +4331,7 @@
   "stream_id": 7199,
   "name": "Sada El Balad Drama",
   "group": "🇪🇬 | EGYPT ▶ مصر",
-  "epg": "a:Playlist.Logo.SadaElbaladDrama.eg"
+  "epg": "u:SadaElBaladDrama.eg"
  },
  {
   "stream_id": 14415,
@@ -4405,7 +4409,8 @@
  {
   "stream_id": 27792,
   "name": "Al-Mehwar TV",
-  "group": "🇪🇬 | EGYPT ▶ مصر"
+  "group": "🇪🇬 | EGYPT ▶ مصر",
+  "epg": "u:AlMehwar.eg"
  },
  {
   "stream_id": 14196,
@@ -4500,7 +4505,8 @@
  {
   "stream_id": 7186,
   "name": "Alaraby 1 HD",
-  "group": "🇸🇾 | SYRIA ▶ سوريا"
+  "group": "🇸🇾 | SYRIA ▶ سوريا",
+  "epg": "a:Playlist.AE1AlArabyHDae"
  },
  {
   "stream_id": 99694,
@@ -5364,7 +5370,8 @@
  {
   "stream_id": 933334,
   "name": "Ar-Doc Asharq Discovery",
-  "group": "🌍 | DOCUMENTARY ▶ وثائقي"
+  "group": "🌍 | DOCUMENTARY ▶ وثائقي",
+  "epg": "a:Playlist.AE1AsharqDiscoveryHDae"
  },
  {
   "stream_id": 933333,
@@ -6035,7 +6042,8 @@
  {
   "stream_id": 313439,
   "name": "NBC San Diego HD",
-  "group": "🇺🇸 | US ʟᴏᴄᴀʟ NBC"
+  "group": "🇺🇸 | US ʟᴏᴄᴀʟ NBC",
+  "epg": "a:Playlist.fertequenbcsandiegous"
  },
  {
   "stream_id": 313515,
@@ -6383,7 +6391,7 @@
   "stream_id": 70408,
   "name": "FanDuel TV",
   "group": "🇺🇸 | US ʟᴏᴄᴀʟ",
-  "epg": "a:Playlist.Logo.FanDuelTV.us"
+  "epg": "a:Playlist.fertequefandueltvus"
  },
  {
   "stream_id": 70398,
@@ -6394,7 +6402,7 @@
   "stream_id": 220924,
   "name": "FOX SPORTS Racing HD",
   "group": "🇺🇸 | US ʟᴏᴄᴀʟ FOX",
-  "epg": "a:Playlist.Logo.FoxSportsRacing.us"
+  "epg": "a:Playlist.fertequefoxsportsracingus"
  },
  {
   "stream_id": 70411,
@@ -7673,7 +7681,7 @@
   "stream_id": 72686,
   "name": "MTV HITS",
   "group": "🇬🇧 | ᴜᴋ ᴠᴀʀɪᴇᴛʏ ᴄʜᴀɴɴᴇʟꜱ ",
-  "epg": ""
+  "epg": "a:MTVHits.uk"
  },
  {
   "stream_id": 72718,
@@ -9497,7 +9505,8 @@
  {
   "stream_id": 178144,
   "name": "Kuwait Sport HD",
-  "group": "🌍 | ARABIC ꜱᴘᴏʀᴛꜱ"
+  "group": "🌍 | ARABIC ꜱᴘᴏʀᴛꜱ",
+  "epg": "a:Playlist.AE1KuwaitSportHDae"
  },
  {
   "stream_id": 178147,
@@ -9628,12 +9637,14 @@
  {
   "stream_id": 116072,
   "name": "Eurosport 1 HD",
-  "group": "🌍 | INTERNATIONAL ꜱᴘᴏʀᴛꜱ"
+  "group": "🌍 | INTERNATIONAL ꜱᴘᴏʀᴛꜱ",
+  "epg": "l:iptvx/eurosport1"
  },
  {
   "stream_id": 116073,
   "name": "Eurosport 2 HD",
-  "group": "🌍 | INTERNATIONAL ꜱᴘᴏʀᴛꜱ"
+  "group": "🌍 | INTERNATIONAL ꜱᴘᴏʀᴛꜱ",
+  "epg": "l:iptvx/eurosport2"
  },
  {
   "stream_id": 116075,
@@ -9643,7 +9654,8 @@
  {
   "stream_id": 116076,
   "name": "Sky Sport 2 HD",
-  "group": "🌍 | INTERNATIONAL ꜱᴘᴏʀᴛꜱ"
+  "group": "🌍 | INTERNATIONAL ꜱᴘᴏʀᴛꜱ",
+  "epg": "l:iptvx/sky-sport-hd2"
  },
  {
   "stream_id": 116077,
@@ -9684,12 +9696,14 @@
  {
   "stream_id": 116114,
   "name": "EuroSport 1 HD",
-  "group": "🌍 | INTERNATIONAL ꜱᴘᴏʀᴛꜱ"
+  "group": "🌍 | INTERNATIONAL ꜱᴘᴏʀᴛꜱ",
+  "epg": "l:iptvx/eurosport1"
  },
  {
   "stream_id": 116115,
   "name": "EuroSport 2 HD",
-  "group": "🌍 | INTERNATIONAL ꜱᴘᴏʀᴛꜱ"
+  "group": "🌍 | INTERNATIONAL ꜱᴘᴏʀᴛꜱ",
+  "epg": "l:iptvx/eurosport2"
  },
  {
   "stream_id": 116109,
@@ -9805,12 +9819,14 @@
  {
   "stream_id": 1021004,
   "name": "EuroSport 1 FHD",
-  "group": "🌍 | INTERNATIONAL ꜱᴘᴏʀᴛꜱ"
+  "group": "🌍 | INTERNATIONAL ꜱᴘᴏʀᴛꜱ",
+  "epg": "l:iptvx/eurosport1"
  },
  {
   "stream_id": 1021005,
   "name": "EuroSport 2 FHD",
-  "group": "🌍 | INTERNATIONAL ꜱᴘᴏʀᴛꜱ"
+  "group": "🌍 | INTERNATIONAL ꜱᴘᴏʀᴛꜱ",
+  "epg": "l:iptvx/eurosport2"
  },
  {
   "stream_id": 1020995,
@@ -9917,7 +9933,8 @@
  {
   "stream_id": 116138,
   "name": "Arena Sport 1 HD",
-  "group": "🌍 | INTERNATIONAL ꜱᴘᴏʀᴛꜱ"
+  "group": "🌍 | INTERNATIONAL ꜱᴘᴏʀᴛꜱ",
+  "epg": "l:iptvx/arena-sport-1"
  },
  {
   "stream_id": 116139,
@@ -9937,7 +9954,8 @@
  {
   "stream_id": 116136,
   "name": "Arena Sport 1 HD",
-  "group": "🌍 | INTERNATIONAL ꜱᴘᴏʀᴛꜱ"
+  "group": "🌍 | INTERNATIONAL ꜱᴘᴏʀᴛꜱ",
+  "epg": "l:iptvx/arena-sport-1"
  },
  {
   "stream_id": 116137,
@@ -9971,12 +9989,14 @@
  {
   "stream_id": 116122,
   "name": "Eurosport 1 HD",
-  "group": "🌍 | INTERNATIONAL ꜱᴘᴏʀᴛꜱ"
+  "group": "🌍 | INTERNATIONAL ꜱᴘᴏʀᴛꜱ",
+  "epg": "l:iptvx/eurosport1"
  },
  {
   "stream_id": 116123,
   "name": "Eurosport 2 HD",
-  "group": "🌍 | INTERNATIONAL ꜱᴘᴏʀᴛꜱ"
+  "group": "🌍 | INTERNATIONAL ꜱᴘᴏʀᴛꜱ",
+  "epg": "l:iptvx/eurosport2"
  },
  {
   "stream_id": 116126,
@@ -10662,7 +10682,7 @@
   "stream_id": 90142,
   "name": "TLC HD",
   "group": "🇺🇲 | US ᴇɴᴛᴇʀᴛᴀɪɴᴍᴇɴᴛ",
-  "epg": ""
+  "epg": "l:combined/TLC.us"
  },
  {
   "stream_id": 179041,
@@ -10889,7 +10909,7 @@
   "stream_id": 314083,
   "name": "GALAVISION",
   "group": "🇺🇲 | US ᴇɴᴛᴇʀᴛᴀɪɴᴍᴇɴᴛ",
-  "epg": "a:Playlist.Logo.Galavision.us"
+  "epg": "l:combined/Galavision.us"
  },
  {
   "stream_id": 219713,
@@ -10972,7 +10992,7 @@
   "stream_id": 179194,
   "name": "Crime+ Investigation",
   "group": "🇺🇲 | US ᴅᴏᴄᴜᴍᴇɴᴛᴀʀʏ",
-  "epg": "a:Playlist.Logo.CrimePlusInvestigation.us"
+  "epg": "a:CrimeInvestigation.us"
  },
  {
   "stream_id": 221289,
@@ -11100,7 +11120,7 @@
   "stream_id": 219831,
   "name": "Outside TV HD",
   "group": "🇺🇲 | US ᴅᴏᴄᴜᴍᴇɴᴛᴀʀʏ",
-  "epg": "a:Playlist.Logo.OutsideTV.us"
+  "epg": "a:OutsideTV.us"
  },
  {
   "stream_id": 220926,
@@ -13875,7 +13895,7 @@
   "stream_id": 125655,
   "name": "MTV Live HD",
   "group": "🇫🇷 | FRANCE",
-  "epg": ""
+  "epg": "l:combined/MTV.fr"
  },
  {
   "stream_id": 70760,
@@ -15206,7 +15226,8 @@
  {
   "stream_id": 822280,
   "name": "FRANCE 24",
-  "group": "🇵🇹 | PORTUGAL"
+  "group": "🇵🇹 | PORTUGAL",
+  "epg": "a:Playlist.PT1France24Fpt"
  },
  {
   "stream_id": 822283,
@@ -15568,13 +15589,13 @@
   "stream_id": 70896,
   "name": "Star HD",
   "group": "🇵🇹 | PORTUGAL",
-  "epg": "a:Playlist.Logo.StarChannel.pt"
+  "epg": "a:Playlist.PT1StarChannelHDpt"
  },
  {
   "stream_id": 71993,
   "name": "Star 4K",
   "group": "🇵🇹 | PORTUGAL",
-  "epg": "a:Playlist.Logo.StarChannel.pt"
+  "epg": "a:Playlist.PT1StarChannelHDpt"
  },
  {
   "stream_id": 70898,
@@ -15810,7 +15831,8 @@
  {
   "stream_id": 70916,
   "name": "Afro Music",
-  "group": "🇵🇹 | PORTUGAL"
+  "group": "🇵🇹 | PORTUGAL",
+  "epg": "a:Playlist.PT1AfroMusicChannelpt"
  },
  {
   "stream_id": 822276,

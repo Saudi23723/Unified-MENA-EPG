@@ -4299,13 +4299,13 @@
   "stream_id": 342211,
   "name": "Alarabiya Business",
   "group": "📰 | قنوات الأخبار ",
-  "epg": "o:Shahid1003218.mbc"
+  "epg": "u:AlArabiyaBusiness.ae"
  },
  {
   "stream_id": 342210,
   "name": "Alarabiya Business FHD",
   "group": "📰 | قنوات الأخبار ",
-  "epg": "o:Shahid1003218.mbc"
+  "epg": "u:AlArabiyaBusiness.ae"
  },
  {
   "stream_id": 46969,
@@ -5478,7 +5478,7 @@
   "stream_id": 226277,
   "name": "Al Hayat",
   "group": "🇪🇬 | EGYPT ▶ مصر",
-  "epg": "a:Playlist.Logo.AlhayatTV.eg"
+  "epg": "u:AlHayat.eg"
  },
  {
   "stream_id": 226237,
@@ -5520,7 +5520,7 @@
   "stream_id": 226263,
   "name": "Al Nahar One",
   "group": "🇪🇬 | EGYPT ▶ مصر",
-  "epg": ""
+  "epg": "u:AlNahar.eg"
  },
  {
   "stream_id": 226198,
@@ -5634,7 +5634,7 @@
   "stream_id": 226246,
   "name": "Al Thanya",
   "group": "🇪🇬 | EGYPT ▶ مصر",
-  "epg": ""
+  "epg": "a:Playlist.AE1AlThanyaae"
  },
  {
   "stream_id": 226201,
@@ -6096,7 +6096,7 @@
   "stream_id": 226262,
   "name": "Sada El Balad",
   "group": "🇪🇬 | EGYPT ▶ مصر",
-  "epg": "a:Playlist.Logo.SadaElbalad.eg"
+  "epg": "u:SadaElBalad.eg"
  },
  {
   "stream_id": 226261,
@@ -6108,7 +6108,7 @@
   "stream_id": 226232,
   "name": "Sada El Balad Drama",
   "group": "🇪🇬 | EGYPT ▶ مصر",
-  "epg": "a:Playlist.Logo.SadaElbaladDrama.eg"
+  "epg": "u:SadaElBaladDrama.eg"
  },
  {
   "stream_id": 673066,
@@ -7092,7 +7092,7 @@
   "stream_id": 242371,
   "name": "CBC St Johns",
   "group": "🇨🇦 | ᴄᴀɴᴀᴅᴀ - ᴛꜱɴ - ꜱɴ 🍁",
-  "epg": ""
+  "epg": "a:Playlist.CA2CBCStJohnsca2"
  },
  {
   "stream_id": 242424,
@@ -7212,7 +7212,7 @@
   "stream_id": 242411,
   "name": "Ctv Drama",
   "group": "🇨🇦 | ᴄᴀɴᴀᴅᴀ - ᴛꜱɴ - ꜱɴ 🍁",
-  "epg": "a:Playlist.Logo.CTVDramaChannel.ca"
+  "epg": "a:Playlist.CA2CTVDRAMACHANNELHDca2"
  },
  {
   "stream_id": 242410,
@@ -7242,7 +7242,7 @@
   "stream_id": 242408,
   "name": "Ctv Sci-fi",
   "group": "🇨🇦 | ᴄᴀɴᴀᴅᴀ - ᴛꜱɴ - ꜱɴ 🍁",
-  "epg": "a:Playlist.Logo.CTVSciFiChannel.ca"
+  "epg": "a:Playlist.CA2CTVSCIFICHANNELHDca2"
  },
  {
   "stream_id": 242407,
@@ -7332,7 +7332,7 @@
   "stream_id": 674863,
   "name": "Fr: Evasion (fr)",
   "group": "🇨🇦 | ᴄᴀɴᴀᴅᴀ - ᴛꜱɴ - ꜱɴ 🍁",
-  "epg": "a:Playlist.Logo.Evasion.ca"
+  "epg": "a:Playlist.CA2vasionHDca2"
  },
  {
   "stream_id": 674862,
@@ -7434,13 +7434,13 @@
   "stream_id": 674846,
   "name": "Fr: Tva SPORTS 2",
   "group": "🇨🇦 | ᴄᴀɴᴀᴅᴀ - ᴛꜱɴ - ꜱɴ 🍁",
-  "epg": "a:Playlist.Logo.TVASports2.ca"
+  "epg": "a:Playlist.CA2TVASports2HDca2"
  },
  {
   "stream_id": 674845,
   "name": "Fr: Unis TV (fr)",
   "group": "🇨🇦 | ᴄᴀɴᴀᴅᴀ - ᴛꜱɴ - ꜱɴ 🍁",
-  "epg": ""
+  "epg": "a:Playlist.CA2UnisTVHDca2"
  },
  {
   "stream_id": 674866,
@@ -7698,13 +7698,13 @@
   "stream_id": 242350,
   "name": "Tva SPORTS (fr)",
   "group": "🇨🇦 | ᴄᴀɴᴀᴅᴀ - ᴛꜱɴ - ꜱɴ 🍁",
-  "epg": "a:Playlist.Logo.TVASports.ca"
+  "epg": "a:Playlist.CA2TVASportsHDca2"
  },
  {
   "stream_id": 242349,
   "name": "Tva SPORTS 2 (fr)",
   "group": "🇨🇦 | ᴄᴀɴᴀᴅᴀ - ᴛꜱɴ - ꜱɴ 🍁",
-  "epg": "a:Playlist.Logo.TVASports2.ca"
+  "epg": "a:Playlist.CA2TVASports2HDca2"
  },
  {
   "stream_id": 770715,
@@ -7776,13 +7776,13 @@
   "stream_id": 770699,
   "name": "8 Mont Blanc",
   "group": "🇨🇭 | SWITZERLAND",
-  "epg": ""
+  "epg": "l:swiss/8Mont-Blanc(8MONTBL).ch"
  },
  {
   "stream_id": 770717,
   "name": "Animal Planet",
   "group": "🇨🇭 | SWITZERLAND",
-  "epg": ""
+  "epg": "l:swiss/AnimalPlanet(ANPLNGR).ch"
  },
  {
   "stream_id": 770724,
@@ -7860,7 +7860,7 @@
   "stream_id": 770718,
   "name": "Blue Zoom",
   "group": "🇨🇭 | SWITZERLAND",
-  "epg": ""
+  "epg": "l:swiss/blueZOOM(ZOOMSD).ch"
  },
  {
   "stream_id": 770683,
@@ -8130,13 +8130,13 @@
   "stream_id": 770666,
   "name": "Tele Zuri",
   "group": "🇨🇭 | SWITZERLAND",
-  "epg": "a:Playlist.Logo.TeleZuri.ch"
+  "epg": "a:Playlist.CH1TeleZrich"
  },
  {
   "stream_id": 770682,
   "name": "TeleBarn",
   "group": "🇨🇭 | SWITZERLAND",
-  "epg": "a:Playlist.Logo.TeleBarn.ch"
+  "epg": "a:Playlist.CH1TeleBrnch"
  },
  {
   "stream_id": 770681,
