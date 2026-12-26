@@ -1,0 +1,409 @@
+{
+ "made": 1798326173,
+ "matches": 126,
+ "with_scores": 25,
+ "clashes": [
+  {
+   "match": "Aston Villa vs Liverpool",
+   "kickoff": "2026-12-30T20:55:00+00:00",
+   "by": "guides",
+   "wrong": [
+    {
+     "channel": "beIN 4K",
+     "id": "beIN4K.qa",
+     "start": "2026-12-30T19:05:00+00:00"
+    }
+   ],
+   "right": 2
+  }
+ ],
+ "silent": [
+  {
+   "guide": "u/AlkassOne.qa",
+   "channels": 23
+  },
+  {
+   "guide": "u/AlkassTwo.qa",
+   "channels": 23
+  },
+  {
+   "guide": "u/AlkassThree.qa",
+   "channels": 23
+  },
+  {
+   "guide": "u/AlkassFive.qa",
+   "channels": 22
+  },
+  {
+   "guide": "u/AlkassFour.qa",
+   "channels": 22
+  },
+  {
+   "guide": "u/AlkassSeven.qa",
+   "channels": 20
+  },
+  {
+   "guide": "u/AlkassSix.qa",
+   "channels": 19
+  },
+  {
+   "guide": "u/AlkassEight.qa",
+   "channels": 19
+  },
+  {
+   "guide": "u/OSNFatafeat.osn",
+   "channels": 11
+  },
+  {
+   "guide": "u/OSNDiscoveryID.osn",
+   "channels": 11
+  },
+  {
+   "guide": "u/OSNAnimalPlanet.osn",
+   "channels": 9
+  },
+  {
+   "guide": "u/OSNTLC.osn",
+   "channels": 9
+  },
+  {
+   "guide": "u/MBC_Variety",
+   "channels": 8
+  },
+  {
+   "guide": "u/OSNKids.osn",
+   "channels": 7
+  },
+  {
+   "guide": "u/OSNNow.osn",
+   "channels": 6
+  },
+  {
+   "guide": "u/OSNYaHalaAflam.osn",
+   "channels": 5
+  },
+  {
+   "guide": "u/OSNNickJr.osn",
+   "channels": 5
+  },
+  {
+   "guide": "u/Wanasah",
+   "channels": 4
+  }
+ ],
+ "arab": [
+  {
+   "number": 1127,
+   "name": "MBC 1",
+   "guide": "o/Shahid387238.mbc",
+   "theirs": 27,
+   "ours": 30,
+   "same": 0.74,
+   "shift": 0,
+   "share": 0.74,
+   "now": "كلام نواعم موسم 23 حلقة 5",
+   "elcinema_now": "كلام نواعم"
+  },
+  {
+   "number": 1128,
+   "name": "MBC 2",
+   "guide": "o/Shahid400917.mbc",
+   "theirs": 18,
+   "ours": 21,
+   "same": 1.0,
+   "shift": 0,
+   "share": 1.0,
+   "now": "كيوس ثيوري",
+   "elcinema_now": "Chaos Theory"
+  },
+  {
+   "number": 1129,
+   "name": "MBC 4",
+   "guide": "o/Shahid400919.mbc",
+   "theirs": 18,
+   "ours": 48,
+   "same": 1.0,
+   "shift": 0,
+   "share": 1.0,
+   "now": "ورود وذنوب موسم 1 حلقة 138",
+   "elcinema_now": "Sins and Roses"
+  },
+  {
+   "number": 1194,
+   "name": "MBC Drama",
+   "guide": "o/Shahid387251.mbc",
+   "theirs": 28,
+   "ours": 29,
+   "same": 0.82,
+   "shift": 0,
+   "share": 0.82,
+   "now": "الحفرة موسم 4 حلقة 378",
+   "elcinema_now": "The Pit S4"
+  },
+  {
+   "number": 1239,
+   "name": "MBC Masr",
+   "guide": "o/Shahid387290.mbc",
+   "theirs": 27,
+   "ours": 29,
+   "same": 0.67,
+   "shift": -5,
+   "share": 0.7,
+   "now": "كلام الناس موسم 2026 حلقة 54",
+   "elcinema_now": "كلام الناس"
+  },
+  {
+   "number": 1399,
+   "name": "MBC Masr Drama",
+   "guide": "u/MBC_Masr_Drama",
+   "theirs": 33,
+   "ours": 57,
+   "same": 0.79,
+   "shift": 0,
+   "share": 0.79,
+   "now": "Stiletto",
+   "elcinema_now": "ستيلتو"
+  },
+  {
+   "number": 1299,
+   "name": "رؤيا",
+   "guide": "u/Roya_RoyaTV",
+   "theirs": 24,
+   "ours": 16,
+   "same": 0.81,
+   "shift": 0,
+   "share": 0.81,
+   "now": "حلوة يا دنيا",
+   "elcinema_now": "حلوة يا دنيا"
+  },
+  {
+   "number": 1341,
+   "name": "LBC",
+   "guide": "u/LBCSat.lb",
+   "theirs": 22,
+   "ours": 23,
+   "same": 1.0,
+   "shift": 0,
+   "share": 1.0,
+   "now": "بيت أهلي",
+   "elcinema_now": "بيت أهلي"
+  },
+  {
+   "number": 1216,
+   "name": "الجديد",
+   "guide": "u/AlJadeed.lb",
+   "theirs": 31,
+   "ours": 34,
+   "same": 0.71,
+   "shift": 0,
+   "share": 0.71,
+   "now": "صباح اليوم",
+   "elcinema_now": "صباح اليوم"
+  },
+  {
+   "number": 1296,
+   "name": "MTV Lebanon",
+   "guide": "o/Shahid49923518527492.mbc",
+   "theirs": 31,
+   "ours": 15,
+   "same": 0.67,
+   "shift": -5,
+   "share": 0.73,
+   "now": "ALIVE",
+   "elcinema_now": ""
+  },
+  {
+   "number": 1289,
+   "name": "روتانا سينما",
+   "guide": "u/RotanaCinemaKSA.sa",
+   "theirs": 14,
+   "ours": 14,
+   "same": 1.0,
+   "shift": 0,
+   "share": 1.0,
+   "now": "اشاعة حب",
+   "elcinema_now": "إشاعة حب"
+  },
+  {
+   "number": 1148,
+   "name": "روتانا سينما مصر",
+   "guide": "u/RotanaCinemaEgypt.sa",
+   "theirs": 14,
+   "ours": 14,
+   "same": 1.0,
+   "shift": 0,
+   "share": 1.0,
+   "now": "درس خصوصي",
+   "elcinema_now": "درس خصوصي"
+  },
+  {
+   "number": 1358,
+   "name": "روتانا كوميديا",
+   "guide": "u/RotanaComedy.sa",
+   "theirs": 11,
+   "ours": 11,
+   "same": 1.0,
+   "shift": 0,
+   "share": 1.0,
+   "now": "الكيت كات",
+   "elcinema_now": "الكيت كات"
+  },
+  {
+   "number": 1147,
+   "name": "روتانا دراما",
+   "guide": "u/RotanaDrama.sa",
+   "theirs": 28,
+   "ours": 25,
+   "same": 0.96,
+   "shift": 0,
+   "share": 0.96,
+   "now": "بـ١٠٠ راجل",
+   "elcinema_now": "بـ١٠٠ راجل"
+  },
+  {
+   "number": 1217,
+   "name": "روتانا كلاسيك",
+   "guide": "u/RotanaClassic.sa",
+   "theirs": 17,
+   "ours": 19,
+   "same": 1.0,
+   "shift": 0,
+   "share": 1.0,
+   "now": "البيضه والحجر",
+   "elcinema_now": "البيضة والحجر"
+  },
+  {
+   "number": 1188,
+   "name": "الشارقة",
+   "guide": "u/SharjahTV.ae",
+   "theirs": 35,
+   "ours": 42,
+   "same": 0.51,
+   "shift": 0,
+   "share": 0.51,
+   "now": "صلاة الجمعة من الإمارات",
+   "elcinema_now": ""
+  },
+  {
+   "number": 1169,
+   "name": "دبي",
+   "guide": "a/Playlist.AE1Dubaiae",
+   "theirs": 31,
+   "ours": 32,
+   "same": 0.68,
+   "shift": -5,
+   "share": 0.71,
+   "now": "فاسألوا اهل الذكر: Ep 73",
+   "elcinema_now": "فاسألوا أهل الذكر"
+  },
+  {
+   "number": 1177,
+   "name": "سما دبي",
+   "guide": "a/Playlist.AE1SamaDubaiae",
+   "theirs": 36,
+   "ours": 47,
+   "same": 0.86,
+   "shift": 0,
+   "share": 0.86,
+   "now": "Episode 14 - Sound therapy",
+   "elcinema_now": "فاسالوا اهل الذكر"
+  },
+  {
+   "number": 1136,
+   "name": "أبوظبي",
+   "guide": "u/AbuDhabiTV.ae",
+   "theirs": 33,
+   "ours": 37,
+   "same": 1.0,
+   "shift": 0,
+   "share": 1.0,
+   "now": "International News",
+   "elcinema_now": "أخبار"
+  },
+  {
+   "number": 1135,
+   "name": "الإمارات",
+   "guide": "u/AlEmaratTV.ae",
+   "theirs": 37,
+   "ours": 40,
+   "same": 0.89,
+   "shift": 5,
+   "share": 0.92,
+   "now": "International News",
+   "elcinema_now": "أخبار"
+  },
+  {
+   "number": 1322,
+   "name": "beIN Movies 1",
+   "guide": "u/beINMovies1.qa",
+   "theirs": 14,
+   "ours": 15,
+   "same": 1.0,
+   "shift": 0,
+   "share": 1.0,
+   "now": "كيف تدرب تنينك",
+   "elcinema_now": "How to Train Your Dragon"
+  },
+  {
+   "number": 1323,
+   "name": "beIN Movies 2",
+   "guide": "u/beINMovies2.qa",
+   "theirs": 14,
+   "ours": 14,
+   "same": 1.0,
+   "shift": 0,
+   "share": 1.0,
+   "now": "الرجل العنكبوت الجزء الثالت",
+   "elcinema_now": "Spider-Man 3"
+  },
+  {
+   "number": 1324,
+   "name": "beIN Movies 3",
+   "guide": "u/beINMovies3.qa",
+   "theirs": 14,
+   "ours": 14,
+   "same": 1.0,
+   "shift": 0,
+   "share": 1.0,
+   "now": "ذات مرة ... في هوليوود",
+   "elcinema_now": "Once Upon a Time in Hollywood"
+  },
+  {
+   "number": 1325,
+   "name": "beIN Movies 4",
+   "guide": "u/beINMovies4.qa",
+   "theirs": 16,
+   "ours": 16,
+   "same": 1.0,
+   "shift": 0,
+   "share": 1.0,
+   "now": "السنافر",
+   "elcinema_now": "The Smurfs"
+  },
+  {
+   "number": 1327,
+   "name": "beIN Series 1",
+   "guide": "u/beINSeries1.qa",
+   "theirs": 35,
+   "ours": 36,
+   "same": 1.0,
+   "shift": 0,
+   "share": 1.0,
+   "now": "E7 | S5 طبيب من نوع خاص",
+   "elcinema_now": "The Good Doctor S5"
+  },
+  {
+   "number": 1328,
+   "name": "beIN Series 2",
+   "guide": "u/beINSeries2.qa",
+   "theirs": 30,
+   "ours": 32,
+   "same": 1.0,
+   "shift": 0,
+   "share": 1.0,
+   "now": "E8 | S2 موبلاند",
+   "elcinema_now": "MobLand S2"
+  }
+ ],
+ "arab_made": 1798187043
+}
