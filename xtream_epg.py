@@ -21,7 +21,7 @@ Output (_data/, published to the xtream-data branch with no history)
        epg/u|o|e/<id>.json   {"epg_listings": [...]}, 3 h back, 36 h ahead
        map/<playlist>/<n>.json            {stream_id: "u/<id>"}, n = stream_id % 256
 """
-import base64, datetime, glob, gzip, html, json, os, re, shutil, sys, urllib.request, zlib
+import base64, datetime, glob, gzip, html, json, os, re, shutil, subprocess, sys, time, urllib.request, zlib
 
 import xtream_order
 import official_fill  # official guides for channels the maps leave without one (27 Oct 2026)
@@ -223,6 +223,44 @@ def look(playlist, stream, name, group, sp, family=None):
                 extra.add(t)
 
 
+CATALOGS = ("strong", "dream4k")        # the playlists whose provider's whole list the live-patch job keeps
+
+
+def provider_catalog(name):
+    """the provider's whole list as the live-patch job last read it; None for a playlist that has none
+
+    Two builds of 26 December 2026 could not read it and quietly took the export of October in its place: 161 of
+    Strong's 429 hidden groups were missing, and with them every group a viewer had shown and put in his own order
+    ("you broke the lists, and what was saved"). It is asked three times, then taken with git, which does not depend on
+    the raw host; if it still cannot be had the build stops here and everything stays as it is.
+    """
+    if name not in CATALOGS:
+        return None
+    why = ""
+    for wait in (0, 6, 20):
+        time.sleep(wait)
+        try:
+            with urllib.request.urlopen(f"{REPO_RAW[:-5]}live-patch/catalog/{name}.json", timeout=60) as r:
+                got = json.load(r)
+            if got.get("cats") and got.get("live"):
+                return got
+            why = "it came empty"
+        except Exception as exc:  # noqa: BLE001 - told below, and the next way is tried
+            why = str(exc)
+        print(f"{name}: the provider's list was not read ({why})")
+    for wait in (0, 15):
+        time.sleep(wait)
+        try:
+            subprocess.run(["git", "fetch", "-q", "--depth", "1", "origin", "live-patch"], check=True, timeout=180)
+            got = json.loads(subprocess.run(["git", "show", f"FETCH_HEAD:catalog/{name}.json"], check=True, capture_output=True, timeout=60).stdout)
+            if got.get("cats") and got.get("live"):
+                print(f"{name}: the provider's list, read with git")
+                return got
+        except Exception as exc:  # noqa: BLE001
+            why = str(exc)
+    raise SystemExit(f"::error::{name}: the provider's list could not be read ({why}); nothing is published, the lists stay as they are")
+
+
 def write_lists(name):
     """the playlist's files, as the relays and SAUDI.TV read them; written again after the second look"""
     b = built[name]
@@ -337,15 +375,13 @@ for f in sorted(glob.glob("xtream/*/channel_map.json")):
     # the provider's whole list: the fresh catalog the live-patch job reads every 10 minutes (Strong, Dream4k),
     # else the export kept in the repository (xtream/<playlist>/channels.json)
     provider = None
-    try:
-        with urllib.request.urlopen(f"https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/live-patch/catalog/{name}.json", timeout=60) as _r:
-            _cat = json.load(_r)
+    _cat = provider_catalog(name)
+    if _cat:
         _cn = {str(a): b for a, b in _cat.get("cats", [])}
         provider = [{"stream_id": int(x[0]), "name": x[1] or "", "group": _cn.get(str(x[2]), ""), "epg": "", "icon": x[3] or ""}
                     for x in _cat.get("live", []) if str(x[0]).isdigit()]
-    except Exception:
-        if os.path.exists(f"{play}/channels.json"):
-            provider = json.load(open(f"{play}/channels.json", encoding="utf-8"))
+    elif os.path.exists(f"{play}/channels.json"):
+        provider = json.load(open(f"{play}/channels.json", encoding="utf-8"))
     # the catalog carries no guide ids: a channel the owner's export matched keeps that guide (owner, 26 Nov 2026:
     # "TOD SPORTS F" showed "No guide" though TOD 8 = beIN SPORTS 8 Qatar, which the export had matched)
     if provider and os.path.exists(f"{play}/channels.json"):
@@ -407,6 +443,8 @@ for f in sorted(glob.glob("xtream/*/channel_map.json")):
                 else:
                     out.append(w)
             return f"{flag} | " + " ".join(out)
+        def hid(g):
+            return str(800000 + zlib.crc32(hname(g, legacy=True).encode("utf-8")) % 100000)
         def tod_name(n, g):
             # the TOD groups (owner, 26 Nov 2026: "take F: off the channels, keep the TOD logo, tidy the names"):
             # "F: BEIN SPORT TOD 8 ᴿᴬᵂ" -> "beIN SPORTS TOD 8 ᴿᴬᵂ"; the logo was picked from the provider's name before
@@ -423,6 +461,27 @@ for f in sorted(glob.glob("xtream/*/channel_map.json")):
             _extra = {int(k): v for k, v in json.load(open(f"{play}/extra_epg.json", encoding="utf-8")).items()}
         except (OSError, ValueError):
             _extra = {}
+        # a group the provider's list leaves out stays where it is, with the channels it had, for three days: a list that
+        # came short must never take away what a viewer has shown and put in order (owner, 26 Dec 2026)
+        try:
+            _last = json.load(open(f"{play}/hidden_live.json", encoding="utf-8"))
+        except (OSError, ValueError):
+            _last = {"cats": [], "streams": []}
+        try:
+            _gone = json.load(open(f"{play}/hidden_gone.json", encoding="utf-8"))
+        except (OSError, ValueError):
+            _gone = {}
+        _here = {hid(c.get("group") or "Other") for c in provider}
+        _here |= {hid("FR| RMC")} if any(re.search(r"\bRMC\b", c["name"], re.I) and re.match(r"^\s*FR\s*\|", c.get("group") or "") for c in provider) else set()
+        _gone = {x["category_id"]: _gone.get(x["category_id"], int(time.time())) for x in _last["cats"] if x["category_id"] not in _here}
+        _kept = {x["category_id"]: x["category_name"] for x in _last["cats"] if x["category_id"] in _gone and time.time() - _gone[x["category_id"]] < 3 * 86400}
+        if _kept:
+            _had = {c["stream_id"] for c in provider}
+            provider = provider + [{"stream_id": x["stream_id"], "name": x["name"], "group": "", "epg": "", "icon": x.get("stream_icon") or "",
+                                    "cid": x["category_id"], "gname": _kept[x["category_id"]]}
+                                   for x in _last["streams"] if x["category_id"] in _kept and x["stream_id"] not in _had]
+            print(f"{name}: {len(_kept)} group(s) the provider's list left out are kept: " + ", ".join(list(_kept.values())[:12]))
+        dump(_gone, f"{play}/hidden_gone.json")
         hcats, hstreams, hseen, _hsp = [], [], set(), {}
         for c in provider:
             if c["stream_id"] in shown_ids or c["stream_id"] in hseen:
@@ -439,10 +498,10 @@ for f in sorted(glob.glob("xtream/*/channel_map.json")):
             # put all RMC in a separate group"); RMC Sport 1-4 first in it (_rank below)
             if re.match(r"^\s*FR\s*\|", c.get("group") or "") and re.search(r"\bRMC\b", c["name"], re.I):
                 c = dict(c, group="FR| RMC")
-            g = hname(c.get("group") or "Other")
+            g = c.get("gname") or hname(c.get("group") or "Other")
             # the group's number stays the one it had before its name was tidied (owner, 11 Nov 2026: a group he had
             # shown again, "DREAM 4K MOVIS", went hidden when its name was corrected: the app keeps shown groups by number)
-            cid = str(800000 + zlib.crc32(hname(c.get("group") or "Other", legacy=True).encode("utf-8")) % 100000)
+            cid = c.get("cid") or hid(c.get("group") or "Other")
             if not hcats or all(x["category_id"] != cid for x in hcats[-3:]):
                 if cid not in {x["category_id"] for x in hcats}:
                     hcats.append({"category_id": cid, "category_name": g, "parent_id": 0})
