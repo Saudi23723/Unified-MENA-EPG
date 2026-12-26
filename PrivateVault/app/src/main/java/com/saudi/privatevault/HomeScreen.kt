@@ -152,8 +152,8 @@ class HomeScreen(private val act: Activity, private val on: Hooks) {
         androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(root) { _, i ->
             val s = i.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars() or androidx.core.view.WindowInsetsCompat.Type.displayCutout()); val k = i.getInsets(androidx.core.view.WindowInsetsCompat.Type.ime()).bottom
             root.setPadding(s.left, 0, s.right, 0); bar?.setPadding(0, s.top, 0, s.bottom)
-            main.setPadding(0, if (wide) 0 else s.top, 0, 0)
-            list.setPadding(dp(EDGE - GAP), (if (wide) s.top else 0) + dp(14), dp(EDGE - GAP), maxOf(s.bottom, k) + dp(28))
+            main.setPadding(0, s.top, 0, 0)
+            list.setPadding(dp(EDGE - GAP), dp(if (wide) 10 else 14), dp(EDGE - GAP), maxOf(s.bottom, k) + dp(28))
             i
         }
         root.requestApplyInsets()
