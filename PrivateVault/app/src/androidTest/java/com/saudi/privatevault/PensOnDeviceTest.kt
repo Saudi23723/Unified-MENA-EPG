@@ -1013,6 +1013,9 @@ class PensOnDeviceTest {
         val sheet = act.findViewById<AnnotatedPageView>(R.id.page); val desk = act.findViewById<View>(R.id.desk); val tray = await<PenTray>("the pens", { it is PenTray && it.isShown })
         fun on(fx: Double, fy: Double) = ui { val r = sheet.paperRect()!!; val o = IntArray(2); sheet.getLocationOnScreen(o); val k = desk.scaleX; p(o[0] + k * (r.left + fx * r.width()), o[1] + k * (r.top + fy * r.height())) }
         fun marks() = ui { sheet.marks.toList() }
+        // What is written on both open pages together.
+        val doc = act.javaClass.getDeclaredField("marks").apply { isAccessible = true }.get(act) as DocumentMarks
+        fun total() = ui { doc.count() }
         fun last() = marks().last()
         fun pts() = last().points.copyOf()
         tap(await<View>("the pen", key(R.string.pen_pen))); rest(300); ui { Glass.closePop(act.findViewById(R.id.root)) }
@@ -1045,14 +1048,14 @@ class PensOnDeviceTest {
         val k0 = ui { desk.scaleX }; tap(await<View>("instruments", key(R.string.pen_tools))); rest(700); shot("h07_card"); tap(await<View>("ruler", key(R.string.tool_ruler))); rest(900); shot("h08_ruler")
         assertEquals("the page keeps its size", k0, ui { desk.scaleX }, 0.0001f); assertTrue("the same pens", ui { tray.isShown }); assertEquals("no second palette", null, anywhere<View> { it is InkSheet })
         val plot = await<PlotterSheet>("the ruler", { it is PlotterSheet && it.isShown }); val b0 = box(plot); val en = ui { plot.ends() }
-        val n1 = marks().size; val ox = b0.left; val oy = b0.top; val dx = en[2] - en[0]; val dy = en[3] - en[1]; val l = Math.hypot(dx.toDouble(), dy.toDouble()).toFloat(); val off = 26 * act.resources.displayMetrics.density
+        val n1 = total(); val ox = b0.left; val oy = b0.top; val dx = en[2] - en[0]; val dy = en[3] - en[1]; val l = Math.hypot(dx.toDouble(), dy.toDouble()).toFloat(); val off = 26 * act.resources.displayMetrics.density
         fun by(t: Float, o: Float) = p(ox + en[0] + dx * t - dy / l * o, oy + en[1] + dy * t + dx / l * o)
-        pen((0..12).map { by(.55f + it * .03f, off + (if (it % 2 == 0) 5 else -5)) }); rest(300); assertEquals("a line along it", n1 + 1, marks().size); assertEquals(4, pts().size); shot("h09_along")
-        drag(by(.5f, 0f), by(.5f, -140f)); rest(300); assertTrue("the finger moves the ruler", ui { plot.ends() }[1] != en[1]); assertEquals(n1 + 1, marks().size)
+        pen((0..12).map { by(.55f + it * .03f, off + (if (it % 2 == 0) 5 else -5)) }); rest(300); assertEquals("a line along it", n1 + 1, total()); assertEquals(4, pts().size); shot("h09_along")
+        drag(by(.5f, 0f), by(.5f, -140f)); rest(300); assertTrue("the finger moves the ruler", ui { plot.ends() }[1] != en[1]); assertEquals(n1 + 1, total())
         tile(R.string.tool_calc); shot("h10_calc"); tile(R.string.tool_calc); tile(R.string.tool_disc); shot("h11_disc"); tile(R.string.tool_disc); tile(R.string.tool_wind); shot("h12_wind"); tile(R.string.tool_wind); tile(R.string.tool_ruler); assertEquals("put away", null, anywhere<View> { it is PlotterSheet })
         // Folded away, the pen writes on.
         tap(await<View>("shrink", key(R.string.pen_fold))); rest(900); shot("h13_small"); val dp = act.resources.displayMetrics.density; assertTrue("small: ${box(tray)}", box(tray).height() < 70 * dp && box(tray).width() < 70 * dp)
-        val n2 = marks().size; pen((0..12).map { on(.6 + it * .02, .7 + .02 * Math.sin(it * .9)) }); rest(300); assertEquals("it still writes", n2 + 1, marks().size)
+        val n2 = total(); pen((0..12).map { on(.6 + it * .02, .7 + .02 * Math.sin(it * .9)) }); rest(300); assertEquals("it still writes", n2 + 1, total())
         val was = box(tray); drag(p(was.exactCenterX(), was.exactCenterY()), p(box(act.window.decorView).width() - 200, 500)); rest(500); assertTrue("it lies where it is put", box(tray).left > was.left + 300); shot("h14_dragged"); assertTrue(ui { tray.small })
         tap(tray); rest(900); assertTrue("back whole", box(tray).height() > 300 * dp || box(tray).width() > 300 * dp); shot("h15_back")
         prefs.edit().remove("tray_spot").commit(); ui { act.finish() }
