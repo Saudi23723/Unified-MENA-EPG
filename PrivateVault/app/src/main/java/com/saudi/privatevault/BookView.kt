@@ -40,6 +40,8 @@ class BookView(ctx: Context) : ZoomImageView(ctx) {
     var touched = 0; private set
     /** Other pages lie open now. */
     var onTurned: ((Int) -> Unit)? = null
+    /** The book took its size, and with it one page or two. */
+    var onLaid: (() -> Unit)? = null
 
     private val ready = HashMap<Int, Bitmap>()
     private val asked = HashSet<Int>()
@@ -61,7 +63,7 @@ class BookView(ctx: Context) : ZoomImageView(ctx) {
 
     /** Opens the book at a page. */
     fun show(page: Int) {
-        if (width == 0 || height == 0 || count == 0) { first = page.coerceAtLeast(0); return }
+        if (width == 0 || height == 0 || count == 0) { first = page.coerceAtLeast(0); touched = first; return }
         moving?.cancel(); drag = 0f; per = openFor(width, height)
         val to = page.coerceIn(0, count - 1).let { it - it % per }
         first = to; touched = page.coerceIn(0, count - 1); settle()
@@ -72,7 +74,7 @@ class BookView(ctx: Context) : ZoomImageView(ctx) {
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
-        if (w > 0 && h > 0 && count > 0) { reset(); post { show(first) } }
+        if (w > 0 && h > 0 && count > 0) { reset(); post { show(maxOf(first, touched)); onLaid?.invoke() } }
     }
 
     /** What lies open is on the screen, sharp; what comes before and after it waits. */

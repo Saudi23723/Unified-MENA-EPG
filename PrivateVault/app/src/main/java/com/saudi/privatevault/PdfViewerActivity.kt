@@ -98,6 +98,7 @@ class PdfViewerActivity : BaseActivity(), NeonHost {
         v.marksOn = { marks.on(it) }
         v.ribbonOn = { p -> bookmarks.firstOrNull { it.page == p }?.let { BookmarkGroups.color(this, it.group) } }
         v.onTurned = { pageIndex = it; labels() }
+        v.onLaid = { if (booking()) labels() }
         v.onSwipe = { v.turn(it) }
         v.onTapAt = { x, y -> v.pageAt(x, y)?.let { (p, fx, fy) -> tapped(p, fx, fy) } ?: toggleChrome() }
         // Words are chosen, and written on, on the page alone.
