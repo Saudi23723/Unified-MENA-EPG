@@ -24,11 +24,6 @@
     <display-name lang="en">Hub Premier 6</display-name>
     <icon src="https://poster.starhubgo.com/Linear_Channels2/226_1920x1080_HTV.png?w=272" />
   </channel>
-  <programme start="20261225213000 +0000" stop="20261225223000 +0000" channel="HubPremier1.sg">
-    <title lang="en">WELCOME TO THE WEEKEND - THU 24 DEC</title>
-    <desc lang="en">Light-hearted, inclusive and entertaining, Welcome to the Weekend is the show that kicks off the Premier League Weekend. We will focus on the football, but also on the lifestyle topics that footballers and fans love - food, fashion, music, movies and much, much more.</desc>
-    <category lang="en">Sport</category>
-  </programme>
   <programme start="20261225223000 +0000" stop="20261225230000 +0000" channel="HubPremier1.sg">
     <title lang="en">PL STORIES</title>
     <desc lang="en">As Sol Campbell becomes one of the newest inductees into the Premier League Hall of Fame, we celebrate the remarkable career of one of England's greatest ever defenders. With 503 Premier League appearances and two league titles, including Arsenal's historic Invincibles campaign, Campbell reflects on the defining moments, challenges and triumphs of his career as he takes his place among the Premier League's all-time greats.</desc>
@@ -654,6 +649,11 @@
     <desc lang="en">Live match action from the latest match round of the Premier League, with insight, analysis, and reaction from our expert panel of studio guests.</desc>
     <category lang="en">Sport</category>
   </programme>
+  <programme start="20261229221500 +0000" stop="20261229230000 +0000" channel="HubPremier1.sg">
+    <title lang="en">PREMIER LEAGUE LIVE</title>
+    <desc lang="en">Highlight match action from the Premier League's 2026/27 season.</desc>
+    <category lang="en">Sport</category>
+  </programme>
   <programme start="20261225220000 +0000" stop="20261226040000 +0000" channel="HubPremier2.sg">
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
@@ -968,6 +968,10 @@
   <programme start="20261229200500 +0000" stop="20261229221500 +0000" channel="HubPremier3.sg">
     <title lang="en">Everton vs Manchester City (MW18)</title>
     <desc lang="en">Premier League 2026/27 · The 35th season of the Premier League sees Arsenal defend its title against a host of teams keen for glory themselves. 20 teams are in the mix but only 1 champion will emerge ultimately.</desc>
+    <category lang="en">Sport</category>
+  </programme>
+  <programme start="20261229221500 +0000" stop="20261230040000 +0000" channel="HubPremier3.sg">
+    <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
   <programme start="20261225220000 +0000" stop="20261226040000 +0000" channel="HubPremier4.sg">
