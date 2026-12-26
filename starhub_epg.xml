@@ -24,11 +24,6 @@
     <display-name lang="en">Hub Premier 6</display-name>
     <icon src="https://poster.starhubgo.com/Linear_Channels2/226_1920x1080_HTV.png?w=272" />
   </channel>
-  <programme start="20261225193000 +0000" stop="20261225200000 +0000" channel="HubPremier1.sg">
-    <title lang="en">THE BIG INTERVIEW</title>
-    <desc lang="en">The Big Interview sits down with Jurrien and Quinten Timber, the Dutch twins making a name for themselves in the Premier League. The brothers discuss growing up in Utrecht, their journey together at Feyenoord and then Ajax, before eventually splitting and furthering their careers at different clubs. The Dutch internationals talk about their family?s football culture and how they?ve remained close and supported each other throughout their lives.</desc>
-    <category lang="en">Sport</category>
-  </programme>
   <programme start="20261225200000 +0000" stop="20261225210000 +0000" channel="HubPremier1.sg">
     <title lang="en">FANZONE - THU 24 DEC</title>
     <desc lang="en">This is the show that puts international fans at the heart of the Premier League conversation. We connect with fans from around the world as they share their views on their teams and favourite players.</desc>
@@ -973,6 +968,11 @@
   </programme>
   <programme start="20261229160000 +0000" stop="20261229200500 +0000" channel="HubPremier3.sg">
     <title lang="en">End of Transmission</title>
+    <category lang="en">Sport</category>
+  </programme>
+  <programme start="20261229200500 +0000" stop="20261229221500 +0000" channel="HubPremier3.sg">
+    <title lang="en">Everton vs Manchester City (MW18)</title>
+    <desc lang="en">Premier League 2026/27 · The 35th season of the Premier League sees Arsenal defend its title against a host of teams keen for glory themselves. 20 teams are in the mix but only 1 champion will emerge ultimately.</desc>
     <category lang="en">Sport</category>
   </programme>
   <programme start="20261225160000 +0000" stop="20261225220000 +0000" channel="HubPremier4.sg">
