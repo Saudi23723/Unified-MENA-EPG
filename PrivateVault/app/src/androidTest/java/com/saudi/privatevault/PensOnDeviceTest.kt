@@ -872,7 +872,7 @@ class PensOnDeviceTest {
         wait(VideoNotes.State.FAIL, 120); rest(1200); shot("n03_share_used"); assertTrue(job().step, job().step.contains("free share")); assertEquals(listOf("first", "second"), t.seen.toList())
         assertEquals("the first draft is the lighter model's", "gemini-flash-lite-latest", t.asked[0]); assertEquals("the check is the better one's", "gemini-flash-latest", t.asked[1]); t.poor = false; t.thin = true; tap(await<View>("go on", words("Go on"))); wait(VideoNotes.State.DONE, 180); rest(1500); shot("n04_ready")
         note("asked: ${t.seen}, pictures ${t.pics}, sound ${t.sound}"); assertEquals(listOf("first", "second", "first", "second", "sheet", "review"), t.seen.toList().take(6)); assertEquals(8, t.pics); assertEquals(2, t.sound)
-        val pdf = VaultStore.fileOf(VaultStore.item(job().pdf)!!); assertEquals(items[0].folderId, VaultStore.item(job().pdf)!!.folderId)
+        val pdf = VaultStore.fileOf(VaultStore.item(job().pdf)!!); assertEquals("${NoteShelf.BIG} / Turns", ui { VaultStore.pathOf(VaultStore.item(job().pdf)!!.folderId) })
         val said = com.tom_roush.pdfbox.pdmodel.PDDocument.load(pdf).use { d -> note("pages ${d.numberOfPages}, ${pdf.length() / 1024} KB"); com.tom_roush.pdfbox.text.PDFTextStripper().getText(d).replace(Regex("\\s+"), " ") }
         for (w in listOf("What makes an airplane turn", "Worked problems", "68.6 seconds", "Skyhawk", "C172", "Everything that was said", "FAA-H-8083-25C, Figure 5-53", "From the video at 6:40", "lighter", "1 / ")) assertTrue("in the PDF: $w", said.contains(w))
         android.graphics.pdf.PdfRenderer(android.os.ParcelFileDescriptor.open(pdf, android.os.ParcelFileDescriptor.MODE_READ_ONLY)).use { r -> for (i in 0 until minOf(r.pageCount, 5)) r.openPage(i).use { p ->
@@ -923,7 +923,7 @@ class PensOnDeviceTest {
         ui { VaultStore.folder(five.folderId)!!.name = "Sportys"; six.folderId = mine.id; VaultStore.save() }; val n = VaultStore.folders.size; tidy(); assertEquals("${NoteShelf.BIG} / Sportys", name(five)); assertEquals("My favourites", name(six)); assertEquals("no new folders", n, VaultStore.folders.size)
         // Another folder of the same name keeps its own.
         val x = pdf("Crosswind", null); done("laptop:c10", "Crosswind", null, x); NoteShelf.cloud = { LaptopClient.Index("cloud", listOf(f("d", "Landings", "a")), listOf(v("c10", "d")), emptySet()) }; tidy(); assertEquals("${NoteShelf.BIG} / Landings (2)", name(x))
-        NoteShelf.cloud = was; ctx.startActivity(Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)); rest(2500); shot("s01_files")
+        NoteShelf.cloud = was; ctx.startActivity(Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)); rest(5000); anywhere<View>(words("Later"))?.let { tap(it); rest(800) }; shot("s01_files")
         anywhere<View>(words(NoteShelf.BIG))?.let { tap(it); rest(1200); shot("s02_big") }; anywhere<View>(words("Sportys"))?.let { tap(it); rest(1200); shot("s03_group") }
         VideoNotes.jobs.clear(); VideoNotes.save(ctx)
     }
