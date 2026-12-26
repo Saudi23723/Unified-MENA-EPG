@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-26T08:09:37.607Z",
+  "updated_at": "2026-12-26T08:14:45.118Z",
   "source": "Open-Meteo",
   "cities": [
     {
@@ -292,80 +292,9 @@
       "latitude": 51.5074,
       "longitude": -0.1278,
       "temperature_c": 12.2,
-      "humidity": 82,
-      "wind_speed": 18.7,
+      "humidity": 83,
+      "wind_speed": 19.4,
       "rain_chance": 0,
-      "condition": "غائم",
-      "weather_code": 3,
-      "observed_at": "2026-12-26T08:00",
-      "feels_c": 9.3,
-      "utc_offset": 0,
-      "days": [
-        {
-          "date": "2026-12-26",
-          "code": 61,
-          "max": 13.2,
-          "min": 6.2,
-          "rain": 100
-        },
-        {
-          "date": "2026-12-27",
-          "code": 3,
-          "max": 11.5,
-          "min": 5.7,
-          "rain": 8
-        },
-        {
-          "date": "2026-12-28",
-          "code": 3,
-          "max": 11.3,
-          "min": 7.6,
-          "rain": 2
-        },
-        {
-          "date": "2026-12-29",
-          "code": 51,
-          "max": 11.0,
-          "min": 7.4,
-          "rain": 53
-        },
-        {
-          "date": "2026-12-30",
-          "code": 61,
-          "max": 10.3,
-          "min": 4.5,
-          "rain": 69
-        },
-        {
-          "date": "2026-12-31",
-          "code": 3,
-          "max": 7.1,
-          "min": 3.9,
-          "rain": 8
-        },
-        {
-          "date": "2027-01-01",
-          "code": 51,
-          "max": 6.0,
-          "min": 2.6,
-          "rain": 39
-        }
-      ],
-      "today_max": 13.2,
-      "today_min": 6.2,
-      "sunrise": "08:05",
-      "sunset": "15:56",
-      "uv": 0
-    },
-    {
-      "city": "مانشستر",
-      "country": "بريطانيا",
-      "latitude": 53.4808,
-      "longitude": -2.2426,
-      "temperature_c": 12.5,
-      "humidity": 79,
-      "wind_speed": 21.2,
-      "rain_chance": 7,
       "condition": "غائم",
       "weather_code": 3,
       "observed_at": "2026-12-26T08:00",
@@ -375,55 +304,126 @@
         {
           "date": "2026-12-26",
           "code": 61,
-          "max": 12.9,
-          "min": 5.4,
+          "max": 13.1,
+          "min": 6.7,
           "rain": 100
         },
         {
           "date": "2026-12-27",
-          "code": 53,
-          "max": 11.0,
-          "min": 5.5,
+          "code": 3,
+          "max": 11.2,
+          "min": 5.6,
+          "rain": 8
+        },
+        {
+          "date": "2026-12-28",
+          "code": 3,
+          "max": 10.6,
+          "min": 8.0,
+          "rain": 2
+        },
+        {
+          "date": "2026-12-29",
+          "code": 3,
+          "max": 10.5,
+          "min": 7.5,
+          "rain": 53
+        },
+        {
+          "date": "2026-12-30",
+          "code": 63,
+          "max": 10.3,
+          "min": 5.2,
+          "rain": 69
+        },
+        {
+          "date": "2026-12-31",
+          "code": 51,
+          "max": 7.8,
+          "min": 3.7,
+          "rain": 8
+        },
+        {
+          "date": "2027-01-01",
+          "code": 3,
+          "max": 6.5,
+          "min": 3.7,
+          "rain": 39
+        }
+      ],
+      "today_max": 13.1,
+      "today_min": 6.7,
+      "sunrise": "08:05",
+      "sunset": "15:56",
+      "uv": 0
+    },
+    {
+      "city": "مانشستر",
+      "country": "بريطانيا",
+      "latitude": 53.4808,
+      "longitude": -2.2426,
+      "temperature_c": 12.6,
+      "humidity": 78,
+      "wind_speed": 20.9,
+      "rain_chance": 7,
+      "condition": "غائم",
+      "weather_code": 3,
+      "observed_at": "2026-12-26T08:00",
+      "feels_c": 9.3,
+      "utc_offset": 0,
+      "days": [
+        {
+          "date": "2026-12-26",
+          "code": 63,
+          "max": 12.8,
+          "min": 5.8,
+          "rain": 100
+        },
+        {
+          "date": "2026-12-27",
+          "code": 51,
+          "max": 10.9,
+          "min": 5.8,
           "rain": 100
         },
         {
           "date": "2026-12-28",
           "code": 51,
-          "max": 10.8,
-          "min": 6.8,
+          "max": 10.9,
+          "min": 7.1,
           "rain": 59
         },
         {
           "date": "2026-12-29",
           "code": 61,
-          "max": 9.4,
-          "min": 6.8,
+          "max": 8.8,
+          "min": 7.0,
           "rain": 73
         },
         {
           "date": "2026-12-30",
-          "code": 53,
-          "max": 7.6,
-          "min": 3.2,
+          "code": 61,
+          "max": 8.2,
+          "min": 2.6,
           "rain": 92
         },
         {
           "date": "2026-12-31",
-          "code": 53,
-          "max": 6.2,
-          "min": 3.2,
+          "code": 55,
+          "max": 5.0,
+          "min": 2.6,
           "rain": 78
         },
         {
           "date": "2027-01-01",
-          "code": 51,
-          "max": 5.3,
-          "min": 1.4,
+          "code": 3,
+          "max": 5.0,
+          "min": 3.8,
           "rain": 52
         }
       ],
-      "today_max": 12.9,
-      "today_min": 5.4,
+      "today_max": 12.8,
+      "today_min": 5.8,
       "sunrise": "08:24",
       "sunset": "15:54",
       "uv": 0
