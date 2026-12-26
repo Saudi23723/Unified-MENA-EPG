@@ -32,8 +32,8 @@ object HomePictures {
 
     fun has(item: VaultItem) = item.kind == Kind.VIDEO && !item.isLink || item.kind == Kind.PDF || item.kind == Kind.IMAGE
 
-    /** Shows the picture of [item]; [none] runs when it has none. */
-    fun into(v: ImageView, item: VaultItem, none: () -> Unit = {}) {
+    /** Shows the picture of [item]; [none] runs when it has none, [made] when it was made only now (a document's pages are counted then). */
+    fun into(v: ImageView, item: VaultItem, made: () -> Unit = {}, none: () -> Unit = {}) {
         v.tag = item.id; v.setImageDrawable(null)
         cache.get(item.id)?.let { v.setImageBitmap(it); return }
         if (!has(item) || item.id in without) { small(v, item, none); return }
@@ -42,12 +42,13 @@ object HomePictures {
             // Scrolled away before its turn came.
             if (v.tag != item.id) return@execute
             val big = VaultStore.bigThumbOf(item)
-            if (!big.exists()) {
+            val new = !big.exists()
+            if (new) {
                 BitmapFactory.decodeFile(VaultStore.thumbOf(item).path)?.let { s -> main.post { if (v.tag == item.id && v.drawable == null) v.setImageBitmap(s) } }
                 make(ctx, item, big)
             }
             val b = if (big.exists()) BitmapFactory.decodeFile(big.path) else null
-            if (b != null) { cache.put(item.id, b); main.post { if (v.tag == item.id) v.setImageBitmap(b) } }
+            if (b != null) { cache.put(item.id, b); main.post { if (v.tag == item.id) { v.setImageBitmap(b); if (new) made() } } }
             else { without += item.id; main.post { if (v.tag == item.id && v.drawable == null) small(v, item, none) } }
         }
     }
@@ -116,13 +117,14 @@ object HomePictures {
             val k = 900f / map.width
             Bitmap.createBitmap(900, (map.height * k).toInt(), Bitmap.Config.RGB_565).also { val c = Canvas(it); c.scale(k, k); map.draw(c) }
         } catch (e: Throwable) { return }
+        // A map left before its chart came is no picture of it.
+        if (!lively(b)) return
+        // The screen under it shows at once, before the file is written.
+        mapPic = b
         val ctx = map.context.applicationContext
         pool.execute {
-            // A map left before its chart came is no picture of it.
-            if (!lively(b)) return@execute
             val f = mapFile(ctx); val part = File(f.path + ".part")
-            try { part.outputStream().use { b.compress(Bitmap.CompressFormat.JPEG, 82, it) }; part.renameTo(f) } catch (e: Exception) { part.delete(); return@execute }
-            main.post { mapPic = b }
+            try { part.outputStream().use { b.compress(Bitmap.CompressFormat.JPEG, 82, it) }; part.renameTo(f) } catch (e: Exception) { part.delete() }
         }
     }
 

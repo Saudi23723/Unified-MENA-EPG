@@ -354,13 +354,16 @@ class HomeScreen(private val act: Activity, private val on: Hooks) {
 
     private fun bookCard(item: VaultItem) = LinearLayout(act).apply {
         tag = "home_book"; gravity = Gravity.CENTER_VERTICAL; background = press(card, 18); setPadding(dp(12), dp(10), dp(14), dp(10))
-        addView(Framed(0f, 6).apply { addView(ImageView(act).apply { scaleType = ImageView.ScaleType.CENTER_CROP; HomePictures.into(this, item) { setImageDrawable(tinted(R.drawable.ic_home_docs, dim)) } }, FrameLayout.LayoutParams(-1, -1)) }, LinearLayout.LayoutParams(dp(66), dp(86)))
-        addView(LinearLayout(act).apply { orientation = LinearLayout.VERTICAL
+        val words = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL }
+        fun write() = words.run { removeAllViews()
             val page = Seen.page(act, item.id) + 1; val of = Seen.pages(act, item.id)
             addView(text(title(item), 14.5f, ink, true).apply { maxLines = 2; ellipsize = TextUtils.TruncateAt.END })
             addView(text(if (of >= page) act.getString(R.string.home_page_of, page, of) else act.getString(R.string.home_page, page), 13f, dim).apply { setPadding(0, dp(2), 0, 0) })
             if (of >= page) addView(Bar(page.toFloat() / of, going, line), LinearLayout.LayoutParams(-1, dp(4)).apply { topMargin = dp(8) })
-        }, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(14) })
+        }
+        write()
+        addView(Framed(0f, 6).apply { addView(ImageView(act).apply { scaleType = ImageView.ScaleType.CENTER_CROP; HomePictures.into(this, item, { write() }) { setImageDrawable(tinted(R.drawable.ic_home_docs, dim)) } }, FrameLayout.LayoutParams(-1, -1)) }, LinearLayout.LayoutParams(dp(66), dp(86)))
+        addView(words, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(14) })
         val e = Entry.FileEntry(item, null); setOnClickListener { on.open(e) }; setOnLongClickListener { on.menu(e, it); true }
     }
 
