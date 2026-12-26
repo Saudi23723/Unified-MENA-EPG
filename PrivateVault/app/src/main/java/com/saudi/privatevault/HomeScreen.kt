@@ -93,6 +93,13 @@ class HomeScreen(private val act: Activity, private val on: Hooks, private val f
         class Head(val title: Int, val sort: Boolean) : Row()
         class Card(val entry: Entry) : Row()
         class Empty(val text: Int) : Row()
+        // The documents on their shelves.
+        class Shelves(val all: List<DocShelves.Shelf>) : Row()
+        class Now(val items: List<VaultItem>) : Row()
+        class ShelfHead(val title: String, val note: String, val all: Int, val go: DocShelves.Shelf?) : Row()
+        class Shelved(val group: DocShelves.Group) : Row()
+        class Stack(val group: DocShelves.Group) : Row()
+        class Part(val entry: Entry.FileEntry, val book: DocShelves.Book) : Row()
     }
 
     val root = FrameLayout(act)
@@ -109,6 +116,9 @@ class HomeScreen(private val act: Activity, private val on: Hooks, private val f
     private lateinit var grid: GridLayoutManager
     private lateinit var field: EditText
     private val adapter = Cards()
+    /** The documents: the one shelf looked at, and the book whose files are laid out. */
+    private var shelf: DocShelves.Shelf? = null
+    private var stack: String? = null
 
     // ---- colours: a dark desk, or a light one by day ----
     private val ground get() = EfbUi.pick(0xFF0D0F12.toInt(), 0xFFF1F3F6.toInt())
@@ -133,6 +143,7 @@ class HomeScreen(private val act: Activity, private val on: Hooks, private val f
     private val room get() = screen - (if (wide) 236 else if (rail) 80 else 0) - 2 * EDGE
     private val folderCols get() = (room / 185f).roundToInt().coerceIn(2, 8)
     private val videoCols get() = (room / 300f).roundToInt().coerceIn(2, 6)
+    private val airCols get() = (room / 240f).roundToInt().coerceIn(2, 6)
     private val coverCols get() = (room / 178f).roundToInt().coerceIn(2, 9)
 
     // ---- the frame ----
@@ -144,9 +155,9 @@ class HomeScreen(private val act: Activity, private val on: Hooks, private val f
         field = searchField()
         list = RecyclerView(act).apply {
             clipToPadding = false; itemAnimator = null; id = R.id.list
-            grid = GridLayoutManager(act, lcm(lcm(folderCols, videoCols), coverCols)).apply {
+            grid = GridLayoutManager(act, lcm(lcm(lcm(folderCols, videoCols), coverCols), airCols)).apply {
                 spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
-                    override fun getSpanSize(position: Int): Int { val n = grid.spanCount; return when (this@HomeScreen.adapter.getItemViewType(position)) { DIR -> n / folderCols; VIDEO -> n / videoCols; COVER, PICTURE -> n / coverCols; else -> n } }
+                    override fun getSpanSize(position: Int): Int { val n = grid.spanCount; return when (this@HomeScreen.adapter.getItemViewType(position)) { DIR -> n / folderCols; VIDEO -> n / videoCols; COVER, PICTURE, BOOK -> n / coverCols; AIR -> n / airCols; else -> n } }
                 }
             }
             layoutManager = grid; adapter = this@HomeScreen.adapter
@@ -188,8 +199,8 @@ class HomeScreen(private val act: Activity, private val on: Hooks, private val f
     /** The kind of files shown is lit at the side. */
     private fun mark() { for ((id, v) in marks) { v.isSelected = id == filter; v.background = press(if (id == filter) lit else null, 12) } }
 
-    private fun pick(id: Int) { filter = id; mark(); on.changed() }
-    fun showAll() { filter = R.id.chip_all; mark() }
+    private fun pick(id: Int) { filter = id; shelf = null; stack = null; mark(); on.changed() }
+    fun showAll() { shelf = null; stack = null; filter = R.id.chip_all; mark() }
 
     private fun entry(p: Place): View = LinearLayout(act).apply {
         orientation = LinearLayout.HORIZONTAL; gravity = if (rail) Gravity.CENTER else Gravity.CENTER_VERTICAL; setPadding(if (rail) 0 else dp(12), 0, if (rail) 0 else dp(8), 0)
@@ -273,6 +284,8 @@ class HomeScreen(private val act: Activity, private val on: Hooks, private val f
     /** Back: first out of a search, then out of a kind of files. */
     fun back(): Boolean {
         if (query.isNotEmpty()) { clearSearch(); return true }
+        if (stack != null) { stack = null; return true }
+        if (shelf != null) { shelf = null; return true }
         if (filter != R.id.chip_all) { showAll(); return true }
         return false
     }
@@ -283,16 +296,20 @@ class HomeScreen(private val act: Activity, private val on: Hooks, private val f
     /** Lays out [entries], the folders first; [folder] is the one that is open. */
     fun show(folder: Folder?, entries: List<Entry>, nothing: Int = R.string.empty) {
         counted.clear()
-        val now = "${folder?.id}|$filter|${query.isNotBlank()}"
+        val shelves = !far && folder == null && filter == R.id.chip_docs && query.isBlank() && entries.isNotEmpty()
+        val now = "${folder?.id}|$filter|${query.isNotBlank()}" + if (shelves) "|$shelf|$stack" else ""
         val out = ArrayList<Row>(); val plain = folder == null && !deeper
         if (plain && (!far || lately().isNotEmpty())) out += Row.Hero
         if (folder != null && query.isBlank()) out += Row.Top(folder)
         val dirs = entries.filterIsInstance<Entry.FolderEntry>(); val files = entries.filterIsInstance<Entry.FileEntry>()
         val groups = listOf(R.string.filter_video to files.filter { it.item.kind == Kind.VIDEO }, R.string.filter_docs to files.filter { it.item.kind == Kind.PDF },
             R.string.filter_images to files.filter { it.item.kind == Kind.IMAGE }, R.string.home_other to files.filter { it.item.kind !in setOf(Kind.VIDEO, Kind.PDF, Kind.IMAGE) }).filter { it.second.isNotEmpty() }
+        if (shelves) shelve(files, out)
+        else {
         val heads = plain || groups.size + (if (dirs.isEmpty()) 0 else 1) > 1
         if (dirs.isNotEmpty()) { if (heads) out += Row.Head(R.string.home_folders, false); dirs.mapTo(out) { Row.Card(it) } }
         for ((k, g) in groups.withIndex()) { if (heads) out += Row.Head(g.first, k == 0 && (folder == null || query.isNotBlank())); g.second.mapTo(out) { Row.Card(it) } }
+        }
         if (entries.isEmpty()) out += Row.Empty(if (query.isNotBlank()) R.string.empty_search else nothing)
         val moved = now != key
         if (moved && key.isNotEmpty()) places[key] = grid.onSaveInstanceState()
@@ -301,24 +318,64 @@ class HomeScreen(private val act: Activity, private val on: Hooks, private val f
         if (moved) { val was = places.remove(now); if (was != null && folder == null) grid.onRestoreInstanceState(was) else grid.scrollToPositionWithOffset(0, 0) }
     }
 
+    /** The documents by what they are: what is being read, then a shelf of each kind. */
+    private fun shelve(entries: List<Entry.FileEntry>, out: ArrayList<Row>) {
+        val all = DocShelves.groups(entries)
+        stack?.let { k -> val g = all.values.flatten().firstOrNull { it.book.key == k }
+            if (g != null && g.files.size > 1) { out += Row.Stack(g); g.files.mapTo(out) { Row.Part(it.first, it.second) }; return }; stack = null }
+        if (shelf !in all) shelf = null
+        out += Row.Shelves(all.keys.toList())
+        if (shelf == null) Seen.lastBooks(act, if (room >= 780) 3 else 2).takeIf { it.isNotEmpty() }?.let { out += Row.ShelfHead(act.getString(R.string.shelf_now), "", 0, null); out += Row.Now(it) }
+        for ((s, groups) in all) {
+            if (shelf != null && s != shelf) continue
+            val most = if (shelf != null) Int.MAX_VALUE else when (s) { DocShelves.Shelf.AIRPORTS -> airCols * 2; DocShelves.Shelf.NOTES -> coverCols; else -> coverCols * 2 }
+            // One shelf looked at: its name is on its key already, and the notes stand by their folders.
+            var under: String? = null
+            if (s != DocShelves.Shelf.NOTES || shelf == null) out += Row.ShelfHead(act.getString(s.title), if (s == DocShelves.Shelf.AIRPORTS) valid(groups) else "", if (groups.size > most) groups.size else 0, s)
+            for (g in groups.take(most)) {
+                if (s == DocShelves.Shelf.NOTES && shelf != null) { val f = VaultStore.folder(g.files[0].first.item.folderId)?.name ?: act.getString(s.title); if (f != under) { under = f; out += Row.ShelfHead(f, "", 0, null) } }
+                val e = g.one
+                // What is no PDF has no cover: a line of its own.
+                out += if (s != DocShelves.Shelf.AIRPORTS && e != null && e.item.kind != Kind.PDF) Row.Card(e) else Row.Shelved(g)
+            }
+        }
+    }
+
+    private fun day(d: java.time.LocalDate): String { val l = act.resources.configuration.locales[0]; return d.format(java.time.format.DateTimeFormatter.ofPattern(android.text.format.DateFormat.getBestDateTimePattern(l, "dMMM"), l)) }
+    private fun over(b: DocShelves.Book) = DocShelves.ends(b)?.isAfter(java.time.LocalDate.now()) == false
+    /** The day the airports' pages end, when all are of one edition. */
+    private fun valid(g: List<DocShelves.Group>): String = g.mapNotNull { DocShelves.ends(it.book) }.distinct().singleOrNull()?.takeIf { it.isAfter(java.time.LocalDate.now()) }?.let { act.getString(R.string.shelf_valid, day(it)) } ?: ""
+
+    /** What is said under a book: its chapters, or the page one is on, or how many it has. */
+    private fun about(g: DocShelves.Group): String {
+        val e = g.one; if (e != null) return listOfNotNull(part(g.book).ifEmpty { null }, progress(e.item)).joinToString(" · ")
+        val c = g.files.mapNotNull { it.second.chapter }.distinct()
+        return if (c.size == g.files.size) act.getString(R.string.shelf_chapter_list, c.joinToString(", ")) else g.files.map { part(it.second) }.filter { it.isNotEmpty() }.distinct().joinToString(", ").ifEmpty { Formatter.formatShortFileSize(act, g.files.sumOf { it.first.item.size }) }
+    }
+    private fun part(b: DocShelves.Book) = b.chapter?.let { act.getString(R.string.shelf_chapter, it) } ?: b.part
+    private fun progress(i: VaultItem): String { val at = Seen.page(act, i.id) + 1; val of = Seen.pages(act, i.id)
+        return if (at > 1) (if (of >= at) act.getString(R.string.home_page_of, at, of) else act.getString(R.string.home_page, at)) else if (of > 1) act.getString(R.string.shelf_pages, of) else Formatter.formatShortFileSize(act, i.size) }
+
     fun forget(id: String) = HomePictures.forget(id)
 
     private inner class Holder(v: View) : RecyclerView.ViewHolder(v)
     private inner class Cards : RecyclerView.Adapter<Holder>() {
         override fun getItemCount() = rows.size
         override fun getItemViewType(position: Int) = when (val r = rows[position]) {
-            is Row.Hero -> HERO; is Row.Top -> TOP; is Row.Head -> HEAD; is Row.Empty -> EMPTY
+            is Row.Hero -> HERO; is Row.Top -> TOP; is Row.Head -> HEAD; is Row.Empty -> EMPTY; is Row.Shelves -> TOP; is Row.Now -> NOW; is Row.ShelfHead -> HEAD; is Row.Stack -> TOP; is Row.Part -> PLAIN
+            is Row.Shelved -> if (r.group.book.shelf == DocShelves.Shelf.AIRPORTS) AIR else BOOK
             is Row.Card -> when (r.entry) { is Entry.FolderEntry -> DIR; is Entry.FileEntry -> when (r.entry.item.kind) { Kind.VIDEO -> VIDEO; Kind.PDF -> COVER; Kind.IMAGE -> PICTURE; else -> PLAIN } }
         }
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder = Holder(when (viewType) {
-            DIR -> DirCard(); VIDEO -> FileCard(9f / 16f, 18); COVER -> FileCard(1f / .775f, 8); PICTURE -> FileCard(1f, 14)
+            DIR -> DirCard(); VIDEO -> FileCard(9f / 16f, 18); COVER -> FileCard(1f / .775f, 8); PICTURE -> FileCard(1f, 14); BOOK -> BookCard()
             else -> FrameLayout(act)
         }.apply { layoutParams = RecyclerView.LayoutParams(-1, -2) })
         override fun onBindViewHolder(h: Holder, position: Int) {
             val v = h.itemView
             when (val r = rows[position]) {
                 is Row.Card -> { when (v) { is DirCard -> v.bind(r.entry as Entry.FolderEntry); is FileCard -> v.bind(r.entry as Entry.FileEntry); is FrameLayout -> { v.removeAllViews(); v.addView(plainRow(r.entry as Entry.FileEntry)) } } }
-                else -> { v as FrameLayout; v.removeAllViews(); v.addView(when (r) { is Row.Hero -> hero(); is Row.Top -> top(r.folder); is Row.Head -> head(r); is Row.Empty -> text(act.getString(r.text), 16f, dim).apply { gravity = Gravity.CENTER; setPadding(dp(24), dp(70), dp(24), dp(40)) }; else -> View(act) }, FrameLayout.LayoutParams(-1, -2)) }
+                is Row.Shelved -> if (v is BookCard) v.bind(r.group) else { v as FrameLayout; v.removeAllViews(); v.addView(airport(r.group)) }
+                else -> { v as FrameLayout; v.removeAllViews(); v.addView(when (r) { is Row.Hero -> hero(); is Row.Top -> top(r.folder); is Row.Head -> head(r); is Row.Shelves -> shelfKeys(r.all); is Row.Now -> reading(r.items); is Row.ShelfHead -> shelfHead(r); is Row.Stack -> stackTop(r.group); is Row.Part -> partRow(r.entry, r.book); is Row.Empty -> text(act.getString(r.text), 16f, dim).apply { gravity = Gravity.CENTER; setPadding(dp(24), dp(70), dp(24), dp(40)) }; else -> View(act) }, FrameLayout.LayoutParams(-1, -2)) }
             }
         }
     }
@@ -385,17 +442,17 @@ class HomeScreen(private val act: Activity, private val on: Hooks, private val f
         val e = Entry.FileEntry(item, null); setOnClickListener { on.open(e) }; setOnLongClickListener { on.menu(e, it); true }
     }
 
-    private fun bookCard(item: VaultItem) = LinearLayout(act).apply {
+    private fun bookCard(item: VaultItem, book: DocShelves.Book? = null) = LinearLayout(act).apply {
         tag = "home_book"; gravity = Gravity.CENTER_VERTICAL; background = press(card, 18); setPadding(dp(12), dp(10), dp(14), dp(10))
         val words = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL }
         fun write() = words.run { removeAllViews()
             val page = Seen.page(act, item.id) + 1; val of = Seen.pages(act, item.id)
-            addView(text(title(item), 14.5f, ink, true).apply { maxLines = 2; ellipsize = TextUtils.TruncateAt.END })
-            addView(text(if (of >= page) act.getString(R.string.home_page_of, page, of) else act.getString(R.string.home_page, page), 13f, dim).apply { setPadding(0, dp(2), 0, 0) })
+            addView(text(book?.full ?: title(item), 14.5f, ink, true).apply { maxLines = 2; ellipsize = TextUtils.TruncateAt.END })
+            addView(text((book?.let { part(it) }?.takeIf { it.isNotEmpty() }?.let { "$it · " } ?: "") + if (of >= page) act.getString(R.string.home_page_of, page, of) else act.getString(R.string.home_page, page), 13f, dim).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.START; setPadding(0, dp(2), 0, 0) })
             if (of >= page) addView(Bar(page.toFloat() / of, going, line), LinearLayout.LayoutParams(-1, dp(4)).apply { topMargin = dp(8) })
         }
         write()
-        addView(Framed(0f, 6).apply { addView(ImageView(act).apply { scaleType = ImageView.ScaleType.CENTER_CROP; files.picture(this, item, { write() }) { setImageDrawable(tinted(R.drawable.ic_home_docs, dim)) } }, FrameLayout.LayoutParams(-1, -1)) }, LinearLayout.LayoutParams(dp(66), dp(86)))
+        addView(Framed(0f, 6).apply { addView(ImageView(act).apply { scaleType = ImageView.ScaleType.CENTER_CROP; val c = if (book != null && book.part.isNotEmpty()) cover(book.cover) else null; if (c != null) setImageResource(c) else files.picture(this, item, { write() }) { setImageDrawable(tinted(R.drawable.ic_home_docs, dim)) } }, FrameLayout.LayoutParams(-1, -1)) }, LinearLayout.LayoutParams(dp(66), dp(86)))
         addView(words, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(14) })
         val e = Entry.FileEntry(item, null); setOnClickListener { on.open(e) }; setOnLongClickListener { on.menu(e, it); true }
     }
@@ -482,6 +539,100 @@ class HomeScreen(private val act: Activity, private val on: Hooks, private val f
         addView(pill(R.drawable.ic_home_sort, R.string.sort, narrow) { on.sort() }, LinearLayout.LayoutParams(-2, dp(42)).apply { marginStart = dp(10) })
     }
 
+    // ---- the documents' shelves ----
+
+    private fun shelfKeys(all: List<DocShelves.Shelf>) = HorizontalScrollView(act).apply {
+        isHorizontalScrollBarEnabled = false; clipToPadding = false; setPadding(0, 0, 0, dp(6))
+        addView(LinearLayout(act).apply {
+            for (s in listOf(null) + all) { val at = s == shelf
+                addView(text(act.getString(s?.title ?: R.string.filter_all), 14f, if (at) ground else soft, true).apply { gravity = Gravity.CENTER; setPadding(dp(15), 0, dp(15), 0); background = press(if (at) ink else card, 11); isSelected = at; tag = "shelf_" + (s?.name ?: "ALL")
+                    setOnClickListener { shelf = s; on.changed() } }, LinearLayout.LayoutParams(-2, dp(40)).apply { marginEnd = dp(8) }) }
+        })
+    }
+
+    private fun shelfHead(r: Row.ShelfHead) = LinearLayout(act).apply {
+        gravity = Gravity.CENTER_VERTICAL; setPadding(0, dp(8), 0, dp(6)); minimumHeight = dp(44)
+        addView(text(r.title, 18f, ink, true).apply { typeface = BOLD; maxLines = 1; ellipsize = TextUtils.TruncateAt.END }, LinearLayout.LayoutParams(0, -2, 1f))
+        if (r.note.isNotEmpty() && room >= 540) addView(text(r.note, 13f, dim))
+        if (r.go == DocShelves.Shelf.MINE) addView(pill(R.drawable.ic_home_sort, R.string.sort) { on.sort() }, LinearLayout.LayoutParams(-2, dp(38)).apply { marginStart = dp(10) })
+        if (r.all > 0) addView(text(act.getString(R.string.shelf_all, r.all), 14f, going, true).apply { gravity = Gravity.CENTER; setPadding(dp(12), 0, dp(12), 0); background = press(null, 11); setOnClickListener { shelf = r.go; on.changed() } }, LinearLayout.LayoutParams(-2, dp(38)).apply { marginStart = dp(8) })
+    }
+
+    private fun reading(l: List<VaultItem>) = LinearLayout(act).apply {
+        val n = if (room >= 780) 3 else if (room >= 540) 2 else 1; orientation = if (n == 1) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
+        for ((i, b) in l.withIndex()) addView(bookCard(b, DocShelves.of(b.name, VaultStore.pathOf(b.folderId))), if (n == 1) LinearLayout.LayoutParams(-1, dp(108)).apply { if (i > 0) topMargin = dp(2 * GAP) } else LinearLayout.LayoutParams(0, dp(108), 1f).apply { if (i > 0) marginStart = dp(2 * GAP) })
+        if (n > l.size && n > 1) addView(View(act), LinearLayout.LayoutParams(0, 1, (n - l.size).toFloat()).apply { marginStart = dp(2 * GAP * (n - l.size)) })
+    }
+
+    /** An airport: its letters large, its name, and whether its page is still good. */
+    private fun airport(g: DocShelves.Group) = LinearLayout(act).apply {
+        val b = g.book; val e = g.files[0].first; val old = over(b)
+        gravity = Gravity.CENTER_VERTICAL; background = press(card, 18); setPadding(dp(16), dp(12), dp(14), dp(12)); layoutParams = FrameLayout.LayoutParams(-1, -2); tag = "air_" + b.title
+        addView(LinearLayout(act).apply { orientation = LinearLayout.VERTICAL
+            addView(text(b.title, 22f, ink, true).apply { typeface = BOLD; maxLines = 1; ellipsize = TextUtils.TruncateAt.END; textDirection = View.TEXT_DIRECTION_LTR })
+            addView(text(when { old -> act.getString(R.string.shelf_old, day(DocShelves.ends(b)!!)); b.region -> act.getString(R.string.shelf_book); else -> airports[b.title] ?: title(e.item) }, 13f, if (old) paint[0] else dim).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END }) }, LinearLayout.LayoutParams(0, -2, 1f))
+        if (b.edition != null && !old) addView(icon(R.drawable.ic_check, 0xFF2FB866.toInt()), LinearLayout.LayoutParams(dp(20), dp(20)).apply { marginStart = dp(8) })
+        contentDescription = e.item.name; setOnClickListener { on.open(e) }; setOnLongClickListener { on.menu(e, it); true }
+        if (airports.isEmpty() && !asked) { asked = true
+            Thread { val m = try { AviationData.airports(act.applicationContext).flatMap { a -> listOf(a.ident, a.icao).filter { it.isNotEmpty() }.map { it to spoken(a.name) } }.toMap() } catch (x: Exception) { emptyMap() }
+                act.runOnUiThread { if (m.isNotEmpty()) { airports = m; if (filter == R.id.chip_docs) adapter.notifyDataSetChanged() } } }.start() }
+    }
+    private var airports: Map<String, String> = emptyMap(); private var asked = false
+    /** "HENDERSON EXEC" as a name is written. */
+    private fun spoken(s: String) = if (s.any { it.isLowerCase() }) s else s.lowercase().split(' ').joinToString(" ") { w -> w.split('/').joinToString("/") { it.replaceFirstChar { c -> c.uppercase() } } }
+
+    /** The head of a book whose files are laid out. */
+    private fun stackTop(g: DocShelves.Group) = LinearLayout(act).apply {
+        gravity = Gravity.CENTER_VERTICAL; setPadding(0, 0, 0, dp(14))
+        addView(key(R.drawable.ic_back, R.string.root) { back(); on.changed() }.apply { contentDescription = "home_up"; imageTintList = ColorStateList.valueOf(soft) }, LinearLayout.LayoutParams(dp(46), dp(46)).apply { marginStart = -dp(8); marginEnd = dp(8) })
+        addView(LinearLayout(act).apply { orientation = LinearLayout.VERTICAL
+            addView(text(g.book.full, if (room >= 540) 26f else 21f, ink, true).apply { typeface = BOLD; maxLines = 2; ellipsize = TextUtils.TruncateAt.END }); addView(text(count(g), 13.5f, dim)) }, LinearLayout.LayoutParams(0, -2, 1f))
+    }
+    private fun count(g: DocShelves.Group) = act.getString(if (g.files.all { it.second.chapter != null }) R.string.shelf_chapters else if (g.files.all { it.second.part.isEmpty() }) R.string.shelf_copies else R.string.shelf_files, g.files.size)
+
+    private fun partRow(e: Entry.FileEntry, b: DocShelves.Book) = LinearLayout(act).apply {
+        gravity = Gravity.CENTER_VERTICAL; background = press(card, 14); setPadding(dp(16), dp(10), dp(4), dp(10)); layoutParams = FrameLayout.LayoutParams(-1, -2)
+        addView(icon(if (b.part.isEmpty()) R.drawable.ic_home_study else R.drawable.ic_home_docs, going), LinearLayout.LayoutParams(dp(24), dp(24)))
+        addView(LinearLayout(act).apply { orientation = LinearLayout.VERTICAL
+            addView(text(b.part.ifEmpty { act.getString(R.string.shelf_book) }, 15.5f, ink, true).apply { maxLines = 2; ellipsize = TextUtils.TruncateAt.END })
+            addView(text(listOfNotNull(progress(e.item), Formatter.formatShortFileSize(act, e.item.size), e.path?.ifEmpty { null }).distinct().joinToString(" · "), 13f, dim).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END }) }, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(16) })
+        val more = key(R.drawable.ic_more, R.string.details) { on.menu(e, it) }; addView(more, LinearLayout.LayoutParams(dp(44), dp(44)))
+        contentDescription = e.item.name; setOnClickListener { on.open(e) }; setOnLongClickListener { on.menu(e, more); true }
+    }
+
+    /** The FAA's covers of the handbooks most read: a chapter's own first page is only text. */
+    private fun cover(short: String?): Int? = when (short) { "afh" -> R.drawable.cover_afh; "phak" -> R.drawable.cover_phak; "ifh" -> R.drawable.cover_ifh; "iph" -> R.drawable.cover_iph; "aih" -> R.drawable.cover_aih; else -> null }
+
+    /** A book on its shelf; one in several files shows the edges of the others behind it, and how many. */
+    private inner class BookCard : LinearLayout(act) {
+        private val pic = ImageView(act).apply { scaleType = ImageView.ScaleType.CENTER_CROP }
+        private val label = text("", 17f, WHITE, true).apply { typeface = BOLD; setPadding(dp(14), dp(18), dp(12), dp(12)); maxLines = 7; ellipsize = TextUtils.TruncateAt.END }
+        private val badge = text("", 12.5f, WHITE, true).apply { setPadding(dp(9), dp(4), dp(9), dp(4)); background = shape(0xE60D0F12.toInt(), 8); maxLines = 1 }
+        private val behind = View(act).apply { background = shape(EfbUi.pick(0xFF3A4754.toInt(), 0xFFB9C4D0.toInt()), 8) }; private val behind2 = View(act).apply { background = shape(EfbUi.pick(0xFF2A333D.toInt(), 0xFFD3DBE4.toInt()), 8) }
+        private val name = text("", 14.5f, ink, true).apply { maxLines = 2; ellipsize = TextUtils.TruncateAt.END }; private val info = text("", 13f, dim).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END }; private val more = key(R.drawable.ic_more, R.string.details) {}
+        init {
+            orientation = VERTICAL
+            addView(FrameLayout(act).apply {
+                addView(behind2, FrameLayout.LayoutParams(-1, dp(40)).apply { setMargins(dp(16), 0, dp(16), 0) }); addView(behind, FrameLayout.LayoutParams(-1, dp(40)).apply { setMargins(dp(8), dp(5), dp(8), 0) })
+                addView(Framed(1f / .775f, 8).apply { foreground = RippleDrawable(ColorStateList.valueOf(0x33FFFFFF), null, shape(WHITE, 8))
+                    addView(label, FrameLayout.LayoutParams(-1, -1)); addView(pic, FrameLayout.LayoutParams(-1, -1)); addView(badge, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.END).apply { setMargins(dp(8), dp(8), dp(8), dp(8)) })
+                }, FrameLayout.LayoutParams(-1, -2).apply { topMargin = dp(11) })
+            }, LayoutParams(-1, -2))
+            addView(LinearLayout(act).apply { addView(LinearLayout(act).apply { orientation = VERTICAL; addView(name); addView(info) }, LayoutParams(0, -2, 1f).apply { topMargin = dp(9) }); addView(more, LayoutParams(dp(36), dp(44))) }, LayoutParams(-1, -2))
+        }
+        fun bind(g: DocShelves.Group) {
+            val b = g.book; val e = g.one; val own = g.whole?.takeIf { it.item.kind == Kind.PDF } ?: if (b.shelf != DocShelves.Shelf.HANDBOOKS) g.files[0].first else null
+            tag = "book_" + b.key; name.text = b.title; info.text = about(g)
+            for (v in listOf(behind, behind2, badge)) v.visibility = if (e == null) View.VISIBLE else View.GONE; badge.text = if (e == null) count(g) else ""
+            more.visibility = if (e == null) View.GONE else View.VISIBLE
+            label.text = b.full; label.setBackgroundColor(intArrayOf(0xFF12406B.toInt(), 0xFF1E5B52.toInt(), 0xFF6A3B22.toInt(), 0xFF4A3A78.toInt(), 0xFF7A2B36.toInt(), 0xFF37474F.toInt())[Math.floorMod(b.title.hashCode(), 6)])
+            val c = cover(b.cover)
+            if (own != null) HomePictures.into(pic, own.item, { info.text = about(g) }) else { pic.tag = null; if (c != null) pic.setImageResource(c) else pic.setImageDrawable(null) }
+            contentDescription = e?.item?.name ?: b.full
+            setOnClickListener { if (e != null) on.open(e) else { stack = b.key; on.changed() } }; setOnLongClickListener { if (e != null) on.menu(e, more); e != null }; more.setOnClickListener { if (e != null) on.menu(e, more) }
+        }
+    }
+
     // ---- small parts ----
 
     private fun lcm(a: Int, b: Int): Int { var x = a; var y = b; while (y != 0) { val t = x % y; x = y; y = t }; return a / x * b }
@@ -528,7 +679,7 @@ class HomeScreen(private val act: Activity, private val on: Hooks, private val f
 
     private companion object {
         const val EDGE = 24; const val GAP = 7; const val WHITE = 0xFFFFFFFF.toInt()
-        const val HERO = 0; const val TOP = 1; const val HEAD = 2; const val DIR = 3; const val VIDEO = 4; const val COVER = 5; const val PICTURE = 6; const val PLAIN = 7; const val EMPTY = 8
+        const val HERO = 0; const val TOP = 1; const val HEAD = 2; const val DIR = 3; const val VIDEO = 4; const val COVER = 5; const val PICTURE = 6; const val PLAIN = 7; const val EMPTY = 8; const val NOW = 10; const val BOOK = 11; const val AIR = 12
         val BOLD: Typeface = Typeface.create("sans-serif", Typeface.BOLD)
     }
 }

@@ -1212,6 +1212,38 @@ class PensOnDeviceTest {
         rest(3000)
     }
 
+    /** The documents on their shelves: by what they are, a book's chapters as one book, copies seen, the airports by their letters. */
+    @Test fun docs() {
+        ui { VaultStore.items.toList().forEach { VaultStore.deleteItem(it) }; VaultStore.folders.toList().forEach { VaultStore.deleteFolder(it.id) } }
+        fun book(name: String, at: String?, c: Int, title: String, n: Int = 12) = VaultStore.downloadTarget(name).let { f -> val d = android.graphics.pdf.PdfDocument(); val big = Paint().apply { textSize = 46f; color = if (c == Color.WHITE) Color.DKGRAY else Color.WHITE; isFakeBoldText = true; isAntiAlias = true }
+            for (i in 1..n) { val g = d.startPage(android.graphics.pdf.PdfDocument.PageInfo.Builder(612, 792, i).create()); if (i == 1) { g.canvas.drawColor(c); title.split(' ').forEachIndexed { k, w -> g.canvas.drawText(w, 50f, 130f + 54 * k, big) } }; d.finishPage(g) }
+            f.outputStream().use { d.writeTo(it) }; d.close(); ui { VaultStore.adopt(f, name, "application/pdf", at) } }
+        val refs = ui { VaultStore.addFolder(EfbCheckActivity.REFERENCES, null) }.id; val sup = ui { VaultStore.addFolder(SupplementShelf.FOLDER, null) }.id; val big = ui { VaultStore.addFolder(NoteShelf.BIG, null) }.id; val a = ui { VaultStore.addFolder("Sportys", big) }.id; val b = ui { VaultStore.addFolder("Maneuvers", big) }.id
+        val ed = OfflinePack.csEdition(); val w = Color.WHITE
+        val ch = listOf("2 Ground Operations", "3 Basic Flight Maneuvers", "4 Energy Management").map { book("Airplane Flying Handbook · Chapter $it.pdf", refs, w, "Chapter") }; book("Aviation Weather Handbook · Chapter 3 Hazards.pdf", refs, w, "Hazards")
+        val ifh = book("Instrument Flying Handbook .pdf", null, 0xFFE07A10.toInt(), "Instrument Flying Handbook", 60); book("Instruments Procedures Handbook .pdf", null, 0xFF5D4E37.toInt(), "Procedures"); book("Pilot's Handbook of Aeronautical Knowledge.pdf", null, 0xFF8E2430.toInt(), "PHAK"); book("PHAK FAA-H-8083-25.pdf", refs, 0xFF8E2430.toInt(), "PHAK")
+        for (n in listOf("Private Pilot ACS Airplane", "Pilot Controller Glossary", "AC 91-78A · Use of Electronic Flight Bags", "Conducting an Effective Flight Review", "Tips for Avoiding TFRs (NORAD)", "AIM · Aeronautical Information Manual")) book("$n.pdf", refs, w, n, 5)
+        for (n in listOf("LAS", "HND", "BVU")) book("$n · Chart Supplement · $ed.pdf", sup, w, n, 2); book("Chart Supplement · Southwest · $ed.pdf", sup, 0xFF1E6B52.toInt(), "Southwest", 3); book("VGT · Chart Supplement · 05SEP2024.pdf", sup, w, "VGT", 1)
+        for (i in 1..9) book("$i- Lesson $i - Study notes.pdf", if (i < 6) a else b, 0xFF37474F.toInt(), "Lesson $i", 2); book("My lease.pdf", null, 0xFF3C3C6E.toInt(), "Lease", 1); ui { VaultStore.adopt(VaultStore.downloadTarget("Weights.xlsx").apply { writeText("x") }, "Weights.xlsx", "application/octet-stream", null) }
+        val at = System.currentTimeMillis(); prefs.edit().putInt("pdf_${ifh.id}", 21).putLong("at_${ifh.id}", at).putInt("pdf_${ch[1].id}", 8).putInt("pages_${ch[1].id}", 12).putLong("at_${ch[1].id}", at - 5000).commit()
+        File(ctx.filesDir, "aviation").mkdirs(); File(ctx.filesDir, "aviation/airports_us.json").writeText("""[{"id":"LAS","icao":"KLAS","n":"HARRY REID INTL","c":"LAS VEGAS","e":2181,"y":36.08,"x":-115.15},{"id":"HND","icao":"KHND","n":"HENDERSON EXEC","c":"LAS VEGAS","e":2492,"y":35.97,"x":-115.13},{"id":"BVU","icao":"KBVU","n":"BOULDER CITY MUNI","c":"BOULDER CITY","e":2201,"y":35.94,"x":-114.86}]""")
+        fun shown(t: String) = anywhere<View>(words(t)) != null
+        fun tagged(t: String) = { v: View -> v.isShown && v.tag == t }
+        fun back() { ins.uiAutomation.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK); rest(1200) }
+        fun start() { ctx.startActivity(Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)); rest(4500); anywhere<View>(words("Later"))?.let { tap(it); rest(800) }; tap(await<View>("documents") { it.isShown && it.contentDescription == "Documents" }); rest(3500) }
+        start(); shot("d01_shelves")
+        assertTrue("what is being read", shown("Reading now") && shown("Page 22 of 60") && shown("Chapter 3 · Page 9 of 12")); assertTrue("its chapters as one", shown("3 chapters") && shown("Chapters 2, 3, 4")); assertTrue("two of the same", shown("2 copies"))
+        fun list() = await<androidx.recyclerview.widget.RecyclerView>("the list") { it.id == R.id.list }
+        val l = box(list()); drag(p(l.exactCenterX(), l.bottom - 160), p(l.exactCenterX(), l.top + 200)); rest(1200); shot("d02_along"); ui { list().scrollToPosition(0) }; rest(500)
+        // A book in chapters opens to them, one of them to the reader, and Back comes the same way.
+        tap(await<View>("the book in chapters", tagged("book_afh"))); rest(1200); shot("d03_chapters"); assertTrue(shown("Airplane Flying Handbook") && shown("Chapter 3 Basic Flight Maneuvers")); tap(await<View>("the chapter", words("Chapter 3 Basic Flight Maneuvers"))); rest(3000); assertTrue(now() is PdfViewerActivity); back(); if (now() !is MainActivity) back(); assertTrue("still in the book", shown("Chapter 4 Energy Management")); back(); assertTrue("the shelves", shown("Reading now"))
+        for ((k, n) in listOf("AIRPORTS" to "d04_airports", "RULES" to "d05_rules", "NOTES" to "d06_notes", "MINE" to "d07_mine")) { tap(await<View>(k, tagged("shelf_$k"))); rest(1800); shot(n)
+            when (k) { "AIRPORTS" -> { assertTrue("the airports by name", shown("Henderson Exec") && shown("LAS") && shown("The whole book")); assertTrue("an old page is said to be old", anywhere<View> { it is android.widget.TextView && it.isShown && it.text.startsWith("Out of date") } != null) }
+                "RULES" -> assertTrue(shown("AC 91-78A") && shown("Private Pilot ACS") && shown("AIM")); "NOTES" -> assertTrue("by folder", shown("Sportys") && shown("Maneuvers")); else -> assertTrue(shown("My lease") && shown("Weights.xlsx")) } }
+        back(); assertTrue("all the shelves", shown("Reading now")); back(); assertTrue("home", anywhere<View>(tagged("home_map")) != null)
+        prefs.edit().putString("theme_mode", "light").commit(); ui { EfbUi.applyTheme(ctx) }; rest(1000); start(); shot("d08_day"); prefs.edit().putString("theme_mode", "dark").commit(); ui { EfbUi.applyTheme(ctx) }; rest(1000)
+    }
+
     /** A stand-in for the vault on the laptop or cloud: its list, and its files, in parts when asked in parts. */
     private class Far(val list: () -> String, val file: (String) -> ByteArray?) : Thread() {
         val sock = java.net.ServerSocket(0, 20, java.net.InetAddress.getByName("127.0.0.1")); val asked = java.util.concurrent.CopyOnWriteArrayList<String>(); @Volatile var down = false
