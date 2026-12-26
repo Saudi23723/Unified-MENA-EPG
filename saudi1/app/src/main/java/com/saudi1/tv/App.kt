@@ -27,6 +27,7 @@ class App : Application(), ImageLoaderFactory {
             } catch (x: Throwable) { }
             before?.uncaughtException(t, e)
         }
+        Front.watch(this)
         tidy()
         // planned recordings: their alarms set again (the system forgets them when the device restarts)
         try { RecAlarm.sync(this) } catch (e: Exception) { }
