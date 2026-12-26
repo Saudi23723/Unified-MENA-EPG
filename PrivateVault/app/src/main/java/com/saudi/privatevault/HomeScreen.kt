@@ -94,13 +94,19 @@ class HomeScreen(private val act: Activity, private val on: Hooks, private val f
         class Card(val entry: Entry) : Row()
         class Empty(val text: Int) : Row()
         // The documents on their shelves.
-        class Shelves(val all: List<DocShelves.Shelf>) : Row()
+        class Keys(val all: List<Key>) : Row()
         class Now(val items: List<VaultItem>) : Row()
-        class ShelfHead(val title: String, val note: String, val all: Int, val go: DocShelves.Shelf?) : Row()
+        /** [all]: how many there are when not all are shown, and [go] shows them. [small]: a part of the shelf over it. */
+        class ShelfHead(val title: String, val note: String = "", val all: Int = 0, val sort: Boolean = false, val small: Boolean = false, val go: () -> Unit = {}) : Row()
+        // The videos being watched.
+        class Films(val items: List<VaultItem>) : Row()
         class Shelved(val group: DocShelves.Group) : Row()
         class Stack(val group: DocShelves.Group) : Row()
         class Part(val entry: Entry.FileEntry, val book: DocShelves.Book) : Row()
     }
+
+    /** One of the keys over the shelves: all of them, or one. */
+    class Key(val name: String, val tag: String, val at: Boolean, val go: () -> Unit)
 
     val root = FrameLayout(act)
     /** Which files are shown: one of the filter chips' ids. */
@@ -119,6 +125,8 @@ class HomeScreen(private val act: Activity, private val on: Hooks, private val f
     /** The documents: the one shelf looked at, and the book whose files are laid out. */
     private var shelf: DocShelves.Shelf? = null
     private var stack: String? = null
+    /** The videos and pictures: the one place they came from that is looked at. */
+    private var source: String? = null
 
     // ---- colours: a dark desk, or a light one by day ----
     private val ground get() = EfbUi.pick(0xFF0D0F12.toInt(), 0xFFF1F3F6.toInt())
@@ -199,8 +207,8 @@ class HomeScreen(private val act: Activity, private val on: Hooks, private val f
     /** The kind of files shown is lit at the side. */
     private fun mark() { for ((id, v) in marks) { v.isSelected = id == filter; v.background = press(if (id == filter) lit else null, 12) } }
 
-    private fun pick(id: Int) { filter = id; shelf = null; stack = null; mark(); on.changed() }
-    fun showAll() { shelf = null; stack = null; filter = R.id.chip_all; mark() }
+    private fun pick(id: Int) { filter = id; shelf = null; stack = null; source = null; mark(); on.changed() }
+    fun showAll() { shelf = null; stack = null; source = null; filter = R.id.chip_all; mark() }
 
     private fun entry(p: Place): View = LinearLayout(act).apply {
         orientation = LinearLayout.HORIZONTAL; gravity = if (rail) Gravity.CENTER else Gravity.CENTER_VERTICAL; setPadding(if (rail) 0 else dp(12), 0, if (rail) 0 else dp(8), 0)
@@ -286,6 +294,7 @@ class HomeScreen(private val act: Activity, private val on: Hooks, private val f
         if (query.isNotEmpty()) { clearSearch(); return true }
         if (stack != null) { stack = null; return true }
         if (shelf != null) { shelf = null; return true }
+        if (source != null) { source = null; return true }
         if (filter != R.id.chip_all) { showAll(); return true }
         return false
     }
@@ -297,20 +306,21 @@ class HomeScreen(private val act: Activity, private val on: Hooks, private val f
     fun show(folder: Folder?, entries: List<Entry>, nothing: Int = R.string.empty) {
         counted.clear()
         val shelves = !far && folder == null && filter == R.id.chip_docs && query.isBlank() && entries.isNotEmpty()
-        val now = "${folder?.id}|$filter|${query.isNotBlank()}" + if (shelves) "|$shelf|$stack" else ""
+        val media = folder == null && (filter == R.id.chip_video || filter == R.id.chip_images) && query.isBlank() && entries.isNotEmpty()
+        val now = "${folder?.id}|$filter|${query.isNotBlank()}" + if (shelves) "|$shelf|$stack" else if (media) "|$source" else ""
         val out = ArrayList<Row>(); val plain = folder == null && !deeper
         if (plain && (!far || lately().isNotEmpty())) out += Row.Hero
         if (folder != null && query.isBlank()) out += Row.Top(folder)
         val dirs = entries.filterIsInstance<Entry.FolderEntry>(); val files = entries.filterIsInstance<Entry.FileEntry>()
         val groups = listOf(R.string.filter_video to files.filter { it.item.kind == Kind.VIDEO }, R.string.filter_docs to files.filter { it.item.kind == Kind.PDF },
             R.string.filter_images to files.filter { it.item.kind == Kind.IMAGE }, R.string.home_other to files.filter { it.item.kind !in setOf(Kind.VIDEO, Kind.PDF, Kind.IMAGE) }).filter { it.second.isNotEmpty() }
-        if (shelves) shelve(files, out)
+        if (shelves) shelve(files, out) else if (media) bySource(files, out)
         else {
         val heads = plain || groups.size + (if (dirs.isEmpty()) 0 else 1) > 1
         if (dirs.isNotEmpty()) { if (heads) out += Row.Head(R.string.home_folders, false); dirs.mapTo(out) { Row.Card(it) } }
         for ((k, g) in groups.withIndex()) { if (heads) out += Row.Head(g.first, k == 0 && (folder == null || query.isNotBlank())); g.second.mapTo(out) { Row.Card(it) } }
         }
-        if (entries.isEmpty()) out += Row.Empty(if (query.isNotBlank()) R.string.empty_search else nothing)
+        if (entries.isEmpty()) out += Row.Empty(if (query.isNotBlank()) R.string.empty_search else if (!far && folder == null && filter == R.id.chip_images) R.string.media_no_images else nothing)
         val moved = now != key
         if (moved && key.isNotEmpty()) places[key] = grid.onSaveInstanceState()
         key = now; rows = out; adapter.notifyDataSetChanged()
@@ -324,21 +334,52 @@ class HomeScreen(private val act: Activity, private val on: Hooks, private val f
         stack?.let { k -> val g = all.values.flatten().firstOrNull { it.book.key == k }
             if (g != null && g.files.size > 1) { out += Row.Stack(g); g.files.mapTo(out) { Row.Part(it.first, it.second) }; return }; stack = null }
         if (shelf !in all) shelf = null
-        out += Row.Shelves(all.keys.toList())
-        if (shelf == null) Seen.lastBooks(act, if (room >= 780) 3 else 2).takeIf { it.isNotEmpty() }?.let { out += Row.ShelfHead(act.getString(R.string.shelf_now), "", 0, null); out += Row.Now(it) }
+        out += Row.Keys(listOf(Key(act.getString(R.string.filter_all), "shelf_ALL", shelf == null) { shelf = null }) + all.keys.map { s -> Key(act.getString(s.title), "shelf_" + s.name, shelf == s) { shelf = s } })
+        if (shelf == null) Seen.lastBooks(act, if (room >= 780) 3 else 2).takeIf { it.isNotEmpty() }?.let { out += Row.ShelfHead(act.getString(R.string.shelf_now)); out += Row.Now(it) }
         for ((s, groups) in all) {
             if (shelf != null && s != shelf) continue
             val most = if (shelf != null) Int.MAX_VALUE else when (s) { DocShelves.Shelf.AIRPORTS -> airCols * 2; DocShelves.Shelf.NOTES -> coverCols; else -> coverCols * 2 }
             // One shelf looked at: its name is on its key already, and the notes stand by their folders.
             var under: String? = null
-            if (s != DocShelves.Shelf.NOTES || shelf == null) out += Row.ShelfHead(act.getString(s.title), if (s == DocShelves.Shelf.AIRPORTS) valid(groups) else "", if (groups.size > most) groups.size else 0, s)
+            if (s != DocShelves.Shelf.NOTES || shelf == null) out += Row.ShelfHead(act.getString(s.title), if (s == DocShelves.Shelf.AIRPORTS) valid(groups) else "", if (groups.size > most) groups.size else 0, s == DocShelves.Shelf.MINE) { shelf = s }
             for (g in groups.take(most)) {
-                if (s == DocShelves.Shelf.NOTES && shelf != null) { val f = VaultStore.folder(g.files[0].first.item.folderId)?.name ?: act.getString(s.title); if (f != under) { under = f; out += Row.ShelfHead(f, "", 0, null) } }
+                if (s == DocShelves.Shelf.NOTES && shelf != null) { val f = VaultStore.folder(g.files[0].first.item.folderId)?.name ?: act.getString(s.title); if (f != under) { under = f; out += Row.ShelfHead(f) } }
                 val e = g.one
                 // What is no PDF has no cover: a line of its own.
                 out += if (s != DocShelves.Shelf.AIRPORTS && e != null && e.item.kind != Kind.PDF) Row.Card(e) else Row.Shelved(g)
             }
         }
+    }
+
+    /** The videos or the pictures by where they came from; one place looked at, or the only one, is laid out in its parts. */
+    private fun bySource(entries: List<Entry.FileEntry>, out: ArrayList<Row>) {
+        val pictures = filter == R.id.chip_images; val folders = files.folders; val all = MediaShelves.sources(entries, folders, pictures)
+        fun name(s: MediaShelves.Source) = s.name.ifEmpty { act.getString(when (s.key) { MediaShelves.SHOTS -> R.string.media_shots; MediaShelves.CAMERA -> R.string.media_camera; else -> if (pictures) R.string.media_my_images else R.string.media_my_videos }) }
+        fun seen(l: List<Entry.FileEntry>): String { val v = l.filter { it.item.kind == Kind.VIDEO }.map { Seen.video(act, files.key(it.item.id)).state }; return if (v.any { it > 0 }) act.getString(R.string.home_seen, v.count { it == 2 }, v.size) else "" }
+        if (all.none { it.key == source }) source = null
+        if (all.size > 1) out += Row.Keys(listOf(Key(act.getString(R.string.filter_all), "source_ALL", source == null) { source = null }) + all.map { s -> Key(name(s), "source_" + s.key, source == s.key) { source = s.key } })
+        if (!pictures && source == null) lately().takeIf { it.isNotEmpty() }?.let { out += Row.Films(it) }
+        val one = all.firstOrNull { it.key == source } ?: all.singleOrNull()
+        if (one == null) { val most = 2 * if (pictures) coverCols else videoCols
+            for (s in all) { out += Row.ShelfHead(name(s), seen(s.items), if (s.items.size > most) s.items.size else 0) { source = s.key }; s.items.take(most).mapTo(out) { Row.Card(Entry.FileEntry(it.item, null)) } }
+            return }
+        val gleim = !far && !pictures && one.name == "Gleim"; if (gleim) readTopics()
+        val parts = when { gleim -> topics?.let { t -> MediaShelves.subjects(one) { i -> MediaShelves.topic(i, t).let { if (it.isEmpty()) it else PrepUi.topic(it) } } } ?: listOf(MediaShelves.Part("", one.items.map { Entry.FileEntry(it.item, null) }))
+            one.name.isNotEmpty() -> MediaShelves.inside(one, folders); pictures -> MediaShelves.months(one); else -> listOf(MediaShelves.Part("", one.items)) }
+        out += Row.ShelfHead(name(one), seen(one.items), sort = one.key != MediaShelves.SHOTS && one.key != MediaShelves.CAMERA)
+        for (p in parts) {
+            if (parts.size > 1 || p.month != null) out += Row.ShelfHead(p.month?.let { act.getString(R.string.media_month, it.format(java.time.format.DateTimeFormatter.ofPattern("LLLL", act.resources.configuration.locales[0])), it.year) } ?: p.name.ifEmpty { act.getString(R.string.media_other) }, seen(p.items), small = true)
+            p.items.mapTo(out) { Row.Card(if (gleim) it else Entry.FileEntry(it.item, null)) }
+        }
+    }
+
+    /** What the Gleim videos are about, from their questions in the study book; read aside, as the book can be large. */
+    private var topics: Map<String, String>? = null; private var topicsOf: PrepStore.Book? = null; private var readingTopics = false
+    private fun readTopics() {
+        if (readingTopics) return; readingTopics = true
+        PrepStore.load(act) { b -> if (b === topicsOf) { readingTopics = false; return@load }
+            Thread { val t = try { MediaShelves.topics(b.saved) } catch (e: Exception) { emptyMap() }
+                act.runOnUiThread { readingTopics = false; topicsOf = b; if (t != topics) { topics = t; if (!act.isDestroyed && filter == R.id.chip_video) on.changed() } } }.start() }
     }
 
     private fun day(d: java.time.LocalDate): String { val l = act.resources.configuration.locales[0]; return d.format(java.time.format.DateTimeFormatter.ofPattern(android.text.format.DateFormat.getBestDateTimePattern(l, if (d.year == java.time.LocalDate.now().year || d.isAfter(java.time.LocalDate.now())) "dMMM" else "dMMMy"), l)) }
@@ -362,7 +403,7 @@ class HomeScreen(private val act: Activity, private val on: Hooks, private val f
     private inner class Cards : RecyclerView.Adapter<Holder>() {
         override fun getItemCount() = rows.size
         override fun getItemViewType(position: Int) = when (val r = rows[position]) {
-            is Row.Hero -> HERO; is Row.Top -> TOP; is Row.Head -> HEAD; is Row.Empty -> EMPTY; is Row.Shelves -> TOP; is Row.Now -> NOW; is Row.ShelfHead -> HEAD; is Row.Stack -> TOP; is Row.Part -> PLAIN
+            is Row.Hero -> HERO; is Row.Top -> TOP; is Row.Head -> HEAD; is Row.Empty -> EMPTY; is Row.Keys -> TOP; is Row.Films -> NOW; is Row.Now -> NOW; is Row.ShelfHead -> HEAD; is Row.Stack -> TOP; is Row.Part -> PLAIN
             is Row.Shelved -> if (r.group.book.shelf == DocShelves.Shelf.AIRPORTS) AIR else BOOK
             is Row.Card -> when (r.entry) { is Entry.FolderEntry -> DIR; is Entry.FileEntry -> when (r.entry.item.kind) { Kind.VIDEO -> VIDEO; Kind.PDF -> COVER; Kind.IMAGE -> PICTURE; else -> PLAIN } }
         }
@@ -375,7 +416,7 @@ class HomeScreen(private val act: Activity, private val on: Hooks, private val f
             when (val r = rows[position]) {
                 is Row.Card -> { when (v) { is DirCard -> v.bind(r.entry as Entry.FolderEntry); is FileCard -> v.bind(r.entry as Entry.FileEntry); is FrameLayout -> { v.removeAllViews(); v.addView(plainRow(r.entry as Entry.FileEntry)) } } }
                 is Row.Shelved -> if (v is BookCard) v.bind(r.group) else { v as FrameLayout; v.removeAllViews(); v.addView(airport(r.group)) }
-                else -> { v as FrameLayout; v.removeAllViews(); v.addView(when (r) { is Row.Hero -> hero(); is Row.Top -> top(r.folder); is Row.Head -> head(r); is Row.Shelves -> shelfKeys(r.all); is Row.Now -> reading(r.items); is Row.ShelfHead -> shelfHead(r); is Row.Stack -> stackTop(r.group); is Row.Part -> partRow(r.entry, r.book); is Row.Empty -> text(act.getString(r.text), 16f, dim).apply { gravity = Gravity.CENTER; setPadding(dp(24), dp(70), dp(24), dp(40)) }; else -> View(act) }, FrameLayout.LayoutParams(-1, -2)) }
+                else -> { v as FrameLayout; v.removeAllViews(); v.addView(when (r) { is Row.Hero -> hero(); is Row.Top -> top(r.folder); is Row.Head -> head(r); is Row.Keys -> shelfKeys(r.all); is Row.Films -> films(r.items); is Row.Now -> reading(r.items); is Row.ShelfHead -> shelfHead(r); is Row.Stack -> stackTop(r.group); is Row.Part -> partRow(r.entry, r.book); is Row.Empty -> text(act.getString(r.text), 16f, dim).apply { gravity = Gravity.CENTER; setPadding(dp(24), dp(70), dp(24), dp(40)) }; else -> View(act) }, FrameLayout.LayoutParams(-1, -2)) }
             }
         }
     }
@@ -388,12 +429,14 @@ class HomeScreen(private val act: Activity, private val on: Hooks, private val f
         return files.items.filter { it.kind == Kind.VIDEO && p.getLong("pos_${files.key(it.id)}", 0L) > 5000 }.sortedWith(compareByDescending<VaultItem> { p.getLong("at_${files.key(it.id)}", 0L) }.thenBy(NaturalOrder) { it.name }).take(if (room >= 780) 3 else 2)
     }
 
-    private fun hero(): View {
-        if (far) return LinearLayout(act).apply {
-            val films = lately(); val n = if (room >= 780) 3 else if (room >= 540) 2 else 1; orientation = if (n == 1) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
+    private fun films(films: List<VaultItem>) = LinearLayout(act).apply {
+            val n = if (room >= 780) 3 else if (room >= 540) 2 else 1; orientation = if (n == 1) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
             for ((i, f) in films.withIndex()) addView(filmCard(f), if (n == 1) LinearLayout.LayoutParams(-1, dp(190)).apply { if (i > 0) topMargin = dp(2 * GAP) } else LinearLayout.LayoutParams(0, dp(208), 1f).apply { if (i > 0) marginStart = dp(2 * GAP) })
             if (n > films.size && n > 1) addView(View(act), LinearLayout.LayoutParams(0, 1, (n - films.size).toFloat()).apply { marginStart = dp(2 * GAP * (n - films.size)) })
         }
+
+    private fun hero(): View {
+        if (far) return films(lately())
         val film = Seen.lastVideo(act); val roomy = room >= 780; val books = Seen.lastBooks(act, 2)
         val box = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL }
         fun row(h: Int, vararg v: Pair<View, Float>) = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL
@@ -541,21 +584,21 @@ class HomeScreen(private val act: Activity, private val on: Hooks, private val f
 
     // ---- the documents' shelves ----
 
-    private fun shelfKeys(all: List<DocShelves.Shelf>) = HorizontalScrollView(act).apply {
+    private fun shelfKeys(all: List<Key>) = HorizontalScrollView(act).apply {
         isHorizontalScrollBarEnabled = false; clipToPadding = false; setPadding(0, 0, 0, dp(6))
         addView(LinearLayout(act).apply {
-            for (s in listOf(null) + all) { val at = s == shelf
-                addView(text(act.getString(s?.title ?: R.string.filter_all), 14f, if (at) ground else soft, true).apply { gravity = Gravity.CENTER; setPadding(dp(15), 0, dp(15), 0); background = press(if (at) ink else card, 11); isSelected = at; tag = "shelf_" + (s?.name ?: "ALL")
-                    setOnClickListener { shelf = s; on.changed() } }, LinearLayout.LayoutParams(-2, dp(40)).apply { marginEnd = dp(8) }) }
+            for (s in all) { val at = s.at
+                addView(text(s.name, 14f, if (at) ground else soft, true).apply { gravity = Gravity.CENTER; setPadding(dp(15), 0, dp(15), 0); background = press(if (at) ink else card, 11); isSelected = at; tag = s.tag
+                    setOnClickListener { s.go(); on.changed() } }, LinearLayout.LayoutParams(-2, dp(40)).apply { marginEnd = dp(8) }) }
         })
     }
 
     private fun shelfHead(r: Row.ShelfHead) = LinearLayout(act).apply {
         gravity = Gravity.CENTER_VERTICAL; setPadding(0, dp(8), 0, dp(6)); minimumHeight = dp(44)
-        addView(text(r.title, 18f, ink, true).apply { typeface = BOLD; maxLines = 1; ellipsize = TextUtils.TruncateAt.END }, LinearLayout.LayoutParams(0, -2, 1f))
+        addView(text(r.title, if (r.small) 15.5f else 18f, if (r.small) soft else ink, true).apply { if (!r.small) typeface = BOLD; maxLines = 1; ellipsize = TextUtils.TruncateAt.END }, LinearLayout.LayoutParams(0, -2, 1f))
         if (r.note.isNotEmpty() && room >= 540) addView(text(r.note, 13f, dim))
-        if (r.go == DocShelves.Shelf.MINE) addView(pill(R.drawable.ic_home_sort, R.string.sort) { on.sort() }, LinearLayout.LayoutParams(-2, dp(38)).apply { marginStart = dp(10) })
-        if (r.all > 0) addView(text(act.getString(R.string.shelf_all, r.all), 14f, going, true).apply { gravity = Gravity.CENTER; setPadding(dp(12), 0, dp(12), 0); background = press(null, 11); setOnClickListener { shelf = r.go; on.changed() } }, LinearLayout.LayoutParams(-2, dp(38)).apply { marginStart = dp(8) })
+        if (r.sort) addView(pill(R.drawable.ic_home_sort, R.string.sort) { on.sort() }, LinearLayout.LayoutParams(-2, dp(38)).apply { marginStart = dp(10) })
+        if (r.all > 0) addView(text(act.getString(R.string.shelf_all, r.all), 14f, going, true).apply { gravity = Gravity.CENTER; setPadding(dp(12), 0, dp(12), 0); background = press(null, 11); setOnClickListener { r.go(); on.changed() } }, LinearLayout.LayoutParams(-2, dp(38)).apply { marginStart = dp(8) })
     }
 
     private fun reading(l: List<VaultItem>) = LinearLayout(act).apply {

@@ -1244,6 +1244,41 @@ class PensOnDeviceTest {
         prefs.edit().putString("theme_mode", "light").commit(); ui { EfbUi.applyTheme(ctx) }; rest(1000); start(); shot("d08_day"); prefs.edit().putString("theme_mode", "dark").commit(); ui { EfbUi.applyTheme(ctx) }; rest(1000)
     }
 
+    /** The videos and the pictures by where they came from: Gleim's by their questions' subjects, a course by its folders, screenshots by the month. */
+    @Test fun media() {
+        ui { VaultStore.items.toList().forEach { VaultStore.deleteItem(it) }; VaultStore.folders.toList().forEach { VaultStore.deleteFolder(it.id) } }
+        val was = prefs.getString("study_book_pages", null); val asked = JSONArray(); val gleim = ui { VaultStore.addFolder("Gleim", null) }.id
+        val clip = film("seed.mp4", null, 1f); val bytes = VaultStore.fileOf(clip).readBytes(); ui { VaultStore.deleteItem(clip) }
+        fun video(name: String, at: String?) = VaultStore.downloadTarget(name).let { f -> f.writeBytes(bytes); ui { VaultStore.adopt(f, name, "video/mp4", at) } }
+        val films = listOf(Triple("235", "Determine the pressure altitude with an indicated altitude of 1,380 feet MSL", "PERFORMANCE"), Triple("238", "What is the maximum amount of baggage that can be carried when the airplane is loaded", "WEIGHT & BALANCE"), Triple("244", "If an aircraft is loaded 90 pounds over maximum certificated gross weight", "WEIGHT & BALANCE"),
+            Triple("247", "Determine the total distance required to land. OAT = Std Pressure altitude", "PERFORMANCE"), Triple("251", "What is the magnetic heading for a flight from Priest River", "NAVIGATION"), Triple("304", "Determine the magnetic heading for a flight from Fort Worth", "NAVIGATION"), Triple("410", "Which cloud has the greatest turbulence?", "WEATHER"), Triple("500", "Something no rule could place", "GENERAL")).map { (n, q, t) ->
+            val page = JSONObject().put("n", n).put("q", q).put("t", t).put("at", 1).put("ch", JSONArray().put(JSONObject().put("l", "A").put("t", "One").put("ok", true)).put(JSONObject().put("l", "B").put("t", "Two"))); asked.put(page); video(StudyBookActivity.videoName(page), gleim) }
+        assertTrue("named as on the tablet: ${films[0].name}", films[0].name.startsWith("Q235 – Determine the pressure altitude"))
+        val course = ui { VaultStore.addFolder("Private Pilot Course", null) }.id; val a = ui { VaultStore.addFolder("1 Aerodynamics", course) }.id; val b = ui { VaultStore.addFolder("2 Weather", course) }.id
+        for (i in 1..8) video("$i- Lesson $i.mp4", if (i < 5) a else b); video("Welcome.mp4", course); video("My first solo.mp4", null)
+        fun picture(name: String, at: String?, c: Int) = VaultStore.downloadTarget(name).let { f -> f.outputStream().use { o -> Bitmap.createBitmap(800, 600, Bitmap.Config.ARGB_8888).apply { eraseColor(c); compress(Bitmap.CompressFormat.JPEG, 80, o) } }; ui { VaultStore.adopt(f, name, "image/jpeg", at) } }
+        for (d in listOf("20261224_101500", "20261226_052800", "20261103_090000")) picture("Screenshot_${d}_Chrome.jpg", null, 0xFF24506B.toInt()); picture("20261226_132838.jpg", null, 0xFF7A5B2B.toInt()); picture("Panel.jpg", null, 0xFF2B7A4B.toInt()); val charts = ui { VaultStore.addFolder("Charts", null) }.id; picture("KBVU pattern.jpg", charts, 0xFF6A3B22.toInt())
+        prefs.edit().putString("study_book_pages", asked.toString()).putBoolean("done_${films[0].id}", true).putBoolean("done_${films[1].id}", true).putLong("pos_${films[3].id}", 300_000).putLong("dur_${films[3].id}", 360_000).putLong("at_${films[3].id}", 9).commit()
+        fun shown(t: String) = anywhere<View>(words(t)) != null
+        fun tagged(t: String) = { v: View -> v.isShown && v.tag == t }
+        fun called(t: String) = { v: View -> v.isShown && v.contentDescription == t }
+        fun back() { ins.uiAutomation.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK); rest(1200) }
+        fun key(t: String) { tap(await<View>("the key $t", { v -> v.isShown && v is android.widget.TextView && v.text.toString() == t && (v.tag as? String)?.startsWith("source_") == true })); rest(2500) }
+        try {
+            ctx.startActivity(Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)); rest(4500); anywhere<View>(words("Later"))?.let { tap(it); rest(800) }
+            tap(await<View>("videos", called("Videos"))); rest(3500); shot("m01_videos"); assertTrue("the places they came from", shown("Gleim") && shown("Private Pilot Course") && shown("My videos")); assertTrue("to go on with", anywhere<View>(tagged("home_film")) != null); assertTrue("how much is watched", shown("2 of 8 watched"))
+            val page = await<androidx.recyclerview.widget.RecyclerView>("the list") { it.id == R.id.list }; val l = box(page)
+            fun along() { drag(p(l.exactCenterX(), l.bottom - 160), p(l.exactCenterX(), l.top + 160)); rest(1200) }
+            along(); shot("m02_along")
+            key("Gleim"); shot("m03_gleim"); assertTrue("by subject", shown("Navigation") && shown("Performance")); ui { page.scrollToPosition(page.adapter!!.itemCount - 1) }; rest(1500); shot("m04_gleim_end"); assertTrue("the rest", shown("Weight & Balance") || shown("Other")); assertTrue("one of its kind says its subject", anywhere<View> { it is android.widget.TextView && it.isShown && it.text.startsWith("Weather · ") } != null)
+            ui { page.scrollToPosition(0) }; rest(800); key("Private Pilot Course"); shot("m05_course"); assertTrue("by its folders", shown("1 Aerodynamics") && shown("1- Lesson 1"))
+            ui { page.scrollToPosition(0) }; rest(800); key("My videos"); assertTrue(shown("My first solo") && !shown("1- Lesson 1")); back(); assertTrue("all the places", shown("Gleim") && anywhere<View>(tagged("home_film")) != null); back(); assertTrue("home", anywhere<View>(tagged("home_map")) != null)
+            tap(await<View>("images", called("Images"))); rest(3000); shot("m06_images"); assertTrue("the pictures' places", shown("Charts") && shown("Screenshots") && shown("Camera") && shown("My images")); key("Screenshots"); shot("m07_shots"); assertTrue("by the month", shown("December 2026") && shown("November 2026")); back(); assertTrue(shown("Charts")); back()
+            // None kept yet: said how one gets here.
+            ui { VaultStore.items.filter { it.kind == Kind.IMAGE }.forEach { VaultStore.deleteItem(it) } }; tap(await<View>("images", called("Images"))); rest(1500); shot("m08_none"); assertTrue(anywhere<View> { it is android.widget.TextView && it.isShown && it.text.startsWith("No images yet.") } != null); back()
+        } finally { prefs.edit().apply { if (was == null) remove("study_book_pages") else putString("study_book_pages", was) }.commit() }
+    }
+
     /** A stand-in for the vault on the laptop or cloud: its list, and its files, in parts when asked in parts. */
     private class Far(val list: () -> String, val file: (String) -> ByteArray?) : Thread() {
         val sock = java.net.ServerSocket(0, 20, java.net.InetAddress.getByName("127.0.0.1")); val asked = java.util.concurrent.CopyOnWriteArrayList<String>(); @Volatile var down = false
@@ -1282,7 +1317,7 @@ class PensOnDeviceTest {
             tap(await<View>("the course", words("AOA COURSE"))); rest(1500); shot("c02_course"); assertTrue(shown("1 Aerodynamics") && shown("Loose lesson")); tap(await<View>("the part", words("1 Aerodynamics"))); rest(7000); shot("c03_part"); assertTrue("one after another", shown("1- Lesson 1") && shown("3- Lesson 3")); assertTrue("left", shown("9 min left"))
             val got = File(ctx.cacheDir, "far_pictures").listFiles()!!.count { it.name.endsWith(".jpg") }; note("cloud: $got pictures, asked ${far.asked.count { it.startsWith("/api/file/") }} times for parts"); assertTrue("frames of the videos on the screen", got in 4..30)
             back(); assertTrue(shown("Loose lesson")); back(); assertTrue(shown("Visual Pilot Prep"))
-            val t = SystemClock.uptimeMillis(); tap(await<View>("videos", called("Videos"))); rest(400); note("cloud: 761 videos listed, ${SystemClock.uptimeMillis() - t} ms with the pause"); rest(2500); shot("c04_videos"); back(); assertTrue(shown("AOA COURSE"))
+            val t = SystemClock.uptimeMillis(); tap(await<View>("videos", called("Videos"))); rest(400); note("cloud: 761 videos listed, ${SystemClock.uptimeMillis() - t} ms with the pause"); rest(2500); shot("c04_videos"); assertTrue("each course a shelf", anywhere<View> { it.isShown && it.tag == "source_ppc" } != null); back(); assertTrue(shown("AOA COURSE"))
             val f = await<android.widget.EditText>("the search", { it is android.widget.EditText && it.isShown }); ui { f.setText("lesson 42") }; rest(1500); shot("c05_search"); assertTrue(shown("42- Lesson 42")); back(); if (!shown("AOA COURSE")) back()
             tap(await<View>("settings", called("Settings"))); rest(900); shot("c06_settings"); assertTrue(shown("Refresh")); back(); box(await<View>("a folder", words("AOA COURSE"))).let { r -> val q = p(r.exactCenterX(), r.exactCenterY()); fingers(q to q, steps = 1, hold = 900) }; rest(900); shot("c07_menu"); back()
             tap(await<View>("the guide", words("private study guide"))); rest(4000); assertTrue("read", now() is PdfViewerActivity); back(); if (now() !is LaptopActivity) back()

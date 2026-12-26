@@ -1468,7 +1468,7 @@ class StudyBookActivity : BaseActivity() {
                     val v = w?.optString("v").orEmpty()
                     if (v.isNotEmpty()) {
                         note("video for $l: $v  [${w?.optString("vr")}]")
-                        val name = videoName(p, l)
+                        val name = videoName(p)
                         c.put("vid", v).put("vidName", name)
                         if (!videoDone && v.startsWith("http") && !v.startsWith(prefs.getString("study_last_url", "") ?: "\u0000")) { videoDone = true; fetchVideo(v, name) }
                         else if (!videoDone) needTap = true
@@ -1479,7 +1479,7 @@ class StudyBookActivity : BaseActivity() {
             /** Taps the video link as the pilot would, catches where it leads, and fetches the video from there. */
             fun tapVideo(then: () -> Unit) {
                 videoDone = true
-                val name = videoName(p, "")
+                val name = videoName(p)
                 web.evaluateJavascript(hookJs, null)
                 synchronized(mediaSeen) { mediaSeen.clear() }
                 web.evaluateJavascript(tapVideoJs) { r ->
@@ -1674,13 +1674,6 @@ class StudyBookActivity : BaseActivity() {
                 type = "text/plain"; putExtra(Intent.EXTRA_STREAM, uri); addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }, "Study Book report"))
         }
-    }
-
-    /** A video's name in the vault: the question it explains (one video per question, whichever choice links it). */
-    private fun videoName(p: JSONObject, letter: String): String {
-        val q = InlineArt.plain(p.optString("q"), null).replace(Regex("[\\s/\\\\:*?\"<>|]+"), " ").trim().take(60)
-        val n = p.optString("n").let { if (it.isEmpty()) "" else "Q$it " }
-        return "${n}– $q.mp4"
     }
 
     /**
@@ -2288,6 +2281,13 @@ class StudyBookActivity : BaseActivity() {
         private const val EXTRA_GOTO_ID = "goto_id"
         /** The bank opened at question [n] of its list ([code]: the bank's own code of it, where known). */
         fun goTo(ctx: Context, n: Int, code: String) = ctx.startActivity(Intent(ctx, StudyBookActivity::class.java).putExtra(EXTRA_GOTO, n).putExtra(EXTRA_GOTO_ID, code))
+
+        /** A video's name in the vault: the question it explains (one video per question, whichever choice links it). */
+        fun videoName(p: JSONObject): String {
+            val q = InlineArt.plain(p.optString("q"), null).replace(Regex("[\\s/\\\\:*?\"<>|]+"), " ").trim().take(60)
+            val n = p.optString("n").let { if (it.isEmpty()) "" else "Q$it " }
+            return "${n}– $q.mp4"
+        }
 
         /** What a question is about, read off the words in it, so the book files itself. */
         fun topicOf(text: String): String {
