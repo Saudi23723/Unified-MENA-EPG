@@ -952,6 +952,69 @@ def arrange_saves():
     check("  … and after the app is closed and opened again", got == want, " ".join(got) + ("" if got == want else "   WANTED " + " ".join(want)))
 
 
+def saved_order():
+    """what a viewer saved: his own order, the groups that came after it, and a list that comes short for a while"""
+    # owner, 26 Dec 2026: "you broke the lists, and what was saved" - for nine minutes 161 of Strong's groups were missing,
+    # and whoever moved a group in that time saved an order without them
+    global PREFS
+    host = "strong.1saifsaudi.workers.dev"; d = "/data/data/" + PKG; was = PREFS        # Strong under its own name
+    sh("umount /system/etc/hosts; cp /system/etc/hosts /data/local/tmp/hosts; echo '127.0.0.1 %s' >> /data/local/tmp/hosts; chmod 644 /data/local/tmp/hosts; "
+       "chcon u:object_r:system_file:s0 /data/local/tmp/hosts; mount -o bind /data/local/tmp/hosts /system/etc/hosts" % host)
+    arr = json.loads((REPO / "xtream/strong/owner_arrange.json").read_text("utf-8")); full = json.loads((REPO / "xtream/strong/hidden_live.json").read_text("utf-8"))
+    for s in full["streams"]:
+        s["stream_icon"] = ""
+    # three channels a group are enough here (not the title lines he hides: a group with nothing else is not shown)
+    seen, off = {}, set(map(str, arr["hidden_channels"])); full["streams"] = [s for s in full["streams"] if str(s["stream_id"]) not in off]
+    full["streams"] = [s for s in full["streams"] if seen.setdefault(str(s["category_id"]), []).append(1) or len(seen[str(s["category_id"])]) <= 3]; full["copies"] = []
+    names = {str(c["category_id"]): c["category_name"].strip() for c in provider.cats + full["cats"]}; names.update({k: v.strip() for k, v in arr["names"].items()})
+    main = [str(c["category_id"]) for c in provider.cats]; tail = [str(c["category_id"]) for c in full["cats"]]; every = arr.get("everyone", [])
+    pos = {g: i for i, g in enumerate(arr["order"])}
+    in_order = iter(sorted([g for g in main + tail if g in pos], key=pos.get)); all_ = [next(in_order) if g in pos else g for g in main + tail]
+    want = [names[g] for g in all_ if g not in arr["hidden"] and (g in main or g in arr["shown"])]
+
+    def put(name, o):
+        f = OUT / "put.json"; f.write_text(json.dumps(o), "utf-8"); adb("push", str(f), "/data/local/tmp/put.json"); own = sh("stat -c %U:%G " + d).strip(); to = "%s/files/%s" % (d, name)
+        sh("cp /data/local/tmp/put.json {t}; chown {o} {t}; chmod 660 {t}; restorecon {t}".format(t=to, o=own))
+
+    def walk(tag):
+        """the names of the groups from the top to the end, as they take the light"""
+        screen("LiveActivity", "--es group " + main[0], 12); light_up(); press(LEFT, wait=1.4); press(UP, held=2.5, wait=0.8); shot(tag + "_top")
+        with Lit() as e:
+            press(DOWN, held=3 + len(want) * 0.09, wait=0.6)
+        shot(tag + "_end"); out = []; known = set(names.values())
+        for _, w, _c in e.rows:
+            n = re.sub(r"^🔒 ", "", w.rsplit(", Total : ", 1)[0]).strip()
+            if n in known and n not in out:
+                out.append(n)
+        return out
+
+    def differs(got, wanted):
+        i = next((i for i, (a, b) in enumerate(zip(got + [""] * len(wanted), wanted)) if a != b), len(wanted))
+        return "%d groups, the last: %s" % (len(got), got[-1] if got else "NOTHING") + ("" if got == wanted else "   AT %d: %s, WANTED %s (%d)" % (i + 1, (got + ["-"] * 999)[i], (wanted + ["-"] * 999)[i], len(wanted)))
+
+    try:
+        PREFS = PREFS.replace("127.0.0.1", host)
+        fresh(); put("owner_arrange_strong.json", arr); put("hidden_live_strong.json", full); got = walk("saved_0_everyone")
+        check("Strong's groups for a viewer who arranged nothing: the owner's order" + (", %s last" % names[every[0]] if every else ""), got == want, differs(got, want))
+        # his own order, from before the backup groups and the group for everyone came
+        late = {g for g in arr["order"] if g in every or (g in main and re.search("BACKUP|ʙᴀᴄᴋᴜᴘ", names.get(g, "")))}
+        mine = ('<string name="go_strong">%s</string>' % html.escape(json.dumps([g for g in arr["order"] if g not in late]))
+                + "".join('<set name="%s">%s</set>' % (k, "".join("<string>%s</string>" % g for g in v)) for k, v in
+                          (("gs_strong", [g for g in arr["shown"] if g not in every]), ("gh_strong", arr["hidden"]))))
+        fresh(mine); put("owner_arrange_strong.json", arr); put("hidden_live_strong.json", full); got = walk("saved_1_his")
+        check("  … with an order of his own, saved before %d of the groups came: they stand beside their own ones" % len(late), len(late) > 3 and got == want, differs(got, want))
+        # the list comes short, and he moves a group
+        away = {g for i, g in enumerate(tail) if g in arr["shown"] or i % 3 == 0}
+        fresh(mine); put("owner_arrange_strong.json", arr)
+        put("hidden_live_strong.json", {"cats": [c for c in full["cats"] if str(c["category_id"]) not in away], "streams": [s for s in full["streams"] if str(s["category_id"]) not in away], "copies": []})
+        screen("LiveActivity", "--es group " + main[0], 12); screen("ArrangeActivity", wait=5); press(DOWN, wait=0.8); press(DOWN, times=5, gap=0.25, wait=0.8); g = lit_now()
+        moved = next((n for n in want if g and n in g[0]), None); press(OK, held=1.1, wait=1.5); press(DOWN, wait=0.4); press(OK, wait=1.5); shot("saved_2_moved"); sh("input keyevent 4"); time.sleep(2)
+        sh("am force-stop " + PKG); put("hidden_live_strong.json", full); got = walk("saved_3_back"); then = [moved] + [n for n in want if n != moved]
+        check("  … %d groups away for a while, one moved to the top meanwhile: all of them come back to their places" % len(away), moved is not None and got == then, "moved %s · %s" % (moved, differs(got, then)))
+    finally:
+        PREFS = was; sh("umount /system/etc/hosts")
+
+
 def a_movie():
     """Movies: a poster, its page, Play, and back on the same poster"""
     fresh(); screen("LiveActivity", "--es group " + str(provider.cats[0]["category_id"]), 8); screen("VodActivity", wait=9); light_up()
@@ -1133,7 +1196,7 @@ LISTS = (("live", live_list), ("end", live_end), ("changed", changed_behind), ("
          ("favorites", favorites), ("over", over_the_picture), ("one", one_channel), ("guide", tv_guide), ("hours", guide_hours),
          ("arrange", arrange), ("movies", movies), ("episodes", episodes), ("search", search),
          # what the screens are for
-         ("watch", watching), ("back", back_to_it), ("listing", listing_channel), ("inside", search_in_live), ("program", guide_ok), ("saves", arrange_saves), ("movie", a_movie),
+         ("watch", watching), ("back", back_to_it), ("listing", listing_channel), ("inside", search_in_live), ("program", guide_ok), ("saves", arrange_saves), ("saved", saved_order), ("movie", a_movie),
          ("tap", by_finger), ("rest", the_rest), ("hears", hears))
 
 

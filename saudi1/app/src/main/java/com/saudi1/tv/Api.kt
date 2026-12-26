@@ -146,7 +146,11 @@ object Api {
             val pl = Prefs.playlist
             if (pl.isNotEmpty()) get("https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/main/xtream/$pl/hidden_live.json").use { r ->
                 val b = r.body?.bytes()
-                if (b != null && b.size > 20) cache("hidden_live_" + Prefs.playlist + ".json").writeBytes(b)
+                val f = cache("hidden_live_$pl.json")
+                // a list that comes short (26 Dec 2026: 268 of 429 groups for a few minutes) does not take the place of the
+                // full one the device has, for three days
+                val short = b != null && f.isFile && b.size < f.length() * 3 / 4 && System.currentTimeMillis() - f.lastModified() < 3 * 86_400_000L
+                if (b != null && b.size > 20 && !short) f.writeBytes(b)
                 Unit
             }
         } catch (e: Exception) { }
