@@ -322,6 +322,7 @@ object Api {
         }
         // the hidden-by-default groups at the end (only when this list belongs to the playlist they were built for)
         val dh = HashSet<String>()
+        var more = 0        // each has a number of its own after the playlist's last one (a shown group's rows all said the same)
         val copies = ArrayList<Triple<Int, String, Int>>()
         // a copy that belongs right before one channel (its look-alike): kept there whatever order the list ends in
         val anchors = ArrayList<Triple<Int, String, Int>>()
@@ -346,7 +347,7 @@ object Api {
                         val g = map[cat] ?: continue
                         // one of the repo's own listing screens in a playlist's group (COUPANG PPV LISTING, owner, 26 Dec 2026)
                         if (screen.isNotEmpty() && eastern()) screen = screen.replace("/stream/", "/stream/dubai_")
-                        val ch = Channel(id, all.size + 1, name.trim(), logo, epg, g.id, screen); ids[id] = ch; g.channels.add(ch)
+                        val ch = Channel(id, all.size + ++more, name.trim(), logo, epg, g.id, screen); ids[id] = ch; g.channels.add(ch)
                     }; j.endArray() }
                     // a channel shown in a second group too, at a set place (owner, 17 Nov 2026: FOX WEATHER 4th in USA)
                     "copies" -> { j.beginArray(); while (j.hasNext()) {

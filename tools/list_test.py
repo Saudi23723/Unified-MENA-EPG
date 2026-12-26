@@ -138,6 +138,12 @@ class Handler(http.server.BaseHTTPRequestHandler):
             if a:
                 return self.send(b"[]")
             return self.send(json.dumps({"user_info": {"auth": 1, "status": "Active", "exp_date": None}, "server_info": {"timezone": "UTC"}}).encode())
+        if u.path.startswith("/stream/"):       # the repo's own listing screens, as they are on the air right now
+            try:
+                body = on_the_air(u.path)
+            except OSError as e:
+                return self.send(str(e).encode(), "text/plain", 502)
+            return self.send(body, "application/vnd.apple.mpegurl" if u.path.endswith(".m3u8") else "video/mp2t")
         if u.path.startswith("/live/") and u.path.endswith(".ts") and LIVE:
             # as a provider sends a channel: no size, a few seconds at once, then at the channel's own pace
             self.close_connection = True
@@ -156,6 +162,19 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.send(b"not here", "text/plain", 404)
 
     do_POST = do_GET
+
+
+AIR = {}
+
+
+def on_the_air(path):
+    """one of the listing screens' files from GitHub (the emulator has no internet, this machine has)"""
+    import urllib.request
+    if path not in AIR:
+        raw = "https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/"
+        with urllib.request.urlopen(raw + ("main" if path.endswith(".m3u8") else "hls-segments") + path, timeout=40) as r:
+            AIR[path] = r.read().replace((raw + "hls-segments").encode(), b"http://127.0.0.1:%d" % PORT) if path.endswith(".m3u8") else r.read()
+    return AIR[path]
 
 
 # ------------------------------------------------------------------ the device
@@ -814,6 +833,44 @@ def back_to_it():
     check("  … looked for with Search, Back held, Back: on the channel that plays", full and ok and visible("liveSearch") != "V", "from %s%s to %s" % (found, "" if full else " (THE LIST STAYED)", saw))
 
 
+def listing_channel():
+    """one of the repo's own listing screens as a channel of the provider's group (COUPANG PPV LISTING)"""
+    # owner, 26 Dec 2026: "make a channel, coupang ppv listing: which match is on it, without saying which channel"
+    h = json.loads((REPO / "xtream/strong/hidden_live.json").read_text("utf-8")); row = next((s for s in h["streams"] if s.get("url")), None)
+    if row is None:
+        return check("a listing screen in a provider's group", False, "NONE IN THE LISTS")
+    cat = str(row["category_id"]); here = "http://127.0.0.1:%d" % PORT; code = 0
+    for c in here:
+        code = (31 * code + ord(c)) & 0xffffffff
+    mine = {"cats": [c for c in h["cats"] if str(c["category_id"]) == cat], "streams": [dict(s, stream_icon="") for s in h["streams"] if str(s["category_id"]) == cat]}
+    for s in mine["streams"]:
+        if s.get("url"):
+            s["url"] = here + "/stream/" + s["url"].rsplit("/", 1)[1]
+    fresh('<set name="gs_%x"><string>%s</string></set>' % (code, cat))
+    f = OUT / "group.json"; f.write_text(json.dumps(mine), "utf-8"); adb("push", str(f), "/data/local/tmp/group.json"); d = "/data/data/" + PKG
+    own = sh("stat -c %U:%G " + d).strip(); to = "%s/files/new_groups_%x.json" % (d, code)
+    sh("cp /data/local/tmp/group.json {t}; chown {o} {t}; chmod 660 {t}; restorecon {t}".format(t=to, o=own))
+    screen("LiveActivity", "--es group " + cat, 12); light_up(); shot("listing_0_group"); now = lit_now()
+    for _ in range(4):
+        if now and row["name"] in now[0]:
+            break
+        press(UP, wait=0.8); now = lit_now()
+    check("The group's first line is the listing", now is not None and row["name"] in now[0], now[0] if now else "NOTHING IS LIT")
+    nums = [number(now[0]) if now else None]
+    for _ in range(3):
+        press(DOWN, wait=0.7); n = lit_now(); nums.append(number(n[0]) if n else None)
+    check("  … each channel of the group has a number of its own", None not in nums and len(set(nums)) == 4, ", ".join(map(str, nums)))
+    press(UP, times=3, gap=0.4, wait=0.8)
+    provider.asked.clear(); press(OK, wait=14.0); pic = picture(); shot("listing_1_opened"); got = asked_for()
+    files = [p for _, p in provider.asked if p.startswith("/stream/")]
+    check("  … OK: its own screen plays, the provider is not asked", pic and pic[0].strip() == row["name"] and not got and len(files) > 1,
+          "%s · asked for %s%s" % ("picture in %s ms" % pic[1] if pic else "NO PICTURE", ", ".join(files[:2]) or "NOTHING", " · AND THE PROVIDER FOR " + got[0] if got else ""))
+    press(OK, wait=3.0); full = visible("browse") != "V"; shot("listing_2_full")
+    check("  … OK again: full screen", full, "full screen" if full else "THE LIST IS STILL THERE")
+    provider.asked.clear(); tap_key(20, 4.0); tap_key(19, 4.0); a = asked_for(); shot("listing_3_after")
+    check("  … ▲ ▼ go on to the channels beside it", bool(a), ", ".join(a) or "NOTHING")
+
+
 def search_in_live():
     """Live TV's own search: typed, ▼, OK, and out of it again"""
     gid, l, order = group(LONG)
@@ -1076,7 +1133,7 @@ LISTS = (("live", live_list), ("end", live_end), ("changed", changed_behind), ("
          ("favorites", favorites), ("over", over_the_picture), ("one", one_channel), ("guide", tv_guide), ("hours", guide_hours),
          ("arrange", arrange), ("movies", movies), ("episodes", episodes), ("search", search),
          # what the screens are for
-         ("watch", watching), ("back", back_to_it), ("inside", search_in_live), ("program", guide_ok), ("saves", arrange_saves), ("movie", a_movie),
+         ("watch", watching), ("back", back_to_it), ("listing", listing_channel), ("inside", search_in_live), ("program", guide_ok), ("saves", arrange_saves), ("movie", a_movie),
          ("tap", by_finger), ("rest", the_rest), ("hears", hears))
 
 
