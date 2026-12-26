@@ -290,7 +290,7 @@ open class SettingsActivity : BaseActivity() {
             val g = gs[w]; val hidden = g.id in hg
             fun move(to: Int) {
                 val ids = gs.map { it.id }.toMutableList(); ids.removeAt(w); ids.add(to.coerceIn(0, ids.size), g.id)
-                Arrange.order = ids; Api.groups = emptyList(); arrange(to.coerceIn(0, ids.size - 1))
+                Arrange.saveOrder(ids); Api.groups = emptyList(); arrange(to.coerceIn(0, ids.size - 1))
             }
             AlertDialog.Builder(this).setTitle(g.name).setItems(arrayOf("▲  Move up", "▼  Move down", "⤒  Move to the top", "⤓  Move to the end",
                 if (hidden) "👁  Show this group" else "✕  Hide this group", "Hide / show channels in this group…")) { _, a ->

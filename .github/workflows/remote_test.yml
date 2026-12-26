@@ -5,8 +5,6 @@ name: SAUDI.TV remote test
 # branch named remote-test: nothing here reaches a viewer. First the version the viewers have, then this one.
 on:
   workflow_dispatch:
-  push:
-    branches: [remote-test]
 
 permissions:
   contents: read

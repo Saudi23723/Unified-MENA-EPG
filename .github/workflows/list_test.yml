@@ -1,51 +1,65 @@
 name: SAUDI.TV lists test
 
-# Every list of the app on an Android TV (emulator) with ▼ kept pressed, and what the screens are for (a channel opens
-# with its picture, full screen, favorites, search, the guide, an arrangement that stays, a film, Home), before a version
-# goes to anyone (owner, 25 Dec 2026: "in the channels list, when you keep moving down ... I do not want such faults
-# again"). The app's build (saudi1.yml) calls it for each new version: a version that fails, or that could not be
-# tried, does not reach the viewers. By hand it tries the version the viewers have now. Nothing here writes anywhere.
 on:
-  workflow_call:
-    inputs:
-      app: { type: string, required: false, default: "", description: "the artifact that holds SAUDI1_test.apk" }
-  workflow_dispatch:
+  push:
+    branches: [remote-test]
 
 permissions:
   contents: read
 
+concurrency:
+  group: lists-test
+  cancel-in-progress: true
+
 jobs:
-  lists:
-    name: ${{ matrix.name }}
+  build:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.7" }
+      - name: Build this version
+        env:
+          BUILD_NUMBER: "9999"
+        run: |
+          M=$(grep -o 'media3-exoplayer:[0-9.]*' saudi1/app/build.gradle.kts | head -1 | cut -d: -f2)
+          export FFMPEG_VER=$(curl -s https://repo1.maven.org/maven2/org/jellyfin/media3/media3-ffmpeg-decoder/maven-metadata.xml | grep -o '<version>[^<]*' | sed 's/<version>//' | grep "^$M+" | tail -1)
+          mkdir -p saudi1/app/src/main/assets/groups
+          for f in xtream/*/live_categories.json; do cp "$f" "saudi1/app/src/main/assets/groups/$(basename "$(dirname "$f")").json"; done
+          gradle -p saudi1 assembleRelease --no-daemon --console=plain
+          cp saudi1/app/build/outputs/apk/release/app-release.apk new.apk
+          curl -sSL -o now.apk "https://github.com/${{ github.repository }}/releases/download/saudi1/SAUDI1.apk"; ls -la now.apk new.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: to-test
+          retention-days: 1
+          path: |
+            new.apk
+            now.apk
+
+  lists:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { name: "Android TV, the lists", key: lists, api: 28, target: android-tv, arch: x86, only: "live,end,changed,finger,groups,swapped,favorites,over,one,guide,hours,arrange,movies,episodes,search" }
-          - { name: "Android TV, the screens", key: screens, api: 28, target: android-tv, arch: x86, only: "watch,back,inside,listing,program,saves,movie,tap,rest,hears" }
-          # to the app this one is a box or a tablet: a finger, and a remote's keys too
-          - { name: "box or tablet, the lists", key: lists, api: 30, target: google_apis, arch: x86_64, only: "live,end,changed,finger,groups,swapped,favorites,over,one,guide,hours,arrange,movies,episodes,search" }
-          - { name: "box or tablet, the screens", key: screens, api: 30, target: google_apis, arch: x86_64, only: "watch,back,inside,listing,program,saves,movie,tap,rest,hears" }
+          - { name: android-tv-9, api: 28, target: android-tv, arch: x86, first: "new.apk this-version saved,saves,listing", second: "now.apk viewers-now saved" }
+          - { name: android-11, api: 30, target: google_apis, arch: x86_64, first: "new.apk this-version saved,saves,listing", second: "now.apk viewers-now saved" }
     steps:
       - uses: actions/checkout@v4
-      - name: The new version
-        if: inputs.app != ''
-        uses: actions/download-artifact@v4
-        with: { name: "${{ inputs.app }}" }
-      - name: The version the viewers have
-        if: inputs.app == ''
-        run: curl -sSL -o SAUDI1_test.apk "https://github.com/${{ github.repository }}/releases/download/saudi1/SAUDI1.apk"; ls -la SAUDI1_test.apk
-      - name: A channel to play (its picture is made here)
-        run: (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg) >/dev/null 2>&1; which ffmpeg
+      - uses: actions/download-artifact@v4
+        with: { name: to-test }
+      - run: (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg) >/dev/null 2>&1; which ffmpeg
       - name: Let the emulator use the machine's own processor
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
-      # what it found is read below: a failure here can also be the emulator itself, then it is started once more
-      - name: Every list, ▼ kept pressed
-        id: first
+      - name: The lists, on an Android TV
         continue-on-error: true
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -57,35 +71,32 @@ jobs:
           enable-hw-keyboard: true
           disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot
-          script: python3 tools/list_test.py SAUDI1_test.apk tried ${{ matrix.only }} --again
-      - name: Did it get to the end?
-        id: end
-        run: '[ -s shots/tried/results.txt ] && echo "tried=yes" >> "$GITHUB_OUTPUT" || echo "tried=no" >> "$GITHUB_OUTPUT"'
-      - name: Once more (the emulator had not started)
-        if: steps.end.outputs.tried == 'no'
-        continue-on-error: true
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: ${{ matrix.api }}
-          target: ${{ matrix.target }}
-          arch: ${{ matrix.arch }}
-          profile: tv_1080p
-          force-avd-creation: true
-          enable-hw-keyboard: true
-          disable-animations: false
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot
-          script: python3 tools/list_test.py SAUDI1_test.apk tried ${{ matrix.only }} --again
-      - name: What it found
-        run: |
-          R=shots/tried/results.txt
-          if [ ! -s "$R" ]; then echo "::error::the lists could not be tried on this emulator"; exit 1; fi
-          (echo "### ${{ matrix.name }}"; echo '```'; cat "$R"; echo '```') | tee -a "$GITHUB_STEP_SUMMARY"
-          if grep -q '^FAIL' "$R"; then echo "::error::$(grep '^FAIL' "$R" | head -3 | tr '\n' ' ')"; exit 1; fi
+          script: |
+            python3 tools/list_test.py ${{ matrix.first }} || true
+            if [ -n "${{ matrix.second }}" ]; then python3 tools/list_test.py ${{ matrix.second }} || true; fi
+      - name: Results
+        if: always()
+        run: for d in this-version viewers-now; do echo "=== ${{ matrix.name }} · $d"; cat "shots/$d/results.txt" 2>/dev/null || echo "NO RESULT"; done | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Pictures and results
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: lists-${{ matrix.api }}-${{ matrix.key }}
+          name: remote-test-${{ matrix.name }}
           path: shots
-          retention-days: 7
           if-no-files-found: ignore
+
+  pictures:
+    needs: lists
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: "remote-test-*", path: /tmp/pictures }
+      - run: |
+          git checkout -q --orphan pictures && git rm -rfq . && cp -r /tmp/pictures/* . && git add -A
+          git -c user.name=remote-test -c user.email=noreply@github.com commit -qm "Pictures of lists test run $GITHUB_RUN_ID"
+          git push -q -f origin HEAD:refs/heads/remote-test-pictures

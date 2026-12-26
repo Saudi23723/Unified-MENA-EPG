@@ -194,7 +194,7 @@ class ArrangeActivity : BaseActivity() {
         if (open == from) open = to else if (open in minOf(from, to)..maxOf(from, to)) open += if (to > from) -1 else 1
         gAd.notifyItemMoved(from, to); gAd.notifyItemChanged(to)
         gRv.jump(to)
-        saveGroups()
+        if (gMove < 0) saveGroups()     // carried with the remote: saved where it is dropped, not at every step
         return to
     }
     override fun onPause() {
@@ -204,7 +204,7 @@ class ArrangeActivity : BaseActivity() {
     }
     private fun saveGroups() {
         val ids = groups.map { it.first }
-        if (tab == 0) Arrange.order = ids else Arrange.setVodOrder(tab == 2, ids)
+        if (tab == 0) Arrange.saveOrder(ids) else Arrange.saveVodOrder(tab == 2, ids)
         changed()
     }
     private fun pickGroup(i: Int) { cMove = -1; gMove = i; gAd.notifyItemChanged(i); toast("✥ Picked up — ▲▼ one place · ◀▶ ten places · OK to drop") }
@@ -217,12 +217,12 @@ class ArrangeActivity : BaseActivity() {
         val c = l.removeAt(from); l.add(to, c)
         cAd.notifyItemMoved(from, to); cAd.notifyItemChanged(to)
         cRv.jump(to)
-        if (open >= 0) { Arrange.setChanOrder(groups[open].first, chans.map { it.id.toString() }); Api.groups = emptyList() }
+        if (open >= 0) { Arrange.saveChanOrder(groups[open].first, chans.map { it.id.toString() }); Api.groups = emptyList() }
         return to
     }
     private fun dropChan() {
         val i = cMove; cMove = -1; if (i >= 0) cAd.notifyItemChanged(i)
-        if (open >= 0) { Arrange.setChanOrder(groups[open].first, chans.map { it.id.toString() }); Api.groups = emptyList() }
+        if (open >= 0) { Arrange.saveChanOrder(groups[open].first, chans.map { it.id.toString() }); Api.groups = emptyList() }
     }
     private fun dropGroup() { val i = gMove; gMove = -1; if (i >= 0) gAd.notifyItemChanged(i); saveGroups() }
 

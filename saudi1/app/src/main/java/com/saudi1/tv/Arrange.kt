@@ -12,7 +12,7 @@ object Arrange {
      *  never touched (order, hidden, shown, hidden channels, channel order, names) comes from it; a part he changes is
      *  his from then on, and Reset brings the owner's back. Movies, series and favorites are not part of it. */
     private class Def(val order: List<String>, val hidden: Set<String>, val shown: Set<String>, val chans: Set<String>,
-                      val chanOrder: Map<String, List<String>>, val names: Map<String, String>)
+                      val chanOrder: Map<String, List<String>>, val names: Map<String, String>, val everyone: Set<String>)
     private var defFor = ""; private var defAt = 0L; private var defCache: Def? = null
     fun defFile(pl: String = Prefs.playlist) = java.io.File(App.app.filesDir, "owner_arrange_$pl.json")
     private fun def(): Def? {
@@ -24,7 +24,7 @@ object Arrange {
             val co = o.optJSONObject("channel_order"); val nm = o.optJSONObject("names")
             Def(list("order"), list("hidden").toSet(), list("shown").toSet(), list("hidden_channels").toSet(),
                 co?.keys()?.asSequence()?.associateWith { k -> co.getJSONArray(k).let { a -> (0 until a.length()).map { a.getString(it) } } } ?: emptyMap(),
-                nm?.keys()?.asSequence()?.associateWith { nm.getString(it) } ?: emptyMap())
+                nm?.keys()?.asSequence()?.associateWith { nm.getString(it) } ?: emptyMap(), list("everyone").toSet())
         } catch (e: Exception) { null }
         defFor = Prefs.playlist; defAt = f.lastModified()
         return defCache
@@ -64,8 +64,10 @@ object Arrange {
     var shownNames: Set<String>
         get() = App.prefs.getStringSet("gsn_" + pl(), emptySet()) ?: emptySet()
         set(v) = App.prefs.edit().putStringSet("gsn_" + pl(), HashSet(v)).apply()
+    // a group the owner gives to everyone ("everyone" in his arrangement: COUPANG PLAY PPV, owner, 26 Dec 2026) is shown
+    // also to a viewer with an arrangement of his own, until he hides it himself
     fun isHidden(id: String) = id in hiddenGroups ||
-        (id in defaultHidden && id !in shownGroups && nkey(nameOf[id]).let { it.length < 3 || it !in shownNames })
+        (id in defaultHidden && id !in shownGroups && def()?.everyone?.contains(id) != true && nkey(nameOf[id]).let { it.length < 3 || it !in shownNames })
     fun setHidden(id: String, hide: Boolean) {
         val k = nkey(nameOf[id])
         if (hide) { hiddenGroups = hiddenGroups + id; shownGroups = shownGroups - id; if (k.length >= 3) shownNames = shownNames - k }
@@ -97,6 +99,28 @@ object Arrange {
     fun vodOrder(series: Boolean): List<String> = try { val a = JSONArray(App.prefs.getString("vo_" + vk(series), "[]")); (0 until a.length()).map { a.getString(it) } } catch (e: Exception) { emptyList() }
     private fun late(series: Boolean): List<String> = try { val a = JSONArray(App.prefs.getString("vl_" + vk(series), "[]")); (0 until a.length()).map { a.getString(it) } } catch (e: Exception) { emptyList() }
     fun setVodOrder(series: Boolean, v: List<String>) = App.prefs.edit().putString("vo_" + vk(series), JSONArray(v).toString()).apply()
+
+    // WHAT HE SAVED IS NEVER LOST (owner, 26 Dec 2026: "you broke the lists, and what was saved"): a list can come short for
+    // a while. Moving one group then used to save only the groups on the screen, and the others came back out of place.
+    /** [now] as put in order on the screen, with whatever [before] held that is not on the screen today: each right after
+     *  the one it followed. On the screen the hidden ones stand after the shown ones, so only a shown one ([anchor]) is
+     *  followed: a group that is away must not go to the end with a hidden neighbour */
+    fun keep(now: List<String>, before: List<String>, anchor: (String) -> Boolean = { true }): List<String> {
+        val here = now.toHashSet(); if (before.all { it in here }) return now
+        val after = HashMap<String, ArrayList<String>>(); var at = ""
+        for (id in before.distinct()) if (id in here) { if (anchor(id)) at = id } else after.getOrPut(at) { ArrayList() }.add(id)
+        val out = ArrayList<String>(now.size + 32); after[""]?.let { out.addAll(it) }
+        for (id in now) { out.add(id); after[id]?.let { out.addAll(it) } }
+        return out
+    }
+    fun saveOrder(now: List<String>) { order = keep(now, whole()) { !isHidden(it) } }
+    fun saveVodOrder(series: Boolean, now: List<String>) { val h = vodHidden(series); setVodOrder(series, keep(now, vodOrder(series)) { it !in h }) }
+    fun saveChanOrder(gid: String, now: List<String>) = setChanOrder(gid, keep(now, chanOrder(gid)))
+
+    /** his own order, completed with the groups that came after he made it: each beside the one it follows in the
+     *  playlist's order (FOX SPORTS BACKUP after FOX) */
+    private fun whole(): List<String> { val d = def()?.order; return if (d == null || !has("go_" + pl())) order else keep(order, d) }
+
     fun vod(series: Boolean, cats: List<VodCat>, all: Boolean = false): List<VodCat> {
         val nm = names(if (series) 2 else 1)
         val l = vodRaw(series, cats, all)
@@ -174,7 +198,7 @@ object Arrange {
 
     /** the playlist's groups in the viewer's order (hidden ones left in when all = true, for the arranging screen) */
     fun apply(groups: List<Group>, all: Boolean = false): List<Group> {
-        val o = order; val pos = HashMap<String, Int>(); o.forEachIndexed { i, id -> pos[id] = i }
+        val o = whole(); val pos = HashMap<String, Int>(); o.forEachIndexed { i, id -> pos[id] = i }
         // groups the viewer never moved keep their place among the others
         val sorted = if (o.isEmpty()) groups else {
             val known = groups.filter { it.id in pos }.sortedBy { pos[it.id] }
