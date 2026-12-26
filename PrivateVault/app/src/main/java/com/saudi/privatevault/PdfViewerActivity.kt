@@ -119,7 +119,7 @@ class PdfViewerActivity : BaseActivity(), NeonHost {
         b.page.ribbonAt = { i -> v.ribbonOn(v.first + i) }
         b.page.onSide = { writeOn(v.first + it) }
         book = v; applyMode(ReadingMode.current(this))
-        keys[R.id.v_book]?.visibility = View.VISIBLE; menu.findItem(R.id.v_book).isVisible = keys[R.id.v_book] == null
+        fitKeys()
         onBackPressedDispatcher.addCallback(this, backToBook)
     }
 
@@ -308,13 +308,13 @@ class PdfViewerActivity : BaseActivity(), NeonHost {
         b.titlePill.addView(Glass.button(this, R.drawable.ic_back, R.string.back) { finish() }, 0, LinearLayout.LayoutParams(dp(44), dp(44)))
         b.title.text = item.name.replace(Regex("\\.pdf$", RegexOption.IGNORE_CASE), ""); b.title.setTextColor(Glass.ink); b.title.typeface = EfbUi.MEDIUM; b.pageNumber.setTextColor(Glass.dim)
         fun key(id: Int, icon: Int, label: Int, go: (View) -> Unit) = Glass.button(this, icon, label, go = go).also { keys[id] = it; b.keys.addView(it, LinearLayout.LayoutParams(dp(44), dp(44))) }
-        val wide = resources.configuration.screenWidthDp >= 700; val tv = Tv.isTv(this)
-        if (wide && !tv) { key(R.id.v_contents, R.drawable.ic_contents, R.string.contents_title) { showContents() }; key(R.id.v_search, R.drawable.ic_search, R.string.find_title) { searchBook() } }
+        val tv = Tv.isTv(this)
+        if (!tv) { key(R.id.v_contents, R.drawable.ic_contents, R.string.contents_title) { showContents() }; key(R.id.v_search, R.drawable.ic_search, R.string.find_title) { searchBook() } }
         if (!tv) key(R.id.v_bookmark, R.drawable.ic_bookmark, R.string.bm_toggle) { toggleBookmark() }
-        if (wide && !tv) { key(R.id.v_book, R.drawable.ic_book_open, R.string.book_view) { toggleBook() }.visibility = View.GONE; key(R.id.v_read_mode, R.drawable.ic_moon, R.string.read_mode) { ReadingMode.choose(this) { applyMode(it) } } }
+        if (!tv) { key(R.id.v_book, R.drawable.ic_book_open, R.string.book_view) { toggleBook() }; key(R.id.v_read_mode, R.drawable.ic_moon, R.string.read_mode) { ReadingMode.choose(this) { applyMode(it) } } }
         val last = Glass.button(this, R.drawable.ic_more, R.string.pen_more) { more.show() }; b.keys.addView(last, LinearLayout.LayoutParams(dp(44), dp(44)))
         more = androidx.appcompat.widget.PopupMenu(this, last, Gravity.END); more.menuInflater.inflate(R.menu.reader_menu, more.menu)
-        for (id in keys.keys) menu.findItem(id)?.isVisible = false
+        fitKeys()
         if (!tv) {
             // Writing is the one thing with a colour of its own.
             b.topBar.addView(Glass.button(this, R.drawable.ic_tool_pen, R.string.pen_write, 48, 12) { startWriting() }.apply { background = Glass.round(Glass.ACCENT); imageTintList = tint(-1); elevation = dp(6).toFloat() }, LinearLayout.LayoutParams(dp(48), dp(48)).apply { marginStart = dp(10) })
@@ -340,6 +340,21 @@ class PdfViewerActivity : BaseActivity(), NeonHost {
             }
             true
         }
+    }
+
+    /** All the keys where there is room for them; on a narrow screen most wait in the menu. */
+    private fun fitKeys() {
+        val wide = resources.configuration.screenWidthDp >= 700
+        for ((id, k) in keys) { val can = id != R.id.v_book || book != null; val out = wide || id == R.id.v_bookmark
+            k.visibility = if (can && out) View.VISIBLE else View.GONE; menu.findItem(id)?.isVisible = can && !out }
+    }
+
+    /** Turned round, or the system's own bars gone: the same reader goes on, with what is open and what is being written. */
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        super.onConfigurationChanged(newConfig)
+        if (!this::more.isInitialized) return
+        fitKeys(); Glass.closePop(b.root)
+        if (!asBook || book == null) b.page.post { b.page.fit(); settleDesk() }
     }
 
     private fun setFinger(on: Boolean) {

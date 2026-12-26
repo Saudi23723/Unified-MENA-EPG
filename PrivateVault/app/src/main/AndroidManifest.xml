@@ -211,6 +211,7 @@
             android:exported="false" />
         <activity
             android:name=".PdfViewerActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation"
             android:exported="false" />
         <activity
             android:name=".AiChatActivity"

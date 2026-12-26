@@ -936,11 +936,11 @@ class PensOnDeviceTest {
             f.outputStream().use { d.writeTo(it) }; d.close(); ui { VaultStore.adopt(f, name, "application/pdf", null) } }
         fun openPdf(id: String): PdfViewerActivity { ctx.startActivity(Intent(ctx, PdfViewerActivity::class.java).putExtra(Viewers.EXTRA_ID, id).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)); rest(1500); return now() as PdfViewerActivity }
         fun label(t: String) = { v: View -> v.id == R.id.pageNumber && (v as android.widget.TextView).text.toString() == t }
-        val notes = make("Turns - Study notes.pdf", 7); openPdf(notes.id); val book = await<BookView>("the book", { it is BookView && it.isShown }); rest(2500)
+        val notes = make("Turns - Study notes.pdf", 7); val was = openPdf(notes.id); val book = await<BookView>("the book", { it is BookView && it.isShown }); rest(2500)
         assertEquals("two pages lie open", 2, book.per); await<View>("its pages", label("Pages 1–2 of 7")); val b = settled(book); shot("r01_book")
         // How many frames a second while the pages are moved, and whether anything keeps drawing when nothing moves.
         fun frames(ms: Long): Int { var n = 0; val l = android.view.ViewTreeObserver.OnDrawListener { n++ }; ui { book.viewTreeObserver.addOnDrawListener(l) }; SystemClock.sleep(ms); ui { book.viewTreeObserver.removeOnDrawListener(l) }; return n }
-        rest(3000); val idle = frames(2000); note("reader: $idle frames in two idle seconds"); shot("r01b_alone"); assertTrue("nothing keeps drawing: $idle", idle < 12)
+        rest(3000); val idle = frames(2000); note("reader: $idle frames in two idle seconds"); shot("r01b_alone"); assertTrue("the reader stays as it is when the bars go", now() === was); assertTrue("nothing keeps drawing: $idle", idle < 12)
         val y = b.exactCenterY(); val w = b.width()
         // Held half way, both the page that goes and the one that comes are on the screen.
         val down = SystemClock.uptimeMillis(); fun send(a: Int, x: Float) { val e = MotionEvent.obtain(down, SystemClock.uptimeMillis(), a, x, y, 0).apply { source = InputDevice.SOURCE_TOUCHSCREEN }; ins.uiAutomation.injectInputEvent(e, true); e.recycle() }
