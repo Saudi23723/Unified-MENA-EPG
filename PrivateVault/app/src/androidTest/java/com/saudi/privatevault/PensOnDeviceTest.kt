@@ -1014,7 +1014,7 @@ class PensOnDeviceTest {
         fun on(fx: Double, fy: Double) = ui { val r = sheet.paperRect()!!; val o = IntArray(2); sheet.getLocationOnScreen(o); val k = desk.scaleX; p(o[0] + k * (r.left + fx * r.width()), o[1] + k * (r.top + fy * r.height())) }
         fun marks() = ui { sheet.marks.toList() }
         fun last() = marks().last()
-        fun pts() = ui { last().points.copyOf() }
+        fun pts() = last().points.copyOf()
         tap(await<View>("the pen", key(R.string.pen_pen))); rest(300); ui { Glass.closePop(act.findViewById(R.id.root)) }
         // One key, and every stroke is a straight line.
         tap(await<View>("straight", key(R.string.pen_straight))); rest(300)
@@ -1039,7 +1039,7 @@ class PensOnDeviceTest {
         on(.2, .7 - .15).let { pen(listOf(it, it)) }; rest(300)
         // Two lines at once.
         prefs.edit().putInt("pen_style", PenStyle.DOUBLE.ordinal).commit(); tap(await<View>("pencil", key(R.string.pen_pencil))); tap(await<View>("the pen", key(R.string.pen_pen))); rest(300)
-        pen((0..12).map { on(.58 + it * .025, .3 + .008 * Math.sin(it * 1.1)) }); rest(300); assertEquals("a double line", 4, pts().size); assertEquals(PenStyle.DOUBLE.ordinal, ui { last().pen }); shot("h06_double")
+        pen((0..12).map { on(.58 + it * .025, .3 + .008 * Math.sin(it * 1.1)) }); rest(300); assertEquals("a double line", 4, pts().size); assertEquals(PenStyle.DOUBLE.ordinal, last().pen); shot("h06_double")
         prefs.edit().putInt("pen_style", 0).commit(); tap(await<View>("pencil", key(R.string.pen_pencil))); tap(await<View>("the pen", key(R.string.pen_pen))); rest(300)
         // The instruments lie on the page: same tray, same size of page.
         val k0 = ui { desk.scaleX }; tap(await<View>("instruments", key(R.string.pen_tools))); rest(700); shot("h07_card"); tap(await<View>("ruler", key(R.string.tool_ruler))); rest(900); shot("h08_ruler")
@@ -1086,7 +1086,7 @@ class PensOnDeviceTest {
         tap(await<View>("shrink", key(R.string.pen_fold))); rest(700); shot("f07_small"); tap(tray); rest(700)
         tap(await<View>("done", key(R.string.pen_done))); rest(700); shot("f08_done"); assertTrue(!ui { tray.isShown })
         // Another section and back: it is all there.
-        tap(await<View>("contents", words("‹ " + ctx.getString(R.string.regs_contents)))); rest(800); tap(await<View>("section", words("61.56"))); rest(1000); assertEquals("kept", 3, ui { await<AnnotatedPageView>("the sheet again", { it is AnnotatedPageView }).marks.size }); shot("f09_again")
+        tap(await<View>("contents", words("‹ " + ctx.getString(R.string.regs_contents)))); rest(800); tap(await<View>("section", words("61.56"))); rest(1000); assertEquals("kept", 3, await<AnnotatedPageView>("the sheet again", { it is AnnotatedPageView }).marks.size); shot("f09_again")
         ui { act.finish() }
     }
 
