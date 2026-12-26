@@ -414,6 +414,16 @@ class AnnotatedPageView @JvmOverloads constructor(
     private fun pageH() = if (flat) width.toFloat() else drawable?.intrinsicHeight?.toFloat() ?: 0f
 
     /** Screen point to page fractions; false while no page is shown. */
+    /** Where the last place touched is across the page, also beyond the fold. */
+    private var past = 0f
+    /** The end of a straight line from a place on the page to the last one touched: cut at the fold, not bent there. */
+    private fun reach(ax: Float, ay: Float): Pair<Float, Float> {
+        val (x, y) = if (rail != null) past to pt[1] else trued(ax, ay, past, pt[1])
+        if (per == 1 || x in 0f..1f || x == ax) return x to y
+        val edge = if (x < 0f) 0f else 1f
+        return edge to ay + (y - ay) * (edge - ax) / (x - ax)
+    }
+
     private fun toPage(x: Float, y: Float): Boolean {
         val w = pageW()
         val h = pageH()
@@ -423,6 +433,7 @@ class AnnotatedPageView @JvmOverloads constructor(
         inverse.mapPoints(pt)
         pt[0] = pt[0] / w - side
         // A line drawn past the fold ends at it: each page keeps its own.
+        past = pt[0]
         if (per > 1) pt[0] = pt[0].coerceIn(0f, 1f)
         pt[1] = pt[1] / h
         return true
@@ -577,7 +588,7 @@ class AnnotatedPageView @JvmOverloads constructor(
                     // A shape now: it stays as recognised until the finger lifts; a straight line's end goes on with the finger.
                     val m = current!!; val p = m.points
                     if (p.size == 4 && (m.tool == Tool.LINE || m.tool == Tool.PEN || m.tool == Tool.HIGHLIGHT) && hypot(event.x - holdX, event.y - holdY) > dpx(9f) && toPage(event.x, event.y)) {
-                        holdX = -1e6f; val (x, y) = trued(p[0], p[1], pt[0], pt[1]); p[2] = x; p[3] = y
+                        holdX = -1e6f; val (x, y) = reach(p[0], p[1]); p[2] = x; p[3] = y
                     }
                 } else if (current != null) {
                     if (freehand() && hypot(event.x - holdX, event.y - holdY) > dpx(7f)) holdSoon(event.x, event.y)
@@ -587,8 +598,8 @@ class AnnotatedPageView @JvmOverloads constructor(
                     } else if (along(event.x, event.y).let { toPage(it[0], it[1]) }) {
                         currentPoints[2] = pt[0]
                         currentPoints[3] = pt[1]
-                        if (rail != null) { } else if (tool == Tool.HIGHLIGHT) level()
-                        else if (tool != Tool.RECT && tool != Tool.OVAL) trued(currentPoints[0], currentPoints[1], pt[0], pt[1]).let { currentPoints[2] = it.first; currentPoints[3] = it.second }
+                        if (rail == null && tool == Tool.HIGHLIGHT) { level(); if (levelDecided && !levelLocked) reach(currentPoints[0], currentPoints[1]).let { currentPoints[2] = it.first; currentPoints[3] = it.second } }
+                        else if (tool != Tool.RECT && tool != Tool.OVAL) reach(currentPoints[0], currentPoints[1]).let { currentPoints[2] = it.first; currentPoints[3] = it.second }
                     }
                     current = build()
                 }
@@ -676,7 +687,7 @@ class AnnotatedPageView @JvmOverloads constructor(
     /** One end, or one corner, taken to another place. */
     private fun pull(m: Mark, x: Float, y: Float) {
         val p = m.points
-        if (lineLike(m)) { val o = if (handle == 0) 2 else 0; val (a, b) = trued(p[o], p[o + 1], x, y); p[2 - o] = a; p[3 - o] = b; return }
+        if (lineLike(m)) { val o = if (handle == 0) 2 else 0; val (a, b) = reach(p[o], p[o + 1]); p[2 - o] = a; p[3 - o] = b; return }
         if (m.tool == Tool.PEN || m.tool == Tool.HIGHLIGHT) {
             // Handwriting grows and shrinks whole, from the corner across.
             val was = before ?: return; val r = box(was); val left = handle == 0 || handle == 3; val top = handle < 2

@@ -1051,6 +1051,9 @@ class PensOnDeviceTest {
         val n1 = total(); val ox = b0.left; val oy = b0.top; val dx = en[2] - en[0]; val dy = en[3] - en[1]; val l = Math.hypot(dx.toDouble(), dy.toDouble()).toFloat(); val off = 26 * act.resources.displayMetrics.density
         fun by(t: Float, o: Float) = p(ox + en[0] + dx * t - dy / l * o, oy + en[1] + dy * t + dx / l * o)
         pen((0..12).map { by(.55f + it * .03f, off + (if (it % 2 == 0) 5 else -5)) }); rest(300); assertEquals("a line along it", n1 + 1, total()); assertEquals(4, pts().size); shot("h09_along")
+        // Along it also where the fold cuts the line short.
+        val g = pts(); val pr = ui { sheet.paperRect()!! }; val run = (g[3] - g[1]) * pr.height() / ((g[2] - g[0]) * pr.width() / 2)
+        assertTrue("it runs as the ruler does: $run and ${dy / dx}", Math.abs(run - dy / dx) < .04f)
         drag(by(.5f, 0f), by(.5f, -140f)); rest(300); assertTrue("the finger moves the ruler", ui { plot.ends() }[1] != en[1]); assertEquals(n1 + 1, total())
         tile(R.string.tool_calc); shot("h10_calc"); tile(R.string.tool_calc); tile(R.string.tool_disc); shot("h11_disc"); tile(R.string.tool_disc); tile(R.string.tool_wind); shot("h12_wind"); tile(R.string.tool_wind); tile(R.string.tool_ruler); assertEquals("put away", null, anywhere<View> { it is PlotterSheet })
         // Folded away, the pen writes on.
