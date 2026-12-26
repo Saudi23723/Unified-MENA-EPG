@@ -135,7 +135,7 @@ class PenTray(ctx: Context) : FrameLayout(ctx) {
         override fun onDraw(c: Canvas) {
             val x = width / 2f; val y = height / 2f; val r = 11 * d
             p.style = Paint.Style.FILL
-            if (wheel) { p.shader = SweepGradient(x, y, intArrayOf(0xFFFF3B30.toInt(), 0xFFFFCC00.toInt(), 0xFF34C759.toInt(), 0xFF32ADE6.toInt(), 0xFF5856D6.toInt(), 0xFFFF2D55.toInt(), 0xFFFF3B30.toInt()), null) } else p.color = color or 0xFF000000.toInt()
+            if (wheel) { p.color = -1; p.shader = SweepGradient(x, y, intArrayOf(0xFFFF3B30.toInt(), 0xFFFFCC00.toInt(), 0xFF34C759.toInt(), 0xFF32ADE6.toInt(), 0xFF5856D6.toInt(), 0xFFFF2D55.toInt(), 0xFFFF3B30.toInt()), null) } else p.color = color or 0xFF000000.toInt()
             c.drawCircle(x, y, if (on) r - 1.5f * d else r, p); p.shader = null
             p.style = Paint.Style.STROKE
             if (on) { p.color = if (Glass.light) Glass.ACCENT else -1; p.strokeWidth = 2 * d; c.drawCircle(x, y, r + 1.5f * d, p) } else { p.color = Glass.edge; p.strokeWidth = d; c.drawCircle(x, y, r, p) }
@@ -155,13 +155,13 @@ class PenTray(ctx: Context) : FrameLayout(ctx) {
         }
         /** A round barrel, lit from the left. */
         private fun barrel(c: Canvas, l: Float, t: Float, r: Float, b: Float, light: Int, mid: Int, dark: Int) {
-            p.style = Paint.Style.FILL; p.shader = LinearGradient(l, 0f, r, 0f, intArrayOf(mid, light, mid, dark), floatArrayOf(0f, 0.3f, 0.62f, 1f), Shader.TileMode.CLAMP); c.drawRect(l, t, r, b, p); p.shader = null }
+            p.style = Paint.Style.FILL; p.color = -1; p.shader = LinearGradient(l, 0f, r, 0f, intArrayOf(mid, light, mid, dark), floatArrayOf(0f, 0.3f, 0.62f, 1f), Shader.TileMode.CLAMP); c.drawRect(l, t, r, b, p); p.shader = null }
         private fun shade(k: Float) = Color.rgb((Color.red(ink) * k).toInt().coerceIn(0, 255), (Color.green(ink) * k).toInt().coerceIn(0, 255), (Color.blue(ink) * k).toInt().coerceIn(0, 255))
         private fun band(c: Canvas, l: Float, t: Float, r: Float, b: Float) = barrel(c, l, t, r, b, mix(ink, -1, 0.35f), ink, shade(0.7f))
         private fun mix(a: Int, b: Int, k: Float) = Color.rgb((Color.red(a) + (Color.red(b) - Color.red(a)) * k).toInt(), (Color.green(a) + (Color.green(b) - Color.green(a)) * k).toInt(), (Color.blue(a) + (Color.blue(b) - Color.blue(a)) * k).toInt())
         private fun cone(c: Canvas, x: Float, top: Float, half0: Float, bottom: Float, half1: Float, light: Int, mid: Int, dark: Int) {
             path.reset(); path.moveTo(x - half0, top); path.lineTo(x + half0, top); path.lineTo(x + half1, bottom); path.lineTo(x - half1, bottom); path.close()
-            p.style = Paint.Style.FILL; p.shader = LinearGradient(x - half1, 0f, x + half1, 0f, intArrayOf(mid, light, mid, dark), floatArrayOf(0f, 0.3f, 0.62f, 1f), Shader.TileMode.CLAMP); c.drawPath(path, p); p.shader = null }
+            p.style = Paint.Style.FILL; p.color = -1; p.shader = LinearGradient(x - half1, 0f, x + half1, 0f, intArrayOf(mid, light, mid, dark), floatArrayOf(0f, 0.3f, 0.62f, 1f), Shader.TileMode.CLAMP); c.drawPath(path, p); p.shader = null }
 
         override fun onDraw(c: Canvas) {
             // Drawn as if the tray lay at the foot of the screen, then turned.
@@ -181,7 +181,7 @@ class PenTray(ctx: Context) : FrameLayout(ctx) {
                 Kind.FELT -> { p.style = Paint.Style.FILL; p.color = ink; c.drawRoundRect(x - 3.6f, 1f, x + 3.6f, 14f, 3.6f, 3.6f, p); cone(c, x, 9f, 5f, 20f, h, 0xFF5A5A5F.toInt(), 0xFF3A3A3C.toInt(), 0xFF1C1C1E.toInt()); band(c, x - h, 20f, x + h, 27f); barrel(c, x - h, 27f, x + h, end, 0xFF6A6A6F.toInt(), 0xFF48484A.toInt(), 0xFF2C2C2E.toInt()) }
                 Kind.MARKER -> { path.reset(); path.moveTo(x - 5f, 7f); path.lineTo(x + 5f, 1f); path.lineTo(x + 5f, 16f); path.lineTo(x - 5f, 16f); path.close(); p.style = Paint.Style.FILL; p.color = ink; c.drawPath(path, p)
                     cone(c, x, 13f, 6.4f, 22f, h + 1, 0xFFFFFFFF.toInt(), 0xFFE0E0E4.toInt(), 0xFFA9A9AF.toInt()); barrel(c, x - h - 1, 22f, x + h + 1, end, white[0], white[1], white[2]); band(c, x - h - 1, 28f, x + h + 1, 42f) }
-                Kind.ERASER -> { p.style = Paint.Style.FILL; p.shader = LinearGradient(x - h, 0f, x + h, 0f, intArrayOf(0xFFF5A3B5.toInt(), 0xFFFFC9D5.toInt(), 0xFFF08FA5.toInt(), 0xFFD4748B.toInt()), floatArrayOf(0f, .3f, .62f, 1f), Shader.TileMode.CLAMP)
+                Kind.ERASER -> { p.style = Paint.Style.FILL; p.color = -1; p.shader = LinearGradient(x - h, 0f, x + h, 0f, intArrayOf(0xFFF5A3B5.toInt(), 0xFFFFC9D5.toInt(), 0xFFF08FA5.toInt(), 0xFFD4748B.toInt()), floatArrayOf(0f, .3f, .62f, 1f), Shader.TileMode.CLAMP)
                     c.drawRoundRect(x - h, 3f, x + h, 34f, 7f, 7f, p); p.shader = null; barrel(c, x - h, 22f, x + h, end, 0xFFF9F9FB.toInt(), 0xFFD1D1D6.toInt(), 0xFF8E8E93.toInt()); p.color = 0x33000000; for (i in 0 until 3) c.drawRect(x - h, 25f + i * 3, x + h, 26f + i * 3, p) }
                 Kind.LASSO -> { p.style = Paint.Style.STROKE; p.strokeWidth = 2f; p.color = Glass.ACCENT; p.pathEffect = DashPathEffect(floatArrayOf(3.4f, 2.2f), 0f); c.drawOval(RectF(x - 8f, 1f, x + 8f, 15f), p); p.pathEffect = null; c.drawLine(x, 15f, x, 20f, p)
                     cone(c, x, 17f, 3.2f, 25f, h, 0xFFF4F4F6.toInt(), 0xFFC7C7CC.toInt(), 0xFF8E8E93.toInt()); barrel(c, x - h, 25f, x + h, end, white[0], white[1], white[2]); barrel(c, x - h, 32f, x + h, 36f, 0xFF64B1FF.toInt(), Glass.ACCENT, 0xFF0060C0.toInt()) }

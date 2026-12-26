@@ -67,11 +67,12 @@ object Glass {
         card.post {
             val a = IntArray(2); anchor.getLocationInWindow(a); val o = IntArray(2); root.getLocationInWindow(o); val g = dp(c, 14)
             val x = a[0] - o[0]; val y = a[1] - o[1]; val w = card.width; val h = card.height
-            // Beside it at the sides of the screen; above or below it elsewhere.
-            val side = x < root.width * 0.12f || x + anchor.width > root.width * 0.88f
-            val top = y < root.height * 0.2f
-            val left = if (side && !top) (if (x < root.width / 2) x + anchor.width + g else x - w - g) else x + anchor.width / 2 - w / 2
-            val up = if (side && !top) y + anchor.height / 2 - h / 2 else if (y < root.height / 2) y + anchor.height + g else y - h - g
+            // Clear of the whole bar the touched key is on: beside a standing one, above or below a lying one.
+            var bar: View = anchor; while (bar.parent is View && bar.parent !== root) bar = bar.parent as View
+            val t = IntArray(2); bar.getLocationInWindow(t); val bx = t[0] - o[0]; val by = t[1] - o[1]
+            val side = bar.height > bar.width
+            val left = if (side) (if (bx < root.width / 2) bx + bar.width + g / 2 else bx - w - g / 2) else x + anchor.width / 2 - w / 2
+            val up = if (side) y + anchor.height / 2 - h / 2 else if (by < root.height / 2) by + bar.height + g / 2 else by - h - g / 2
             card.translationX = left.coerceIn(g / 2, maxOf(g / 2, root.width - w - g / 2)).toFloat(); card.translationY = up.coerceIn(g / 2, maxOf(g / 2, root.height - h - g / 2)).toFloat()
             card.visibility = View.VISIBLE; card.alpha = 0f; card.scaleX = 0.94f; card.scaleY = 0.94f
             card.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(140).start()
