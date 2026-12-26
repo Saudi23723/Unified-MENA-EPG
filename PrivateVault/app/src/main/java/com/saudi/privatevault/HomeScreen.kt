@@ -585,7 +585,7 @@ class HomeScreen(private val act: Activity, private val on: Hooks, private val f
     // ---- the documents' shelves ----
 
     private fun shelfKeys(all: List<Key>) = HorizontalScrollView(act).apply {
-        isHorizontalScrollBarEnabled = false; clipToPadding = false; setPadding(0, 0, 0, dp(6))
+        isHorizontalScrollBarEnabled = false; clipToPadding = false; setPadding(0, 0, 0, dp(12))
         addView(LinearLayout(act).apply {
             for (s in all) { val at = s.at
                 addView(text(s.name, 14f, if (at) ground else soft, true).apply { gravity = Gravity.CENTER; setPadding(dp(15), 0, dp(15), 0); background = press(if (at) ink else card, 11); isSelected = at; tag = s.tag

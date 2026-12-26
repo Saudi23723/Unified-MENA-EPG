@@ -1269,7 +1269,7 @@ class PensOnDeviceTest {
             tap(await<View>("videos", called("Videos"))); rest(3500); shot("m01_videos"); assertTrue("the places they came from", shown("Gleim") && shown("Private Pilot Course") && shown("My videos")); assertTrue("to go on with", anywhere<View>(tagged("home_film")) != null); assertTrue("how much is watched", shown("2 of 8 watched"))
             val page = await<androidx.recyclerview.widget.RecyclerView>("the list") { it.id == R.id.list }; val l = box(page)
             fun along() { drag(p(l.exactCenterX(), l.bottom - 160), p(l.exactCenterX(), l.top + 160)); rest(1200) }
-            along(); shot("m02_along")
+            along(); shot("m02_along"); ui { page.scrollToPosition(0) }; rest(800)
             key("Gleim"); shot("m03_gleim"); assertTrue("by subject", shown("Navigation") && shown("Performance")); ui { page.scrollToPosition(page.adapter!!.itemCount - 1) }; rest(1500); shot("m04_gleim_end"); assertTrue("the rest", shown("Weight & Balance") || shown("Other")); assertTrue("one of its kind says its subject", anywhere<View> { it is android.widget.TextView && it.isShown && it.text.startsWith("Weather · ") } != null)
             ui { page.scrollToPosition(0) }; rest(800); key("Private Pilot Course"); shot("m05_course"); assertTrue("by its folders", shown("1 Aerodynamics") && shown("1- Lesson 1"))
             ui { page.scrollToPosition(0) }; rest(800); key("My videos"); assertTrue(shown("My first solo") && !shown("1- Lesson 1")); back(); assertTrue("all the places", shown("Gleim") && anywhere<View>(tagged("home_film")) != null); back(); assertTrue("home", anywhere<View>(tagged("home_map")) != null)

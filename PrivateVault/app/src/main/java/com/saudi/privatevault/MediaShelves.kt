@@ -47,6 +47,8 @@ object MediaShelves {
     /** By what they are about. A subject with one video only would be a shelf of one: those stand together at the end, each with its subject told. */
     fun subjects(s: Source, of: (VaultItem) -> String): List<Part> {
         val g = s.items.groupBy { of(it.item) }; val (many, few) = g.entries.partition { it.key.isNotEmpty() && it.value.size > 1 }
+        // No subject with several: they stay in the order they had.
+        if (many.isEmpty()) return listOf(Part("", s.items.map { e -> Entry.FileEntry(e.item, of(e.item).ifEmpty { null }) }))
         val rest = few.sortedWith(compareBy<Map.Entry<String, List<Entry.FileEntry>>> { it.key.isEmpty() }.thenBy(NaturalOrder) { it.key }).flatMap { (t, l) -> l.map { Entry.FileEntry(it.item, t.ifEmpty { null }) } }
         return many.map { (t, l) -> Part(t, l.map { Entry.FileEntry(it.item, null) }) }.sortedWith(compareBy(NaturalOrder) { it.name }) + if (rest.isEmpty()) emptyList() else listOf(Part("", rest))
     }
