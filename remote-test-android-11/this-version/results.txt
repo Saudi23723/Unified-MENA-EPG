@@ -1,0 +1,12 @@
+PASS  The group's first line is the listing   ->   COUPANG PPV LISTING, 7305
+PASS    … each channel of the group has a number of its own   ->   7305, 7306, 7307, 7308
+PASS    … OK: its own screen plays, the provider is not asked   ->   picture in 1577 ms · asked for /stream/coupang_ppv.m3u8, /stream/coupang_ppv_0.c4ff5de8.ts
+PASS    … OK again: full screen   ->   full screen
+PASS    … ▲ ▼ go on to the channels beside it   ->   1791578
+PASS  Arrange, a channel held, Move, ▼ ▼ ▼, OK: it is the fourth   ->   👁   🇯🇴 | JORDAN: ✓   1.  التلفزيون الأردني | 🇯🇴 → ✓   4.  التلفزيون الأردني | 🇯🇴
+PASS    … its group moved to the top: first of the groups in Live TV   ->   All channels · 🔍  Search channels & guide · 🇯🇴 | JORDAN
+PASS    … and the channels are in the new order in Live TV   ->   114 115 116 113 117 118 119 120 121 122 123 124 125
+PASS    … and after the app is closed and opened again   ->   114 115 116 113 117 118 119 120 121 122 123 124 125
+FAIL  Strong's groups for a viewer who arranged nothing: the owner's order, 🇰🇷 | COUPANG PLAY PPV last   ->   113 groups, the last: 🇰🇷 | COUPANG PLAY PPV   AT 28: 🇨🇦 | ᴄᴀɴᴀᴅᴀ - ᴛꜱɴ - ꜱɴ 🍁, WANTED 🏴󠁧󠁢󠁥󠁮󠁧󠁿 | SPORT ᴴᴰ ⱽᴵᴾ (115)
+FAIL    … with an order of his own, saved before 10 of the groups came: they stand beside their own ones   ->   113 groups, the last: 🇰🇷 | COUPANG PLAY PPV   AT 28: 🇨🇦 | ᴄᴀɴᴀᴅᴀ - ᴛꜱɴ - ꜱɴ 🍁, WANTED 🏴󠁧󠁢󠁥󠁮󠁧󠁿 | SPORT ᴴᴰ ⱽᴵᴾ (115)
+FAIL    … 160 groups away for a while, one moved to the top meanwhile: all of them come back to their places   ->   moved 🇸🇦 | MBC ʙᴀᴄᴋᴜᴘ · 113 groups, the last: 🇰🇷 | COUPANG PLAY PPV   AT 28: 🇨🇦 | ᴄᴀɴᴀᴅᴀ - ᴛꜱɴ - ꜱɴ 🍁, WANTED 🏴󠁧󠁢󠁥󠁮󠁧󠁿 | SPORT ᴴᴰ ⱽᴵᴾ (115)
