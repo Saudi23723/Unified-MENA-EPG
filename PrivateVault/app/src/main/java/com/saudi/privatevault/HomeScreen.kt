@@ -121,8 +121,6 @@ class HomeScreen(private val act: Activity, private val on: Hooks) {
     private val videoCols get() = (room / 300f).roundToInt().coerceIn(2, 6)
     private val coverCols get() = (room / 178f).roundToInt().coerceIn(2, 9)
 
-    init { build() }
-
     // ---- the frame ----
 
     /** Builds the screen for the width it has now. */
@@ -487,6 +485,9 @@ class HomeScreen(private val act: Activity, private val on: Hooks) {
         private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND }
         override fun onDraw(c: Canvas) { val s = dp(3.5f).toFloat(); p.strokeWidth = s; val r = RectF(s, s, width - s, height - s); p.color = line; c.drawOval(r, p); if (part > 0) { p.color = this.color; c.drawArc(r, -90f, 360f * part, false, p) } }
     }
+
+    // Last, when everything above is there.
+    init { build() }
 
     private companion object {
         const val EDGE = 24; const val GAP = 7; const val WHITE = 0xFFFFFFFF.toInt()
