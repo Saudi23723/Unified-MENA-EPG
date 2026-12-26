@@ -965,7 +965,10 @@ class AnnotatedPageView @JvmOverloads constructor(
         var i = marks.size - 1
         while (i >= 0) {
             if (MarkPainter.hits(marks[i], px, py, w, h, slack)) {
-                erased.add(i to marks.removeAt(i))
+                val gone = marks.removeAt(i); erased.add(i to gone)
+                // Its frame goes with it.
+                if (selected === gone) selected = null
+                if (gone in group) group = group - gone
             }
             i--
         }

@@ -566,7 +566,7 @@ class PensOnDeviceTest {
         at(.6, .2).let { ink(it, it) }; rest(300); assertEquals("ended, no new point", 6, last().getJSONArray("p").length())
         touch("shapes", key(R.string.pen_shapes)); touch("right angle", key(R.string.pen_corner)); ink(at(.7, .1), at(.9, .9)); rest(400); assertEquals("CORNER", last().getString("t")); last().getJSONArray("p").let { a -> assertEquals(6, a.length()); assertEquals(a.getDouble(1), a.getDouble(3), 1e-6); assertEquals(a.getDouble(2), a.getDouble(4), 1e-6) }; shot("page07_corner")
         // The pen turned over rubs out.
-        val c = at(.9, .5); rub(p(c[0] - 60, c[1]), p(c[0] + 60, c[1])); rest(400); assertEquals("rubbed out", before + 1, on("q"))
+        val c = at(.9, .5); rub(p(c[0] - 60, c[1]), p(c[0] + 60, c[1])); rest(400); assertEquals("rubbed out", before + 1, on("q")); assertTrue("its frame with it", ui { sheet.selected } == null)
         // A tap of the finger still presses what is under the sheet: the video's card.
         tap(await<View>("video", named("Video of A"))); await<View>("its choices", words("Watch online")); shot("page08_video"); dev.pressBack(); rest(600)
         if (anywhere<View>(words("Watch online")) != null) { tap(p(box(sheet).left + 20, 300)); rest(500) }
