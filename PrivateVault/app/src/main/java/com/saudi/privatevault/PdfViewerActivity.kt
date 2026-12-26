@@ -379,7 +379,7 @@ class PdfViewerActivity : BaseActivity(), NeonHost {
         super.onPause()
         b.root.removeCallbacks(pushSoon)
         pushNotes()
-        if (itemId.isNotEmpty()) VaultLock.prefs(this).edit().putInt("pdf_$itemId", pageIndex).apply()
+        if (itemId.isNotEmpty()) VaultLock.prefs(this).edit().putInt("pdf_$itemId", pageIndex).putLong("at_$itemId", System.currentTimeMillis()).apply()
     }
 
     override fun onDestroy() {

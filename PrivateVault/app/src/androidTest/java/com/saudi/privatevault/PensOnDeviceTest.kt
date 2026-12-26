@@ -1140,4 +1140,77 @@ class PensOnDeviceTest {
             d.rawQuery("SELECT tile FROM tiles WHERE key = 5000007", null).use { it.moveToFirst(); assertTrue("whole", it.getBlob(0).contentEquals(junk)) }; d.delete("tiles", "key >= 5000000 AND key < ${5_000_000 + n}", null) }
         assertTrue("the map opened in $first ms", first < 12000)
     }
+
+    /** A short film of its own: coloured ground, a moving bar, so a frame of it is a picture. */
+    private fun film(name: String, at: String?, hue: Float): VaultItem {
+        val f = VaultStore.downloadTarget(name); val w = 640; val h = 360
+        val fmt = android.media.MediaFormat.createVideoFormat("video/avc", w, h).apply { setInteger("color-format", android.media.MediaCodecInfo.CodecCapabilities.COLOR_FormatYUV420Flexible); setInteger("bitrate", 800000); setInteger("frame-rate", 10); setInteger("i-frame-interval", 1) }
+        val c = android.media.MediaCodec.createEncoderByType("video/avc"); c.configure(fmt, null, null, android.media.MediaCodec.CONFIGURE_FLAG_ENCODE); c.start()
+        val mux = android.media.MediaMuxer(f.path, android.media.MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4); var track = -1; val info = android.media.MediaCodec.BufferInfo(); var sent = 0; val n = 60; var end = false
+        while (!end) {
+            if (sent <= n) { val i = c.dequeueInputBuffer(10000); if (i >= 0) { if (sent < n) { val img = c.getInputImage(i)!!
+                for ((k, p) in img.planes.withIndex()) { val b = p.buffer; val pw = if (k == 0) w else w / 2; val ph = if (k == 0) h else h / 2
+                    for (y in 0 until ph) for (x in 0 until pw) b.put(y * p.rowStride + x * p.pixelStride, (if (k == 0) 40 + 150 * y / ph + (if (x / 40 == sent % 16) 50 else 0) else if (k == 1) 128 + (90 * Math.cos(hue.toDouble() + x * 2.0 / pw)).toInt() else 128 + (90 * Math.sin(hue.toDouble() + y * 2.0 / ph)).toInt()).toByte()) }
+                c.queueInputBuffer(i, 0, w * h * 3 / 2, sent * 100000L, 0) } else c.queueInputBuffer(i, 0, 0, sent * 100000L, android.media.MediaCodec.BUFFER_FLAG_END_OF_STREAM); sent++ } }
+            val o = c.dequeueOutputBuffer(info, 10000)
+            if (o == android.media.MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) { track = mux.addTrack(c.outputFormat); mux.start() }
+            else if (o >= 0) { if (info.size > 0 && info.flags and android.media.MediaCodec.BUFFER_FLAG_CODEC_CONFIG == 0) mux.writeSampleData(track, c.getOutputBuffer(o)!!, info); if (info.flags and android.media.MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) end = true; c.releaseOutputBuffer(o, false) }
+        }
+        c.stop(); c.release(); mux.stop(); mux.release(); return ui { VaultStore.adopt(f, name, "video/mp4", at) }
+    }
+
+    /** The first screen: the places at its side, the map, what to go on with, and everything as cards. */
+    @Test fun front() {
+        ui { VaultStore.items.toList().forEach { VaultStore.deleteItem(it) }; VaultStore.folders.toList().forEach { VaultStore.deleteFolder(it.id) } }; File(ctx.filesDir, "home_map.jpg").delete()
+        fun book(name: String, at: String?, c: Int, title: String, n: Int = 40) = VaultStore.downloadTarget(name).let { f -> val d = android.graphics.pdf.PdfDocument(); val big = Paint().apply { textSize = 46f; color = Color.WHITE; isFakeBoldText = true; isAntiAlias = true }
+            for (i in 1..n) { val g = d.startPage(android.graphics.pdf.PdfDocument.PageInfo.Builder(612, 792, i).create()); if (i == 1) { g.canvas.drawColor(c); title.split(' ').forEachIndexed { k, w -> g.canvas.drawText(w, 50f, 130f + 54 * k, big) }; g.canvas.drawCircle(420f, 560f, 130f, Paint().apply { color = 0x44FFFFFF }) } else g.canvas.drawText("$i", 200f, 200f, Paint().apply { textSize = 60f }); d.finishPage(g) }
+            f.outputStream().use { d.writeTo(it) }; d.close(); ui { VaultStore.adopt(f, name, "application/pdf", at) } }
+        val gleim = ui { VaultStore.addFolder("Gleim", null) }; val more = ui { VaultStore.addFolder(NoteShelf.BIG, null) }; val sup = ui { VaultStore.addFolder("📘 Chart Supplement", null) }; ui { VaultStore.addFolder("📚 References", null); VaultStore.addFolder("📝 Notes", null) }
+        val films = listOf("1- Night operations.mp4", "2- Preflight inspection.mp4", "3- Weather charts and what they say about tomorrow.mp4", "4- Airspace.mp4").mapIndexed { i, n -> film(n, gleim.id, i * 1.3f) }
+        for (i in 1..3) book("$i- Lesson - Study notes.pdf", more.id, 0xFF37474F.toInt(), "Lesson $i", 3); book("Southwest.pdf", sup.id, 0xFF1E6B52.toInt(), "South West", 3)
+        val a = book("Advanced Avionics Handbook .pdf", null, 0xFF0D47A1.toInt(), "Advanced Avionics Handbook"); val b = book("Instrument Flying Handbook .pdf", null, 0xFFE07A10.toInt(), "Instrument Flying Handbook", 60)
+        for ((n, c) in listOf("Instruments Procedures Handbook .pdf" to 0xFF5D4E37.toInt(), "Airplane Flying Handbook.pdf" to 0xFF2A6FB0.toInt(), "Pilot's Handbook of Aeronautical Knowledge.pdf" to 0xFF8E2430.toInt(), "Risk Management.pdf" to 0xFF3C3C6E.toInt())) book(n, null, c, n.dropLast(4), 4)
+        ui { VaultStore.adopt(VaultStore.downloadTarget("Panel.jpg").apply { outputStream().use { o -> Bitmap.createBitmap(900, 700, Bitmap.Config.ARGB_8888).also { m -> Canvas(m).apply { drawColor(0xFF24506B.toInt()); for (k in 0..8) drawCircle(100f * k, 350f, 60f, Paint().apply { color = 0xFFEEBB44.toInt() - k * 0x101008 }) } }.compress(Bitmap.CompressFormat.JPEG, 80, o) } }, "Panel.jpg", "image/jpeg", null) }
+        ui { VaultStore.adopt(VaultStore.downloadTarget("Weights.xlsx").apply { writeText("x") }, "Weights.xlsx", "application/octet-stream", null) }
+        val now = System.currentTimeMillis(); prefs.edit().putLong("pos_${films[0].id}", 1_500_000).putLong("dur_${films[0].id}", 2_700_000).putLong("at_${films[0].id}", now).putLong("pos_${films[3].id}", 60_000).putLong("dur_${films[3].id}", 600_000).putLong("at_${films[3].id}", now - 9000)
+            .putBoolean("done_${films[1].id}", true).putInt("pdf_${a.id}", 11).putLong("at_${a.id}", now - 5000).putInt("pdf_${b.id}", 24).putLong("at_${b.id}", now).commit()
+        fun start(): MainActivity { ctx.startActivity(Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)); rest(4500); anywhere<View>(words("Later"))?.let { tap(it); rest(800) }; return now() as MainActivity }
+        fun tagged(t: String) = { v: View -> v.isShown && v.tag == t }
+        fun called(t: String) = { v: View -> v.isShown && v.contentDescription == t }
+        fun shown(t: String) = anywhere<View>(words(t)) != null
+        fun back() { ins.uiAutomation.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK); rest(1200) }
+        val act = start(); rest(2500); shot("n01_home")
+        val map = box(await<View>("the map", tagged("home_map"))); val film = box(await<View>("the film", tagged("home_film"))); assertTrue("beside each other: $map $film", film.left >= map.right && film.top == map.top && map.width() > 200)
+        assertTrue("the last film", shown("1- Night operations")); assertTrue("20 minutes and a part of it left", shown("21 min left")); assertTrue("the page of the book", shown("Page 25 of 60")); assertTrue(shown("Page 12 of 40"))
+        assertTrue("a sign of its own", shown("📘") && shown("Chart Supplement")); assertTrue("how much is watched", shown("1 of 4 watched")); assertTrue("without its ending", shown("Advanced Avionics Handbook"))
+        // Along the page and back; what is under the finger opens.
+        val list = act.findViewById<View>(R.id.list) ?: await("the list", { it.id == R.id.list }); val l = box(list)
+        drag(p(l.exactCenterX(), l.bottom - 200), p(l.exactCenterX(), l.top + 120)); rest(1500); shot("n02_along"); assertTrue("the picture and the other files", shown("Panel") && shown("Weights.xlsx"))
+        fun top() = ui { (list as androidx.recyclerview.widget.RecyclerView).computeVerticalScrollOffset() }
+        val y = top(); assertTrue("moved", y > 0)
+        // A folder, its films with how far they are, and back where one was.
+        ui { (list as androidx.recyclerview.widget.RecyclerView).scrollToPosition(0) }; rest(600); tap(await<View>("the folder", words("Gleim"))); rest(3500); shot("n03_folder")
+        assertTrue("its head", shown("1 of 4 watched · 2 in progress")); assertTrue("one is watched", shown("✓ Watched")); assertTrue("the notes key", anywhere<View>(called("Study notes")) != null); back(); assertTrue("home again", anywhere<View>(tagged("home_map")) != null)
+        // The kinds at the side; Back goes to everything.
+        tap(await<View>("videos", called("Videos"))); rest(1500); shot("n04_videos"); assertTrue(shown("4- Airspace")); assertTrue("no map now", anywhere<View>(tagged("home_map")) == null); back(); assertTrue(anywhere<View>(tagged("home_map")) != null)
+        tap(await<View>("documents", called("Documents"))); rest(2500); shot("n05_documents"); back()
+        // Looking for a file.
+        val f = await<android.widget.EditText>("the search", { it is android.widget.EditText && it.isShown }); ui { f.setText("night") }; rest(1200); shot("n06_search"); assertTrue("found in its folder", shown("1- Night operations")); ui { f.setText("zzzz") }; rest(500); assertTrue(shown("No results")); back(); if (anywhere<View>(tagged("home_map")) == null) back(); assertTrue("the search is over", anywhere<View>(tagged("home_map")) != null && ui { f.text.isEmpty() })
+        // The menus: settings, a folder's, a file's, and what can be added.
+        tap(await<View>("settings", called("Settings"))); rest(900); shot("n07_settings"); assertTrue(shown("Change PIN")); back()
+        box(await<View>("a folder", words("Gleim"))).let { r -> val q = p(r.exactCenterX(), r.exactCenterY()); fingers(q to q, steps = 1, hold = 900) }; rest(900); shot("n08_menu"); assertTrue(shown("Rename")); back()
+        tap(await<View>("add", called("Add"))); rest(900); shot("n09_add"); back()
+        // What is in the cards of the top opens at once: the book, and the map, whose card then shows it as it was left.
+        tap(await<View>("the book", tagged("home_book"))); rest(3000); assertTrue("the reader", now() is PdfViewerActivity); back(); if (now() !is MainActivity) back(); assertTrue(now() is MainActivity)
+        val t0 = SystemClock.uptimeMillis(); tap(await<View>("the map", tagged("home_map"))); while (now() !is MapActivity && SystemClock.uptimeMillis() - t0 < 15000) SystemClock.sleep(50); note("front: the map after ${SystemClock.uptimeMillis() - t0} ms"); assertTrue(now() is MapActivity); rest(7000); shot("n10_map")
+        ui { val m = now0().javaClass.getDeclaredField("map").apply { isAccessible = true }.get(now0()) as View; val s = SystemClock.uptimeMillis(); HomePictures.keepMap(m); note("front: the map's picture took ${SystemClock.uptimeMillis() - s} ms") }; rest(1500); note("front: picture of the map kept: ${File(ctx.filesDir, "home_map.jpg").length()} bytes")
+        ui { now0().finish() }; rest(1500); if (now() !is MainActivity) start(); rest(1200); shot("n11_map_card")
+        // Upright, by day, in Arabic's direction and on a phone.
+        ui { act0().requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT }; rest(4000); shot("n12_upright"); await<View>("the map upright", tagged("home_map")); ui { act0().requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE }; rest(3000)
+        prefs.edit().putString("theme_mode", "light").commit(); ui { EfbUi.applyTheme(ctx) }; rest(1000); start(); shot("n13_day"); prefs.edit().putString("theme_mode", "dark").commit(); ui { EfbUi.applyTheme(ctx) }; rest(1000)
+        val dev = UiDevice.getInstance(ins); try { dev.executeShellCommand("wm size 1080x2280"); dev.executeShellCommand("wm density 420"); rest(6000); start(); rest(1500); shot("n14_phone"); await<View>("the map on a phone", tagged("home_map")) } finally { dev.executeShellCommand("wm size reset"); dev.executeShellCommand("wm density reset") }
+        rest(3000)
+    }
+    private fun now0(): android.app.Activity = androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(androidx.test.runner.lifecycle.Stage.RESUMED).first()
+    private fun act0() = now0()
 }

@@ -468,6 +468,7 @@ class MapActivity : BaseActivity(), NeonHost, InkHost {
         prefs.edit().putFloat("map_lat", c.latitude.toFloat()).putFloat("map_lon", c.longitude.toFloat())
             .putFloat("map_zoom", map.zoomLevelDouble.toFloat()).apply()
         pushDrawings()
+        HomePictures.keepMap(map)
     }
 
     override fun onDestroy() {

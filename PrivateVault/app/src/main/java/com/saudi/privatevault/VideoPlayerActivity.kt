@@ -342,7 +342,7 @@ class VideoPlayerActivity : BaseActivity() {
         p.pause()
         val current = p.currentMediaItem ?: return
         if (p.playbackState != Player.STATE_ENDED) {
-            val e = VaultLock.prefs(this).edit().putLong("pos_${current.mediaId}", p.currentPosition)
+            val e = VaultLock.prefs(this).edit().putLong("pos_${current.mediaId}", p.currentPosition).putLong("at_${current.mediaId}", System.currentTimeMillis())
             if (p.duration > 0) e.putLong("dur_${current.mediaId}", p.duration)
             // Nearly all of it seen counts as watched.
             if (p.duration > 0 && p.currentPosition > p.duration * 0.95) e.putBoolean("done_${current.mediaId}", true).remove("pos_${current.mediaId}")

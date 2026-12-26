@@ -113,6 +113,8 @@ object VaultStore {
 
     fun fileOf(item: VaultItem) = if (item.file.startsWith("/")) File(item.file) else File(filesDir(), item.file)
     fun thumbOf(item: VaultItem) = File(thumbsDir(), item.id + ".jpg")
+    /** The larger picture the home screen's cards show. */
+    fun bigThumbOf(item: VaultItem) = File(thumbsDir(), item.id + "_big.jpg")
 
     fun item(id: String?) = items.firstOrNull { it.id == id } ?: viewing[id]
 
@@ -308,6 +310,7 @@ object VaultStore {
     private fun removeFiles(item: VaultItem) {
         if (item.file.isNotEmpty()) fileOf(item).delete()
         thumbOf(item).delete()
+        bigThumbOf(item).delete()
     }
 
     fun addLink(name: String, url: String, folderId: String?): VaultItem {

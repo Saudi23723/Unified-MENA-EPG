@@ -31,8 +31,10 @@ import java.util.Date
 
 class MainActivity : BaseActivity() {
 
+    // On a television the plain list, walked with the remote; everywhere else the home screen.
     private lateinit var b: ActivityMainBinding
     private lateinit var adapter: VaultAdapter
+    private var home: HomeScreen? = null
 
     private var folderId: String? = null
     private var query = ""
@@ -42,6 +44,7 @@ class MainActivity : BaseActivity() {
 
     private val backInFolder = object : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() {
+            if (home?.back() == true) { refresh(); return }
             folderId = VaultStore.folder(folderId)?.parentId
             refresh()
         }
@@ -59,22 +62,67 @@ class MainActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        folderId = savedInstanceState?.getString("folder")
+        onBackPressedDispatcher.addCallback(this, backInFolder)
+        if (!Tv.isTv(this)) {
+            val h = HomeScreen(this, hooks); home = h
+            androidx.core.view.WindowCompat.setDecorFitsSystemWindows(window, false)
+            window.statusBarColor = 0; window.navigationBarColor = 0
+            androidx.core.view.WindowCompat.getInsetsController(window, window.decorView).apply { isAppearanceLightStatusBars = EfbUi.light; isAppearanceLightNavigationBars = EfbUi.light }
+            setContentView(h.root)
+            Splash.show(this)
+            takeShared(intent)
+            refresh()
+            return
+        }
         b = ActivityMainBinding.inflate(layoutInflater)
         setContentView(b.root)
         Splash.show(this)
         setSupportActionBar(b.toolbar)
         b.toolbar.setNavigationOnClickListener { onBackPressedDispatcher.onBackPressed() }
 
-        folderId = savedInstanceState?.getString("folder")
         adapter = VaultAdapter(::open, ::showMenu)
         b.list.layoutManager = LinearLayoutManager(this)
         b.list.adapter = adapter
         b.filters.setOnCheckedStateChangeListener { _, _ -> refresh() }
         b.fab.setOnClickListener { showAddMenu() }
-        onBackPressedDispatcher.addCallback(this, backInFolder)
         takeShared(intent)
         refresh()
     }
+
+    private val hooks = object : HomeScreen.Hooks {
+        override fun open(e: Entry) = this@MainActivity.open(e)
+        override fun menu(e: Entry, anchor: View) = showMenu(e, anchor)
+        override fun changed() = refresh()
+        override fun add() = showAddMenu()
+        override fun lock() = lockNow()
+        override fun sort() = chooseSort()
+        override fun up() { folderId = VaultStore.folder(folderId)?.parentId; refresh() }
+        override fun notes(f: Folder) = studyNotes(f)
+        override fun go(to: Class<out android.app.Activity>) = startActivity(Intent(this@MainActivity, to))
+        override fun settings(anchor: View) {
+            val p = PopupMenu(this@MainActivity, anchor)
+            p.menuInflater.inflate(R.menu.main_menu, p.menu)
+            // These have places of their own on the screen.
+            for (id in intArrayOf(R.id.action_search, R.id.action_map, R.id.action_laptop, R.id.action_lock)) p.menu.findItem(id).isVisible = false
+            p.menu.findItem(R.id.action_biometric).isChecked = VaultLock.biometricEnabled(this@MainActivity)
+            p.menu.findItem(R.id.action_screenshots).isChecked = VaultLock.blockScreenshots(this@MainActivity)
+            p.setOnMenuItemClickListener { onOptionsItemSelected(it) }
+            p.show()
+        }
+    }
+
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        super.onConfigurationChanged(newConfig)
+        home?.build()
+    }
+
+    private fun lockNow() {
+        VaultLock.unlocked = false
+        startActivity(Intent(this, LockActivity::class.java))
+    }
+
+    private fun studyNotes(f: Folder) = NotesActivity.folder(this, f.name, f.id, VaultStore.subtree(f.id).flatMap { VaultStore.itemsIn(it) })
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
@@ -124,8 +172,9 @@ class MainActivity : BaseActivity() {
 
     private fun refresh() {
         if (folderId != null && VaultStore.folder(folderId) == null) folderId = null
+        home?.let { query = it.query }
         val searching = query.isNotBlank()
-        val filter = b.filters.checkedChipId
+        val filter = home?.filter ?: b.filters.checkedChipId
         fun passes(it: VaultItem) = when (filter) {
             R.id.chip_video -> it.kind == Kind.VIDEO || it.kind == Kind.AUDIO
             R.id.chip_docs -> it.kind == Kind.PDF || it.kind == Kind.TEXT || it.kind == Kind.OTHER
@@ -155,6 +204,11 @@ class MainActivity : BaseActivity() {
                     .forEach { list.add(Entry.FileEntry(it, if (it.folderId == folderId) null else VaultStore.pathOf(it.folderId))) }
             }
         }
+        home?.let {
+            it.show(VaultStore.folder(folderId), list)
+            backInFolder.isEnabled = folderId != null || it.deeper
+            return
+        }
         adapter.submit(list)
         b.empty.visibility = if (list.isEmpty()) View.VISIBLE else View.GONE
         b.empty.setText(if (searching) R.string.empty_search else R.string.empty)
@@ -179,7 +233,7 @@ class MainActivity : BaseActivity() {
             is Entry.FolderEntry -> {
                 folderId = e.folder.id
                 if (query.isNotBlank()) clearSearch()
-                b.filters.check(R.id.chip_all)
+                home?.showAll() ?: b.filters.check(R.id.chip_all)
                 refresh()
             }
             is Entry.FileEntry -> openItem(e.item)
@@ -243,6 +297,7 @@ class MainActivity : BaseActivity() {
 
     private fun clearSearch() {
         query = ""
+        home?.clearSearch()
         searchMenuItem?.collapseActionView()
     }
 
@@ -272,10 +327,7 @@ class MainActivity : BaseActivity() {
                 item.isChecked = block
                 VaultLock.applySecure(this)
             }
-            R.id.action_lock -> {
-                VaultLock.unlocked = false
-                startActivity(Intent(this, LockActivity::class.java))
-            }
+            R.id.action_lock -> lockNow()
             else -> return super.onOptionsItemSelected(item)
         }
         return true
@@ -348,7 +400,7 @@ class MainActivity : BaseActivity() {
                 popup.menu.findItem(R.id.d_notes).isVisible = VaultStore.subtree(e.folder.id).any { f -> VaultStore.itemsIn(f).any { it.kind == Kind.VIDEO && !it.isLink } }
                 popup.setOnMenuItemClickListener { mi ->
                     when (mi.itemId) {
-                        R.id.d_notes -> NotesActivity.folder(this, e.folder.name, e.folder.id, VaultStore.subtree(e.folder.id).flatMap { VaultStore.itemsIn(it) })
+                        R.id.d_notes -> studyNotes(e.folder)
                         R.id.d_rename -> askName(getString(R.string.rename), e.folder.name) {
                             e.folder.name = it
                             VaultStore.save()
@@ -393,7 +445,7 @@ class MainActivity : BaseActivity() {
                         }
                         R.id.f_details -> showDetails(item)
                         R.id.f_delete -> confirm(getString(R.string.delete_confirm, item.name)) {
-                            adapter.forget(item.id)
+                            home?.forget(item.id) ?: adapter.forget(item.id)
                             VaultStore.deleteItem(item)
                             refresh()
                         }
