@@ -35,7 +35,7 @@ import java.util.concurrent.TimeUnit
  */
 object VideoNotes {
     enum class State { WAIT, RUN, DONE, FAIL }
-    /** [uri]: where the video plays from. [folder]: where its PDF goes. [set]: the name of the one PDF it belongs to, or "". */
+    /** [uri]: where the video plays from. [folder]: the folder it is in. [set]: the name of the one PDF it belongs to, or "". */
     class Job(val id: String, val name: String, val uri: String, val folder: String?, @Volatile var set: String = "") {
         @Volatile var state = State.WAIT; @Volatile var step = ""; @Volatile var pct = 0
         /** The PDF, as an item of the vault. */
@@ -88,7 +88,6 @@ object VideoNotes {
             if (was != null) jobs.remove(was); jobs += j }
         save(ctx); stop = false; out.clear(); NotesService.start(ctx)
     }
-    /** Makes the notes from the very beginning again. */
     /** Forgets all but which PDF was made, so that the new one takes its place. */
     fun forget(ctx: Context, id: String) { val d = dir(ctx, id); val pdf = File(d, "pdf.txt").takeIf { it.exists() }?.readText(); d.deleteRecursively(); if (pdf != null) File(dir(ctx, id), "pdf.txt").writeText(pdf) }
     fun remove(ctx: Context, j: Job) { jobs.remove(j); if (j.state != State.DONE) forget(ctx, j.id); save(ctx) }
@@ -114,7 +113,7 @@ object VideoNotes {
     }
 
     /** The vault's list belongs to the screens' thread. */
-    private fun <T> onMain(f: () -> T): T { val task = java.util.concurrent.FutureTask { f() }; Handler(Looper.getMainLooper()).post(task); return task.get() }
+    internal fun <T> onMain(f: () -> T): T { val task = java.util.concurrent.FutureTask { f() }; Handler(Looper.getMainLooper()).post(task); return task.get() }
 
     // ---- one video ----
 
@@ -157,17 +156,19 @@ object VideoNotes {
             { AvGlossary.exact(it) }, { craft.find(it) }, { tasks[it] }), File(d, "lite.txt").exists()) } finally { mm?.release() }
         val out = VaultStore.downloadTarget("notes.pdf")
         try { NotePrinter.print(ctx, html, s.optString("title").ifBlank { title(j.name) }, out) } catch (e: Exception) { out.delete(); throw e }
-        j.pdf = keep(j.pdf.ifEmpty { File(d, "pdf.txt").takeIf { it.exists() }?.readText().orEmpty() }, out, title(j.name) + " - Study notes.pdf", j.folder)
+        val shelf = NoteShelf.groups(ctx, listOf(j))[j.id]
+        j.pdf = keep(j.pdf.ifEmpty { File(d, "pdf.txt").takeIf { it.exists() }?.readText().orEmpty() }, out, title(j.name) + " - Study notes.pdf", ctx, shelf)
         File(d, "pdf.txt").writeText(j.pdf); File(d, "look.txt").writeText("$LOOK")
     }
 
     fun title(name: String) = name.replace(Regex("\\.(mp4|mkv|mov|webm|avi|m4v|3gp|ts|mp3|m4a)$", RegexOption.IGNORE_CASE), "").replace('_', ' ').trim()
 
     /** The PDF goes in the vault; made again, it takes the place of the one before. */
-    private fun keep(was: String, f: File, name: String, folder: String?): String {
+    private fun keep(was: String, f: File, name: String, ctx: Context, group: NoteShelf.Group?): String {
         return onMain {
-            VaultStore.items.firstOrNull { it.id == was }?.let { VaultStore.deleteItem(it) }
-            VaultStore.adopt(f, name, "application/pdf", folder?.takeIf { x -> VaultStore.folder(x) != null }).id
+            val old = VaultStore.items.firstOrNull { it.id == was }; val at = NoteShelf.place(ctx, old, group).ifEmpty { null }; val ours = old == null || NoteShelf.ours(ctx, old)
+            old?.let { VaultStore.deleteItem(it) }
+            VaultStore.adopt(f, name, "application/pdf", at?.takeIf { x -> VaultStore.folder(x) != null }).id.also { if (ours) NoteShelf.placed(ctx, it, at) else NoteShelf.placed(ctx, it, "moved") }
         }
     }
 
@@ -237,7 +238,7 @@ object VideoNotes {
             val out = VaultStore.downloadTarget("notes.pdf"); val name = set.substringAfter('|')
             NotePrinter.join(ctx, onMain { list.sortedWith(compareBy(NaturalOrder) { it.name }).mapNotNull { j -> VaultStore.items.firstOrNull { it.id == j.pdf }?.let { title(j.name) to VaultStore.fileOf(it) } } }, out)
             val mark = File(home(ctx), "set_" + safe(set) + ".txt")
-            mark.writeText(keep(if (mark.exists()) mark.readText() else "", out, "$name - All study notes.pdf", list[0].folder))
+            mark.writeText(keep(if (mark.exists()) mark.readText() else "", out, "$name - All study notes.pdf", ctx, NoteShelf.ofSet(list[0])))
         } catch (e: Exception) { }
         tell()
     }

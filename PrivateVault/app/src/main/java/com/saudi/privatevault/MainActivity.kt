@@ -86,8 +86,10 @@ class MainActivity : BaseActivity() {
         outState.putString("folder", folderId)
     }
 
+    private var shelved = false
     override fun onUnlockedResume() {
         refresh()
+        if (!shelved) { shelved = true; NoteShelf.tidy(this) { if (!isDestroyed) refresh() } }
         Updater.checkQuietly(this)
         // Files shared from another app are only taken in once the PIN is entered.
         if (pendingShared.isNotEmpty() && !importing) {

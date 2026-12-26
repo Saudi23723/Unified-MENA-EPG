@@ -888,6 +888,8 @@ class PensOnDeviceTest {
         val all = VaultStore.item(VideoNotes.whole(ctx, set)) ?: throw AssertionError("no PDF of the folder: ${VideoNotes.jobs.map { it.state.name + it.step }}")
         fun count(f: File) = com.tom_roush.pdfbox.pdmodel.PDDocument.load(f).use { it.numberOfPages }
         assertEquals(VideoNotes.jobs.filter { it.set == set }.sumOf { count(VaultStore.fileOf(VaultStore.item(it.pdf)!!)) }, count(VaultStore.fileOf(all)))
+        val turns = VaultStore.folder(all.folderId) ?: throw AssertionError("the joined PDF is in no folder"); assertEquals("Turns", turns.name); assertEquals("in the big folder", NoteShelf.BIG, VaultStore.folder(turns.parentId)?.name)
+        for (j in VideoNotes.jobs) assertEquals("with its group: ${j.name}", turns.id, VaultStore.item(j.pdf)!!.folderId)
         note("models: ${t.asked}"); assertTrue("a used share is not asked again: ${t.asked}", t.asked.count { it == "gemini-flash-latest" } <= 4)
         assertEquals("each video once", 2, VideoNotes.jobs.size)
         ui { NotesActivity.read(list, all.id) }; rest(3500); shot("n31_pdf")
@@ -898,6 +900,32 @@ class PensOnDeviceTest {
         for (i in 0 until 160) { if (two().pdf != was && two().pdf.isNotEmpty() && two().state == VideoNotes.State.DONE) break; SystemClock.sleep(500) }
         assertTrue("printed anew: ${two().state} ${two().step}", two().pdf != was); assertEquals("only the pictures were asked for", listOf("pictures"), t.seen.drop(before)); assertTrue("the old one is gone", VaultStore.item(was) == null)
         assertTrue("its picture", com.tom_roush.pdfbox.pdmodel.PDDocument.load(VaultStore.fileOf(VaultStore.item(two().pdf)!!)).use { x -> com.tom_roush.pdfbox.text.PDFTextStripper().getText(x) }.contains("Figure 5-34")); t.sock.close()
+    }
+
+    /** The notes lie in one big folder, a folder in it for each folder of videos; those made before are filed too. */
+    @Test fun shelf() {
+        File(ctx.filesDir, "notes").deleteRecursively(); VideoNotes.jobs.clear(); val was = NoteShelf.cloud
+        fun pdf(n: String, at: String?) = ui { VaultStore.adopt(VaultStore.downloadTarget("$n - Study notes.pdf").apply { writeText("%PDF-1.4") }, "$n - Study notes.pdf", "application/pdf", at) }
+        fun done(id: String, n: String, at: String?, item: VaultItem, set: String = "") { VideoNotes.load(ctx); VideoNotes.jobs += VideoNotes.Job(id, "$n.mp4", "", at, set).apply { state = VideoNotes.State.DONE; pdf = item.id } }
+        val own = ui { VaultStore.addFolder("Landings", null) }; val mine = ui { VaultStore.addFolder("My favourites", null) }
+        val clip = ui { VaultStore.adopt(VaultStore.downloadTarget("Flare.mp4").apply { writeText("x") }, "Flare.mp4", "video/mp4", own.id) }
+        val five = pdf("5- Training Airplanes", null); val six = pdf("6- The Flight Deck", null); val seven = pdf("7- Stalls", null); val flare = pdf("Flare", own.id); val kept = pdf("8- Engines", mine.id); val loose = pdf("9- Loose", null)
+        done("laptop:c5", "5- Training Airplanes", null, five); done("laptop:c6", "6- The Flight Deck", null, six); done("laptop:c7", "7- Stalls", null, seven); done(clip.id, "Flare", own.id, flare); done("laptop:c8", "8- Engines", null, kept); done("laptop:c9", "9- Loose", null, loose)
+        fun name(i: VaultItem) = ui { VaultStore.pathOf(i.folderId) }
+        fun tidy() { var n = 0; ui { NoteShelf.tidy(ctx) { n++ } }; for (k in 0 until 40) { SystemClock.sleep(100); if (n > 0) break }; rest(300) }
+        // The cloud out of reach: they wait in the big folder, and go to their groups once it answers.
+        NoteShelf.cloud = { null }; tidy(); assertEquals(NoteShelf.BIG, name(five)); assertEquals("${NoteShelf.BIG} / Landings", name(flare)); assertEquals("moved by the pilot", "My favourites", name(kept))
+        fun f(id: String, n: String, p: String?) = Folder(id, n, p, 0)
+        fun v(id: String, at: String?) = VaultItem(id, id, "", "video/mp4", 1, 0, at)
+        NoteShelf.cloud = { LaptopClient.Index("cloud", listOf(f("a", "Sportys Private Pilot", null), f("b", "Maneuvers", "a"), f("d", "Landings", "a")), listOf(v("c5", "a"), v("c6", "a"), v("c7", "b"), v("c8", "a"), v("c9", null)), emptySet()) }
+        tidy(); val g = "${NoteShelf.BIG} / Sportys Private Pilot"; assertEquals(g, name(five)); assertEquals(g, name(six)); assertEquals("${NoteShelf.BIG} / Maneuvers", name(seven)); assertEquals("in no folder", NoteShelf.BIG, name(loose)); assertEquals("My favourites", name(kept)); assertEquals("${NoteShelf.BIG} / Landings", name(flare))
+        // Renamed and moved by the pilot, it stays so, and nothing is made twice.
+        ui { VaultStore.folder(five.folderId)!!.name = "Sportys"; six.folderId = mine.id; VaultStore.save() }; val n = VaultStore.folders.size; tidy(); assertEquals("${NoteShelf.BIG} / Sportys", name(five)); assertEquals("My favourites", name(six)); assertEquals("no new folders", n, VaultStore.folders.size)
+        // Another folder of the same name keeps its own.
+        val x = pdf("Crosswind", null); done("laptop:c10", "Crosswind", null, x); NoteShelf.cloud = { LaptopClient.Index("cloud", listOf(f("d", "Landings", "a")), listOf(v("c10", "d")), emptySet()) }; tidy(); assertEquals("${NoteShelf.BIG} / Landings (2)", name(x))
+        NoteShelf.cloud = was; ctx.startActivity(Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)); rest(2500); shot("s01_files")
+        anywhere<View>(words(NoteShelf.BIG))?.let { tap(it); rest(1200); shot("s02_big") }; anywhere<View>(words("Sportys"))?.let { tap(it); rest(1200); shot("s03_group") }
+        VideoNotes.jobs.clear(); VideoNotes.save(ctx)
     }
 
     /** A document read as an open book: two pages at a time, turned with the finger. */

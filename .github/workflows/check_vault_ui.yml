@@ -12,7 +12,7 @@ on:
     inputs:
       parts:
         description: 'Which parts to run, as a JSON list'
-        default: '["figure","page","map","chart","book","capture","zero","prep","fly","gaps","notes","reader"]'
+        default: '["figure","page","map","chart","book","capture","zero","prep","fly","gaps","notes","reader","shelf"]'
 
 permissions:
   contents: read
@@ -30,7 +30,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: ${{ fromJSON(inputs.parts || '["figure","page","map","chart","book","capture","zero","prep","fly","gaps","notes","reader"]') }}
+        part: ${{ fromJSON(inputs.parts || '["figure","page","map","chart","book","capture","zero","prep","fly","gaps","notes","reader","shelf"]') }}
     defaults:
       run:
         working-directory: PrivateVault

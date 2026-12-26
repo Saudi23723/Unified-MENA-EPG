@@ -22,7 +22,7 @@ class NotesActivity : BaseActivity() {
         super.onCreate(b)
         col = EfbUi.screen(this, "Video study notes"); col.layoutDirection = View.LAYOUT_DIRECTION_LTR
         val side = if (resources.configuration.screenWidthDp >= 840) dp(32) else dp(14); col.setPadding(side, dp(8), side, dp(40))
-        if (b == null) VideoNotes.renew(this)
+        if (b == null) { NoteShelf.tidy(this) { }; VideoNotes.renew(this) }
         if (Build.VERSION.SDK_INT >= 33 && VideoNotes.running && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED)
             requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 78)
     }
