@@ -477,7 +477,7 @@ class PrepActivity : BaseActivity() {
                 var p = pages.getJSONObject(s[0]); val was = PrepBank.keyOf(p)
                 for (i in s.drop(1)) { val o = pages.getJSONObject(i); val k = PrepBank.keyOf(o); p = PrepBank.merge(p, o) { shape(ctx, it) }
                     // A drawing made only on the later copy goes on with the question.
-                    for (d in listOf("ink", "kink", "fink")) if (!p.has(d) && o.has(d)) p.put(d, o.get(d))
+                    for (d in listOf("ink", "pen", "kink", "fink")) if (!p.has(d) && o.has(d)) p.put(d, o.get(d))
                     PrepStore.rename(ctx, k, PrepBank.keyOf(p)); gone.add(i); ids.add(StudyBookSync.idOf(o)) }
                 PrepStore.rename(ctx, was, PrepBank.keyOf(p)); pages.put(s[0], p)
             }

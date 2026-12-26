@@ -25,6 +25,7 @@ class AnnotatedPageView @JvmOverloads constructor(
 ) : ZoomImageView(context, attrs) {
 
     var tool = Tool.HAND
+        set(v) { if (v != field) chain = null; field = v }
     var penStyle = 0
     var color = MarkPainter.INK[0]
     /** Line thickness for the pen, highlighter and shapes, as a fraction of the page width. */
@@ -57,6 +58,10 @@ class AnnotatedPageView @JvmOverloads constructor(
     val sizeK get() = if (flat && width > 0) minOf(1f, dpx(620f) / width) else 1f
     /** The eraser passed here; for what else lies under the sheet. */
     var onRub: ((Float, Float) -> Unit)? = null
+    /** Whether a highlight lies on something dark, and is drawn as light over it. */
+    var glowAt: ((Mark) -> Boolean)? = null
+    /** A pen held over the sheet is held over the words under it. */
+    override fun onHoverEvent(e: MotionEvent) = if (flat) false else super.onHoverEvent(e)
     /** Over a page that scrolls by itself: the touches of a finger that does not write, for the page under the sheet. */
     var passFinger: ((MotionEvent) -> Unit)? = null
     /** The edge of a ruler lying by a point of this view (x, y, x, y): a stroke begun there runs along it. */
@@ -300,6 +305,30 @@ class AnnotatedPageView @JvmOverloads constructor(
 
     private var current: Mark? = null
 
+    /** The points being joined, while the last one is still open to another; what they were before this touch, null when it is the first. */
+    private var chain: Mark? = null
+    private var joined: FloatArray? = null
+    private var joining = false
+    private fun unjoin() { if (!joining) return; joining = false; val c = chain ?: return; val b = joined; if (b == null) { marks.remove(c); chain = null } else c.points = b }
+    /** Each tap is a point, joined to the one before it; the last one tapped again ends them. */
+    private fun join(e: MotionEvent) {
+        if (putDown) return
+        when (e.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                if (!toPage(e.x, e.y)) return
+                val c = chain?.takeIf { it in marks }; val n = c?.points?.size ?: 0
+                if (c != null && hypot((c.points[n - 2] - pt[0]) * pageW(), (c.points[n - 1] - pt[1]) * pageH()) * scaleNow() < dpx(16f)) { chain = null; return }
+                joining = true; joined = c?.points
+                if (c == null) chain = Mark(Tool.POLY, color, size * sizeK, floatArrayOf(pt[0], pt[1])).also { marks.add(it) } else c.points = c.points + floatArrayOf(pt[0], pt[1])
+            }
+            MotionEvent.ACTION_MOVE -> if (joining && toPage(e.x, e.y)) chain?.points?.let { it[it.size - 2] = pt[0]; it[it.size - 1] = pt[1] }
+            MotionEvent.ACTION_UP -> if (joining) { joining = false; chain?.let { c -> onEdit?.invoke(joined?.let { Edit.Changed(c, it, c.points.copyOf(), c.color, c.color) } ?: Edit.Added(c)) } }
+            MotionEvent.ACTION_CANCEL -> unjoin()
+        }
+    }
+    /** The right angle being drawn goes up or down first. */
+    private var upright = false
+
     /** The pen draws straight lines only. */
     var straighten = false
 
@@ -310,7 +339,7 @@ class AnnotatedPageView @JvmOverloads constructor(
     private var pressY = 0f
     private val lift = Runnable {
         if (!toPage(pressX, pressY)) return@Runnable
-        val x = pt[0]; val y = pt[1]; val m = under(x, y) ?: return@Runnable
+        unjoin(); val x = pt[0]; val y = pt[1]; val m = under(x, y) ?: return@Runnable
         removeCallbacks(snap); current = null; rail = null; navigating = false
         parent?.requestDisallowInterceptTouchEvent(true)
         selected = m; lifted = true; drag = Drag.MOVE; before = m.points.copyOf(); lastX = x; lastY = y
@@ -464,8 +493,8 @@ class AnnotatedPageView @JvmOverloads constructor(
             ribbonAt(i)?.let { BookView.drawRibbon(canvas, it, w) }; canvas.restore() }
         if (per > 1 && leaves > 1) BookView.drawFold(canvas, fold, w, h)
         canvas.translate(shift, 0f)
-        for (m in marks) MarkPainter.draw(canvas, m, w, h)
-        current?.let { MarkPainter.draw(canvas, it, w, h) }
+        for (m in marks) MarkPainter.draw(canvas, m, w, h, glowAt?.invoke(m) == true)
+        current?.let { MarkPainter.draw(canvas, it, w, h, glowAt?.invoke(it) == true) }
         if (fading.isNotEmpty()) {
             val now = System.currentTimeMillis()
             fading.removeAll { now - it.second > 4500 }
@@ -548,7 +577,7 @@ class AnnotatedPageView @JvmOverloads constructor(
         }
         // A second finger while writing with a finger means zoom or pan instead.
         if (!navigating && !stylus && event.pointerCount > 1) {
-            current = null
+            current = null; unjoin()
             restoreErased()
             navigating = true
             invalidate()
@@ -563,6 +592,7 @@ class AnnotatedPageView @JvmOverloads constructor(
             invalidate()
             return true
         }
+        if (tool == Tool.POLY && !erasing) { join(event); invalidate(); return true }
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 rail = if (!erasing && (tool == Tool.PEN || tool == Tool.HIGHLIGHT)) guide?.invoke(event.x, event.y) else null
@@ -601,7 +631,7 @@ class AnnotatedPageView @JvmOverloads constructor(
                         currentPoints[2] = pt[0]
                         currentPoints[3] = pt[1]
                         if (rail == null && tool == Tool.HIGHLIGHT) { level(); if (levelDecided && !levelLocked) reach(currentPoints[0], currentPoints[1]).let { currentPoints[2] = it.first; currentPoints[3] = it.second } }
-                        else if (tool != Tool.RECT && tool != Tool.OVAL) reach(currentPoints[0], currentPoints[1]).let { currentPoints[2] = it.first; currentPoints[3] = it.second }
+                        else if (tool != Tool.RECT && tool != Tool.OVAL && tool != Tool.CORNER) reach(currentPoints[0], currentPoints[1]).let { currentPoints[2] = it.first; currentPoints[3] = it.second }
                     }
                     current = build()
                 }
@@ -664,11 +694,12 @@ class AnnotatedPageView @JvmOverloads constructor(
 
     // ---- picking, moving and resizing ----
 
-    private fun isShape(t: Tool) = t == Tool.LINE || t == Tool.ARROW || t == Tool.RECT || t == Tool.OVAL
+    private fun isShape(t: Tool) = t == Tool.LINE || t == Tool.ARROW || t == Tool.RECT || t == Tool.OVAL || t == Tool.CORNER
 
     /** Handles of a picked shape, as page fractions: line ends, or rectangle corners. */
     private fun handles(m: Mark): List<Pair<Float, Float>> {
         val p = m.points
+        if (m.tool == Tool.POLY || m.tool == Tool.CORNER) return List(p.size / 2) { p[2 * it] to p[2 * it + 1] }
         if (p.size < 4) return emptyList()
         return when (m.tool) {
             Tool.LINE, Tool.ARROW -> listOf(p[0] to p[1], p[2] to p[3])
@@ -689,6 +720,7 @@ class AnnotatedPageView @JvmOverloads constructor(
     /** One end, or one corner, taken to another place. */
     private fun pull(m: Mark, x: Float, y: Float) {
         val p = m.points
+        if (m.tool == Tool.POLY || m.tool == Tool.CORNER) { p[2 * handle] = x; p[2 * handle + 1] = y; return }
         if (lineLike(m)) { val o = if (handle == 0) 2 else 0; val (a, b) = reach(p[o], p[o + 1]); p[2 - o] = a; p[3 - o] = b; return }
         if (m.tool == Tool.PEN || m.tool == Tool.HIGHLIGHT) {
             // Handwriting grows and shrinks whole, from the corner across.
@@ -894,6 +926,12 @@ class AnnotatedPageView @JvmOverloads constructor(
             // A tap with the straight pen is still a dot.
             if (hypot((p[2] - p[0]) * pageW(), (p[3] - p[1]) * pageH()) * scaleNow() < dpx(5f)) { p[2] = p[0]; p[3] = p[1] } else if (penStyle == 0) t = Tool.LINE
         }
+        if (t == Tool.CORNER && p.size == 4) {
+            // Along and then down, or down and then along: the way the hand sets off.
+            val dx = kotlin.math.abs(p[2] - p[0]) * pageW() * scaleNow(); val dy = kotlin.math.abs(p[3] - p[1]) * pageH() * scaleNow()
+            if (hypot(dx, dy) < dpx(24f)) upright = dy > dx
+            return Mark(t, color, size * sizeK, if (upright) floatArrayOf(p[0], p[1], p[0], p[3], p[2], p[3]) else floatArrayOf(p[0], p[1], p[2], p[1], p[2], p[3]))
+        }
         return Mark(t, color, size * sizeK, p, round = tool == Tool.HIGHLIGHT && roundMarker, pen = if (t == Tool.PEN) penStyle else 0)
     }
 
@@ -913,7 +951,7 @@ class AnnotatedPageView @JvmOverloads constructor(
     private fun worthKeeping(m: Mark): Boolean {
         if (m.tool == Tool.PEN || m.tool == Tool.HIGHLIGHT) return m.points.size >= 2
         val p = m.points
-        return kotlin.math.hypot((p[2] - p[0]) * pageW(), (p[3] - p[1]) * pageH()) * scaleNow() > 12f
+        return kotlin.math.hypot((p[p.size - 2] - p[0]) * pageW(), (p[p.size - 1] - p[1]) * pageH()) * scaleNow() > 12f
     }
 
     private fun eraseAt(x: Float, y: Float) {

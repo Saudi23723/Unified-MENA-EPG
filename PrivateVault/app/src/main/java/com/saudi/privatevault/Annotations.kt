@@ -15,7 +15,8 @@ import kotlin.math.hypot
 import kotlin.math.sin
 
 /** What the reader is doing on the page. */
-enum class Tool { HAND, SELECT, PEN, HIGHLIGHT, ERASER, LINE, ARROW, RECT, OVAL, TEXT, TEXTMARK }
+/** CORNER: two lines at a right angle. POLY: points joined one after another by lines. */
+enum class Tool { HAND, SELECT, PEN, HIGHLIGHT, ERASER, LINE, ARROW, RECT, OVAL, TEXT, TEXTMARK, CORNER, POLY }
 
 /**
  * One thing written on a page. Points are fractions of the page (0..1 of its
@@ -26,7 +27,7 @@ class Mark(
     val tool: Tool,
     var color: Int,
     var width: Float,
-    val points: FloatArray,
+    var points: FloatArray,
     val text: String? = null,
     /** Highlights only: rounded ends instead of square ones. */
     var round: Boolean = false,
@@ -218,8 +219,10 @@ object MarkPainter {
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val path = Path()
     private val rect = RectF()
+    private val light = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.SCREEN)
 
-    fun draw(c: Canvas, m: Mark, w: Float, h: Float) {
+    /** [glow]: over a dark page a highlight is laid on as light is, so its colour shows and the words stay white. */
+    fun draw(c: Canvas, m: Mark, w: Float, h: Float, glow: Boolean = false) {
         val p = m.points
         if (p.size < 2) return
         stroke.color = m.color
@@ -252,7 +255,9 @@ object MarkPainter {
                     path.lineTo(p[p.size - 2] * w, p[p.size - 1] * h)
                 }
                 if (InkDot.has(FloatArray(p.size) { if (it % 2 == 0) p[it] * w else p[it] * h })) InkDot.into(path, p[0] * w, p[1] * h)
+                if (glow) stroke.xfermode = light
                 c.drawPath(path, stroke)
+                stroke.xfermode = null
                 stroke.strokeCap = Paint.Cap.ROUND
             }
             Tool.LINE, Tool.ARROW -> {
@@ -269,6 +274,16 @@ object MarkPainter {
                         val b = a + Math.PI.toFloat() + side
                         c.drawLine(x1, y1, x1 + len * cos(b), y1 + len * sin(b), stroke)
                     }
+                }
+            }
+            Tool.CORNER, Tool.POLY -> {
+                path.reset(); path.moveTo(p[0] * w, p[1] * h); for (k in 1 until p.size / 2) path.lineTo(p[2 * k] * w, p[2 * k + 1] * h)
+                if (p.size > 2) c.drawPath(path, stroke)
+                // Each joined point is a ring on the line.
+                if (m.tool == Tool.POLY) for (k in 0 until p.size / 2) {
+                    val q = maxOf(w * 0.0045f, stroke.strokeWidth * 1.25f)
+                    fill.color = m.color or 0xFF000000.toInt(); c.drawCircle(p[2 * k] * w, p[2 * k + 1] * h, q, fill)
+                    fill.color = 0xFFFFFFFF.toInt(); c.drawCircle(p[2 * k] * w, p[2 * k + 1] * h, q * 0.5f, fill)
                 }
             }
             Tool.RECT, Tool.OVAL -> {
@@ -317,7 +332,7 @@ object MarkPainter {
             return hypot(x - (ax + t * dx), y - (ay + t * dy)) <= reach
         }
         return when (m.tool) {
-            Tool.PEN, Tool.HIGHLIGHT -> {
+            Tool.PEN, Tool.HIGHLIGHT, Tool.CORNER, Tool.POLY -> {
                 if (p.size == 2) return hypot(x - p[0] * w, y - p[1] * h) <= reach
                 var i = 2
                 while (i < p.size) {

@@ -24,14 +24,14 @@ fun AnnotatedPageView.Edit.back(list: MutableList<Mark>) { when (this) {
     is AnnotatedPageView.Edit.Added -> list.remove(mark)
     is AnnotatedPageView.Edit.Removed -> for ((i, m) in removed.asReversed()) list.add(i.coerceAtMost(list.size), m)
     is AnnotatedPageView.Edit.Moved -> shift(-dx, -dy)
-    is AnnotatedPageView.Edit.Changed -> { before.copyInto(mark.points); mark.color = colorBefore; if (!widthBefore.isNaN()) mark.width = widthBefore }
+    is AnnotatedPageView.Edit.Changed -> { mark.points = before.copyOf(); mark.color = colorBefore; if (!widthBefore.isNaN()) mark.width = widthBefore }
 } }
 /** And makes it again. */
 fun AnnotatedPageView.Edit.again(list: MutableList<Mark>) { when (this) {
     is AnnotatedPageView.Edit.Added -> list.add(mark)
     is AnnotatedPageView.Edit.Removed -> for ((_, m) in removed) list.remove(m)
     is AnnotatedPageView.Edit.Moved -> shift(dx, dy)
-    is AnnotatedPageView.Edit.Changed -> { after.copyInto(mark.points); mark.color = colorAfter; if (!widthAfter.isNaN()) mark.width = widthAfter }
+    is AnnotatedPageView.Edit.Changed -> { mark.points = after.copyOf(); mark.color = colorAfter; if (!widthAfter.isNaN()) mark.width = widthAfter }
 } }
 private fun AnnotatedPageView.Edit.Moved.shift(x: Float, y: Float) { for (m in marks) { var i = 0; while (i + 1 < m.points.size) { m.points[i] += x; m.points[i + 1] += y; i += 2 } } }
 
@@ -140,9 +140,10 @@ class PenCase(private val act: Activity, val root: FrameLayout, val page: Annota
             t.onKind = { k, again, v -> if (again && kind == k && form == null && !stamping) penOptions(k, v) else { use(k); if (again) penOptions(k, v) } }
             t.onColor = { c -> applyColor(if (paintsMarker()) (markerColor and 0xFF000000.toInt()) or (c and 0xFFFFFF) else c, paintsMarker(), page.selected) }
             t.onWheel = { chooseColor(it) }
-            t.onShapes = { v -> Glass.pop(root, v, 236) { col, close -> val row = LinearLayout(act).apply { gravity = Gravity.CENTER }
-                for ((tool, icon, label) in listOf(Triple(Tool.LINE, R.drawable.ic_tool_line, R.string.pen_line), Triple(Tool.ARROW, R.drawable.ic_tool_arrow, R.string.pen_arrow), Triple(Tool.RECT, R.drawable.ic_tool_rect, R.string.pen_rect), Triple(Tool.OVAL, R.drawable.ic_tool_oval, R.string.pen_oval)))
-                    row.addView(Glass.button(act, icon, label) { close(); useForm(tool) }.apply { background = Glass.ripple(dp(12).toFloat(), form == tool) }, LinearLayout.LayoutParams(dp(48), dp(48)))
+            t.onShapes = { v -> Glass.pop(root, v, 332) { col, close -> val row = LinearLayout(act).apply { gravity = Gravity.CENTER }
+                for ((tool, icon, label) in listOf(Triple(Tool.LINE, R.drawable.ic_tool_line, R.string.pen_line), Triple(Tool.ARROW, R.drawable.ic_tool_arrow, R.string.pen_arrow), Triple(Tool.RECT, R.drawable.ic_tool_rect, R.string.pen_rect), Triple(Tool.OVAL, R.drawable.ic_tool_oval, R.string.pen_oval),
+                    Triple(Tool.CORNER, R.drawable.ic_tool_corner, R.string.pen_corner), Triple(Tool.POLY, R.drawable.ic_tool_poly, R.string.pen_join)))
+                    row.addView(Glass.button(act, icon, label) { close(); useForm(tool); if (tool == Tool.POLY) Toast.makeText(act, R.string.pen_join_hint, Toast.LENGTH_LONG).show() }.apply { background = Glass.ripple(dp(12).toFloat(), form == tool) }, LinearLayout.LayoutParams(dp(48), dp(48)))
                 col.addView(row) } }
             t.onText = { useForm(Tool.TEXT) }
             t.onStraight = { straight(); Toast.makeText(act, if (if (paintsMarker()) page.straightMarker else page.straighten) R.string.pen_straight_on else R.string.pen_straight_off, Toast.LENGTH_SHORT).show() }

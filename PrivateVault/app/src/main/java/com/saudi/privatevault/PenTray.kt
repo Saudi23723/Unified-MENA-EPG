@@ -114,8 +114,13 @@ class PenTray(ctx: Context) : FrameLayout(ctx) {
         else { addView(roll, LayoutParams(-2, thick).apply { if (to == Edge.TOP) bottomMargin = g else topMargin = g; gravity = Gravity.CENTER_HORIZONTAL }); addView(grip, LayoutParams(dp(120), g, (if (to == Edge.TOP) Gravity.BOTTOM else Gravity.TOP) or Gravity.CENTER_HORIZONTAL)) }
         val m = dp(8)
         layoutParams = LayoutParams(-2, -2, when (to) { Edge.BOTTOM -> Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL; Edge.TOP -> Gravity.TOP or Gravity.CENTER_HORIZONTAL; Edge.LEFT -> Gravity.LEFT or Gravity.CENTER_VERTICAL; Edge.RIGHT -> Gravity.RIGHT or Gravity.CENTER_VERTICAL }).apply { setMargins(m + clear.left, m + clear.top, m + clear.right, m + clear.bottom) }
-        translationX = 0f; translationY = 0f; paint()
+        // In the middle of what is left free: a layout moves what it centres by the whole of a margin, not by half.
+        homeX = if (up) 0f else (clear.right - clear.left) / 2f; homeY = if (up) (clear.bottom - clear.top) / 2f else 0f
+        translationX = homeX; translationY = homeY; paint()
     }
+    /** Where the tray rests, off the place its layout gives it. */
+    private var homeX = 0f
+    private var homeY = 0f
 
     /** How much of its edge the tray takes. */
     val depth get() = if (small) 0 else dp(72 + 16 + 14)
@@ -159,7 +164,7 @@ class PenTray(ctx: Context) : FrameLayout(ctx) {
         fun lit(b: ImageButton?, on: Boolean) = b?.let { it.background = Glass.ripple(dp(17).toFloat(), on); it.isSelected = on; it.imageTintList = android.content.res.ColorStateList.valueOf(if (on) Glass.ACCENT else Glass.ink) }
         lit(level, straight); lit(kit, tools)
     }
-    private fun icon(s: Tool?) = when (s) { Tool.LINE -> R.drawable.ic_tool_line; Tool.ARROW -> R.drawable.ic_tool_arrow; Tool.RECT -> R.drawable.ic_tool_rect; Tool.OVAL -> R.drawable.ic_tool_oval; Tool.TEXT -> R.drawable.ic_tool_text; else -> R.drawable.ic_tool_plane }
+    private fun icon(s: Tool?) = when (s) { Tool.LINE -> R.drawable.ic_tool_line; Tool.ARROW -> R.drawable.ic_tool_arrow; Tool.RECT -> R.drawable.ic_tool_rect; Tool.OVAL -> R.drawable.ic_tool_oval; Tool.TEXT -> R.drawable.ic_tool_text; Tool.CORNER -> R.drawable.ic_tool_corner; Tool.POLY -> R.drawable.ic_tool_poly; else -> R.drawable.ic_tool_plane }
 
     private inner class Drag : OnTouchListener {
         var x = 0f; var y = 0f
@@ -167,11 +172,11 @@ class PenTray(ctx: Context) : FrameLayout(ctx) {
             val p = parent as? View ?: return false
             when (e.actionMasked) {
                 MotionEvent.ACTION_DOWN -> { x = e.rawX; y = e.rawY; parent.requestDisallowInterceptTouchEvent(true) }
-                MotionEvent.ACTION_MOVE -> { translationX = e.rawX - x; translationY = e.rawY - y }
+                MotionEvent.ACTION_MOVE -> { translationX = homeX + e.rawX - x; translationY = homeY + e.rawY - y }
                 MotionEvent.ACTION_UP -> { val o = IntArray(2); p.getLocationOnScreen(o); val fx = (e.rawX - o[0]) / p.width; val fy = (e.rawY - o[1]) / p.height
                     val to = listOf(Edge.LEFT to fx, Edge.RIGHT to 1 - fx, Edge.TOP to fy, Edge.BOTTOM to 1 - fy).minByOrNull { it.second }!!.first
-                    if (to == edge) animate().translationX(0f).translationY(0f).setDuration(180).start() else { dock(to); alpha = 0f; animate().alpha(1f).setDuration(200).start(); onDock(to) } }
-                MotionEvent.ACTION_CANCEL -> animate().translationX(0f).translationY(0f).setDuration(180).start()
+                    if (to == edge) animate().translationX(homeX).translationY(homeY).setDuration(180).start() else { dock(to); alpha = 0f; animate().alpha(1f).setDuration(200).start(); onDock(to) } }
+                MotionEvent.ACTION_CANCEL -> animate().translationX(homeX).translationY(homeY).setDuration(180).start()
             }
             return true
         }

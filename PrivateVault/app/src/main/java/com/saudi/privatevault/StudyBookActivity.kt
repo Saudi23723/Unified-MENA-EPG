@@ -2146,14 +2146,10 @@ class StudyBookActivity : BaseActivity(), PenHost {
     /** What was read, named, so it can be checked before it is kept. */
     // ---- the look ----
 
-    private val BACK = 0xFF0C0F14.toInt(); private val CARD = 0xFF171B22.toInt(); private val CELL = 0xFF1F252E.toInt()
-    private val CHIP = 0xFF1B2029.toInt(); private val DIM = 0xFF8D96A3.toInt(); private val BLUE = 0xFF2D7FF9.toInt(); private val GREEN = 0xFF28B463.toInt()
-    private fun rounded(c: Int, r: Int, line: Int = 0) = android.graphics.drawable.GradientDrawable().apply { setColor(c); cornerRadius = dp(r).toFloat(); if (line != 0) setStroke(maxOf(1, dp(1)), line) }
-    private fun pressable(c: Int, r: Int) = android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(0x33FFFFFF), rounded(c, r), null)
-    private fun small(icon: Int, what: String, colour: Int = 0, r: Int = 17, pad: Int = 7, go: (View) -> Unit) = android.widget.ImageButton(this).apply {
-        setImageResource(icon); imageTintList = android.content.res.ColorStateList.valueOf(0xFFE8EAED.toInt()); contentDescription = what; tooltipText = what
-        scaleType = android.widget.ImageView.ScaleType.CENTER_INSIDE; background = pressable(colour, r); setPadding(dp(pad), dp(pad), dp(pad), dp(pad)); setOnClickListener { go(it) }
-    }
+    private val BACK = SbUi.BACK; private val CARD = SbUi.CARD; private val CELL = SbUi.CELL; private val CHIP = SbUi.CHIP; private val DIM = SbUi.DIM; private val BLUE = SbUi.BLUE; private val GREEN = SbUi.GREEN
+    private fun rounded(c: Int, r: Int, line: Int = 0) = SbUi.rounded(this, c, r, line)
+    private fun pressable(c: Int, r: Int) = SbUi.pressable(this, c, r)
+    private fun small(icon: Int, what: String, colour: Int = 0, r: Int = 17, pad: Int = 7, go: (View) -> Unit) = SbUi.key(this, icon, what, colour, r, pad, go)
     private fun round(icon: Int, what: String, go: (View) -> Unit) = small(icon, what, CHIP, 21, 11, go)
 
     // ---- which question is on the page ----
@@ -2324,7 +2320,7 @@ class StudyBookActivity : BaseActivity(), PenHost {
         val w = dock.measuredWidth; val h = dp(62); val r = room(); var x = r.centerX() - w / 2f; var y = (r.bottom - h).toFloat(); val t = pens.tray
         if (pens.active && t != null && !t.small && t.edge == PenTray.Edge.BOTTOM && t.width > 0) {
             // Beside the pens where there is room for it, else over them.
-            val right = t.left + t.width + dp(8)
+            val right = (t.left + t.translationX).toInt() + t.width + dp(8)
             if (right + w <= r.right + dp(8)) { x = right.toFloat(); y = t.top + (t.height - h) / 2f + dp(4) } else y = (t.top - h - dp(8)).toFloat()
         } else if (!pens.active) prefs.getString("bank_dock", null)?.split(',')?.mapNotNull { it.toFloatOrNull() }?.takeIf { it.size == 2 }?.let {
             x = r.left + it[0].coerceIn(0f, 1f) * (r.width() - w).coerceAtLeast(0); y = r.top + it[1].coerceIn(0f, 1f) * (r.height() - h).coerceAtLeast(0) }
@@ -2396,6 +2392,7 @@ class StudyBookActivity : BaseActivity(), PenHost {
         if (on == panelShown()) { refreshDock(); return }
         if (!on) (getSystemService(INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager).hideSoftInputFromWindow(stage.windowToken, 0)
         layPanel(); panel.visibility = if (on) View.VISIBLE else View.GONE
+        QuickTools.show(this, !on && !pens.active)
         if (on) { panel.alpha = 0f; panel.translationX = if (wide()) dp(40).toFloat() else 0f; panel.translationY = if (wide()) 0f else dp(40).toFloat(); panel.animate().alpha(1f).translationX(0f).translationY(0f).setDuration(180).start() }
         stage.post { if (!isDestroyed && pens.active) pens.dock(); refreshDock() }
     }

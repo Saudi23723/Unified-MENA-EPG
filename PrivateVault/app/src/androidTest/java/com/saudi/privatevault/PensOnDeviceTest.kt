@@ -282,7 +282,7 @@ class PensOnDeviceTest {
         val map = ui { org.osmdroid.views.MapView(ctx).apply { layout(0, 0, 1400, 1000); controller.setZoom(9.0); controller.setCenter(org.osmdroid.util.GeoPoint(36.0, -115.0)) } }
         val over = ui { MapDrawOverlay(map).apply { tool = MapDrawOverlay.MapTool.PEN } }
         check("map drawings", 1400, 1000, { over.onTouchEvent(it, map) }, { over.draw(it, map, false) })
-        live("study page", await<StudyBookReaderActivity.SketchView>("sketch") { it is StudyBookReaderActivity.SketchView && it.width > 0 && it.height > 0 }.also { v -> ui { v.live = true; v.freePen = true; v.marker = false; v.shape = 0 } })
+        live("study page", await<AnnotatedPageView>("study page", named("The page to write on")).also { v -> ui { v.tool = Tool.PEN; v.penStyle = 0; v.straighten = false } })
         ui { act.finish() }
         val pad = open(ScratchPadActivity::class.java); live("scratchpad", await("pad") { it.javaClass.name.endsWith("ScratchPadActivity\$Pad") && it.width > 0 }); ui { pad.finish() }
         File(File(ctx.getExternalFilesDir(null), "shots").apply { mkdirs() }, "zero_all.jpg").outputStream().use { Bitmap.createBitmap(1000, 1000, Bitmap.Config.ARGB_8888).also { b -> Canvas(b).run { drawColor(0xFF445566.toInt()); drawBitmap(sheet, 0f, 0f, null) } }.compress(Bitmap.CompressFormat.JPEG, 80, it) }
@@ -292,7 +292,7 @@ class PensOnDeviceTest {
     /** A question captured off a page of a bank keeps its page's lines and columns, in the question, the reasons and the book. */
     @Test fun capture() {
         prefs.edit().putString("study_last_url", "about:blank").putString("study_book_pages", "[]").commit()
-        val act = open(StudyBookActivity::class.java)
+        val act = bankPage()
         fun <T> field(n: String): T? = ui { @Suppress("UNCHECKED_CAST") (act.javaClass.getDeclaredField(n).apply { isAccessible = true }.get(act) as T?) }
         val web = field<WebView>("web")!!
         val given = listOf("Distance between A and B" to "70 NM", "Forecast wind" to "310° at 15 kt.", "Pressure altitude" to "8,000 ft.", "Ambient temperature" to "−10°C", "True course" to "270°")
@@ -322,7 +322,7 @@ class PensOnDeviceTest {
         val book = open(StudyBookReaderActivity::class.java); rest(1500); shot("cap3_book")
         val name = await<View>("a name") { it is android.widget.TextView && it.text.toString() == "Forecast wind" && it.isShown }; val value = await<View>("its figure") { it is android.widget.TextView && it.text.toString() == "310° at 15 kt." && it.isShown }
         val next = await<View>("the next") { it is android.widget.TextView && it.text.toString() == "Pressure altitude" && it.isShown }
-        assertTrue("side by side", Math.abs(box(name).top - box(value).top) < 4 && box(value).left > box(name).right - 4); assertTrue("one under the other", box(next).top >= box(name).bottom - 2 && box(next).left == box(name).left)
+        assertTrue("the figure under its name", box(value).top >= box(name).bottom - 4 && Math.abs(box(value).left - box(name).left) < 4); assertTrue("each in a box of its own", box(next).top != box(name).top || box(next).left > box(name).right)
         ui { book.finish() }; rest(2500)   // it writes the book once more as it goes
         littlePicture(); rest(2500); shortReason()
     }
@@ -332,7 +332,7 @@ class PensOnDeviceTest {
         File(ctx.filesDir, "bankink").deleteRecursively(); File(ctx.filesDir, "studybook").listFiles()?.forEach { if (it.name.startsWith("ink_") || it.name.startsWith("note_")) it.delete() }
         prefs.edit().putString("study_last_url", "about:blank").putString("study_book_pages", "[]").putBoolean("finger_draws", false).putInt("tray_kind", 0).putBoolean("pen_straight", false).putInt("pen_color", 0xFFE53935.toInt())
             .putBoolean("sb_translate", false).putBoolean("bank_by_hand", false).remove("bank_dock").remove("bank_tray_wide").remove("bank_tray_tall").commit()
-        val act = open(StudyBookActivity::class.java)
+        val act = bankPage()
         fun field(n: String): Any? = ui { act.javaClass.getDeclaredField(n).apply { isAccessible = true }.get(act) }
         val web = field("web") as WebView; val sheet = (field("ink") as BankInk).sheet
         fun html(n: Int, q: String, a: String) = "<html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width'></head><body style='font:16px sans-serif;margin:0;border-top:5px solid #7ec0ee'><table width=100%><tr><td valign=top style='padding:14px 24px'>Study Unit 7: Aviation Weather | Subunit 11: Temperature Inversions | ACS Code: PA.I.C.K3c<br>Source: FAA-H-8083-28 Chap 5<hr>" +
@@ -382,18 +382,27 @@ class PensOnDeviceTest {
         val word = at(web, num(web, "(function(){var n=a.firstChild,r=document.createRange();r.setStart(n,12);r.setEnd(n,21);var c=r.getBoundingClientRect();return c.left+c.width/2})()"), num(web, "a.getBoundingClientRect().top+a.getBoundingClientRect().height/2"))
         hover(word); rest(1500); assertTrue("nothing while it is off", anywhere<View>(says("إشعاع")) == null)
         touch("Arabic on", named("Arabic of the word under the pen")); hover(word); await<View>("its Arabic", says("إشعاع")); rest(700); shot("b09_arabic")
-        ui { (field("wordPop") as android.widget.PopupWindow).dismiss() }
+        (field("wordPop") as android.widget.PopupWindow).let { w -> ui { w.dismiss() } }
         // Pressed and held, for whom has no pen.
         val q = at(web, num(web, "(function(){var n=a.firstChild,r=document.createRange();r.setStart(n,0);r.setEnd(n,11);return r.getBoundingClientRect().left+20})()"), num(web, "a.getBoundingClientRect().top+a.getBoundingClientRect().height/2"))
         WordPop.known["terrestrial"] = "أرضي"; fingers(q to q, steps = 1, hold = 1200); await<View>("the held word", says("أرضي")); shot("b10_held")
-        ui { (field("wordPop") as android.widget.PopupWindow).dismiss() }; prefs.edit().putBoolean("sb_translate", false).commit()
+        (field("wordPop") as android.widget.PopupWindow).let { w -> ui { w.dismiss() } }; prefs.edit().putBoolean("sb_translate", false).commit()
         ui { act.finish() }; val book = open(StudyBookReaderActivity::class.java); rest(1500); shot("b11_book"); ui { book.finish() }; rest(1500)
     }
 
     /** Question 752: all the choices in one row of the page, a short reason under B, and C right after it. */
+    /** The bank's screen with its web view answering: on a device only just started the first one may never come up, and is opened again. */
+    private fun bankPage(): StudyBookActivity {
+        for (k in 1..4) {
+            val act = open(StudyBookActivity::class.java); val web = ui { act.javaClass.getDeclaredField("web").apply { isAccessible = true }.get(act) as WebView }; val said = AtomicReference("")
+            for (i in 0 until 70) { ui { web.evaluateJavascript("1+1") { said.set(it) } }; SystemClock.sleep(500); if (said.get() == "2") return act }
+            note("the web view did not come up, time $k"); if (k < 4) { ui { act.finish() }; rest(2500) } else return act
+        }
+        throw AssertionError()
+    }
     private fun shortReason() {
         prefs.edit().putString("study_last_url", "about:blank").putString("study_book_pages", "[]").commit()
-        val act = open(StudyBookActivity::class.java)
+        val act = bankPage()
         fun field(n: String): Any? = ui { act.javaClass.getDeclaredField(n).apply { isAccessible = true }.get(act) }
         fun call(n: String) = ui { act.javaClass.getDeclaredMethod(n).apply { isAccessible = true }.invoke(act) }
         val web = field("web") as WebView
@@ -425,7 +434,7 @@ class PensOnDeviceTest {
     /** Question 747: the reason sits in the choice's own cell, with an altitude printed as a picture in the middle of its sentence. */
     private fun littlePicture() {
         prefs.edit().putString("study_last_url", "about:blank").putString("study_book_pages", "[]").commit()
-        val act = open(StudyBookActivity::class.java)
+        val act = bankPage()
         fun field(n: String): Any? = ui { act.javaClass.getDeclaredField(n).apply { isAccessible = true }.get(act) }
         fun call(n: String) = ui { act.javaClass.getDeclaredMethod(n).apply { isAccessible = true }.invoke(act) }
         val web = field("web") as WebView
@@ -505,66 +514,77 @@ class PensOnDeviceTest {
         assertTrue("the red line reads both scales", ui { fc.atLine() }?.contains("over") == true)
     }
 
+    /** The book's page: its parts side by side, written on by one tray, and the writing on its words when the tablet is turned or another explanation is opened. */
     @Test fun page() {
-        val act = open(StudyBookReaderActivity::class.java)
-        val draw = await<View>("draw") { it is android.widget.TextView && it.text.toString() == "✎ Draw" && it.isShown }
-        tap(draw); rest()
-        var tools = await<View>("tools") { it.contentDescription == "Tools" && it.isShown }
-        tap(tools); rest(); shot("page1_tray")
-        // The device's own bar may come in late: the page is then laid out anew, with new views.
-        for (i in 0 until 5) { settled(tools); if (ui { tools.isAttachedToWindow }) break; tools = await("tools once more") { it.contentDescription == "Tools" && it.isShown } }
-        val sheet = ui { (tools.parent.parent as View) }; val b = settled(sheet)
-        val bar = settled(ui { tools.parent as View }); note("page $b, bar $bar"); assertTrue("the whole bar is on the page", b.contains(bar))
-        fun strokes() = ui { act.javaClass.getDeclaredMethod("save").apply { isAccessible = true }.invoke(act)
-            JSONArray(prefs.getString("study_book_pages", "[]")).getJSONObject(0).optJSONArray("ink")?.length() ?: 0 }
-        drag(p(b.left + b.width() * .2, b.top + b.height() * .12), p(b.left + b.width() * .7, b.top + b.height() * .12)); shot("page2_line")
-        assertEquals(1, strokes())
-        // The tray opens on the first tap, also after the page has been drawn again.
-        dev.setOrientationLeft(); rest(2500); shot("page3_turned")
-        assertEquals("kept through the turn", 1, strokes())
-        val t2 = await<View>("tools again") { it.contentDescription == "Tools" && it.isShown }
-        val n0 = ui { (t2.parent.parent as ViewGroup).childCount }; tap(t2); rest(); shot("page4_tray")
-        assertEquals("the tray opened", n0 + 1, ui { (t2.parent.parent as ViewGroup).childCount })
-        // A tap of the free pen is a dot, as over an i; one that only closes the tray, or puts a held stroke down, is not.
-        tap(await<View>("free pen") { it is android.widget.TextView && it.text.toString() == "Free" && it.isShown }); rest()
-        val t3 = await<View>("tools") { it.contentDescription == "Tools" && it.isShown }; val b2 = settled(ui { t3.parent.parent as View })
-        fun on(x: Double, y: Double) = p(b2.left + b2.width() * x, b2.top + b2.height() * y)
-        drag(on(.3, .5), on(.3, .62)); assertEquals("the stem", 2, strokes())
-        tap(on(.3, .42)); rest(); shot("page5_dot"); assertEquals("its dot", 3, strokes())
-        tap(on(.4, .42)); tap(on(.43, .42)); rest(); assertEquals("two dots side by side", 5, strokes())
-        val near = on(.3, .42); fingers(near to p(near[0], near[1] + 1), hold = 800); rest(); shot("page6_dot_held"); assertEquals("held, nothing new", 5, strokes())
-        tap(on(.7, .7)); rest(); assertEquals("a tap to put it down writes nothing", 5, strokes())
-        tap(await<View>("tools") { it.contentDescription == "Tools" && it.isShown }); rest(); tap(on(.15, .3)); rest(); shot("page7_dots")
-        assertEquals("closing the tray writes nothing", 5, strokes())
-        fun last() = ui { act.javaClass.getDeclaredMethod("save").apply { isAccessible = true }.invoke(act)
-            JSONArray(prefs.getString("study_book_pages", "[]")).getJSONObject(0).getJSONArray("ink").let { it.getJSONObject(it.length() - 1) } }
-        fun choose(name: String) {
-            if (anywhere<View> { it is android.widget.TextView && it.text.toString() == name && it.isShown } == null) tap(await<View>("tools") { it.contentDescription == "Tools" && it.isShown }); rest()
-            tap(await<View>(name) { it is android.widget.TextView && it.text.toString() == name && it.isShown }); rest()
-        }
-        // A right angle: along and down, one stroke, its corner square.
-        choose("90°"); drag(on(.55, .3), on(.8, .4)); rest(); assertEquals("the right angle", 6, strokes())
-        last().getJSONArray("p").let { q -> assertEquals(6, q.length()); assertEquals(q.getDouble(1), q.getDouble(3), 0.0); assertEquals(q.getDouble(2), q.getDouble(4), 0.0) }
-        // Points joined by lines: each tap a point, the last one again ends it, and the next tap begins another.
-        choose("Connect"); tap(on(.1, .55)); tap(on(.25, .7)); tap(on(.4, .6)); tap(on(.55, .72)); rest(); shot("page8_connect")
-        assertEquals("one line", 7, strokes()); assertEquals("four points", 8, last().getJSONArray("p").length()); assertEquals(1, last().getInt("k"))
-        tap(await<View>("undo") { it.contentDescription == "Undo" && it.isShown }); rest(); assertEquals("one point back", 6, last().getJSONArray("p").length())
-        tap(on(.4, .6)); rest(); assertEquals("finished", 7, strokes()); assertEquals(6, last().getJSONArray("p").length())
-        // Held by a point, the point is moved.
-        val knot = on(.25, .7); fingers(knot to p(knot[0], knot[1] + 1), hold = 800); rest(); drag(knot, on(.25, .8)); rest(); shot("page9_knot")
-        assertEquals(7, strokes()); assertEquals("still three points", 6, last().getJSONArray("p").length())
-        tap(on(.8, .15)); rest(); assertEquals("put down, nothing written", 7, strokes())
-        // The pen turned over rubs out whatever tool is chosen, and with Draw closed too.
-        rub(on(.65, .25), on(.65, .35)); rest(); assertEquals("the right angle rubbed out", 6, strokes())
-        val sk = await<View>("sketch") { it.javaClass.simpleName == "SketchView" }
-        fun live(v: Boolean) = ui { sk.javaClass.getMethod("setLive", Boolean::class.javaPrimitiveType).invoke(sk, v) }
-        live(false); rub(on(.25, .5), on(.35, .58)); rest(); shot("page9b_rubbed"); live(true); assertEquals("the stem rubbed out with Draw closed", 5, strokes())
-        // The flight computer over the page: 70 turned under the 10, and the red arrow reads 85.7.
-        choose("Computer"); val fc = await<FlightComputer>("flight computer") { it is FlightComputer && it.isShown }; settled(fc); shot("page10_computer"); turnTo70(fc, "page11_computer_turned")
-        val r0 = strokes(); assertEquals("nothing written by turning it", 5, r0)
-        dev.setOrientationNatural(); rest(2500); shot("page12_computer_turned_round"); assertTrue("still out on the page drawn again", anywhere<FlightComputer> { it is FlightComputer && it.isShown } != null)
-        choose("Computer"); assertTrue("put away", anywhere<FlightComputer> { it is FlightComputer && it.isShown } == null)
-        ui { act.finish() }
+        fun choice(l: String, t: String, why: String, ok: Boolean) = JSONObject().put("l", l).put("t", t).put("why", why).put("ok", ok).apply { if (!ok) put("vid", "https://bank.test/v$l").put("vidName", "v$l.mp4") }
+        val first = JSONObject().put("kind", "qa").put("at", 1234567L).put("n", "778").put("t", "TAKEOFF & LANDING").put("unit", "Study Unit 5: Airplane Performance").put("sub", "Subunit 9: Landing Distance").put("acs", "PA.I.F.K1").put("src", "FAA-H-8083-25 Chap 11")
+            .put("q", "(Refer to Figure 38.) Determine the approximate landing ground roll distance.\nPressure altitude\tSea level\nHeadwind\t4 kts\nTemperature\tStd").put("img", "fig.png")
+            .put("ch", JSONArray().put(choice("A", "356 feet.", "This would be the ground roll with an 8-kt., not a 4-kt., headwind.", false)).put(choice("B", "401 feet.", "At sea level, the ground roll is 445 feet. The headwind of 4 kt. means that the landing distance is reduced by 10%. The result is 401 ft. (445 ft. x 90%).", true)).put(choice("C", "490 feet.", "Ground roll is reduced, not increased, to account for headwind.", false)))
+            .put("ai", "## The answer\n**B** is correct: 445 x 0.90 = **401 ft**.\n\n## Key point\nHeadwind shortens the roll.").put("aiv", 3).put("solve", "1. Sea level column, ground roll: **445 ft**\n2. Temperature is standard, so nothing to change\n3. Headwind 4 kts = one step of 10%: 445 x 0.90 = **401 ft**\n4. Compare it with the choices: it is B")
+        // Written on with the earlier pens: a line, a highlight, a box, a right angle and joined points.
+        fun old(c: Long, w: Double, k: Int, vararg p: Double) = JSONObject().put("c", c.toInt()).put("w", w).put("p", JSONArray().apply { p.forEach { put(it) } }).apply { if (k > 0) put("k", k) }
+        val second = JSONObject().put("kind", "qa").put("at", 1234568L).put("n", "779").put("t", "TAKEOFF & LANDING").put("unit", "Study Unit 5: Airplane Performance").put("q", "A question written on with the earlier pens.").put("ans", "A")
+            .put("ch", JSONArray().put(JSONObject().put("l", "A").put("t", "The first.")).put(JSONObject().put("l", "B").put("t", "The second.")))
+            .put("ink", JSONArray().put(old(0xFFFF375F, 3.5, 0, .05, .2, .5, .2)).put(old(0x66FFD60A, 18.0, 0, .05, .13, .5, .13)).put(old(0xFF30D158, 3.5, 0, .6, .1, .8, .1, .8, .2, .6, .2, .6, .1)).put(old(0xFF64D2FF, 3.5, 2, .6, .25, .8, .25, .8, .35)).put(old(0xFFBF5AF2, 3.5, 1, .1, .4, .3, .45, .5, .4)))
+        val third = JSONObject().put("kind", "note").put("at", 1234569L).put("t", "WEATHER").put("unit", "Study Unit 8: Aviation Weather").put("head", "8.2 Temperature inversions").put("plist", JSONArray().put(JSONObject().put("d", 0).put("m", "1.").put("t", "An inversion is a layer in which it gets warmer with height.")).put(JSONObject().put("d", 1).put("m", "a.").put("t", "It forms on clear, still nights.")))
+        val many = JSONArray().put(first).put(second).put(third); for (i in 0 until 60) many.put(question(i))
+        prefs.edit().putString("study_book_pages", many.toString()).putString("study_tab", "all").putBoolean("study_book_auto", false).putInt("study_book_at", 0).putBoolean("finger_draws", false).putInt("tray_kind", 0).putBoolean("pen_straight", false).putInt("pen_night_color", 0xFFFF453A.toInt())
+            .putBoolean("sb_translate", false).remove("book_tray_wide").remove("book_tray_tall").commit()
+        val act = open(StudyBookReaderActivity::class.java); dev.setOrientationLeft(); rest(2500); if (ui { act.resources.configuration.let { it.screenWidthDp < it.screenHeightDp } }) { dev.setOrientationNatural(); rest(2500) }
+        fun turned(wide: Boolean) { for (left in listOf(true, false)) { if (left) dev.setOrientationLeft() else dev.setOrientationNatural(); rest(2500); if (ui { act.resources.configuration.let { it.screenWidthDp > it.screenHeightDp } } == wide) return } }
+        val sheet = await<AnnotatedPageView>("the sheet", named("The page to write on"))
+        fun saved(i: Int): JSONObject { ui { act.javaClass.getDeclaredMethod("save").apply { isAccessible = true }.invoke(act) }; return JSONArray(prefs.getString("study_book_pages", "[]")).getJSONObject(i) }
+        fun on(part: String, i: Int = 0) = saved(i).optJSONObject("pen")?.optJSONObject(part)?.optJSONArray("m")?.length() ?: 0
+        await<View>("the question", says("Question 778")); await<View>("a value of its own", words("Sea level")); await<View>("its explanation", says("Headwind shortens")); shot("page01_wide")
+
+        // The pen on the question, on the figure and on the explanation, each kept with its part.
+        touch("the pens", named("Write on the page")); await<View>("the tray") { it is PenTray && it.isShown }; rest(700); shot("page02_pens")
+        val right = await<View>("a choice", says("401 feet.")); fun under(v: View) = box(v).let { b -> p(b.left + 4, b.bottom - 6) to p(b.left + minOf(b.width(), 260), b.bottom - 6) }
+        under(right).let { ink(it.first, it.second) }; rest(400); assertEquals("on the question", 1, on("q"))
+        val fig = await<View>("figure") { it is SbUi.Pic && it.isShown }; val f = settled(fig); ink(p(f.left + f.width() * .3, f.top + f.height() * .3), p(f.left + f.width() * .6, f.top + f.height() * .3)); rest(400); assertEquals("on the figure", 1, on("f:fig.png"))
+        val told = await<View>("the words", says("Headwind shortens")); settled(told); val t = box(told); if (t.bottom - 60 < box(ui { sheet.parent.parent as View }).bottom - 200) { ink(p(t.left + 30, t.bottom - 60), p(t.left + 300, t.bottom - 60)); rest(400); assertEquals("on the explanation", 1, on("ai")) }
+        shot("page03_written"); note("pen: " + saved(0).optJSONObject("pen"))
+
+        // Turned, the words keep their lines and the ink stays on them.
+        fun gapTo(v: View, k: Int): FloatArray { val b = box(v); val s = box(sheet); val m = ui { sheet.marks[k].points.copyOf() }; val w = s.width().toFloat(); return floatArrayOf((s.left + m[0] * w - b.left) / b.width(), (s.top + m[1] * w - b.top) / b.height()) }
+        val g0 = gapTo(right, 0); val f0 = gapTo(fig, 1); turned(false); shot("page04_tall")
+        val right2 = await<View>("the choice again", says("401 feet.")); val g1 = gapTo(right2, 0); note("line under the choice: ${g0.toList()} then ${g1.toList()}")
+        val fig2 = await<View>("the figure again") { it is SbUi.Pic && it.isShown }; val f1 = gapTo(fig2, 1)
+        assertEquals("still under its words", g0[1], g1[1], 0.12f); assertEquals("where they begin", g0[0], g1[0], 0.05f); assertEquals("on the figure, across", f0[0], f1[0], 0.02f); assertEquals("and down", f0[1], f1[1], 0.02f)
+        turned(true); assertEquals("nothing lost", listOf(1, 1), listOf(on("q"), on("f:fig.png")))
+
+        // Another explanation in its place: what was written on the first goes with it, and comes back with it.
+        val n = ui { sheet.marks.size }; val ai = on("ai"); touch("put away", key(R.string.pen_done)); touch("step by step", named("Step by step")); await<View>("the steps", says("one step of 10%")); rest(500); shot("page05_steps"); assertEquals("its ink went with it", n - ai, ui { sheet.marks.size })
+        touch("simple", named("Simple")); await<View>("the first again", says("Headwind shortens")); rest(500); assertEquals("and is back", n, ui { sheet.marks.size })
+
+        // Points joined, and a right angle, among the shapes.
+        touch("the pens", named("Write on the page")); rest(500); val q = box(await<View>("the question", says("Determine the approximate"))); fun at(x: Double, y: Double) = p(q.left + q.width() * x, q.top + q.height() * y + 30)
+        val before = on("q"); touch("shapes", key(R.string.pen_shapes)); touch("join", key(R.string.pen_join)); for ((x, y) in listOf(.1 to .1, .35 to .9, .6 to .2)) { val a = at(x, y); ink(a, a); rest(250) }
+        fun last(): JSONObject = saved(0).getJSONObject("pen").getJSONObject("q").getJSONArray("m").let { it.getJSONObject(it.length() - 1) }
+        shot("page06_joined"); assertEquals("one line of points", before + 1, on("q")); assertEquals("POLY", last().getString("t")); assertEquals(6, last().getJSONArray("p").length())
+        touch("one back", key(R.string.pen_undo)); assertEquals("one point back", 4, last().getJSONArray("p").length()); touch("again", key(R.string.pen_redo)); assertEquals(6, last().getJSONArray("p").length())
+        at(.6, .2).let { ink(it, it) }; rest(300); assertEquals("ended, no new point", 6, last().getJSONArray("p").length())
+        touch("shapes", key(R.string.pen_shapes)); touch("right angle", key(R.string.pen_corner)); ink(at(.7, .1), at(.9, .9)); rest(400); assertEquals("CORNER", last().getString("t")); last().getJSONArray("p").let { a -> assertEquals(6, a.length()); assertEquals(a.getDouble(1), a.getDouble(3), 1e-6); assertEquals(a.getDouble(2), a.getDouble(4), 1e-6) }; shot("page07_corner")
+        // The pen turned over rubs out.
+        val c = at(.9, .5); rub(p(c[0] - 60, c[1]), p(c[0] + 60, c[1])); rest(400); assertEquals("rubbed out", before + 1, on("q"))
+        // A tap of the finger still presses what is under the sheet: the video's card.
+        tap(await<View>("video", named("Video of A"))); await<View>("its choices", words("Watch online")); shot("page08_video"); dev.pressBack(); rest(600)
+        if (anywhere<View>(words("Watch online")) != null) { tap(p(box(sheet).left + 20, 300)); rest(500) }
+        if (anywhere<View> { it is PenTray && it.isShown } != null) touch("put away", key(R.string.pen_done))
+
+        // A page written on with the earlier pens: as it was laid out, its ink in its place.
+        touch("next", named("The next page")); await<View>("the older page", says("written on with the earlier pens")); rest(700); shot("page09_older"); val kinds = ui { sheet.marks.map { it.tool.name } }; note("older ink: $kinds")
+        assertEquals(listOf("PEN", "HIGHLIGHT", "RECT", "CORNER", "POLY"), kinds); assertEquals("its place", .2f, ui { sheet.marks[0].points[1] }, 0.001f); assertEquals("kept as it was", 5, saved(1).getJSONArray("ink").length()); assertEquals(5, on("page", 1))
+        touch("next", named("The next page")); await<View>("the lesson", says("Temperature inversions")); shot("page10_lesson")
+        // The note grows under what is written in it.
+        touch("the pens", named("Write on the page")); val nt = settled(await<View>("my note", words("My note"))); if (nt.bottom + 200 < box(ui { sheet.parent.parent as View }).bottom - 160) { ink(p(nt.left + 10, nt.bottom + 70), p(nt.left + 400, nt.bottom + 70)); rest(500); assertEquals("on the note", 1, on("note", 2)); shot("page11_note") }
+        touch("put away", key(R.string.pen_done))
+
+        // The contents: by subject, and by a number.
+        touch("contents", named("Contents")); val find = await<android.widget.EditText>("search") { it is android.widget.EditText && it.hint == "Number or word" }; rest(700); shot("page12_contents")
+        ui { find.setText("745") }; rest(700); shot("page13_found"); touch("the question", says("number 745")); await<View>("opened", says("Question 745"))
+        touch("the tab", named("Lessons")); await<View>("one lesson", named("Page 1 / 1")); touch("more", named("More")); shot("page14_more"); ui { act.finish() }; rest(800)
+        prefs.edit().putString("study_tab", "all").putBoolean("study_book_auto", true).commit()
     }
 
     @Test fun map() {
