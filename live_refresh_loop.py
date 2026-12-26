@@ -70,7 +70,7 @@ LOOP_MINUTES = float(os.environ.get("LOOP_MINUTES", "55"))
 CADENCE_SECONDS = float(os.environ.get("CADENCE_SECONDS", "150"))
 SKIP_PUBLISH = os.environ.get("SKIP_PUBLISH") == "1"
 
-# The seven sports guides whose marks go stale at a kickoff. Each one writes
+# The sports guides whose marks go stale at a kickoff. Each one writes
 # both clocks' XML and both clocks' boards in the same run, so one
 # rebuild refreshes the Los Angeles link and the Dubai link together.
 # This list deliberately contains no weather, news or prayer guide: those
@@ -83,9 +83,10 @@ GUIDES = (
     "ball_sports_epg.py",
     "hoops_gridiron_epg.py",
     "turkish_ppv_epg.py",
+    "coupang_ppv_epg.py",
 )
 
-# The fourteen sports screens those seven guides feed, both clocks again.
+# The sports screens those guides feed, both clocks again.
 # encoders are fingerprint-gated: a board that did not change costs a
 # stamp check and nothing else, so running the complete sports set every
 # pass is nearly free when nothing is happening and exactly right when
@@ -101,6 +102,8 @@ SCREENS = (
     "dubai_hoops_gridiron",
     "turkish_ppv",
     "dubai_turkish_ppv",
+    "coupang_ppv",
+    "dubai_coupang_ppv",
     "multi_sport",
     "dubai_multi_sport",
 )

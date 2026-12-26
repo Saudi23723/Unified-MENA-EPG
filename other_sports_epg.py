@@ -636,8 +636,11 @@ def day_page(day: date, events: list[dict], now: datetime) -> str:
             mark = LIVE_MARK
         elif event is coming:
             mark = NEXT_MARK
-        else:
+        elif status_of(event, now) == "over":
             mark = FINISHED_MARK
+        else:
+            # Tonight's later matches wore the tick of a finished one.
+            mark = WAIT_MARK
         lines.append(f"{mark} {when:%H:%M}  {row_title(event)}")
         lines.append(f"        {channels}")
     if not events:

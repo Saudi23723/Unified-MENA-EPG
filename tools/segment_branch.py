@@ -93,6 +93,8 @@ MOVED: dict[str, str] = {
     "dubai_hoops_gridiron_": "dubai_hoops_gridiron.m3u8",
     "turkish_ppv_": "turkish_ppv.m3u8",
     "dubai_turkish_ppv_": "dubai_turkish_ppv.m3u8",
+    "coupang_ppv_": "coupang_ppv.m3u8",
+    "dubai_coupang_ppv_": "dubai_coupang_ppv.m3u8",
     "multi_sport_": "multi_sport.m3u8",
     "dubai_multi_sport_": "dubai_multi_sport.m3u8",
     "f1_": "f1.m3u8",

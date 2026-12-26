@@ -75,6 +75,7 @@ SOURCE_FILES = [
     "ball_sports_epg.xml",
     "hoops_gridiron_epg.xml",
     "turkish_ppv_epg.xml",
+    "coupang_ppv_epg.xml",
     "multi_sport_epg.xml",
     "dubai_matches_epg.xml",
     "dubai_sports_epg.xml",
@@ -83,6 +84,7 @@ SOURCE_FILES = [
     "dubai_ball_sports_epg.xml",
     "dubai_hoops_gridiron_epg.xml",
     "dubai_turkish_ppv_epg.xml",
+    "dubai_coupang_ppv_epg.xml",
     "dubai_multi_sport_epg.xml",
     "dubai_f1_epg.xml",
 ]

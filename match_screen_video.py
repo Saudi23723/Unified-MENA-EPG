@@ -177,6 +177,12 @@ SCREENS = {
     # the song plays through instead of one slice repeating.
     "f1": ("f1_", "f1.m3u8", "f1.sha256", 20),
     "dubai_f1": ("dubai_f1_", "dubai_f1.m3u8", "dubai_f1.sha256", 20),
+    # THE FIFTEENTH CHANNEL — Coupang PPV: the matches on Korea's Coupang
+    # Play, at the Turkish PPV channel's own pace.
+    "coupang_ppv": ("coupang_ppv_", "coupang_ppv.m3u8",
+                    "coupang_ppv.sha256", 20),
+    "dubai_coupang_ppv": ("dubai_coupang_ppv_", "dubai_coupang_ppv.m3u8",
+                          "dubai_coupang_ppv.sha256", 20),
 }
 
 # How far ahead the playlist reaches. It is a WINDOW, not a running time:
@@ -497,6 +503,8 @@ THEMES = {
     "dubai_hoops_gridiron": "audio/theme_sports.m4a",
     "turkish_ppv": "audio/theme_sports.m4a",
     "dubai_turkish_ppv": "audio/theme_sports.m4a",
+    "coupang_ppv": "audio/theme_sports.m4a",
+    "dubai_coupang_ppv": "audio/theme_sports.m4a",
     "multi_sport": "audio/theme_sports.m4a",
     "dubai_multi_sport": "audio/theme_sports.m4a",
     # La Chona (Los Tucanes de Tijuana) from 0:26, asked for by name and

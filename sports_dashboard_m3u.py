@@ -64,6 +64,9 @@ from multi_sport_epg import LOGO as GAMES_LOGO
 from f1_epg import CHANNEL_AR as F1_AR
 from f1_epg import CHANNEL_ID as F1_ID
 from f1_epg import LOGO as F1_LOGO
+from coupang_ppv_epg import CHANNEL_AR as CPPV_AR
+from coupang_ppv_epg import CHANNEL_ID as CPPV_ID
+from coupang_ppv_epg import LOGO as CPPV_LOGO
 
 OUTPUT = "ai_sports_dashboard.m3u"
 GROUP = "AI Sports Dashboard"
@@ -146,6 +149,10 @@ SCREENS = (
     # page, in the reader's clock, Abu Dhabi's and the track's.
     (F1_ID, F1_AR, "stream/f1.m3u8", f"{RAW}/stream/f1.m3u8",
      "🏎️ Formula 1", F1_LOGO),
+    # The fifteenth channel — 🇰🇷 Coupang PPV: the matches on Korea's
+    # Coupang Play. Last again, so no number a viewer knows moves.
+    (CPPV_ID, CPPV_AR, "stream/coupang_ppv.m3u8",
+     f"{RAW}/stream/coupang_ppv.m3u8", "🇰🇷 Coupang PPV", CPPV_LOGO),
 )
 
 
@@ -206,6 +213,9 @@ DUBAI_SCREENS = (
     ("Formula1Dubai", F1_AR, "stream/dubai_f1.m3u8",
      f"{RAW}/stream/dubai_f1.m3u8", "🏎️ Formula 1 · بتوقيت الإمارات",
      F1_LOGO),
+    ("CoupangPPVDubai", CPPV_AR, "stream/dubai_coupang_ppv.m3u8",
+     f"{RAW}/stream/dubai_coupang_ppv.m3u8",
+     "🇰🇷 Coupang PPV · بتوقيت الإمارات", CPPV_LOGO),
 
 )
 
@@ -230,6 +240,7 @@ PLAYLIST_NAMES = {
     "HoopsGridiron":  ("NFL : NBA",       "🏈 NFL : 🏀 NBA"),
     "MultiSport":     ("Multi-Sport Games", "🏅 Multi-Sport Games"),
     "Formula1":       ("Formula 1",       "🏎️ Formula 1"),
+    "CoupangPPV":     ("Coupang PPV Listing", "🇰🇷 Coupang PPV Listing"),
 }
 
 # The second clock's rows are the same channels under Gulf times, so they

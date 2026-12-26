@@ -50,6 +50,7 @@ OWNER_LINKS = {
 now = datetime.datetime.now(datetime.timezone.utc)
 lo, hi = now - datetime.timedelta(hours=3), now + datetime.timedelta(hours=36)
 OUT = "_data"
+REPO_RAW = "https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/main/"
 
 
 
@@ -427,6 +428,13 @@ for f in sorted(glob.glob("xtream/*/channel_map.json")):
             if c["stream_id"] in shown_ids or c["stream_id"] in hseen:
                 continue
             hseen.add(c["stream_id"])
+            # the title line over the provider's twenty numbered COUPANG PLAY PPV feeds is this repository's own listing
+            # (owner, 26 Dec 2026: "a Coupang PPV listing channel, the match on it without saying which channel"):
+            # coupang_ppv_epg.py. Its guide names the matches; "url" is the listing's screen, which SAUDI.TV plays
+            # from 1.0.294 on (older versions open the provider's own title line, as before)
+            if re.fullmatch(r"#+\s*COUPANG PLAY PPV\s*#+", (c.get("name") or "").strip()):
+                c = dict(c, name="COUPANG PPV LISTING", epg="r:coupang_matches_epg/CoupangPlay.kr",
+                         icon=REPO_RAW + "logos/coupang_ppv.png", url=REPO_RAW + "stream/coupang_ppv.m3u8")
             # every RMC channel of the provider's France groups in one group of its own (owner, 2 Dec 2026: "better to
             # put all RMC in a separate group"); RMC Sport 1-4 first in it (_rank below)
             if re.match(r"^\s*FR\s*\|", c.get("group") or "") and re.search(r"\bRMC\b", c["name"], re.I):
@@ -457,7 +465,9 @@ for f in sorted(glob.glob("xtream/*/channel_map.json")):
             if "TOD" in g.translate(_SMALLCAPS).upper():
                 icon = TOD_LOGO if not str(c.get("name", "")).startswith("#") else (c.get("icon") or TOD_LOGO)
             hstreams.append({"num": len(streams) + len(hstreams) + 1, "name": tod_name(c["name"], g), "stream_type": "live", "stream_id": c["stream_id"],
-                             "stream_icon": icon, "epg_channel_id": sp[1] if sp else None, "category_id": cid})
+                             "stream_icon": c["icon"] if c.get("url") else icon, "epg_channel_id": sp[1] if sp else None, "category_id": cid})
+            if c.get("url"):
+                hstreams[-1]["url"] = c["url"]
             _hsp[c["stream_id"]] = sp
         # every copy of one channel (RAW, HD, HEVC, 4K, VIP:, FR:...) takes the same guide, the one most of its copies
         # found, the repository's own guides first (owner, 2 Dec 2026: "RMC SPORT 1, all of them must get the guide of 1")

@@ -144,6 +144,12 @@ SCREENS: dict[str, tuple[str, str, str, str]] = {
     "f1": ("f1_", "f1_epg.xml", "f1.m3u8", "f1.sha256"),
     "dubai_f1": ("dubai_f1_", "dubai_f1_epg.xml", "dubai_f1.m3u8",
                  "dubai_f1.sha256"),
+    # The fifteenth channel — Coupang PPV, in both clocks.
+    "coupang_ppv": ("coupang_ppv_", "coupang_ppv_epg.xml",
+                    "coupang_ppv.m3u8", "coupang_ppv.sha256"),
+    "dubai_coupang_ppv": ("dubai_coupang_ppv_", "dubai_coupang_ppv_epg.xml",
+                          "dubai_coupang_ppv.m3u8",
+                          "dubai_coupang_ppv.sha256"),
 }
 
 # Files this pass owns that are not any one screen's: the weather
@@ -158,6 +164,9 @@ SHARED_FILES = (
                 "prayer_times.json",
                 # The Formula 1 calendar, kept for when its sources are down.
                 "f1_schedule.json",
+                # Coupang Play's matches as programmes, for the playlist's
+                # own line (coupang_ppv_epg.py).
+                "coupang_matches_epg.xml",
                 # WHO CARRIES A CARD, remembered across passes. A fight
                 # card's two sources name different carriers, and one of
                 # them drops the card the moment its night is past — so

@@ -39,13 +39,16 @@ PUBLISHED: set[str] = {
     "turkish_ppv_", "dubai_turkish_ppv_",
     "multi_sport_", "dubai_multi_sport_",
     "f1_", "dubai_f1_",
+    "coupang_ppv_", "dubai_coupang_ppv_",
     "today_matches_", "dubai_matches_",
     "other_sports_", "dubai_sports_",
 }
 
 UNTRACKED: set[str] = {
     "ball_sports_",
+    "coupang_ppv_",
     "dubai_ball_sports_",
+    "dubai_coupang_ppv_",
     "dubai_hoops_gridiron_",
     "dubai_matches_",
     "dubai_multi_sport_",

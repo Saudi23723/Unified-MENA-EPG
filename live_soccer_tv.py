@@ -109,6 +109,60 @@ def collect(html: str) -> list[dict]:
     return out
 
 
+# One broadcaster's own page: the same rows, all of them its matches.
+CHANNEL_PAGE = "https://www.livesoccertv.com/channels/{}/"
+SIDES = re.compile(r"\s+vs?\.?\s+")
+SCORE = re.compile(r"\s+\d{1,2}\s*[-–:]\s*\d{1,2}\s+")
+
+
+def match_of(row) -> str:
+    """The two clubs of a row, from whichever link names them; a match under
+    way may print its score between them ("Arsenal 2 - 1 Everton")."""
+    said = [norm(value) for link in row.find_all("a")
+            for value in (link.get("title") or "", link.get_text(" ", strip=True))]
+    for pattern in (SIDES, SCORE):
+        for value in said:
+            sides = [norm(side) for side in pattern.split(value)]
+            if len(sides) == 2 and all(sides):
+                return f"{sides[0]} - {sides[1]}"
+    return ""
+
+
+def competition_of(row) -> str:
+    """The competition a row names, from the link to it."""
+    link = row.find("a", href=re.compile(r"/competitions?/"))
+    return norm(link.get_text(" ", strip=True) or link.get("title") or "") if link else ""
+
+
+def collect_channel(html: str) -> list[dict]:
+    """Every match of a broadcaster's page, as {start, title, competition}."""
+    soup = BeautifulSoup(html, "html.parser")
+    for tag in soup(["script", "style", "noscript", "svg"]):
+        tag.decompose()
+    out: list[dict] = []
+    rows = soup.find_all("tr", class_="matchrow") or soup.find_all("tr")
+    for row in rows:
+        clock = row.find("span", class_="ts")
+        start = instant(clock.get("dv")) if clock else None
+        title = match_of(row)
+        if start is not None and title:
+            out.append({"start": start, "title": title,
+                        "competition": competition_of(row)})
+    log(f"  livesoccertv: {len(rows)} row(s) on the page, {len(out)} match(es)")
+    return out
+
+
+def on_channel(session, slug: str) -> list[dict] | None:
+    """The matches of one broadcaster, or None when its page does not answer
+    or holds nothing that reads as a match."""
+    from epg_lib import fetch
+    try:
+        return collect_channel(fetch(session, CHANNEL_PAGE.format(slug)).text) or None
+    except Exception as exc:                                  # noqa: BLE001
+        warn(f"livesoccertv's page of {slug} is unreachable ({exc})")
+        return None
+
+
 def broadcasts(session) -> list[dict]:
     """Read the page, and treat a bad day there as no reason to fail here."""
     from epg_lib import fetch

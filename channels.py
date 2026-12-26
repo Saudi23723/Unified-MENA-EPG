@@ -52,6 +52,8 @@ BUILDS: tuple[str, ...] = (
     "prayer_epg",
     # The fourteenth channel — الفورمولا 1: one page, the race weekend.
     "f1_epg",
+    # The fifteenth — Coupang PPV: the matches on Korea's Coupang Play.
+    "coupang_ppv_epg",
 )
 
 
