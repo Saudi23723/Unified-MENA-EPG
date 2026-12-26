@@ -25,6 +25,8 @@ import base64, datetime, glob, gzip, html, json, os, re, shutil, sys, urllib.req
 
 import xtream_order
 import official_fill  # official guides for channels the maps leave without one (27 Oct 2026)
+import second_guide  # a second look for channels whose guide went empty (26 Dec 2026)
+import us_locals  # the American local stations and their guides (26 Dec 2026)
 
 SRC = "unified_mena_epg.xml"
 OFFICIAL = "official_sports_epg.xml"
@@ -200,6 +202,41 @@ NOT_247 = re.compile(r"SPORT|ꜱᴘᴏʀᴛ|NEWS|ɴᴇᴡꜱ|رياض|أخبار
 hydra_compat = set()
 FILLER_TITLES = {"247": "Program 24/7"}
 maps = {}
+# the second look (owner, 26 Dec 2026: "ABC, NBC, FOX, CBS: find all the EPGs ... for all, automatically"): what each
+# channel without programmes could have instead, chosen in 3d once the guides are read
+finder = second_guide.Finder(ATT)
+looks, built, extra = [], {}, set()
+
+
+def look(playlist, stream, name, group, sp, family=None):
+    st, ids = finder.candidates(name, group)
+    tries = [("a", c) for c in ids]
+    f_ = split(official_fill.fill(name, group))
+    if f_:
+        tries.append(f_)
+    tries = [t for t in dict.fromkeys(tries) if t != sp and late(t, name) == t]
+    if st or tries or family:
+        looks.append({"playlist": playlist, "stream": stream, "name": name, "sp": sp, "station": st, "tries": tries, "family": family, "rule": f_})
+        for t in tries:
+            if t[1] not in want[t[0]]:
+                extra.add(t)
+
+
+def write_lists(name):
+    """the playlist's files, as the relays and SAUDI.TV read them; written again after the second look"""
+    b = built[name]
+    dump(b["streams"], f"{b['play']}/live_streams.json")
+    shutil.rmtree(f"{b['play']}/cat", ignore_errors=True); os.makedirs(f"{b['play']}/cat")
+    by = {}
+    for x in b["streams"]:
+        by.setdefault(x["category_id"], []).append(x)
+    for cid, items in by.items():
+        dump(items, f"{b['play']}/cat/{cid}.json")
+    if b.get("hidden"):
+        dump(b["hidden"], f"{b['play']}/hidden_live.json")
+
+
+dump = lambda o, p: json.dump(o, open(p, "w", encoding="utf-8"), ensure_ascii=True, separators=(",", ":"))
 for f in sorted(glob.glob("xtream/*/channel_map.json")):
     play = os.path.dirname(f); name = os.path.basename(play)
     chans = xtream_order.order(json.load(open(f, encoding="utf-8")), name)
@@ -234,7 +271,7 @@ for f in sorted(glob.glob("xtream/*/channel_map.json")):
             catid[g] = str(fixed[g])
         else:
             catid[g] = str(i + 1)
-    streams, bycat, mp = [], {}, {}
+    streams, mp = [], {}
     loop_ids = set()
     for n, c in enumerate(chans, 1):
         if c["stream_id"] in _web:
@@ -264,7 +301,9 @@ for f in sorted(glob.glob("xtream/*/channel_map.json")):
         s = {"num": n, "name": _shown, "stream_type": "live", "stream_id": c["stream_id"], "stream_icon": icon,
              "epg_channel_id": sp[1] if sp else None, "added": "0", "category_id": cid, "custom_sid": "",
              "tv_archive": 0, "direct_source": "", "tv_archive_duration": 0}
-        streams.append(s); bycat.setdefault(cid, []).append(s)
+        streams.append(s)
+        if c["stream_id"] not in _web:
+            look(name, s, c["name"], c["group"], sp)
         if sp:
             want[sp[0]].add(sp[1])
             mp.setdefault(str(c["stream_id"] % 256), {})[str(c["stream_id"])] = f"{sp[0]}/{safe(sp[1])}"
@@ -277,7 +316,6 @@ for f in sorted(glob.glob("xtream/*/channel_map.json")):
     for s_ in streams:
         if s_["stream_id"] in loop_ids and str(s_.get("stream_icon", "")).endswith("#weak"):
             s_["stream_icon"] = s_["stream_icon"][:-5]
-    dump = lambda o, p: json.dump(o, open(p, "w", encoding="utf-8"), ensure_ascii=True, separators=(",", ":"))
     # channels shown in a second group too (xtream_order.COPIES), for SAUDI.TV
     copies = []
     for _rx, _grx, _pos in getattr(xtream_order, "COPIES", {}).get(name, []):
@@ -287,10 +325,8 @@ for f in sorted(glob.glob("xtream/*/channel_map.json")):
             copies.append({"stream_id": _st["stream_id"], "category_id": catid[_gg], "pos": _pos})
     dump([{"category_id": catid[g], "category_name": shown(g, name), "parent_id": 0} for g in cats],
          f"{play}/live_categories.json")
-    dump(streams, f"{play}/live_streams.json")
-    shutil.rmtree(f"{play}/cat", ignore_errors=True); os.makedirs(f"{play}/cat")
-    for cid, items in bycat.items():
-        dump(items, f"{play}/cat/{cid}.json")
+    built[name] = {"play": play, "streams": streams, "names": {catid[g]: g for g in cats}}
+    write_lists(name)
     maps[name] = mp
 
     # the provider's groups this playlist does not show (owner, 11 Nov 2026: "keep the 214 hidden, but build them the
@@ -348,6 +384,8 @@ for f in sorted(glob.glob("xtream/*/channel_map.json")):
                 # the streaming brands keep their own mark whatever the country (owner: "the logo like the ones before it")
                 if not legacy and re.search(r"OSN|NETFLIX|SHOOF|DISNEY|PRIME|DREAM|HBO|APPLE TV|STARZPLAY", up):
                     flag = "🔘"
+                if not legacy and re.search(r"HORSE\s*RAC", up):     # "HR| HORSE RACING": horses, not Croatia
+                    flag = "🏇"
                 if not flag:
                     iso = {"UK": "GB", "EN": "GB", "USA": "US"}.get(code, code)
                     if code in ("4K", "8K"):
@@ -457,6 +495,8 @@ for f in sorted(glob.glob("xtream/*/channel_map.json")):
                 x["epg_channel_id"] = _best[1]
         for x in hstreams:
             sp = _hsp.get(x["stream_id"])
+            if x["stream_id"] not in _web:
+                look(name, x, x["name"], _catname.get(x["category_id"], ""), sp, None if x["name"].lstrip().startswith("#") else _base(x))
             if sp:
                 want[sp[0]].add(sp[1])
                 mp.setdefault(str(x["stream_id"] % 256), {})[str(x["stream_id"])] = f"{sp[0]}/{safe(sp[1])}"
@@ -504,7 +544,9 @@ for f in sorted(glob.glob("xtream/*/channel_map.json")):
             if _new:
                 print(f"{name}: new hidden group(s) at the end: " + ", ".join(x["category_name"] for x in _new))
         copies = copies + copies_before(name, streams, hstreams, cats, catid, copies)
-        dump({"cats": hcats, "streams": hstreams, "copies": copies}, f"{play}/hidden_live.json")
+        built[name]["hidden"] = {"cats": hcats, "streams": hstreams, "copies": copies}
+        built[name]["names"].update({c2["category_id"]: c2["category_name"] for c2 in hcats})
+        dump(built[name]["hidden"], f"{play}/hidden_live.json")
         dump(_mem + [x["category_id"] for x in hcats if x["category_id"] not in set(_mem)], f"{play}/hidden_order.json")
         print(f"{name}: {len(hcats)} hidden groups, {len(hstreams)} channels built for SAUDI.TV")
     elif copies:
@@ -512,6 +554,8 @@ for f in sorted(glob.glob("xtream/*/channel_map.json")):
         dump({"cats": [], "streams": [], "copies": copies}, f"{play}/hidden_live.json")
         print(f"{name}: {len(copies)} channel copies for SAUDI.TV")
 
+for _k, _c in extra:
+    want[_k].add(_c)
 listings = {k: {c: [] for c in v} for k, v in want.items()}
 # a shifted copy ("<id>@+180", see 2a) needs its base guide read too, and as far back as it is shifted: what a
 # channel twelve hours behind plays now was on twelve hours ago
@@ -640,6 +684,149 @@ for _fid in sorted(want["f"]):
                                      "end": fmt(_t + 10800), "description": b64("24/7"), "channel_id": _fid,
                                      "start_timestamp": str(_t), "stop_timestamp": str(_t + 10800), "now_playing": 0, "has_archive": 0})
         _t += 10800
+
+# 3d) the second look: a channel without programmes takes the first of its candidates that has some, and an American
+#     local station never keeps another station's guide
+_t0 = int(now.timestamp())
+_hours, _titles = {}, {}
+
+
+def hours(sp):
+    """how many of the next 36 hours guide <sp> covers; 0 when it has nothing in the next 24"""
+    if sp not in _hours:
+        n, soon = 0, False
+        for i in listings[sp[0]].get(sp[1], ()):
+            a, b = max(int(i["start_timestamp"]), _t0), int(i["stop_timestamp"])
+            n += max(0, b - a)
+            soon = soon or (b > _t0 and a < _t0 + 86400)
+        _hours[sp] = n / 3600 if soon else 0
+    return _hours[sp]
+
+
+def titles(sp):
+    if sp not in _titles:
+        _titles[sp] = {base64.b64decode(i["title"]).decode("utf-8", "replace") for i in listings[sp[0]].get(sp[1], ())}
+    return _titles[sp]
+
+
+def give(k, sp):
+    """channel <k> of the second look gets guide <sp> (None = none)"""
+    x, sid = k["stream"], k["stream"]["stream_id"]
+    x["epg_channel_id"] = sp[1] if sp else None
+    shard = maps[k["playlist"]].setdefault(str(sid % 256), {})
+    if sp:
+        shard[str(sid)] = f"{sp[0]}/{safe(sp[1])}"
+        if k["playlist"] == "hydra" and sp[0] in ("u", "o"):
+            hydra_compat.add(sp)
+    else:
+        shard.pop(str(sid), None)
+    k["sp"] = sp
+
+
+nets = us_locals.Networks({c: titles(("a", c)) for c in list(listings["a"]) if finder.station(c) and hours(("a", c))}, finder.station)
+_found, _dropped = {}, {}
+for k in looks:
+    st, cur = k["station"], k["sp"]
+    if st is None:
+        if cur and hours(cur):
+            continue                                          # it has programmes: nothing to look for
+        fit = lambda t: True
+    else:
+        fit = lambda t: t[0] != "a" or second_guide.fits(st, finder.station(t[1]), titles(t), nets)
+        own = lambda t: t[0] != "a" or not st[1] or finder.station(t[1]) == (st[1], st[2])
+        if cur and hours(cur) and fit(cur) and (own(cur) or not any(own(t) and hours(t) and fit(t) for t in k["tries"])):
+            continue
+    # the station's own guide or the one official_fill.py names, then the guide that bears the channel's name; of
+    # two alike, the one that reaches further
+    sure = lambda t: t == k["rule"] or (st and finder.station(t[1]) == (st[1], st[2]))
+    ok = sorted((t for t in k["tries"] if hours(t) and fit(t)), key=lambda t: (not sure(t), -round(hours(t) / 3)))
+    if ok:
+        give(k, ok[0]); _found[k["playlist"]] = _found.get(k["playlist"], 0) + 1
+    elif cur and hours(cur):
+        give(k, None); _dropped[k["playlist"]] = _dropped.get(k["playlist"], 0) + 1
+# every copy of one channel shares the guide found for one of them, as above
+_fam = {}
+for k in looks:
+    # ("BALLY SPORTS DETROIT PLUS" is the overflow channel, not a copy of BALLY SPORTS DETROIT)
+    if k["family"] and not k["station"] and len(k["family"].split("|", 1)[-1]) >= 3 and not re.search(r"\bPLUS\b", k["name"], re.I):
+        _fam.setdefault((k["playlist"], k["family"]), []).append(k)
+for ks in _fam.values():
+    _cnt = {}
+    for k in ks:
+        if k["sp"] and hours(k["sp"]):
+            _cnt[k["sp"]] = _cnt.get(k["sp"], 0) + 1
+    if _cnt:
+        _best = max(_cnt, key=lambda t: (_cnt[t], hours(t)))
+        for k in ks:
+            if not (k["sp"] and hours(k["sp"])):
+                give(k, _best); _found[k["playlist"]] = _found.get(k["playlist"], 0) + 1
+for name in maps:
+    print(f"{name}: second look: {_found.get(name, 0)} channel(s) given a guide, {_dropped.get(name, 0)} freed from another station's")
+_used = {v for mp in maps.values() for d in mp.values() for v in d.values()}
+for t in extra:
+    if f"{t[0]}/{safe(t[1])}" not in _used:
+        listings[t[0]].pop(t[1], None)
+
+
+# 3e) the American networks' groups (ABC, NBC, FOX, CBS...): the stations without a guide go to the end of their own
+#     group, by themselves at every build (owner, 26 Dec 2026); what the networks send to the whole country keeps its
+#     place ("except for the important ones, e.g. LiveNOW from FOX"). A station goes down only after 36 hours without a
+#     guide and comes back as soon as it has one, so a source that is out for a night moves nobody's numbers; the first
+#     time, the ones that have none today go down at once. Remembered in xtream/<playlist>/no_guide.json.
+def guides_first(name):
+    b = built[name]
+    groups = {cid for cid, g in b["names"].items() if us_locals.is_sorted(g)}
+    if not groups:
+        return
+    lists = [b["streams"]] + ([b["hidden"]["streams"]] if b.get("hidden") else [])
+    moving = [x for l in lists for x in l if x["category_id"] in groups and not x["name"].lstrip().startswith("#")
+              and not us_locals.IMPORTANT.search(us_locals.plain(x["name"]))]
+    mp, path = maps[name], f"{b['play']}/no_guide.json"
+    guide = {}
+    for k in looks:
+        if k["playlist"] == name:
+            guide[k["stream"]["stream_id"]] = k["sp"]
+    def has(x):
+        sid = x["stream_id"]
+        if sid in guide:
+            return bool(guide[sid]) and hours(guide[sid]) > 0
+        v = mp.get(str(sid % 256), {}).get(str(sid))
+        return bool(v) and bool(_by_file.get(v))
+    try:
+        mem = json.load(open(path, encoding="utf-8"))
+    except (OSError, ValueError):
+        mem = None
+    since, last = dict((mem or {}).get("since", {})), set((mem or {}).get("last", []))
+    have = {str(x["stream_id"]) for x in moving if has(x)}
+    if mem and len(have) < 0.7 * mem.get("have", 0):
+        print(f"{name}: only {len(have)} of the {mem['have']} stations with a guide have one now: a source is out, the order stays")
+    else:
+        stamp = now.strftime("%Y-%m-%dT%H")
+        ids = {str(x["stream_id"]) for x in moving}
+        since = {i: since.get(i, stamp) for i in ids - have}
+        old = lambda i: (now - datetime.datetime.strptime(since[i], "%Y-%m-%dT%H").replace(tzinfo=datetime.timezone.utc)).total_seconds() >= 36 * 3600
+        last = {i for i in since if mem is None or i in last or old(i)}
+        dump({"have": len(have) if not mem or abs(len(have) - mem.get("have", 0)) > 20 else mem["have"],
+              "last": sorted(last, key=int), "since": dict(sorted(since.items(), key=lambda kv: int(kv[0])))}, path)
+    for l in lists:
+        at = {}
+        for i, x in enumerate(l):
+            if x["category_id"] in groups:
+                at.setdefault(x["category_id"], []).append(i)
+        for places in at.values():
+            items, nums = [l[i] for i in places], [l[i]["num"] for i in places]
+            items.sort(key=lambda x: str(x["stream_id"]) in last)
+            for i, x, n in zip(places, items, nums):
+                x["num"] = n
+                l[i] = x
+    print(f"{name}: {len(moving)} American stations, {len(have)} with a guide, {len(last & {str(x['stream_id']) for x in moving})} at the end of their groups")
+
+
+_by_file = {f"{kind}/{safe(c)}": any(int(i["stop_timestamp"]) > _t0 and int(i["start_timestamp"]) < _t0 + 86400 for i in items)
+            for kind in listings for c, items in listings[kind].items()}
+for name in maps:
+    guides_first(name)
+    write_lists(name)
 
 # 4) write
 shutil.rmtree(OUT, ignore_errors=True)

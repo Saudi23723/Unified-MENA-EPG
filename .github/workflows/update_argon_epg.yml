@@ -13,7 +13,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [xtream_epg.py, xtream_order.py, official_fill.py, channel_logos.py, tv_logos_index.json, "xtream/*/channel_map.json", "xtream/*/group_order.json", .github/workflows/update_argon_epg.yml]
+    paths: [xtream_epg.py, xtream_order.py, official_fill.py, second_guide.py, us_locals.py, us_local_cities.json, us_station_calls.py, channel_logos.py, tv_logos_index.json, "xtream/*/channel_map.json", "xtream/*/group_order.json", .github/workflows/update_argon_epg.yml]
 
 permissions:
   contents: write

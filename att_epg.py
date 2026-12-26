@@ -65,6 +65,7 @@ import requests
 import every_name
 import playlist_logos as pl
 import playlist_match as pm
+import us_locals
 import us_station_calls
 
 OUT = "att_epg.xml.gz"
@@ -1190,6 +1191,18 @@ def build() -> int:
     say(f"playlist: {len(solo)} SOLO, "
         + ", ".join(f"{v} {k}" for k, v in counts.items())
         + f", {len(us_pending)} US station name(s)")
+    # THE STATIONS EVERY OTHER PLAYLIST NAMES, by the same road (the owner, 26
+    # December 2026: "ABC, NBC, FOX, CBS find all epg's ... I want it to be
+    # for all"). xtream/ keeps each playlist's channels, and us_locals.py
+    # reads the station out of a name however its provider writes it ("NBC 9
+    # Abilene TX FHD", "NBC Abilene, TX KRBC"). One found nowhere is let go.
+    filed = {n for g in groups.values() for n in g["names"]}
+    theirs = {name: call for name, call in us_locals.named_stations().items()
+              if name not in us_pending and name not in filed}
+    us_pending.update(theirs)
+    us_optional.update(theirs)
+    say(f"the other playlists: {len(theirs)} more name(s) of "
+        f"{len(set(theirs.values()))} US station(s)")
 
     now = datetime.now(timezone.utc)
     floor, ceiling = now - BEHIND, now + AHEAD
@@ -1244,24 +1257,33 @@ def build() -> int:
                 for name in signs.get(m.group(1).upper(), []):
                     by_sign.setdefault(name, []).append(cid)
                     claimed.add(cid)
-        return by_name, by_sign, claimed, on_channel
+            elif not exact:
+                m = re.match(r"([KW][A-Z]{2,3})(?![A-Z]{2})", cid)
+                if m and m.group(1) in signs:
+                    near.append(cid)
+        near: list[str] = []
+        return by_name, by_sign, claimed, on_channel, near
 
     for source, pattern, exact in (
             ("ferteque", r"([KW][A-Z]{2,3})(?:DT)?\.us", True),
             ("iptvepg", r"(?:ABC|CBS|NBC|FOX|CW|MNT|MY|PBS)?(?:East_|West_)?"
                         r"([KW][A-Z]{2,3})\.us", False),
-            ("US_LOCALS1", r"([KW][A-Z]{2,3})-DT\.us_locals1", False)):
+            ("US_LOCALS1", r"([KW][A-Z]{2,3})-(?:DT|TV|LD|CD|LP|CA)\.us_locals1", False)):
         if not us_pending:
             break
-        by_name, by_sign, claimed, on_channel = claim_by(pattern, exact)
+        by_name, by_sign, claimed, on_channel, near = claim_by(pattern, exact)
         load(source, claimed.__contains__, on_channel)
+        if near:      # a station of ours the source files in a form not read here, or its second channels
+            say(f"  {source}: {len(near)} more id(s) under our call signs: "
+                + ", ".join(sorted(near)[:80]))
         # The provider's exact name first; then the call sign, a plain
         # call sign before its DT twin.
         settle(source, by_name)
         for name in by_sign:
             by_sign[name].sort(key=lambda c: ("dt." in c.lower(), c))
         settle(source, by_sign)
-    say(f"US stations: {len(us_pending)} name(s) left with no listing")
+    say(f"US stations: {len(us_pending)} name(s) left with no listing: "
+        + ", ".join(sorted({sign for sign in us_pending.values() if sign})))
     # A CW / TV name whose station has no listing goes back to the name
     # matching below, exactly as before it was tried here.
     for name in [n for n in us_pending if n in us_optional]:

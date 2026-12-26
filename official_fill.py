@@ -158,9 +158,68 @@ def bein(name: str, group: str) -> str | None:
     return None
 
 
+# Horse racing (owner, 26 Dec 2026: "horse racing channels: find all the EPGs"). Every id was opened and its day read:
+# Sky Italia's 220 is EQUtv, the UNIRE Sat of before, and its 221 Horse TV; TVG has been FanDuel TV since 2022, and its
+# second channel FanDuel Racing; the Racing.com feeds are the broadcaster's own three. No guide is published anywhere
+# for Dubai Racing 3, Ladbrokes, William Hill, Premier Greyhound Racing, Ziggo Sport Racing, Ride TV, TJK TV or
+# Equidia's extra feeds (Racing 1-8, Galop, Trot, Mag).
+_RACING = [(re.compile(rx, re.I), epg) for rx, epg in [
+    (r"SKY SPORTS RACING", "o:SkySportsRacing.uk"),
+    (r"(SKY |CLASS )?HORSE TV", "a:Playlist.IT1HorseTVHDit"),
+    (r"EQU ?TV|UNIRE ?SAT", "a:Playlist.IT1EQUtvit"),
+    (r"SKY THOROUGHBRED( CENTRAL)?", "a:Playlist.AU1SkyThoroughbredCentralau"),
+    (r"SKY RACING 1", "a:Playlist.AU1SkyRacing1au"),
+    (r"SKY RACING 2", "a:Playlist.AU1SkyRacing2au"),
+    (r"RACING\.COM( NATIONAL)?", "a:Playlist.AU1Racingcomau"),
+    (r"RACING\.COM MELBOURNE", "a:Playlist.fertequeracingcommelbourneau"),
+    (r"RACING\.COM PERTH", "a:Playlist.fertequeracingcomperthau"),
+    (r"FOX SPORTS RACING", "a:Playlist.fertequefoxsportsracingus"),
+    (r"TVG( NETWORK)?|FAN ?DUEL (TV|HORSE RACING)", "a:Playlist.fertequefandueltvus"),
+    (r"TVG( NETWORK)? ?2|FAN ?DUEL (HORSE RACING 2|RACING)", "a:Playlist.iptvepgFanDuelRacingus"),
+    (r"ATG LIVE", "a:Playlist.SE1ATGLIVEATGLivese"),
+    (r"DUBAI RACING( TV)?( 1)?( TV)?", "a:Playlist.AE1DubaiRacing1ae"),
+    (r"DUBAI RACING( TV)? 2( TV)?", "a:Playlist.AE1DubaiRacing2ae"),
+    (r"RACING (TV|UK)", "a:Playlist.UK1RacingTVHDuk"),
+    (r"EQUIDI?A( LI[VF]E)?", "a:Playlist.FR1Equidiafr"),
+    (r"RFD([ -]?TV)?", "a:Playlist.US2RFDTVHDus2"),
+    (r"CLIP ?MY ?HORSE( ?\.? ?TV)?", "l:germany/Clipmyhorse(CLMYHO).de"),
+]]
+
+
+# The American sports channels the providers still list under a name of years ago (same day): Fox Sports' regional
+# channels are FanDuel Sports Network's (Prime Ticket is its SoCal), Fox has one soccer channel, Fox Soccer Plus, and
+# "CBS Sports USA" is CBS Sports Network. The regionals not here publish nothing any more.
+_US_SPORTS = [(re.compile(rx, re.I), epg) for rx, epg in [
+    (r"FOX SPORTS DETROIT", "a:Playlist.iptvepgFanDuelSportsNetworkDetroitus"),
+    (r"FOX SPORTS WISCONSIN", "a:Playlist.iptvepgballysportswisconsinus"),
+    (r"FOX SPORTS TENNESSEE", "a:Playlist.iptvepgballysportssouthtennesseeus"),
+    (r"FOX SPORTS PRIME TICKET", "a:Playlist.iptvepgballysportssocalus"),
+    (r"(FOX SPORTS )?YES NETWORK", "a:Playlist.US2YesNetworkus2"),
+    (r"FOX (SPORTS )?SOCCER( PLUS)?", "a:Playlist.US2FoxSoccerPlusHDus2"),
+    (r"CBS SPORTS( NETWORK)?( USA)?", "a:Playlist.US2CBSSportsNetworkHDus2"),
+]]
+
+
+def racing(name: str, group: str) -> str | None:
+    """the guide of a horse-racing channel, whatever the provider writes round its name ("HR: SKY RACING 1 ᴴᴰ",
+    "|UAE| DUBAI RACING 1", "VIP Dubai Racing 2", "TVG Network FHD"), or of one of the sports channels above"""
+    n = re.sub(r"[^\x20-\x7e]", " ", str(name)).upper()
+    n = re.sub(r"^\|?[^|:]{1,8}[|:]\s*", "", " ".join(n.split()))
+    n = re.sub(r"^(VIP|USA)\s+(?=\S)", "", n)
+    n = re.sub(r"\((VIP|UK|ON AIR|S|D|A|H)[^)]*\)|\b(UHD|FHD|HD|SD|LQ|4K|8K|HEVC|RAW|\d0 ?FPS)\b", " ", n)
+    n = " ".join(n.split())
+    for rx, epg in _RACING + _US_SPORTS:
+        if rx.fullmatch(n):
+            # TVG is Galicia's television too
+            if n.startswith("TVG") and not re.search(r"🇺🇸|🇺🇲|\bUSA?\b", f"{name} {group}"):
+                return None
+            return epg
+    return None
+
+
 def fill(name: str, group: str) -> str | None:
     """An official guide id for a channel that has none, or None."""
-    b = bein(name, group)
+    b = bein(name, group) or racing(name, group)
     if b:
         return b
     n = clean(name)
