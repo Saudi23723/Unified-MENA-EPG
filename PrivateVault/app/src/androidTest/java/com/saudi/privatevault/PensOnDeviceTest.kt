@@ -938,10 +938,14 @@ class PensOnDeviceTest {
         fun label(t: String) = { v: View -> v.id == R.id.pageNumber && (v as android.widget.TextView).text.toString() == t }
         val notes = make("Turns - Study notes.pdf", 7); openPdf(notes.id); val book = await<BookView>("the book", { it is BookView && it.isShown }); rest(2500)
         assertEquals("two pages lie open", 2, book.per); await<View>("its pages", label("Pages 1–2 of 7")); val b = settled(book); shot("r01_book")
+        // How many frames a second while the pages are moved, and whether anything keeps drawing when nothing moves.
+        fun frames(ms: Long): Int { var n = 0; val l = android.view.ViewTreeObserver.OnDrawListener { n++ }; ui { book.viewTreeObserver.addOnDrawListener(l) }; SystemClock.sleep(ms); ui { book.viewTreeObserver.removeOnDrawListener(l) }; return n }
+        rest(3000); val idle = frames(2000); note("reader: $idle frames in two idle seconds"); shot("r01b_alone"); assertTrue("nothing keeps drawing: $idle", idle < 12)
         val y = b.exactCenterY(); val w = b.width()
         // Held half way, both the page that goes and the one that comes are on the screen.
         val down = SystemClock.uptimeMillis(); fun send(a: Int, x: Float) { val e = MotionEvent.obtain(down, SystemClock.uptimeMillis(), a, x, y, 0).apply { source = InputDevice.SOURCE_TOUCHSCREEN }; ins.uiAutomation.injectInputEvent(e, true); e.recycle() }
-        send(MotionEvent.ACTION_DOWN, b.left + w * .8f); for (k in 1..12) { send(MotionEvent.ACTION_MOVE, b.left + w * (.8f - k * .04f)); SystemClock.sleep(14) }; SystemClock.sleep(300); shot("r02_turning"); send(MotionEvent.ACTION_UP, b.left + w * .32f); rest(1200)
+        send(MotionEvent.ACTION_DOWN, b.left + w * .8f); for (k in 1..12) { send(MotionEvent.ACTION_MOVE, b.left + w * (.8f - k * .04f)); SystemClock.sleep(14) }; SystemClock.sleep(300); shot("r02_turning"); val up = SystemClock.uptimeMillis(); send(MotionEvent.ACTION_UP, b.left + w * .32f)
+        while (book.first != 2 && SystemClock.uptimeMillis() - up < 8000) SystemClock.sleep(20); note("reader: turned after ${SystemClock.uptimeMillis() - up} ms"); rest(1200)
         assertEquals("the next two", 2, book.first); await<View>("their numbers", label("Pages 3–4 of 7")); shot("r03_next")
         drag(p(b.left + w * .5, y), p(b.left + w * .45, y)); rest(700); assertEquals("a small pull lets it fall back", 2, book.first)
         drag(p(b.left + w * .3, y), p(b.left + w * .8, y)); rest(900); assertEquals("back", 0, book.first)

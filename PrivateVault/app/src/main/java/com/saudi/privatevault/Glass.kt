@@ -44,9 +44,11 @@ object Glass {
     /** Paper lying on the desk: a soft shadow round a page. [k]: how large the canvas is drawn on the screen. */
     fun shadow(c: Canvas, r: RectF, k: Float, d: Float) {
         val s = d / k.coerceAtLeast(0.01f)
-        for (i in 7 downTo 1) { soft.alpha = 9; val g = i * 1.6f * s; c.drawRoundRect(r.left - g, r.top - g * 0.4f, r.right + g, r.bottom + g * 1.4f, g, g, soft) }
+// Only the thin edge outside the paper is painted: this runs on every frame of a page being turned.
+        for (i in 7 downTo 1) { val g = i * 1.6f * s; val l = r.left - g; val t = r.top - g * 0.4f; val e = r.right + g; val f = r.bottom + g * 1.4f
+            c.drawRect(l, t, e, r.top, soft); c.drawRect(l, r.bottom, e, f, soft); c.drawRect(l, r.top, r.left, r.bottom, soft); c.drawRect(r.right, r.top, e, r.bottom, soft) }
     }
-    private val soft = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF000000.toInt() }
+    private val soft = Paint().apply { color = 0x09000000 }
 
     private const val POP = "glass_pop"
     fun closePop(root: FrameLayout) { root.findViewWithTag<View>(POP)?.let { root.removeView(it) } }
