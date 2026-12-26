@@ -970,7 +970,9 @@ def saved_order():
     main = [str(c["category_id"]) for c in provider.cats]; tail = [str(c["category_id"]) for c in full["cats"]]; every = arr.get("everyone", [])
     pos = {g: i for i, g in enumerate(arr["order"])}
     in_order = iter(sorted([g for g in main + tail if g in pos], key=pos.get)); all_ = [next(in_order) if g in pos else g for g in main + tail]
-    want = [names[g] for g in all_ if g not in arr["hidden"] and (g in main or g in arr["shown"])]
+    # a group he hid every channel of is not shown either (SPORT HD VIP)
+    left = lambda g: g in seen if g in tail else any(str(c["stream_id"]) not in off for c in provider.groups[g])
+    want = [names[g] for g in all_ if g not in arr["hidden"] and (g in main or g in arr["shown"]) and left(g)]
 
     def put(name, o):
         f = OUT / "put.json"; f.write_text(json.dumps(o), "utf-8"); adb("push", str(f), "/data/local/tmp/put.json"); own = sh("stat -c %U:%G " + d).strip(); to = "%s/files/%s" % (d, name)
