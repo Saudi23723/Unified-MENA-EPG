@@ -969,4 +969,25 @@
     <string name="media_other">مواضيع ثانية</string>
     <string name="media_month">%1$s %2$d</string>
     <string name="media_no_images">ما في صور لسا.\nالـ Screenshot بيضل بمعرض التابلت. لتحفظه هون: افتحه بالمعرض، اكبس مشاركة، واختار Pilot Companion. أو اكبس إضافة.</string>
+    <string name="find_files">ملفات %d</string>
+    <string name="find_inside">جوّا الكتب %d</string>
+    <string name="find_inside_wait">جوّا الكتب …</string>
+    <string name="find_in_books">جوّا كتبك</string>
+    <string name="find_reading">عم يقرأ كتبك: %1$d من %2$d</string>
+    <string name="find_page">ص %d</string>
+    <string name="find_less">أقل</string>
+    <plurals name="find_pages">
+        <item quantity="one">صفحة وحدة</item>
+        <item quantity="two">صفحتين</item>
+        <item quantity="few">%d صفحات</item>
+        <item quantity="many">%d صفحة</item>
+        <item quantity="other">%d صفحة</item>
+    </plurals>
+    <plurals name="find_blank">
+        <item quantity="one">ملف واحد صور بدون كلام، ما بينبحث فيه</item>
+        <item quantity="two">ملفين صور بدون كلام، ما بينبحث فيهم</item>
+        <item quantity="few">%d ملفات صور بدون كلام، ما بينبحث فيها</item>
+        <item quantity="many">%d ملف صور بدون كلام، ما بينبحث فيها</item>
+        <item quantity="other">%d ملف صور بدون كلام، ما بينبحث فيها</item>
+    </plurals>
 </resources>

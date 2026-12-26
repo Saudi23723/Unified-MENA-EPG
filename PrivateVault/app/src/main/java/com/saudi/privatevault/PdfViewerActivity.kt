@@ -86,6 +86,7 @@ class PdfViewerActivity : BaseActivity(), NeonHost {
     /** The pilot's choice for this document. [desk]: the open pages are on the writing view for a while, to choose words on them. */
     private var asBook = false
     private var desk = false
+    private var looking = false
     private fun booking() = book != null && asBook && !desk && !writing
     /** The same open pages, on the view that is written on. */
     private fun spreading() = book != null && asBook && !booking()
@@ -270,6 +271,8 @@ class PdfViewerActivity : BaseActivity(), NeonHost {
         b.page.onTapAt = { x, y -> if (!spreading()) tapped(x, y) else if (!writing) leaveDesk() }
         setUpStrip(count)
         setUpBook(count, item.name.contains("study notes", true))
+        // Opened from a search over all books: the words are lit on their page, and the place one was reading at is kept.
+        intent.getStringExtra("find")?.takeIf { it.isNotEmpty() && savedInstanceState == null }?.let { looking = true; lastFind = it; b.page.find = it; if (booking()) { desk = true; backToBook.isEnabled = true } }
         // The bare desk round the page belongs to the page as well.
         b.root.setOnTouchListener { _, e ->
             val v: View = if (booking()) book!! else b.page; val inv = android.graphics.Matrix(); val copy = android.view.MotionEvent.obtain(e)
@@ -379,7 +382,7 @@ class PdfViewerActivity : BaseActivity(), NeonHost {
         super.onPause()
         b.root.removeCallbacks(pushSoon)
         pushNotes()
-        if (itemId.isNotEmpty()) VaultLock.prefs(this).edit().putInt("pdf_$itemId", pageIndex).putLong("at_$itemId", System.currentTimeMillis()).apply()
+        if (itemId.isNotEmpty() && !(looking && kotlin.math.abs(pageIndex - intent.getIntExtra("start_page", 0)) < 4)) VaultLock.prefs(this).edit().putInt("pdf_$itemId", pageIndex).putLong("at_$itemId", System.currentTimeMillis()).apply()
     }
 
     override fun onDestroy() {

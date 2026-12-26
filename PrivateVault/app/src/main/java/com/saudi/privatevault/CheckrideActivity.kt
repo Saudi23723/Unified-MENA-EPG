@@ -114,7 +114,7 @@ class CheckrideActivity : BaseActivity() {
         Area("IV", "Takeoffs, landings & go-arounds", listOf(
             Topic("Maneuvers and standards", listOf(
                 "Normal / crosswind" to "Climb Vy +10/−5 kt · land within 400 ft beyond the point, no drift, centerline",
-                "Short field" to "Vx +10/−5 to clear the obstacle · approach 1.3 VS0 +5/−0 · land within 200 ft beyond the point",
+                "Short field" to "Vx +10/−5 to clear the obstacle · approach 1.3 VS0 +10/−5 with the gust factor · land within 200 ft beyond the point",
                 "Soft field" to "Weight off the nosewheel, stay in ground effect · touch down at the slowest speed",
                 "Forward slip" to "Land within 400 ft beyond the point, recover before the flare",
                 "Go-around" to "Full power, pitch, flaps 15°, climb, clean up; decide early",
@@ -137,7 +137,7 @@ class CheckrideActivity : BaseActivity() {
         Area("VII", "Slow flight & stalls", listOf(
             Topic("Standards", listOf(
                 "Slow flight" to "Altitude ±100 ft · heading ±10° · airspeed +10/−0 · bank ±10° · no stall warning",
-                "Stalls" to "Recognize the cues, recover promptly by reducing the angle of attack; heading ±10°, bank 20° ±5° in turns",
+                "Stalls" to "Recognize the cues, recover promptly by reducing the angle of attack; heading ±10°, bank not over 20°, ±10°, in turns",
                 "Spin awareness" to "PARE: Power idle · Ailerons neutral · Rudder opposite · Elevator forward",
             ), listOf(anim("slow"), anim("stall_off"), anim("stall_on"), book(20), book(23))),
         )),
@@ -223,7 +223,12 @@ class CheckrideActivity : BaseActivity() {
             background = GradientDrawable().apply { cornerRadius = dp(20).toFloat(); setColor(0xFFFFFFFF.toInt()) }
         }
         EfbUi.pressable(go) { cards() }
-        hero.addView(go, LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(14) })
+        val oral = TextView(this).apply {
+            text = "🎙  Oral exam"; textSize = 14f; typeface = EfbUi.MEDIUM; setTextColor(0xFF3A1C71.toInt()); setPadding(dp(14), dp(9), dp(14), dp(9))
+            background = GradientDrawable().apply { cornerRadius = dp(20).toFloat(); setColor(0xFFFFFFFF.toInt()) }
+        }
+        EfbUi.pressable(oral) { OralExamActivity.open(this) }
+        hero.addView(LinearLayout(this).apply { addView(oral); addView(go, LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(10) }) }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(14) })
         col.addView(hero, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
 
         // The knowledge test and the day of the practical test.

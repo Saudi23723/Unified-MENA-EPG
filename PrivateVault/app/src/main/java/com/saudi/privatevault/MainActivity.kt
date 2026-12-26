@@ -100,6 +100,7 @@ class MainActivity : BaseActivity() {
         override fun up() { folderId = VaultStore.folder(folderId)?.parentId; refresh() }
         override fun notes(f: Folder) = studyNotes(f)
         override fun go(to: Class<out android.app.Activity>) = startActivity(Intent(this@MainActivity, to))
+        override fun page(item: VaultItem, page: Int, find: String) = startActivity(Intent(this@MainActivity, PdfViewerActivity::class.java).putExtra(Viewers.EXTRA_ID, item.id).putExtra("start_page", page).putExtra("find", find))
         override fun settings(anchor: View) {
             val p = PopupMenu(this@MainActivity, anchor)
             p.menuInflater.inflate(R.menu.main_menu, p.menu)
@@ -139,6 +140,7 @@ class MainActivity : BaseActivity() {
         refresh()
         if (!shelved) { shelved = true; NoteShelf.tidy(this) { if (!isDestroyed) refresh() } }
         Updater.checkQuietly(this)
+        if (home != null) BookWords.start(this)
         // Files shared from another app are only taken in once the PIN is entered.
         if (pendingShared.isNotEmpty() && !importing) {
             val uris = pendingShared

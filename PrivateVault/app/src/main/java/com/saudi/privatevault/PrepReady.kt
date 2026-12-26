@@ -77,6 +77,7 @@ object PrepReady {
             why.add(if (asked.isEmpty()) "${qs.size} questions, none answered yet"
                 else "$pct% of ${asked.size} answered right" + if (asked.size < need) ", ${need - asked.size} more to answer" else if (pct < 80) ", 80% for green" else "")
         }
+        OralBank.ALL.filter { it.acs == t.acs }.let { l -> if (l.any { Oral.mark(ctx, it) != null }) why.add("${Oral.good(ctx, l)} of ${PrepUi.s(l.size, "oral question")} answered well") }
         if (t.flown || qs.isEmpty()) {
             val prefs = VaultLock.prefs(ctx)
             val notes = t.book.sumOf { PrepStore.notes(ctx, it, openOnly = true).size }

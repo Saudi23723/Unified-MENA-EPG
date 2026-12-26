@@ -21,6 +21,7 @@ import org.json.JSONObject
 import org.json.JSONTokener
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -1252,7 +1253,7 @@ class PensOnDeviceTest {
         fun video(name: String, at: String?) = VaultStore.downloadTarget(name).let { f -> f.writeBytes(bytes); ui { VaultStore.adopt(f, name, "video/mp4", at) } }
         val films = listOf(Triple("235", "Determine the pressure altitude with an indicated altitude of 1,380 feet MSL", "PERFORMANCE"), Triple("238", "What is the maximum amount of baggage that can be carried when the airplane is loaded", "WEIGHT & BALANCE"), Triple("244", "If an aircraft is loaded 90 pounds over maximum certificated gross weight", "WEIGHT & BALANCE"),
             Triple("247", "Determine the total distance required to land. OAT = Std Pressure altitude", "PERFORMANCE"), Triple("251", "What is the magnetic heading for a flight from Priest River", "NAVIGATION"), Triple("304", "Determine the magnetic heading for a flight from Fort Worth", "NAVIGATION"), Triple("410", "Which cloud has the greatest turbulence?", "WEATHER"), Triple("500", "Something no rule could place", "GENERAL")).map { (n, q, t) ->
-            val page = JSONObject().put("n", n).put("q", q).put("t", t).put("at", 1).put("ch", JSONArray().put(JSONObject().put("l", "A").put("t", "One").put("ok", true)).put(JSONObject().put("l", "B").put("t", "Two"))); asked.put(page); video(StudyBookActivity.videoName(page), gleim) }
+            val page = JSONObject().put("kind", "qa").put("n", n).put("q", q).put("t", t).put("at", 1).put("ch", JSONArray().put(JSONObject().put("l", "A").put("t", "One").put("ok", true)).put(JSONObject().put("l", "B").put("t", "Two"))); asked.put(page); video(StudyBookActivity.videoName(page), gleim) }
         assertTrue("named as on the tablet: ${films[0].name}", films[0].name.startsWith("Q235 – Determine the pressure altitude"))
         val course = ui { VaultStore.addFolder("Private Pilot Course", null) }.id; val a = ui { VaultStore.addFolder("1 Aerodynamics", course) }.id; val b = ui { VaultStore.addFolder("2 Weather", course) }.id
         for (i in 1..8) video("$i- Lesson $i.mp4", if (i < 5) a else b); video("Welcome.mp4", course); video("My first solo.mp4", null)
@@ -1277,6 +1278,89 @@ class PensOnDeviceTest {
             // None kept yet: said how one gets here.
             ui { VaultStore.items.filter { it.kind == Kind.IMAGE }.forEach { VaultStore.deleteItem(it) } }; tap(await<View>("images", called("Images"))); rest(1500); shot("m08_none"); assertTrue(anywhere<View> { it is android.widget.TextView && it.isShown && it.text.startsWith("No images yet.") } != null); back()
         } finally { prefs.edit().apply { if (was == null) remove("study_book_pages") else putString("study_book_pages", was) }.commit() }
+    }
+
+    /** Words looked for inside all the books at once: read in the background, found by page, lit in the reader, and the place one was reading at kept. */
+    @Test fun words() {
+        ui { VaultStore.items.toList().forEach { VaultStore.deleteItem(it) }; VaultStore.folders.toList().forEach { VaultStore.deleteFolder(it.id) } }; ctx.deleteDatabase("book_words.db")
+        val pen = Paint().apply { textSize = 13f; isAntiAlias = true }; val title = Paint().apply { textSize = 24f; isFakeBoldText = true; isAntiAlias = true }
+        fun book(name: String, n: Int, page: (Int) -> Pair<String, List<String>>) = VaultStore.downloadTarget(name).let { f -> val d = android.graphics.pdf.PdfDocument()
+            for (i in 1..n) { val g = d.startPage(android.graphics.pdf.PdfDocument.PageInfo.Builder(612, 792, i).create()); val (h, l) = page(i); if (h.isNotEmpty()) g.canvas.drawText(h, 50f, 80f, title); l.forEachIndexed { k, t -> g.canvas.drawText(t, 50f, 120f + 20 * k, pen) }; d.finishPage(g) }
+            f.outputStream().use { d.writeTo(it) }; d.close(); ui { VaultStore.adopt(f, name, "application/pdf", null) } }
+        val plain = List(20) { "The airplane is flown with small and smooth movements, line $it of this page." }
+        val big = book("Pilot's Handbook of Aeronautical Knowledge.pdf", 150) { i -> when (i) {
+            3 -> "Contents" to List(12) { "Carburetor ice ........ 7-${it + 8}" }
+            12 -> "" to listOf("Many things are checked before takeoff.", "Among them is the heater, as carburetor ice may form on the ground too.") + plain
+            140 -> "Carburetor Ice" to listOf("As mentioned earlier, one disadvantage of the float-type carburetor is its icing", "tendency. Carburetor ice occurs due to the effect of fuel vaporization and the", "decrease in air pressure in the venturi.") + plain
+            else -> "Page $i" to plain } }
+        book("Sportys Day 4.pdf", 4) { i -> "" to if (i == 2) listOf("Carb heat melts carburetor ice.", "Basic VFR minimums are in 91.155 of the rules.") else plain }
+        book("Scanned form.pdf", 2) { "" to emptyList() }
+        prefs.edit().putInt("pdf_${big.id}", 57).commit()
+        fun shown(t: String) = anywhere<View>(words(t)) != null
+        fun tagged(t: String) = { v: View -> v.isShown && v.tag == t }
+        fun back() { ins.uiAutomation.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK); rest(1200) }
+        ctx.startActivity(Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)); rest(4000); anywhere<View>(words("Later"))?.let { tap(it); rest(800) }
+        val field = await<android.widget.EditText>("the search") { it is android.widget.EditText && it.isShown }; ui { field.requestFocus(); field.setText("carburetor ice") }; rest(1500); shot("w01_reading")
+        val t0 = SystemClock.elapsedRealtime(); while (!BookWords.state(ctx).done && SystemClock.elapsedRealtime() - t0 < 90_000) rest(500); val st = BookWords.state(ctx); note("words: read ${st.read} of ${st.all}, ${st.blank} without words, in ${SystemClock.elapsedRealtime() - t0} ms"); assertTrue("all read", st.done); assertEquals("the scanned one", 1, st.blank)
+        val t1 = SystemClock.elapsedRealtime(); val f = BookWords.find(ctx, "carburetor ice"); note("words: found in ${SystemClock.elapsedRealtime() - t1} ms: " + f.joinToString { b -> b.item.name + " " + b.hits.joinToString("/") { "${it.page + 1}" } })
+        assertEquals("both books", 2, f.size); assertEquals("the page about it first, the contents last", listOf(140, 12, 3), f.first { it.item.id == big.id }.hits.map { it.page + 1 }); assertEquals("a rule's number", 2, BookWords.find(ctx, "91.155").single().hits.single().page + 1); assertTrue(BookWords.find(ctx, "propeller governor").isEmpty())
+        rest(2500); (ctx.getSystemService(android.content.Context.INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager).let { m -> ui { m.hideSoftInputFromWindow(field.windowToken, 0) } }; rest(1500); shot("w02_found")
+        assertTrue("the choice", shown("Inside books 4") && shown("Files 0")); assertTrue("what cannot be searched is said", shown("1 file is pictures only and cannot be searched")); assertTrue(shown("p. 140") && shown("p. 12"))
+        tap(await<View>("the page", tagged("line_139"))); rest(5000); shot("w03_lit"); val r = now(); assertTrue("the reader", r is PdfViewerActivity); val v = await<AnnotatedPageView>("the page itself") { it is AnnotatedPageView && it.isShown }; assertTrue("the words are lit", ui { v.find }.equals("Carburetor Ice", true))
+        back(); assertTrue("back at what was found", now() is MainActivity && shown("p. 140")); assertEquals("the place in the book is kept", 57, prefs.getInt("pdf_${big.id}", -1))
+        // A name of a file and words in a book, together; and only one of them.
+        ui { field.setText("sportys") }; rest(2500); shot("w04_name"); ui { field.setText("91.155") }; rest(2500); tap(await<View>("inside only", tagged("where_books"))); rest(1200); shot("w05_rule"); assertTrue(shown("p. 2")); ui { field.setText("propeller governor") }; rest(2500); shot("w06_none"); ui { field.setText("") }; rest(1500); assertTrue("home again", anywhere<View>(tagged("home_map")) != null)
+        prefs.edit().putString("theme_mode", "light").commit(); ui { EfbUi.applyTheme(ctx) }; rest(1500); val again = await<android.widget.EditText>("the search") { it is android.widget.EditText && it.isShown }; ui { again.setText("carburetor ice") }; rest(3000); shot("w07_day"); prefs.edit().putString("theme_mode", "dark").commit(); ui { EfbUi.applyTheme(ctx) }; rest(1000)
+    }
+
+    /** A stand-in for Gemini as the examiner: what it is asked, whether a recording came with it, and an answer of the shape asked for. */
+    private class Examiner(val answer: (Int) -> String) : Thread() {
+        val sock = java.net.ServerSocket(0, 20, java.net.InetAddress.getByName("127.0.0.1")); val asked = java.util.concurrent.CopyOnWriteArrayList<String>(); @Volatile var sound = 0
+        override fun run() { while (!sock.isClosed) try { sock.accept().use { one(it) } } catch (e: Exception) { } }
+        private fun one(s: java.net.Socket) {
+            val i = java.io.DataInputStream(s.getInputStream().buffered()); @Suppress("DEPRECATION") val head = i.readLine() ?: return; var n = 0; while (true) { @Suppress("DEPRECATION") val l = i.readLine() ?: break; if (l.isEmpty()) break; if (l.startsWith("Content-Length:", true)) n = l.substringAfter(':').trim().toInt() }
+            val o = JSONObject(ByteArray(n).also { i.readFully(it) }.toString(Charsets.UTF_8)); val parts = o.getJSONArray("contents").getJSONObject(0).getJSONArray("parts")
+            fun say(code: Int, b: String) { val x = b.toByteArray(); s.getOutputStream().run { write("HTTP/1.1 $code X\r\nContent-Type: application/json\r\nContent-Length: ${x.size}\r\nConnection: close\r\n\r\n".toByteArray()); write(x); flush() } }
+            // It does not know the way of thinking asked for, once.
+            if (asked.isEmpty() && o.getJSONObject("generationConfig").has("thinkingConfig")) { asked += "thinking"; say(400, "{\"error\":{\"code\":400,\"message\":\"Thinking level is not supported\"}}"); return }
+            for (k in 0 until parts.length()) parts.getJSONObject(k).optJSONObject("inline_data")?.let { if (it.optString("mime_type") == "audio/mp4" && it.optString("data").length > 500) sound++ }
+            asked += head + parts.getJSONObject(0).optString("text"); SystemClock.sleep(1500)
+            say(200, JSONObject().put("candidates", JSONArray().put(JSONObject().put("content", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", answer(asked.size - 1))))))).toString())
+        }
+    }
+
+    /** The oral exam: asked, answered by typing and by voice, a second question for what was left out, the whole answer after it, and without a key or the internet too. */
+    @Test fun oral() {
+        assertEquals("each subject is asked about", OralBank.GROUPS.map { it.first }.toSet(), OralBank.ALL.map { it.group }.toSet()); assertTrue(OralBank.ALL.all { it.has.size >= 3 && PrepReady.TASKS.any { t -> t.acs == it.acs } }); assertEquals(OralBank.GROUPS.size, Oral.full(ctx).size)
+        val key = prefs.getString("gemini_key", null); val lang = prefs.getString("ai_lang", null); prefs.edit().remove("gemini_key").putString("ai_lang", "ar").commit(); PrepStore.obj(ctx, "oral").let { o -> o.keys().asSequence().toList().forEach { o.remove(it) } }
+        fun shown(t: String) = anywhere<View>(words(t)) != null
+        fun called(t: String) = { v: View -> v.isShown && v.contentDescription == t }
+        fun has(t: String) = anywhere<View> { it is android.widget.TextView && it.isShown && it.text.contains(t) } != null
+        fun back() { ins.uiAutomation.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK); rest(1200) }
+        fun open(acs: String?) { ctx.startActivity(Intent(ctx, OralExamActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK).apply { if (acs != null) putExtra("acs", acs) }); rest(2500); anywhere<View>(words("Later"))?.let { tap(it); rest(800) } }
+        val e = Examiner { n -> when (n) {
+            1 -> "```json\n{\"heard\":\"I call the NTSB right away, and I write a report in 30 days.\",\"points\":[true,false,false,false],\"wrong\":[\"الـ written report خلال 10 days، مش 30.\"],\"say\":\"You know whom to call.\",\"follow\":\"What makes it an accident, and what do you do with the wreckage?\",\"note\":\"\"}\n```"
+            2 -> "{\"heard\":\"Substantial damage. I leave it as it is. Ten days.\",\"points\":[false,true,true,true],\"wrong\":[],\"say\":\"Good.\",\"follow\":\"\",\"note\":\"الـ NTSB بتتبلّغ immediately، والـ written report خلال 10 days.\"}"
+            else -> "{\"heard\":\"\",\"points\":[true,true,true,true],\"wrong\":[],\"say\":\"\",\"follow\":\"\",\"note\":\"\"}" } }; e.start()
+        try {
+            // Without a key: asked aloud, and the pilot ticks what they said.
+            open(null); shot("o01_menu"); assertTrue(shown("The examiner asks, you answer aloud") && shown("Let the examiner hear you") && shown("Certificates and currency"))
+            tap(await<View>("start", called("Start the oral"))); rest(2500); shot("o02_asked"); assertTrue(has("Question 1 of 14")); tap(await<View>("answer", called("Answer"))); rest(1200); shot("o03_self"); assertTrue(shown("Say your answer aloud, then tick what you said."))
+            tap(await<View>("a point") { it.isShown && it.contentDescription?.endsWith(": left out") == true }); rest(600); tap(await<View>("next", words("Next question"))); rest(1500); assertTrue(has("Question 2 of 14")); assertEquals("the first is kept", 1, PrepStore.obj(ctx, "oral").length()); back(); assertTrue("back to choosing", shown("By subject"))
+            // With one: typed first, something left out and something wrong.
+            prefs.edit().putString("gemini_key", "test").commit(); Oral.host = "http://127.0.0.1:${e.sock.localPort}"
+            open("PA.IX.C"); tap(await<View>("type", called("Type the answer"))); rest(1500); val f = await<android.widget.EditText>("the answer") { it is android.widget.EditText && it.isShown }; ui { f.setText("I call the NTSB right away, and I write a report in 30 days.") }; rest(500); shot("o04_typed"); tap(await<View>("done", words("That is my answer"))); rest(700); shot("o05_thinking"); assertTrue(has("The examiner is thinking"))
+            rest(3500); shot("o06_more"); assertTrue("the second question", shown("What makes it an accident, and what do you do with the wreckage?") && has("1 of 4 points said so far")); assertTrue("asked again without the thinking", e.asked[0] == "thinking" && e.asked[1].contains("The NTSB, immediately, by the operator") && e.asked[1].contains("simple Arabic"))
+            // Then by voice.
+            ins.uiAutomation.grantRuntimePermission(ctx.packageName, android.Manifest.permission.RECORD_AUDIO); rest(500); tap(await<View>("answer", called("Answer"))); rest(2500); shot("o07_hearing"); val on = anywhere<View>(called("I have finished")); note("oral: the microphone ${if (on != null) "listens" else "is not there"}"); assertTrue("it listens", on != null)
+            tap(on!!); rest(4500); shot("o08_result"); note("oral: recordings ${e.sound}"); assertEquals("the recording was sent", 1, e.sound); assertTrue("what was said before is known", e.asked[2].contains("by the operator  [already said earlier]")); assertTrue("all said, one thing wrong", has("4 of 4 points") && shown("Not right") && shown("Almost there") && shown("Remember"))
+            assertFalse("the recording is gone", File(ctx.cacheDir, "oral.m4a").exists()); assertEquals(75, PrepStore.obj(ctx, "oral").getJSONObject("emer_ntsb").getInt("pct"))
+            tap(await<View>("the end", words("How it went"))); rest(1200); shot("o09_report"); assertTrue(shown("0 of 1 answered well") && shown("Ask me these again"))
+            // Nothing said; then nobody there to listen.
+            tap(await<View>("again", words("Ask me these again"))); rest(1500); tap(await<View>("answer", called("Answer"))); rest(1800); tap(await<View>("finished", called("I have finished"))); rest(4500); assertTrue("not heard is not judged", anywhere<View>(called("Answer")) != null && has("Question 1 of 1")); e.sock.close(); tap(await<View>("type", called("Type the answer"))); rest(1200); val g = await<android.widget.EditText>("the answer") { it is android.widget.EditText && it.isShown }; ui { g.setText("The NTSB") }; tap(await<View>("done", words("That is my answer"))); rest(3500); shot("o10_offline"); assertTrue(has("There is no connection to Gemini."))
+            open(null); shot("o11_menu_after"); assertTrue(shown("Ask me again what I missed"))
+            ctx.startActivity(Intent(ctx, PrepActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); rest(3500); shot("o12_prep"); assertTrue("found from test prep", anywhere<View>(called("Oral exam")) != null)
+        } finally { Oral.host = "https://generativelanguage.googleapis.com"; try { e.sock.close() } catch (x: Exception) { }; prefs.edit().apply { if (key == null) remove("gemini_key") else putString("gemini_key", key); if (lang == null) remove("ai_lang") else putString("ai_lang", lang) }.commit() }
     }
 
     /** A stand-in for the vault on the laptop or cloud: its list, and its files, in parts when asked in parts. */

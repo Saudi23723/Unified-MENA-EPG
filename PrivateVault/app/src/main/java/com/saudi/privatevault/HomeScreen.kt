@@ -85,6 +85,8 @@ class HomeScreen(private val act: Activity, private val on: Hooks, private val f
         fun up()
         fun notes(f: Folder)
         fun go(to: Class<out Activity>)
+        /** Opens a document at a page (counted from 0) with [find] lit on it. */
+        fun page(item: VaultItem, page: Int, find: String) {}
     }
 
     sealed class Row {
@@ -98,6 +100,9 @@ class HomeScreen(private val act: Activity, private val on: Hooks, private val f
         class Now(val items: List<VaultItem>) : Row()
         /** [all]: how many there are when not all are shown, and [go] shows them. [small]: a part of the shelf over it. */
         class ShelfHead(val title: String, val note: String = "", val all: Int = 0, val sort: Boolean = false, val small: Boolean = false, val go: () -> Unit = {}) : Row()
+        // What the books say about the words looked for.
+        class Book(val found: BookWords.Found) : Row()
+        class Line(val item: VaultItem, val hit: BookWords.Hit) : Row()
         // The videos being watched.
         class Films(val items: List<VaultItem>) : Row()
         class Shelved(val group: DocShelves.Group) : Row()
@@ -127,6 +132,9 @@ class HomeScreen(private val act: Activity, private val on: Hooks, private val f
     private var stack: String? = null
     /** The videos and pictures: the one place they came from that is looked at. */
     private var source: String? = null
+    /** While something is looked for: "files", "books", or both; what the books answered, to which words; the one book whose pages are all shown. */
+    private var where: String? = null
+    private var found: List<BookWords.Found> = emptyList(); private var foundFor = ""; private var bookState: BookWords.State? = null; private var bookOpen: String? = null; private var asking = 0
 
     // ---- colours: a dark desk, or a light one by day ----
     private val ground get() = EfbUi.pick(0xFF0D0F12.toInt(), 0xFFF1F3F6.toInt())
@@ -277,7 +285,7 @@ class HomeScreen(private val act: Activity, private val on: Hooks, private val f
         addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
             override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
-            override fun afterTextChanged(s: Editable?) { val q = s?.toString() ?: ""; signs(); if (q != query) { query = q; on.changed() } }
+            override fun afterTextChanged(s: Editable?) { val q = s?.toString() ?: ""; signs(); if (q != query) { query = q; bookOpen = null; if (q.isBlank()) { where = null; found = emptyList(); foundFor = "" }; on.changed() } }
         })
         setOnEditorActionListener { _, _, _ -> hideKeys(); true }
         // The small cross at the end of the field.
@@ -320,7 +328,8 @@ class HomeScreen(private val act: Activity, private val on: Hooks, private val f
         if (dirs.isNotEmpty()) { if (heads) out += Row.Head(R.string.home_folders, false); dirs.mapTo(out) { Row.Card(it) } }
         for ((k, g) in groups.withIndex()) { if (heads) out += Row.Head(g.first, k == 0 && (folder == null || query.isNotBlank())); g.second.mapTo(out) { Row.Card(it) } }
         }
-        if (entries.isEmpty()) out += Row.Empty(if (query.isNotBlank()) R.string.empty_search else if (!far && folder == null && filter == R.id.chip_images) R.string.media_no_images else nothing)
+        if (inBooks) { val rest = ArrayList(out); out.clear(); booksSay(entries.size, out, rest) }
+        else if (entries.isEmpty()) out += Row.Empty(if (query.isNotBlank()) R.string.empty_search else if (!far && folder == null && filter == R.id.chip_images) R.string.media_no_images else nothing)
         val moved = now != key
         if (moved && key.isNotEmpty()) places[key] = grid.onSaveInstanceState()
         key = now; rows = out; adapter.notifyDataSetChanged()
@@ -399,11 +408,56 @@ class HomeScreen(private val act: Activity, private val on: Hooks, private val f
 
     fun forget(id: String) = HomePictures.forget(id)
 
+    // ---- the words inside the books ----
+
+    private val inBooks get() = !far && query.trim().length >= 2 && (filter == R.id.chip_all || filter == R.id.chip_docs)
+    /** Asks the books; the answer comes a moment later, and again as more of them have been read. */
+    private fun askBooks(q: String) {
+        val n = ++asking; BookWords.start(act, true)
+        BookWords.onRead = { if (!act.isDestroyed && inBooks && query.trim() == q) askBooks(q) }
+        root.postDelayed({ if (n == asking) Thread {
+            val f = BookWords.find(act.applicationContext, q); val st = BookWords.state(act.applicationContext)
+            act.runOnUiThread { if (n == asking && query.trim() == q && !act.isDestroyed) { found = f; bookState = st; foundFor = q; on.changed() } }
+        }.start() }, if (foundFor.isEmpty()) 250 else 120)
+    }
+    private fun booksSay(files: Int, out: ArrayList<Row>, rest: List<Row>) {
+        val q = query.trim(); if (foundFor != q) askBooks(q)
+        val ready = foundFor == q; val pages = if (ready) found.sumOf { it.pages } else 0
+        if (where == "books" && ready && found.isEmpty() && files > 0 && bookState?.done == true) where = null
+        out += Row.Keys(listOf(Key(act.getString(R.string.filter_all), "where_ALL", where == null) { where = null }, Key(act.getString(R.string.find_files, files), "where_files", where == "files") { where = "files" },
+            Key(if (ready) act.getString(R.string.find_inside, pages) else act.getString(R.string.find_inside_wait), "where_books", where == "books") { where = "books" }))
+        if (where != "books") { if (rest.isNotEmpty()) out += rest else if (where == "files") out += Row.Empty(R.string.empty_search) }
+        if (where == "files") return
+        val st = bookState; val note = if (!ready || st == null) "" else if (!st.done) act.getString(R.string.find_reading, st.read, st.all) else if (st.blank > 0) act.resources.getQuantityString(R.plurals.find_blank, st.blank, st.blank) else ""
+        if (ready && found.isEmpty()) { if (st?.done == false) out += Row.ShelfHead(act.getString(R.string.find_in_books), note) else if (rest.isEmpty() || where == "books") out += Row.Empty(R.string.empty_search); return }
+        if (found.isEmpty() || !ready) return
+        out += Row.ShelfHead(act.getString(R.string.find_in_books), note)
+        for (f in found.take(if (where == "books") 60 else 12)) { out += Row.Book(f); val open = bookOpen == f.item.id || found.size == 1; f.hits.take(if (open) 40 else 3).mapTo(out) { Row.Line(f.item, it) } }
+    }
+    private fun bookHead(f: BookWords.Found) = LinearLayout(act).apply {
+        val b = DocShelves.of(f.item.name, VaultStore.pathOf(f.item.folderId)); gravity = Gravity.CENTER_VERTICAL; setPadding(0, dp(10), 0, dp(8)); tag = "found_" + f.item.id
+        addView(Framed(0f, 5).apply { addView(ImageView(act).apply { scaleType = ImageView.ScaleType.CENTER_CROP; val c = if (b.part.isNotEmpty()) cover(b.cover) else null; if (c != null) setImageResource(c) else files.picture(this, f.item, {}) { setImageDrawable(tinted(R.drawable.ic_home_docs, dim)) } }, FrameLayout.LayoutParams(-1, -1)) }, LinearLayout.LayoutParams(dp(34), dp(44)))
+        addView(LinearLayout(act).apply { orientation = LinearLayout.VERTICAL
+            addView(text(listOf(b.full, part(b)).filter { it.isNotEmpty() }.joinToString(" · "), 16f, ink, true).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END })
+            addView(text(act.resources.getQuantityString(R.plurals.find_pages, f.pages, f.pages), 13f, dim)) }, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(12) })
+        val open = bookOpen == f.item.id
+        if (f.hits.size > 3 && found.size > 1) addView(text(act.getString(if (open) R.string.find_less else R.string.shelf_all, f.pages), 14f, going, true).apply { gravity = Gravity.CENTER; setPadding(dp(12), 0, dp(12), 0); background = press(null, 11); setOnClickListener { bookOpen = if (open) null else f.item.id; on.changed() } }, LinearLayout.LayoutParams(-2, dp(38)).apply { marginStart = dp(8) })
+    }
+    /** A page of a book: its number, and the line the words are in, lit. */
+    private fun foundLine(i: VaultItem, h: BookWords.Hit) = LinearLayout(act).apply {
+        background = press(card, 14); setPadding(dp(14), dp(12), dp(16), dp(12)); layoutParams = FrameLayout.LayoutParams(-1, -2); layoutDirection = View.LAYOUT_DIRECTION_LTR; tag = "line_${h.page}"
+        addView(text(act.getString(R.string.find_page, h.page + 1), 13f, going, true).apply { gravity = Gravity.CENTER; background = shape(well, 9); setPadding(dp(10), dp(5), dp(10), dp(5)) }, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(14) })
+        val s = android.text.SpannableString(h.line); val glow = EfbUi.pick(0x66FFC53D, 0x80FFD54F.toInt())
+        for (r in h.lit) { if (r.last >= s.length) continue; s.setSpan(android.text.style.BackgroundColorSpan(glow), r.first, r.last + 1, 0); s.setSpan(android.text.style.StyleSpan(Typeface.BOLD), r.first, r.last + 1, 0); s.setSpan(android.text.style.ForegroundColorSpan(ink), r.first, r.last + 1, 0) }
+        addView(text(s, 14.5f, soft).apply { maxLines = 4; ellipsize = TextUtils.TruncateAt.END; setLineSpacing(0f, 1.15f); textDirection = View.TEXT_DIRECTION_FIRST_STRONG }, LinearLayout.LayoutParams(0, -2, 1f))
+        setOnClickListener { hideKeys(); on.page(i, h.page, h.find) }
+    }
+
     private inner class Holder(v: View) : RecyclerView.ViewHolder(v)
     private inner class Cards : RecyclerView.Adapter<Holder>() {
         override fun getItemCount() = rows.size
         override fun getItemViewType(position: Int) = when (val r = rows[position]) {
-            is Row.Hero -> HERO; is Row.Top -> TOP; is Row.Head -> HEAD; is Row.Empty -> EMPTY; is Row.Keys -> TOP; is Row.Films -> NOW; is Row.Now -> NOW; is Row.ShelfHead -> HEAD; is Row.Stack -> TOP; is Row.Part -> PLAIN
+            is Row.Hero -> HERO; is Row.Top -> TOP; is Row.Head -> HEAD; is Row.Empty -> EMPTY; is Row.Keys -> TOP; is Row.Films -> NOW; is Row.Book -> HEAD; is Row.Line -> LINE; is Row.Now -> NOW; is Row.ShelfHead -> HEAD; is Row.Stack -> TOP; is Row.Part -> PLAIN
             is Row.Shelved -> if (r.group.book.shelf == DocShelves.Shelf.AIRPORTS) AIR else BOOK
             is Row.Card -> when (r.entry) { is Entry.FolderEntry -> DIR; is Entry.FileEntry -> when (r.entry.item.kind) { Kind.VIDEO -> VIDEO; Kind.PDF -> COVER; Kind.IMAGE -> PICTURE; else -> PLAIN } }
         }
@@ -416,7 +470,7 @@ class HomeScreen(private val act: Activity, private val on: Hooks, private val f
             when (val r = rows[position]) {
                 is Row.Card -> { when (v) { is DirCard -> v.bind(r.entry as Entry.FolderEntry); is FileCard -> v.bind(r.entry as Entry.FileEntry); is FrameLayout -> { v.removeAllViews(); v.addView(plainRow(r.entry as Entry.FileEntry)) } } }
                 is Row.Shelved -> if (v is BookCard) v.bind(r.group) else { v as FrameLayout; v.removeAllViews(); v.addView(airport(r.group)) }
-                else -> { v as FrameLayout; v.removeAllViews(); v.addView(when (r) { is Row.Hero -> hero(); is Row.Top -> top(r.folder); is Row.Head -> head(r); is Row.Keys -> shelfKeys(r.all); is Row.Films -> films(r.items); is Row.Now -> reading(r.items); is Row.ShelfHead -> shelfHead(r); is Row.Stack -> stackTop(r.group); is Row.Part -> partRow(r.entry, r.book); is Row.Empty -> text(act.getString(r.text), 16f, dim).apply { gravity = Gravity.CENTER; setPadding(dp(24), dp(70), dp(24), dp(40)) }; else -> View(act) }, FrameLayout.LayoutParams(-1, -2)) }
+                else -> { v as FrameLayout; v.removeAllViews(); v.addView(when (r) { is Row.Hero -> hero(); is Row.Top -> top(r.folder); is Row.Head -> head(r); is Row.Keys -> shelfKeys(r.all); is Row.Films -> films(r.items); is Row.Book -> bookHead(r.found); is Row.Line -> foundLine(r.item, r.hit); is Row.Now -> reading(r.items); is Row.ShelfHead -> shelfHead(r); is Row.Stack -> stackTop(r.group); is Row.Part -> partRow(r.entry, r.book); is Row.Empty -> text(act.getString(r.text), 16f, dim).apply { gravity = Gravity.CENTER; setPadding(dp(24), dp(70), dp(24), dp(40)) }; else -> View(act) }, FrameLayout.LayoutParams(-1, -2)) }
             }
         }
     }
@@ -722,7 +776,7 @@ class HomeScreen(private val act: Activity, private val on: Hooks, private val f
 
     private companion object {
         const val EDGE = 24; const val GAP = 7; const val WHITE = 0xFFFFFFFF.toInt()
-        const val HERO = 0; const val TOP = 1; const val HEAD = 2; const val DIR = 3; const val VIDEO = 4; const val COVER = 5; const val PICTURE = 6; const val PLAIN = 7; const val EMPTY = 8; const val NOW = 10; const val BOOK = 11; const val AIR = 12
+        const val HERO = 0; const val LINE = 13; const val TOP = 1; const val HEAD = 2; const val DIR = 3; const val VIDEO = 4; const val COVER = 5; const val PICTURE = 6; const val PLAIN = 7; const val EMPTY = 8; const val NOW = 10; const val BOOK = 11; const val AIR = 12
         val BOLD: Typeface = Typeface.create("sans-serif", Typeface.BOLD)
     }
 }

@@ -90,6 +90,10 @@ class PrepActivity : BaseActivity() {
         hero.addView(PrepUi.button(this, "Take a full test", 0xFF2D8CFF.toInt()) { real(b) }.apply { contentDescription = "Take a full test" }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(if (PrepStore.running(this@PrepActivity) != null) 10 else 20) })
         hero.addView(EfbUi.text(this, (if (full < PrepBank.REAL_COUNT) "$full questions for now, 2 hours, 70 to pass. The FAA's private pilot test has ${PrepBank.REAL_COUNT}." else "$full questions, 2 hours, 70 to pass, as the FAA's private pilot test.") + " The questions are drawn from your study book.", 13f, 0xCCFFFFFF.toInt()).apply { setPadding(dp(2), dp(10), dp(2), 0) })
         put(hero, 6)
+        // The other half of the checkride: said aloud.
+        val oral = PrepUi.group(this); val well = Oral.good(this, OralBank.ALL)
+        oral.addView(PrepUi.row(this, "🎙", 0xFF3B62C9.toInt(), "Oral exam", if (well == 0) "An examiner asks aloud, you answer aloud, and see what you left out" else "$well of ${OralBank.ALL.size} questions answered well") { OralExamActivity.open(this) }.apply { contentDescription = "Oral exam" })
+        put(oral, 14)
         if (b.qs.isEmpty()) { put(say("Your study book has no question with a known answer yet. Capture questions in the study book and they appear here by themselves.", 15f, EfbUi.TEXT)) }
 
         // How much of the bank is in the book.
@@ -392,6 +396,7 @@ class PrepActivity : BaseActivity() {
         for (w in s.why) box.addView(PrepUi.line(this).apply { gravity = Gravity.TOP; setPadding(0, dp(5), 0, dp(5)); addView(EfbUi.text(this@PrepActivity, "•", 15f, EfbUi.DIM), LinearLayout.LayoutParams(dp(16), -2)); addView(EfbUi.text(this@PrepActivity, w, 15f, EfbUi.TEXT), LinearLayout.LayoutParams(0, -2, 1f)) })
         fun act(l: String, filled: Boolean = false, go: () -> Unit) = box.addView(PrepUi.button(this, l, EfbUi.ACCENT, filled) { dlg.dismiss(); go() }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
         if (s.qs.isNotEmpty()) act("Practice its questions (${minOf(20, s.qs.size)})", true) { fresh { PrepExamActivity.start(this, "topic", t.title, PrepBank.draw(s.qs, 20, Random()) { PrepStore.asked(this, it) }) } }
+        if (OralBank.ALL.any { it.acs == t.acs }) act("🎙  Ask me about it, as the examiner would") { OralExamActivity.open(this, t.acs) }
         for (m in t.man) act("🎧  Chair fly: ${Maneuvers.byId(m)?.title}") { ChairFlyActivity.open(this, m) }
         for (n in t.book) act("📖  ${PrepStore.title(n)}") { JeppBookActivity.open(this, n) }
         if (!t.flown || t.acs.startsWith("PA.I.")) act("🎓  Checkride notes") { startActivity(Intent(this, CheckrideActivity::class.java)) }

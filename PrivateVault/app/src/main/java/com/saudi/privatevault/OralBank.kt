@@ -1,0 +1,181 @@
+package com.saudi.privatevault
+
+/**
+ * What an examiner asks at a private pilot oral (airplane, single-engine land), and for each question what a complete
+ * answer has in it. The answers are written down here, with the rule or handbook they are from, so that the
+ * AI only listens and compares: it is never the source of a number or a rule.
+ */
+object OralBank {
+    /** [acs]: the task it belongs to; [has]: the points of a complete answer; [ref]: where they are written. */
+    class Q(val id: String, val group: String, val acs: String, val ask: String, val has: List<String>, val ref: String)
+
+    private const val CERT = "Certificates and currency"; private const val AIRW = "Airworthiness"; private const val WX = "Weather"; private const val PLAN = "Flight planning"; private const val SPACE = "Airspace"
+    private const val PERF = "Performance and limitations"; private const val SYS = "Systems"; private const val HUMAN = "Human factors"; private const val PORT = "Airports and radio"; private const val LAND = "Takeoffs and landings"
+    private const val MAN = "Maneuvers and stalls"; private const val NAV = "Navigation"; private const val EMER = "Emergencies"; private const val NIGHT = "Night"
+    val GROUPS = listOf(CERT to "🪪", AIRW to "🛠", WX to "⛅", PLAN to "🗺", SPACE to "🧭", PERF to "📈", SYS to "⚙", HUMAN to "🫁", PORT to "🛬", LAND to "🛫", MAN to "🔄", NAV to "📍", EMER to "🚨", NIGHT to "🌙")
+
+    private fun q(id: String, group: String, acs: String, ref: String, ask: String, vararg has: String) = Q(id, group, acs, ask, has.toList(), ref)
+
+    val ALL: List<Q> = listOf(
+        q("cert_pax", CERT, "PA.I.A", "14 CFR 61.57(a)", "You last flew four months ago, and a friend wants to go up with you this afternoon. May you take them?",
+            "No, not with a passenger yet", "It takes 3 takeoffs and 3 landings within the preceding 90 days", "In the same category and class of aircraft", "You may fly alone, without passengers, to make them"),
+        q("cert_carry", CERT, "PA.I.A", "14 CFR 61.3", "Once you are a private pilot, what do you have to have with you to act as pilot in command?",
+            "Pilot certificate", "Medical certificate, or the BasicMed papers", "Government-issued photo identification"),
+        q("cert_medical", CERT, "PA.I.A", "14 CFR 61.23(d)", "How long is a third-class medical certificate good for, for a private pilot?",
+            "60 calendar months if you were under 40 on the day of the examination", "24 calendar months if you were 40 or older", "It runs to the end of the last day of that month"),
+        q("cert_pay", CERT, "PA.I.A", "14 CFR 61.113", "Three friends ask you to fly them to a football game and offer to pay for the whole flight. What do you tell them?",
+            "A private pilot may not fly for compensation or hire", "The costs may be shared, but you pay at least your equal share", "Only fuel, oil, airport expenses and rental fees may be shared"),
+        q("cert_review", CERT, "PA.I.A", "14 CFR 61.56", "What is a flight review, and how often do you need one?",
+            "Every 24 calendar months", "At least 1 hour of flight training", "At least 1 hour of ground training", "The instructor endorses your logbook"),
+
+        q("airw_papers", AIRW, "PA.I.B", "14 CFR 91.203, 91.9", "Show me that this airplane may legally fly today. Which documents have to be on board?",
+            "Airworthiness certificate", "Registration certificate", "Operating limitations: the flight manual, markings and placards", "Weight and balance data"),
+        q("airw_inspect", AIRW, "PA.I.B", "14 CFR 91.409, 91.413, 91.207", "Which inspections must the airplane have had before you rent it for a day VFR flight, and how often?",
+            "Annual inspection every 12 calendar months", "100-hour inspection when it is flown for hire or used by an instructor for hire", "Transponder every 24 calendar months", "ELT every 12 calendar months"),
+        q("airw_inop", AIRW, "PA.I.B", "14 CFR 91.213(d)", "On the preflight in the morning the landing light does not work. The airplane has no minimum equipment list. Can you go?",
+            "Find out whether it is required: by 91.205, the airplane's equipment list, or an airworthiness directive", "A landing light is not required for a day VFR flight", "Deactivate or remove it", "Placard it inoperative", "Decide that it makes no hazard"),
+        q("airw_ad", AIRW, "PA.I.B", "14 CFR 39, 91.403", "What is an airworthiness directive, and who has to see that it is complied with?",
+            "It corrects an unsafe condition found in an aircraft, engine, propeller or appliance", "It is mandatory", "The owner or operator is responsible", "Compliance is recorded in the maintenance records"),
+        q("airw_ferry", AIRW, "PA.I.B", "14 CFR 21.197, 91.409", "The annual ran out yesterday, and the mechanic is at an airport 50 miles away. May you fly it there?",
+            "Not without a special flight permit, also called a ferry permit", "The permit comes from the FAA", "It is for an airplane that is safe for that flight but does not meet all its airworthiness requirements"),
+
+        q("wx_brief", WX, "PA.I.C", "AIM 7-1; 14 CFR 91.103", "We are flying cross-country tomorrow morning. How do you find out what the weather will be, and what do you look at?",
+            "A standard briefing, from Flight Service or an official source as aviationweather.gov", "METARs: the weather now", "TAFs: the forecast at the airports", "Winds aloft", "AIRMETs, SIGMETs and convective SIGMETs"),
+        q("wx_mvfr", WX, "PA.I.C", "AIM 7-1", "The report gives 10 miles visibility and a broken layer at 3,000 feet. What is the ceiling, and which flight category is that?",
+            "The ceiling is 3,000 feet: the lowest broken or overcast layer", "It is marginal VFR", "Marginal VFR is a ceiling of 1,000 to 3,000 feet, or a visibility of 3 to 5 miles"),
+        q("wx_advisories", WX, "PA.I.C", "AIM 7-1", "What is the difference between an AIRMET, a SIGMET and a convective SIGMET?",
+            "AIRMET: weather that matters most to light aircraft: IFR conditions and mountain obscuration, moderate turbulence, moderate icing", "SIGMET: severe weather for all aircraft: severe icing, severe turbulence, dust storms or volcanic ash", "Convective SIGMET: thunderstorms: lines, embedded or severe ones, tornadoes, large hail"),
+        q("wx_storm", WX, "PA.I.C", "FAA-H-8083-28; AIM 7-1", "What does a thunderstorm need to form, and which stage is the most dangerous?",
+            "Moisture", "Unstable air", "A lifting force", "The mature stage is the most dangerous", "The mature stage begins when rain starts to fall"),
+        q("wx_fog", WX, "PA.I.C", "FAA-H-8083-28", "The sky is clear and calm this evening, and temperature and dew point are two degrees apart. What do you expect by morning?",
+            "Fog, or low cloud", "The air cools to its dew point", "It is radiation fog", "Clear sky, calm wind and moist air favour it"),
+        q("wx_stable", WX, "PA.I.C", "FAA-H-8083-28", "How can you tell from the weather around you whether the air is stable or unstable?",
+            "Stable: layered, stratus clouds", "Stable: smooth air", "Stable: poor visibility, steady rain", "Unstable: cumulus clouds", "Unstable: turbulence", "Unstable: good visibility, showers"),
+
+        q("plan_preflight", PLAN, "PA.I.D", "14 CFR 91.103", "The regulations tell you what to know before a flight away from the airport. What is it?",
+            "Weather reports and forecasts", "Fuel requirements", "Alternatives if the flight cannot be completed as planned", "Known traffic delays", "Runway lengths, with takeoff and landing distances"),
+        q("plan_fuel", PLAN, "PA.I.D", "14 CFR 91.151", "How much fuel must you have on board to begin a VFR flight, by day and by night?",
+            "Enough to fly to the first point of intended landing", "By day, 30 minutes more", "By night, 45 minutes more", "At normal cruising speed"),
+        q("plan_altitude", PLAN, "PA.I.D", "14 CFR 91.159", "Your magnetic course is 260 degrees. Which altitudes may you cruise at, and from where does the rule apply?",
+            "Even thousands plus 500 feet, such as 4,500 or 6,500", "It applies above 3,000 feet above the ground", "It goes by magnetic course, not by heading", "Courses 0 to 179 take odd thousands plus 500"),
+        q("plan_plan", PLAN, "PA.I.D", "AIM 5-1", "You filed a VFR flight plan. What makes it active, and what happens if you land and forget about it?",
+            "You have to activate it with Flight Service", "You close it yourself: the tower does not do it for you", "A search begins if it is not closed within 30 minutes after the estimated arrival"),
+        q("plan_low", PLAN, "PA.I.D", "14 CFR 91.119", "How low may you fly?",
+            "Anywhere: high enough to land after an engine failure without undue hazard to people or property on the ground", "Over a congested area: 1,000 feet above the highest obstacle", "Within a horizontal radius of 2,000 feet", "Elsewhere: 500 feet above the surface", "Over open water or sparsely populated areas: 500 feet from any person, vessel, vehicle or structure"),
+        q("plan_intercept", PLAN, "PA.I.D", "AIM 5-6", "You look out, and a military fighter is off your left wing. What do you do?",
+            "Follow its instructions and signals", "Rock your wings to show you understood", "Try to call on 121.5", "Squawk 7700 unless told otherwise"),
+
+        q("space_b", SPACE, "PA.I.E", "14 CFR 91.131, 91.155", "What do you need before you fly into Class B airspace?",
+            "An ATC clearance: you must hear that you are cleared into it", "A two-way radio", "A transponder with altitude reporting, and ADS-B Out", "3 miles of visibility and clear of clouds"),
+        q("space_c", SPACE, "PA.I.E", "14 CFR 91.130; AIM 3-2", "You call approach before a Class C, and they answer: aircraft calling, stand by. May you go in?",
+            "No", "Two-way radio communication has to be established first", "It is established when the controller answers with your call sign", "You also need a transponder with altitude reporting and ADS-B Out"),
+        q("space_e", SPACE, "PA.I.E", "14 CFR 91.155", "What are the VFR weather minimums in Class E airspace, below and above 10,000 feet?",
+            "Below 10,000 feet: 3 miles of visibility", "Below 10,000: 500 feet below, 1,000 above and 2,000 feet horizontally from clouds", "At and above 10,000 feet: 5 miles of visibility", "At and above 10,000: 1,000 below, 1,000 above and 1 mile horizontally"),
+        q("space_g", SPACE, "PA.I.E", "14 CFR 91.155", "You are in Class G airspace, 1,000 feet above the ground. What weather do you need by day, and what by night?",
+            "By day 1 mile of visibility", "By day clear of clouds", "By night 3 miles of visibility", "By night 500 feet below, 1,000 above and 2,000 feet horizontally from clouds"),
+        q("space_svfr", SPACE, "PA.I.E", "14 CFR 91.157", "The field is below VFR minimums, but you can see well enough. What is special VFR, and what does it take?",
+            "A clearance from ATC, which you have to ask for", "1 mile of visibility", "Clear of clouds", "At night only with an instrument rating and an airplane equipped for instrument flight"),
+        q("space_special", SPACE, "PA.I.E", "AIM 3-4; 14 CFR 91.133", "Your route crosses a restricted area and then a military operations area. What do you do about each of them?",
+            "Restricted area: no entry while it is active without permission from the controlling or using agency", "MOA: VFR flight is allowed without permission", "MOA: use extreme caution while it is active", "Ask ATC or Flight Service whether they are active"),
+        q("space_adsb", SPACE, "PA.I.E", "14 CFR 91.225", "Where do you need ADS-B Out?",
+            "In Class A, B and C", "Within 30 miles of the main Class B airports: the Mode C veil", "Above Class B and C, up to 10,000 feet", "In Class E at and above 10,000 feet, except within 2,500 feet of the ground"),
+
+        q("perf_da", PERF, "PA.I.F", "FAA-H-8083-25, ch. 11", "It is a hot summer afternoon at a high airport. What does that do to your airplane, and why?",
+            "The density altitude is high", "Density altitude is pressure altitude corrected for nonstandard temperature", "The takeoff roll is longer", "The climb is weaker", "In thin air the engine, the propeller and the wings all give less"),
+        q("perf_cg", PERF, "PA.I.F", "FAA-H-8083-25, ch. 5 and 10", "What happens if the center of gravity is behind its aft limit?",
+            "The airplane is less stable", "Recovery from a stall or a spin is difficult, or impossible", "The controls feel light: it is easy to overstress the airplane", "You do not fly it: move or take out weight until it is within limits"),
+        q("perf_speeds", PERF, "PA.I.F", "SportStar MAX POH", "Give me the speeds of the SportStar: best rate, best angle, best glide, maneuvering and never exceed.",
+            "Best rate, VY: 65 knots", "Best angle, VX: 56 knots", "Best glide: 59 knots", "Maneuvering speed, VA: 90 knots", "Never exceed, VNE: 146 knots"),
+        q("perf_va", PERF, "PA.I.F", "FAA-H-8083-25, ch. 5", "What is maneuvering speed, and does it change with weight?",
+            "At or below it the airplane stalls before it exceeds its limit load factor", "It is for turbulence and for steep or abrupt maneuvers", "It gets lower as the weight gets lower"),
+        q("perf_limits", PERF, "PA.I.F", "SportStar MAX POH", "What is the SportStar's maximum takeoff weight, its demonstrated crosswind, and is that crosswind a limit?",
+            "Maximum takeoff weight 1,320 pounds, 600 kilograms", "Demonstrated crosswind 16 knots", "It is what was shown in testing, not a legal limit in itself; your own limit may be lower"),
+        q("perf_turning", PERF, "PA.I.F", "FAA-H-8083-25, ch. 5", "Why does the airplane want to go left on takeoff?",
+            "Torque", "P-factor: the descending blade pulls harder at a high angle of attack", "The spiraling slipstream strikes the tail", "Gyroscopic precession", "You hold it with right rudder"),
+
+        q("sys_carb", SYS, "PA.I.G", "FAA-H-8083-25, ch. 7", "In cruise, with a fixed-pitch propeller, the RPM slowly drops, and you have not touched the throttle. What could it be, and what do you do?",
+            "Carburetor ice", "It can form on a warm day: most likely below about 70 degrees Fahrenheit with high humidity", "Carburetor heat full on", "It may run rough or lose more RPM at first, then pick up as the ice melts"),
+        q("sys_pitot", SYS, "PA.I.G", "FAA-H-8083-25, ch. 8", "Which instruments use the pitot-static system, and what do you see when the static port is blocked?",
+            "Airspeed indicator, altimeter and vertical speed indicator", "Only the airspeed indicator uses the pitot tube", "With the static port blocked the altimeter freezes", "The vertical speed shows zero", "The airspeed reads wrong as you climb or descend"),
+        q("sys_ignition", SYS, "PA.I.G", "FAA-H-8083-25, ch. 7", "Why does the engine have two ignition systems, and does it stop if the battery and alternator fail?",
+            "Safety: if one fails the engine runs on the other", "Better, more even combustion and more power", "The ignition makes its own electricity from the turning engine", "So the engine keeps running without the airplane's electrical system"),
+        q("sys_gyro", SYS, "PA.I.G", "FAA-H-8083-25, ch. 8", "How do the gyroscopic instruments work, and why do you keep setting the heading indicator?",
+            "Attitude indicator, heading indicator and turn coordinator", "Rigidity in space", "Precession", "The heading indicator drifts, so it is set to the compass about every 15 minutes"),
+        q("sys_alternator", SYS, "PA.I.G", "FAA-H-8083-25, ch. 7", "The alternator warning comes on halfway through your flight. What now?",
+            "The battery alone carries everything, and only for a while", "Follow the checklist", "Turn off everything electrical you do not need", "Land as soon as practical", "The engine keeps running"),
+        q("sys_detonation", SYS, "PA.I.G", "FAA-H-8083-25, ch. 7", "What is detonation, and what would you do about it in a climb?",
+            "The fuel in the cylinder explodes instead of burning evenly", "It comes from too low a fuel grade, or from high power with the mixture too lean", "Enrich the mixture", "Reduce the power", "Lower the nose for more cooling"),
+        q("sys_flaps", SYS, "PA.I.G", "FAA-H-8083-25, ch. 6", "What do the flaps do for you?",
+            "More lift", "More drag", "A lower stalling speed", "A steeper approach without more airspeed"),
+
+        q("human_hypoxia", HUMAN, "PA.I.H", "FAA-H-8083-25, ch. 17", "What is hypoxia, how would you know you have it, and what do you do?",
+            "Not enough oxygen for the body", "Signs such as a feeling of well-being, headache, poor judgment, blue fingernails or changed vision", "It is hard to notice in yourself", "Descend, or use oxygen"),
+        q("human_oxygen", HUMAN, "PA.I.H", "14 CFR 91.211", "When do you and your passengers need oxygen?",
+            "Pilot: above 12,500 up to 14,000 feet, for the time beyond 30 minutes", "Pilot: above 14,000 feet, all the time", "Passengers: must be provided with it above 15,000 feet", "It goes by cabin pressure altitude"),
+        q("human_alcohol", HUMAN, "PA.I.H", "14 CFR 91.17", "You had two beers last night. What do the regulations say, and what do you say?",
+            "At least 8 hours since the last drink", "Less than 0.04 percent of alcohol in the blood", "Not while under the influence", "Not with a drug that affects you against safety", "A hangover can still leave you unfit after 8 hours"),
+        q("human_imsafe", HUMAN, "PA.I.H", "FAA-H-8083-2; FAA-H-8083-25, ch. 2", "You slept badly, you took something for a cold, and your passengers are waiting. How do you decide whether to fly?",
+            "Check yourself with IMSAFE", "Illness and medication", "Stress and fatigue", "Alcohol and emotion", "The waiting passengers are an external pressure", "If one of them is not right, you do not fly"),
+        q("human_attitudes", HUMAN, "PA.I.H", "FAA-H-8083-25, ch. 2", "Name the five hazardous attitudes, and give me an antidote.",
+            "Anti-authority: follow the rules, they are usually right", "Impulsivity: not so fast, think first", "Invulnerability: it could happen to me", "Macho: taking chances is foolish", "Resignation: I am not helpless, I can make a difference"),
+        q("human_co", HUMAN, "PA.I.H", "FAA-H-8083-25, ch. 17", "It is winter, the cabin heat is on, and you get a headache and feel drowsy. What do you think of?",
+            "Carbon monoxide from the exhaust, through the heater", "It has no colour and no smell", "Turn the heater off", "Open the fresh air vents and windows", "Land as soon as possible"),
+        q("human_dive", HUMAN, "PA.I.H", "AIM 8-1-2", "Your passenger went scuba diving this morning. Does that matter?",
+            "Yes: nitrogen left in the blood can cause decompression sickness, the bends", "At least 12 hours after a dive without decompression stops, for flights up to 8,000 feet", "At least 24 hours after a dive with decompression stops, or before flying above 8,000 feet"),
+
+        q("port_light", PORT, "PA.III.A", "14 CFR 91.125; AIM 4-2 and 4-3", "Your radio fails as you come back to a towered airport. How do you get in?",
+            "Squawk 7600", "Watch the traffic and join the pattern while looking at the tower", "Steady green: cleared to land", "Flashing green: return for landing", "Steady red: give way and keep circling", "Flashing red: airport unsafe, do not land"),
+        q("port_taxi", PORT, "PA.II.D", "14 CFR 91.129(i); AIM 2-3 and 4-3", "You are told to taxi to runway 12 right, and there is another runway on the way. What do you do when you reach it?",
+            "Stop before it unless you were cleared to cross it", "Every runway needs its own clearance to cross", "Read back every hold short instruction", "The hold line is two solid and two dashed lines: hold on the solid side"),
+        q("port_right", PORT, "PA.III.B", "14 CFR 91.113", "Another airplane comes from your right at your altitude. Who has the right of way, and what if you meet head-on?",
+            "The one on the right has the right of way", "You give way, and pass well clear", "Head-on, both turn right", "An airplane being overtaken has the right of way: pass it on its right", "An aircraft in distress has the right of way over all"),
+        q("port_wake", PORT, "PA.III.B", "AIM 7-4; AC 90-23", "You are number two to land, behind an airliner. What worries you, and how do you fly it?",
+            "Wake turbulence: its wingtip vortices", "They are strongest behind a heavy, slow and clean airplane", "They sink below its flight path", "Stay above its approach path", "Touch down beyond the point where it touched down"),
+        q("port_ctaf", PORT, "PA.III.B", "14 CFR 91.126; AIM 4-1 and 4-3", "How do you arrive at an airport without a tower?",
+            "Say your position and intentions on the CTAF", "Left turns, unless the airport shows right traffic", "Enter at 45 degrees to the downwind", "At pattern altitude, usually 1,000 feet above the ground", "Look for traffic: not everyone has a radio"),
+
+        q("land_around", LAND, "PA.IV.N", "FAA-H-8083-3, ch. 9", "When do you go around, and what do you do first?",
+            "Whenever the approach or landing does not look right: too fast, too high, not lined up, or something on the runway", "Decide early", "Full power first", "Then the pitch for a climb", "Flaps up in steps once it climbs"),
+        q("land_effect", LAND, "PA.IV.A", "FAA-H-8083-25, ch. 5", "What is ground effect, and how can it get you into trouble?",
+            "Less induced drag close to the ground, within about one wingspan", "The airplane may lift off before it has enough speed to climb", "Climbing out of it too early, it can settle back", "On landing it floats, if you are too fast"),
+        q("land_short", LAND, "PA.IV.E", "FAA-S-ACS-6C; FAA-H-8083-3", "What is the difference between a short-field and a soft-field takeoff?",
+            "Short field: use the whole runway, and full power before you let go of the brakes", "Short field: climb at best angle, VX, until clear of the obstacle", "Soft field: keep moving, with the weight off the nosewheel", "Soft field: lift off early, and gain speed in ground effect"),
+
+        q("man_stall", MAN, "PA.VII.B", "FAA-H-8083-3, ch. 5", "What is a stall? Can it happen at any airspeed?",
+            "The wing exceeds its critical angle of attack", "The airflow separates and lift is lost", "Yes: at any airspeed and in any attitude", "Recover by lowering the angle of attack first"),
+        q("man_load", MAN, "PA.V.A", "FAA-H-8083-25, ch. 5", "What happens to the load factor and the stalling speed in a steep turn?",
+            "The load factor goes up with the bank", "In a level 60 degree bank it is 2 G", "The stalling speed goes up as well", "By about 40 percent at 60 degrees of bank"),
+        q("man_spin", MAN, "PA.VII.D", "FAA-H-8083-3, ch. 5", "How does an airplane get into a spin, and how do you get out?",
+            "A stall with yaw: uncoordinated", "Power to idle", "Ailerons neutral", "Rudder full against the spin", "Elevator forward to break the stall", "When it stops turning: neutral rudder, and ease out of the dive"),
+        q("man_steep", MAN, "PA.V.A", "FAA-S-ACS-6C, PA.V.A", "I will ask you for a steep turn. How do you fly it, and what do I accept?",
+            "Clear the area first", "At or below maneuvering speed", "45 degrees of bank, plus or minus 5", "Altitude plus or minus 100 feet", "Airspeed plus or minus 10 knots", "Roll out within 10 degrees of the entry heading"),
+
+        q("nav_lost", NAV, "PA.VI.D", "FAA-H-8083-25, ch. 16", "You have not recognized anything on the ground for ten minutes. What do you do?",
+            "Climb, to see further and for the radio", "Communicate: call ATC", "Confess that you are lost", "Comply with what they tell you", "Conserve fuel"),
+        q("nav_divert", NAV, "PA.VI.C", "FAA-H-8083-25, ch. 16", "The weather ahead closes in, and you have to divert. Talk me through it.",
+            "Choose an airport you can reach, with suitable runways and weather", "Turn toward it first", "Then estimate heading, distance and time", "Check that the fuel is enough", "Tell ATC or Flight Service, and change your flight plan"),
+        q("nav_heading", NAV, "PA.VI.A", "FAA-H-8083-25, ch. 16", "You measured a true course on the chart. How do you get to the heading you steer on the compass?",
+            "Correct for the wind: that gives the true heading", "Then for variation: subtract east, add west", "That gives the magnetic heading", "Then for deviation, from the compass card"),
+        q("nav_compass", NAV, "PA.VI.A", "FAA-H-8083-25, ch. 8", "Which errors does the magnetic compass have?",
+            "Variation", "Deviation", "Acceleration error on east and west headings: it shows north when you speed up and south when you slow down", "Turning error: it lags in turns from north and leads in turns from south"),
+
+        q("emer_takeoff", EMER, "PA.IX.B", "FAA-H-8083-3, ch. 18", "The engine quits at 300 feet, just after takeoff. What do you do?",
+            "Lower the nose at once, for best glide", "Do not turn back to the runway", "Land straight ahead, with only small turns", "Fuel off, ignition and master off if there is time"),
+        q("emer_cruise", EMER, "PA.IX.B", "SportStar MAX POH; FAA-H-8083-3, ch. 18", "The engine stops in cruise. Take me to the ground.",
+            "Best glide first: 59 knots in the SportStar", "Pick a field, and turn toward it", "Run the checklist to restart it", "Declare: 121.5 or the frequency you are on, and squawk 7700", "Secure the engine before landing"),
+        q("emer_cloud", EMER, "PA.VIII.E", "FAA-H-8083-3, ch. 18", "You are a VFR pilot, and suddenly you are in cloud. What now?",
+            "Stay calm, and fly by the instruments: the attitude indicator first", "Keep the wings level", "Make a gentle turn of 180 degrees back to where it was clear", "Call ATC and say so", "Do not trust what your body feels"),
+        q("emer_ntsb", EMER, "PA.IX.C", "49 CFR 830", "On landing the nose gear collapses and the airplane is badly damaged. Whom do you have to tell, and when?",
+            "The NTSB, immediately, by the operator", "An accident is death, serious injury or substantial damage", "A written report within 10 days", "Leave the wreckage as it is, except to help people or to protect it"),
+
+        q("night_eyes", NIGHT, "PA.XI.A", "FAA-H-8083-25, ch. 17", "How do you get your eyes ready for a night flight, and how do you look for traffic?",
+            "About 30 minutes to adapt to the dark", "Avoid bright white light", "Look a little to the side of a thing: off-center viewing", "The rods see in the dark, and they are not in the center of the eye"),
+        q("night_equipment", NIGHT, "PA.XI.A", "14 CFR 91.205(c)", "What more does an airplane need for VFR at night than by day?",
+            "Position lights", "Anticollision light", "A landing light, if it is flown for hire", "A source of electricity for it all", "Spare fuses, within the pilot's reach, if it uses fuses"),
+        q("night_hole", NIGHT, "PA.XI.A", "FAA-H-8083-25, ch. 17; FAA-H-8083-3, ch. 11", "You approach a lit runway at night, with nothing but darkness before it. What can go wrong?",
+            "The black hole illusion", "You think you are too high", "So you fly too low, and may hit the ground short of the runway", "Use the PAPI or VASI, or the altimeter, and a normal descent"),
+        q("night_current", NIGHT, "PA.XI.A", "14 CFR 61.57(b)", "What do you need to take passengers up at night?",
+            "3 takeoffs and 3 landings within the preceding 90 days", "To a full stop", "Between 1 hour after sunset and 1 hour before sunrise", "In the same category and class"),
+    )
+    fun byId(id: String) = ALL.firstOrNull { it.id == id }
+}

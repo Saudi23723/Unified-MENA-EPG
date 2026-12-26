@@ -949,4 +949,19 @@ or tap an airport → Add to route, or long-press anywhere on the chart.</string
     <string name="media_other">Other</string>
     <string name="media_month">%1$s %2$d</string>
     <string name="media_no_images">No images yet.\nA screenshot stays in the tablet\'s Gallery. To keep it here, open it there, press Share and choose Pilot Companion. Or press Add.</string>
+    <string name="find_files">Files %d</string>
+    <string name="find_inside">Inside books %d</string>
+    <string name="find_inside_wait">Inside books …</string>
+    <string name="find_in_books">Inside your books</string>
+    <string name="find_reading">Reading your books: %1$d of %2$d</string>
+    <string name="find_page">p. %d</string>
+    <string name="find_less">Less</string>
+    <plurals name="find_pages">
+        <item quantity="one">%d page</item>
+        <item quantity="other">%d pages</item>
+    </plurals>
+    <plurals name="find_blank">
+        <item quantity="one">%d file is pictures only and cannot be searched</item>
+        <item quantity="other">%d files are pictures only and cannot be searched</item>
+    </plurals>
 </resources>

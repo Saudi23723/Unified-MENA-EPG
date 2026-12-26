@@ -33,6 +33,7 @@ open class BaseActivity : AppCompatActivity() {
         super.onResume()
         look()
         keepScreen(this)
+        BookWords.hold = this is MapActivity || this is VideoPlayerActivity
         EyeComfort.apply(this)
         VaultLock.applySecure(this)
         VaultLock.checkTimeout(this)
