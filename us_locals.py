@@ -29,7 +29,7 @@ _NET = r"(ABC|NBC|CBS|FOX|CW|PBS|TELEMUNDO)"
 _HERE = os.path.dirname(os.path.abspath(__file__))
 try:
     # "<network>|<city>" with "|<state>" or "|<channel number>" where one city's name is not enough -> call letters;
-    # "" = the name does not say which station it is, and nothing is guessed
+    # "WNKY2" = that station's second channel; "" = the name does not say which station it is, and nothing is guessed
     CITIES: dict[str, str] = json.load(open(os.path.join(_HERE, "us_local_cities.json"), encoding="utf-8"))
 except (OSError, ValueError):
     CITIES = {}
@@ -148,16 +148,26 @@ def read(name: str, group: str = ""):
     key = f"{'MY' if sister else net}|{c}"
     for k in ([f"{key}|{state}"] if state else []) + ([f"{key}|{num}"] if num else []) + [key]:
         if k in CITIES:
-            return "MY" if sister else net, CITIES[k], "", "city" if CITIES[k] else ""
+            call = CITIES[k]
+            return "MY" if sister else net, call.rstrip("0123456789"), call[-1] if call[-1:].isdigit() else "", "city" if call else ""
     call = us_station_calls.lookup(name) if num else None
     if call:
         return net, call, "", "city"
     return (net, "", "", "") if num or state else None
 
 
+def sign(name: str, group: str = "") -> str:
+    """the station a name says, as one word: its call letters, with the number of its second, third... channel behind
+    them ("WNKY2") when that is what the name means"""
+    st = read(name, group)
+    if not st or not st[1]:
+        return ""
+    return st[1] + (st[2] or ("2" if (st[0], st[1]) in ON_THE_SECOND else ""))
+
+
 def named_stations(folder: str = "xtream") -> dict:
-    """{channel name: call letters} of every local station in the playlists kept in this repository, main channels only:
-    what the playlist guide (att_epg.py) asks its sources for"""
+    """{channel name: its station (sign)} of every local station in the playlists kept in this repository: what the
+    playlist guide (att_epg.py) asks its sources for"""
     out: dict = {}
     for path in sorted(glob.glob(os.path.join(_HERE, folder, "*", "live_categories.json"))):
         play = os.path.dirname(path)
@@ -172,9 +182,9 @@ def named_stations(folder: str = "xtream") -> dict:
             groups = {c["category_id"]: c["category_name"] for c in cats if is_group(c["category_name"])}
             for x in streams:
                 if x["category_id"] in groups:
-                    st = read(x["name"], groups[x["category_id"]])
-                    if st and st[1] and not st[2] and (st[0], st[1]) not in ON_THE_SECOND:
-                        out.setdefault(x["name"], st[1])
+                    word = sign(x["name"], groups[x["category_id"]])
+                    if word:
+                        out.setdefault(x["name"], word)
     return out
 
 

@@ -478,13 +478,23 @@ def not_a_neighbours(found: dict) -> dict:
     return {cid: p for cid, p in found.items() if cid not in drop}
 
 
+# One town's station by its id: "kplc.us", "NBCWBAL.us", "KENS-DT.us_locals1".
+A_STATION = re.compile(
+    r"(?:(?:ABC|CBS|NBC|FOX|CW|MNT|MY|PBS)(?:East_|West_)?)?"
+    r"[KW][A-Z]{2,3}(?:-?(?:DT|TV|LD|CD|LP|CA)\d?)?\.us(?:_locals1)?", re.I)
+
+
 def one_schedule_many_names(found: dict, called: dict) -> dict:
     """Without the schedules a source files under three or more different
     channels at once. AE1 gave Syria TV's rows to Al Qanat 9, Syria One,
     Ekhbaria, Jordan Sama and Rojava FM (22 October 2026), "Friday Prayer"
     on a Thursday: a schedule that is everyone's is nobody's. Copies of one
     channel (MBC 1, MBC 1 HD) and one network's cities (7TWO Sydney, 7TWO
-    Melbourne) begin with the same word, and stay."""
+    Melbourne) begin with the same word, and stay. So do the American
+    stations, whose names are call letters and nothing alike: on a Saturday
+    the NBC stations of one time zone share a morning to the minute, and the
+    more of them were asked for, the more were thrown out (KPLC, WRCB, WAND
+    and fourteen more, 26 December 2026)."""
     by_rows: dict[tuple, list[str]] = {}
     for cid, programmes in found.items():
         rows = tuple(sorted((p.get("start"), (p.findtext("title") or "").strip())
@@ -502,6 +512,7 @@ def one_schedule_many_names(found: dict, called: dict) -> dict:
             if title and any(n and (title[:5] in n or n[:5] in title) for n in names):
                 drop.add(cid)
     for cids in by_rows.values():
+        cids = [c for c in cids if not A_STATION.fullmatch(c)]
         firsts = {(pm.norm(pm.shown_name(sorted(called.get(c) or {c})[0])).split() or [c])[0]
                   for c in cids}
         if len(firsts) >= 3:
@@ -1169,6 +1180,11 @@ def build() -> int:
             counts["STARZPLAY"] += 1
         elif US_NETWORK.search(cat):
             sign = call_sign(name, epg)
+            # "CBS 40 (WNKY-DT2) BOWLING GREEN": the station's second channel,
+            # which carries another network than the station's own day.
+            second = us_locals.sign(name, cat)
+            if sign and second[-1:].isdigit():
+                sign = second
             target = None if sign else us_cable_target(name, mapping)
             if target:
                 assign(target, name)
@@ -1230,8 +1246,10 @@ def build() -> int:
     # provider's exact name in ferteque's guide, then the call sign there,
     # then the call sign in iptv-epg.org's; Gracenote's listing for the
     # station last. A station counts only where it has programmes.
-    def settle(source, claims):
+    def settle(source, claims, exact=False):
         for name, options in claims.items():
+            if exact and (us_pending.get(name) or "")[-1:].isdigit():
+                continue        # a second channel is never the first one's day
             live = [cid for cid in options if rows.get((source, cid))]
             if name in us_pending and live:
                 assign((source, live[0]), name)
@@ -1254,7 +1272,9 @@ def build() -> int:
                         claimed.add(cid)
             m = re.fullmatch(pattern, cid, re.I)
             if m:
-                for name in signs.get(m.group(1).upper(), []):
+                # "WNKY-DT2" is asked for as WNKY2, "WNKY-DT" as WNKY.
+                channel = "".join(g for g in m.groups() if g and g != "1")
+                for name in signs.get(channel.upper(), []):
                     by_sign.setdefault(name, []).append(cid)
                     claimed.add(cid)
             elif not exact:
@@ -1268,7 +1288,8 @@ def build() -> int:
             ("ferteque", r"([KW][A-Z]{2,3})(?:DT)?\.us", True),
             ("iptvepg", r"(?:ABC|CBS|NBC|FOX|CW|MNT|MY|PBS)?(?:East_|West_)?"
                         r"([KW][A-Z]{2,3})\.us", False),
-            ("US_LOCALS1", r"([KW][A-Z]{2,3})-(?:DT|TV|LD|CD|LP|CA)\.us_locals1", False)):
+            ("US_LOCALS1", r"([KW][A-Z]{2,3})-(?:DT|TV|LD|CD|LP|CA)(\d?)"
+                           r"\.us_locals1", False)):
         if not us_pending:
             break
         by_name, by_sign, claimed, on_channel, near = claim_by(pattern, exact)
@@ -1278,7 +1299,7 @@ def build() -> int:
                 + ", ".join(sorted(near)[:80]))
         # The provider's exact name first; then the call sign, a plain
         # call sign before its DT twin.
-        settle(source, by_name)
+        settle(source, by_name, exact=True)
         for name in by_sign:
             by_sign[name].sort(key=lambda c: ("dt." in c.lower(), c))
         settle(source, by_sign)
