@@ -1396,14 +1396,6 @@
     <display-name lang="ar">الرابعة قرآن</display-name>
     <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/main/logos/alrabiaa_quran.png" />
   </channel>
-  <programme start="20261225124000 +0000" stop="20261225143000 +0000" channel="beIN4K.qa">
-    <title lang="en">Arsenal vs Manchester United - English Premier League 2026/2027</title>
-    <desc lang="en">All 380 fixtures from the English premier league are live and exclusive only on beIN SPORTS with a choice of Arabic or English commentary.
-The 2026–27 season consists of 33 weekend and five midweek rounds of matches.
-Arsenal are the defending Champions.</desc>
-    <category lang="ar">الدوري الإنجليزي الممتاز</category>
-    <category lang="en">English Premier League</category>
-  </programme>
   <programme start="20261225143000 +0000" stop="20261225162000 +0000" channel="beIN4K.qa">
     <title lang="en">Chelsea vs Aston Villa - English Premier League 2026/2027</title>
     <desc lang="en">All 380 fixtures from the English premier league are live and exclusive only on beIN SPORTS with a choice of Arabic or English commentary.
@@ -4122,6 +4114,12 @@ Arsenal are the defending Champions.</desc>
     <category lang="ar">الدوري الفرنسي</category>
     <category lang="en">French League - Ligue 1</category>
   </programme>
+  <programme start="20270101143000 +0000" stop="20270101145000 +0000" channel="beINSports2.qa">
+    <title lang="en">Vitinha And Neves Ranking Each Other Actions</title>
+    <desc lang="en">Vitinha and Joao Neves , both PSG Portuguese midfielders, are running a blind ranking of each other Top 10 actions with PSG jersey.</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
   <programme start="20261225131500 +0000" stop="20261225150000 +0000" channel="beINSports3.qa">
     <title lang="en">Barcelona vs Rayo Vallecano - Spanish LaLiga 2026/2027 - Week 3</title>
     <desc lang="en">Barcelona's Pedri has scored three goals against Rayo Vallecano in his eight LaLiga appearances against them, and he has not scored more goals against any other side. Rayo Vallecano's Sergio Camello has scored six goals in his last eight LaLiga appearances, as many as he managed in his previous 75 games in the competition.</desc>
@@ -4798,12 +4796,6 @@ The 2026–27 season consists of 33 weekend and five midweek rounds of matches.
 Arsenal are the defending Champions.</desc>
     <category lang="ar">الدوري الإنجليزي الممتاز</category>
     <category lang="en">English Premier League</category>
-  </programme>
-  <programme start="20261225124500 +0000" stop="20261225143200 +0000" channel="beINSports4.qa">
-    <title lang="en">Monaco vs Lille - French Ligue 1 2026/2027 - Week 8</title>
-    <desc lang="en">All 306 matches from the Ligue 1 2026 – 2027 season are live and exclusive only on beIN SPORTS. Paris Saint-Germain are the defending Champions having secured their historic 14th top-flight title last season.</desc>
-    <category lang="ar">الدوري الفرنسي</category>
-    <category lang="en">French League - Ligue 1</category>
   </programme>
   <programme start="20261225143200 +0000" stop="20261225163000 +0000" channel="beINSports4.qa">
     <title lang="en">Rennes vs Strasbourg - French Ligue 1 2026/2027 - Week 8</title>
@@ -5512,6 +5504,12 @@ Arsenal are the defending Champions.</desc>
     <desc lang="en">Vitinha and Joao Neves , both PSG Portuguese midfielders, are running a blind ranking of each other Top 10 actions with PSG jersey.</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
+  </programme>
+  <programme start="20270101143000 +0000" stop="20270101161500 +0000" channel="beINSports4.qa">
+    <title lang="en">Paris Saint-Germain vs Paris FC - French Ligue 1 2026/2027 - Week 14</title>
+    <desc lang="en">Paris SG have lost their last two matches against Paris FC in all competitions  and could suffer three consecutive defeats against the same French side for the first time under QSI ownership. Marseille were the last team to achieve this feat against them, between March 2009 and February 2010. Paris SG could win their 11th consecutive Ligue 1 match,</desc>
+    <category lang="ar">الدوري الفرنسي</category>
+    <category lang="en">French League - Ligue 1</category>
   </programme>
   <programme start="20261225131500 +0000" stop="20261225150000 +0000" channel="beINSports5.qa">
     <title lang="en">Beijing FC (CHN) vsFC Pohang Steelers (KOR) - AFC Champions League Elite 2026/2027 - MD1</title>
@@ -6415,12 +6413,11 @@ Seoul World Cup Stadium Stadium</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20261225123000 +0000" stop="20261225141500 +0000" channel="beINSports6.qa">
-    <title lang="en">La St Pierre de Milizac vs  PSG - French Cup -  2026</title>
-    <desc lang="en">The French Cup, also known in France as The Coupe de France, is the premier knockout cup competition in French football.
-The Final takes place on May 15th, 2027. The reigning champions are Lens who beat Nice in the 2025-26 Final.</desc>
-    <category lang="ar">كأس فرنسا</category>
-    <category lang="en">French Cup</category>
+  <programme start="20270101141500 +0000" stop="20270101161500 +0000" channel="beINSports5.qa">
+    <title lang="en">Newcastle Jets vs Shanghai Port - AFC Champions League Elite 2026/2027 - MD 4</title>
+    <desc lang="en">This will be the first AFC Champions League Elite meeting between Newcastle Jets and Shanghai Port; the latter have lost just one of their last five meetings in the competition with sides from Australia. Shanghai Port won their most recent AFC Champions League away game, snapping a six-game winless run ; they will aim to register back-to-back away</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
   </programme>
   <programme start="20261225141500 +0000" stop="20261225160000 +0000" channel="beINSports6.qa">
     <title lang="en">Sevilla vs Racing de Santander - Spanish LaLiga 2026/2027 - Week 17</title>
@@ -7131,6 +7128,12 @@ Arsenal are the defending Champions.</desc>
     <category lang="ar">كرة قدم</category>
     <category lang="en">Football</category>
   </programme>
+  <programme start="20270101143000 +0000" stop="20270101150000 +0000" channel="beINSports6.qa">
+    <title lang="en">All Goals Of Kylian Mbappe During The World Cups</title>
+    <desc lang="en">all the 22 goals scored by Kylian Mbappe during the World Cups from 2018 to 2026</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
   <programme start="20261225135000 +0000" stop="20261225163000 +0000" channel="beINSports7.qa">
     <title lang="en">Tourcoing vs Toulouse - Alterna Volstar Volleyball French league 2026</title>
     <category lang="ar">الكرة الطائرة</category>
@@ -7701,12 +7704,6 @@ The world’s best players return to the clay courts of Paris for the 125th edit
     <category lang="ar">تنس</category>
     <category lang="en">Live</category>
     <category lang="en">Tennis</category>
-  </programme>
-  <programme start="20261225133500 +0000" stop="20261225143500 +0000" channel="beINSports8.qa">
-    <title lang="en">Main Race - Moto 2 - France  Round</title>
-    <desc lang="en">Moto2 is the intermediate class of the FIM Grand Prix World Championship, featuring highly competitive racing on identical Triumph-powered 765cc three-cylinder engines and standardized chassis. Running alongside MotoGP across the 2026 Grand Prix calendar, Moto2 provides a crucial development stage for riders aiming to reach the premier class, with</desc>
-    <category lang="ar">بطولة العالم للدراجات النارية</category>
-    <category lang="en">Moto GP - World Championship</category>
   </programme>
   <programme start="20261225143500 +0000" stop="20261225160000 +0000" channel="beINSports8.qa">
     <title lang="en">Race 1 - Sachsenring Round - ADAC-GT4 2026</title>
@@ -10069,12 +10066,6 @@ Covering everything from prototypes to endurance racing, karting to airplanes an
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20261225133000 +0000" stop="20261225141500 +0000" channel="beINSportsFr1.qa">
-    <title lang="en">Football</title>
-    <desc lang="en">Sport, Football.</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Sports General</category>
-  </programme>
   <programme start="20261225141500 +0000" stop="20261225151500 +0000" channel="beINSportsFr1.qa">
     <title lang="en">Cspi Best Of Le Coach Parisi Noel V2  - Magazine 2026-2027</title>
     <desc lang="en">Sport.</desc>
@@ -12382,13 +12373,6 @@ Covering everything from prototypes to endurance racing, karting to airplanes an
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20261225140000 +0000" stop="20261225143000 +0000" channel="beINSportsNews.qa">
-    <title lang="en">News Bulletin ‎• Live 🔵‎</title>
-    <desc lang="en">Latest news from the beIn SPORTS News room, previewing and reviewing developments and scores with contribution from around the world from beIN's reporters.</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Live</category>
-    <category lang="en">Sports General</category>
-  </programme>
   <programme start="20261225143000 +0000" stop="20261225144500 +0000" channel="beINSportsNews.qa">
     <title lang="en">The summary 1 - 25/12/26</title>
     <desc lang="en">'"Daily Highlights" is a brief highlight of the previous days action. A look at the goals and talking points that have taken place in the world of sport.</desc>
@@ -14399,6 +14383,12 @@ Covering everything from prototypes to endurance racing, karting to airplanes an
     <desc lang="en">Latest news from the beIn SPORTS News room, previewing and reviewing developments and scores with contribution from around the world from beIN's reporters.</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Live</category>
+    <category lang="en">Sports General</category>
+  </programme>
+  <programme start="20270101143000 +0000" stop="20270101144500 +0000" channel="beINSportsNews.qa">
+    <title lang="en">The summary 1 - 1/01/27</title>
+    <desc lang="en">'"Daily Highlights" is a brief highlight of the previous days action. A look at the goals and talking points that have taken place in the world of sport.</desc>
+    <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
   <programme start="20261225140000 +0000" stop="20261225150000 +0000" channel="beINSportsXtra1.qa">
