@@ -90,11 +90,13 @@ object Api {
     /** a group by id, the Sports today (dashboard) one included */
     fun group(id: String?): Group? = groups.firstOrNull { it.id == id } ?: dash?.takeIf { it.id == id }
 
+    /** a device on Asian time (Jordan, Gulf) or Egypt's: the listing screens drawn for the Middle East */
+    private fun eastern() = java.util.TimeZone.getDefault().id.let { it.startsWith("Asia/") || it.startsWith("Africa/Cairo") }
+
     /** The repo's dashboard screens (football / sports guide, news, weather, prayer, Ain FM) as the first group, in the
      *  device's own time: the Middle East set for a device on Asian time (Jordan, Gulf), else the US set. */
     private fun dashboard(): Group? {
-        val tz = java.util.TimeZone.getDefault().id
-        val file = if (tz.startsWith("Asia/") || tz.startsWith("Africa/Cairo")) "ai_sports_dashboard_dubai.m3u" else "ai_sports_dashboard.m3u"
+        val file = if (eastern()) "ai_sports_dashboard_dubai.m3u" else "ai_sports_dashboard.m3u"
         val cf = cache("dash.m3u")
         val text = try {
             get("https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/main/$file?t=" + System.currentTimeMillis() / 600_000)
@@ -335,14 +337,16 @@ object Api {
                         if (id.isNotEmpty() && id !in map) { val g = Group(id, name.trim()); map[id] = g; order.add(g); dh.add(id) }
                     }; j.endArray() }
                     "streams" -> { j.beginArray(); while (j.hasNext()) {
-                        var id = 0; var name = ""; var logo = ""; var epg = ""; var cat = ""
+                        var id = 0; var name = ""; var logo = ""; var epg = ""; var cat = ""; var screen = ""
                         j.beginObject(); while (j.hasNext()) when (j.nextName()) {
                             "stream_id" -> id = str(j).toIntOrNull() ?: 0; "name" -> name = str(j); "stream_icon" -> logo = str(j)
-                            "epg_channel_id" -> epg = str(j); "category_id" -> cat = str(j); else -> j.skipValue()
+                            "epg_channel_id" -> epg = str(j); "category_id" -> cat = str(j); "url" -> screen = str(j); else -> j.skipValue()
                         }; j.endObject()
                         if (id == 0 || ids.containsKey(id)) continue
                         val g = map[cat] ?: continue
-                        val ch = Channel(id, all.size + 1, name.trim(), logo, epg, g.id); ids[id] = ch; g.channels.add(ch)
+                        // one of the repo's own listing screens in a playlist's group (COUPANG PPV LISTING, owner, 26 Dec 2026)
+                        if (screen.isNotEmpty() && eastern()) screen = screen.replace("/stream/", "/stream/dubai_")
+                        val ch = Channel(id, all.size + 1, name.trim(), logo, epg, g.id, screen); ids[id] = ch; g.channels.add(ch)
                     }; j.endArray() }
                     // a channel shown in a second group too, at a set place (owner, 17 Nov 2026: FOX WEATHER 4th in USA)
                     "copies" -> { j.beginArray(); while (j.hasNext()) {

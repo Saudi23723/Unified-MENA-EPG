@@ -58,6 +58,10 @@ class LiveActivity : BaseActivity() {
 
     private var group: Group? = null
     private var playing: Channel? = null
+    /** the group the channel on the screen was put on from, and the channel as the viewer chose it (a slow line may play
+     *  another copy of it): where the list comes back to (backToPlaying) */
+    private var playedIn: String? = null
+    private var chosen: Channel? = null
     private var previous: Channel? = null
     private var focused: Channel? = null
     private var full = false
@@ -327,16 +331,38 @@ class LiveActivity : BaseActivity() {
         if (!full && currentFocus == null) focusChannel(focused)
     }
 
-    private fun showGroup(g: Group, select: Channel? = null) {
+    /** [light] false: the list is not on the screen, it only takes its rows and its place */
+    private fun showGroup(g: Group, select: Channel? = null, light: Boolean = true) {
         if (searchQ != null) endSearchBox()
         group = g
         // the guide screens (Sports today) are not a real group: Live TV opens on the normal channels next time
         if (g.id != Api.DASH) Prefs.lastGroup = g.id
         findViewById<TextView>(R.id.groupName).text = g.name
         findViewById<TextView>(R.id.groupCount).text = g.channels.size.toString()
-        channelAdapter.show(g.channels)
-        focusChannel(select)
+        if (light) { channelAdapter.show(g.channels); focusChannel(select) }
+        else channelsRv.keep({ g.channels.indexOfFirst { it.id == select?.id } }) { channelAdapter.show(g.channels) }
         groupAdapter.notifyDataSetChanged()     // the mark of the open group
+    }
+
+    /** The list back on the channel that is on the screen, in the group it was put on from (owner, 26 Dec 2026: "I am on
+     *  Fox Soccer, I start looking for another channel, stop, hold Back and stay on Fox Soccer; when I press Back again
+     *  the selection must be on Fox Soccer, not where I stopped looking"). Looked for in another group, the list opened
+     *  on that group's first channel, and ▲▼ in full screen went on from there too. Done while the list is hidden
+     *  ([light] false) and once more when it comes back. */
+    private fun backToPlaying(light: Boolean) {
+        val c = playing ?: return
+        fun on(g: Group?): Pair<Group, Channel>? {
+            if (g == null) return null
+            val his = chosen?.id
+            val ch = g.channels.firstOrNull { it.id == c.id } ?: g.channels.firstOrNull { it.id == his } ?: return null
+            return Pair(g, ch)
+        }
+        val shown = if (searchQ == null) group else null
+        val at = on(Api.group(playedIn)) ?: on(shown) ?: on(Api.group(c.group))
+        if (at == null) { if (light) focusChannel(c); return }      // from another playlist (Multiview): in no group here
+        val (g, ch) = at
+        if (g.id != group?.id || searchQ != null) showGroup(g, ch, light) else if (light) focusChannel(ch)
+        focused = ch
     }
 
     private fun focusChannel(c: Channel?) {
@@ -368,6 +394,8 @@ class LiveActivity : BaseActivity() {
     }
 
     private fun play(c: Channel) {
+        playedIn = if (searchQ == null) group?.id else c.group
+        chosen = c
         if (playing?.id == c.id && playing?.url == c.url && player.playbackState != Player.STATE_IDLE) return
         val old = playing
         if (old != null && old.id != c.id) previous = old
@@ -386,7 +414,7 @@ class LiveActivity : BaseActivity() {
     private val backHold = Runnable {
         if (!backDown || full || isFinishing) return@Runnable
         backDown = false; backHeld = true
-        if (groupsPanel.visibility == View.VISIBLE) { groupsPanel.animate().cancel(); closeGroups() }
+        groupsPanel.animate().cancel(); groupsPanel.visibility = View.GONE
         setFull(true)
     }
     private var zapAt = 0L
@@ -407,7 +435,7 @@ class LiveActivity : BaseActivity() {
         if (now - lowAt < 300_000) return
         backTo = null; wentBack.add(up.id); loweredFor = -1
         toast("Connection is better — back on ${up.name}")
-        jump(up)
+        otherCopy(up)
     }
     private var loweredFor = -1
     private fun tier(n: String): Int { val u = n.uppercase(); return when {
@@ -426,7 +454,15 @@ class LiveActivity : BaseActivity() {
         // it goes back up by itself after 5 clean minutes — once; if that does not hold, it stays on the lighter copy
         backTo = if (c.id in wentBack) null else c; lowAt = now
         toast("Slow connection — now on ${lower.name}")
-        jump(lower)
+        otherCopy(lower)
+    }
+    /** the app's own change to another copy of the channel: the viewer's list stays where he is in it (it went to the
+     *  copy's group under his hands) */
+    private fun otherCopy(p: Channel) {
+        val from = playedIn; val his = chosen
+        play(p)
+        playedIn = from; chosen = his
+        if (full && !overlay) showBanner()
     }
 
     private fun start(c: Channel, hls: Boolean = Hls.has(c.id), noShift: Boolean = false) {
@@ -713,9 +749,9 @@ class LiveActivity : BaseActivity() {
         browse.visibility = if (on) View.INVISIBLE else View.VISIBLE
         fullClock.visibility = if (on && App.prefs.getBoolean("clock", true)) View.VISIBLE else View.GONE
         place()
-        if (on) showBanner() else {
+        if (on) { showBanner(); backToPlaying(light = false) } else {
             banner.visibility = View.GONE
-            focusChannel(playing)
+            backToPlaying(light = true)
         }
         playerView.bringToFront()
         if (on) { banner.bringToFront(); fullClock.bringToFront() }
@@ -733,7 +769,7 @@ class LiveActivity : BaseActivity() {
         channelCol.setBackgroundResource(R.drawable.panel_bg)
         browse.visibility = View.VISIBLE
         browse.bringToFront(); fullClock.bringToFront(); toastV.bringToFront()
-        focusChannel(playing)
+        backToPlaying(light = true)
         applyDim()
         stayOverlay()
     }
@@ -750,6 +786,7 @@ class LiveActivity : BaseActivity() {
         browse.background = ColorDrawable(getColor(R.color.bg))
         rightCol.visibility = View.VISIBLE
         channelCol.background = null
+        backToPlaying(light = false)
     }
 
     private fun showEpgPanel() {
@@ -773,7 +810,7 @@ class LiveActivity : BaseActivity() {
     private fun zap(step: Int) {
         val list = group?.channels ?: return
         if (list.isEmpty()) return
-        val i = list.indexOfFirst { it.id == playing?.id }
+        val i = list.indexOfFirst { it.id == playing?.id }.takeIf { it >= 0 } ?: list.indexOfFirst { it.id == chosen?.id }
         val n = list[((if (i < 0) 0 else i + step) % list.size + list.size) % list.size]
         play(n); focused = n
         showBanner()
@@ -1227,7 +1264,7 @@ class LiveActivity : BaseActivity() {
         // hold Back in the list: back to full screen on the channel playing (owner, 17 and 19 Nov 2026). The app times
         // the hold itself (0.3 s): waiting for the remote's own repeat took 0.5 s to a second, and some remotes
         // never repeat Back at all, which felt like lag
-        if (!full && searchQ != null && e.keyCode == KeyEvent.KEYCODE_BACK && groupsPanel.visibility != View.VISIBLE) {
+        if (!full && searchQ != null && e.keyCode == KeyEvent.KEYCODE_BACK && groupsPanel.visibility != View.VISIBLE && playing == null) {
             if (!down) closeSearch(); return true
         }
         if (!full && e.keyCode == KeyEvent.KEYCODE_BACK && playing != null) {
@@ -1239,7 +1276,7 @@ class LiveActivity : BaseActivity() {
             val wasDown = backDown; backDown = false
             if (!wasDown || e.isCanceled) return true
             // a short press: what Back always did
-            if (groupsPanel.visibility == View.VISIBLE) closeGroups() else onBackPressedDispatcher.onBackPressed()
+            if (groupsPanel.visibility == View.VISIBLE) closeGroups() else if (searchQ != null) closeSearch() else onBackPressedDispatcher.onBackPressed()
             return true
         }
         if (down && !full) {
@@ -1270,8 +1307,11 @@ class LiveActivity : BaseActivity() {
             }
         }
     }
+    /** the channel that was lit when Search opened: Back out of Search lights it again */
+    private var litBefore: Channel? = null
     private fun openSearch() {
         groupsPanel.visibility = View.GONE
+        if (searchQ == null) litBefore = focused
         searchQ = ""
         findViewById<View>(R.id.groupName).visibility = View.GONE
         searchBox.visibility = View.VISIBLE; searchBox.setText("")
@@ -1322,7 +1362,8 @@ class LiveActivity : BaseActivity() {
     }
     private fun closeSearch() {
         endSearchBox()
-        group?.let { showGroup(it, focused) }
+        val g = group ?: return
+        showGroup(g, listOf(litBefore, playing).firstOrNull { c -> c != null && g.channels.any { it.id == c.id } })
     }
 
     private fun openGroups() {
@@ -1536,7 +1577,8 @@ class LiveActivity : BaseActivity() {
             h.itemView.setOnKeyListener { _, k, e ->
                 if (e.action != KeyEvent.ACTION_DOWN) return@setOnKeyListener false
                 when {
-                    k == KeyEvent.KEYCODE_DPAD_LEFT -> { openGroups(); true }
+                    // a new press only: ◀ kept a moment too long in full screen opened the list and the groups on top of it
+                    k == KeyEvent.KEYCODE_DPAD_LEFT -> { if (e.repeatCount == 0) openGroups(); true }
                     // ▲▼: RemoteList
                     else -> false
                 }

@@ -22,6 +22,7 @@ OUT.mkdir(parents=True, exist_ok=True)
 REPO = pathlib.Path(__file__).resolve().parent.parent
 PORT = 8099
 LEFT, RIGHT, UP, DOWN = 105, 106, 103, 108
+BACK = 158
 OK = 28
 results = []
 NOW = ""                # the list being tried
@@ -767,6 +768,52 @@ def watching():
     check("  … and it is in Favorites", g0 and "Favorites" in g0[0] and now is not None and number(now[0]) == number(f), "%s: %s" % (g0[0] if g0 else "NOTHING", now[0] if now else "NOTHING IS LIT"))
 
 
+def back_to_it():
+    """on a channel, another one looked for in other groups, Back held: Back again is on the channel that plays"""
+    # owner, 26 Dec 2026: "on Fox Soccer I start looking for another channel, stop, hold Back and stay on Fox Soccer; when
+    # I press Back again the selection must be on Fox Soccer, not where I stopped looking"
+    gid, l, order = group(LONG); k = 6; mine, after = l[k], l[k + 1]
+    fresh('<int name="last_channel" value="%d" /><string name="last_group">%s</string>' % (mine["stream_id"], gid))
+    screen("LiveActivity", wait=8); light_up(); whole = full_screen()
+
+    def on_it():
+        now = lit_now(); return now is not None and number(now[0]) == str(mine["num"]), now[0] if now else "NOTHING IS LIT"
+
+    def look_elsewhere():
+        """the groups, three further down, OK, and five channels down in that one"""
+        press(LEFT, wait=1.2); press(DOWN, times=3, gap=0.25, wait=0.6); press(OK, wait=1.8); press(DOWN, times=5, gap=0.2, wait=0.7)
+        return (lit_now() or ["NOTHING IS LIT"])[0]
+
+    sh("input keyevent 4"); time.sleep(2.0); there = look_elsewhere(); shot("back_0_elsewhere")
+    provider.asked.clear(); press(BACK, held=0.8, wait=1.8); full = visible("browse") != "V"; new = asked_for(); shot("back_1_held")
+    check("Another channel looked for in another group, Back held: full screen, the channel goes on", whole and full and not new,
+          "he had stopped at %s%s%s" % (there, "" if full else " · THE LIST IS STILL THERE", " · opened " + name_of(new[0]) if new else ""))
+    sh("input keyevent 4"); time.sleep(2.0); ok, saw = on_it(); shot("back_2_on_it")
+    check("  … Back again: the light is on the channel that plays", ok, saw)
+    look_elsewhere(); press(BACK, held=0.8, wait=1.8); provider.asked.clear(); tap_key(19, 4.0); a = asked_for()
+    check("  … ▲ after a held Back: the one after it in its own group", a and a[-1] == str(after["stream_id"]), name_of(a[-1]) if a else "NOTHING")
+    tap_key(20, 4.0); press(LEFT, wait=1.4); there = look_elsewhere(); sh("input keyevent 4"); time.sleep(1.6); away = visible("browse") != "V"
+    press(LEFT, wait=1.6); ok, saw = on_it(); shot("back_3_over")
+    check("  … the list over the picture, another group, Back, ◀: on the channel that plays", away and ok, "from %s to %s" % (there, saw))
+    sh("input keyevent 4"); time.sleep(1.5); sh("input keyevent 4"); time.sleep(2.0)       # the list
+    press(LEFT, wait=1.0); press(LEFT, wait=1.0)
+    for _ in range(4):
+        now = lit_now()
+        if now and "Search" in now[0]:
+            break
+        press(DOWN, wait=0.6)
+    press(OK, wait=2.0); sh("input text CNBC"); time.sleep(3.0); hits = {str(s["num"]) for s in provider.streams if "cnbc" in s["name"].lower()}; now = None
+    for _ in range(4):
+        press(DOWN, wait=1.0); now = lit_now()
+        if now and number(now[0]) in hits:
+            break
+        if visible("liveSearch") == "V" and (now is None or "CNBC" == now[0].strip()):
+            sh("input keyevent 111"); time.sleep(0.8)
+    found = now[0] if now else "NOTHING IS LIT"; press(BACK, held=0.8, wait=1.8); full = visible("browse") != "V"
+    sh("input keyevent 4"); time.sleep(2.0); ok, saw = on_it(); shot("back_4_search")
+    check("  … looked for with Search, Back held, Back: on the channel that plays", full and ok and visible("liveSearch") != "V", "from %s%s to %s" % (found, "" if full else " (THE LIST STAYED)", saw))
+
+
 def search_in_live():
     """Live TV's own search: typed, ▼, OK, and out of it again"""
     gid, l, order = group(LONG)
@@ -1029,7 +1076,7 @@ LISTS = (("live", live_list), ("end", live_end), ("changed", changed_behind), ("
          ("favorites", favorites), ("over", over_the_picture), ("one", one_channel), ("guide", tv_guide), ("hours", guide_hours),
          ("arrange", arrange), ("movies", movies), ("episodes", episodes), ("search", search),
          # what the screens are for
-         ("watch", watching), ("inside", search_in_live), ("program", guide_ok), ("saves", arrange_saves), ("movie", a_movie),
+         ("watch", watching), ("back", back_to_it), ("inside", search_in_live), ("program", guide_ok), ("saves", arrange_saves), ("movie", a_movie),
          ("tap", by_finger), ("rest", the_rest), ("hears", hears))
 
 
