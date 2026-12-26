@@ -44,7 +44,10 @@ object NoteText {
     }
 
     /** The JSON object in an answer, whatever was written around it; null when there is none or it was cut off. */
-    fun obj(s: String): JSONObject? { val f = s.indexOf('{'); val l = s.lastIndexOf('}'); if (f < 0 || l < f) return null
+    fun obj(s: String): JSONObject? {
+        // Some models leave the outer braces away and answer with the bare list.
+        val q = s.indexOf('['); if (q >= 0 && q < s.indexOf('{')) try { JSONArray(s.substring(q, s.lastIndexOf(']') + 1)).let { return JSONObject().put("lines", it).put("figs", it).put("fixes", it) } } catch (e: Exception) { return null }
+        val f = s.indexOf('{'); val l = s.lastIndexOf('}'); if (f < 0 || l < f) return null
         return try { JSONObject(s.substring(f, l + 1)) } catch (e: JSONException) { null } }
 
     private fun strings(a: JSONArray?) = a?.let { (0 until it.length()).map { i -> it.optString(i).trim() }.filter { s -> s.isNotEmpty() && s != "null" } } ?: emptyList()
@@ -54,10 +57,12 @@ object NoteText {
      * without the stutter these models fall into (the same line over and over).
      */
     fun lines(o: JSONObject, from: Double, len: Double): List<NoteLine> {
-        val a = o.optJSONArray("lines") ?: return emptyList(); val out = ArrayList<NoteLine>(); var at = 0.0; var again = 0
+        fun JSONObject.any(vararg k: String): Any? = k.firstNotNullOfOrNull { opt(it)?.takeIf { v -> v != JSONObject.NULL } }
+        // The list goes by other names too, now and then.
+        val a = o.optJSONArray("lines") ?: o.keys().asSequence().mapNotNull { o.optJSONArray(it) }.firstOrNull { it.optJSONObject(0)?.any("en", "text", "transcript", "line") != null } ?: return emptyList(); val out = ArrayList<NoteLine>(); var at = 0.0; var again = 0
         for (i in 0 until a.length()) {
-            val x = a.optJSONObject(i) ?: continue; val en = x.optString("en").trim(); if (en.isEmpty() || en == "null") continue
-            var t = secs(x.opt("t")); if (t.isNaN()) t = at; t = t.coerceIn(at, len); var e = secs(x.opt("e")); if (e.isNaN() || e <= t) e = t + maxOf(1.5, en.length / 15.0); e = minOf(e, len + 1)
+            val x = a.optJSONObject(i) ?: continue; val en = x.any("en", "text", "transcript", "line")?.toString().orEmpty().trim(); if (en.isEmpty() || en == "null") continue
+            var t = secs(x.any("t", "start")); if (t.isNaN()) t = at; t = t.coerceIn(at, len); var e = secs(x.any("e", "end")); if (e.isNaN() || e <= t) e = t + maxOf(1.5, en.length / 15.0); e = minOf(e, len + 1)
             again = if (out.isNotEmpty() && out.last().en.equals(en, true)) again + 1 else 0
             if (again >= 2) continue
             out += NoteLine(from + t, from + maxOf(e, t + 0.5), en, x.optString("ar").trim().let { if (it == "null") "" else it }, strings(x.optJSONArray("unsure")).toMutableList()); at = t
@@ -162,6 +167,18 @@ ${plain(lines)}
         "Answer with JSON only: {\"fixes\":[{\"path\":\"sections[2].en\",\"now\":\"the whole new value\",\"why\":\"…\"}]}. fixes is empty when all is right. A path leads to one text or number that is there already; to take out a wrong figure, set its fig to \"\".\n\nNOTES:\n$s\n\nAS SAID:\n${plain(lines)}"
 
     /** Times written as M:SS become seconds, so that the page can count on them. */
+    /** Asks for the figures of a lesson that has none. */
+    fun pictures(s: JSONObject, figures: String): String { val a = s.optJSONArray("sections") ?: JSONArray()
+        return "These are the sections of a flight lesson, and a list of figures from the FAA's handbooks and a pilot textbook. For each section choose the ONE figure that helps a student see its idea. " +
+            "Leave a section out when no figure really shows it: a wrong picture is worse than none. Never the same figure twice, never an id that is not in the list.\n" +
+            "Answer with JSON only: {\"figs\":[{\"section\":0,\"fig\":\"P5-34\"}]}\n\nSECTIONS:\n" + (0 until a.length()).joinToString("\n") { i -> "$i. ${a.optJSONObject(i)?.optString("h")}: ${a.optJSONObject(i)?.optString("en")?.take(300)?.replace('\n', ' ')}" } +
+            "\n\nFIGURES (id|what it shows|shape):\n$figures" }
+    /** Puts the figures chosen in their sections; only ones that exist, and each once. */
+    fun place(s: JSONObject, o: JSONObject, known: Set<String>): Int { val a = o.optJSONArray("figs") ?: return 0; val used = HashSet<String>(); val secs = s.optJSONArray("sections") ?: return 0; var n = 0
+        for (i in 0 until a.length()) { val x = a.optJSONObject(i) ?: continue; val id = x.optString("fig"); val sec = secs.optJSONObject(x.optInt("section", -1)) ?: continue
+            if (id in known && sec.optString("fig").isBlank() && used.add(id)) { sec.put("fig", id); n++ } }
+        return n }
+
     fun settle(s: JSONObject): JSONObject { for (k in listOf("sections", "problems", "careful", "aircraft")) s.optJSONArray(k)?.let { a -> for (i in 0 until a.length()) a.optJSONObject(i)?.let { o ->
         o.put("t", secs(o.opt("t")).let { if (it.isNaN()) -1.0 else it }); if (o.has("frame")) o.put("frame", secs(o.opt("frame")).let { if (it.isNaN()) -1.0 else it }) } }; return s }
 }

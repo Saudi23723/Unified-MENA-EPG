@@ -69,6 +69,16 @@ object VideoNotes {
     fun of(ctx: Context, id: String): Job? { load(ctx); return jobs.lastOrNull { it.id == id } }
 
     /** Puts these videos in line and starts; one that is in line already stays as it is. */
+    /** Which design a PDF was printed in; one of an older design is printed again from what is kept, without asking for the lesson anew. */
+    private const val LOOK = 2
+    fun renew(ctx: Context) {
+        load(ctx); if (running) return
+        val old = jobs.filter { j -> val d = dir(ctx, j.id); j.state == State.DONE && File(d, "sheet.json").exists() && File(d, "look.txt").let { !it.exists() || it.readText().trim() != "$LOOK" }
+            // One that has been written on or marked stays as it is.
+            && VaultStore.item(j.pdf)?.let { DocumentMarks.forItem(ctx, it.id).let { m -> m.bookmarks.isEmpty() && m.pages.values.all { p -> p.isEmpty() } } } == true }
+        if (old.isNotEmpty() && Gemini.hasKey(ctx)) start(ctx, old.map { Job(it.id, it.name, it.uri, it.folder, it.set).apply { pdf = it.pdf } })
+    }
+
     fun start(ctx: Context, list: List<Job>) {
         load(ctx)
         // A video is in the list once, and stays part of its folder's PDF when it is made again alone.
@@ -79,7 +89,8 @@ object VideoNotes {
         save(ctx); stop = false; out.clear(); NotesService.start(ctx)
     }
     /** Makes the notes from the very beginning again. */
-    fun forget(ctx: Context, id: String) { dir(ctx, id).deleteRecursively() }
+    /** Forgets all but which PDF was made, so that the new one takes its place. */
+    fun forget(ctx: Context, id: String) { val d = dir(ctx, id); val pdf = File(d, "pdf.txt").takeIf { it.exists() }?.readText(); d.deleteRecursively(); if (pdf != null) File(dir(ctx, id), "pdf.txt").writeText(pdf) }
     fun remove(ctx: Context, j: Job) { jobs.remove(j); if (j.state != State.DONE) forget(ctx, j.id); save(ctx) }
 
     /** Works through the line until it is empty; off the main thread. */
@@ -95,6 +106,8 @@ object VideoNotes {
                     if (e.all) { stop = true } }
                 catch (e: Exception) { j.state = if (stop) State.WAIT else State.FAIL; j.step = if (stop) "" else "Something went wrong: ${e.javaClass.simpleName} ${e.message?.take(120) ?: ""}" }
                 catch (e: OutOfMemoryError) { j.state = State.FAIL; j.step = "The device ran out of memory. Close other apps and try again." }
+                // A new printing that did not work leaves the PDF there was.
+                if (j.state == State.FAIL && VaultStore.item(j.pdf) != null) { j.state = State.DONE; j.step = "" }
                 save(ctx); if (j.set.isNotEmpty()) together(ctx, j.set, tell); tell()
             }
         } finally { running = false; save(ctx) }
@@ -111,30 +124,41 @@ object VideoNotes {
 
     private fun make(ctx: Context, j: Job, say: (String, Int) -> Unit) {
         if (Gemini.key(ctx).isEmpty()) throw Stop("Add your Gemini key first", true)
-        val d = dir(ctx, j.id); val linesF = File(d, "lines.json"); val showsF = File(d, "shows.json"); val sheetF = File(d, "sheet.json")
+        val d = dir(ctx, j.id); val linesF = File(d, "lines.json"); val showsF = File(d, "shows.json"); val sheetF = File(d, "sheet.json"); val quiet = File(d, "quiet.txt")
         val lines: List<NoteLine>; val long: Double; val shows = ArrayList<Pair<Double, String>>()
+        // What an earlier try kept without any words in it is no answer: the video is listened to again.
+        if (linesF.exists() && !sheetF.exists() && try { spoken(NoteText.read(JSONArray(linesF.readText()))) < 60 } catch (e: Exception) { true }) { linesF.delete(); showsF.delete(); quiet.writeText("1") }
         if (!linesF.exists()) {
             say("Taking the sound out of the video", 2)
             val audio = File(d, "sound.m4a"); room = d
             if (!File(d, "sound.ok").exists()) { sound(ctx, src(ctx, j), audio, 0, -1); File(d, "sound.ok").writeText("1") }
             long = seconds(ctx, Uri.fromFile(audio)); if (long < 1) throw Stop("This video has no sound to write down")
-            listen(ctx, j, d, audio, long, say)
+            listen(ctx, j, d, audio, long, if (quiet.exists()) 150.0 else PIECE, say)
             lines = NoteText.read(JSONArray(linesF.readText())); audio.delete(); File(d, "sound.ok").delete()
         } else { lines = NoteText.read(JSONArray(linesF.readText())); long = File(d, "long.txt").readText().toDouble() }
+        if (spoken(lines) < 60) {
+            // Nothing is kept of it, neither here nor for the player, and the next try listens in shorter pieces.
+            linesF.delete(); showsF.delete(); quiet.writeText("1"); OfflineCaptions.fileOf(ctx, j.id).let { f -> if (File(f.path + ".pro").exists()) for (x in listOf("", ".done", ".pro")) File(f.path + x).delete() }
+            throw Stop(if (lines.any { it.en.startsWith("[Gemini") }) "Google held back the words of this video, as it does with some published material. Nothing is wrong with the video."
+                else "Gemini heard no words in this video. If people speak in it, tap to go on: it listens again in shorter pieces.") }
         captions(ctx, j.id, lines)
-        if (lines.filterNot { it.en.startsWith("[Gemini") }.sumOf { it.en.length } < 60) throw Stop("Almost nothing is said in this video, so there is nothing to make notes of")
         try { JSONArray(showsF.readText()).let { a -> for (i in 0 until a.length()) a.getJSONObject(i).let { shows += it.getDouble("t") to it.getString("what") } } } catch (e: Exception) { }
         hold()
         room = d; val s = if (sheetF.exists()) JSONObject(sheetF.readText()) else study(ctx, j, lines, long, shows, say).also { sheetF.writeText(it.toString()) }
-        hold(); say("Printing the PDF", 94)
+        hold()
+        // A lesson that came without a single picture gets them asked for by themselves, once.
+        val looked = File(d, "figs.ok"); val secs = s.optJSONArray("sections") ?: JSONArray()
+        if (!looked.exists()) { if ((0 until secs.length()).none { (secs.optJSONObject(it)?.optString("fig").orEmpty()).isNotBlank() }) { say("Choosing the pictures", 91)
+            try { ask(ctx, listOf(text(NoteText.pictures(s, asset(ctx, "figures.txt")))), Ear.CHECK)?.let { NoteText.place(s, it, NoteSheet.figures(asset(ctx, "figures.txt")).keys); sheetF.writeText(s.toString()); looked.writeText("1") } } catch (e: Stop) { hold() } catch (e: Shy) { } } else looked.writeText("1") }
+        say("Printing the PDF", 94)
         val figs = NoteSheet.figures(asset(ctx, "figures.txt")); val craft = NoteCraft(asset(ctx, "aircraft.txt")); val tasks = PrepReady.TASKS.associate { it.acs to it.title }
         val mm = open(ctx, src(ctx, j))
-        val html = try { NoteSheet.html(s, lines, title(j.name), long, NoteSheet.Parts({ figs[it] }, { t -> mm?.let { m -> frame(m, t, 960, 82) }?.let { "data:image/jpeg;base64," + Base64.encodeToString(it, Base64.NO_WRAP) } },
+        val html = try { NoteSheet.html(s, lines, title(j.name), long, NoteSheet.Parts({ figs[it] }, { t -> val kept = File(d, "frame_${(t * 10).toInt()}.jpg"); (if (kept.exists()) kept.readBytes() else mm?.let { m -> frame(m, t, 960, 82) }?.also { kept.writeBytes(it) })?.let { "data:image/jpeg;base64," + Base64.encodeToString(it, Base64.NO_WRAP) } },
             { AvGlossary.exact(it) }, { craft.find(it) }, { tasks[it] }), File(d, "lite.txt").exists()) } finally { mm?.release() }
         val out = VaultStore.downloadTarget("notes.pdf")
         try { NotePrinter.print(ctx, html, s.optString("title").ifBlank { title(j.name) }, out) } catch (e: Exception) { out.delete(); throw e }
         j.pdf = keep(j.pdf.ifEmpty { File(d, "pdf.txt").takeIf { it.exists() }?.readText().orEmpty() }, out, title(j.name) + " - Study notes.pdf", j.folder)
-        File(d, "pdf.txt").writeText(j.pdf)
+        File(d, "pdf.txt").writeText(j.pdf); File(d, "look.txt").writeText("$LOOK")
     }
 
     fun title(name: String) = name.replace(Regex("\\.(mp4|mkv|mov|webm|avi|m4v|3gp|ts|mp3|m4a)$", RegexOption.IGNORE_CASE), "").replace('_', ' ').trim()
@@ -147,13 +171,13 @@ object VideoNotes {
         }
     }
 
-    private fun listen(ctx: Context, j: Job, d: File, audio: File, long: Double, say: (String, Int) -> Unit) {
+    private fun listen(ctx: Context, j: Job, d: File, audio: File, long: Double, most: Double, say: (String, Int) -> Unit) {
         val all = ArrayList<NoteLine>(); val shows = JSONArray(); val part = File(d, "part.json"); var at = 0.0
         try { JSONObject(part.readText()).let { o -> at = o.getDouble("at"); all += NoteText.read(o.getJSONArray("lines")); o.getJSONArray("shows").let { a -> for (i in 0 until a.length()) shows.put(a.get(i)) } } } catch (e: Exception) { }
         val terms = AvGlossary.names().joinToString(", ")
         val mm = open(ctx, src(ctx, j))
         try {
-            var piece = PIECE
+            var piece = most
             while (at < long - 0.5) {
                 hold()
                 val len = minOf(piece, long - at); val pct = { x: Double -> (5 + 65 * (at + len * x) / long).toInt() }; val where = "${NoteSheet.clock(at)} of ${NoteSheet.clock(long)}"
@@ -163,10 +187,12 @@ object VideoNotes {
                 if (f.length() > 13_000_000 && piece > 61) { piece /= 2; continue }
                 val data = JSONObject().put("inline_data", JSONObject().put("mime_type", "audio/mp4").put("data", Base64.encodeToString(f.readBytes(), Base64.NO_WRAP)))
                 var gap = ""
-                val a = try { ask(ctx, listOf(data, text(NoteText.first(terms))), Ear.DRAFT)?.let { NoteText.lines(it, at, len) } } catch (e: Shy) { gap = e.message.orEmpty(); emptyList() }
-                if (gap.isNotEmpty()) { all += NoteLine(at, at + len, "[Gemini held this part back ($gap): play the video here]", ""); at += len; part.writeText(JSONObject().put("at", at).put("lines", NoteText.json(all)).put("shows", shows).toString()); continue }
+                val a0 = try { ask(ctx, listOf(data, text(NoteText.first(terms))), Ear.DRAFT)?.let { NoteText.lines(it, at, len) } } catch (e: Shy) { gap = e.message.orEmpty(); emptyList() }
                 // Too much said for one answer: the piece is halved.
-                if (a == null) { if (piece <= 61) throw Stop("The answer for $where was not complete. Try again."); piece /= 2; continue }
+                if (a0 == null) { if (piece <= 61) throw Stop("The answer for $where was not complete. Try again."); piece /= 2; continue }
+                // "Nobody speaks" is believed only when the better model says so too.
+                val a = if (a0.isEmpty() && gap.isEmpty()) (try { ask(ctx, listOf(data, text(NoteText.first(terms))), Ear.CHECK)?.let { NoteText.lines(it, at, len) } } catch (e: Shy) { gap = e.message.orEmpty(); null }).orEmpty() else a0
+                if (gap.isNotEmpty()) { all += NoteLine(at, at + len, "[Gemini held this part back ($gap): play the video here]", ""); at += len; part.writeText(JSONObject().put("at", at).put("lines", NoteText.json(all)).put("shows", shows).toString()); continue }
                 hold(); say("Listening again to check it · $where", pct(0.5))
                 val pics = ArrayList<JSONObject>()
                 if (mm != null && a.isNotEmpty()) for (i in 0 until 8) { val t = len * (i + 0.5) / 8; frame(mm, at + t, 640, 68)?.let { pics += text("Picture at ${NoteSheet.clock(t)}:"); pics += JSONObject().put("inline_data", JSONObject().put("mime_type", "image/jpeg").put("data", Base64.encodeToString(it, Base64.NO_WRAP))) } }
@@ -220,8 +246,9 @@ object VideoNotes {
     // ---- the captions ----
 
     /** The words become the captions of the video, in place of what the device heard by itself. */
+    private fun spoken(l: List<NoteLine>) = l.filterNot { it.en.startsWith("[Gemini") }.sumOf { it.en.length }
     private fun captions(ctx: Context, id: String, l: List<NoteLine>) {
-        try { val f = OfflineCaptions.fileOf(ctx, id); if (File(f.path + ".pro").exists()) return
+        try { val f = OfflineCaptions.fileOf(ctx, id)
             f.writeText(NoteText.cues(l).toString()); File(f.path + ".done").writeText("1"); File(f.path + ".pro").writeText("1") } catch (e: Exception) { }
     }
 

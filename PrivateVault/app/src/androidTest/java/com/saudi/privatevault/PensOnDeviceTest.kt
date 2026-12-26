@@ -837,7 +837,7 @@ class PensOnDeviceTest {
             val i = java.io.DataInputStream(s.getInputStream().buffered()); @Suppress("DEPRECATION") val head = i.readLine() ?: return; var n = 0; while (true) { @Suppress("DEPRECATION") val l = i.readLine() ?: break; if (l.isEmpty()) break; if (l.startsWith("Content-Length:", true)) n = l.substringAfter(':').trim().toInt() }
             val body = ByteArray(n).also { i.readFully(it) }.toString(Charsets.UTF_8); val parts = JSONObject(body).getJSONArray("contents").getJSONObject(0).getJSONArray("parts")
             val ask = (0 until parts.length()).joinToString("") { parts.getJSONObject(it).optString("text") }
-            val kind = when { ask.startsWith("This is a piece of the sound") -> "first"; ask.contains("Below is a first draft") -> "second"; ask.startsWith("You are a careful flight instructor") -> "sheet"; ask.startsWith("You are checking") -> "review"; else -> "?" }
+            val kind = when { ask.startsWith("This is a piece of the sound") -> "first"; ask.contains("Below is a first draft") -> "second"; ask.startsWith("You are a careful flight instructor") -> "sheet"; ask.startsWith("You are checking") -> "review"; ask.startsWith("These are the sections") -> "pictures"; else -> "?" }
             fun say(code: Int, b: String) { val x = b.toByteArray(); s.getOutputStream().run { write("HTTP/1.1 $code X\r\nContent-Type: text/event-stream\r\nContent-Length: ${x.size}\r\nConnection: close\r\n\r\n".toByteArray()); write(x); flush() } }
             if (head.contains("-pro")) { say(429, "{\"error\":{\"code\":429,\"message\":\"limit: 0, model: pro GenerateRequestsPerDayPerProject\"}}"); return }
             // The better model's share is used up, the lighter one's is not.
@@ -848,7 +848,10 @@ class PensOnDeviceTest {
             fun lines(ar: Boolean) = JSONArray().also { a -> val say = listOf("In a turn the lift leans over with the wings." to "بالـ turn قوة الـ Lift بتميل مع الـ wings.", "At 45 degrees of bank the load factor is 1.41." to "على 45° من الـ bank الـ load factor بصير 1.41.", "In the Skyhawk, enter at ${if (ar) 95 else 90} knots." to "بالـ Skyhawk ادخل على 95 kt.")
                 for (k in 0 until (if (seen.count { it == "first" } > 1) 11 else 68)) a.put(JSONObject().put("t", "%d:%02d".format(k * 7 / 60, k * 7 % 60)).put("e", "%d:%02d".format((k * 7 + 6) / 60, (k * 7 + 6) % 60)).put("en", say[k % 3].first + " Part $k.").apply { if (ar) put("ar", say[k % 3].second) }) }
             val answer = when (kind) {
-                "first" -> { if ((0 until parts.length()).any { parts.getJSONObject(it).optJSONObject("inline_data")?.optString("mime_type") == "audio/mp4" }) sound++; JSONObject().put("lines", lines(false)).toString() }
+                "first" -> { if ((0 until parts.length()).any { parts.getJSONObject(it).optJSONObject("inline_data")?.optString("mime_type") == "audio/mp4" }) sound++
+                    // Not always in the shape asked for: once a bare list, once "nobody speaks", from the lighter model.
+                    when (seen.count { it == "first" }) { 2 -> lines(false).toString(); 3 -> "{\"lines\":[]}"; else -> JSONObject().put("lines", lines(false)).toString() } }
+                "pictures" -> "[{\"section\":0,\"fig\":\"P5-34\"},{\"section\":1,\"fig\":\"none\"}]"
                 "second" -> { pics = maxOf(pics, (0 until parts.length()).count { parts.getJSONObject(it).optJSONObject("inline_data")?.optString("mime_type") == "image/jpeg" }); JSONObject().put("lines", lines(true)).put("shows", JSONArray().put(JSONObject().put("t", "1:30").put("what", "load factor chart"))).toString() }
                 "sheet" -> sheet
                 else -> "{\"fixes\":[{\"path\":\"sections[0].h\",\"now\":\"What makes an airplane turn\",\"why\":\"\"},{\"path\":\"problems[2].steps[0].value\",\"now\":100}]}" }
@@ -887,6 +890,47 @@ class PensOnDeviceTest {
         assertEquals(VideoNotes.jobs.filter { it.set == set }.sumOf { count(VaultStore.fileOf(VaultStore.item(it.pdf)!!)) }, count(VaultStore.fileOf(all)))
         note("models: ${t.asked}"); assertTrue("a used share is not asked again: ${t.asked}", t.asked.count { it == "gemini-flash-latest" } <= 4)
         assertEquals("each video once", 2, VideoNotes.jobs.size)
-        ui { NotesActivity.read(list, all.id) }; rest(3500); shot("n31_pdf"); t.sock.close()
+        ui { NotesActivity.read(list, all.id) }; rest(3500); shot("n31_pdf")
+        // Notes printed in the older design, and without a picture, come anew from what is kept.
+        val d = File(ctx.filesDir, "notes/${items[1].id}"); val was = VideoNotes.jobs.first { it.id == items[1].id }.pdf; val before = t.seen.size
+        File(d, "sheet.json").let { f -> val o = JSONObject(f.readText()); val a = o.getJSONArray("sections"); for (i in 0 until a.length()) a.getJSONObject(i).put("fig", ""); f.writeText(o.toString()) }; File(d, "look.txt").delete(); File(d, "figs.ok").delete()
+        ui { VideoNotes.renew(ctx) }; fun two() = VideoNotes.jobs.first { it.id == items[1].id }
+        for (i in 0 until 160) { if (two().pdf != was && two().pdf.isNotEmpty() && two().state == VideoNotes.State.DONE) break; SystemClock.sleep(500) }
+        assertTrue("printed anew: ${two().state} ${two().step}", two().pdf != was); assertEquals("only the pictures were asked for", listOf("pictures"), t.seen.drop(before)); assertTrue("the old one is gone", VaultStore.item(was) == null)
+        assertTrue("its picture", com.tom_roush.pdfbox.pdmodel.PDDocument.load(VaultStore.fileOf(VaultStore.item(two().pdf)!!)).use { x -> com.tom_roush.pdfbox.text.PDFTextStripper().getText(x) }.contains("Figure 5-34")); t.sock.close()
+    }
+
+    /** A document read as an open book: two pages at a time, turned with the finger. */
+    @Test fun reader() {
+        prefs.edit().remove("book_view").commit()
+        fun make(name: String, n: Int) = VaultStore.downloadTarget(name).let { f -> val d = android.graphics.pdf.PdfDocument(); val pen = Paint().apply { textSize = 90f; color = Color.BLACK }; val small = Paint().apply { textSize = 13f }
+            for (i in 1..n) { val g = d.startPage(android.graphics.pdf.PdfDocument.PageInfo.Builder(420, 595, i).create()); g.canvas.drawText("$i", 180f, 200f, pen); for (k in 0..18) g.canvas.drawText("Line $k of page $i, long enough to look like a real one.", 40f, 260f + k * 16, small); d.finishPage(g) }
+            f.outputStream().use { d.writeTo(it) }; d.close(); ui { VaultStore.adopt(f, name, "application/pdf", null) } }
+        fun openPdf(id: String): PdfViewerActivity { ctx.startActivity(Intent(ctx, PdfViewerActivity::class.java).putExtra(Viewers.EXTRA_ID, id).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)); rest(1500); return now() as PdfViewerActivity }
+        fun label(t: String) = { v: View -> v.id == R.id.pageNumber && (v as android.widget.TextView).text.toString() == t }
+        val notes = make("Turns - Study notes.pdf", 7); openPdf(notes.id); val book = await<BookView>("the book", { it is BookView && it.isShown }); rest(2500)
+        assertEquals("two pages lie open", 2, book.per); await<View>("its pages", label("Pages 1–2 of 7")); val b = settled(book); shot("r01_book")
+        val y = b.exactCenterY(); val w = b.width()
+        // Held half way, both the page that goes and the one that comes are on the screen.
+        val down = SystemClock.uptimeMillis(); fun send(a: Int, x: Float) { val e = MotionEvent.obtain(down, SystemClock.uptimeMillis(), a, x, y, 0).apply { source = InputDevice.SOURCE_TOUCHSCREEN }; ins.uiAutomation.injectInputEvent(e, true); e.recycle() }
+        send(MotionEvent.ACTION_DOWN, b.left + w * .8f); for (k in 1..12) { send(MotionEvent.ACTION_MOVE, b.left + w * (.8f - k * .04f)); SystemClock.sleep(14) }; SystemClock.sleep(300); shot("r02_turning"); send(MotionEvent.ACTION_UP, b.left + w * .32f); rest(1200)
+        assertEquals("the next two", 2, book.first); await<View>("their numbers", label("Pages 3–4 of 7")); shot("r03_next")
+        drag(p(b.left + w * .5, y), p(b.left + w * .45, y)); rest(700); assertEquals("a small pull lets it fall back", 2, book.first)
+        drag(p(b.left + w * .3, y), p(b.left + w * .8, y)); rest(900); assertEquals("back", 0, book.first)
+        drag(p(b.left + w * .3, y), p(b.left + w * .8, y)); rest(900); assertEquals("it ends at the cover", 0, book.first)
+        drag(p(b.left + w * .5, b.top + b.height() * .7), p(b.left + w * .5, b.top + b.height() * .3)); rest(900); assertEquals("upwards turns too", 2, book.first)
+        // Closer with two fingers, then moved about without turning, then whole again.
+        fingers(p(b.left + w * .45, y) to p(b.left + w * .3, y), p(b.left + w * .55, y) to p(b.left + w * .7, y)); rest(900); assertTrue("closer", ui { book.zoomed() }); shot("r04_closer")
+        drag(p(b.left + w * .7, y), p(b.left + w * .4, y)); rest(500); assertEquals("it moves and does not turn", 2, book.first)
+        tap(p(b.left + w * .5, y)); SystemClock.sleep(60); tap(p(b.left + w * .5, y)); rest(700)
+        ui { book.fit() }; for (k in 1..3) { drag(p(b.left + w * .8, y), p(b.left + w * .3, y)); rest(900) }; assertEquals("the last page", 6, book.first); shot("r05_last")
+        // The page pressed long comes alone, is written on, and the book shows what was written.
+        ui { book.show(2) }; rest(1200); fingers(p(b.left + w * .7, y) to p(b.left + w * .7, y), steps = 1, hold = 900); rest(1800); assertTrue("one page", ui { !book.isShown }); await<View>("page 4", label("Page 4 of 7")); shot("r06_alone")
+        val act = now() as PdfViewerActivity; ui { act.onBackPressedDispatcher.onBackPressed() }; rest(1200); assertTrue("Back opens the book", ui { book.isShown })
+        ui { act.javaClass.getDeclaredMethod("startWriting").apply { isAccessible = true }.invoke(act) }; rest(1500); assertTrue("writing is on one page", ui { !book.isShown })
+        pen(listOf(p(b.left + w * .45, y), p(b.left + w * .5, y + 20), p(b.left + w * .55, y - 20))); rest(600); ui { act.javaClass.getDeclaredMethod("stopWriting").apply { isAccessible = true }.invoke(act) }; rest(1500); assertTrue("the book again", ui { book.isShown }); shot("r07_written")
+        // Any other document opens as it always did, until its book button is pressed.
+        val other = make("Handbook.pdf", 5); val a2 = openPdf(other.id); rest(1200); await<View>("one page of the handbook", label("Page 1 of 5")); shot("r08_other")
+        ui { a2.javaClass.getDeclaredMethod("toggleBook").apply { isAccessible = true }.invoke(a2) }; rest(1800); await<View>("the handbook open", label("Pages 1–2 of 5")); shot("r09_other_book"); prefs.edit().remove("book_view").commit()
     }
 }

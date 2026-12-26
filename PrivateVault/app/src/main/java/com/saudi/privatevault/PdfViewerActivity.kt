@@ -76,6 +76,79 @@ class PdfViewerActivity : BaseActivity(), NeonHost {
     @OptIn(ExperimentalCoroutinesApi::class)
     private val linkThread = Dispatchers.IO.limitedParallelism(1)
 
+    // ---- the open book: two pages side by side that are turned with the finger ----
+
+    private var book: BookView? = null
+    /** The pilot's choice for this document; [single] is one page for a while, to write on or select from. */
+    private var asBook = false
+    private var single = false
+    private fun booking() = book != null && asBook && !single && !writing
+
+    private val backToBook = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() { if (writing) stopWriting() else { single = false; isEnabled = false; show() } }
+    }
+
+    private fun setUpBook(count: Int, notes: Boolean) {
+        if (count < 2 || tvHint != null) return
+        val v = BookView(this); v.count = count
+        // Study notes are read as a book; any other document once the pilot asks for it.
+        asBook = VaultLock.prefs(this).let { if (it.contains("book_view")) it.getBoolean("book_view", false) else notes }
+        b.root.addView(v, b.root.indexOfChild(b.page) + 1, android.widget.FrameLayout.LayoutParams(-1, -1)); v.visibility = View.GONE
+        v.paint = { first, per, w, h, done -> lifecycleScope.launch { done(withContext(pdfThread) { spread(first, per, w, h) }) } }
+        v.marksOn = { marks.on(it) }
+        v.ribbonOn = { p -> bookmarks.firstOrNull { it.page == p }?.let { BookmarkGroups.color(this, it.group) } }
+        v.onTurned = { pageIndex = it; labels() }
+        v.onSwipe = { v.turn(it) }
+        v.onTapAt = { x, y -> v.pageAt(x, y)?.let { (p, fx, fy) -> tapped(p, fx, fy) } ?: toggleChrome() }
+        // Words are chosen, and written on, on the page alone.
+        v.onLongPress = { x, y -> v.pageOnScreen(x, y)?.let { alone(it.first) } }
+        book = v; applyMode(ReadingMode.current(this))
+        b.toolbar.menu.findItem(R.id.v_book).isVisible = true
+        onBackPressedDispatcher.addCallback(this, backToBook)
+    }
+
+    /** Pages side by side in one picture; a page the document has not is left empty. */
+    private fun spread(first: Int, per: Int, w: Int, h: Int): Bitmap? {
+        val r = renderer ?: return null; var k = 1f
+        while (k > 0.3f) try {
+            val pw = (w * k).toInt().coerceAtLeast(1); val ph = (h * k).toInt().coerceAtLeast(1)
+            val out = Bitmap.createBitmap(pw * per, ph, Bitmap.Config.ARGB_8888); val c = android.graphics.Canvas(out)
+            val white = android.graphics.Paint().apply { color = Color.WHITE }
+            for (i in 0 until per) { if (first + i >= r.pageCount) break
+                c.drawRect(i * pw.toFloat(), 0f, (i + 1) * pw.toFloat(), ph.toFloat(), white)
+                r.openPage(first + i).use { p -> val f = minOf(pw / p.width.toFloat(), ph / p.height.toFloat())
+                    val m = android.graphics.Matrix().apply { setScale(f, f); postTranslate(i * pw + (pw - p.width * f) / 2f, (ph - p.height * f) / 2f) }
+                    p.render(out, android.graphics.Rect(i * pw, 0, (i + 1) * pw, ph), m, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY) } }
+            return out
+        } catch (e: OutOfMemoryError) { System.gc(); k /= 1.6f } catch (e: Exception) { return null }
+        return null
+    }
+
+    /** One page of the book by itself; Back or the book's button opens the book again. */
+    private fun alone(page: Int) {
+        pageIndex = page; single = true; backToBook.isEnabled = true; show()
+        Toast.makeText(this, R.string.book_single, Toast.LENGTH_SHORT).show()
+    }
+
+    private fun toggleBook() {
+        if (asBook && !single) { asBook = false } else { asBook = true; single = false }
+        backToBook.isEnabled = false
+        VaultLock.prefs(this).edit().putBoolean("book_view", asBook).apply()
+        show()
+    }
+
+    /** The page numbers, the slider and the arrows, for one page or two. */
+    private fun labels() {
+        val count = renderer?.pageCount ?: return; val v = book?.takeIf { booking() }
+        val from = if (v == null) pageIndex else pageIndex - pageIndex % v.per; val to = minOf(count - 1, from + (v?.per ?: 1) - 1)
+        b.pageNumber.text = if (to > from) getString(R.string.pages_of, from + 1, to + 1, count) else getString(R.string.page_of, from + 1, count)
+        b.prev.isEnabled = from > 0; b.next.isEnabled = to < count - 1
+        if (count >= 2) b.pageSlider.value = (pageIndex + 1).toFloat()
+        b.toolbar.menu.findItem(R.id.v_book)?.setTitle(if (v != null) R.string.book_single else R.string.book_view)
+        v?.pins = bubbleList().let { a -> (0 until a.length()).mapNotNull { a.optJSONObject(it) }.groupBy({ it.optInt("p") }) { floatArrayOf(it.optDouble("x").toFloat(), it.optDouble("y").toFloat()) } }
+        refreshBookmark()
+    }
+
     private val backToLink = object : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() {
             val prev = history.removeAt(history.size - 1)
@@ -112,6 +185,7 @@ class PdfViewerActivity : BaseActivity(), NeonHost {
                 R.id.v_contents -> showContents()
                 R.id.v_goto -> askPage()
                 R.id.v_write -> startWriting()
+                R.id.v_book -> toggleBook()
                 R.id.v_bookmark -> toggleBookmark()
                 R.id.v_bookmarks -> showBookmarks()
                 R.id.v_ai -> askAssistant(null)
@@ -154,13 +228,14 @@ class PdfViewerActivity : BaseActivity(), NeonHost {
         // The book last opened, for "Continue reading" on the TV's home.
         VaultLock.prefs(this).edit().putString("last_book", itemId).apply()
         if (Tv.isTv(this)) setUpTv()
-        b.prev.setOnClickListener { go(pageIndex - 1) }
-        b.next.setOnClickListener { go(pageIndex + 1) }
+        b.prev.setOnClickListener { if (booking()) book?.turn(-1) else go(pageIndex - 1) }
+        b.next.setOnClickListener { if (booking()) book?.turn(1) else go(pageIndex + 1) }
         b.pageNumber.setOnClickListener { askPage() }
         b.page.onSwipe = { dir -> go(pageIndex + dir) }
         b.page.onTapAt = { x, y -> tapped(x, y) }
         b.toolbar.menu.findItem(R.id.v_goto).isVisible = true
         setUpSlider(count)
+        setUpBook(count, item.name.contains("study notes", true))
         b.bookmarkStrip.trackInset = b.pageSlider.trackSidePadding.toFloat()
         b.bookmarkStrip.onPick = { jump(it) }
         b.page.post { show() }
@@ -202,6 +277,7 @@ class PdfViewerActivity : BaseActivity(), NeonHost {
     private fun applyMode(mode: ReadingMode) {
         b.page.colorFilter = mode.pageFilter()
         b.page.setBackgroundColor(if (mode == ReadingMode.NORMAL) 0xFF9E9E9E.toInt() else mode.background)
+        book?.let { it.colorFilter = mode.pageFilter(); it.setBackgroundColor(if (mode == ReadingMode.NORMAL) 0xFF9E9E9E.toInt() else mode.background); it.invalidate() }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -277,15 +353,29 @@ class PdfViewerActivity : BaseActivity(), NeonHost {
         }
     }
 
+    private var shaped = false
+
     private fun show() {
         val r = renderer ?: return
         val count = r.pageCount
         pageIndex = pageIndex.coerceIn(0, count - 1)
         val index = pageIndex
+        val open = booking()
+        book?.visibility = if (open) View.VISIBLE else View.GONE; b.page.visibility = if (open) View.INVISIBLE else View.VISIBLE
+        if (open) { val v = book!!
+            shownIndex = -1; stopGps()
+            // The shape of the first page is the shape of the book.
+            if (!shaped) lifecycleScope.launch {
+                withContext(pdfThread) { try { renderer?.openPage(0)?.use { it.height.toFloat() / it.width } } catch (e: Exception) { null } }?.let { v.shape = it }
+                shaped = true; if (booking()) { v.show(pageIndex); labels() }
+            } else v.post { if (booking()) { v.show(pageIndex); labels() } }
+            return
+        }
         b.pageNumber.text = getString(R.string.page_of, index + 1, count)
         b.prev.isEnabled = index > 0
         b.next.isEnabled = index < count - 1
         if (count >= 2) b.pageSlider.value = (index + 1).toFloat()
+        b.toolbar.menu.findItem(R.id.v_book)?.setTitle(if (booking()) R.string.book_single else R.string.book_view)
         // Render at twice the screen width so text stays sharp when zoomed in.
         // A TV (little memory, seen from afar) gets a page one and a half times its width; a phone twice.
         val tv = tvHint != null
@@ -390,18 +480,20 @@ class PdfViewerActivity : BaseActivity(), NeonHost {
     }
 
     private fun tapped(x: Float, y: Float) {
+        if (shownIndex != pageIndex || shownWidth <= 0) toggleChrome() else tapped(shownIndex, x / shownWidth, y / (shownWidth * b.page.aspect()))
+    }
+
+    /** A tap on a page, as parts of its width and height. */
+    private fun tapped(index: Int, fx: Float, fy: Float) {
         val l = links
-        val index = shownIndex
-        if (l == null || index != pageIndex || shownWidth <= 0) {
+        if (l == null) {
             toggleChrome()
             return
         }
-        val width = shownWidth
         lifecycleScope.launch {
             val pageLinks = withContext(linkThread) { l.linksOn(index) } ?: return@launch
-            val scale = width / pageLinks.width
-            val px = x / scale
-            val py = y / scale
+            val px = fx * pageLinks.width
+            val py = fy * pageLinks.width * (if (booking()) book!!.shape else b.page.aspect())
             // A little slack around each link, as fingers are wider than the text.
             val slack = 6f
             val hit = pageLinks.links.firstOrNull {
@@ -782,7 +874,9 @@ class PdfViewerActivity : BaseActivity(), NeonHost {
     }
 
     private fun startWriting() {
+        val was = booking(); if (was) pageIndex = book!!.touched.coerceAtLeast(0)
         writing = true
+        if (was) show()
         setChrome(false)
         b.penBar.visibility = View.VISIBLE
         pick(if (b.page.tool == Tool.HAND) Tool.PEN else b.page.tool)
@@ -793,6 +887,7 @@ class PdfViewerActivity : BaseActivity(), NeonHost {
         b.page.tool = Tool.HAND
         b.penBar.visibility = View.GONE
         setChrome(true)
+        if (booking()) show()
     }
 
     private fun pick(tool: Tool, quiet: Boolean = false) {
@@ -1405,7 +1500,7 @@ class PdfViewerActivity : BaseActivity(), NeonHost {
 
     private fun refreshBookmark() {
         val here = bookmarks.firstOrNull { it.page == pageIndex }
-        b.page.bookmarked = here != null
+        b.page.bookmarked = here != null; book?.invalidate()
         if (here != null) b.page.ribbonColor = BookmarkGroups.color(this, here.group)
         b.toolbar.menu.findItem(R.id.v_bookmark)?.setIcon(if (here != null) R.drawable.ic_bookmark_on else R.drawable.ic_bookmark)
         b.bookmarkStrip.set(
@@ -1604,6 +1699,8 @@ class PdfViewerActivity : BaseActivity(), NeonHost {
             val page = hits.getOrNull(pos)?.first ?: return@setOnItemClickListener
             dialog.dismiss()
             b.page.find = q
+            // The words found are lit on the page by itself.
+            if (booking()) { single = true; backToBook.isEnabled = true }
             jump(page)
         }
         val needle = q.lowercase()

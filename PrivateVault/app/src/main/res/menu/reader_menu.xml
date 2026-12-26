@@ -12,6 +12,12 @@
         android:title="@string/bm_toggle"
         app:showAsAction="always" />
     <item
+        android:id="@+id/v_book"
+        android:icon="@drawable/ic_book_open"
+        android:title="@string/book_view"
+        android:visible="false"
+        app:showAsAction="always" />
+    <item
         android:id="@+id/v_ai"
         android:title="@string/ai_title"
         app:showAsAction="never" />

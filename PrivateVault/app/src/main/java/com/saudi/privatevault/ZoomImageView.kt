@@ -108,6 +108,15 @@ open class ZoomImageView @JvmOverloads constructor(
         onFitted?.invoke()
     }
 
+    /** The same picture, larger or smaller, put in its place without the page moving on the screen. */
+    protected fun swapBitmap(bm: Bitmap) {
+        val was = drawable?.intrinsicWidth ?: 0
+        if (was <= 0) { setImageBitmap(bm); return }
+        super.setImageBitmap(bm)
+        val k = was / bm.width.toFloat()
+        m.preScale(k, k); minScale *= k; imageMatrix = m
+    }
+
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
         fit()

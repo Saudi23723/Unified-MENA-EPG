@@ -136,7 +136,7 @@ object NoteSheet {
         }
 
         list(s, "problems").takeIf { it.isNotEmpty() }?.let { ps ->
-            b.append("<section><h2>Worked problems</h2><p class=cap>The app worked out every line of these again itself.</p>")
+            b.append("<section><h2>Worked problems</h2><p class=cap style='break-after:avoid'>The app worked out every line of these again itself.</p>")
             ps.forEachIndexed { i, x -> b.append("<div class=pb><p><b class=no>${i + 1}</b>${en(x.optString("q"))}${chip(x.optDouble("t"))}</p>")
                 val st = list(x, "steps")
                 st.forEachIndexed { j, y -> val v = NoteMath.of(y.optString("expr")) ?: return@forEachIndexed
@@ -187,15 +187,15 @@ object NoteSheet {
     }
 
     private val CSS = listOf(400, 600, 700).joinToString("") { w -> "@font-face{font-family:Plex;font-weight:$w;src:url(arabic$w.woff2);unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF}@font-face{font-family:Plex;font-weight:$w;src:url(latin$w.woff2)}" } + """
-@page{size:A4;margin:13mm 14mm 15mm}*{box-sizing:border-box}body{margin:0;font:10.6pt/1.5 Plex,sans-serif;color:#16202c;-webkit-print-color-adjust:exact}
-h1{font-size:28pt;line-height:1.1;margin:0;font-weight:700;letter-spacing:-.02em}h2{font-size:16pt;margin:0 0 2.5mm;font-weight:700;color:#0d3b78;line-height:1.25;break-after:avoid}
-.hero{padding:9mm 10mm 8mm;border-radius:5mm;margin-bottom:6mm;background:linear-gradient(120deg,#0b1a33,#153a6b 60%,#1f6fc4);color:#fff}.hero p{margin:3mm 0 0;font-size:11.5pt;color:#dbe8f7}.har{line-height:1.7}
+@page{size:A5;margin:10mm 10mm 12.5mm}*{box-sizing:border-box}body{margin:0;font:10.6pt/1.5 Plex,sans-serif;color:#16202c;-webkit-print-color-adjust:exact}
+h1{font-size:22pt;line-height:1.1;margin:0;font-weight:700;letter-spacing:-.02em}h2{font-size:14.5pt;margin:0 0 2mm;font-weight:700;color:#0d3b78;line-height:1.25;break-after:avoid}
+.hero{padding:7mm 7mm 6mm;border-radius:4mm;margin-bottom:5mm;background:linear-gradient(120deg,#0b1a33,#153a6b 60%,#1f6fc4);color:#fff}.hero p{margin:2.5mm 0 0;font-size:10.6pt;color:#dbe8f7}.har{line-height:1.7}
 .tag{display:inline-block;font-size:9pt;font-weight:600;background:#ffffff26;border-radius:20px;padding:1mm 3.5mm;margin:0 2mm 3mm 0}
 .t{font-size:8.6pt;font-weight:600;color:#8a4b00;background:#ffe9c7;border-radius:20px;padding:.5mm 2.6mm;white-space:nowrap;vertical-align:middle}
 .ar{font-size:11pt;line-height:1.75;color:#24405f;background:#eef5fd;border-radius:3mm;padding:2.6mm 4mm;margin:2.5mm 0 0;break-inside:avoid}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:7mm;align-items:start}figure{margin:0 0 1mm;break-inside:avoid}img{display:block;width:100%;border-radius:2.5mm}.two img{width:auto;max-width:100%;max-height:78mm;margin:0 auto}.k{break-inside:avoid}.tall img,.two .tall img{width:auto;max-width:100%;max-height:105mm;margin:0 auto}figcaption,.cap{font-size:8.3pt;color:#5d6b7e;margin-top:1.2mm}
-.n{display:grid;gap:3mm;margin:0 0 6mm;break-inside:avoid}.n div{background:#f3f6fa;border-radius:3mm;padding:3mm 3.5mm;font-size:9pt;color:#5a6a7e}.n b{display:block;font-size:15pt;line-height:1.25;color:#0d3b78}
-section{margin-bottom:6.5mm}p{margin:0 0 2mm;orphans:3;widows:3}mark{background:#fff08a;color:inherit;padding:.2mm .8mm;border-radius:1mm;-webkit-box-decoration-break:clone}
+.two figure{margin-top:2mm}figure{margin:0 0 1mm;break-inside:avoid}img{display:block;width:100%;border-radius:2.5mm}.two img{width:auto;max-width:100%;max-height:74mm;margin:0 auto}.k{break-inside:avoid}.tall img,.two .tall img{width:auto;max-width:100%;max-height:105mm;margin:0 auto}figcaption,.cap{font-size:8.3pt;color:#5d6b7e;margin-top:1.2mm}
+.n{display:grid;gap:2.5mm;margin:0 0 5mm;break-inside:avoid}.n div{background:#f3f6fa;border-radius:3mm;padding:3mm 3.5mm;font-size:9pt;color:#5a6a7e}.n b{display:block;font-size:13pt;line-height:1.25;color:#0d3b78}
+section{margin-bottom:5.5mm}p{margin:0 0 2mm;orphans:3;widows:3}mark{background:#fff08a;color:inherit;padding:.2mm .8mm;border-radius:1mm;-webkit-box-decoration-break:clone}
 ol{margin:0;padding:0;list-style:none;counter-reset:s}ol li{counter-increment:s;position:relative;padding:0 0 2.6mm 10mm;break-inside:avoid}ol li:before{content:counter(s);position:absolute;left:0;top:.2mm;width:6.4mm;height:6.4mm;border-radius:50%;background:#1c5fb8;color:#fff;font-weight:600;font-size:9.5pt;text-align:center;line-height:6.4mm}
 .f{font-size:12.5pt;font-weight:600;color:#0d3b78;background:#f3f6fa;border-radius:3mm;padding:2.6mm 4mm;margin:1mm 0 3mm;break-inside:avoid}
 table{border-collapse:collapse;width:100%;margin:1mm 0 2mm}td,th{padding:1.9mm 2.6mm;text-align:left;border-bottom:1px solid #dfe6ee;vertical-align:top}th{color:#5a6a7e;font-size:9pt;font-weight:600}tr{break-inside:avoid}.g td{font-size:9.8pt}.g td:first-child{width:27%}td.ta{text-align:right;line-height:1.7;width:26%}.code{color:#1a7f42}
@@ -203,6 +203,6 @@ table{border-collapse:collapse;width:100%;margin:1mm 0 2mm}td,th{padding:1.9mm 2
 .st{display:grid;grid-template-columns:1fr auto;gap:5mm;padding:1.5mm 0;border-top:1px solid #edf1f6;font-size:10pt}.ex{font-weight:600;text-align:right}.an{color:#1a7f42;font-size:12pt}
 .w{background:#fdeeec;border-radius:3mm;padding:3.2mm 4.5mm 1.6mm;margin-bottom:3mm;break-inside:avoid}.src{color:#8a4a42;font-size:8.8pt}
 .q{background:#fff7ea;border-radius:3mm;padding:3mm 4.5mm;margin-bottom:2.6mm;break-inside:avoid}.q b{color:#8a4b00}.as p{font-size:9.8pt;margin-bottom:1.2mm}
-.tr{break-before:page}.l{display:grid;grid-template-columns:15mm 1fr 1fr;gap:4mm;padding:1.8mm 0;border-top:1px solid #edf1f6;font-size:9pt;line-height:1.5;break-inside:avoid}.l .t{align-self:start;justify-self:start;font-size:8pt}.la{line-height:1.75;color:#24405f}u{text-decoration:underline dotted #d0342c 1.5px;text-underline-offset:2px}
+.tr{break-before:page}.l{display:grid;grid-template-columns:12mm 1fr 1fr;gap:3mm;padding:1.8mm 0;border-top:1px solid #edf1f6;font-size:9pt;line-height:1.5;break-inside:avoid}.l .t{align-self:start;justify-self:start;font-size:8pt}.la{line-height:1.75;color:#24405f}u{text-decoration:underline dotted #d0342c 1.5px;text-underline-offset:2px}
 """
 }

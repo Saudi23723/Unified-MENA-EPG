@@ -22,7 +22,7 @@ import java.io.File
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
-/** A page of the notes to an A4 PDF, its pages numbered; and several of them to one. Off the main thread. */
+/** A page of the notes to a PDF with the pages of a book (A5), its pages numbered; and several of them to one. Off the main thread. */
 object NotePrinter {
     @SuppressLint("SetJavaScriptEnabled")
     fun print(ctx: Context, html: String, title: String, out: File) {
@@ -32,11 +32,11 @@ object NotePrinter {
         main.post {
             try {
                 val w = WebView(ctx.applicationContext); web = w; w.settings.javaScriptEnabled = true
-                w.layout(0, 0, 1100, 1556)
+                w.layout(0, 0, 800, 1132)
                 fun go() = try {
-                    // Margins in thousandths of an inch: 13 mm at the top and sides, a little more below for the number.
-                    val how = PrintAttributes.Builder().setMediaSize(PrintAttributes.MediaSize.ISO_A4).setResolution(PrintAttributes.Resolution("pdf", "pdf", 300, 300))
-                        .setMinMargins(PrintAttributes.Margins(530, 510, 530, 590)).setColorMode(PrintAttributes.COLOR_MODE_COLOR).build()
+                    // Margins in thousandths of an inch: 10 mm at the top and sides, a little more below for the number.
+                    val how = PrintAttributes.Builder().setMediaSize(PrintAttributes.MediaSize.ISO_A5).setResolution(PrintAttributes.Resolution("pdf", "pdf", 300, 300))
+                        .setMinMargins(PrintAttributes.Margins(395, 395, 395, 490)).setColorMode(PrintAttributes.COLOR_MODE_COLOR).build()
                     NotePdf.write(w.createPrintDocumentAdapter(title), how, fd) { end(it) }
                 } catch (e: Throwable) { end("${e.javaClass.simpleName} ${e.message}") }
                 w.webViewClient = object : WebViewClient() {
