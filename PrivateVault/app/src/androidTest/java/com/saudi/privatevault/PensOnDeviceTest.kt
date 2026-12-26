@@ -271,14 +271,11 @@ class PensOnDeviceTest {
         view("notes") { NoteCanvas(ctx, NoteBook.create(ctx, NoteBook.Style.BLANK, "t")) }
         view("notes highlighter") { NoteCanvas(ctx, NoteBook.create(ctx, NoteBook.Style.BLANK, "t")).apply { tool = NotePad.Tool.HIGHLIGHTER } }
         view("neon") { NeonLayer(ctx, false) }
-        view("airport diagram") { DiagramSketch(ctx, Bitmap.createBitmap(9, 9, Bitmap.Config.ARGB_8888)) { _, _ -> null } }
-        view("airport diagram highlighter") { DiagramSketch(ctx, Bitmap.createBitmap(9, 9, Bitmap.Config.ARGB_8888)) { _, _ -> null }.apply { tool = DiagramSketch.Tool.HIGHLIGHT } }
-        view("rules") { InkLayer(ctx, File(ctx.cacheDir, "z1.json")).apply { tool = InkLayer.Tool.PEN } }
-        view("rules highlighter") { InkLayer(ctx, File(ctx.cacheDir, "z2.json")).apply { tool = InkLayer.Tool.HIGHLIGHT } }
+        view("rules and airport") { AnnotatedPageView(ctx).apply { flat = true; tool = Tool.PEN } }
+        view("rules and airport highlighter") { AnnotatedPageView(ctx).apply { flat = true; tool = Tool.HIGHLIGHT; straightMarker = false; size = 0.012f } }
         view("signature") { SignaturePad(act) }
         for (t in listOf(InkSheet.Tool.PEN, InkSheet.Tool.PENCIL, InkSheet.Tool.MARKER, InkSheet.Tool.NEON)) view("sheet and map $t") { InkSheet(ctx).apply { tool = t } }
         view("PDF") { AnnotatedPageView(ctx).apply { setImageBitmap(Bitmap.createBitmap(1400, 1000, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.WHITE) }); tool = Tool.PEN } }
-        view("PDF, lines made straight") { AnnotatedPageView(ctx).apply { setImageBitmap(Bitmap.createBitmap(1400, 1000, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.WHITE) }); tool = Tool.PEN; straighten = true } }
         view("cards") { val c = Class.forName("com.saudi.privatevault.SketchCards\$InkLayer"); (c.getDeclaredConstructor(android.content.Context::class.java).apply { isAccessible = true }.newInstance(ctx) as View)
             .also { v -> c.getDeclaredField("tool").apply { isAccessible = true }.setInt(v, 1); c.getDeclaredField("on").apply { isAccessible = true }.setBoolean(v, true) } }
         val map = ui { org.osmdroid.views.MapView(ctx).apply { layout(0, 0, 1400, 1000); controller.setZoom(9.0); controller.setCenter(org.osmdroid.util.GeoPoint(36.0, -115.0)) } }
