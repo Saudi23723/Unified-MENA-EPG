@@ -1396,14 +1396,6 @@
     <display-name lang="ar">الرابعة قرآن</display-name>
     <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/main/logos/alrabiaa_quran.png" />
   </channel>
-  <programme start="20261225143000 +0000" stop="20261225162000 +0000" channel="beIN4K.qa">
-    <title lang="en">Chelsea vs Aston Villa - English Premier League 2026/2027</title>
-    <desc lang="en">All 380 fixtures from the English premier league are live and exclusive only on beIN SPORTS with a choice of Arabic or English commentary.
-The 2026–27 season consists of 33 weekend and five midweek rounds of matches.
-Arsenal are the defending Champions.</desc>
-    <category lang="ar">الدوري الإنجليزي الممتاز</category>
-    <category lang="en">English Premier League</category>
-  </programme>
   <programme start="20261225162000 +0000" stop="20261225182000 +0000" channel="beIN4K.qa">
     <title lang="en">F1 Abu Dhabi Grand Prix - 2026 - Main Race</title>
     <desc lang="en">24 Grand Prix from the Formula 1 Season are live and exclusive only on beIN.
@@ -2403,12 +2395,6 @@ Held across a spectacular city course with closed roads and iconic landmarks, th
     <desc lang="en">Athletics UTMB World Series 2026, is a world series for trail run racing between the famous cities around the world, top stars are among the participants.</desc>
     <category lang="ar">ألعاب القوى</category>
     <category lang="en">Athletics</category>
-  </programme>
-  <programme start="20261225160000 +0000" stop="20261225163000 +0000" channel="beINSports1.qa">
-    <title lang="en">Zamalek vs Young Africans - CAF Champions League 2026/27 MD3</title>
-    <desc lang="en">Live and exclusive on beIN, the 2026–27 CAF Champions League is Africa's premier football club tournament. Mamelodi Sundowns, from South Africa, are the defending champions.</desc>
-    <category lang="ar">دوري أبطال أفريقيا</category>
-    <category lang="en">CAF Champions league</category>
   </programme>
   <programme start="20261225163000 +0000" stop="20261225170000 +0000" channel="beINSports1.qa">
     <title lang="en">Club Africain vs MC Alger - CAF Champions League 2026/27 MD3</title>
@@ -4795,12 +4781,6 @@ Arsenal are the defending Champions.</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20261225143200 +0000" stop="20261225163000 +0000" channel="beINSports4.qa">
-    <title lang="en">Rennes vs Strasbourg - French Ligue 1 2026/2027 - Week 8</title>
-    <desc lang="en">All 306 matches from the Ligue 1 2026 – 2027 season are live and exclusive only on beIN SPORTS. Paris Saint-Germain are the defending Champions having secured their historic 14th top-flight title last season.</desc>
-    <category lang="ar">الدوري الفرنسي</category>
-    <category lang="en">French League - Ligue 1</category>
-  </programme>
   <programme start="20261225163000 +0000" stop="20261225170000 +0000" channel="beINSports4.qa">
     <title lang="en">Ligue 1 Show - 2026/2027</title>
     <desc lang="en">All of the greatest moments from a weekend full of action in Ligue 1, with reviews of table and results. Also discusses players of the week, best play, best save, worst blooper, who is in the hot seat, and who was the revelation of the round.</desc>
@@ -5506,6 +5486,12 @@ Arsenal are the defending Champions.</desc>
   <programme start="20270101143000 +0000" stop="20270101161500 +0000" channel="beINSports4.qa">
     <title lang="en">Paris Saint-Germain vs Paris FC - French Ligue 1 2026/2027 - Week 14</title>
     <desc lang="en">Paris SG have lost their last two matches against Paris FC in all competitions  and could suffer three consecutive defeats against the same French side for the first time under QSI ownership. Marseille were the last team to achieve this feat against them, between March 2009 and February 2010. Paris SG could win their 11th consecutive Ligue 1 match,</desc>
+    <category lang="ar">الدوري الفرنسي</category>
+    <category lang="en">French League - Ligue 1</category>
+  </programme>
+  <programme start="20270101161500 +0000" stop="20270101180000 +0000" channel="beINSports4.qa">
+    <title lang="en">Nice vs Lens - French Ligue 1 2026/2027 - Week 14</title>
+    <desc lang="en">There have been 14 goalless draws in 96 Ligue 1 meetings between Nice and Lens with only three fixtures seeing more 0-0 draws in the history of the competition: Metz vs Nantes, Lens vs Monaco  and Bordeaux vs Marseille. Nice are unbeaten in their last 10 home Ligue 1 matches against Lens, their longest such run against the Sang et Or in the top fli</desc>
     <category lang="ar">الدوري الفرنسي</category>
     <category lang="en">French League - Ligue 1</category>
   </programme>
@@ -6411,9 +6397,9 @@ Seoul World Cup Stadium Stadium</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20261225160000 +0000" stop="20261225163000 +0000" channel="beINSports6.qa">
-    <title lang="en">Best Of beIN World Cup</title>
-    <desc lang="en">all the best moments of beIN’s coverage for the FIFA World Cup 2026</desc>
+  <programme start="20270101161500 +0000" stop="20270101164500 +0000" channel="beINSports5.qa">
+    <title lang="en">Al Hilal vs Shabab Al Ahli - AFC Champions League Elite 2026/2027 - MD 4</title>
+    <desc lang="en">Following a goalless draw in their most recent AFC Champions League Elite clash, Al-Hilal will look to keep consecutive clean sheets against Shabab Al Ahli for the first time in the competition, while also trying to avoid going goalless against them in back-to-back games; in fact, they have lost just two of their 12 meetings with Shabab Al Ahli  in</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
@@ -7125,11 +7111,6 @@ Arsenal are the defending Champions.</desc>
     <desc lang="en">Live and exclusive on beIN, the 2026–27 CAF Champions League is Africa's premier football club tournament. Mamelodi Sundowns, from South Africa, are the defending champions.</desc>
     <category lang="ar">دوري أبطال أفريقيا</category>
     <category lang="en">CAF Champions league</category>
-  </programme>
-  <programme start="20261225135000 +0000" stop="20261225163000 +0000" channel="beINSports7.qa">
-    <title lang="en">Tourcoing vs Toulouse - Alterna Volstar Volleyball French league 2026</title>
-    <category lang="ar">الكرة الطائرة</category>
-    <category lang="en">Volleyball</category>
   </programme>
   <programme start="20261225163000 +0000" stop="20261225182200 +0000" channel="beINSports7.qa">
     <title lang="en">Premier Padel - Tour Finals 2026 - Sofia Araujo / Marta Ortega Gallego vs Tamara Icardo Alcorisa / C</title>
@@ -8130,12 +8111,6 @@ The world’s best players return to the clay courts of Paris for the 125th edit
     <category lang="ar">الدوري الأميركي لكرة السلة</category>
     <category lang="en">Basketball - NBA</category>
   </programme>
-  <programme start="20261225160000 +0000" stop="20261225163000 +0000" channel="beINSports9.qa">
-    <title lang="en">HL – Opening Ceremony for H.H.THE Father Amirs prix 2026</title>
-    <desc lang="en">A major international championship with 240 male and female riders from elite levels, representing 32 countries.</desc>
-    <category lang="ar">الفروسية</category>
-    <category lang="en">Equestrian</category>
-  </programme>
   <programme start="20261225163000 +0000" stop="20261225181500 +0000" channel="beINSports9.qa">
     <title lang="en">Longines Global Champions Tour - Cannes  Jumping - Round 1 Competition Team</title>
     <desc lang="en">The Longines Global Champions Tour 2026 is a premier international show jumping series featuring the world’s top horse-and-rider combinations. The season spans 17 stages across four continents, with riders competing for individual championship points at each Grand Prix. The tour also features the Global Champions League, bringing elite teams togeth</desc>
@@ -8459,11 +8434,6 @@ The world’s best players return to the clay courts of Paris for the 125th edit
     <desc lang="en">The Longines Global Champions Tour brings together the world's leading show-jumping riders and horses for a spectacular season of elite equestrian competition across iconic destinations worldwide. Combining speed, precision, skill and exceptional horsemanship, the tour features thrilling individual and team events, as competitors battle for valuabl</desc>
     <category lang="ar">الفروسية</category>
     <category lang="en">Equestrian</category>
-  </programme>
-  <programme start="20261225160000 +0000" stop="20261225163000 +0000" channel="beINSportsEn1.qa">
-    <title lang="en">EFL Highlights 2026/27 | E22</title>
-    <category lang="ar">مسلسلات</category>
-    <category lang="en">Series</category>
   </programme>
   <programme start="20261225163000 +0000" stop="20261225170000 +0000" channel="beINSportsEn1.qa">
     <title lang="en">EN EPL Preview 2026/27 | E17</title>
@@ -9391,12 +9361,6 @@ Arsenal are the defending Champions.</desc>
     <category lang="ar">دوري البطولة الإنجليزية - الدرجة الأولى</category>
     <category lang="en">Live</category>
     <category lang="en">English League - Championship</category>
-  </programme>
-  <programme start="20261225153000 +0000" stop="20261225163000 +0000" channel="beINSportsEn2.qa">
-    <title lang="en">Wimbledon 2026 Official Film</title>
-    <desc lang="en">All the stories from the 139th edition of the most prestigious grass court tennis tournament in the world.</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Sports General</category>
   </programme>
   <programme start="20261225163000 +0000" stop="20261225180000 +0000" channel="beINSportsEn2.qa">
     <title lang="en">New York vs Cleveland - NBA Season - 2026</title>
@@ -12284,19 +12248,6 @@ Covering everything from prototypes to endurance racing, karting to airplanes an
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20261225160000 +0000" stop="20261225161500 +0000" channel="beINSportsNews.qa">
-    <title lang="en">Al Jawla  - Live Studio ‎• Live 🔵‎</title>
-    <desc lang="en">Al Jawla covers the latest news and stories from sporting events across the planet. Including latest results and latest scores from the most recent games taking place. This daily look at the latest stories provides a fast paced update to sporting events.</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Live</category>
-    <category lang="en">Sports General</category>
-  </programme>
-  <programme start="20261225161500 +0000" stop="20261225163000 +0000" channel="beINSportsNews.qa">
-    <title lang="en">The summary 1 - 25/12/26</title>
-    <desc lang="en">'"Daily Highlights" is a brief highlight of the previous days action. A look at the goals and talking points that have taken place in the world of sport.</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Sports General</category>
-  </programme>
   <programme start="20261225163000 +0000" stop="20261225170000 +0000" channel="beINSportsNews.qa">
     <title lang="en">Special Interview  - 25/12/26</title>
     <desc lang="en">A  daily Special Interview related to an important issue of the day. The interview offers the background and insight into the issue chosen from the world of sport.</desc>
@@ -14301,6 +14252,18 @@ Covering everything from prototypes to endurance racing, karting to airplanes an
     <desc lang="en">Al Jawla covers the latest news and stories from sporting events across the planet. Including latest results and latest scores from the most recent games taking place. This daily look at the latest stories provides a fast paced update to sporting events.</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Live</category>
+    <category lang="en">Sports General</category>
+  </programme>
+  <programme start="20270101161500 +0000" stop="20270101163000 +0000" channel="beINSportsNews.qa">
+    <title lang="en">The summary 1 - 1/01/27</title>
+    <desc lang="en">'"Daily Highlights" is a brief highlight of the previous days action. A look at the goals and talking points that have taken place in the world of sport.</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
+  <programme start="20270101163000 +0000" stop="20270101164500 +0000" channel="beINSportsNews.qa">
+    <title lang="en">Special Interview  - 1/01/27</title>
+    <desc lang="en">A  daily Special Interview related to an important issue of the day. The interview offers the background and insight into the issue chosen from the world of sport.</desc>
+    <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
   <programme start="20261225160000 +0000" stop="20261225170000 +0000" channel="beINSportsXtra1.qa">
