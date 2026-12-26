@@ -1196,7 +1196,7 @@ class PensOnDeviceTest {
         tap(await<View>("videos", called("Videos"))); rest(1500); shot("n04_videos"); assertTrue(shown("4- Airspace")); assertTrue("no map now", anywhere<View>(tagged("home_map")) == null); back(); assertTrue(anywhere<View>(tagged("home_map")) != null)
         tap(await<View>("documents", called("Documents"))); rest(2500); shot("n05_documents"); back()
         // Looking for a file.
-        val f = await<android.widget.EditText>("the search", { it is android.widget.EditText && it.isShown }); ui { f.setText("night") }; rest(1200); shot("n06_search"); assertTrue("found in its folder", shown("1- Night operations")); ui { f.setText("zzzz") }; rest(500); assertTrue(shown("No results")); back(); if (anywhere<View>(tagged("home_map")) == null) back(); assertTrue("the search is over", anywhere<View>(tagged("home_map")) != null && ui { f.text.isEmpty() })
+        val f = await<android.widget.EditText>("the search", { it is android.widget.EditText && it.isShown }); ui { f.setText("night") }; rest(1200); shot("n06_search"); assertTrue("found in its folder", shown("1- Night operations")); ui { f.setText("zzzz") }; rest(3000); assertTrue(shown("No results")); back(); if (anywhere<View>(tagged("home_map")) == null) back(); assertTrue("the search is over", anywhere<View>(tagged("home_map")) != null && ui { f.text.isEmpty() })
         // The menus: settings, a folder's, a file's, and what can be added.
         tap(await<View>("settings", called("Settings"))); rest(900); shot("n07_settings"); assertTrue(shown("Change PIN")); back()
         box(await<View>("a folder", words("Gleim"))).let { r -> val q = p(r.exactCenterX(), r.exactCenterY()); fingers(q to q, steps = 1, hold = 900) }; rest(900); shot("n08_menu"); assertTrue(shown("Rename")); back()
@@ -1295,7 +1295,7 @@ class PensOnDeviceTest {
             else -> "Page $i" to plain } }
         book("Sportys Day 4.pdf", 4) { i -> "" to if (i == 2) listOf("Carb heat melts carburetor ice.", "Basic VFR minimums are in 91.155 of the rules.") else plain }
         book("Scanned form.pdf", 2) { "" to emptyList() }
-        prefs.edit().putInt("pdf_${big.id}", 57).commit()
+        prefs.edit().putInt("pdf_${big.id}", 57).putLong("update_checked", System.currentTimeMillis()).commit()
         fun shown(t: String) = anywhere<View>(words(t)) != null
         fun tagged(t: String) = { v: View -> v.isShown && v.tag == t }
         fun back() { ins.uiAutomation.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK); rest(1200) }

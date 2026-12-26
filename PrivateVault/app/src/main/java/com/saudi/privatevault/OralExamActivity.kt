@@ -254,7 +254,7 @@ class OralExamActivity : BaseActivity() {
             if (own) r.setOnClickListener { had[i] = !had[i]; look() }
             g.addView(r) }
         body.addView(g, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(14) })
-        fun part(name: String, text: String, c: Int) { body.addView(EfbUi.text(this, name, 13f, c).apply { typeface = EfbUi.MEDIUM; setPadding(dp(4), dp(18), dp(4), dp(4)) }); body.addView(EfbUi.text(this, text, 16f, EfbUi.TEXT).apply { setPadding(dp(4), 0, dp(4), 0); setLineSpacing(0f, 1.18f); textDirection = View.TEXT_DIRECTION_FIRST_STRONG; textAlignment = View.TEXT_ALIGNMENT_TEXT_START }) }
+        fun part(name: String, text: String, c: Int) { body.addView(EfbUi.text(this, name, 13f, c).apply { typeface = EfbUi.MEDIUM; setPadding(dp(4), dp(18), dp(4), dp(4)) }); body.addView(EfbUi.text(this, if (text.any { it in '\u0600'..'\u06FF' }) Bidi.text(text) else text, 16f, EfbUi.TEXT).apply { setPadding(dp(4), 0, dp(4), 0); setLineSpacing(0f, 1.18f); textDirection = View.TEXT_DIRECTION_FIRST_STRONG; textAlignment = View.TEXT_ALIGNMENT_TEXT_START }) }
         if (!own) { for (w in wrong) part("Not right", w, EfbUi.BAD)
             verdict?.let { v -> if (v.note.isNotEmpty()) part("Remember", v.note, EfbUi.ACCENT); if (v.heard.isNotEmpty()) part(if (followed.isEmpty()) "What I heard" else "What I heard last", v.heard, EfbUi.DIM) } }
         part("Where it is written", q.ref, EfbUi.DIM)
