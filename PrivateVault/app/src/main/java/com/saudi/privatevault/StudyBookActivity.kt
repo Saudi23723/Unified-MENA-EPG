@@ -33,23 +33,31 @@ import org.json.JSONObject
  * flying — a stall, a steep turn, a short field landing — it offers the animated maneuver and the
  * handbook to go with it, so the explanation is never only words.
  */
-class StudyBookActivity : BaseActivity() {
+class StudyBookActivity : BaseActivity(), PenHost {
     override val alwaysDark = true
 
     private lateinit var web: WebView
     private val VIDEO_URL = Regex("\\.(mp4|m4v|webm|mov|m3u8|mpd)(\\?|$)|/videos?/|vimeo|wistia|brightcove|kaltura|jwplayer|mediadelivery|bunnycdn", RegexOption.IGNORE_CASE)
     private lateinit var clipper: ClipFrame
-    private lateinit var pad: LinearLayout
+    /** All of the screen: the page under it, and the bar, the pens and the captured question floating over it. */
+    private lateinit var stage: android.widget.FrameLayout
+    private lateinit var ink: BankInk
+    private lateinit var pens: PenCase
+    private lateinit var dock: Dock
+    private lateinit var panel: LinearLayout
+    private lateinit var got: LinearLayout
+    private lateinit var clipBox: LinearLayout
+    private lateinit var note: AnnotatedPageView
+    private lateinit var where: TextView
+    private lateinit var known: TextView
     /** The picture taken for the page being written, if one has been taken. */
     private var clipFile: String? = null
     /** Every figure and table found on the page and copied off it. */
     private val figures = ArrayList<String>()
     /** For each picture kept, the place of its figure in the page's reading order. */
     private val figAt = HashMap<String, Int>()
-    private var clipRow: LinearLayout? = null
     /** What was read off the page, in the shape the page had it in. */
     private var pending: JSONObject? = null
-    private var pendRow: LinearLayout? = null
     private lateinit var question: EditText
     private lateinit var mine: EditText
     private val prefs by lazy { VaultLock.prefs(this) }
@@ -58,7 +66,11 @@ class StudyBookActivity : BaseActivity() {
     /** The phone's own back steps back through the page, and leaves once there is nowhere back to. */
     @Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
     override fun onBackPressed() {
-        stepBack { super.onBackPressed() }
+        when {
+            pens.active -> penning(false)
+            panel.visibility == View.VISIBLE -> showPanel(false)
+            else -> stepBack { super.onBackPressed() }
+        }
     }
 
     /**
@@ -76,7 +88,7 @@ class StudyBookActivity : BaseActivity() {
     // The page rests while the book or another screen is in front of it, and is let go when the
     // study book closes, instead of each visit leaving one more page running in memory.
     override fun onResume() { super.onResume(); if (::web.isInitialized) web.onResume() }
-    override fun onPause() { if (::web.isInitialized) web.onPause(); super.onPause() }
+    override fun onPause() { wordPop?.dismiss(); restWait.removeCallbacksAndMessages(null); if (::web.isInitialized) web.onPause(); super.onPause() }
     override fun onDestroy() {
         if (::web.isInitialized) try {
             web.stopLoading(); (web.parent as? android.view.ViewGroup)?.removeView(web); web.destroy()
@@ -87,32 +99,35 @@ class StudyBookActivity : BaseActivity() {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
-        window.statusBarColor = 0xFF0F141A.toInt()
-        window.navigationBarColor = 0xFF0F141A.toInt()
-        val root = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL; setBackgroundColor(0xFF0F141A.toInt())
-            layoutDirection = View.LAYOUT_DIRECTION_LTR
-        }
-
-        val head = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            setBackgroundColor(0xFF1B222C.toInt()); setPadding(dp(6), dp(7), dp(8), dp(7))
-        }
-        // ‹ leaves the study book. The bank opens an image viewer as another page in its own
+        window.statusBarColor = 0xFF0C0F14.toInt()
+        window.navigationBarColor = 0xFF0C0F14.toInt()
+        stage = android.widget.FrameLayout(this).apply { setBackgroundColor(BACK); layoutDirection = View.LAYOUT_DIRECTION_LTR }
+        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        stage.addView(root, android.widget.FrameLayout.LayoutParams(-1, -1))
+        val head = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(dp(10), dp(7), dp(10), dp(7)) }
+        // The arrow leaves the study book. The bank opens an image viewer as another page in its own
         // history, so a back button that only steps back through that history can never get out
         // of it — which is what happened. Stepping back inside the page has its own button.
-        head.addView(chip("‹", 0xFF2A3B4D.toInt()) { finish() },
-            LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(6) })
-        head.addView(chip("↶", 0xFF2A3B4D.toInt()) {
-            // Never leaves the study book: that is what ‹ is for.
-            stepBack { Toast.makeText(this, "Nothing to go back to — ‹ leaves the study book", Toast.LENGTH_SHORT).show() }
-        },
-            LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(6) })
-        head.addView(EfbUi.text(this, "STUDY BOOK", 14f, 0xFFFFFFFF.toInt(), bold = true).apply { gravity = Gravity.CENTER },
-            LinearLayout.LayoutParams(0, -2, 1f))
-        head.addView(chip("🌐", 0xFF2A3B4D.toInt()) { askSite() },
-            LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(6) })
-        head.addView(chip("📖 Book", 0xFF8E5CF7.toInt()) { readBook() })
+        head.addView(round(R.drawable.ic_back, "Leave the study book") { finish() }, LinearLayout.LayoutParams(dp(42), dp(42)).apply { marginEnd = dp(8) })
+        head.addView(round(R.drawable.ic_undo, "Back one page") {
+            // Never leaves the study book: that is what the arrow is for.
+            stepBack { Toast.makeText(this, "Nothing to go back to. The arrow leaves the study book", Toast.LENGTH_SHORT).show() }
+        }, LinearLayout.LayoutParams(dp(42), dp(42)).apply { marginEnd = dp(14) })
+        val names = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        names.addView(EfbUi.text(this, "Study Book", 17f, -1, bold = true))
+        where = EfbUi.text(this, "", 12.5f, DIM).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END; visibility = View.GONE }
+        names.addView(where)
+        head.addView(names, LinearLayout.LayoutParams(0, -2, 1f))
+        known = EfbUi.text(this, "", 12.5f, 0xFFC3CBD6.toInt(), bold = true).apply { background = rounded(CHIP, 15); setPadding(dp(12), dp(6), dp(12), dp(7)); visibility = View.GONE }
+        head.addView(known, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(10) })
+        arabic = round(R.drawable.ic_translate, "Arabic of the word under the pen") { translating(!prefs.getBoolean("sb_translate", false), say = true) }
+        head.addView(arabic, LinearLayout.LayoutParams(dp(42), dp(42)).apply { marginEnd = dp(8) })
+        head.addView(round(R.drawable.ic_globe, "Open another page") { askSite() }, LinearLayout.LayoutParams(dp(42), dp(42)).apply { marginEnd = dp(8) })
+        head.addView(LinearLayout(this).apply {
+            gravity = Gravity.CENTER_VERTICAL; background = pressable(CHIP, 21); setPadding(dp(16), 0, dp(18), 0); contentDescription = "Read the book"
+            addView(android.widget.ImageView(context).apply { setImageResource(R.drawable.ic_home_study); imageTintList = android.content.res.ColorStateList.valueOf(0xFFA98BFF.toInt()) }, LinearLayout.LayoutParams(dp(20), dp(20)).apply { marginEnd = dp(9) })
+            addView(EfbUi.text(context, "Book", 14.5f, -1, bold = true)); setOnClickListener { readBook() }
+        }, LinearLayout.LayoutParams(-2, dp(42)))
         root.addView(head)
 
         clipper = ClipFrame(this)
@@ -152,46 +167,52 @@ class StudyBookActivity : BaseActivity() {
                 }
                 return true
             }
+            override fun onScaleChanged(v: WebView?, old: Float, now: Float) { if (::ink.isInitialized) ink.follow() }
             override fun onPageFinished(v: WebView?, url: String?) {
                 if (!url.isNullOrEmpty()) prefs.edit().putString("study_last_url", url).apply()
                 // The sign-in typed on this site is remembered, and the login form filled with it.
                 web.evaluateJavascript(SitePasswords.hookJs(SitePasswords.load(this@StudyBookActivity, url)), null)
-                web.postDelayed({ if (!isDestroyed) readList() }, 1200)
+                web.postDelayed({ if (!isDestroyed) look() }, 300)
+                web.postDelayed({ if (!isDestroyed) { readList(); look() } }, 1200)
             }
         }
         web.addJavascriptInterface(SitePasswords.Bridge(applicationContext, web), "SbLogin")
         clipper.addView(web, android.widget.FrameLayout.LayoutParams(-1, -1))
-        root.addView(clipper, LinearLayout.LayoutParams(-1, 0, 0.58f))
-
-        val tools = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL; setBackgroundColor(0xFF161D25.toInt()); setPadding(dp(8), dp(7), dp(8), dp(7))
+        clipper.outlineProvider = object : android.view.ViewOutlineProvider() { override fun getOutline(v: View, o: android.graphics.Outline) = o.setRoundRect(0, 0, v.width, v.height, dp(18).toFloat()) }
+        clipper.clipToOutline = true; clipper.setBackgroundColor(-1)
+        root.addView(clipper, LinearLayout.LayoutParams(-1, 0, 1f).apply { setMargins(dp(10), 0, dp(10), dp(10)) })
+        ink = BankInk(this, clipper, web)
+        // The pen resting over a word brings its Arabic; so does a long press, where there is no pen.
+        web.setOnHoverListener { _, e ->
+            if (e.getToolType(0) == android.view.MotionEvent.TOOL_TYPE_STYLUS && prefs.getBoolean("sb_translate", false)) penOver(e)
+            false
         }
-        tools.addView(chip("📋  Capture page", 0xFF2D7FF9.toInt()) { capture() },
-            LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(6) })
-        tools.addView(chip("📷  Figure", 0xFFFF9F0A.toInt()) { takeShownFigure() },
-            LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(6) })
-        tools.addView(chip("➕  Add as a page", 0xFF30D158.toInt()) { addPage() },
-            LinearLayout.LayoutParams(0, -2, 1f))
-        // How the page is built and what the last capture did, as a file to send for a fix: no
-        // password, no cookies — the page's pictures, its figure links and the viewer's own script.
-        tools.addView(chip("🔍", 0xFF5E5CE6.toInt()) { report() },
-            LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(6) })
-        root.addView(tools)
+        web.setOnLongClickListener { if (prefs.getBoolean("sb_translate", false)) { askWord(pressAt[0], pressAt[1], pressAt[2], pressAt[3]) { }; true } else false }
+        // After a touch the page may be another question.
+        web.setOnTouchListener { _, e -> if (e.actionMasked == android.view.MotionEvent.ACTION_DOWN) { pressAt = floatArrayOf(e.x, e.y, e.rawX, e.rawY); restWait.removeCallbacksAndMessages(null) }
+            if (e.actionMasked == android.view.MotionEvent.ACTION_UP) for (t in longArrayOf(500, 1500, 3500)) { web.removeCallbacks(lookSoon[t]!!); web.postDelayed(lookSoon[t]!!, t) }; false }
 
-        pad = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL; setBackgroundColor(0xFF121820.toInt()); setPadding(dp(10), dp(8), dp(10), dp(10))
+        buildPanel()
+        dock = Dock(); stage.addView(dock, android.widget.FrameLayout.LayoutParams(-2, dp(62), Gravity.TOP or Gravity.LEFT))
+        pens = PenCase(this, stage, ink.sheet, "bank_").apply {
+            under = root
+            clear = { android.graphics.Rect(0, clipper.top, if (panelShown() && wide()) panel.width + dp(10) else 0, if (panelShown() && !wide()) panel.height + dp(10) else 0) }
+            onDone = { penning(false) }
+            onDocked = { stage.post { placeDock() } }
+            keep { ink.changed() }
         }
-        question = box("The question, as you highlighted it", 0xFFFFFFFF.toInt())
-        mine = box("Your own explanation — why this answer, and what to remember", 0xFFA5D6A7.toInt())
-        pad.addView(question, LinearLayout.LayoutParams(-1, 0, 1f))
-        pad.addView(mine, LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = dp(7) })
-        root.addView(pad, LinearLayout.LayoutParams(-1, 0, 0.42f))
-
-        setContentView(root)
-        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(root) { _, ins ->
+        stage.addOnLayoutChangeListener { _, l, t, r, b, ol, ot, or, ob -> if (r - l != or - ol || b - t != ob - ot) stage.post { placeDock() } }
+        val outer = android.widget.FrameLayout(this).apply { setBackgroundColor(BACK); addView(stage, android.widget.FrameLayout.LayoutParams(-1, -1)) }
+        setContentView(outer)
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(outer) { _, ins ->
             val bars = ins.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars())
-            root.setPadding(0, bars.top, 0, bars.bottom); ins
+            // While something is typed about the question, its card stands on the keyboard.
+            val keys = (ins.getInsets(androidx.core.view.WindowInsetsCompat.Type.ime()).bottom - bars.bottom).coerceAtLeast(0)
+            outer.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            (panel.layoutParams as android.widget.FrameLayout.LayoutParams).let { if (it.bottomMargin != keys + dp(10)) { it.bottomMargin = keys + dp(10); panel.layoutParams = it } }
+            ins
         }
+        translating(prefs.getBoolean("sb_translate", false), say = false)
         web.loadUrl(prefs.getString("study_last_url", HOME) ?: HOME)
         // Sent here from the book to save a video for watching offline: fetched in the background
         // with the signed-in session this screen holds.
@@ -223,20 +244,12 @@ class StudyBookActivity : BaseActivity() {
         }
     }
 
-    private fun chip(label: String, colour: Int, go: () -> Unit) = TextView(this).apply {
-        text = label; textSize = 12.5f; setTextColor(0xFFFFFFFF.toInt()); gravity = Gravity.CENTER
-        typeface = EfbUi.MEDIUM
-        background = EfbUi.cardBg(this@StudyBookActivity, colour, 9)
-        setPadding(dp(11), dp(8), dp(11), dp(8))
-        setOnClickListener { go() }
-    }
-
     private fun box(hint: String, ink: Int) = EditText(this).apply {
         this.hint = hint
         textSize = 13.5f
         setTextColor(ink); setHintTextColor(0xFF6E7681.toInt())
-        background = EfbUi.cardBg(this@StudyBookActivity, 0xFF1E242C.toInt(), 9)
-        setPadding(dp(10), dp(9), dp(10), dp(9))
+        background = rounded(CELL, 14)
+        setPadding(dp(14), dp(12), dp(14), dp(12))
         gravity = Gravity.TOP or Gravity.START
         inputType = android.text.InputType.TYPE_CLASS_TEXT or
             android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE or android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
@@ -310,19 +323,17 @@ class StudyBookActivity : BaseActivity() {
 
     /** The picture waiting to go onto the page, with the way to drop it again. */
     private fun showClip() {
-        clipRow?.let { (it.parent as? android.view.ViewGroup)?.removeView(it) }
-        clipRow = null
+        clipBox.removeAllViews()
         val name = clipFile ?: return
         val f = java.io.File(java.io.File(filesDir, "studybook"), name)
         if (!f.exists()) { clipFile = null; return }
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(0xFF1B222C.toInt()); setPadding(dp(8), dp(6), dp(8), dp(8))
+            background = rounded(CELL, 14); setPadding(dp(10), dp(8), dp(10), dp(10))
         }
         val head = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        head.addView(EfbUi.text(this, "🖼  figure for this page", 12.5f, 0xFFFFD60A.toInt(), bold = true),
-            LinearLayout.LayoutParams(0, -2, 1f))
-        head.addView(chip("✕", 0xFF3A2A2A.toInt()) { f.delete(); clipFile = null; showClip() })
+        head.addView(EfbUi.text(this, "Figure for this page", 13f, DIM, bold = true), LinearLayout.LayoutParams(0, -2, 1f))
+        head.addView(small(R.drawable.ic_close, "Drop the figure") { f.delete(); clipFile = null; showClip() }, LinearLayout.LayoutParams(dp(34), dp(34)))
         row.addView(head)
         row.addView(android.widget.ImageView(this).apply {
             setImageBitmap(android.graphics.BitmapFactory.decodeFile(f.path))
@@ -332,8 +343,8 @@ class StudyBookActivity : BaseActivity() {
             setPadding(dp(3), dp(3), dp(3), dp(3))
             maxHeight = dp(150)
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
-        pad.addView(row, 0)
-        clipRow = row
+        clipBox.addView(row, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
+        showPanel(true)
     }
 
     /**
@@ -343,6 +354,13 @@ class StudyBookActivity : BaseActivity() {
      * it out properly instead of keeping a block of prose.
      */
     private fun capture() {
+        if (shooting) return
+        busy(true); Glass.closePop(stage); if (pens.active) penning(false)
+        // What is written on the page is taken first: reading the page opens the other choices, and moves it.
+        shootInk { read() }
+    }
+
+    private fun read() {
         // The page is asked for two things at once: everything it says, and where every picture,
         // table, drawing and chart on it sits. Nothing has to be highlighted and no box has to be
         // dragged — a lesson page is taken whole, the words read into their shape and every figure
@@ -742,7 +760,7 @@ class StudyBookActivity : BaseActivity() {
             // The walk can turn a whole page away for the list of links beside it; its plain words are still there.
             if (text.isBlank() && o?.optString("plain").isNullOrBlank()) {
                 Toast.makeText(this, "Nothing on this page to read", Toast.LENGTH_SHORT).show()
-                return@evaluateJavascript
+                busy(false); return@evaluateJavascript
             }
             // The page's own Copy / Share bar is left standing by a selection; put it away.
             web.evaluateJavascript("window.getSelection().removeAllRanges();", null)
@@ -782,7 +800,7 @@ class StudyBookActivity : BaseActivity() {
                 web.evaluateJavascript(unhookJs, null)
                 explainChoices(parsed) {
                 val n = n0 + n1
-                showPending()
+                busy(false); showPending()
                 Toast.makeText(this, StudyParse.describe(parsed) +
                     (if (n > 0) " · $n figure" + (if (n > 1) "s" else "") else ""),
                     Toast.LENGTH_LONG).show()
@@ -851,7 +869,7 @@ class StudyBookActivity : BaseActivity() {
             val bd = b.optString("data"); val bu = b.optString("url")
             lifecycleScope.launch {
                 val name = withContext(Dispatchers.IO) { bestPicture(dir, 200 + figures.size, "", "", "", bd, bu) }
-                if (name != null && name !in figures) { figures.add(name); showPending()
+                if (name != null && name !in figures) { figures.add(name); showPending(); showPanel(true)
                     Toast.makeText(this@StudyBookActivity, "Figure taken, full size", Toast.LENGTH_SHORT).show() }
                 else startClip()
             }
@@ -2126,40 +2144,335 @@ class StudyBookActivity : BaseActivity() {
     }
 
     /** What was read, named, so it can be checked before it is kept. */
-    private fun showPending() {
-        pendRow?.let { (it.parent as? android.view.ViewGroup)?.removeView(it) }
-        pendRow = null
-        val o = pending ?: return
-        val row = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setBackgroundColor(0xFF14301F.toInt()); setPadding(dp(10), dp(7), dp(8), dp(8))
+    // ---- the look ----
+
+    private val BACK = 0xFF0C0F14.toInt(); private val CARD = 0xFF171B22.toInt(); private val CELL = 0xFF1F252E.toInt()
+    private val CHIP = 0xFF1B2029.toInt(); private val DIM = 0xFF8D96A3.toInt(); private val BLUE = 0xFF2D7FF9.toInt(); private val GREEN = 0xFF28B463.toInt()
+    private fun rounded(c: Int, r: Int, line: Int = 0) = android.graphics.drawable.GradientDrawable().apply { setColor(c); cornerRadius = dp(r).toFloat(); if (line != 0) setStroke(maxOf(1, dp(1)), line) }
+    private fun pressable(c: Int, r: Int) = android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(0x33FFFFFF), rounded(c, r), null)
+    private fun small(icon: Int, what: String, colour: Int = 0, r: Int = 17, pad: Int = 7, go: (View) -> Unit) = android.widget.ImageButton(this).apply {
+        setImageResource(icon); imageTintList = android.content.res.ColorStateList.valueOf(0xFFE8EAED.toInt()); contentDescription = what; tooltipText = what
+        scaleType = android.widget.ImageView.ScaleType.CENTER_INSIDE; background = pressable(colour, r); setPadding(dp(pad), dp(pad), dp(pad), dp(pad)); setOnClickListener { go(it) }
+    }
+    private fun round(icon: Int, what: String, go: (View) -> Unit) = small(icon, what, CHIP, 21, 11, go)
+
+    // ---- which question is on the page ----
+
+    private val lookSoon by lazy { listOf(500L, 1500L, 3500L).associateWith { Runnable { if (!isDestroyed) look() } } }
+    private var asked = -1
+
+    private fun look() {
+        web.evaluateJavascript(BankInk.WHERE) { raw ->
+            if (isDestroyed) return@evaluateJavascript
+            val o = try { JSONObject(org.json.JSONTokener(raw ?: "null").nextValue() as String) } catch (e: Exception) { return@evaluateJavascript }
+            ink.fit(); val n = o.optString("n").toIntOrNull() ?: 0
+            // Reading a page opens its other choices and its pictures: the question stays the one it was.
+            if (!busy && ink.turn(if (n > 0) "$n|" + o.optString("t") else o.optString("l") + "|" + o.optString("h"))) pens.forget()
+            where.text = if (n > 0) "Question $n" + o.optString("u").let { if (it.isEmpty()) "" else "  ·  $it" } else o.optString("h")
+            where.visibility = if (where.text.isEmpty()) View.GONE else View.VISIBLE
+            tellKnown(n)
         }
-        val top = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        top.addView(EfbUi.text(this, (if (o.optString("kind") == "qa") "✅  " else "📄  ") + StudyParse.describe(o) +
-            (if (figures.isNotEmpty()) "  ·  ${figures.size} figure" + (if (figures.size > 1) "s" else "") else ""),
-            12.5f, 0xFF7BE495.toInt(), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
-        top.addView(chip("✕", 0xFF3A2A2A.toInt()) { pending = null; dropFigures(); showPending() })
-        row.addView(top)
-        // The figures found, side by side, so it is plain what was copied off the page.
-        if (figures.isNotEmpty()) {
-            val strip = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-            for (name in figures) {
-                val f = java.io.File(java.io.File(filesDir, "studybook"), name)
-                if (!f.exists()) continue
-                strip.addView(android.widget.ImageView(this).apply {
-                    setImageBitmap(android.graphics.BitmapFactory.decodeFile(f.path))
-                    adjustViewBounds = true
-                    scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
-                    background = EfbUi.cardBg(this@StudyBookActivity, 0xFFFFFFFF.toInt(), 5)
-                    setPadding(dp(2), dp(2), dp(2), dp(2))
-                }, LinearLayout.LayoutParams(-2, dp(74)).apply { marginEnd = dp(6) })
+    }
+
+    /** Whether the question on the page is in the book, told by the site's list; nothing is said where that cannot be known. */
+    private fun tellKnown(n: Int) {
+        asked = n; val l = list
+        if (n < 1 || l == null || n > l.of) { known.visibility = View.GONE; return }
+        val app = applicationContext
+        Thread {
+            val counted = PrepStore.listing(app); val same = counted != null && counted.of == l.of && counted.ids == l.ids
+            val missing = same && n in PrepStore.gaps(app, PrepStore.bank(app)).missing
+            runOnUiThread { if (!isDestroyed && asked == n) {
+                known.visibility = if (same) View.VISIBLE else View.GONE
+                known.text = android.text.SpannableString(if (missing) "●  Not in your book yet" else "✓  In your book").apply { setSpan(android.text.style.ForegroundColorSpan(if (missing) 0xFFFFB340.toInt() else 0xFF4ADE80.toInt()), 0, 1, 0) }
+            } }
+        }.start()
+    }
+
+    // ---- the Arabic of a word ----
+
+    private lateinit var arabic: android.widget.ImageButton
+    private var pressAt = FloatArray(4)
+    private var wordPop: android.widget.PopupWindow? = null
+    private val restWait = android.os.Handler(android.os.Looper.getMainLooper())
+    /** Where the pen came to rest, and the word last shown there: it is not shown again until the pen has left it. */
+    private var restAt: FloatArray? = null
+    private var shownWord = ""
+
+    /** The same switch as in the book. */
+    private fun translating(on: Boolean, say: Boolean) {
+        prefs.edit().putBoolean("sb_translate", on).apply(); arabic.isSelected = on; arabic.background = pressable(if (on) GREEN else CHIP, 21)
+        if (!on) { wordPop?.dismiss(); restWait.removeCallbacksAndMessages(null) }
+        if (say) Toast.makeText(this, if (on) "Arabic on: rest the pen over a word, or press and hold it" else "Arabic off", Toast.LENGTH_SHORT).show()
+    }
+
+    private fun penOver(e: android.view.MotionEvent) {
+        if (e.actionMasked == android.view.MotionEvent.ACTION_HOVER_EXIT) { restWait.removeCallbacksAndMessages(null); restAt = null; return }
+        val was = restAt; if (was != null && Math.hypot((e.x - was[0]).toDouble(), (e.y - was[1]).toDouble()) < dp(6)) return
+        val at = floatArrayOf(e.x, e.y, e.rawX, e.rawY); restAt = at
+        restWait.removeCallbacksAndMessages(null)
+        restWait.postDelayed({ askWord(at[0], at[1], at[2], at[3]) { word -> val again = word == shownWord && wordPop?.isShowing == true; shownWord = word; !again } }, 450)
+    }
+
+    /** The word at a place of the page. [wanted] may turn it down. */
+    private fun askWord(x: Float, y: Float, rx: Float, ry: Float, wanted: (String) -> Any) {
+        @Suppress("DEPRECATION") val k = web.scale.takeIf { it > 0f } ?: return
+        web.evaluateJavascript(BankInk.wordAt(x / k, y / k)) { raw ->
+            val o = try { org.json.JSONTokener(raw ?: "null").nextValue().let { JSONObject(it as? String ?: "{}") } } catch (e: Exception) { JSONObject() }
+            val w = o.optString("w"); if (w.isEmpty() || isDestroyed || isFinishing || wanted(w) == false) return@evaluateJavascript
+            wordPop?.dismiss()
+            wordPop = WordPop.show(this, web, w, o.optString("s"), listOf("Sentence" to { o.optString("s") }, "All of it" to { o.optString("b") }), rx, ry)
+        }
+    }
+
+    // ---- what is written on the page ----
+
+    /** The picture of the page with what was written on it, and the state of the writing it was taken at. */
+    private var inkPic: String? = null
+    private var inkAt = -1
+    private var shooting = false
+
+    private fun keepPicture(b: android.graphics.Bitmap, name: String): String? = try {
+        val dir = java.io.File(filesDir, "studybook").apply { mkdirs() }
+        java.io.File(dir, name).outputStream().use { b.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }; name
+    } catch (e: Exception) { null } finally { b.recycle() }
+
+    private fun shootInk(then: () -> Unit) {
+        inkPic?.let { java.io.File(java.io.File(filesDir, "studybook"), it).delete() }; inkPic = null; inkAt = ink.stamp
+        if (ink.sheet.marks.isEmpty()) { then(); return }
+        shooting = true
+        ink.picture { b -> shooting = false; if (b != null) inkPic = keepPicture(b, "ink_" + System.currentTimeMillis() + ".png"); if (!isDestroyed) then() }
+    }
+
+    /** The explanation written by hand, as a picture, cut under its last line. */
+    private fun noteShot(): String? {
+        val w = note.width; if (note.marks.isEmpty() || w == 0) return null
+        note.selected = null; note.clearGroup()
+        val low = note.marks.maxOf { MarkPainter.bounds(it, w.toFloat(), w.toFloat()).bottom }
+        val b = android.graphics.Bitmap.createBitmap(w, (low + dp(14)).toInt().coerceIn(dp(40), maxOf(dp(40), note.height)), android.graphics.Bitmap.Config.ARGB_8888)
+        val c = android.graphics.Canvas(b); c.drawColor(CELL); note.draw(c)
+        return keepPicture(b, "note_" + System.currentTimeMillis() + ".png")
+    }
+
+    /** The pens taken out, or put away. */
+    private fun penning(on: Boolean) {
+        if (on == pens.active) return
+        if (on) { ink.fit(); pens.open() } else pens.close()
+        QuickTools.show(this, !on); refreshDock()
+    }
+    override fun pens(): Boolean { if (pens.active) pens.tray?.fold(false) else penning(true); return true }
+
+    // ---- the bar over the page ----
+
+    private var busy = false
+    private val unbusy = Runnable { busy(false) }
+    private fun busy(on: Boolean) { busy = on; stage.removeCallbacks(unbusy); if (on) stage.postDelayed(unbusy, 60_000); refreshDock(); spin.visibility = if (on) View.VISIBLE else View.GONE; if (!on) look() }
+
+    /** Capture, the pens and the rest, on a bar that can be dragged out of the way of what is under it. */
+    @SuppressLint("ClickableViewAccessibility")
+    private inner class Dock : LinearLayout(this@StudyBookActivity) {
+        val word = EfbUi.text(context, "Capture", 16f, -1, bold = true)
+        val take = LinearLayout(context).apply {
+            gravity = Gravity.CENTER; setPadding(dp(20), 0, dp(24), 0); contentDescription = "Capture"
+            addView(android.widget.ImageView(context).apply { setImageResource(R.drawable.ic_capture) }, LayoutParams(dp(22), dp(22)).apply { marginEnd = dp(10) }); addView(word)
+            setOnClickListener { capture() }
+        }
+        val pen = small(R.drawable.ic_fab_pencil, "Write on the page", 0, 25, 13) { penning(true) }
+        val card = small(R.drawable.ic_home_notes, "Show what was captured", 0, 25, 13) { showPanel(true) }.apply { imageTintList = android.content.res.ColorStateList.valueOf(0xFF4ADE80.toInt()) }
+        val more = small(R.drawable.ic_more, "More", 0, 25, 13) { v -> more(v) }
+        private var sx = 0f; private var sy = 0f; private var ox = 0f; private var oy = 0f
+        init {
+            gravity = Gravity.CENTER; background = rounded(0xF522262E.toInt(), 31, 0x24FFFFFF); elevation = dp(10).toFloat(); setPadding(dp(6), dp(6), dp(6), dp(6)); isClickable = true
+            addView(take, LayoutParams(-2, dp(50))); for (v in listOf(pen, card, more)) addView(v, LayoutParams(dp(50), dp(50)).apply { marginStart = dp(4) })
+        }
+        override fun onInterceptTouchEvent(e: android.view.MotionEvent): Boolean {
+            if (e.actionMasked == android.view.MotionEvent.ACTION_DOWN) { sx = e.rawX; sy = e.rawY; ox = x; oy = y }
+            return e.actionMasked == android.view.MotionEvent.ACTION_MOVE && !pens.active && Math.hypot((e.rawX - sx).toDouble(), (e.rawY - sy).toDouble()) > dp(12)
+        }
+        override fun onTouchEvent(e: android.view.MotionEvent): Boolean {
+            when (e.actionMasked) {
+                android.view.MotionEvent.ACTION_DOWN -> { sx = e.rawX; sy = e.rawY; ox = x; oy = y }
+                android.view.MotionEvent.ACTION_MOVE -> if (!pens.active) { val r = room(); x = (ox + e.rawX - sx).coerceIn(r.left.toFloat(), maxOf(r.left, r.right - width).toFloat()); y = (oy + e.rawY - sy).coerceIn(r.top.toFloat(), maxOf(r.top, r.bottom - height).toFloat()) }
+                android.view.MotionEvent.ACTION_UP -> if (!pens.active && Math.hypot((e.rawX - sx).toDouble(), (e.rawY - sy).toDouble()) > dp(12)) { val r = room()
+                    prefs.edit().putString("bank_dock", "${(x - r.left) / (r.width() - width).coerceAtLeast(1)},${(y - r.top) / (r.height() - height).coerceAtLeast(1)}").apply() }
             }
-            row.addView(android.widget.HorizontalScrollView(this).apply {
-                isHorizontalScrollBarEnabled = false; addView(strip)
+            return true
+        }
+    }
+
+    /** Where the bar may lie: over the page, clear of the captured question. */
+    private fun room(): android.graphics.Rect {
+        val m = dp(14); val r = android.graphics.Rect(clipper.left + m, clipper.top + m, clipper.right - m, clipper.bottom - m)
+        if (panelShown()) if (wide()) r.right = panel.left - m else r.bottom = panel.top - m
+        return r
+    }
+
+    private fun refreshDock() {
+        val shown = panelShown()
+        dock.word.text = if (busy) "Reading…" else if (shown) "Capture again" else "Capture"
+        dock.take.background = pressable(if (shown || busy) 0xFF3A4250.toInt() else BLUE, 25)
+        dock.pen.visibility = if (pens.active) View.GONE else View.VISIBLE; dock.more.visibility = dock.pen.visibility
+        dock.card.visibility = if (!shown && !pens.active && (pending != null || figures.isNotEmpty() || clipFile != null)) View.VISIBLE else View.GONE
+        dock.visibility = if (shown && pens.active) View.GONE else View.VISIBLE
+        stage.post { placeDock() }
+    }
+
+    private fun placeDock() {
+        if (stage.width == 0 || isDestroyed) return
+        layPanel()
+        dock.measure(View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED), View.MeasureSpec.makeMeasureSpec(dp(62), View.MeasureSpec.EXACTLY))
+        val w = dock.measuredWidth; val h = dp(62); val r = room(); var x = r.centerX() - w / 2f; var y = (r.bottom - h).toFloat(); val t = pens.tray
+        if (pens.active && t != null && !t.small && t.edge == PenTray.Edge.BOTTOM && t.width > 0) {
+            // Beside the pens where there is room for it, else over them.
+            val right = t.left + t.width + dp(8)
+            if (right + w <= r.right + dp(8)) { x = right.toFloat(); y = t.top + (t.height - h) / 2f + dp(4) } else y = (t.top - h - dp(8)).toFloat()
+        } else if (!pens.active) prefs.getString("bank_dock", null)?.split(',')?.mapNotNull { it.toFloatOrNull() }?.takeIf { it.size == 2 }?.let {
+            x = r.left + it[0].coerceIn(0f, 1f) * (r.width() - w).coerceAtLeast(0); y = r.top + it[1].coerceIn(0f, 1f) * (r.height() - h).coerceAtLeast(0) }
+        dock.x = x.coerceAtLeast(0f); dock.y = y.coerceAtLeast(0f)
+    }
+
+    private fun more(at: View) = Glass.pop(stage, at, 290) { col, close ->
+        fun row(t: String, go: () -> Unit) = col.addView(Glass.text(this, t).apply { background = Glass.ripple(dp(12).toFloat()); setPadding(dp(8), 0, dp(8), 0); setOnClickListener { close(); go() } }, LinearLayout.LayoutParams(-1, dp(48)))
+        row("Take a figure from the page") { takeShownFigure() }
+        if (pending != null || clipFile != null || figures.isNotEmpty()) row("Drop what was captured") { drop() }
+        // How the page is built and what the last capture did, as a file to send for a fix: no
+        // password, no cookies — the page's pictures, its figure links and the viewer's own script.
+        row("Send a report of this page") { report() }
+    }
+
+    // ---- the captured question, beside the page ----
+
+    private lateinit var spin: View
+    private lateinit var title: TextView
+    private lateinit var add: LinearLayout
+    private lateinit var addWord: TextView
+    private lateinit var byPen: android.widget.ImageButton
+    private lateinit var byKeys: android.widget.ImageButton
+    private fun wide() = stage.width > stage.height && stage.width >= dp(840)
+    private fun panelShown() = panel.visibility == View.VISIBLE
+
+    @SuppressLint("ClickableViewAccessibility")
+    private fun buildPanel() {
+        panel = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; background = rounded(CARD, 20, 0x1CFFFFFF); elevation = dp(8).toFloat(); isClickable = true; visibility = View.GONE; setPadding(dp(18), dp(12), dp(18), dp(16)) }
+        val head = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
+        title = EfbUi.text(this, "Captured", 17f, -1, bold = true); head.addView(title, LinearLayout.LayoutParams(0, -2, 1f))
+        spin = android.widget.ProgressBar(this).apply { isIndeterminate = true; visibility = View.GONE }; head.addView(spin, LinearLayout.LayoutParams(dp(22), dp(22)).apply { marginEnd = dp(10) })
+        head.addView(small(R.drawable.ic_close, "Close", 0, 20, 10) { showPanel(false) }, LinearLayout.LayoutParams(dp(40), dp(40)))
+        panel.addView(head)
+        val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        question = box("The question", -1).apply { background = null; textSize = 15.5f; typeface = EfbUi.MEDIUM; setPadding(0, dp(6), 0, dp(6)); setLineSpacing(0f, 1.15f) }
+        got = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }; clipBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        col.addView(question, LinearLayout.LayoutParams(-1, -2)); col.addView(got); col.addView(clipBox)
+        val bar = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
+        bar.addView(EfbUi.text(this, "My explanation", 13f, DIM, bold = true), LinearLayout.LayoutParams(0, -2, 1f))
+        val two = LinearLayout(this).apply { background = rounded(CELL, 17); setPadding(dp(3), dp(3), dp(3), dp(3)) }
+        byPen = small(R.drawable.ic_fab_pencil, "Write by hand", 0, 14, 6) { byHand(true) }; byKeys = small(R.drawable.ic_oral_keys, "Type", 0, 14, 6) { byHand(false) }
+        for (b in listOf(byPen, byKeys)) two.addView(b, LinearLayout.LayoutParams(dp(44), dp(30))); bar.addView(two)
+        col.addView(bar, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(16); bottomMargin = dp(8) })
+        mine = box("Why this answer, and what to remember", 0xFFA5D6A7.toInt()).apply { textSize = 15f; minHeight = dp(150) }
+        col.addView(mine, LinearLayout.LayoutParams(-1, -2))
+        note = AnnotatedPageView(this).apply { flat = true; visibility = View.GONE; background = Ruled(); contentDescription = "Write your explanation"
+            onEdit = { e -> pens.did(PenCase.Step({ e.back(marks); invalidate() }, { e.again(marks); invalidate() })) }
+            // The pens on the tray write here too, white where they are black.
+            setOnTouchListener { _, e -> if (e.actionMasked == android.view.MotionEvent.ACTION_DOWN) { if (!pens.active) penning(true); samePen() }; false } }
+        col.addView(note, LinearLayout.LayoutParams(-1, dp(210)))
+        panel.addView(ScrollView(this).apply { isFillViewport = true; isVerticalFadingEdgeEnabled = true; addView(col) }, LinearLayout.LayoutParams(-1, 0, 1f))
+        addWord = EfbUi.text(this, "Add to my book", 16f, -1, bold = true)
+        add = LinearLayout(this).apply { gravity = Gravity.CENTER; background = pressable(GREEN, 25); contentDescription = "Add to my book"; setOnClickListener { addPage() }
+            addView(android.widget.ImageView(context).apply { setImageResource(R.drawable.ic_add); imageTintList = android.content.res.ColorStateList.valueOf(-1) }, LinearLayout.LayoutParams(dp(22), dp(22)).apply { marginEnd = dp(8) }); addView(addWord) }
+        panel.addView(add, LinearLayout.LayoutParams(-1, dp(50)).apply { topMargin = dp(12) })
+        stage.addView(panel, android.widget.FrameLayout.LayoutParams(dp(400), -1, Gravity.RIGHT).apply { setMargins(dp(10), dp(56), dp(10), dp(10)) })
+        byHand(prefs.getBoolean("bank_by_hand", false), first = true)
+    }
+
+    /** Beside the page on a wide screen, over its lower part on a tall one. */
+    private fun layPanel() {
+        val lp = panel.layoutParams as android.widget.FrameLayout.LayoutParams; val w = if (wide()) dp(400) else -1; val h = if (wide()) -1 else (stage.height * 0.58f).toInt()
+        val top = if (wide()) clipper.top else 0; val g = if (wide()) Gravity.RIGHT else Gravity.BOTTOM
+        if (lp.width != w || lp.height != h || lp.topMargin != top || lp.gravity != g) { lp.width = w; lp.height = h; lp.topMargin = top; lp.gravity = g; panel.layoutParams = lp }
+    }
+
+    private fun showPanel(on: Boolean) {
+        if (on == panelShown()) { refreshDock(); return }
+        if (!on) (getSystemService(INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager).hideSoftInputFromWindow(stage.windowToken, 0)
+        layPanel(); panel.visibility = if (on) View.VISIBLE else View.GONE
+        if (on) { panel.alpha = 0f; panel.translationX = if (wide()) dp(40).toFloat() else 0f; panel.translationY = if (wide()) 0f else dp(40).toFloat(); panel.animate().alpha(1f).translationX(0f).translationY(0f).setDuration(180).start() }
+        stage.post { if (!isDestroyed && pens.active) pens.dock(); refreshDock() }
+    }
+
+    private fun byHand(on: Boolean, first: Boolean = false) {
+        note.visibility = if (on) View.VISIBLE else View.GONE; mine.visibility = if (on) View.GONE else View.VISIBLE
+        byPen.background = pressable(if (on) 0xFF3A4250.toInt() else 0, 14); byKeys.background = pressable(if (on) 0 else 0xFF3A4250.toInt(), 14)
+        if (first) return
+        prefs.edit().putBoolean("bank_by_hand", on).apply(); penning(on)
+        if (on) (getSystemService(INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager).hideSoftInputFromWindow(stage.windowToken, 0)
+    }
+
+    private fun samePen() {
+        val a = ink.sheet; val b = note; if (b.width == 0) return
+        b.tool = a.tool; b.penStyle = a.penStyle; b.straighten = a.straighten; b.straightMarker = a.straightMarker; b.roundMarker = a.roundMarker; b.fingerDraws = a.fingerDraws; b.neonFade = a.neonFade
+        // As thick on the glass as on the page.
+        b.size = a.size * minOf(a.width.toFloat(), dp(620).toFloat()) / b.width
+        val c = a.color; val light = (0.3f * android.graphics.Color.red(c) + 0.59f * android.graphics.Color.green(c) + 0.11f * android.graphics.Color.blue(c)) / 255f
+        b.color = if (light < 0.28f) (c and 0xFF000000.toInt()) or 0xFFFFFF else c
+    }
+
+    /** The ruled paper of the handwritten explanation. */
+    private inner class Ruled : android.graphics.drawable.Drawable() {
+        private val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+        override fun draw(c: android.graphics.Canvas) {
+            val r = dp(14).toFloat(); p.color = CELL; c.drawRoundRect(android.graphics.RectF(bounds), r, r, p)
+            p.color = 0x16FFFFFF; var y = dp(38); while (y < bounds.height() - dp(8)) { c.drawRect(dp(12).toFloat(), y.toFloat(), bounds.width() - dp(12).toFloat(), y + maxOf(1f, dp(1).toFloat()), p); y += dp(34) }
+        }
+        override fun setAlpha(a: Int) {}
+        override fun setColorFilter(f: android.graphics.ColorFilter?) {}
+        @Deprecated("Deprecated in Java") override fun getOpacity() = android.graphics.PixelFormat.TRANSLUCENT
+    }
+
+    /** What was captured is let go of; what was written on the page stays on it. */
+    private fun drop() { pending = null; dropFigures(); clipFile?.let { java.io.File(java.io.File(filesDir, "studybook"), it).delete() }; clipFile = null; question.setText(""); showClip(); showPending(); showPanel(false) }
+
+    /** It is in the book: the card is put away and the page is clean for the next question. */
+    private fun kept() {
+        question.setText(""); mine.setText(""); clipFile = null; showClip()
+        pending = null; figures.clear(); showPending()
+        inkPic = null; ink.clear(); note.selected = null; note.marks.clear(); note.invalidate(); pens.forget(); penning(false)
+        showPanel(false); tellKnown(asked)
+    }
+
+    /** The question as it was read: its choices with the right one marked, and its figures. */
+    private fun showPending() {
+        got.removeAllViews()
+        val o = pending
+        if (o == null && figures.isEmpty()) { refreshDock(); return }
+        title.text = if (o == null) "Figure" else o.optString("n").let { if (o.optString("kind") == "qa" && it.isNotEmpty()) "Question $it" else "Captured" }
+        val ch = o?.optJSONArray("ch"); val ans = o?.optString("ans").orEmpty(); val inl = o?.optJSONArray("inl")
+        if (o != null && (ch == null || ch.length() == 0)) got.addView(EfbUi.text(this, StudyParse.describe(o), 13f, 0xFF7BE495.toInt(), bold = true), LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
+        for (i in 0 until (ch?.length() ?: 0)) {
+            val c = ch!!.optJSONObject(i) ?: continue; val l = c.optString("l")
+            val judged = c.has("ok") || ans.isNotEmpty(); val right = judged && if (c.has("ok")) c.optBoolean("ok") else l.equals(ans, true)
+            got.addView(LinearLayout(this).apply {
+                gravity = Gravity.CENTER_VERTICAL; background = if (right) rounded(0xFF12351F.toInt(), 13, 0x662FA358) else rounded(CELL, 13); setPadding(dp(13), dp(10), dp(12), dp(10))
+                addView(EfbUi.text(context, l, 14.5f, if (right) 0xFFD8F5E1.toInt() else 0xFFC9D0DA.toInt(), bold = true), LinearLayout.LayoutParams(dp(24), -2))
+                addView(EfbUi.text(context, "", 14.5f, if (right) 0xFFD8F5E1.toInt() else 0xFFC9D0DA.toInt()).apply { text = InlineArt.dress(context, StudyParse.choiceOnly(c.optString("t")), inl, textSize) }, LinearLayout.LayoutParams(0, -2, 1f))
+                if (right) addView(android.widget.ImageView(context).apply { setImageResource(R.drawable.ic_check); imageTintList = android.content.res.ColorStateList.valueOf(0xFF4ADE80.toInt()) }, LinearLayout.LayoutParams(dp(19), dp(19)).apply { marginStart = dp(8) })
             }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(7) })
         }
-        pad.addView(row, 0)
-        pendRow = row
+        // The figures found, side by side, so it is plain what was copied off the page.
+        val strip = LinearLayout(this)
+        for (name in listOfNotNull(inkPic) + figures) {
+            val f = java.io.File(java.io.File(filesDir, "studybook"), name); if (!f.exists()) continue
+            val b = android.graphics.BitmapFactory.decodeFile(f.path, android.graphics.BitmapFactory.Options().apply { inSampleSize = 2 }) ?: continue
+            strip.addView(android.widget.ImageView(this).apply { setImageBitmap(b); adjustViewBounds = true; scaleType = android.widget.ImageView.ScaleType.FIT_CENTER; background = rounded(-1, 8); setPadding(dp(3), dp(3), dp(3), dp(3)) },
+                LinearLayout.LayoutParams(-2, dp(84)).apply { marginEnd = dp(8) })
+        }
+        if (strip.childCount > 0) got.addView(android.widget.HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(strip) }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
+        if (o != null) showPanel(true) else refreshDock()
+        // A question already in the book is brought up to date there, not added again.
+        addWord.text = "Add to my book"
+        if (o != null) { val book = prefs.getString(KEY, "[]"); val p = JSONObject(o.toString()); Thread {
+            val twin = try { PrepBank.find(JSONArray(book), p) >= 0 } catch (e: Exception) { false }
+            runOnUiThread { if (!isDestroyed && pending === o && twin) addWord.text = "Update it in my book" } }.start() }
     }
 
     private fun askSite() {
@@ -2179,10 +2492,12 @@ class StudyBookActivity : BaseActivity() {
     }
 
     private fun addPage() {
+        // Something was written on the page since its picture was taken.
+        if (ink.sheet.marks.isNotEmpty() && ink.stamp != inkAt) { if (!shooting) shootInk { addPage() }; return }
         val q = question.text.toString().trim()
         val o = pending
-        if (q.isEmpty() && clipFile == null && o == null && figures.isEmpty()) {
-            Toast.makeText(this, "Nothing for a page yet — press Capture, or take a figure", Toast.LENGTH_SHORT).show(); return
+        if (q.isEmpty() && clipFile == null && o == null && figures.isEmpty() && inkPic == null) {
+            Toast.makeText(this, "Nothing for a page yet. Press Capture first", Toast.LENGTH_SHORT).show(); return
         }
         // The page keeps the shape it was read in, with the pilot's own wording of the question if
         // they changed it, their explanation, and the figure if one was framed.
@@ -2194,6 +2509,7 @@ class StudyBookActivity : BaseActivity() {
             .put("figk", JSONObject().apply { for (n in figures) figAt[n]?.let { put(n, it) } })
             .put("u", prefs.getString("study_last_url", "") ?: "")
             .put("at", System.currentTimeMillis())
+        listOfNotNull(inkPic, noteShot()).let { if (it.isNotEmpty()) page.put("mine", JSONArray(it)) }
         // Which question of the bank it is, by the site's list: its number there holds for this session only.
         if (page.optString("kind") == "qa") list?.let { l -> page.put("of", l.of); l.id(page.optString("n").toIntOrNull() ?: 0).let { if (it.isNotEmpty()) page.put("bid", it) } }
         val pages = load()
@@ -2206,9 +2522,7 @@ class StudyBookActivity : BaseActivity() {
             prefs.edit().putString(KEY, pages.toString()).apply()
             PrepStore.rename(this, PrepBank.keyOf(old), PrepBank.keyOf(now))
             CardPrep.queue(this, now.optLong("at"))
-            question.setText(""); mine.setText("")
-            clipFile = null; showClip()
-            pending = null; figures.clear(); showPending()
+            kept()
             Toast.makeText(this, "Already in the book: question ${now.optString("n")} updated in its place, your notes and drawings kept", Toast.LENGTH_LONG).show()
             StudyBookSync.soon(this)
             return
@@ -2228,9 +2542,7 @@ class StudyBookActivity : BaseActivity() {
         // Studied and drawn as sketch cards in the background, ready when the page is opened.
         CardPrep.queue(this, page.optLong("at"))
         if (same) Toast.makeText(this, "Same topic as the page before — kept under $topic", Toast.LENGTH_SHORT).show()
-        question.setText(""); mine.setText("")
-        clipFile = null; showClip()
-        pending = null; figures.clear(); showPending()
+        kept()
         Toast.makeText(this, "Page ${pages.length()} · filed under $topic", Toast.LENGTH_SHORT).show()
         StudyBookSync.soon(this)
     }
@@ -2260,8 +2572,8 @@ class StudyBookActivity : BaseActivity() {
     private fun readBook() {
         if (load().length() == 0) {
             MaterialAlertDialogBuilder(this).setTitle("\ud83d\udcd6 The book is empty")
-                .setMessage("Highlight a question in the page above, press Capture, write your explanation under it, " +
-                    "and press Add as a page. Every page you add is kept in the book, filed by subject, and can be " +
+                .setMessage("Open a question, press Capture, write your explanation beside it, " +
+                    "and press Add to my book. Every page you add is kept in the book, filed by subject, and can be " +
                     "drawn on in colour and put in whatever order you want to read it in.")
                 .setPositiveButton(R.string.ok, null).show()
             return

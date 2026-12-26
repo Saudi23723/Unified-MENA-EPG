@@ -90,6 +90,8 @@ class PenCase(private val act: Activity, val root: FrameLayout, val page: Annota
         page.onEdit = { e -> save(); did(Step({ e.back(page.marks); save() }, { e.again(page.marks); save() })) }
         onClear = { if (page.marks.isNotEmpty()) { val e = AnnotatedPageView.Edit.Removed(page.marks.mapIndexed { i, m -> i to m }); page.selected = null; e.again(page.marks); page.invalidate(); page.onEdit?.invoke(e) } }
     }
+    /** Another page lies there now: the steps of the one before cannot be taken back on it. */
+    fun forget() { done.clear(); undone.clear(); refreshUndo(); showPicked() }
     /** Takes everything of its own off the screen. */
     fun dispose() { close(); tray?.let { root.removeView(it) }; pickedBar?.let { root.removeView(it) }; tray = null; pickedBar = null }
     private fun step(from: ArrayDeque<Step>, to: ArrayDeque<Step>, go: (Step) -> Unit) { val s = from.removeLastOrNull() ?: return; page.selected = null; go(s); to.addLast(s); page.invalidate(); refreshUndo() }

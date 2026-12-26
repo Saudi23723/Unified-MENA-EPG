@@ -675,6 +675,7 @@ class StudyBookReaderActivity : BaseActivity() {
             p.optJSONArray("imgs")?.let { a -> for (k in 0 until a.length()) a.optString(k).takeIf { it.isNotEmpty() }?.let(names::add) }
             p.optString("img").takeIf { it.isNotEmpty() && it != "null" && !names.contains(it) }?.let(names::add)
             for (nm in names) if (nm !in inlined && java.io.File(dir, nm).exists()) sb.append("<img src='$nm'>")
+            for (nm in PrepBank.handOf(p)) if (java.io.File(dir, nm).exists()) sb.append("<img src='$nm'>")
             if (p.optString("e").isNotBlank()) sb.append("<div class='note'><b>My note:</b> ${e(p.optString("e"))}</div>")
             sb.append("</div>")
         }
@@ -772,7 +773,6 @@ class StudyBookReaderActivity : BaseActivity() {
     private var hoverWord: Triple<TextView, Int, Int>? = null
     private var hoverPop: android.widget.PopupWindow? = null
     private val hoverWait = android.os.Handler(android.os.Looper.getMainLooper())
-    private val wordAr = HashMap<String, String>()
 
     /**
      * Translation on the page, as on a Samsung tablet: rest the pen over an English word and its Arabic
@@ -843,42 +843,9 @@ class StudyBookReaderActivity : BaseActivity() {
     /** The small bubble over the word: its Arabic, and the line or the sentence to translate in full. */
     private fun showWord(tv: TextView, word: String, a: Int, b: Int, rx: Float, ry: Float) {
         hoverPop?.dismiss()
-        val box = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            background = EfbUi.cardBg(this@StudyBookReaderActivity, 0xFF1E2630.toInt(), 12)
-            setPadding(dp(12), dp(8), dp(12), dp(8)); elevation = dp(10).toFloat()
-        }
-        box.addView(EfbUi.text(this, word, 13f, 0xFF9FB3C8.toInt()))
-        val ar = EfbUi.text(this, "…", 18f, 0xFFFFFFFF.toInt()).apply { textDirection = View.TEXT_DIRECTION_RTL; maxWidth = dp(280) }
-        box.addView(ar)
-        val more = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, dp(6), 0, 0) }
-        val pop = android.widget.PopupWindow(box, -2, -2, false).apply { isOutsideTouchable = true }
-        more.addView(chip("Line", 0xFF2A3B4D.toInt()) {
-            pop.dismiss()
-            val l = tv.layout ?: return@chip
-            val ln = l.getLineForOffset(a)
-            Translate.show(this, tv.text.subSequence(l.getLineStart(ln), l.getLineEnd(ln)).toString())
-        }, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(6) })
-        more.addView(chip("Sentence", 0xFF2D5FB8.toInt()) { pop.dismiss(); Translate.show(this, sentenceAt(tv.text, a, b)) })
-        box.addView(more)
-        hoverPop = pop
-        pop.showAtLocation(tv, Gravity.NO_GRAVITY, (rx - dp(70)).toInt().coerceAtLeast(dp(8)), (ry - dp(130)).toInt().coerceAtLeast(dp(8)))
-        val key = word.lowercase()
-        wordAr[key]?.let { ar.text = it; return }
-        if (!Gemini.hasKey(this)) { ar.text = "Needs the Gemini key"; return }
-        val sent = sentenceAt(tv.text, a, b).take(300)
-        Thread {
-            val r = try {
-                Gemini.chat(this, listOf(Gemini.Turn(true, "Word: $word\nSentence: $sent")),
-                    system = "Give the Arabic meaning of the English word as it is used in this aviation sentence. " +
-                        "Output one short line only: the standard Arabic aviation term (one to five words); if it is an " +
-                        "abbreviation, the Arabic of what it stands for. No English, no explanation, no punctuation at the end.") { }
-            } catch (e: Exception) { null }
-            runOnUiThread {
-                val t = r?.text?.trim()?.lines()?.firstOrNull()?.trim()
-                if (!t.isNullOrEmpty()) { wordAr[key] = t; ar.text = t } else ar.text = "⚠ " + (r?.problem ?: "no connection")
-            }
-        }.start()
+        hoverPop = WordPop.show(this, tv, word, sentenceAt(tv.text, a, b), listOf(
+            "Line" to { tv.layout?.let { l -> val n = l.getLineForOffset(a); tv.text.subSequence(l.getLineStart(n), l.getLineEnd(n)).toString() } },
+            "Sentence" to { sentenceAt(tv.text, a, b) }), rx, ry)
     }
 
     private fun aiBlock(col: LinearLayout, p: org.json.JSONObject) {
@@ -1075,8 +1042,11 @@ class StudyBookReaderActivity : BaseActivity() {
 
     private fun myNote(col: LinearLayout, p: org.json.JSONObject) {
         val mineTx = p.optString("e")
+        val hand = PrepBank.handOf(p); val drawn = hand.filter { it.startsWith("ink_") }; val notes = hand - drawn.toSet()
+        if (drawn.isNotEmpty()) { label(col, "WHAT I DREW ON IT", 0xFFFF9F0A.toInt()); for (n in drawn) figureView(col, n) }
         label(col, "MY NOTE", 0xFFA5D6A7.toInt())
-        col.addView(EfbUi.text(this, if (mineTx.isBlank()) "— nothing written yet —" else mineTx,
+        for (n in notes) figureView(col, n)
+        if (mineTx.isNotBlank() || notes.isEmpty()) col.addView(EfbUi.text(this, if (mineTx.isBlank()) "— nothing written yet —" else mineTx,
             14.5f, if (mineTx.isBlank()) 0xFF6E7681.toInt() else 0xFFA5D6A7.toInt()))
     }
 

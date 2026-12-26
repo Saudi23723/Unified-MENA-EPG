@@ -327,6 +327,69 @@ class PensOnDeviceTest {
         littlePicture(); rest(2500); shortReason()
     }
 
+    /** The bank's page: written on, its words turned into Arabic, captured beside the page, explained by hand and kept with the writing on it. */
+    @Test fun bank() {
+        File(ctx.filesDir, "bankink").deleteRecursively(); File(ctx.filesDir, "studybook").listFiles()?.forEach { if (it.name.startsWith("ink_") || it.name.startsWith("note_")) it.delete() }
+        prefs.edit().putString("study_last_url", "about:blank").putString("study_book_pages", "[]").putBoolean("finger_draws", false).putInt("tray_kind", 0).putBoolean("pen_straight", false).putInt("pen_color", 0xFFE53935.toInt())
+            .putBoolean("sb_translate", false).putBoolean("bank_by_hand", false).remove("bank_dock").remove("bank_tray_wide").remove("bank_tray_tall").commit()
+        val act = open(StudyBookActivity::class.java)
+        fun field(n: String): Any? = ui { act.javaClass.getDeclaredField(n).apply { isAccessible = true }.get(act) }
+        val web = field("web") as WebView; val sheet = (field("ink") as BankInk).sheet
+        fun html(n: Int, q: String, a: String) = "<html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width'></head><body style='font:16px sans-serif;margin:0;border-top:5px solid #7ec0ee'><table width=100%><tr><td valign=top style='padding:14px 24px'>Study Unit 7: Aviation Weather | Subunit 11: Temperature Inversions | ACS Code: PA.I.C.K3c<br>Source: FAA-H-8083-28 Chap 5<hr>" +
+            "<table><tr><td valign=top width=120>Question: $n</td><td id=q>$q</td></tr></table><br><table><tr><td>A.</td><td id=a>$a</td></tr><tr><td></td><td><div id=xA style='border:3px solid #999;background:#cfe6f7;padding:6px'>Answer (A) is <b>correct</b>. (FAA-H-8083-28 Chap 5)<br>An inversion often develops near the ground on clear, cool nights when wind is light. The ground loses heat and cools the air near the ground.</div></td></tr>" +
+            "<tr><td>B.</td><td>the movement of colder air under warm air, or the movement of warm air over cold air.</td></tr><tr><td></td><td><div id=xB style='display:none'>Answer (B) is <b>incorrect</b>.<br>That describes a front.</div></td></tr><tr><td>C.</td><td>warm air being lifted rapidly aloft in the vicinity of mountainous terrain.</td></tr></table>" +
+            "Mark For Review<div style='height:1400px'></div>The foot of the page</td><td valign=top width=130 style='border-left:1px solid #99c'>" + (780..840).joinToString("") { "<div>$it (3.7.$it)</div>" } + "</td></tr></table></body></html>"
+        fun load(h: String, want: String) { for (i in 0 until 90) { if (i % 24 == 0) ui { web.loadDataWithBaseURL("https://bank.test/q", h, "text/html", "utf-8", null) }; SystemClock.sleep(500); if ((js(web, "document.body ? document.body.innerText : ''") as? String)?.contains(want) == true) break }; rest(2600) }
+        val first = html(785, "The most frequent type of ground or surface-based temperature inversion is that which is produced by", "terrestrial radiation on a clear, relatively still night.")
+        load(first, "Question: 785"); await<View>("which question", says("Question 785")); await<View>("its unit", says("Aviation Weather")); shot("b01_page")
+        fun middle(sel: String, along: Double = 0.5) = at(web, num(web, "(function(){var r=$sel.getBoundingClientRect();return r.left+r.width*$along})()"), num(web, "(function(){var r=$sel.getBoundingClientRect();return r.top+r.height/2})()"))
+
+        // The pen writes; the finger moves the page, and what is written goes with it.
+        touch("the pens", named("Write on the page")); await<View>("the tray") { it is PenTray && it.isShown }; rest(700); shot("b02_pens")
+        ink(middle("q", .1), middle("q", .8)); rest(500); assertEquals("one line written", 1, ui { sheet.marks.size })
+        val was = ui { val o = IntArray(2); sheet.getLocationOnScreen(o); o[1] }; val b = box(web)
+        drag(p(b.left + b.width() * .4, b.top + b.height() * .7), p(b.left + b.width() * .4, b.top + b.height() * .45)); rest(1500)
+        val down = ui { web.scrollY }; assertTrue("the finger scrolled the page: $down", down > 40); assertEquals("the ink went with it", 1, ui { sheet.marks.size })
+        assertTrue("by as much", Math.abs(ui { val o = IntArray(2); sheet.getLocationOnScreen(o); o[1] } - (was - down)) <= 2); shot("b03_scrolled")
+        ui { web.scrollTo(0, 0) }; rest(500)
+        // Held, the line is taken up and moved, as everywhere else.
+        val line = ui { sheet.marks[0].points.copyOf() }; ink(middle("q", .45), middle("q", .45).let { p(it[0], it[1] + 60) }, hold = 900); rest(500)
+        assertEquals("still one", 1, ui { sheet.marks.size }); assertTrue("moved", ui { sheet.marks[0].points[1] } > line[1] + 0.005f); shot("b04_moved")
+        touch("back", key(R.string.pen_undo)); assertEquals(line[1], ui { sheet.marks[0].points[1] }, 0.001f)
+        // Another question has a sheet of its own; coming back, the writing is there again.
+        load(html(786, "What is a characteristic of stable air and nothing else at all here?", "Stratiform clouds."), "Question: 786"); assertEquals("a clean sheet", 0, ui { sheet.marks.size })
+        load(first, "Question: 785"); assertEquals("kept with its question", 1, ui { sheet.marks.size })
+
+        // Captured: beside the page, with the right choice marked.
+        touch("capture", named("Capture")); await<View>("the card", words("Question 785")); await<View>("a choice", says("terrestrial radiation"))
+        for (i in 0 until 80) { if (field("busy") == false) break; SystemClock.sleep(500) }; rest(900); shot("b05_captured")
+        val pic = field("inkPic") as? String ?: throw AssertionError("no picture of the writing")
+        val bmp = android.graphics.BitmapFactory.decodeFile(File(File(ctx.filesDir, "studybook"), pic).path); var red = 0; var dark = 0
+        for (y in 0 until bmp.height step 2) for (x in 0 until bmp.width step 2) { val c = bmp.getPixel(x, y); val r = c shr 16 and 255; val g = c shr 8 and 255; if (r > 190 && g < 110) red++; if (r < 70 && g < 70) dark++ }
+        note("the picture ${bmp.width}x${bmp.height}: $red red, $dark dark"); assertTrue("the writing is on it", red > 60); assertTrue("and the words of the page", dark > 200)
+        bmp.compress(android.graphics.Bitmap.CompressFormat.JPEG, 90, File(File(ctx.getExternalFilesDir(null), "shots"), "b06_picture.jpg").outputStream())
+        // The explanation by hand.
+        touch("by hand", named("Write by hand")); val pad = await<AnnotatedPageView>("the paper", named("Write your explanation")); ui { pad.requestRectangleOnScreen(Rect(0, 0, pad.width, pad.height), true) }; rest(700)
+        val r = box(pad); for (k in 0 until 3) pen((0..30).map { p(r.left + r.width() * (.1 + it * .02), r.top + r.height() * (.2 + k * .16) + 12 * Math.sin(it * .9)) }); rest(600)
+        assertEquals("three lines by hand", 3, ui { pad.marks.size }); assertEquals("none of them on the page", 1, ui { sheet.marks.size }); shot("b07_by_hand")
+        touch("into the book", named("Add to my book")); rest(1800); shot("b08_added")
+        val kept = JSONArray(prefs.getString("study_book_pages", "[]")); assertEquals(1, kept.length()); val hand = PrepBank.handOf(kept.getJSONObject(0)); note("kept: ${kept.getJSONObject(0)}")
+        assertEquals("both pictures kept: $hand", listOf("ink", "note"), hand.map { it.substringBefore('_') }); assertEquals("the page is clean again", 0, ui { sheet.marks.size }); assertTrue(hand.all { File(File(ctx.filesDir, "studybook"), it).length() > 500 })
+
+        // The Arabic of the word under the pen.
+        WordPop.known["radiation"] = "إشعاع"; WordPop.known["movement"] = "حركة"
+        fun hover(q: FloatArray) { val o = box(web); val t = SystemClock.uptimeMillis(); for ((i, a) in listOf(MotionEvent.ACTION_HOVER_ENTER, MotionEvent.ACTION_HOVER_MOVE).withIndex()) ui { stylus(t, a, p(q[0] - o.left + i, q[1] - o.top)).let { e -> e.source = android.view.InputDevice.SOURCE_STYLUS; web.dispatchGenericMotionEvent(e); e.recycle() } } }
+        val word = at(web, num(web, "(function(){var n=a.firstChild,r=document.createRange();r.setStart(n,12);r.setEnd(n,21);var c=r.getBoundingClientRect();return c.left+c.width/2})()"), num(web, "a.getBoundingClientRect().top+a.getBoundingClientRect().height/2"))
+        hover(word); rest(1500); assertTrue("nothing while it is off", anywhere<View>(says("إشعاع")) == null)
+        touch("Arabic on", named("Arabic of the word under the pen")); hover(word); await<View>("its Arabic", says("إشعاع")); rest(700); shot("b09_arabic")
+        ui { (field("wordPop") as android.widget.PopupWindow).dismiss() }
+        // Pressed and held, for whom has no pen.
+        val q = at(web, num(web, "(function(){var n=a.firstChild,r=document.createRange();r.setStart(n,0);r.setEnd(n,11);return r.getBoundingClientRect().left+20})()"), num(web, "a.getBoundingClientRect().top+a.getBoundingClientRect().height/2"))
+        WordPop.known["terrestrial"] = "أرضي"; fingers(q to q, steps = 1, hold = 1200); await<View>("the held word", says("أرضي")); shot("b10_held")
+        ui { (field("wordPop") as android.widget.PopupWindow).dismiss() }; prefs.edit().putBoolean("sb_translate", false).commit()
+        ui { act.finish() }; val book = open(StudyBookReaderActivity::class.java); rest(1500); shot("b11_book"); ui { book.finish() }; rest(1500)
+    }
+
     /** Question 752: all the choices in one row of the page, a short reason under B, and C right after it. */
     private fun shortReason() {
         prefs.edit().putString("study_last_url", "about:blank").putString("study_book_pages", "[]").commit()

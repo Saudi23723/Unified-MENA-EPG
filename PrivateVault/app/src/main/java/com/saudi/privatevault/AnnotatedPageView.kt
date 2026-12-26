@@ -57,6 +57,8 @@ class AnnotatedPageView @JvmOverloads constructor(
     val sizeK get() = if (flat && width > 0) minOf(1f, dpx(620f) / width) else 1f
     /** The eraser passed here; for what else lies under the sheet. */
     var onRub: ((Float, Float) -> Unit)? = null
+    /** Over a page that scrolls by itself: the touches of a finger that does not write, for the page under the sheet. */
+    var passFinger: ((MotionEvent) -> Unit)? = null
     /** The edge of a ruler lying by a point of this view (x, y, x, y): a stroke begun there runs along it. */
     var guide: ((Float, Float) -> FloatArray?)? = null
     /** How wide one page is on this view now. */
@@ -552,7 +554,7 @@ class AnnotatedPageView @JvmOverloads constructor(
             invalidate()
         }
         // Over a page of words the finger that does not write moves the page under the sheet.
-        if (navigating && flat) { parent?.requestDisallowInterceptTouchEvent(false); return tool != Tool.HAND }
+        if (navigating && flat) { parent?.requestDisallowInterceptTouchEvent(false); if (tool != Tool.HAND) passFinger?.invoke(event); return tool != Tool.HAND }
         if (navigating) return super.onTouchEvent(event)
 
         val erasing = tool == Tool.ERASER || Stylus.erasing(event)

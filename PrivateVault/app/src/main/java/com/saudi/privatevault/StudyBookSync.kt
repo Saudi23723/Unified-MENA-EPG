@@ -32,6 +32,7 @@ object StudyBookSync {
         val out = ArrayList<String>()
         p.optJSONArray("imgs")?.let { a -> for (i in 0 until a.length()) a.optString(i).takeIf { it.isNotEmpty() && it != "null" }?.let(out::add) }
         p.optString("img").takeIf { it.isNotEmpty() && it != "null" && it !in out }?.let(out::add)
+        out += PrepBank.handOf(p)
         return out.filter { !it.contains('/') && !it.contains("..") }
     }
 

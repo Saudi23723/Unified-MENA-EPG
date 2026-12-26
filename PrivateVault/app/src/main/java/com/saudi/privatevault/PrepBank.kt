@@ -95,6 +95,9 @@ object PrepBank {
         return met > 0 || numbered
     }
 
+    /** The pilot's own pictures of a page: the bank's page written over ("ink_…"), and the explanation written by hand ("note_…"). */
+    fun handOf(p: JSONObject): List<String> = p.optJSONArray("mine")?.let { a -> (0 until a.length()).map { a.optString(it) }.filter { it.isNotEmpty() && it != "null" } } ?: emptyList()
+
     /** Where in [pages] the question of [p] is already kept, or -1. */
     fun find(pages: JSONArray, p: JSONObject): Int = (pages.length() - 1 downTo 0).firstOrNull { i -> pages.optJSONObject(i)?.let { same(it, p) } == true } ?: -1
 
@@ -149,6 +152,9 @@ object PrepBank {
         }
         val e0 = old.optString("e").trim(); val e1 = now.optString("e").trim()
         out.put("e", if (e1.isEmpty() || e0.contains(e1)) e0 else if (e0.isEmpty()) e1 else "$e0\n$e1")
+        // What was written over the bank's page and beside it, each time.
+        val pics = handOf(old) + handOf(now).filter { it !in handOf(old) }
+        if (pics.isNotEmpty()) out.put("mine", JSONArray(pics))
         out.put("at", old.optLong("at"))
         return out
     }
