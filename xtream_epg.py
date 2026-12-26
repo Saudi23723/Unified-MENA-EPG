@@ -384,6 +384,7 @@ for f in sorted(glob.glob("xtream/*/channel_map.json")):
         provider = json.load(open(f"{play}/channels.json", encoding="utf-8"))
     # the catalog carries no guide ids: a channel the owner's export matched keeps that guide (owner, 26 Nov 2026:
     # "TOD SPORTS F" showed "No guide" though TOD 8 = beIN SPORTS 8 Qatar, which the export had matched)
+    _ep = {}
     if provider and os.path.exists(f"{play}/channels.json"):
         try:
             _ep = {c["stream_id"]: c.get("epg") or "" for c in json.load(open(f"{play}/channels.json", encoding="utf-8"))}
@@ -461,27 +462,53 @@ for f in sorted(glob.glob("xtream/*/channel_map.json")):
             _extra = {int(k): v for k, v in json.load(open(f"{play}/extra_epg.json", encoding="utf-8")).items()}
         except (OSError, ValueError):
             _extra = {}
-        # a group the provider's list leaves out stays where it is, with the channels it had, for three days: a list that
-        # came short must never take away what a viewer has shown and put in order (owner, 26 Dec 2026)
-        try:
-            _last = json.load(open(f"{play}/hidden_live.json", encoding="utf-8"))
-        except (OSError, ValueError):
-            _last = {"cats": [], "streams": []}
-        try:
-            _gone = json.load(open(f"{play}/hidden_gone.json", encoding="utf-8"))
-        except (OSError, ValueError):
-            _gone = {}
-        _here = {hid(c.get("group") or "Other") for c in provider}
-        _here |= {hid("FR| RMC")} if any(re.search(r"\bRMC\b", c["name"], re.I) and re.match(r"^\s*FR\s*\|", c.get("group") or "") for c in provider) else set()
-        _gone = {x["category_id"]: _gone.get(x["category_id"], int(time.time())) for x in _last["cats"] if x["category_id"] not in _here}
-        _kept = {x["category_id"]: x["category_name"] for x in _last["cats"] if x["category_id"] in _gone and time.time() - _gone[x["category_id"]] < 3 * 86400}
-        if _kept:
-            _had = {c["stream_id"] for c in provider}
-            provider = provider + [{"stream_id": x["stream_id"], "name": x["name"], "group": "", "epg": "", "icon": x.get("stream_icon") or "",
-                                    "cid": x["category_id"], "gname": _kept[x["category_id"]]}
-                                   for x in _last["streams"] if x["category_id"] in _kept and x["stream_id"] not in _had]
-            print(f"{name}: {len(_kept)} group(s) the provider's list left out are kept: " + ", ".join(list(_kept.values())[:12]))
-        dump(_gone, f"{play}/hidden_gone.json")
+        # WHAT A VIEWER HAS SHOWN AND PUT IN ORDER STAYS (owner, 26 Dec 2026: "you broke the lists, and what was saved").
+        # The app keeps a group by its number, and the number comes from the provider's name for it. So:
+        #  - a group the provider renames keeps the number it had: known by its channels (hidden_same.json);
+        #  - a group its list leaves out stays for three days with the channels it had (hidden_gone.json);
+        #  - when the whole list came short, so does every channel, in the place it had.
+        def raw_group(c):
+            # every RMC channel of the provider's France groups in one group of its own (owner, 2 Dec 2026: "better to
+            # put all RMC in a separate group"); RMC Sport 1-4 first in it (_rank below)
+            _g0 = c.get("group") or "Other"
+            return "FR| RMC" if re.match(r"^\s*FR\s*\|", _g0) and re.search(r"\bRMC\b", c["name"], re.I) else _g0
+        def _read(f_, other):
+            try:
+                return json.load(open(f"{play}/{f_}", encoding="utf-8"))
+            except (OSError, ValueError):
+                return other
+        _last = _read("hidden_live.json", {"cats": [], "streams": []})
+        _was, _is, _now = {}, {}, int(time.time())
+        for x in _last["streams"]:
+            _was.setdefault(x["category_id"], set()).add(x["stream_id"])
+        for c in provider:
+            if c["stream_id"] not in shown_ids:
+                _is.setdefault(hid(raw_group(c)), set()).add(c["stream_id"])
+        _same = {n_: o_ for n_, o_ in _read("hidden_same.json", {}).items() if o_ not in _is}
+        _free = set(_was) - set(_is) - set(_same.values())
+        for n_, ids_ in _is.items():
+            if n_ in _was or n_ in _same or not _free:
+                continue
+            o_ = max(sorted(_free), key=lambda k: len(_was[k] & ids_))
+            if len(_was[o_] & ids_) >= max(1, 0.6 * len(_was[o_])):
+                _same[n_] = o_; _free.discard(o_)
+                print(f"{name}: a group the provider renamed keeps its number {o_}")
+        _numbers = {_same.get(n_, n_) for n_ in _is}
+        _ids = {c["stream_id"] for c in provider} | shown_ids
+        _lost = [x for x in _last["streams"] if x["stream_id"] not in _ids]
+        _short = len(_lost) > 0.05 * max(1, len(_last["streams"]))
+        _then = _read("hidden_gone.json", {})
+        _gone = {k: _then.get(k, _now) for k in [x["category_id"] for x in _last["cats"] if x["category_id"] not in _numbers] + (["short"] if _short else [])}
+        _names = {x["category_id"]: x["category_name"] for x in _last["cats"]}
+        _keep = {k for k in _gone if _now - _gone[k] < 3 * 86400}
+        _back = [x for x in _lost if x["category_id"] in _keep or (_short and "short" in _keep)]
+        if _back:
+            provider = provider + [{"stream_id": x["stream_id"], "name": x["name"], "group": "",
+                                    "epg": f"r:{x['epg_channel_id']}" if x.get("url") else _ep.get(x["stream_id"], ""),
+                                    "icon": x.get("stream_icon") or "", "cid": x["category_id"], "gname": _names.get(x["category_id"], "Other"),
+                                    **({"url": x["url"]} if x.get("url") else {})} for x in _back]
+            print(f"{name}: the provider's list left out {len(_lost)} channels; {len(_back)} are kept, in {len({x['category_id'] for x in _back})} groups")
+        dump(_same, f"{play}/hidden_same.json"); dump(_gone, f"{play}/hidden_gone.json")
         hcats, hstreams, hseen, _hsp = [], [], set(), {}
         for c in provider:
             if c["stream_id"] in shown_ids or c["stream_id"] in hseen:
@@ -494,14 +521,12 @@ for f in sorted(glob.glob("xtream/*/channel_map.json")):
             if re.fullmatch(r"#+\s*COUPANG PLAY PPV\s*#+", (c.get("name") or "").strip()):
                 c = dict(c, name="COUPANG PPV LISTING", epg="r:coupang_matches_epg/CoupangPlay.kr",
                          icon=REPO_RAW + "logos/coupang_ppv.png", url=REPO_RAW + "stream/coupang_ppv.m3u8")
-            # every RMC channel of the provider's France groups in one group of its own (owner, 2 Dec 2026: "better to
-            # put all RMC in a separate group"); RMC Sport 1-4 first in it (_rank below)
-            if re.match(r"^\s*FR\s*\|", c.get("group") or "") and re.search(r"\bRMC\b", c["name"], re.I):
-                c = dict(c, group="FR| RMC")
-            g = c.get("gname") or hname(c.get("group") or "Other")
+            c = dict(c, group=raw_group(c))
+            g = c.get("gname") or hname(c["group"])
             # the group's number stays the one it had before its name was tidied (owner, 11 Nov 2026: a group he had
             # shown again, "DREAM 4K MOVIS", went hidden when its name was corrected: the app keeps shown groups by number)
-            cid = c.get("cid") or hid(c.get("group") or "Other")
+            cid = c.get("cid") or hid(c["group"])
+            cid = _same.get(cid, cid)
             if not hcats or all(x["category_id"] != cid for x in hcats[-3:]):
                 if cid not in {x["category_id"] for x in hcats}:
                     hcats.append({"category_id": cid, "category_name": g, "parent_id": 0})
@@ -591,6 +616,11 @@ for f in sorted(glob.glob("xtream/*/channel_map.json")):
             hstreams.sort(key=lambda x: (_rank(x) if x["category_id"] in _cc else 0, _pos[id(x)]))
             for _i, x in enumerate(hstreams):
                 x["num"] = len(streams) + _i + 1
+        if _short and _back:        # each channel in the place it had in its group; the new ones after them
+            _pos = {x["stream_id"]: i for i, x in enumerate(_last["streams"])}
+            hstreams.sort(key=lambda x: _pos.get(x["stream_id"], len(_pos)))
+            for x in hcats:
+                x["category_name"] = _names.get(x["category_id"], x["category_name"])
         # the groups keep the places they had; a group the provider adds goes to the END of the hidden ones (owner,
         # 21 Nov 2026: "new categories to the end of Hidden", named and given a flag like the others above)
         try:
