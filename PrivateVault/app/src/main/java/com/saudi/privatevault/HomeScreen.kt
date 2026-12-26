@@ -412,9 +412,9 @@ class HomeScreen(private val act: Activity, private val on: Hooks, private val f
 
     private val inBooks get() = !far && query.trim().length >= 2 && (filter == R.id.chip_all || filter == R.id.chip_docs)
     /** Asks the books; the answer comes a moment later, and again as more of them have been read. */
-    private fun askBooks(q: String) {
-        val n = ++asking; BookWords.start(act, true)
-        BookWords.onRead = { if (!act.isDestroyed && inBooks && query.trim() == q) askBooks(q) }
+    private fun askBooks(q: String, again: Boolean = false) {
+        val n = ++asking; if (!again) BookWords.start(act, true)
+        BookWords.onRead = { if (!act.isDestroyed && inBooks && query.trim() == q) askBooks(q, true) }
         root.postDelayed({ if (n == asking) Thread {
             val f = BookWords.find(act.applicationContext, q); val st = BookWords.state(act.applicationContext)
             act.runOnUiThread { if (n == asking && query.trim() == q && !act.isDestroyed) { found = f; bookState = st; foundFor = q; on.changed() } }

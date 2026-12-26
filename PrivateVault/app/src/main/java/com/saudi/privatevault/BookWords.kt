@@ -49,7 +49,7 @@ object BookWords {
     fun start(ctx: Context, now: Boolean = false) {
         if (now) hurry = true
         if (going) return
-        going = true; val app = ctx.applicationContext; val list = books().sortedBy { it.size }
+        going = true; var changed = false; val app = ctx.applicationContext; val list = books().sortedBy { it.size }
         Thread({
             Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND)
             try {
@@ -59,9 +59,9 @@ object BookWords {
                 val gone = ArrayList<String>(); val was = HashMap<String, IntArray>()
                 d.rawQuery("SELECT id, size, pages, done FROM books", null).use { c -> while (c.moveToNext()) if (there[c.getString(0)]?.size != c.getLong(1)) gone.add(c.getString(0)) else was[c.getString(0)] = intArrayOf(c.getInt(2), c.getInt(3)) }
                 for (id in gone) { d.delete("words", "book = ?", arrayOf(id)); d.delete("books", "id = ?", arrayOf(id)) }
-                for (item in list) { val w = was[item.id]; if (w != null && w[1] >= w[0]) continue; read(app, d, item, w?.get(1) ?: 0); main.post { onRead?.invoke() } }
+                for (item in list) { val w = was[item.id]; if (w != null && w[1] >= w[0]) continue; read(app, d, item, w?.get(1) ?: 0); changed = true; main.post { onRead?.invoke() } }
             } catch (e: Throwable) { android.util.Log.w("BookWords", "stopped: ${e.message}") }
-            main.post { going = false; hurry = false; onRead?.invoke()
+            main.post { going = false; hurry = false; if (changed) onRead?.invoke()
                 // What came in meanwhile.
                 if (books().any { b -> list.none { it.id == b.id } }) start(app, true) }
         }, "book words").apply { isDaemon = true }.start()
