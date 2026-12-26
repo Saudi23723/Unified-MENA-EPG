@@ -50,6 +50,41 @@ def run(*command: str) -> int:
     return subprocess.call([sys.executable, "-u", *command])
 
 
+def take_main_whole() -> bool:
+    """Main's code, with the screens this run made put back on top of it.
+
+    THE FIX THAT COULD NOT REACH THE RUN IT WAS FOR. On 26 December 2026 a
+    new screen was missing from .gitattributes and every pass was refused.
+    The line was on main five minutes after the cause was found, and the run
+    declined it twice: its own refused commits held that very playlist, and
+    the new line changes how the file is read, so git called the file
+    changed under it and stopped the replay. It would have gone on building
+    with the broken code until its window closed.
+
+    publish_screens already knows how to put a pass on top of a branch that
+    has moved, one whole screen at a time: it does that whenever a push is
+    rejected. The same is done here, from what this run's own commits
+    touched. Whatever is not put back is built again by the pass that
+    starts now.
+    """
+    def git(*args: str) -> subprocess.CompletedProcess:
+        return subprocess.run(["git", *args], text=True, capture_output=True)
+
+    ours = git("rev-parse", "HEAD").stdout.strip()
+    base = git("merge-base", "HEAD", "origin/main").stdout.strip()
+    if not ours or not base:
+        return False
+    changed = [line.strip() for line in
+               git("diff", "--name-only", base, ours).stdout.splitlines()
+               if line.strip()]
+    if git("reset", "--hard", "--quiet", "origin/main").returncode != 0:
+        return False
+    # Imported only now, so it is main's own copy that puts them back.
+    import publish_screens
+    publish_screens.restore(ours, changed)
+    return True
+
+
 def catch_up() -> None:
     """Take whatever landed on main since this run checked out.
 
@@ -111,9 +146,14 @@ def catch_up() -> None:
             text=True, capture_output=True)
         if rebased.returncode != 0:
             subprocess.call(["git", "rebase", "--abort"])
-            print("::warning::this run has work of its own that will not "
-                  "replay onto main — keeping it and building on the code "
-                  "in hand")
+            if take_main_whole():
+                moved = 0
+                print("───── took main whole and put this run's screens "
+                      "back on top ─────", flush=True)
+            else:
+                print("::warning::this run has work of its own that will not "
+                      "replay onto main — keeping it and building on the "
+                      "code in hand")
         else:
             moved = 0
             print("───── replayed this run's own commit onto main ─────",

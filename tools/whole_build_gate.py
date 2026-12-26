@@ -31,6 +31,19 @@ sys.path.insert(0, ROOT)
 
 def main() -> int:
     os.chdir(ROOT)
+    # A SCREEN REGISTERED IN EVERY LIST BUT ONE STOPS THEM ALL TOO. The
+    # Coupang screens were in seven registries and not in .gitattributes, so
+    # the commit named their pictures relatively and the pass published
+    # nothing for twenty-five minutes (26 December 2026). This gate was run
+    # before that push and said it was fine; it asks now.
+    lists = subprocess.run([sys.executable, "tools/segment_branch.py", "check"],
+                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                           text=True)
+    if lists.returncode != 0:
+        print(lists.stdout)
+        print("::error::a screen is missing from one of the lists, so the "
+              "pass would publish NOTHING")
+        return 1
     done = subprocess.run([sys.executable, "-u", "channel_gate_selftest.py"],
                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                           text=True)
