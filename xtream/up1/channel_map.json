@@ -818,7 +818,7 @@
   "stream_id": 17512,
   "name": "Euro Star",
   "group": "TR | ULUSAL",
-  "epg": "a:Playlist.Logo.EuroStar.tr"
+  "epg": "l:turkey/eurostar.tr"
  },
  {
   "stream_id": 17513,
@@ -940,7 +940,7 @@
   "stream_id": 17509,
   "name": "ATV Avrupa",
   "group": "TR | ULUSAL",
-  "epg": "a:Playlist.Logo.ATVAvrupa.tr"
+  "epg": "l:turkey/atvavrupa.tr"
  },
  {
   "stream_id": 168813,
@@ -1122,7 +1122,7 @@
   "name": "ShowMax FHD",
   "group": "TR | ULUSAL",
   "sort": 22,
-  "epg": "a:Playlist.Logo.ShowMax.tr"
+  "epg": "l:turkey/showmax.tr"
  },
  {
   "stream_id": 168864,
@@ -1399,14 +1399,14 @@
   "stream_id": 189603,
   "name": "CNN Turk HD",
   "group": "TR | HABER",
-  "epg": "a:Playlist.TR3CNNTRKtr",
+  "epg": "a:CNNTurk.tr",
   "sort": 2
  },
  {
   "stream_id": 189602,
   "name": "CNN Turk FHD",
   "group": "TR | HABER",
-  "epg": "a:Playlist.TR3CNNTRKtr",
+  "epg": "a:CNNTurk.tr",
   "sort": 2
  },
  {
@@ -1427,7 +1427,7 @@
   "stream_id": 189611,
   "name": "NTV HD",
   "group": "TR | HABER",
-  "epg": "a:Playlist.TR3NTVtr",
+  "epg": "l:turkey/NTV.tr",
   "sort": 3
  },
  {
@@ -1559,7 +1559,7 @@
   "stream_id": 168664,
   "name": "CNN Turk",
   "group": "TR | HABER",
-  "epg": "a:Playlist.TR3CNNTRKtr",
+  "epg": "a:CNNTurk.tr",
   "sort": 2
  },
  {
@@ -1599,7 +1599,7 @@
   "stream_id": 168671,
   "name": "NTV",
   "group": "TR | HABER",
-  "epg": "a:Playlist.TR3NTVtr",
+  "epg": "l:turkey/NTV.tr",
   "sort": 3
  },
  {
@@ -2986,7 +2986,7 @@
   "stream_id": 214685,
   "name": "TNT Sport Ultimate 4K",
   "group": "UK | TNT SPORTS",
-  "epg": "a:Playlist.Logo.TNTSportsUltimate.uk"
+  "epg": "a:tntsportsultimate.uk"
  },
  {
   "stream_id": 179154,
@@ -5499,7 +5499,7 @@
   "stream_id": 179513,
   "name": "This Old House",
   "group": "US | ENTERTAINMENT",
-  "epg": "a:Playlist.iptvepgThisOldHouseus"
+  "epg": "l:combined/ThisOldHouse.us"
  },
  {
   "stream_id": 179515,
@@ -5516,7 +5516,8 @@
  {
   "stream_id": 179517,
   "name": "NBC LX",
-  "group": "US | ENTERTAINMENT"
+  "group": "US | ENTERTAINMENT",
+  "epg": "l:combined/nbclx.us"
  },
  {
   "stream_id": 179518,

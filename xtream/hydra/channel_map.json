@@ -4257,7 +4257,7 @@
   "stream_id": 419399,
   "name": "Al Ghad FHD",
   "group": "📰 | قنوات الأخبار ",
-  "epg": "a:Playlist.Logo.AlGhadTV.eg"
+  "epg": "l:combined/alghad.ae"
  },
  {
   "stream_id": 46968,
@@ -4443,7 +4443,7 @@
   "stream_id": 207711,
   "name": "NEWS | Al Qahera NEWS",
   "group": "📰 | قنوات الأخبار ",
-  "epg": "a:Playlist.AE1AlQaheraNewsae"
+  "epg": "l:combined/alqaheranews.ae"
  },
  {
   "stream_id": 246003,
@@ -4719,7 +4719,7 @@
   "stream_id": 226182,
   "name": "Zadtv Channel",
   "group": "🇸🇦 | SAUDI ARABIA",
-  "epg": ""
+  "epg": "l:combined/zadtv.ae"
  },
  {
   "stream_id": 226186,
@@ -4785,7 +4785,7 @@
   "stream_id": 244792,
   "name": "Dubai One",
   "group": "🇦🇪 | UAE ▶ الإمارات",
-  "epg": "DubaiOne.ae"
+  "epg": "l:combined/dubaione.ae"
  },
  {
   "stream_id": 244790,
@@ -4851,13 +4851,13 @@
   "stream_id": 33050,
   "name": "Al Rayyan",
   "group": "Qatar",
-  "epg": "a:Playlist.Logo.AlRayyanTV.qa"
+  "epg": "l:combined/alrayyan.ae"
  },
  {
   "stream_id": 33049,
   "name": "Al Rayyan Al Qadeem",
   "group": "Qatar",
-  "epg": ""
+  "epg": "l:combined/alrayyanalqadeem.ae"
  },
  {
   "stream_id": 33048,
@@ -5472,7 +5472,7 @@
   "stream_id": 226258,
   "name": "Al Hadath Al Youm",
   "group": "🇪🇬 | EGYPT ▶ مصر",
-  "epg": "a:Playlist.Logo.AlHadathAlyoum.eg"
+  "epg": "l:combined/alhadathalyoum.ae"
  },
  {
   "stream_id": 226277,
@@ -5526,13 +5526,13 @@
   "stream_id": 226198,
   "name": "Al Nas",
   "group": "🇪🇬 | EGYPT ▶ مصر",
-  "epg": ""
+  "epg": "l:combined/alnas.ae"
  },
  {
   "stream_id": 431498,
   "name": "Al Oula",
   "group": "🇪🇬 | EGYPT ▶ مصر",
-  "epg": "a:Playlist.Logo.ERTU1.eg"
+  "epg": "l:combined/aloula.ae"
  },
  {
   "stream_id": 226245,
@@ -5544,7 +5544,7 @@
   "stream_id": 226268,
   "name": "Al Qahera NEWS",
   "group": "🇪🇬 | EGYPT ▶ مصر",
-  "epg": "a:Playlist.AE1AlQaheraNewsae"
+  "epg": "l:combined/alqaheranews.ae"
  },
  {
   "stream_id": 226241,
@@ -5574,25 +5574,25 @@
   "stream_id": 655383,
   "name": "Al Shasha Cinema",
   "group": "🇪🇬 | EGYPT ▶ مصر",
-  "epg": ""
+  "epg": "l:combined/alshashacinema.ae"
  },
  {
   "stream_id": 655384,
   "name": "Al Shasha Drama",
   "group": "🇪🇬 | EGYPT ▶ مصر",
-  "epg": ""
+  "epg": "l:combined/alshashadrama.ae"
  },
  {
   "stream_id": 655386,
   "name": "Al Shasha Film",
   "group": "🇪🇬 | EGYPT ▶ مصر",
-  "epg": ""
+  "epg": "l:combined/alshashafilm.ae"
  },
  {
   "stream_id": 655385,
   "name": "Al Shasha Hekayat",
   "group": "🇪🇬 | EGYPT ▶ مصر",
-  "epg": ""
+  "epg": "l:combined/alshashahekayat.ae"
  },
  {
   "stream_id": 655382,
@@ -5616,7 +5616,7 @@
   "stream_id": 655389,
   "name": "Al Sukariya Drama",
   "group": "🇪🇬 | EGYPT ▶ مصر",
-  "epg": ""
+  "epg": "l:combined/alsukariyadrama.ae"
  },
  {
   "stream_id": 655390,
@@ -5658,25 +5658,25 @@
   "stream_id": 655400,
   "name": "Beirut Aflam",
   "group": "🇪🇬 | EGYPT ▶ مصر",
-  "epg": ""
+  "epg": "l:combined/beirutaflam.ae"
  },
  {
   "stream_id": 655398,
   "name": "Beirut Al Yoom",
   "group": "🇪🇬 | EGYPT ▶ مصر",
-  "epg": ""
+  "epg": "l:combined/beirutalyoom.ae"
  },
  {
   "stream_id": 655397,
   "name": "Beirut Cinema",
   "group": "🇪🇬 | EGYPT ▶ مصر",
-  "epg": ""
+  "epg": "l:combined/beirutcinema.ae"
  },
  {
   "stream_id": 655399,
   "name": "Beirut Drama",
   "group": "🇪🇬 | EGYPT ▶ مصر",
-  "epg": ""
+  "epg": "l:combined/beirutdrama.ae"
  },
  {
   "stream_id": 655363,
@@ -5760,31 +5760,31 @@
   "stream_id": 655371,
   "name": "Dolly Alyoom",
   "group": "🇪🇬 | EGYPT ▶ مصر",
-  "epg": ""
+  "epg": "l:combined/dollyalyoom.ae"
  },
  {
   "stream_id": 655372,
   "name": "Dolly cinema",
   "group": "🇪🇬 | EGYPT ▶ مصر",
-  "epg": ""
+  "epg": "l:combined/dollycinema.ae"
  },
  {
   "stream_id": 655370,
   "name": "Dolly Drama",
   "group": "🇪🇬 | EGYPT ▶ مصر",
-  "epg": ""
+  "epg": "l:combined/dollydrama.ae"
  },
  {
   "stream_id": 655374,
   "name": "Dolly Mosalsalat",
   "group": "🇪🇬 | EGYPT ▶ مصر",
-  "epg": ""
+  "epg": "l:combined/dollymosalsalat.ae"
  },
  {
   "stream_id": 655373,
   "name": "Dolly movies",
   "group": "🇪🇬 | EGYPT ▶ مصر",
-  "epg": ""
+  "epg": "l:combined/dollymovies.ae"
  },
  {
   "stream_id": 226250,
@@ -5802,7 +5802,7 @@
   "stream_id": 226203,
   "name": "El Moled",
   "group": "🇪🇬 | EGYPT ▶ مصر",
-  "epg": "a:Playlist.Logo.ElMoled.eg"
+  "epg": "l:combined/elmoled.ae"
  },
  {
   "stream_id": 655394,
@@ -5814,13 +5814,13 @@
   "stream_id": 655395,
   "name": "El Omda Al Yom",
   "group": "🇪🇬 | EGYPT ▶ مصر",
-  "epg": ""
+  "epg": "l:combined/elomdaalyom.ae"
  },
  {
   "stream_id": 655396,
   "name": "El Omda Drama",
   "group": "🇪🇬 | EGYPT ▶ مصر",
-  "epg": ""
+  "epg": "l:combined/elomdadrama.ae"
  },
  {
   "stream_id": 226253,
@@ -5838,13 +5838,13 @@
   "stream_id": 655377,
   "name": "Elzaeem Cinema",
   "group": "🇪🇬 | EGYPT ▶ مصر",
-  "epg": ""
+  "epg": "l:combined/elzaeemcinema.ae"
  },
  {
   "stream_id": 655378,
   "name": "Elzaeem Drama",
   "group": "🇪🇬 | EGYPT ▶ مصر",
-  "epg": ""
+  "epg": "l:combined/elzaeemdrama.ae"
  },
  {
   "stream_id": 226256,
@@ -5886,13 +5886,13 @@
   "stream_id": 226224,
   "name": "Madrasetna 2",
   "group": "🇪🇬 | EGYPT ▶ مصر",
-  "epg": "a:Playlist.Logo.Madrasetna2.eg"
+  "epg": "l:combined/madrasetna2.ae"
  },
  {
   "stream_id": 226223,
   "name": "Madrasetna 3",
   "group": "🇪🇬 | EGYPT ▶ مصر",
-  "epg": "a:Playlist.Logo.Madrasetna3.eg"
+  "epg": "l:combined/madrasetna3.ae"
  },
  {
   "stream_id": 226222,
@@ -6000,13 +6000,13 @@
   "stream_id": 226217,
   "name": "Nile Comedy",
   "group": "🇪🇬 | EGYPT ▶ مصر",
-  "epg": "a:Playlist.Logo.NileComedy.eg"
+  "epg": "l:combined/nilecomedy.ae"
  },
  {
   "stream_id": 226216,
   "name": "Nile Culture",
   "group": "🇪🇬 | EGYPT ▶ مصر",
-  "epg": "a:Playlist.AE1NileCultureae"
+  "epg": "l:combined/nileculture.ae"
  },
  {
   "stream_id": 226215,
@@ -6060,7 +6060,7 @@
   "stream_id": 760102,
   "name": "One Movies",
   "group": "🇪🇬 | EGYPT ▶ مصر",
-  "epg": "u:OneMovies.eg"
+  "epg": "l:combined/onemovies.ae"
  },
  {
   "stream_id": 226209,
@@ -6228,13 +6228,13 @@
   "stream_id": 377148,
   "name": "Al Jazeera Documentary FHD",
   "group": "🌍 | DOCUMENTARY",
-  "epg": "a:Playlist.AE1AlJazeeraDocumentaryHDae"
+  "epg": "l:combined/aljazeeradocumentary.ae"
  },
  {
   "stream_id": 34044,
   "name": "Aljazeera Documentary HEVC",
   "group": "🌍 | DOCUMENTARY",
-  "epg": "a:Playlist.AE1AlJazeeraDocumentaryHDae"
+  "epg": "l:combined/aljazeeradocumentary.ae"
  },
  {
   "stream_id": 377143,
@@ -6858,7 +6858,7 @@
   "stream_id": 242347,
   "name": "beIN SPORTS",
   "group": "🇨🇦 | ᴄᴀɴᴀᴅᴀ - ᴛꜱɴ - ꜱɴ 🍁",
-  "epg": ""
+  "epg": "l:combined/beinsport.ca"
  },
  {
   "stream_id": 242348,
@@ -7044,7 +7044,7 @@
   "stream_id": 242428,
   "name": "CBC Charlottetown",
   "group": "🇨🇦 | ᴄᴀɴᴀᴅᴀ - ᴛꜱɴ - ꜱɴ 🍁",
-  "epg": ""
+  "epg": "l:combined/cbccharlottetown.ca"
  },
  {
   "stream_id": 242376,
@@ -7056,7 +7056,7 @@
   "stream_id": 242375,
   "name": "CBC Fredericton",
   "group": "🇨🇦 | ᴄᴀɴᴀᴅᴀ - ᴛꜱɴ - ꜱɴ 🍁",
-  "epg": ""
+  "epg": "l:combined/cbcfredericton.ca"
  },
  {
   "stream_id": 242427,
@@ -7086,7 +7086,7 @@
   "stream_id": 242372,
   "name": "CBC Regina",
   "group": "🇨🇦 | ᴄᴀɴᴀᴅᴀ - ᴛꜱɴ - ꜱɴ 🍁",
-  "epg": ""
+  "epg": "l:combined/cbcregina.ca"
  },
  {
   "stream_id": 242371,
@@ -7128,7 +7128,7 @@
   "stream_id": 242367,
   "name": "CBC Windsor",
   "group": "🇨🇦 | ᴄᴀɴᴀᴅᴀ - ᴛꜱɴ - ꜱɴ 🍁",
-  "epg": ""
+  "epg": "l:combined/cbcwindsor.ca"
  },
  {
   "stream_id": 242366,
@@ -7140,7 +7140,7 @@
   "stream_id": 242365,
   "name": "CBC Yellowknife",
   "group": "🇨🇦 | ᴄᴀɴᴀᴅᴀ - ᴛꜱɴ - ꜱɴ 🍁",
-  "epg": ""
+  "epg": "l:combined/cbcyellowknife.ca"
  },
  {
   "stream_id": 242422,
@@ -7266,13 +7266,13 @@
   "stream_id": 242405,
   "name": "Discovery Science",
   "group": "🇨🇦 | ᴄᴀɴᴀᴅᴀ - ᴛꜱɴ - ꜱɴ 🍁",
-  "epg": "a:Playlist.Logo.DiscoveryScience.ca"
+  "epg": "l:combined/discoveryscience.ca"
  },
  {
   "stream_id": 242404,
   "name": "Discovery Velocity",
   "group": "🇨🇦 | ᴄᴀɴᴀᴅᴀ - ᴛꜱɴ - ꜱɴ 🍁",
-  "epg": "a:Playlist.Logo.DiscoveryVelocity.ca"
+  "epg": "l:combined/discoveryvelocity.ca"
  },
  {
   "stream_id": 242403,
