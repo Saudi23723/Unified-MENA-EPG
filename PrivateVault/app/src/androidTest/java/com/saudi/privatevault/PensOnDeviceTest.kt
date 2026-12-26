@@ -957,7 +957,7 @@ class PensOnDeviceTest {
         tap(p(b.left + w * .5, y)); SystemClock.sleep(60); tap(p(b.left + w * .5, y)); rest(700)
         ui { book.fit() }; for (k in 1..3) { drag(p(b.left + w * .8, y), p(b.left + w * .3, y)); rest(900) }; assertEquals("the last page", 6, book.first); shot("r05_last")
         // The bars: nothing of the pages is hidden under them, and a finger along the small pages goes to any of them.
-        val act = now() as PdfViewerActivity; ui { book.show(2) }; rest(1200)
+        val act = now() as PdfViewerActivity; ui { act.javaClass.getDeclaredMethod("go", Int::class.javaPrimitiveType).apply { isAccessible = true }.invoke(act, 2) }; rest(1200); assertEquals(2, book.first)
         fun <T> field(a: Any, n: String): T { @Suppress("UNCHECKED_CAST") return a.javaClass.getDeclaredField(n).apply { isAccessible = true }.get(a) as T }
         fun call(a: Any, n: String) = ui { a.javaClass.getDeclaredMethod(n).apply { isAccessible = true }.invoke(a) }
         fun set(a: Any, on: Boolean) = ui { a.javaClass.getDeclaredMethod("setChrome", Boolean::class.javaPrimitiveType).apply { isAccessible = true }.invoke(a, on) }
@@ -970,7 +970,7 @@ class PensOnDeviceTest {
         assertTrue("the paper is clear of the bars: $top $foot in ${bar.bottom}..$h", top >= bar.bottom - 2 && foot < h - 60 * ui { act.resources.displayMetrics.density })
         val strip = act.findViewById<Filmstrip>(R.id.strip); val sr = ui { Rect().also { r -> val o = IntArray(2); strip.getLocationOnScreen(o); r.set(o[0], o[1], o[0] + strip.width, o[1] + strip.height) } }; val pill = field<android.graphics.RectF>(strip, "pill")
         val t0 = SystemClock.uptimeMillis(); fun slide(a: Int, x: Float) { val e = MotionEvent.obtain(t0, SystemClock.uptimeMillis(), a, sr.left + x, sr.top + pill.centerY(), 0).apply { source = InputDevice.SOURCE_TOUCHSCREEN }; ins.uiAutomation.injectInputEvent(e, true); e.recycle() }
-        slide(MotionEvent.ACTION_DOWN, pill.left + 40); for (k in 1..8) { slide(MotionEvent.ACTION_MOVE, pill.left + pill.width() * k / 10f); SystemClock.sleep(20) }; SystemClock.sleep(700); shot("r07_along"); slide(MotionEvent.ACTION_UP, pill.right - 24); rest(1200)
+        slide(MotionEvent.ACTION_DOWN, pill.left + 40); for (k in 1..8) { slide(MotionEvent.ACTION_MOVE, pill.left + pill.width() * k / 10f); SystemClock.sleep(20) }; slide(MotionEvent.ACTION_MOVE, pill.right - 24); SystemClock.sleep(700); shot("r07_along"); slide(MotionEvent.ACTION_UP, pill.right - 24); rest(1200)
         assertEquals("the page under the finger", 6, book.first); ui { act.onBackPressedDispatcher.onBackPressed() }; rest(1200); assertEquals("Back returns", 2, book.first)
         // Words are chosen right on the two pages.
         set(act, false); rest(600); val word = on(act, .5 + .5 * .28, .565); fingers(word to word, steps = 1, hold = 900); rest(1500); shot("r08_words")
@@ -987,7 +987,7 @@ class PensOnDeviceTest {
         val marker = await<View>("the highlighter", key(R.string.pen_highlight)); tap(marker); rest(400); pen(listOf(on(act, .06, .447), on(act, .2, .447), on(act, .42, .447))); rest(400); assertEquals("a highlight on the left", 2, count(2)); shot("r10_written")
         tap(marker); rest(700); shot("r11_marker_card"); ui { Glass.closePop(act.findViewById(R.id.root)) }; tap(await<View>("shapes", key(R.string.pen_shapes))); rest(700); shot("r12_shapes"); tap(await<View>("a box", key(R.string.pen_rect))); rest(400)
         pen(listOf(on(act, .6, .28), on(act, .7, .33), on(act, .85, .38))); rest(400); assertEquals("a box on the right", 2, count(3))
-        tap(await<View>("the lasso", key(R.string.pen_select))); rest(300); tap(on(act, .12, .2)); rest(600); shot("r13_picked")
+        tap(await<View>("the lasso", key(R.string.pen_select))); rest(300); on(act, .12, .2).let { pen(listOf(it, it)) }; rest(600); shot("r13_picked")
         tap(await<View>("onward", key(R.string.next_page))); rest(1500); assertEquals("the pens stay while the pages turn", 4, book.first); assertTrue(ui { tray.isShown }); tap(await<View>("back", key(R.string.prev_page))); rest(1200); assertEquals(2, book.first)
         // Dragged to the foot of the screen, and it stays there.
         val grip = await<View>("the grip", key(R.string.pen_move)); val g = ui { IntArray(2).also { grip.getLocationOnScreen(it) } }; drag(p(g[0] + grip.width / 2, g[1] + grip.height / 2), p(b.exactCenterX(), b.bottom - 20)); rest(900); assertEquals("at the foot", PenTray.Edge.BOTTOM, tray.edge); shot("r14_foot")
