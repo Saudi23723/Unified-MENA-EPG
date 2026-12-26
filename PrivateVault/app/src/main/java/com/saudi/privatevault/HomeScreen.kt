@@ -55,11 +55,25 @@ object Seen {
     }
 }
 
+/** Where the files on a [HomeScreen] come from: the tablet's own vault, or the one on the laptop or cloud. */
+open class HomeFiles {
+    open val folders: List<Folder> get() = VaultStore.folders
+    open val items: List<VaultItem> get() = VaultStore.items
+    open fun subtree(id: String): Set<String?> = VaultStore.subtree(id).toSet()
+    open fun pathOf(id: String?): String = VaultStore.pathOf(id)
+    /** What the viewers keep a file's place under. */
+    open fun key(id: String) = id
+    open fun picture(v: ImageView, item: VaultItem, made: () -> Unit, none: () -> Unit) = HomePictures.into(v, item, made, none)
+    /** Set for the laptop and cloud: how it is linked, under the name. */
+    open val away: String? = null
+}
+
 /**
  * The first screen of the app: a list of places at the side, the flight map and what was being watched and read at the
  * top, and the folders, videos and books as cards under them. On a narrow screen the places lie along the top.
  */
-class HomeScreen(private val act: Activity, private val on: Hooks) {
+class HomeScreen(private val act: Activity, private val on: Hooks, private val files: HomeFiles = HomeFiles()) {
+    private val far = files.away != null
     interface Hooks {
         fun open(e: Entry)
         fun menu(e: Entry, anchor: View)
@@ -166,7 +180,9 @@ class HomeScreen(private val act: Activity, private val on: Hooks) {
         Place(R.id.chip_docs, R.drawable.ic_home_docs, R.string.filter_docs) { pick(R.id.chip_docs) }, Place(R.id.chip_images, R.drawable.ic_home_images, R.string.filter_images) { pick(R.id.chip_images) })
     private fun rooms() = listOf(Place(0, R.drawable.ic_home_map, R.string.map_open) { on.go(MapActivity::class.java) }, Place(0, R.drawable.ic_home_flight, R.string.home_flight) { on.go(EfbHomeActivity::class.java) },
         Place(0, R.drawable.ic_home_study, R.string.home_studybook) { on.go(StudyBookActivity::class.java) }, Place(0, R.drawable.ic_home_prep, R.string.prep_title) { on.go(PrepActivity::class.java) },
-        Place(0, R.drawable.ic_home_laptop, R.string.laptop) { on.go(LaptopActivity::class.java) })
+        Place(0, R.drawable.ic_home_laptop, R.string.laptop) { on.go(LaptopActivity::class.java) }).let { l ->
+            // On the laptop's files the way back to the tablet's comes first.
+            if (far) listOf(Place(0, R.drawable.ic_home_home, R.string.root) { on.go(MainActivity::class.java) }) + l.dropLast(1) else l }
 
     private val marks = ArrayList<Pair<Int, View>>()
     /** The kind of files shown is lit at the side. */
@@ -185,9 +201,9 @@ class HomeScreen(private val act: Activity, private val on: Hooks) {
     }
 
     private fun addKey(): View = LinearLayout(act).apply {
-        orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; background = press(blue, 14); contentDescription = act.getString(R.string.add)
-        addView(icon(R.drawable.ic_add, WHITE), LinearLayout.LayoutParams(dp(22), dp(22)))
-        if (!rail) addView(text(act.getString(R.string.add), 15f, WHITE, true), LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(8) })
+        orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; background = press(blue, 14); val name = act.getString(if (far) R.string.send_phone_short else R.string.add); contentDescription = name
+        addView(icon(if (far) R.drawable.ic_upload else R.drawable.ic_add, WHITE), LinearLayout.LayoutParams(dp(22), dp(22)))
+        if (!rail) addView(text(name, 15f, WHITE, true).apply { maxLines = 1 }, LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(8) })
         setOnClickListener { on.add() }
     }
 
@@ -196,7 +212,8 @@ class HomeScreen(private val act: Activity, private val on: Hooks) {
         val col = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(14), dp(14), dp(14), dp(10)) }
         val h = dp(44)
         if (wide) {
-            col.addView(text(act.getString(R.string.app_name), 19f, ink, true).apply { typeface = BOLD; setPadding(dp(12), 0, 0, dp(14)); maxLines = 1 })
+            col.addView(text(act.getString(if (far) R.string.laptop else R.string.app_name), 19f, ink, true).apply { typeface = BOLD; setPadding(dp(12), 0, 0, if (far) 0 else dp(14)); maxLines = 1; ellipsize = TextUtils.TruncateAt.END })
+            if (far) col.addView(text(files.away ?: "", 13f, dim).apply { setPadding(dp(12), dp(1), 0, dp(12)); maxLines = 1 }.also { link = it })
             col.addView(field, LinearLayout.LayoutParams(-1, dp(42)))
         }
         col.addView(addKey(), LinearLayout.LayoutParams(-1, h).apply { topMargin = dp(if (wide) 10 else 0); bottomMargin = dp(12) })
@@ -226,6 +243,10 @@ class HomeScreen(private val act: Activity, private val on: Hooks) {
         col.addView(first); col.addView(HorizontalScrollView(act).apply { isHorizontalScrollBarEnabled = false; addView(row) })
         return col
     }
+
+    private var link: TextView? = null
+    /** Says anew how the laptop or cloud is linked. */
+    fun linked() { link?.text = files.away ?: "" }
 
     private fun searchField() = EditText(act).apply {
         setText(query); hint = act.getString(R.string.search); setHintTextColor(dim); setTextColor(ink); textSize = 15f; setSingleLine(); gravity = Gravity.CENTER_VERTICAL
@@ -260,10 +281,11 @@ class HomeScreen(private val act: Activity, private val on: Hooks) {
     // ---- what is on it ----
 
     /** Lays out [entries], the folders first; [folder] is the one that is open. */
-    fun show(folder: Folder?, entries: List<Entry>) {
+    fun show(folder: Folder?, entries: List<Entry>, nothing: Int = R.string.empty) {
+        counted.clear()
         val now = "${folder?.id}|$filter|${query.isNotBlank()}"
         val out = ArrayList<Row>(); val plain = folder == null && !deeper
-        if (plain) out += Row.Hero
+        if (plain && (!far || lately().isNotEmpty())) out += Row.Hero
         if (folder != null && query.isBlank()) out += Row.Top(folder)
         val dirs = entries.filterIsInstance<Entry.FolderEntry>(); val files = entries.filterIsInstance<Entry.FileEntry>()
         val groups = listOf(R.string.filter_video to files.filter { it.item.kind == Kind.VIDEO }, R.string.filter_docs to files.filter { it.item.kind == Kind.PDF },
@@ -271,7 +293,7 @@ class HomeScreen(private val act: Activity, private val on: Hooks) {
         val heads = plain || groups.size + (if (dirs.isEmpty()) 0 else 1) > 1
         if (dirs.isNotEmpty()) { if (heads) out += Row.Head(R.string.home_folders, false); dirs.mapTo(out) { Row.Card(it) } }
         for ((k, g) in groups.withIndex()) { if (heads) out += Row.Head(g.first, k == 0 && (folder == null || query.isNotBlank())); g.second.mapTo(out) { Row.Card(it) } }
-        if (entries.isEmpty()) out += Row.Empty(if (query.isNotBlank()) R.string.empty_search else R.string.empty)
+        if (entries.isEmpty()) out += Row.Empty(if (query.isNotBlank()) R.string.empty_search else nothing)
         val moved = now != key
         if (moved && key.isNotEmpty()) places[key] = grid.onSaveInstanceState()
         key = now; rows = out; adapter.notifyDataSetChanged()
@@ -303,7 +325,18 @@ class HomeScreen(private val act: Activity, private val on: Hooks) {
 
     // ---- the top of the first page: the map, and what to go on with ----
 
+    /** The laptop's videos that were being watched, the last one first. */
+    private fun lately(): List<VaultItem> {
+        val p = VaultLock.prefs(act)
+        return files.items.filter { it.kind == Kind.VIDEO && p.getLong("pos_${files.key(it.id)}", 0L) > 5000 }.sortedWith(compareByDescending<VaultItem> { p.getLong("at_${files.key(it.id)}", 0L) }.thenBy(NaturalOrder) { it.name }).take(if (room >= 780) 3 else 2)
+    }
+
     private fun hero(): View {
+        if (far) return LinearLayout(act).apply {
+            val films = lately(); val n = if (room >= 780) 3 else if (room >= 540) 2 else 1; orientation = if (n == 1) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
+            for ((i, f) in films.withIndex()) addView(filmCard(f), if (n == 1) LinearLayout.LayoutParams(-1, dp(190)).apply { if (i > 0) topMargin = dp(2 * GAP) } else LinearLayout.LayoutParams(0, dp(208), 1f).apply { if (i > 0) marginStart = dp(2 * GAP) })
+            if (n > films.size && n > 1) addView(View(act), LinearLayout.LayoutParams(0, 1, (n - films.size).toFloat()).apply { marginStart = dp(2 * GAP * (n - films.size)) })
+        }
         val film = Seen.lastVideo(act); val roomy = room >= 780; val books = Seen.lastBooks(act, 2)
         val box = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL }
         fun row(h: Int, vararg v: Pair<View, Float>) = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL
@@ -334,8 +367,8 @@ class HomeScreen(private val act: Activity, private val on: Hooks) {
     }
 
     private fun filmCard(item: VaultItem) = pictureCard(R.string.home_watching).apply {
-        tag = "home_film"; val s = Seen.video(act, item.id); background = shape(0xFF1B2028.toInt(), 20)
-        addView(ImageView(act).apply { scaleType = ImageView.ScaleType.CENTER_CROP; HomePictures.into(this, item) }, FrameLayout.LayoutParams(-1, -1)); addView(shade(), FrameLayout.LayoutParams(-1, -1))
+        tag = "home_film"; val s = Seen.video(act, files.key(item.id)); background = shape(0xFF1B2028.toInt(), 20)
+        addView(ImageView(act).apply { scaleType = ImageView.ScaleType.CENTER_CROP; files.picture(this, item, {}) {} }, FrameLayout.LayoutParams(-1, -1)); addView(shade(), FrameLayout.LayoutParams(-1, -1))
         val words = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL
             addView(text(act.getString(R.string.home_watching), 13f, 0xFFD5DAE0.toInt()))
             addView(text(title(item), 18f, WHITE, true).apply { typeface = BOLD; maxLines = 2; ellipsize = TextUtils.TruncateAt.END })
@@ -362,7 +395,7 @@ class HomeScreen(private val act: Activity, private val on: Hooks) {
             if (of >= page) addView(Bar(page.toFloat() / of, going, line), LinearLayout.LayoutParams(-1, dp(4)).apply { topMargin = dp(8) })
         }
         write()
-        addView(Framed(0f, 6).apply { addView(ImageView(act).apply { scaleType = ImageView.ScaleType.CENTER_CROP; HomePictures.into(this, item, { write() }) { setImageDrawable(tinted(R.drawable.ic_home_docs, dim)) } }, FrameLayout.LayoutParams(-1, -1)) }, LinearLayout.LayoutParams(dp(66), dp(86)))
+        addView(Framed(0f, 6).apply { addView(ImageView(act).apply { scaleType = ImageView.ScaleType.CENTER_CROP; files.picture(this, item, { write() }) { setImageDrawable(tinted(R.drawable.ic_home_docs, dim)) } }, FrameLayout.LayoutParams(-1, -1)) }, LinearLayout.LayoutParams(dp(66), dp(86)))
         addView(words, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(14) })
         val e = Entry.FileEntry(item, null); setOnClickListener { on.open(e) }; setOnLongClickListener { on.menu(e, it); true }
     }
@@ -370,7 +403,8 @@ class HomeScreen(private val act: Activity, private val on: Hooks) {
     // ---- the cards ----
 
     /** Its videos: how many, how many watched, how many begun. */
-    private fun watched(id: String): Triple<Int, Int, Int> { val ids = VaultStore.subtree(id); val s = VaultStore.items.filter { it.folderId in ids && it.kind == Kind.VIDEO }.map { Seen.video(act, it.id).state }; return Triple(s.size, s.count { it == 2 }, s.count { it == 1 }) }
+    private fun watched(id: String): Triple<Int, Int, Int> = counted.getOrPut(id) { val ids = files.subtree(id); val s = files.items.filter { it.folderId in ids && it.kind == Kind.VIDEO }.map { Seen.video(act, files.key(it.id)).state }; Triple(s.size, s.count { it == 2 }, s.count { it == 1 }) }
+    private val counted = HashMap<String, Triple<Int, Int, Int>>()
 
     private inner class DirCard : LinearLayout(act) {
         private val sign = TextView(act).apply { gravity = Gravity.CENTER; textSize = 20f; setTextColor(ink) }; private val pic = ImageView(act); private val ring = Ring()
@@ -386,9 +420,9 @@ class HomeScreen(private val act: Activity, private val on: Hooks) {
         }
         fun bind(e: Entry.FolderEntry) {
             val f = e.folder; val (mark, plain) = emblem(f.name); val (all, done, some) = watched(f.id)
-            val c = paint[(VaultStore.folders.indexOfFirst { it.id == f.id }).coerceAtLeast(0) % paint.size]
+            val c = paint[(files.folders.indexOfFirst { it.id == f.id }).coerceAtLeast(0) % paint.size]
             sign.text = mark; pic.visibility = if (mark.isEmpty()) View.VISIBLE else View.GONE; (sign.parent as View).background = shape(c and 0x00FFFFFF or 0x2E000000, 12)
-            pic.setImageDrawable(tinted(if (f.name == NoteShelf.BIG || f.parentId?.let { VaultStore.folder(it)?.name } == NoteShelf.BIG) R.drawable.ic_home_notes else if (all > 0) R.drawable.ic_home_school else R.drawable.ic_home_folder, if (EfbUi.light) dark(c) else c))
+            pic.setImageDrawable(tinted(if (f.name == NoteShelf.BIG || f.parentId?.let { p -> files.folders.firstOrNull { it.id == p }?.name } == NoteShelf.BIG) R.drawable.ic_home_notes else if (all > 0) R.drawable.ic_home_school else R.drawable.ic_home_folder, if (EfbUi.light) dark(c) else c))
             name.text = plain; val count = if (all > 0 && done + some > 0) act.getString(R.string.home_seen, done, all) else act.getString(R.string.items_count, e.count)
             info.text = if (e.path.isNullOrEmpty()) count else "${e.path} · $count"
             ring.visibility = if (all > 0 && done + some > 0) View.VISIBLE else View.GONE; ring.part = done.toFloat() / maxOf(1, all); ring.color = c; ring.invalidate()
@@ -409,11 +443,11 @@ class HomeScreen(private val act: Activity, private val on: Hooks) {
         }
         fun bind(e: Entry.FileEntry) {
             val it = e.item; name.text = title(it)
-            sign.setImageDrawable(tinted(when (it.kind) { Kind.VIDEO -> R.drawable.ic_home_video; Kind.IMAGE -> R.drawable.ic_home_images; else -> R.drawable.ic_home_docs }, dim)); HomePictures.into(pic, it)
-            val s = if (it.kind == Kind.VIDEO) Seen.video(act, it.id) else null
+            sign.setImageDrawable(tinted(when (it.kind) { Kind.VIDEO -> R.drawable.ic_home_video; Kind.IMAGE -> R.drawable.ic_home_images; else -> R.drawable.ic_home_docs }, dim)); files.picture(pic, it, {}) {}
+            val s = if (it.kind == Kind.VIDEO) Seen.video(act, files.key(it.id)) else null
             val some = s != null && s.state == 1 && s.dur > 0; for (v in listOf(bar, foot)) v.visibility = if (some) View.VISIBLE else View.GONE; if (some) bar.set(s!!.pos.toFloat() / s.dur); tick.visibility = if (s?.state == 2) View.VISIBLE else View.GONE
             val size = if (it.isLink) act.getString(R.string.link_label) else Formatter.formatShortFileSize(act, it.size)
-            val line = when { s != null && some -> act.getString(R.string.home_left, ((s.dur - s.pos).coerceAtLeast(0) / 60000 + 1).toInt()); s?.state == 2 -> act.getString(R.string.video_watched); it.kind == Kind.PDF && Seen.page(act, it.id) > 0 -> act.getString(R.string.home_page, Seen.page(act, it.id) + 1); else -> size }
+            val line = when { s != null && some -> act.getString(R.string.home_left, ((s.dur - s.pos).coerceAtLeast(0) / 60000 + 1).toInt()); s?.state == 2 -> act.getString(R.string.video_watched); it.kind == Kind.PDF && Seen.page(act, files.key(it.id)) > 0 -> act.getString(R.string.home_page, Seen.page(act, files.key(it.id)) + 1); else -> size }
             info.text = if (e.path != null) "${e.path.ifEmpty { act.getString(R.string.root) }} · $line" else line
             contentDescription = it.name; setOnClickListener { on.open(e) }; setOnLongClickListener { on.menu(e, more); true }; more.setOnClickListener { on.menu(e, more) }
         }
@@ -437,14 +471,14 @@ class HomeScreen(private val act: Activity, private val on: Hooks) {
         gravity = Gravity.CENTER_VERTICAL; setPadding(0, 0, 0, dp(14)); val (all, done, some) = watched(f.id)
         addView(key(R.drawable.ic_back, R.string.root) { on.up() }.apply { contentDescription = "home_up"; imageTintList = ColorStateList.valueOf(soft) }, LinearLayout.LayoutParams(dp(46), dp(46)).apply { marginStart = -dp(8); marginEnd = dp(8) })
         addView(LinearLayout(act).apply { orientation = LinearLayout.VERTICAL
-            val path = VaultStore.pathOf(f.parentId); if (path.isNotEmpty()) addView(text(path, 13f, dim).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.START })
+            val path = files.pathOf(f.parentId); if (path.isNotEmpty()) addView(text(path, 13f, dim).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.START })
             addView(text(f.name, if (room >= 540) 26f else 21f, ink, true).apply { typeface = BOLD; maxLines = 2; ellipsize = TextUtils.TruncateAt.END })
             if (all > 0) addView(LinearLayout(act).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(0, dp(4), 0, 0)
                 addView(Bar(done.toFloat() / all, paint[0], line), LinearLayout.LayoutParams(dp(if (room >= 540) 180 else 80), dp(5)).apply { marginEnd = dp(12) })
                 addView(text(act.getString(R.string.home_seen, done, all) + if (some > 0) " · " + act.getString(R.string.home_going, some) else "", 13.5f, dim).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END }) })
         }, LinearLayout.LayoutParams(0, -2, 1f))
-        val ids = VaultStore.subtree(f.id); val narrow = room < 540
-        if (VaultStore.items.any { it.folderId in ids && it.kind == Kind.VIDEO && !it.isLink }) addView(pill(R.drawable.ic_home_pdf, R.string.home_notes, narrow) { on.notes(f) }, LinearLayout.LayoutParams(-2, dp(42)).apply { marginStart = dp(10) })
+        val ids = files.subtree(f.id); val narrow = room < 540
+        if (files.items.any { it.folderId in ids && it.kind == Kind.VIDEO && !it.isLink }) addView(pill(R.drawable.ic_home_pdf, R.string.home_notes, narrow) { on.notes(f) }, LinearLayout.LayoutParams(-2, dp(42)).apply { marginStart = dp(10) })
         addView(pill(R.drawable.ic_home_sort, R.string.sort, narrow) { on.sort() }, LinearLayout.LayoutParams(-2, dp(42)).apply { marginStart = dp(10) })
     }
 

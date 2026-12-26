@@ -208,6 +208,7 @@
         </activity>
         <activity
             android:name=".LaptopActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
             android:exported="false" />
         <activity
             android:name=".PdfViewerActivity"

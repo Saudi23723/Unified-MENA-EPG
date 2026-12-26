@@ -64,8 +64,8 @@ object HomePictures {
     private fun make(ctx: Context, item: VaultItem, to: File) {
         val b = try {
             when (item.kind) {
-                Kind.VIDEO -> frame(VaultStore.fileOf(item))
-                Kind.PDF -> cover(ctx, item)
+                Kind.VIDEO -> frame { it.setDataSource(VaultStore.fileOf(item).path) }
+                Kind.PDF -> cover(ctx, VaultStore.fileOf(item), item.id)
                 else -> VaultStore.decodeSampled(VaultStore.fileOf(item), 480)?.let { if (it.width > 900) Bitmap.createScaledBitmap(it, 900, 900 * it.height / it.width, true) else it }
             }
         } catch (e: Throwable) { null } ?: return
@@ -74,10 +74,10 @@ object HomePictures {
     }
 
     /** A frame from inside the video: its first seconds are often black or a title. */
-    private fun frame(f: File): Bitmap? {
+    private fun frame(open: (MediaMetadataRetriever) -> Unit): Bitmap? {
         val r = MediaMetadataRetriever()
         try {
-            r.setDataSource(f.path)
+            open(r)
             val ms = r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0L
             fun at(t: Long): Bitmap? = if (Build.VERSION.SDK_INT >= 27) r.getScaledFrameAtTime(t * 1000, MediaMetadataRetriever.OPTION_CLOSEST_SYNC, 800, 800) else r.getFrameAtTime(t * 1000)
             var best: Bitmap? = null
@@ -93,17 +93,55 @@ object HomePictures {
         return seen.size > 8
     }
 
-    private fun cover(ctx: Context, item: VaultItem): Bitmap? =
-        ParcelFileDescriptor.open(VaultStore.fileOf(item), ParcelFileDescriptor.MODE_READ_ONLY).use { fd ->
+    private fun cover(ctx: Context, f: File, id: String? = null): Bitmap? =
+        ParcelFileDescriptor.open(f, ParcelFileDescriptor.MODE_READ_ONLY).use { fd ->
             PdfRenderer(fd).use { r ->
                 if (r.pageCount == 0) return null
-                VaultLock.prefs(ctx).edit().putInt("pages_${item.id}", r.pageCount).apply()
+                if (id != null) VaultLock.prefs(ctx).edit().putInt("pages_$id", r.pageCount).apply()
                 r.openPage(0).use { p ->
                     val w = 520; val h = (w.toFloat() * p.height / p.width).toInt().coerceIn(1, 1600)
                     Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888).also { it.eraseColor(Color.WHITE); p.render(it, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY) }
                 }
             }
         }
+
+    // ---- files on the laptop or cloud ----
+
+    /** Of their own, so a slow line holds up none of the tablet's pictures. */
+    private val line = Executors.newFixedThreadPool(2) { r -> Thread(r).apply { priority = Thread.MIN_PRIORITY } }
+
+    /**
+     * The picture of a file on the laptop or cloud: one frame of a video, a small document's cover, an image. Only what is on
+     * the screen is asked for, only where the network is not paid by the megabyte, and each once: it is kept after.
+     */
+    fun intoFar(v: ImageView, item: VaultItem, url: () -> String, none: () -> Unit) {
+        val key = "far:" + item.id; v.tag = key; v.setImageDrawable(null)
+        cache.get(key)?.let { v.setImageBitmap(it); return }
+        val most = when (item.kind) { Kind.VIDEO -> Long.MAX_VALUE; Kind.PDF -> 25L shl 20; Kind.IMAGE -> 15L shl 20; else -> 0L }
+        if (item.size > most || key in without) { none(); return }
+        val ctx = v.context.applicationContext; val dir = File(ctx.cacheDir, "far_pictures"); val f = File(dir, item.id + ".jpg")
+        fun put(b: Bitmap) { cache.put(key, b); main.post { if (v.tag == key) v.setImageBitmap(b) } }
+        pool.execute {
+            if (v.tag != key) return@execute
+            (if (f.exists()) BitmapFactory.decodeFile(f.path) else null)?.let { put(it); return@execute }
+            main.post { if (v.tag == key) none() }
+            if ((ctx.getSystemService(Context.CONNECTIVITY_SERVICE) as android.net.ConnectivityManager).isActiveNetworkMetered) return@execute
+            line.execute {
+                if (v.tag != key || f.exists()) return@execute
+                dir.mkdirs(); val whole = File(dir, item.id + ".tmp")
+                val b = try {
+                    if (item.kind == Kind.VIDEO) frame { it.setDataSource(url(), emptyMap()) }
+                    else { LaptopClient.download(ctx, item.id, whole) {}; if (item.kind == Kind.PDF) cover(ctx, whole) else VaultStore.decodeSampled(whole, 480) }
+                } catch (e: Throwable) { null } finally { whole.delete() }
+                if (b == null) { without += key; return@execute }
+                val part = File(f.path + ".part"); try { part.outputStream().use { b.compress(Bitmap.CompressFormat.JPEG, 80, it) }; part.renameTo(f) } catch (e: Exception) { part.delete() }
+                put(b)
+            }
+        }
+    }
+
+    /** Asked for anew: what could not be fetched may be there now. */
+    fun again() = without.removeAll { it.startsWith("far:") }
 
     // ---- the map's card ----
 

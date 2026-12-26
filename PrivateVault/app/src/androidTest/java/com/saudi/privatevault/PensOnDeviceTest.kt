@@ -1211,6 +1211,54 @@ class PensOnDeviceTest {
         val dev = UiDevice.getInstance(ins); try { dev.executeShellCommand("wm size 1080x2280"); dev.executeShellCommand("wm density 420"); rest(6000); start(); rest(1500); shot("n14_phone"); await<View>("the map on a phone", tagged("home_map")) } finally { dev.executeShellCommand("wm size reset"); dev.executeShellCommand("wm density reset") }
         rest(3000)
     }
+
+    /** A stand-in for the vault on the laptop or cloud: its list, and its files, in parts when asked in parts. */
+    private class Far(val list: () -> String, val file: (String) -> ByteArray?) : Thread() {
+        val sock = java.net.ServerSocket(0, 20, java.net.InetAddress.getByName("127.0.0.1")); val asked = java.util.concurrent.CopyOnWriteArrayList<String>(); @Volatile var down = false
+        override fun run() { while (!sock.isClosed) try { val s = sock.accept(); Thread { try { s.use { one(it) } } catch (e: Exception) { } }.start() } catch (e: Exception) { } }
+        private fun one(s: java.net.Socket) {
+            val r = s.getInputStream().bufferedReader(); val path = (r.readLine() ?: return).split(' ')[1].substringBefore('?'); var from = -1L; var to = -1L
+            while (true) { val l = r.readLine() ?: break; if (l.isEmpty()) break; Regex("range: bytes=(\\d+)-(\\d*)", RegexOption.IGNORE_CASE).find(l)?.let { from = it.groupValues[1].toLong(); to = it.groupValues[2].toLongOrNull() ?: -1L } }
+            if (down) return
+            asked += path; val o = s.getOutputStream()
+            fun say(code: Int, type: String, b: ByteArray, more: String = "") { o.write("HTTP/1.1 $code X\r\nContent-Type: $type\r\nContent-Length: ${b.size}\r\nAccept-Ranges: bytes\r\n${more}Connection: close\r\n\r\n".toByteArray()); o.write(b); o.flush() }
+            when { path == "/api/status" -> say(200, "application/json", "{\"name\":\"instance-1\"}".toByteArray()); path == "/api/index" -> say(200, "application/json", list().toByteArray())
+                path.startsWith("/api/file/") -> { val b = file(path.substringAfterLast('/')); if (b == null) say(404, "text/plain", ByteArray(0)) else if (from < 0) say(200, "application/octet-stream", b) else { val e = if (to < 0) b.size - 1 else minOf(to.toInt(), b.size - 1); say(206, "application/octet-stream", b.copyOfRange(from.toInt(), e + 1), "Content-Range: bytes $from-$e/${b.size}\r\n") } }
+                else -> say(404, "text/plain", ByteArray(0)) }
+        }
+    }
+
+    /** The laptop's and cloud's files on the same screen as the tablet's own. */
+    @Test fun cloud() {
+        ui { VaultStore.items.toList().forEach { VaultStore.deleteItem(it) }; VaultStore.folders.toList().forEach { VaultStore.deleteFolder(it.id) } }; File(ctx.cacheDir, "far_pictures").deleteRecursively()
+        val clips = (0..2).map { film("t$it.mp4", null, it * 1.4f) }.map { v -> VaultStore.fileOf(v).readBytes().also { ui { VaultStore.deleteItem(v) } } }
+        val pdf = java.io.ByteArrayOutputStream().also { o -> android.graphics.pdf.PdfDocument().apply { val g = startPage(android.graphics.pdf.PdfDocument.PageInfo.Builder(612, 792, 1).create()); g.canvas.drawColor(0xFF1E6B52.toInt()); g.canvas.drawText("Study guide", 60f, 160f, Paint().apply { textSize = 70f; color = Color.WHITE }); finishPage(g); writeTo(o); close() } }.toByteArray()
+        val folders = JSONArray(); val items = JSONArray(); val sizes = HashMap<String, ByteArray>()
+        fun dir(id: String, name: String, up: String? = null) { folders.put(JSONObject().put("id", id).put("name", name).put("parent", up ?: JSONObject.NULL).put("created", 1)) }
+        fun put(id: String, name: String, at: String?, mime: String, b: ByteArray) { items.put(JSONObject().put("id", id).put("name", name).put("mime", mime).put("size", b.size).put("added", 1000).put("folder", at ?: JSONObject.NULL)); sizes[id] = b }
+        dir("aoa", "AOA COURSE"); dir("ppc", "Private Pilot Course"); dir("vpp", "Visual Pilot Prep"); dir("ph", "الهاتف"); dir("aoa1", "1 Aerodynamics", "aoa"); dir("aoa2", "2 Weather", "aoa")
+        for (k in 0 until 60) put("v$k", "${k + 1}- Lesson ${k + 1}.mp4", if (k < 40) "aoa1" else "aoa2", "video/mp4", clips[k % 3]); for (k in 0 until 700) put("w$k", "Part ${k + 1}.mp4", "ppc", "video/mp4", clips[k % 3]); put("z", "Loose lesson.mp4", "aoa", "video/mp4", clips[0]); put("g", "private study guide.pdf", null, "application/pdf", pdf)
+        val far = Far({ JSONObject().put("folders", folders).put("items", items).toString() }) { sizes[it] }.apply { start() }
+        prefs.edit().putString("laptop_url", "http://127.0.0.1:${far.sock.localPort}").putString("laptop_token", "t").putLong("pos_laptop:v2", 90_000).putLong("dur_laptop:v2", 600_000).putLong("at_laptop:v2", 5).putBoolean("done_laptop:v0", true).putBoolean("done_laptop:v1", true).commit()
+        fun shown(t: String) = anywhere<View>(words(t)) != null
+        fun called(t: String) = { v: View -> v.isShown && v.contentDescription == t }
+        fun back() { ins.uiAutomation.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK); rest(1200) }
+        try {
+            ctx.startActivity(Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)); rest(4500); anywhere<View>(words("Later"))?.let { tap(it); rest(800) }
+            tap(await<View>("the laptop", called("Laptop and cloud"))); rest(4000); assertTrue(now() is LaptopActivity); shot("c01_cloud")
+            assertTrue("its folders", shown("AOA COURSE") && shown("Visual Pilot Prep")); assertTrue("watched", shown("2 of 61 watched")); assertTrue("the guide", shown("private study guide")); assertTrue("how it is linked", shown("💻 Laptop")); assertTrue("to go on with", anywhere<View> { it.tag == "home_film" && it.isShown } != null)
+            tap(await<View>("the course", words("AOA COURSE"))); rest(1500); shot("c02_course"); assertTrue(shown("1 Aerodynamics") && shown("Loose lesson")); tap(await<View>("the part", words("1 Aerodynamics"))); rest(7000); shot("c03_part"); assertTrue("one after another", shown("1- Lesson 1") && shown("3- Lesson 3")); assertTrue("left", shown("9 min left"))
+            val got = File(ctx.cacheDir, "far_pictures").listFiles()!!.count { it.name.endsWith(".jpg") }; note("cloud: $got pictures, asked ${far.asked.count { it.startsWith("/api/file/") }} times for parts"); assertTrue("frames of the videos on the screen", got in 4..30)
+            back(); assertTrue(shown("Loose lesson")); back(); assertTrue(shown("Visual Pilot Prep"))
+            val t = SystemClock.uptimeMillis(); tap(await<View>("videos", called("Videos"))); rest(400); note("cloud: 761 videos listed, ${SystemClock.uptimeMillis() - t} ms with the pause"); rest(2500); shot("c04_videos"); back(); assertTrue(shown("AOA COURSE"))
+            val f = await<android.widget.EditText>("the search", { it is android.widget.EditText && it.isShown }); ui { f.setText("lesson 42") }; rest(1500); shot("c05_search"); assertTrue(shown("42- Lesson 42")); back(); if (!shown("AOA COURSE")) back()
+            tap(await<View>("settings", called("Settings"))); rest(900); shot("c06_settings"); assertTrue(shown("Refresh")); back(); box(await<View>("a folder", words("AOA COURSE"))).let { r -> val q = p(r.exactCenterX(), r.exactCenterY()); fingers(q to q, steps = 1, hold = 900) }; rest(900); shot("c07_menu"); back()
+            tap(await<View>("the guide", words("private study guide"))); rest(4000); assertTrue("read", now() is PdfViewerActivity); back(); if (now() !is LaptopActivity) back()
+            // Not answering: said so, on the screen.
+            far.down = true; ui { now0().finish() }; rest(1500); tap(await<View>("the laptop", called("Laptop and cloud"))); rest(9000); shot("c08_down"); far.down = false; anywhere<View>(words("Cancel"))?.let { tap(it); rest(800) }
+            tap(await<View>("home", called("Home"))); rest(1800); assertTrue("the tablet's own again", now() is MainActivity)
+        } finally { far.sock.close(); prefs.edit().remove("laptop_url").remove("laptop_token").commit() }
+    }
     private fun now0(): android.app.Activity = androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(androidx.test.runner.lifecycle.Stage.RESUMED).first()
     private fun act0() = now0()
 }

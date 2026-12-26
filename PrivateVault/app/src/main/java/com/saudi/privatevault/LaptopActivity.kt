@@ -30,8 +30,10 @@ import java.io.IOException
  */
 class LaptopActivity : BaseActivity() {
 
+    // The plain list on a television; elsewhere the same screen as the tablet's own files.
     private lateinit var b: ActivityMainBinding
     private lateinit var adapter: VaultAdapter
+    private var home: HomeScreen? = null
 
     private var laptopName = ""
     private var folders: List<Folder> = emptyList()
@@ -49,6 +51,7 @@ class LaptopActivity : BaseActivity() {
 
     private val backInFolder = object : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() {
+            if (home?.back() == true) { render(); return }
             folderId = folders.firstOrNull { it.id == folderId }?.parentId
             render()
         }
@@ -56,6 +59,18 @@ class LaptopActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        folderId = savedInstanceState?.getString("folder")
+        onBackPressedDispatcher.addCallback(this, backInFolder)
+        laptopCache().deleteRecursively()
+        if (!Tv.isTv(this)) {
+            HomePictures.again()
+            val h = HomeScreen(this, hooks, files); home = h
+            androidx.core.view.WindowCompat.setDecorFitsSystemWindows(window, false)
+            window.statusBarColor = 0; window.navigationBarColor = 0
+            androidx.core.view.WindowCompat.getInsetsController(window, window.decorView).apply { isAppearanceLightStatusBars = EfbUi.light; isAppearanceLightNavigationBars = EfbUi.light }
+            setContentView(h.root)
+            return
+        }
         b = ActivityMainBinding.inflate(layoutInflater)
         setContentView(b.root)
         setSupportActionBar(b.toolbar)
@@ -65,15 +80,65 @@ class LaptopActivity : BaseActivity() {
         b.fab.setText(R.string.send_phone_short)
         b.fab.setIconResource(R.drawable.ic_upload)
         b.fab.setOnClickListener { sendPhoneFiles() }
-        folderId = savedInstanceState?.getString("folder")
 
         adapter = VaultAdapter(::open, ::showMenu)
         adapter.videosIn = { id -> items.filter { it.folderId == id && it.kind == Kind.VIDEO } }
         b.list.layoutManager = LinearLayoutManager(this)
         b.list.adapter = adapter
         b.filters.setOnCheckedStateChangeListener { _, _ -> render() }
-        onBackPressedDispatcher.addCallback(this, backInFolder)
-        laptopCache().deleteRecursively()
+    }
+
+    private val files = object : HomeFiles() {
+        override val folders get() = this@LaptopActivity.folders
+        override val items get() = this@LaptopActivity.items
+        override fun subtree(id: String): Set<String?> = this@LaptopActivity.subtree(id)
+        override fun pathOf(id: String?) = this@LaptopActivity.pathOf(id)
+        // A video from here is kept by the player as "laptop:<id>"; one that came over from the phone by its id there.
+        override fun key(id: String): String { val p = VaultLock.prefs(this@LaptopActivity); val k = "laptop:$id"
+            return if (p.contains("pos_$k") || p.contains("done_$k") || p.contains("dur_$k") || p.contains("pdf_$k")) k else own(id)?.id ?: k }
+        override fun picture(v: android.widget.ImageView, item: VaultItem, made: () -> Unit, none: () -> Unit) {
+            val o = own(item.id); if (o != null) HomePictures.into(v, o, made, none) else HomePictures.intoFar(v, item, { LaptopClient.fileUrl(this@LaptopActivity, item.id) }, none)
+        }
+        override val away: String get() = if (!loaded) "" else getString(if (LaptopClient.isCloud(this@LaptopActivity)) R.string.vault_cloud else R.string.vault_laptop)
+    }
+
+    /** The phone's own copy of a file it sent there. */
+    private fun own(id: String): VaultItem? = srcOf[id]?.takeIf { it.startsWith("phone:") }?.removePrefix("phone:")?.let { s -> VaultStore.items.firstOrNull { it.id == s } }
+
+    private val hooks = object : HomeScreen.Hooks {
+        override fun open(e: Entry) = this@LaptopActivity.open(e)
+        override fun menu(e: Entry, anchor: View) = showMenu(e, anchor)
+        override fun changed() = render()
+        override fun add() = sendPhoneFiles()
+        override fun lock() { VaultLock.unlocked = false; startActivity(Intent(this@LaptopActivity, LockActivity::class.java)) }
+        override fun up() { folderId = folder(folderId)?.parentId; render() }
+        override fun notes(f: Folder) { val ids = subtree(f.id); NotesActivity.cloud(this@LaptopActivity, f.name, f.id, items.filter { it.folderId in ids && it.kind == Kind.VIDEO }) }
+        override fun go(to: Class<out android.app.Activity>) {
+            // The tablet's own files are one instance, under this one.
+            startActivity(Intent(this@LaptopActivity, to)); if (to == MainActivity::class.java) finish()
+        }
+        override fun sort() {
+            val labels = arrayOf(getString(R.string.sort_newest), getString(R.string.sort_oldest), getString(R.string.sort_name), getString(R.string.sort_size))
+            MaterialAlertDialogBuilder(this@LaptopActivity).setTitle(R.string.sort).setSingleChoiceItems(labels, VaultLock.prefs(this@LaptopActivity).getInt("sort_v2", SORT_DEFAULT)) { d, which ->
+                VaultLock.prefs(this@LaptopActivity).edit().putInt("sort_v2", which).apply(); d.dismiss(); render() }.show()
+        }
+        override fun settings(anchor: View) {
+            val p = PopupMenu(this@LaptopActivity, anchor); p.menuInflater.inflate(R.menu.laptop_menu, p.menu)
+            for (id in intArrayOf(R.id.l_search, R.id.l_send_phone)) p.menu.findItem(id).isVisible = false
+            p.setOnMenuItemClickListener { onOptionsItemSelected(it) }; p.show()
+        }
+    }
+
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        super.onConfigurationChanged(newConfig)
+        home?.build()
+    }
+
+    /** Nothing to list: why. */
+    private fun say(text: Int) {
+        home?.let { it.show(null, emptyList(), text); it.linked(); return }
+        b.empty.visibility = View.VISIBLE
+        b.empty.setText(text)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -106,8 +171,7 @@ class LaptopActivity : BaseActivity() {
         if (loading) return
         loading = true
         if (!loaded) {
-            b.empty.visibility = View.VISIBLE
-            b.empty.setText(R.string.laptop_loading)
+            say(R.string.laptop_loading)
         }
         lifecycleScope.launch {
             val result = withContext(Dispatchers.IO) {
@@ -131,6 +195,7 @@ class LaptopActivity : BaseActivity() {
                     for (g in gone) VaultStore.deleteItem(g)
                     loaded = true
                     supportActionBar?.subtitle = getString(if (LaptopClient.isCloud(this@LaptopActivity)) R.string.vault_cloud else R.string.vault_laptop)
+                    home?.linked()
                     render()
                 }
                 is LaptopClient.NotAuthorized -> {
@@ -140,8 +205,7 @@ class LaptopActivity : BaseActivity() {
                 }
                 else -> {
                     if (!loaded) {
-                        b.empty.visibility = View.VISIBLE
-                        b.empty.setText(R.string.laptop_offline)
+                        say(R.string.laptop_offline)
                     } else {
                         Toast.makeText(this@LaptopActivity, R.string.laptop_offline_short, Toast.LENGTH_SHORT).show()
                     }
@@ -196,7 +260,7 @@ class LaptopActivity : BaseActivity() {
 
     /** Same rules as the phone's own vault screen. */
     private fun visibleItems(): Pair<List<Folder>, List<Pair<VaultItem, String?>>> {
-        val filter = b.filters.checkedChipId
+        val filter = home?.filter ?: b.filters.checkedChipId
         fun passes(it: VaultItem) = when (filter) {
             R.id.chip_video -> it.playable
             R.id.chip_docs -> it.kind == Kind.PDF || it.kind == Kind.TEXT || it.kind == Kind.OTHER
@@ -226,12 +290,20 @@ class LaptopActivity : BaseActivity() {
     }
 
     private fun render() {
+        home?.let { query = it.query }
+        // Not read yet: what is to be shown is said by the reading of it.
+        if (home != null && !loaded) return
         if (folderId != null && folder(folderId) == null) folderId = null
         val (fs, its) = visibleItems()
         val searching = query.isNotBlank()
         val list = mutableListOf<Entry>()
         fs.forEach { list.add(Entry.FolderEntry(it, countIn(it.id), if (searching) pathOf(it.parentId) else null)) }
         its.forEach { (item, path) -> list.add(Entry.FileEntry(item, path)) }
+        home?.let {
+            it.show(folder(folderId), list, R.string.laptop_empty)
+            backInFolder.isEnabled = folderId != null || it.deeper
+            return
+        }
         adapter.submit(list)
         b.empty.visibility = if (list.isEmpty()) View.VISIBLE else View.GONE
         b.empty.setText(if (searching) R.string.empty_search else R.string.laptop_empty)
@@ -250,9 +322,10 @@ class LaptopActivity : BaseActivity() {
                 folderId = e.folder.id
                 if (query.isNotBlank()) {
                     query = ""
+                    home?.clearSearch()
                     searchMenuItem?.collapseActionView()
                 }
-                b.filters.check(R.id.chip_all)
+                home?.showAll() ?: b.filters.check(R.id.chip_all)
                 render()
             }
             is Entry.FileEntry -> openItem(e.item)
@@ -590,7 +663,7 @@ class LaptopActivity : BaseActivity() {
                 folders = emptyList()
                 items = emptyList()
                 loaded = false
-                render()
+                if (home != null) say(R.string.laptop_empty) else render()
                 connectDialog()
             }
             else -> return super.onOptionsItemSelected(item)
