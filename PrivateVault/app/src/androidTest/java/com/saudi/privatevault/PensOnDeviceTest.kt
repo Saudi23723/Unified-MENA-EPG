@@ -1234,7 +1234,7 @@ class PensOnDeviceTest {
         start(); shot("d01_shelves")
         assertTrue("what is being read", shown("Reading now") && shown("Page 22 of 60") && shown("Chapter 3 · Page 9 of 12")); assertTrue("its chapters as one", shown("3 chapters") && shown("Chapters 2, 3, 4")); assertTrue("two of the same", shown("2 copies"))
         fun list() = await<androidx.recyclerview.widget.RecyclerView>("the list") { it.id == R.id.list }
-        val l = box(list()); drag(p(l.exactCenterX(), l.bottom - 160), p(l.exactCenterX(), l.top + 200)); rest(1200); shot("d02_along"); ui { list().scrollToPosition(0) }; rest(500)
+        val books = list(); val l = box(books); drag(p(l.exactCenterX(), l.bottom - 160), p(l.exactCenterX(), l.top + 200)); rest(1200); shot("d02_along"); ui { books.scrollToPosition(0) }; rest(500)
         // A book in chapters opens to them, one of them to the reader, and Back comes the same way.
         tap(await<View>("the book in chapters", tagged("book_afh"))); rest(1200); shot("d03_chapters"); assertTrue(shown("Airplane Flying Handbook") && shown("Chapter 3 Basic Flight Maneuvers")); tap(await<View>("the chapter", words("Chapter 3 Basic Flight Maneuvers"))); rest(3000); assertTrue(now() is PdfViewerActivity); back(); if (now() !is MainActivity) back(); assertTrue("still in the book", shown("Chapter 4 Energy Management")); back(); assertTrue("the shelves", shown("Reading now"))
         for ((k, n) in listOf("AIRPORTS" to "d04_airports", "RULES" to "d05_rules", "NOTES" to "d06_notes", "MINE" to "d07_mine")) { tap(await<View>(k, tagged("shelf_$k"))); rest(1800); shot(n)

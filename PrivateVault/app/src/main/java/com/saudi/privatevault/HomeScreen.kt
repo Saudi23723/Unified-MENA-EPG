@@ -341,7 +341,7 @@ class HomeScreen(private val act: Activity, private val on: Hooks, private val f
         }
     }
 
-    private fun day(d: java.time.LocalDate): String { val l = act.resources.configuration.locales[0]; return d.format(java.time.format.DateTimeFormatter.ofPattern(android.text.format.DateFormat.getBestDateTimePattern(l, "dMMM"), l)) }
+    private fun day(d: java.time.LocalDate): String { val l = act.resources.configuration.locales[0]; return d.format(java.time.format.DateTimeFormatter.ofPattern(android.text.format.DateFormat.getBestDateTimePattern(l, if (d.year == java.time.LocalDate.now().year || d.isAfter(java.time.LocalDate.now())) "dMMM" else "dMMMy"), l)) }
     private fun over(b: DocShelves.Book) = DocShelves.ends(b)?.isAfter(java.time.LocalDate.now()) == false
     /** The day the airports' pages end, when all are of one edition. */
     private fun valid(g: List<DocShelves.Group>): String = g.mapNotNull { DocShelves.ends(it.book) }.distinct().singleOrNull()?.takeIf { it.isAfter(java.time.LocalDate.now()) }?.let { act.getString(R.string.shelf_valid, day(it)) } ?: ""
