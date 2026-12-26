@@ -51,6 +51,27 @@ class AnnotatedPageView @JvmOverloads constructor(
             invalidate()
         }
 
+    // ---- the open pages of a book, all in one picture ----
+
+    /** How many pages wide the picture is, how many of them there are, and which one is written on. */
+    var per = 1; private set
+    private var leaves = 1
+    var side = 0; private set
+    /** What is written on, and the ribbon of, the page so many to the right of the first. */
+    var marksAt: (Int) -> List<Mark> = { emptyList() }
+    var ribbonAt: (Int) -> Int? = { null }
+    /** The pen or the finger came down on another of the pages. */
+    var onSide: ((Int) -> Unit)? = null
+    fun lay(per: Int, leaves: Int, side: Int) { this.per = per; this.leaves = leaves; this.side = side.coerceIn(0, per - 1); invalidate() }
+    /** The same pages drawn sharper. */
+    fun sharpen(b: android.graphics.Bitmap) = swapBitmap(b)
+    /** Which page a point of the picture is on. */
+    fun leafAt(x: Float) = (x / pageW()).toInt().coerceIn(0, leaves - 1)
+    /** The page's own place in the picture, in the picture's points. */
+    private val shift get() = side * pageW()
+    private fun onScreen(p: FloatArray) { p[0] += shift; imageMatrix.mapPoints(p) }
+    private val fold = Paint()
+
     /** A mark was added or removed: [undo] puts it back the other way. */
     var onEdit: ((Edit) -> Unit)? = null
     var onStylusSeen: (() -> Unit)? = null
@@ -106,7 +127,7 @@ class AnnotatedPageView @JvmOverloads constructor(
         for ((o, label) in traffic) {
             if (o[0] < -0.05f || o[0] > 1.05f || o[1] < -0.05f || o[1] > 1.05f) continue
             val p = floatArrayOf(o[0] * pageW(), o[1] * pageH())
-            imageMatrix.mapPoints(p)
+            onScreen(p)
             val r = 9 * d
             c.save(); c.translate(p[0], p[1]); c.rotate(o[2])
             val path = android.graphics.Path().apply { moveTo(0f, -r); lineTo(r * 0.7f, r * 0.7f); lineTo(0f, r * 0.3f); lineTo(-r * 0.7f, r * 0.7f); close() }
@@ -126,7 +147,7 @@ class AnnotatedPageView @JvmOverloads constructor(
         val o = ownship ?: return
         if (o[0] < -0.05f || o[0] > 1.05f || o[1] < -0.05f || o[1] > 1.05f) return
         val p = floatArrayOf(o[0] * pageW(), o[1] * pageH())
-        imageMatrix.mapPoints(p)
+        onScreen(p)
         val d = resources.displayMetrics.density
         val s = 13 * d
         val path = android.graphics.Path().apply {
@@ -155,7 +176,7 @@ class AnnotatedPageView @JvmOverloads constructor(
     private fun bubbleAt(i: Int): FloatArray? {
         val b = bubbles.getOrNull(i) ?: return null
         val p = floatArrayOf(b[0] * pageW(), b[1] * pageH())
-        imageMatrix.mapPoints(p)
+        onScreen(p)
         val d = resources.displayMetrics.density
         // Just above the end of the words, like a speech bubble.
         return floatArrayOf(p[0] + 4 * d, p[1] - 14 * d)
@@ -223,6 +244,8 @@ class AnnotatedPageView @JvmOverloads constructor(
     }
 
     sealed class Edit {
+        /** When it was made, or last undone: with two pages open the latest one goes first, whichever page it is on. */
+        var at = System.nanoTime()
         class Added(val mark: Mark) : Edit()
         class Removed(val removed: List<Pair<Int, Mark>>) : Edit()
 
@@ -320,6 +343,8 @@ class AnnotatedPageView @JvmOverloads constructor(
         return inside
     }
 
+    fun hasGroup() = group.isNotEmpty()
+    val groupSize get() = group.size
     fun clearGroup() { group = emptyList(); lasso = null; invalidate() }
     fun deleteGroup() {
         if (group.isEmpty()) return
@@ -337,7 +362,7 @@ class AnnotatedPageView @JvmOverloads constructor(
     private val inverse = Matrix()
     private val pt = FloatArray(2)
 
-    private fun pageW() = drawable?.intrinsicWidth?.toFloat() ?: 0f
+    private fun pageW() = (drawable?.intrinsicWidth?.toFloat() ?: 0f) / per
     private fun pageH() = drawable?.intrinsicHeight?.toFloat() ?: 0f
 
     /** Screen point to page fractions; false while no page is shown. */
@@ -348,7 +373,9 @@ class AnnotatedPageView @JvmOverloads constructor(
         pt[0] = x
         pt[1] = y
         inverse.mapPoints(pt)
-        pt[0] = pt[0] / w
+        pt[0] = pt[0] / w - side
+        // A line drawn past the fold ends at it: each page keeps its own.
+        if (per > 1) pt[0] = pt[0].coerceIn(0f, 1f)
         pt[1] = pt[1] / h
         return true
     }
@@ -360,12 +387,20 @@ class AnnotatedPageView @JvmOverloads constructor(
     }
 
     override fun onDraw(canvas: Canvas) {
-        super.onDraw(canvas)
         val w = pageW()
         val h = pageH()
-        if (w <= 0f || h <= 0f) return
+        val paper = paperRect()
+        if (w <= 0f || h <= 0f || paper == null) return
+        if (leaves < per) paper.right = paper.left + paper.width() * leaves / per
+        drawShadow(canvas, paper)
+        canvas.save(); canvas.clipRect(paper); super.onDraw(canvas); canvas.restore()
         canvas.save()
         canvas.concat(imageMatrix)
+        if (per > 1) for (i in 0 until leaves) { canvas.save(); canvas.translate(i * w, 0f)
+            if (i != side) { canvas.clipRect(0f, 0f, w, h); for (m in marksAt(i)) MarkPainter.draw(canvas, m, w, h) }
+            ribbonAt(i)?.let { BookView.drawRibbon(canvas, it, w) }; canvas.restore() }
+        if (per > 1 && leaves > 1) BookView.drawFold(canvas, fold, w, h)
+        canvas.translate(shift, 0f)
         for (m in marks) MarkPainter.draw(canvas, m, w, h)
         current?.let { MarkPainter.draw(canvas, it, w, h) }
         if (fading.isNotEmpty()) {
@@ -410,7 +445,7 @@ class AnnotatedPageView @JvmOverloads constructor(
             i += 4
         }
         canvas.restore()
-        if (bookmarked) drawRibbon(canvas, w)
+        if (bookmarked && per == 1) drawRibbon(canvas, w)
         if (bubbles.isNotEmpty()) drawBubbles(canvas)
         drawOwnship(canvas)
     }
@@ -424,6 +459,9 @@ class AnnotatedPageView @JvmOverloads constructor(
             MotionEvent.ACTION_CANCEL -> bubbleHit = -1
         }
         if (selecting) return extendSelection(event)
+        if (per > 1 && event.actionMasked == MotionEvent.ACTION_DOWN && imageMatrix.invert(inverse)) {
+            pt[0] = event.x; pt[1] = event.y; inverse.mapPoints(pt); val i = leafAt(pt[0]); if (i != side) onSide?.invoke(i)
+        }
         val type = event.getToolType(0)
         val stylus = type == MotionEvent.TOOL_TYPE_STYLUS || type == MotionEvent.TOOL_TYPE_ERASER
         if (stylus && !stylusSeen) {
@@ -819,6 +857,15 @@ class AnnotatedPageView @JvmOverloads constructor(
     /** Whether a word ends between two neighbouring letters. */
     private fun gapBetween(a: PdfLinks.CharBox, b: PdfLinks.CharBox) =
         !sameLine(a, b) || (b.left - a.right) * pxW() > (a.bottom - a.top) * pxH() * 0.18f
+
+    /** Words are being chosen with the finger down. */
+    val choosing get() = selecting
+    /** Chooses the word at a point; with the finger lifted already, that word alone. False where there is none. */
+    fun choose(x: Float, y: Float, held: Boolean): Boolean {
+        beginSelection(x, y); if (!selecting) return false
+        if (!held) { selecting = false; onSelection?.invoke(selectionBands(), selectedText()) }
+        return true
+    }
 
     private fun beginSelection(x: Float, y: Float) {
         val ls = letters ?: return

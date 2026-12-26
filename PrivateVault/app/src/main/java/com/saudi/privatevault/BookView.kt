@@ -40,6 +40,11 @@ class BookView(ctx: Context) : ZoomImageView(ctx) {
     var touched = 0; private set
     /** Other pages lie open now. */
     var onTurned: ((Int) -> Unit)? = null
+    /** What lies open was drawn, or drawn sharper: its first page and the picture of all of it. */
+    var onPicture: ((Int, Bitmap) -> Unit)? = null
+    fun picture(at: Int): Bitmap? = if (at == first) ready[at] else null
+    /** A long press handed the rest of the touch over to this view, which lies in the same place. */
+    var hand: AnnotatedPageView? = null
     /** The book took its size, and with it one page or two. */
     var onLaid: (() -> Unit)? = null
 
@@ -94,7 +99,7 @@ class BookView(ctx: Context) : ZoomImageView(ctx) {
                 asked.remove(at * 2 + if (k > 1f) 1 else 0)
                 if (b != null && abs(at - first) <= per) {
                     ready[at] = b
-                    if (at == first) { if (k > 1f) sharp = at; if (drawable == null) setImageBitmap(b) else swapBitmap(b) }
+                    if (at == first) { if (k > 1f) sharp = at; if (drawable == null) setImageBitmap(b) else swapBitmap(b); onPicture?.invoke(at, b) }
                     invalidate()
                 }
                 then()
@@ -133,24 +138,29 @@ class BookView(ctx: Context) : ZoomImageView(ctx) {
 
     private fun spread(c: Canvas, at: Int, own: Boolean) {
         val (w, h) = cell(); val m = Matrix(); val b = ready[at]
-        if (own) super.onDraw(c)
+        val paper = if (own) paperRect()!! else android.graphics.RectF(0f, 0f, w * per, h).apply { offset((width - w * per) / 2f, (height - h) / 2f) }
+        if (count - at < per) paper.right = paper.left + paper.width() * (count - at) / per
+        drawShadow(c, paper)
+        // Past the last page there is no paper.
+        if (own) { c.save(); c.clipRect(paper); super.onDraw(c); c.restore() }
         if (own) m.set(imageMatrix) else m.setTranslate((width - w * per) / 2f, (height - h) / 2f)
         val bw = if (own) drawable.intrinsicWidth / per.toFloat() else w; val bh = if (own) drawable.intrinsicHeight.toFloat() else h
         c.save(); c.concat(m)
         if (!own) { flat.colorFilter = colorFilter; blank.colorFilter = colorFilter
-            if (b != null) c.drawBitmap(b, null, android.graphics.RectF(0f, 0f, bw * per, bh), flat)
+            if (b != null) { c.save(); c.clipRect(0f, 0f, bw * minOf(per, count - at), bh); c.drawBitmap(b, null, android.graphics.RectF(0f, 0f, bw * per, bh), flat); c.restore() }
             else c.drawRect(0f, 0f, bw * minOf(per, count - at), bh, blank) }
         for (i in 0 until per) { val p = at + i; if (p >= count) break
             c.save(); c.translate(i * bw, 0f); c.clipRect(0f, 0f, bw, bh)
             for (k in marksOn(p)) MarkPainter.draw(c, k, bw, bh)
-            ribbonOn(p)?.let { col -> ribbon.color = col; val s = bw * 0.035f; c.drawPath(android.graphics.Path().apply { moveTo(bw - 3 * s, 0f); lineTo(bw - 2 * s, 0f); lineTo(bw - 2 * s, 2.4f * s); lineTo(bw - 2.5f * s, 1.9f * s); lineTo(bw - 3 * s, 2.4f * s); close() }, ribbon) }
+            ribbonOn(p)?.let { drawRibbon(c, it, bw) }
             pins[p]?.forEach { q -> ribbon.color = 0xFFFFD60A.toInt(); c.drawCircle(q[0] * bw, q[1] * bh, bw * 0.012f, ribbon) }
             c.restore() }
-        // The fold in the middle of an open book.
-        if (per == 2 && at + 1 < count) { val s = bw * 0.035f
-            fold.shader = LinearGradient(bw - s, 0f, bw + s, 0f, intArrayOf(0x00000000, 0x2E000000, 0x00000000), null, Shader.TileMode.CLAMP); c.drawRect(bw - s, 0f, bw + s, bh, fold) }
+        if (per == 2 && at + 1 < count) drawFold(c, fold, bw, bh)
         c.restore()
     }
+
+    /** The paper that is or will be open. */
+    override fun paperRect(): android.graphics.RectF? = super.paperRect() ?: if (width == 0) null else cell().let { (w, h) -> android.graphics.RectF((width - w * per) / 2f, (height - h) / 2f, (width + w * per) / 2f, (height + h) / 2f) }
 
     /** The page under a point of the picture, and the point on that page as parts of its width and height. */
     fun pageAt(x: Float, y: Float): Triple<Int, Float, Float>? {
@@ -163,6 +173,10 @@ class BookView(ctx: Context) : ZoomImageView(ctx) {
     fun pageOnScreen(x: Float, y: Float): Triple<Int, Float, Float>? { val inv = Matrix(); if (!imageMatrix.invert(inv)) return null; val p = floatArrayOf(x, y); inv.mapPoints(p); return pageAt(p[0], p[1]) }
 
     override fun onTouchEvent(e: MotionEvent): Boolean {
+        hand?.let { h ->
+            if (e.actionMasked == MotionEvent.ACTION_DOWN) hand = null
+            else { if (h.choosing) h.onTouchEvent(e); if (e.actionMasked == MotionEvent.ACTION_UP || e.actionMasked == MotionEvent.ACTION_CANCEL) hand = null; return true }
+        }
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> { many = false; dragging = false; deaf = moving?.isRunning == true; pageOnScreen(e.x, e.y)?.let { touched = it.first }; x0 = e.x; y0 = e.y; speed?.recycle(); speed = VelocityTracker.obtain() }
             MotionEvent.ACTION_POINTER_DOWN -> { many = true; if (dragging) { dragging = false; slide(0f) { drag = 0f } } }
@@ -186,5 +200,15 @@ class BookView(ctx: Context) : ZoomImageView(ctx) {
             MotionEvent.ACTION_CANCEL -> { dragging = false; slide(0f) { drag = 0f } }
         }
         return true
+    }
+
+    companion object {
+        private val tape = Paint(Paint.ANTI_ALIAS_FLAG)
+        /** A bookmark's ribbon, hanging from the top of a page [bw] wide. */
+        fun drawRibbon(c: Canvas, color: Int, bw: Float) { tape.color = color; val s = bw * 0.035f
+            c.drawPath(android.graphics.Path().apply { moveTo(bw - 3 * s, 0f); lineTo(bw - 2 * s, 0f); lineTo(bw - 2 * s, 2.4f * s); lineTo(bw - 2.5f * s, 1.9f * s); lineTo(bw - 3 * s, 2.4f * s); close() }, tape) }
+        /** The fold in the middle of an open book. */
+        fun drawFold(c: Canvas, p: Paint, bw: Float, bh: Float) { val s = bw * 0.035f
+            p.shader = LinearGradient(bw - s, 0f, bw + s, 0f, intArrayOf(0x00000000, 0x24000000, 0x00000000), null, Shader.TileMode.CLAMP); c.drawRect(bw - s, 0f, bw + s, bh, p) }
     }
 }

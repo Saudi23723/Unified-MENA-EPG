@@ -42,13 +42,24 @@
     <item
         android:id="@+id/v_goto"
         android:title="@string/pdf_goto"
-        android:visible="false"
         app:showAsAction="never" />
     <item
         android:id="@+id/v_read_mode"
         android:icon="@drawable/ic_moon"
         android:title="@string/read_mode"
         app:showAsAction="always" />
+    <item
+        android:id="@+id/v_note"
+        android:title="@string/qt_note_t"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/v_neon"
+        android:title="@string/qt_neon_t"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/v_ink"
+        android:title="@string/pen_instruments"
+        app:showAsAction="never" />
     <item
         android:id="@+id/v_finger"
         android:checkable="true"

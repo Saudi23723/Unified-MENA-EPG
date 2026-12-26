@@ -38,7 +38,8 @@ object QuickTools {
     fun attach(act: Activity) {
         val content = act.findViewById<FrameLayout>(android.R.id.content) ?: return
         content.findViewWithTag<View>(TAG)?.let { content.removeView(it) }
-        if (!enabled(act)) return
+        // The reader has a pencil of its own; what else is here is in its menu.
+        if (!enabled(act) || act is PdfViewerActivity) return
         val d = act.resources.displayMetrics.density
         fun dp(v: Int) = (v * d).toInt()
         val prefs = VaultLock.prefs(act)

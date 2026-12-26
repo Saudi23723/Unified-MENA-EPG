@@ -952,13 +952,48 @@ class PensOnDeviceTest {
         drag(p(b.left + w * .7, y), p(b.left + w * .4, y)); rest(500); assertEquals("it moves and does not turn", 2, book.first)
         tap(p(b.left + w * .5, y)); SystemClock.sleep(60); tap(p(b.left + w * .5, y)); rest(700)
         ui { book.fit() }; for (k in 1..3) { drag(p(b.left + w * .8, y), p(b.left + w * .3, y)); rest(900) }; assertEquals("the last page", 6, book.first); shot("r05_last")
-        // The page pressed long comes alone, is written on, and the book shows what was written.
-        ui { book.show(2) }; rest(1200); fingers(p(b.left + w * .7, y) to p(b.left + w * .7, y), steps = 1, hold = 900); rest(1800); assertTrue("one page", ui { !book.isShown }); await<View>("page 4", label("Page 4 of 7")); shot("r06_alone")
-        val act = now() as PdfViewerActivity; ui { act.onBackPressedDispatcher.onBackPressed() }; rest(1200); assertTrue("Back opens the book", ui { book.isShown })
-        ui { act.javaClass.getDeclaredMethod("startWriting").apply { isAccessible = true }.invoke(act) }; rest(1500); assertTrue("writing is on one page", ui { !book.isShown })
-        pen(listOf(p(b.left + w * .45, y), p(b.left + w * .5, y + 20), p(b.left + w * .55, y - 20))); rest(600); ui { act.javaClass.getDeclaredMethod("stopWriting").apply { isAccessible = true }.invoke(act) }; rest(1500); assertTrue("the book again", ui { book.isShown }); shot("r07_written")
-        // Any other document opens as it always did, until its book button is pressed.
-        val other = make("Handbook.pdf", 5); val a2 = openPdf(other.id); rest(1200); await<View>("one page of the handbook", label("Page 1 of 5")); shot("r08_other")
-        ui { a2.javaClass.getDeclaredMethod("toggleBook").apply { isAccessible = true }.invoke(a2) }; rest(1800); await<View>("the handbook open", label("Pages 1–2 of 5")); shot("r09_other_book"); prefs.edit().remove("book_view").commit()
+        // The bars: nothing of the pages is hidden under them, and a finger along the small pages goes to any of them.
+        val act = now() as PdfViewerActivity; ui { book.show(2) }; rest(1200)
+        fun <T> field(a: Any, n: String): T { @Suppress("UNCHECKED_CAST") return a.javaClass.getDeclaredField(n).apply { isAccessible = true }.get(a) as T }
+        fun call(a: Any, n: String) = ui { a.javaClass.getDeclaredMethod(n).apply { isAccessible = true }.invoke(a) }
+        fun set(a: Any, on: Boolean) = ui { a.javaClass.getDeclaredMethod("setChrome", Boolean::class.javaPrimitiveType).apply { isAccessible = true }.invoke(a, on) }
+        // A place on the open paper, as parts of its width and height, wherever it lies on the screen.
+        fun on(a: PdfViewerActivity, fx: Double, fy: Double) = ui { val v = (if (a.findViewById<View>(R.id.page).isShown) a.findViewById<View>(R.id.page) else field<BookView>(a, "book")) as ZoomImageView
+            val r = v.paperRect()!!; val o = IntArray(2); v.getLocationOnScreen(o); val k = a.findViewById<View>(R.id.desk).scaleX; p(o[0] + k * (r.left + fx * r.width()), o[1] + k * (r.top + fy * r.height())) }
+        fun key(text: Int) = { v: View -> v.isShown && v.contentDescription == ctx.getString(text) }
+        set(act, true); rest(3500); shot("r06_bars")
+        val bar = ui { Rect().also { act.findViewById<View>(R.id.topBar).getGlobalVisibleRect(it) } }; val top = on(act, .5, .0)[1]; val foot = on(act, .5, 1.0)[1]; val h = ui { act.window.decorView.height }
+        assertTrue("the paper is clear of the bars: $top $foot in ${bar.bottom}..$h", top >= bar.bottom - 2 && foot < h - 60 * ui { act.resources.displayMetrics.density })
+        val strip = act.findViewById<Filmstrip>(R.id.strip); val sr = ui { Rect().also { r -> val o = IntArray(2); strip.getLocationOnScreen(o); r.set(o[0], o[1], o[0] + strip.width, o[1] + strip.height) } }; val pill = field<android.graphics.RectF>(strip, "pill")
+        val t0 = SystemClock.uptimeMillis(); fun slide(a: Int, x: Float) { val e = MotionEvent.obtain(t0, SystemClock.uptimeMillis(), a, sr.left + x, sr.top + pill.centerY(), 0).apply { source = InputDevice.SOURCE_TOUCHSCREEN }; ins.uiAutomation.injectInputEvent(e, true); e.recycle() }
+        slide(MotionEvent.ACTION_DOWN, pill.left + 40); for (k in 1..8) { slide(MotionEvent.ACTION_MOVE, pill.left + pill.width() * k / 10f); SystemClock.sleep(20) }; SystemClock.sleep(700); shot("r07_along"); slide(MotionEvent.ACTION_UP, pill.right - 24); rest(1200)
+        assertEquals("the page under the finger", 6, book.first); ui { act.onBackPressedDispatcher.onBackPressed() }; rest(1200); assertEquals("Back returns", 2, book.first)
+        // Words are chosen right on the two pages.
+        set(act, false); rest(600); val word = on(act, .5 + .5 * .28, .565); fingers(word to word, steps = 1, hold = 900); rest(1500); shot("r08_words")
+        assertTrue("words picked on the open pages", field<Boolean>(act, "desk")); await<View>("still two pages", label("Pages 3–4 of 7")); ins.uiAutomation.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK); rest(1200)
+        assertTrue("and the book again", ui { book.isShown })
+        // The pens write on both pages without leaving them.
+        set(act, true); rest(500); tap(await<View>("the pencil", key(R.string.pen_write))); rest(1500); val tray = await<PenTray>("the pens", { it is PenTray && it.isShown }); shot("r09_pens")
+        await<View>("still two pages", label("Pages 3–4 of 7")); val sheet = act.findViewById<AnnotatedPageView>(R.id.page); assertEquals("both are on the sheet", 2, ui { sheet.per })
+        val marks = field<DocumentMarks>(act, "marks"); fun count(i: Int) = ui { marks.on(i).size }
+        fun wave(x: Double, fy: Double) = pen((0..10).map { on(act, x + it * .02, fy + .02 * Math.sin(it * .9)) })
+        tap(await<View>("the pen", key(R.string.pen_pen))); rest(300); ui { Glass.closePop(act.findViewById(R.id.root)) }
+        wave(.12, .2); rest(400); wave(.62, .2); rest(400); assertEquals("the left page has its line", 1, count(2)); assertEquals("the right page has its line", 1, count(3))
+        tap(await<View>("undo", key(R.string.pen_undo))); rest(300); assertEquals("the last one goes", 0, count(3)); assertEquals(1, count(2)); tap(await<View>("redo", key(R.string.pen_redo))); rest(300); assertEquals(1, count(3))
+        val marker = await<View>("the highlighter", key(R.string.pen_highlight)); tap(marker); rest(400); pen(listOf(on(act, .06, .447), on(act, .2, .447), on(act, .42, .447))); rest(400); assertEquals("a highlight on the left", 2, count(2)); shot("r10_written")
+        tap(marker); rest(700); shot("r11_marker_card"); ui { Glass.closePop(act.findViewById(R.id.root)) }; tap(await<View>("shapes", key(R.string.pen_shapes))); rest(700); shot("r12_shapes"); tap(await<View>("a box", key(R.string.pen_rect))); rest(400)
+        pen(listOf(on(act, .6, .28), on(act, .7, .33), on(act, .85, .38))); rest(400); assertEquals("a box on the right", 2, count(3))
+        tap(await<View>("the lasso", key(R.string.pen_select))); rest(300); tap(on(act, .12, .2)); rest(600); shot("r13_picked")
+        tap(await<View>("onward", key(R.string.next_page))); rest(1500); assertEquals("the pens stay while the pages turn", 4, book.first); assertTrue(ui { tray.isShown }); tap(await<View>("back", key(R.string.prev_page))); rest(1200); assertEquals(2, book.first)
+        // Dragged to the foot of the screen, and it stays there.
+        val grip = await<View>("the grip", key(R.string.pen_move)); val g = ui { IntArray(2).also { grip.getLocationOnScreen(it) } }; drag(p(g[0] + grip.width / 2, g[1] + grip.height / 2), p(b.exactCenterX(), b.bottom - 20)); rest(900); assertEquals("at the foot", PenTray.Edge.BOTTOM, tray.edge); shot("r14_foot")
+        tap(await<View>("done", key(R.string.pen_done))); rest(1500); assertTrue("the book again", ui { book.isShown }); shot("r15_book_written"); prefs.edit().remove("tray_wide").commit()
+        // Held upright there is one page, and the pens lie at its foot.
+        ui { act.requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT }; rest(4500); val tall = now() as PdfViewerActivity; shot("r16_upright"); call(tall, "startWriting"); rest(1200); shot("r17_upright_pens"); call(tall, "stopWriting"); rest(600)
+        // Any other document opens as it always did, until its book button is pressed. By day.
+        prefs.edit().putString("theme_mode", "light").commit(); ui { EfbUi.applyTheme(ctx) }; rest(1500)
+        val other = make("Handbook.pdf", 5); val a2 = openPdf(other.id); rest(600); await<View>("one page of the handbook", label("Page 1 of 5")); shot("r18_other")
+        call(a2, "startWriting"); rest(1200); shot("r19_other_pens"); call(a2, "stopWriting"); rest(800)
+        call(a2, "toggleBook"); rest(1800); await<View>("the handbook open", label("Pages 1–2 of 5")); shot("r20_other_book"); prefs.edit().remove("book_view").putString("theme_mode", "dark").commit(); ui { EfbUi.applyTheme(ctx) }
     }
 }

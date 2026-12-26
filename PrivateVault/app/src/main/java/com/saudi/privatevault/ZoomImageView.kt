@@ -117,6 +117,21 @@ open class ZoomImageView @JvmOverloads constructor(
         m.preScale(k, k); minScale *= k; imageMatrix = m
     }
 
+    /** Takes over how another view of the same picture is placed, so that one gives way to the other unseen. */
+    fun placeAs(other: ZoomImageView) {
+        val a = drawable?.intrinsicWidth ?: return; val b = other.drawable?.intrinsicWidth ?: return
+        val k = b / a.toFloat(); m.set(other.m); m.preScale(k, k); minScale = other.minScale * k; imageMatrix = m; onMoved?.invoke()
+    }
+
+    /** How far past its edges a page brought closer may be pulled, where part of the view is off the screen. */
+    var slack = 0f
+
+    /** Where the paper lies on this view. */
+    open fun paperRect(): RectF? = edges()
+    private val back = RectF()
+    /** The shadow under the paper, drawn before it. */
+    protected fun drawShadow(c: android.graphics.Canvas, r: RectF) { back.set(r); if (back.width() > 0) Glass.shadow(c, back, 1f, resources.displayMetrics.density) }
+
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
         fit()
@@ -236,14 +251,14 @@ open class ZoomImageView @JvmOverloads constructor(
         m.mapRect(r)
         val dx = when {
             r.width() <= width -> (width - r.width()) / 2f - r.left
-            r.left > 0 -> -r.left
-            r.right < width -> width - r.right
+            r.left > slack -> slack - r.left
+            r.right < width - slack -> width - slack - r.right
             else -> 0f
         }
         val dy = when {
             r.height() <= height -> (height - r.height()) / 2f - r.top
-            r.top > 0 -> -r.top
-            r.bottom < height -> height - r.bottom
+            r.top > slack -> slack - r.top
+            r.bottom < height - slack -> height - slack - r.bottom
             else -> 0f
         }
         m.postTranslate(dx, dy)
