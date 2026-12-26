@@ -2,14 +2,16 @@
 """The app's lists on an Android TV (emulator), with the remote's DOWN kept pressed, as the viewers do.
 
 Owner, 25 Dec 2026: "they complained: in the channels list, when you keep moving down... check, and I do not want such
-faults again". The real app runs with Strong's own list (every group, channel, name and logo) from a pretend provider
+faults again". (And the same evening: "so you surely did not break anything?") Beside the lists, what these screens are for is tried
+too: a channel opens and its picture comes, changing channels, the search, the guide's OK, an order saved in Arrange,
+a movie and back, a finger's taps, a window that hears the remote however short the press. The real app runs with Strong's own list (every group, channel, name and logo) from a pretend provider
 on this machine; the emulator is off the internet, so nothing here reaches a viewer or a provider. Which row is lit is
 read from Android itself (the event it sends for every row that takes the focus), so any version can be tested, the one
 the viewers have included.
 
   python3 tools/list_test.py APK NAME        # pictures and results.txt go to shots/NAME
 """
-import base64, html, http.server, json, pathlib, re, struct, subprocess, sys, threading, time, urllib.parse, zlib
+import base64, html, http.server, json, pathlib, re, shutil, struct, subprocess, sys, threading, time, urllib.parse, zlib
 
 PKG = "com.saudi1.tv"
 APK, NAME = sys.argv[1], sys.argv[2]
@@ -79,6 +81,21 @@ class Provider:
 provider = Provider()
 
 
+def live_picture():
+    """three minutes of a small moving picture with sound, sent to the app as a channel (None: no ffmpeg on this machine)"""
+    if not shutil.which("ffmpeg"):
+        return None
+    f = OUT / "live.ts"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc=size=640x360:rate=25", "-f", "lavfi", "-i", "sine=frequency=440", "-t", str(LIVE_SECONDS),
+                    "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", "-g", "25", "-b:v", "400k", "-c:a", "aac", "-b:a", "64k", "-f", "mpegts", str(f)], check=False)
+    b = f.read_bytes() if f.exists() else b""; f.unlink(missing_ok=True)
+    return b or None
+
+
+LIVE_SECONDS = 180
+LIVE = live_picture()
+
+
 class Handler(http.server.BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
@@ -120,6 +137,21 @@ class Handler(http.server.BaseHTTPRequestHandler):
             if a:
                 return self.send(b"[]")
             return self.send(json.dumps({"user_info": {"auth": 1, "status": "Active", "exp_date": None}, "server_info": {"timezone": "UTC"}}).encode())
+        if u.path.startswith("/live/") and u.path.endswith(".ts") and LIVE:
+            # as a provider sends a channel: no size, a few seconds at once, then at the channel's own pace
+            self.close_connection = True
+            self.send_response(200); self.send_header("Content-Type", "video/mp2t"); self.send_header("Connection", "close"); self.end_headers()
+            t0, sent, rate = time.time(), 0, len(LIVE) / LIVE_SECONDS
+            try:
+                while sent < len(LIVE):
+                    due = min(len(LIVE), int((time.time() - t0 + 6) * rate))
+                    if due > sent:
+                        self.wfile.write(LIVE[sent:min(due, sent + 65536)]); sent = min(due, sent + 65536)
+                    else:
+                        time.sleep(0.05)
+            except OSError:
+                pass
+            return
         self.send(b"not here", "text/plain", 404)
 
     do_POST = do_GET
@@ -162,11 +194,15 @@ class Lit:
     """every row that took the focus while the block runs, from Android's own events: (milliseconds, its words)"""
     def __enter__(self):
         self.f = open(OUT / "events.tmp", "w+", errors="replace")
-        self.p = subprocess.Popen(["adb", "shell", "uiautomator events"], stdout=self.f, stderr=subprocess.STDOUT)
-        for _ in range(12):     # Android takes a moment to let it listen
-            time.sleep(1.0)
-            if re.search(r"(?i)ui ?automation\W.*eventTypes", sh("dumpsys accessibility")):
+        for _ in range(3):
+            self.p = subprocess.Popen(["adb", "shell", "uiautomator events"], stdout=self.f, stderr=subprocess.STDOUT); heard = False
+            for _ in range(12):     # Android takes a moment to let it listen
+                time.sleep(1.0); heard = bool(re.search(r"(?i)ui ?automation\W.*eventTypes", sh("dumpsys accessibility")))
+                if heard or self.p.poll() is not None:
+                    break
+            if heard and self.p.poll() is None:
                 break
+            print("      (the recorder did not start: once more)", flush=True); sh("pkill -f commands.uiautomator; pkill -f 'uiautomator events'"); self.p.kill(); time.sleep(1.0)
         time.sleep(1.5)
         self.t0 = float(sh("cat /proc/uptime").split()[0]) * 1000
         return self
@@ -339,6 +375,51 @@ def smooth(tag, act):
         line += "; the app's own work per frame: middle %.1f ms, 9 of 10 under %.1f ms" % (ui[len(ui) // 2], ui[len(ui) * 9 // 10])
     print("INFO  " + tag + "   ->   " + line, flush=True)
     results.append((None, tag, line))
+
+
+def tap_key(code, wait=0.0):
+    """one short press of an Android key: a press through the emulator's keyboard can last long enough to repeat when the
+    machine is busy with a picture, and a held ▲ changes channel again and again"""
+    sh("input keyevent %d" % code); time.sleep(wait)
+
+
+def asked_for(kind="live"):
+    """what the app asked the provider to play since provider.asked was emptied: the streams' numbers, in order"""
+    return [m.group(1) for _, p in list(provider.asked) if p.startswith("/%s/" % kind) for m in [re.search(r"/(\d+)\.", p)] if m]
+
+
+def picture():
+    """the last channel whose picture came, and in how long: the app's own note"""
+    m = re.findall(r"zap: (.*) picture in (\d+)ms", sh("logcat -d -s SAUDI:W"))
+    return m[-1] if m else None
+
+
+def top():
+    """the app's screen in front"""
+    m = re.findall(r"ACTIVITY \S+/\S*?\.?(\w+) ", sh("dumpsys activity top"))
+    return m[-1] if m else ""
+
+
+def name_of(sid):
+    return next((s["name"] for s in provider.streams if str(s["stream_id"]) == str(sid)), sid)
+
+
+def light_up():
+    """the first key a finger's screen gets only wakes the remote's light"""
+    if lit_now() is None:
+        press(DOWN, wait=0.6)
+
+
+def lit_order(order, held):
+    """the numbers of a group's channels in the order the list has them, walked through from the top"""
+    with Lit() as e:
+        press(DOWN, held=held, wait=0.6)
+    out = []
+    for _, w, _c in e.rows:
+        n = number(w)
+        if n in order and n not in out:
+            out.append(n)
+    return out
 
 
 # ------------------------------------------------------------------ the evening, list by list
@@ -552,7 +633,8 @@ def over_the_picture():
         press(DOWN, held=15, wait=0.4)
     at, odd, gaps = steps([(t, number(w)) for t, w, c in e.rows], order); still = visible("browse"); shot("over_1_after_15s")
     check("the list over the picture, DOWN held 15 s: it stays, always the next channel", seen == "V" and still == "V" and len(at) > 60 and not odd,
-          "%s · the list %s%s" % (pace(gaps), "is there" if still == "V" else "HAS GONE", " · JUMPS " + str([(a + 1, b + 1) for a, b in odd[:6]]) if odd else ""))
+          "%s · the list %s%s%s" % (pace(gaps), "is there" if still == "V" else "HAS GONE", " · JUMPS " + str([(a + 1, b + 1) for a, b in odd[:6]]) if odd else "",
+                                    "" if at and seen == "V" else " · opened: %s, rows lit: %s" % (seen, [w[:30] for t, w, c in e.rows[:4]])))
     if not touch:
         return
     time.sleep(14)      # gone by itself, as it should
@@ -660,6 +742,167 @@ def movies():
     check("  … held to the end it stops on the last row; pressed again, round to the first", last and int(last) >= MOVIES - row and first and int(first) < max(row, 1), "%s, then %s" % (last, first if now else "NOTHING IS LIT"))
 
 
+def watching():
+    """Live TV: a channel opens, full screen, changing channels, back to the list, another group"""
+    gid, l, order = group(LONG)
+    fresh(); screen("LiveActivity", "--es group " + gid, 9); light_up()
+    press(DOWN, times=3, gap=0.2, wait=0.8); now = lit_now(); i = order.get(number(now[0]), -1) if now else -1
+    provider.asked.clear(); press(OK, wait=6.0); got = asked_for(); pic = picture(); shot("watch_0_list")
+    check("Live TV, OK: the lit channel opens" + (" and its picture comes" if LIVE else ""), i >= 0 and got and got[0] == str(l[i]["stream_id"]) and (not LIVE or (pic and pic[0].strip() == l[i]["name"].strip())),
+          "lit: %s · opened: %s · %s" % (now[0] if now else "NOTHING", name_of(got[0]) if got else "NOTHING", "picture in %s ms" % pic[1] if pic else "no picture"))
+    press(OK, wait=2.0); full = visible("browse") != "V"; shot("watch_1_full")
+    check("  … OK again: full screen", full, "full screen" if full else "THE LIST IS STILL THERE")
+    provider.asked.clear(); tap_key(19, 5.0); a = asked_for(); provider.asked.clear(); tap_key(20, 3.5); tap_key(20, 5.0); b = asked_for()
+    check("  … ▲ the next channel, ▼ ▼ the two before it", a and b and a[-1] == str(l[i + 1]["stream_id"]) and b[-1] == str(l[i - 1]["stream_id"]), "%s, then %s" % (name_of(a[-1]) if a else "NOTHING", name_of(b[-1]) if b else "NOTHING"))
+    sh("input keyevent 4"); time.sleep(2.0); now = lit_now(); shot("watch_2_back")
+    check("  … Back: the list, on the channel that plays", visible("browse") == "V" and now is not None and order.get(number(now[0])) == i - 1, now[0] if now else "NOTHING IS LIT")
+    press(LEFT, wait=1.2); g0 = lit_now(); open_ = visible("groupsPanel"); press(RIGHT, wait=1.5); now = lit_now()
+    check("  … ◀ the groups, on this one; ▶ back on the same channel", open_ == "V" and g0 and "Total : %d" % len(l) in g0[0] and now and order.get(number(now[0])) == i - 1, "%s, then %s" % (g0[0] if g0 else "NOTHING", now[0] if now else "NOTHING IS LIT"))
+    nx = provider.cats[(provider.cats.index(chosen(LONG)) + 1) % len(provider.cats)]; nl = {str(s["num"]) for s in provider.groups[str(nx["category_id"])]}
+    press(LEFT, wait=1.2); press(DOWN, wait=0.6); press(OK, wait=2.0); now = lit_now(); shot("watch_3_next_group")
+    check("  … ◀ ▼ OK: the next group opens, on a channel of its own", now is not None and number(now[0]) in nl and visible("groupsPanel") != "V", "%s: %s" % (nx["category_name"], now[0] if now else "NOTHING IS LIT"))
+    f = now[0] if now else ""; press(OK, held=1.1, wait=2.0); now = lit_now()
+    check("  … OK held: the star of a favorite", now is not None and number(now[0]) == number(f) and "♥" in now[0], now[0] if now else "NOTHING IS LIT")
+    press(LEFT, wait=1.0); press(LEFT, wait=1.0); g0 = lit_now(); press(OK, wait=1.8); now = lit_now()
+    check("  … and it is in Favorites", g0 and "Favorites" in g0[0] and now is not None and number(now[0]) == number(f), "%s: %s" % (g0[0] if g0 else "NOTHING", now[0] if now else "NOTHING IS LIT"))
+
+
+def search_in_live():
+    """Live TV's own search: typed, ▼, OK, and out of it again"""
+    gid, l, order = group(LONG)
+    fresh(); screen("LiveActivity", "--es group " + gid, 9); light_up()
+    press(DOWN, times=2, gap=0.2, wait=0.5); was = lit_now(); press(LEFT, wait=1.0); press(LEFT, wait=1.0)
+    for _ in range(4):
+        now = lit_now()
+        if now and "Search" in now[0]:
+            break
+        press(DOWN, wait=0.6)
+    press(OK, wait=2.0); sh("input text CNBC"); time.sleep(3.0)
+    hits = {str(s["num"]) for s in provider.streams if "cnbc" in s["name"].lower()}; now = None
+    for _ in range(4):          # the TV's keyboard may be over the results
+        press(DOWN, wait=1.0); now = lit_now()
+        if now and number(now[0]) in hits:
+            break
+        if visible("liveSearch") == "V" and (now is None or "CNBC" == now[0].strip()):
+            sh("input keyevent 111"); time.sleep(0.8)
+    shot("inside_0_found")
+    provider.asked.clear(); press(OK, wait=4.0); got = asked_for(); want = provider.by_num.get(number(now[0]) or "") if now else None
+    check("Live TV's search: CNBC is found, ▼ OK opens the lit one", want is not None and number(now[0]) in hits and got and got[0] == str(want["stream_id"]), "lit: %s · opened: %s" % (now[0] if now else "NOTHING", name_of(got[0]) if got else "NOTHING"))
+    sh("input keyevent 4"); time.sleep(2.0); now = lit_now(); shot("inside_1_out")
+    check("  … Back: the group again, with a channel of it lit", visible("liveSearch") != "V" and now is not None and number(now[0]) in order, "%s (before the search: %s)" % (now[0] if now else "NOTHING IS LIT", was[0] if was else "-"))
+
+
+def guide_ok():
+    """the TV guide's own keys: OK on what is on now, OK on a later program, a day on, another group"""
+    gid, l, order = group(LONG)
+    fresh('<string name="last_group">%s</string>' % gid)
+    screen("LiveActivity", "--es group " + gid, 8); screen("GuideActivity", wait=6); light_up()
+    what = lambda w: re.match(r"C(\d+) program (\d+)", w)
+    press(DOWN, times=2, gap=0.3, wait=1.0); press(RIGHT, times=2, gap=0.3, wait=0.8); a = lit_now(); press(OK, wait=1.8); on = [n[0] for n in nodes()]; shot("guide_3_later")
+    check("TV guide, OK on a later program: remind me / record", a and any("Remind me" in x for x in on) and any("Record it" in x for x in on), "%s: %s" % (a[0] if a else "NOTHING", " | ".join(x[:40] for x in on[:4])))
+    press(OK, wait=1.8); now = lit_now()
+    check("  … chosen: its mark, and the light is still on it", now and a and "⏰" in now[0] and a[0] in now[0], now[0] if now else "NOTHING IS LIT")
+    day = lambda: next((n[0] for n in nodes() if re.match(r"(Mon|Tue|Wed|Thu|Fri|Sat|Sun) \d", n[0])), "")
+    d0 = day(); sh("input keyevent 90"); time.sleep(1.2); d1 = day(); one = lit_now(); sh("input keyevent 89"); time.sleep(1.2); d2 = day(); two = lit_now()
+    check("  … ⏩ a day on, ⏪ back", d0 and d1 and d0.split("  ")[0] != d1.split("  ")[0] and d2 == d0 and one and two and what(two[0].replace("⏰ ", "")), "%s → %s → %s, lit: %s" % (d0, d1, d2, two[0] if two else "NOTHING"))
+    press(LEFT, times=2, gap=0.35, wait=0.8); now = lit_now(); m = what(now[0]) if now else None
+    provider.asked.clear(); press(OK, wait=7.0); got = asked_for(); shot("guide_4_opened")
+    check("  … OK on what is on now: its channel opens", m and got and got[-1] == str(provider.by_num[m.group(1)]["stream_id"]) and top() == "LiveActivity", "%s · opened: %s (%s)" % (now[0] if now else "NOTHING", name_of(got[-1]) if got else "NOTHING", top()))
+    screen("GuideActivity", wait=5); light_up(); tap_key(82, 1.5); on = []
+    for _ in range(6):
+        on = [n[0] for n in nodes()]
+        if "Group" in on:
+            break
+        time.sleep(1.0)
+    for _ in range(4):
+        tap_key(20, 0.3)
+    shot("guide_5_choose"); tap_key(23, 3.0)
+    title = next((n[0] for n in nodes() if n[0].startswith("▾")), ""); now = lit_now(); m = what(now[0].replace("⏰ ", "")) if now else None; shot("guide_5_group")
+    g = next((c for c in provider.cats if c["category_name"].strip() in title), None); nums = {str(s["num"]) for s in provider.groups[str(g["category_id"])]} if g else set()
+    check("  … MENU, another group: its channels", "Group" in on and m and (m.group(1) in nums or not g), "%s: %s" % (title, now[0] if now else "NOTHING IS LIT"))
+
+
+def arrange_saves():
+    """Arrange: a channel carried to another place, a group to the top; Live TV shows it so, and after a restart too"""
+    gid, l, order = group(SHORT); name = chosen(SHORT)["category_name"].strip(); i = provider.cats.index(chosen(SHORT))
+    fresh(); screen("LiveActivity", "--es group " + gid, 9); light_up()
+    first = [str(s["num"]) for s in l]
+    screen("ArrangeActivity", wait=4); press(DOWN, wait=0.8); press(DOWN, times=i, held=0.04, gap=0.12, wait=0.6); g = lit_now()
+    press(OK, wait=1.6); one = lit_now(); press(OK, held=1.1, wait=1.5); menu = [n[0] for n in nodes()]
+    press(OK, wait=1.0); press(DOWN, times=3, gap=0.4, wait=0.8); shot("saves_0_carried"); press(OK, wait=1.2); four = lit_now()
+    check("Arrange, a channel held, Move, ▼ ▼ ▼, OK: it is the fourth", g and name in g[0] and one and any("Move to the top" in x for x in menu) and four and re.search(r"\b4\.  ", four[0]) and four[0].split("  ")[-1] == one[0].split("  ")[-1],
+          "%s: %s → %s" % (g[0] if g else "NOTHING", one[0] if one else "NOTHING", four[0] if four else "NOTHING IS LIT"))
+    press(LEFT, wait=1.0); press(OK, held=1.1, wait=1.5); press(DOWN, wait=0.4); press(OK, wait=1.5); g = lit_now(); shot("saves_1_group_up")
+    sh("input keyevent 4"); time.sleep(6); light_up()
+    want = first[1:4] + first[:1] + first[4:]
+    press(LEFT, wait=1.2); press(LEFT, wait=0.8); seen = []
+    for _ in range(4):
+        press(DOWN, wait=0.6); w = lit_now(); seen.append(w[0].rsplit(", Total", 1)[0] if w else "NOTHING")
+        if w and name in w[0]:
+            break
+    check("  … its group moved to the top: first of the groups in Live TV", g and name in g[0] and seen and name in seen[-1] and len(seen) <= 3, " · ".join(seen))
+    press(OK, wait=1.8); top_ = lit_now(); got = [number(top_[0])] if top_ else []; got += [n for n in lit_order(order, 1.4 + len(l) * 0.08) if n not in got]; shot("saves_2_in_live")
+    check("  … and the channels are in the new order in Live TV", got == want, " ".join(got) + ("" if got == want else "   WANTED " + " ".join(want)))
+    sh("am force-stop " + PKG); time.sleep(1.5); screen("LiveActivity", "--es group " + gid, 9); light_up()
+    top_ = lit_now(); got = [number(top_[0])] if top_ else []; got += [n for n in lit_order(order, 1.4 + len(l) * 0.08) if n not in got]
+    check("  … and after the app is closed and opened again", got == want, " ".join(got) + ("" if got == want else "   WANTED " + " ".join(want)))
+
+
+def a_movie():
+    """Movies: a poster, its page, Play, and back on the same poster"""
+    fresh(); screen("LiveActivity", "--es group " + str(provider.cats[0]["category_id"]), 8); screen("VodActivity", wait=9); light_up()
+    press(DOWN, times=3, gap=0.25, wait=0.6); press(OK, wait=3.0); press(RIGHT, wait=1.0); press(DOWN, times=2, gap=0.4, wait=0.8); press(RIGHT, wait=0.8); a = lit_now()
+    f = lambda w: (re.search(r"Film (\d+)-(\d+)", w or "") or [None])[0]
+    film = f(a[0]) if a else None; press(OK, wait=5.0); on = [n[0] for n in nodes()]; shot("movie_0_page")
+    check("Movies, OK on a poster: its page", film and top() == "VodDetailActivity" and any(film in x for x in on) and any("Play" in x for x in on), "%s: %s" % (film, " | ".join(x[:24] for x in on[:5])))
+    provider.asked.clear(); press(OK, wait=6.0); got = asked_for("movie"); m = re.search(r"(\d+)-(\d+)", film or ""); want = str(100000 + int(m.group(1)) * 1000 + int(m.group(2))) if m else None
+    check("  … Play: this film is asked for", got and got[0] == want, "%s (wanted %s), %s" % (got[:1], want, top()))
+    for _ in range(4):
+        if top() == "VodActivity":
+            break
+        sh("input keyevent 4"); time.sleep(2.0)
+    now = lit_now(); shot("movie_1_back")
+    check("  … Back, Back: the same poster is lit", top() == "VodActivity" and now is not None and f(now[0]) == film, "%s · %s" % (top(), now[0] if now else "NOTHING IS LIT"))
+
+
+def by_finger():
+    """a phone or a tablet: a tap opens a channel, the group's name opens the groups"""
+    if not TOUCH:
+        return
+    gid, l, order = group(LONG)
+    fresh(); screen("LiveActivity", "--es group " + gid, 9)
+    sh("input touchscreen swipe 300 900 300 500 400"); time.sleep(1.2)
+    n = [x for x in nodes() if x[0] in order and x[1][0] < 820 and 250 < x[1][1] < 950]; pick = n[2] if len(n) > 2 else None
+    provider.asked.clear()
+    if pick:
+        sh("input tap 400 %d" % pick[1][1]); time.sleep(5)
+    got = asked_for(); shot("tap_0_channel")
+    check("a finger: a tap on a channel opens it", pick and got and got[0] == str(l[order[pick[0]]]["stream_id"]), "tapped %s · opened %s" % (l[order[pick[0]]]["name"] if pick else "-", name_of(got[0]) if got else "NOTHING"))
+    here = [x[0] for x in nodes() if x[0] in order and x[1][0] < 820]
+    check("  … and the list stays where it was", pick and pick[0] in here, " ".join(here[:8]))
+    nx = provider.cats[provider.cats.index(chosen(LONG)) + 1]; nl = {str(s["num"]) for s in provider.groups[str(nx["category_id"])]}
+    h = next((x for x in nodes() if x[0].strip() == chosen(LONG)["category_name"].strip() and x[1][1] < 200), None)
+    if h:
+        sh("input tap %d %d" % h[1]); time.sleep(1.5)
+    open_ = visible("groupsPanel"); ok = tap("^" + re.escape(nx["category_name"].strip()) + "$"); time.sleep(2.0)
+    there = [x[0] for x in nodes() if x[0] in nl and x[1][0] < 820]; shot("tap_1_group")
+    check("  … a tap on the group's name, then on another group: its channels", h and open_ == "V" and ok and len(there) > 2, "%s: %s" % (nx["category_name"], " ".join(there[:6])))
+
+
+def the_rest():
+    """Home and its Live TV, Sports, a phone's menus: they open"""
+    fresh(); screen("HomeActivity", wait=9); shot("home_0"); light_up(); a = top()
+    n = next((x for x in nodes() if x[0].strip() == "Live TV"), None); now = lit_now()
+    if TOUCH and n:
+        sh("input tap %d %d" % n[1])
+    else:
+        press(OK)
+    time.sleep(8); b = top(); w = lit_now() if not TOUCH else True; shot("home_1_live")
+    check("Home opens, and Live TV from it", a == "HomeActivity" and b == "LiveActivity" and w, "%s (lit: %s) → %s" % (a, now[0] if now else "-", b))
+    screen("SportsActivity", wait=6); c = top(); shot("sports_0")
+    check("Sports opens", c == "SportsActivity" and pid(), c)
+
+
 def search():
     """Search: the channels found, a row that goes to the right (more results come in behind it while he moves)"""
     fresh(); screen("LiveActivity", "--es group " + str(provider.cats[0]["category_id"]), 8); screen("SearchActivity", wait=4)
@@ -726,9 +969,68 @@ if not KB:
     print(sh("getevent -p")[:3000]); sys.exit("no key device found")
 press(DOWN, wait=0.5)
 
+def deaf():
+    """a press now, and a second one if it was lost: does Android throw them away, because the window in front was never told that it is in front?"""
+    tags = " ".join("'ViewRootImpl[%s]:W'" % a for a in ("GuideActivity", "LiveActivity", "ArrangeActivity", "VodActivity", "VodDetailActivity", "HomeActivity", "SettingsActivity"))
+    for _ in range(2):
+        t0 = float(sh("cat /proc/uptime").split()[0]) * 1000; press(DOWN, wait=0.6)
+        # (the release of the key that opened the window may be thrown away: that one is nobody's)
+        if not any(int(t) >= t0 - 50 for t in re.findall(r"Dropping event due to no window focus: KeyEvent \{ action=ACTION_DOWN, keyCode=KEYCODE_DPAD_DOWN\b.*?eventTime=(\d+)", sh("logcat -d -v brief -s " + tags))):
+            return False
+        time.sleep(1.0)
+    return True
+
+
+def hears():
+    """a window or a screen that opens hears the remote, whenever the key was let go of, whatever was pressed while it opened"""
+    # Android 9 (Fire TV sticks, many TVs): a key that reaches a window before its first drawing leaves it deaf, Back too
+    gid, l, order = group(SHORT); i = provider.cats.index(chosen(SHORT))
+    def closed():
+        sh("am force-stop " + PKG); time.sleep(0.6)
+    def tell(what, bad, n):
+        check(what, not bad, "every time, %d of %d" % (n, n) if not bad else "DEAF %d of %d times: %s" % (len(bad), n, ", ".join(bad[:12])))
+    fresh('<string name="last_group">%s</string>' % gid)
+    def guide():
+        screen("LiveActivity", "--es group " + gid, 5); screen("GuideActivity", wait=3.5); light_up()
+    guide(); bad = []
+    for k in range(4):
+        sh("input keyevent 82"); time.sleep(1.5)            # the shortest press there is
+        if deaf():
+            bad.append("no. %d" % (k + 1)); shot("hears_guide"); closed(); guide()
+        else:
+            sh("input keyevent 4"); time.sleep(0.8)
+    tell("The guide's groups, by a very short press of MENU: the window hears the remote", bad, 4)
+    # OK held: the window opens while the key is down; let go of at every moment around that
+    def channel():
+        screen("LiveActivity", "--es group " + gid, 5); screen("ArrangeActivity", wait=3); press(DOWN, wait=0.6); press(DOWN, times=i, held=0.04, gap=0.12, wait=0.6); press(OK, wait=1.4)
+    closed(); channel(); bad = []; holds = [0.44 + 0.02 * k for k in range(14)]; opened = 0
+    for h in holds:
+        press(OK, held=h, wait=1.5); w = sh("dumpsys window windows").count("DIM_BEHIND"); opened += w > 0
+        if deaf():
+            bad.append("%.2f s" % h); shot("hears_held"); closed(); channel()
+        elif w:
+            sh("input keyevent 4"); time.sleep(0.8)
+        else:       # too short: it was a plain OK, which hid the channel; once more shows it again
+            press(UP, wait=0.4); press(OK, wait=0.8)
+    tell("Arrange, OK held and let go of after 0.44 - 0.70 s: the window (it opened %d times) hears the remote" % opened, bad, len(holds))
+    # a screen that opens while keys are pressed
+    bad = []; closed(); steps = [("LiveActivity", "--es group " + gid), ("GuideActivity", ""), ("VodActivity", ""), ("ArrangeActivity", "")] * 3
+    for k, (s, extra) in enumerate(steps):
+        if k % 4 == 0:
+            closed()
+        ev = "sendevent %s" % KB; one = "%s 1 108 1; %s 0 0 0; sleep 0.05; %s 1 108 0; %s 0 0 0; sleep 0.04" % (ev, ev, ev, ev)
+        sh("(for i in $(seq 1 28); do %s; done) & am start -W -n %s/.%s %s >/dev/null; wait" % (one, PKG, s, extra), t=60); time.sleep(2.0)
+        if top() == s and deaf():
+            bad.append(s); shot("hears_screen"); closed()
+    tell("A screen that opens while ▼ is pressed again and again hears the remote", bad, len(steps))
+
+
 LISTS = (("live", live_list), ("end", live_end), ("changed", changed_behind), ("finger", changed_by_finger), ("groups", groups_list), ("swapped", groups_swapped),
          ("favorites", favorites), ("over", over_the_picture), ("one", one_channel), ("guide", tv_guide), ("hours", guide_hours),
-         ("arrange", arrange), ("movies", movies), ("episodes", episodes), ("search", search))
+         ("arrange", arrange), ("movies", movies), ("episodes", episodes), ("search", search),
+         # what the screens are for
+         ("watch", watching), ("inside", search_in_live), ("program", guide_ok), ("saves", arrange_saves), ("movie", a_movie),
+         ("tap", by_finger), ("rest", the_rest), ("hears", hears))
 
 
 def run(key, f):

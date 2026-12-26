@@ -1,9 +1,10 @@
 name: SAUDI.TV lists test
 
-# Every list of the app on an Android TV (emulator) with ▼ kept pressed, before a version goes to anyone (owner,
-# 25 Dec 2026: "in the channels list, when you keep moving down ... I do not want such faults again"). The app's build
-# (saudi1.yml) calls it for each new version: a version that fails, or that could not be tried, does not reach the
-# viewers. By hand it tries the version the viewers have now. Nothing here writes anywhere.
+# Every list of the app on an Android TV (emulator) with ▼ kept pressed, and what the screens are for (a channel opens
+# with its picture, full screen, favorites, search, the guide, an arrangement that stays, a film, Home), before a version
+# goes to anyone (owner, 25 Dec 2026: "in the channels list, when you keep moving down ... I do not want such faults
+# again"). The app's build (saudi1.yml) calls it for each new version: a version that fails, or that could not be
+# tried, does not reach the viewers. By hand it tries the version the viewers have now. Nothing here writes anywhere.
 on:
   workflow_call:
     inputs:
@@ -22,9 +23,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: Android TV, api: 28, target: android-tv, arch: x86 }
+          - { name: "Android TV, the lists", key: lists, api: 28, target: android-tv, arch: x86, only: "live,end,changed,finger,groups,swapped,favorites,over,one,guide,hours,arrange,movies,episodes,search" }
+          - { name: "Android TV, the screens", key: screens, api: 28, target: android-tv, arch: x86, only: "watch,inside,program,saves,movie,tap,rest,hears" }
           # to the app this one is a box or a tablet: a finger, and a remote's keys too
-          - { name: box or tablet, api: 30, target: google_apis, arch: x86_64 }
+          - { name: "box or tablet, the lists", key: lists, api: 30, target: google_apis, arch: x86_64, only: "live,end,changed,finger,groups,swapped,favorites,over,one,guide,hours,arrange,movies,episodes,search" }
+          - { name: "box or tablet, the screens", key: screens, api: 30, target: google_apis, arch: x86_64, only: "watch,inside,program,saves,movie,tap,rest,hears" }
     steps:
       - uses: actions/checkout@v4
       - name: The new version
@@ -34,6 +37,8 @@ jobs:
       - name: The version the viewers have
         if: inputs.app == ''
         run: curl -sSL -o SAUDI1_test.apk "https://github.com/${{ github.repository }}/releases/download/saudi1/SAUDI1.apk"; ls -la SAUDI1_test.apk
+      - name: A channel to play (its picture is made here)
+        run: (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg) >/dev/null 2>&1; which ffmpeg
       - name: Let the emulator use the machine's own processor
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -52,7 +57,7 @@ jobs:
           enable-hw-keyboard: true
           disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot
-          script: python3 tools/list_test.py SAUDI1_test.apk tried all --again
+          script: python3 tools/list_test.py SAUDI1_test.apk tried ${{ matrix.only }} --again
       - name: Did it get to the end?
         id: end
         run: '[ -s shots/tried/results.txt ] && echo "tried=yes" >> "$GITHUB_OUTPUT" || echo "tried=no" >> "$GITHUB_OUTPUT"'
@@ -69,7 +74,7 @@ jobs:
           enable-hw-keyboard: true
           disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot
-          script: python3 tools/list_test.py SAUDI1_test.apk tried all --again
+          script: python3 tools/list_test.py SAUDI1_test.apk tried ${{ matrix.only }} --again
       - name: What it found
         run: |
           R=shots/tried/results.txt
@@ -80,7 +85,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: lists-${{ matrix.api }}
+          name: lists-${{ matrix.api }}-${{ matrix.key }}
           path: shots
           retention-days: 7
           if-no-files-found: ignore
