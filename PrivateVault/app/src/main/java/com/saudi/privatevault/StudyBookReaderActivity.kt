@@ -330,7 +330,7 @@ class StudyBookReaderActivity : BaseActivity(), PenHost {
     private fun asked(col: LinearLayout, p: JSONObject) {
         val chips = SbUi.Flow(this, dp(8))
         chips.addView(SbUi.chip(this, "Question" + p.optString("n").let { if (it.isEmpty()) "" else " $it" }, 0xFF17334F.toInt(), 0xFF8CC4FF.toInt()))
-        p.optString("sub").ifEmpty { p.optString("unit") }.replace(Regex("^(Study )?(Sub)?[Uu]nit\\s*[\\d.]+\\s*:?\\s*"), "").takeIf { it.isNotEmpty() }?.let { chips.addView(SbUi.chip(this, it)) }
+        p.optString("sub").ifEmpty { p.optString("unit") }.replace(Regex("^(Study )?(Sub)?[Uu]nit\\s*[\\d.]+\\s*[:·]?\\s*"), "").takeIf { it.isNotEmpty() }?.let { chips.addView(SbUi.chip(this, it)) }
         p.optString("acs").takeIf { it.isNotEmpty() }?.let { chips.addView(SbUi.chip(this, it)) }
         col.addView(chips, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12) })
         art = p.optJSONArray("inl")
@@ -590,6 +590,8 @@ class StudyBookReaderActivity : BaseActivity(), PenHost {
             row("My saved cards") { SketchCards.showSaved(this) }
             Maneuvers.byId(StudyBookActivity.maneuverFor(page().optString("t")))?.let { m -> row(m.title) { ManeuversActivity.open(this, m.id) } }
             row("Flight computer") { deck.toggle(stage, 1) }
+            row(getString(R.string.qt_note_t)) { if (NotePad.isOpen()) NotePad.close(this) else Notebooks.choose(this, null) }
+            row(getString(R.string.qt_neon_t)) { NeonLayer.start(this, fade = true) }
             row("Library") { startActivity(Intent(this, LibraryActivity::class.java)) }
             row("Take this page out of the book", EfbUi.BAD) { takeOut() }
         }

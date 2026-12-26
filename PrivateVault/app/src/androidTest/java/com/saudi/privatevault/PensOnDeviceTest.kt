@@ -546,7 +546,7 @@ class PensOnDeviceTest {
         shot("page03_written"); note("pen: " + saved(0).optJSONObject("pen"))
 
         // Turned, the words keep their lines and the ink stays on them.
-        fun gapTo(v: View, k: Int): FloatArray { val b = box(v); val s = box(sheet); val m = ui { sheet.marks[k].points.copyOf() }; val w = s.width().toFloat(); return floatArrayOf((s.left + m[0] * w - b.left) / b.width(), (s.top + m[1] * w - b.top) / b.height()) }
+        fun gapTo(v: View, k: Int): FloatArray { val b = box(v).let { b -> var e = 1f; ui { var u: View? = v; while (u != null) { e *= u.scaleX; u = u.parent as? View } }; Rect(b.left, b.top, b.left + (b.width() * e).toInt(), b.top + (b.height() * e).toInt()) }; val s = box(sheet); val m = ui { sheet.marks[k].points.copyOf() }; val w = s.width().toFloat(); return floatArrayOf((s.left + m[0] * w - b.left) / b.width(), (s.top + m[1] * w - b.top) / b.height()) }
         val g0 = gapTo(right, 0); val f0 = gapTo(fig, 1); turned(false); shot("page04_tall")
         val right2 = await<View>("the choice again", says("401 feet.")); val g1 = gapTo(right2, 0); note("line under the choice: ${g0.toList()} then ${g1.toList()}")
         val fig2 = await<View>("the figure again") { it is SbUi.Pic && it.isShown }; val f1 = gapTo(fig2, 1)

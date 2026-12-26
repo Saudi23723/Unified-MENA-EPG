@@ -2330,6 +2330,8 @@ class StudyBookActivity : BaseActivity(), PenHost {
     private fun more(at: View) = Glass.pop(stage, at, 290) { col, close ->
         fun row(t: String, go: () -> Unit) = col.addView(Glass.text(this, t).apply { background = Glass.ripple(dp(12).toFloat()); setPadding(dp(8), 0, dp(8), 0); setOnClickListener { close(); go() } }, LinearLayout.LayoutParams(-1, dp(48)))
         row("Take a figure from the page") { takeShownFigure() }
+        row(getString(R.string.qt_note_t)) { if (NotePad.isOpen()) NotePad.close(this) else Notebooks.choose(this, null) }
+        row(getString(R.string.qt_neon_t)) { NeonLayer.start(this, fade = true) }
         if (pending != null || clipFile != null || figures.isNotEmpty()) row("Drop what was captured") { drop() }
         // How the page is built and what the last capture did, as a file to send for a fix: no
         // password, no cookies — the page's pictures, its figure links and the viewer's own script.
@@ -2555,8 +2557,8 @@ class StudyBookActivity : BaseActivity(), PenHost {
         val bare = now.optString("head").isEmpty() && (now.optString("q").let { it.isEmpty() || it == "(a figure)" } || now.optString("kind") == "note")
         if (bare && recent && prev.optString("kind") == now.optString("kind", "note")) return true
         // Questions from the same unit and subunit of the bank.
-        val u1 = prev.optString("unit"); val u2 = now.optString("unit")
-        val s1 = prev.optString("sub"); val s2 = now.optString("sub")
+        val u1 = StudyParse.name(prev.optString("unit")); val u2 = now.optString("unit")
+        val s1 = StudyParse.name(prev.optString("sub")); val s2 = now.optString("sub")
         if (u1.isNotEmpty() && u1 == u2 && s1.isNotEmpty() && s1 == s2) return true
         return false
     }

@@ -79,7 +79,7 @@ object PrepBank {
         val qa = norm(a.optString("q")); val qb = norm(b.optString("q"))
         if (qa.length < 8 || qb.length < 8) return false
         val na = a.optString("n"); val nb = b.optString("n")
-        val numbered = na.isNotEmpty() && na == nb && a.optString("unit") == b.optString("unit")
+        val numbered = na.isNotEmpty() && na == nb && StudyParse.name(a.optString("unit")) == StudyParse.name(b.optString("unit"))
         if (qa != qb) {
             // An earlier capture that lost the end of the question: the same number, and the one begins the other.
             if (!numbered || minOf(qa.length, qb.length) < 40 || !(qa.startsWith(qb) || qb.startsWith(qa))) return false

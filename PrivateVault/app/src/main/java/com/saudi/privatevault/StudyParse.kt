@@ -64,8 +64,8 @@ object StudyParse {
             .put("ch", choices)
             .put("acs", RE_ACS.find(text)?.groupValues?.get(1) ?: "")
             .put("src", RE_SRC.find(text)?.groupValues?.get(1)?.trim() ?: "")
-            .put("unit", RE_UNIT.find(text)?.let { "Unit ${it.groupValues[1]} · ${it.groupValues[2].trim()}" } ?: "")
-            .put("sub", RE_SUB.find(text)?.let { "Subunit ${it.groupValues[1]} · ${it.groupValues[2].trim()}" } ?: "")
+            .put("unit", RE_UNIT.find(text)?.let { "Unit ${it.groupValues[1]} · ${name(it.groupValues[2])}" } ?: "")
+            .put("sub", RE_SUB.find(text)?.let { "Subunit ${it.groupValues[1]} · ${name(it.groupValues[2])}" } ?: "")
         verdicts(body, choices, o)
         return o
     }
@@ -120,6 +120,7 @@ object StudyParse {
 
     /** A page kept with a choice inside the reason of the one before it: the choice gets its own place. True if one was found. */
     fun mend(p: JSONObject): Boolean {
+        for (k in listOf("unit", "sub")) p.optString(k).let { val n = name(it); if (n != it) p.put(k, n) }
         if (p.optString("kind") != "qa") return false
         val ch = p.optJSONArray("ch") ?: return false
         val all = (0 until ch.length()).mapNotNull { ch.optJSONObject(it) }.toMutableList()
@@ -172,6 +173,10 @@ object StudyParse {
     private val RE_UNIT = Regex("""Study Unit\s*(\d+)\s*:?\s*([^|\n]+)""")
     private val RE_SUB = Regex("""Subunit\s*(\d+)\s*:?\s*([^|\n]+)""")
 
+    private val RE_NEXT = Regex("""\s+(Subunit\s*\d|ACS Code|Source:).*""", RegexOption.DOT_MATCHES_ALL)
+    /** The name of a unit or a subunit alone, where the page has what comes after it on the same line. */
+    fun name(s: String) = s.replace(RE_NEXT, "").trim().trimEnd('|', '·', ':').trim()
+
     private fun question(text: String): JSONObject? {
         val q = RE_Q.findAll(text).lastOrNull() ?: return null
         val number = q.groupValues[1].ifEmpty { q.groupValues[2] }
@@ -197,8 +202,8 @@ object StudyParse {
             .put("why", why)
             .put("acs", RE_ACS.find(text)?.groupValues?.get(1) ?: "")
             .put("src", RE_SRC.find(text)?.groupValues?.get(1)?.trim() ?: "")
-            .put("unit", RE_UNIT.find(text)?.let { "Unit ${it.groupValues[1]} · ${it.groupValues[2].trim()}" } ?: "")
-            .put("sub", RE_SUB.find(text)?.let { "Subunit ${it.groupValues[1]} · ${it.groupValues[2].trim()}" } ?: "")
+            .put("unit", RE_UNIT.find(text)?.let { "Unit ${it.groupValues[1]} · ${name(it.groupValues[2])}" } ?: "")
+            .put("sub", RE_SUB.find(text)?.let { "Subunit ${it.groupValues[1]} · ${name(it.groupValues[2])}" } ?: "")
     }
 
     /**
