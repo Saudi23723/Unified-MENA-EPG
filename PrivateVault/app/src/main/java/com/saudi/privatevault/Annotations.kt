@@ -442,7 +442,7 @@ object MarkPainter {
 enum class PenStyle(val label: String) {
     BALLPOINT("🖊 Ballpoint"), FINE("✒️ Fine liner"), FOUNTAIN("🖋 Fountain"), PENCIL("✏️ Pencil"),
     MARKER("🖍 Felt marker"), BRUSH("🖌 Brush"), CALLIGRAPHY("🪶 Calligraphy"), DASHED("┅ Dashed"),
-    DOTTED("⋯ Dotted"), NEON("✨ Neon"),
+    DOTTED("⋯ Dotted"), NEON("✨ Neon"), DOUBLE("═ Double"),
 }
 
 /** Draws a hand-drawn line in a pen's style, from screen or page points (x, y, x, y…). */
@@ -572,6 +572,13 @@ object PenInk {
                     else android.graphics.DashPathEffect(floatArrayOf(w * 4f, w * 2.5f), 0f)
                 c.drawPath(smooth(xy), p)
                 p.pathEffect = null
+            }
+            PenStyle.DOUBLE -> {
+                // Two straight lines, one under the other.
+                val n = xy.size; val dx = xy[n - 2] - xy[0]; val dy = xy[n - 1] - xy[1]; val l = Math.hypot(dx.toDouble(), dy.toDouble()).toFloat().coerceAtLeast(0.01f)
+                val ox = -dy / l * w * 1.5f; val oy = dx / l * w * 1.5f
+                p.color = base; p.strokeCap = Paint.Cap.ROUND; p.strokeWidth = w
+                for (k in intArrayOf(-1, 1)) c.drawLine(xy[0] + k * ox, xy[1] + k * oy, xy[n - 2] + k * ox, xy[n - 1] + k * oy, p)
             }
             PenStyle.NEON -> {
                 p.strokeCap = Paint.Cap.ROUND

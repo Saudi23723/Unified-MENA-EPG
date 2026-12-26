@@ -118,8 +118,8 @@ class MapActivity : BaseActivity(), NeonHost, InkHost {
             setTileDownloadMaxQueueSize(120.toShort())
             setTileFileSystemMaxQueueSize(120.toShort())
             // A chart tile is kept for three weeks, not re-asked for the moment its server's header says so;
-            // the FAA tiles are cleared when a new edition takes effect (ChartUpdates.dropOldEdition).
-            expirationOverrideDuration = 21L * 24 * 3600 * 1000
+            // the FAA tiles are fetched again when a new edition takes effect (ChartUpdates.dropOldEdition).
+            expirationOverrideDuration = ChartUpdates.TILE_LIFE
         }
         b = ActivityMapBinding.inflate(layoutInflater)
         CrashReport.showIfAny(this)

@@ -1465,6 +1465,14 @@ class PlotterSheet(ctx: Context, private val sheet: InkSheet) : View(ctx) {
     private val from = FloatArray(8)
     private val who = IntArray(2)
     private val watch: () -> Unit = { follow() }
+    /** On a page of its own: the pixels of a mile, what is read between the ends, where north is, a tap on the band, and whether the pen writes along it. */
+    var perNm: (() -> Float)? = null
+    var said: ((FloatArray) -> Pair<String, String>)? = null
+    var north: () -> Float = { 0f }
+    var onTap: (() -> Unit)? = null
+    var lets: () -> Boolean = { false }
+    private var x0 = 0f
+    private var y0 = 0f
 
     override fun onAttachedToWindow() { super.onAttachedToWindow(); sheet.ground?.watchers?.add(watch) }
     override fun onDetachedFromWindow() { super.onDetachedFromWindow(); sheet.ground?.watchers?.remove(watch) }
@@ -1496,8 +1504,8 @@ class PlotterSheet(ctx: Context, private val sheet: InkSheet) : View(ctx) {
                 follow()
                 val a = Math.hypot((e.x - pts[0]).toDouble(), (e.y - pts[1]).toDouble()); val b = Math.hypot((e.x - pts[2]).toDouble(), (e.y - pts[3]).toDouble())
                 hold = if (minOf(a, b) < 24 * d) (if (b <= a) 2 else 1) else if (off(e.x, e.y) < (Instrument.HALF + 5) * Instrument.size * d) 3 else 0
-                if (hold == 0) return false
-                lx = e.x; ly = e.y
+                if (hold == 0 || (hold == 3 && Stylus.isPen(e) && lets())) { hold = 0; return false }
+                lx = e.x; ly = e.y; x0 = lx; y0 = ly
                 parent?.requestDisallowInterceptTouchEvent(true)
             }
             // Two fingers on it take an end each: it stretches and turns with them.
@@ -1528,7 +1536,10 @@ class PlotterSheet(ctx: Context, private val sheet: InkSheet) : View(ctx) {
                 }
                 geo = null; lx = e.x; ly = e.y
             }
-            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> hold = 0
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                if (hold == 3 && e.actionMasked == MotionEvent.ACTION_UP && e.eventTime - e.downTime < 400 && Math.hypot((e.x - x0).toDouble(), (e.y - y0).toDouble()) < 6 * d) onTap?.invoke()
+                hold = 0
+            }
         }
         invalidate()
         return true
@@ -1545,6 +1556,7 @@ class PlotterSheet(ctx: Context, private val sheet: InkSheet) : View(ctx) {
             val w = geo ?: s.world(pts, 4)
             return CourseText.both(InkGround.geoOf(w[0], w[1]), InkGround.geoOf(w[2], w[3]), g.kt, 0.0, trueToo = true)
         }
+        said?.let { return it(pts.toFloatArray()) }
         val brg = (Math.toDegrees(Math.atan2((pts[2] - pts[0]).toDouble(), -(pts[3] - pts[1]).toDouble())) + 360) % 360
         val len = Math.hypot((pts[2] - pts[0]).toDouble(), (pts[3] - pts[1]).toDouble()).toFloat()
         val out = Nav.deg(brg); val back = Nav.deg((brg + 180) % 360)
@@ -1557,8 +1569,8 @@ class PlotterSheet(ctx: Context, private val sheet: InkSheet) : View(ctx) {
         if (!placed) return
         val x0 = pts[0]; val y0 = pts[1]; val x1 = pts[2]; val y1 = pts[3]
         val s = seen; val g = sheet.ground
-        val north = (s?.turn ?: 0.0).toFloat()
-        val px = if (g != null && s != null) InkGround.geoOf(s.wx(x0, y0), s.wy(x0, y0)).let { g.pxPerNm(s, it.latitude, it.longitude) } else sheet.pxPerNm
+        val north = s?.turn?.toFloat() ?: this.north()
+        val px = if (g != null && s != null) InkGround.geoOf(s.wx(x0, y0), s.wy(x0, y0)).let { g.pxPerNm(s, it.latitude, it.longitude) } else perNm?.invoke() ?: sheet.pxPerNm
         look.rose(c, x0, y0, 50 * d, north)
         val brg = ((Math.toDegrees(Math.atan2((x1 - x0).toDouble(), -(y1 - y0).toDouble())) - north + 720) % 360).toFloat()
         look.arc(c, x0, y0, 24 * d, north, brg)

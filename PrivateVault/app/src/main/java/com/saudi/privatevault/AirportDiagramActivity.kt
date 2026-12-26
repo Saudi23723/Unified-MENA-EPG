@@ -55,7 +55,7 @@ import kotlin.math.hypot
  * It turns with two fingers, tilts into 3D, follows the aircraft, and warns
  * when the aircraft rolls onto a runway. The FAA diagram is a tap away.
  */
-class AirportDiagramActivity : BaseActivity() {
+class AirportDiagramActivity : BaseActivity(), PenHost {
     override val alwaysDark = true
 
     private lateinit var map: MapView
@@ -193,7 +193,7 @@ class AirportDiagramActivity : BaseActivity() {
         chips.addView(chip("N↑") { turnTo(0f) })
         chips.addView(chip("⟳") { load(refresh = true) })
         top.addView(HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(chips) })
-        root.addView(top, FrameLayout.LayoutParams(-1, -2, Gravity.TOP))
+        root.addView(top, FrameLayout.LayoutParams(-1, -2, Gravity.TOP)); topBar = top
 
         val bottom = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(12), 0, dp(12), dp(14)) }
         surface = EfbUi.text(this, "", 20f, 0xFFFFFFFF.toInt(), bold = true).apply {
@@ -238,6 +238,7 @@ class AirportDiagramActivity : BaseActivity() {
     }
 
     private var holder: FrameLayout? = null
+    private var topBar: View? = null
     private lateinit var procOv: ProcedureOverlay
     private val pagePrefs by lazy { getSharedPreferences("airport_page", MODE_PRIVATE) }
     private var faaOv: org.osmdroid.views.overlay.GroundOverlay? = null
@@ -312,8 +313,11 @@ class AirportDiagramActivity : BaseActivity() {
                 }
             }.show()
     }
-    private var sketch: DiagramSketch? = null
-    private var sketchTools: View? = null
+    /** The clear sheet over the held view, its aeroplanes, and the pens; nothing is kept when the view plays again. */
+    private var sketch: AnnotatedPageView? = null
+    private var stamps: PlaneStamps? = null
+    private var pens: PenCase? = null
+    override fun pens(): Boolean { val p = pens; if (p != null) p.tray?.fold(false) else pauseChip?.performClick(); return true }
     private var bottomBar: View? = null
     private var pauseChip: TextView? = null
 
@@ -324,62 +328,43 @@ class AirportDiagramActivity : BaseActivity() {
         turn?.cancel()
         map.animate().cancel()
         val inv = android.graphics.Matrix()
-        val sk = DiagramSketch(this, airplane()) { a, b ->
-            // Screen to ground, through the 3D tilt and the map's turn.
-            if (!map.matrix.invert(inv)) null else {
-            val pts = floatArrayOf(a.x - map.left, a.y - map.top, b.x - map.left, b.y - map.top)
-            inv.mapPoints(pts)
-            val g1 = map.projection.fromPixels(pts[0].toInt(), pts[1].toInt()) as GeoPoint
-            val g2 = map.projection.fromPixels(pts[2].toInt(), pts[3].toInt()) as GeoPoint
-            g1.distanceToAsDouble(g2)
-            }
+        // Screen to ground, through the 3D tilt and the map's turn.
+        fun ground(e: FloatArray): Pair<GeoPoint, GeoPoint>? {
+            if (!map.matrix.invert(inv)) return null
+            val q = floatArrayOf(e[0] - map.left, e[1] - map.top, e[2] - map.left, e[3] - map.top); inv.mapPoints(q)
+            return map.projection.fromPixels(q[0].toInt(), q[1].toInt()) as GeoPoint to map.projection.fromPixels(q[2].toInt(), q[3].toInt()) as GeoPoint
         }
-        val tools = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            background = EfbUi.cardBg(this@AirportDiagramActivity, 0xE60B1220.toInt(), 16)
-            setPadding(dp(6), dp(6), dp(6), dp(6))
-        }
-        val toolChips = ArrayList<Pair<DiagramSketch.Tool, TextView>>()
-        for (t in DiagramSketch.Tool.values()) {
-            val c = chip(t.label) {
-                // The pen in hand again: pick the kind of pen.
-                if (t == DiagramSketch.Tool.PEN && sk.tool == t) PenInk.choose(this, sk.pen) { i -> sk.pen = i }
-                sk.tool = t; toolChips.forEach { (k, v) -> mark(v, k == t) }
-            }
-            if (t == DiagramSketch.Tool.PEN) c.setOnLongClickListener { PenInk.choose(this, sk.pen) { i -> sk.pen = i }; true }
-            toolChips.add(t to c)
-            tools.addView(c)
-        }
-        mark(toolChips[0].second, true)
-        for (col in intArrayOf(0xFFFFEB3B.toInt(), 0xFFFF1744.toInt(), 0xFF00E5FF.toInt(), 0xFF76FF03.toInt(), 0xFFFF9100.toInt(), 0xFFFFFFFF.toInt(), 0xFF000000.toInt())) {
-            tools.addView(View(this).apply {
-                background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(col); setStroke(dp(2), 0xFF455A64.toInt()) }
-                setOnClickListener { sk.color = col; if (sk.tool == DiagramSketch.Tool.ERASER) { sk.tool = DiagramSketch.Tool.PEN; toolChips.forEach { (k, v) -> mark(v, k == DiagramSketch.Tool.PEN) } } }
-            }, LinearLayout.LayoutParams(dp(28), dp(28)).apply { marginEnd = dp(8) })
-        }
-        tools.addView(chip("↶") { sk.undo() })
-        tools.addView(chip("🗑") { sk.clear() })
-        tools.addView(chip("▶ Play") { play() })
-        val scroll = HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(tools) }
+        val planes = PlaneStamps(this, airplane())
+        val sheet = AnnotatedPageView(this).apply { flat = true }
         // Above the map, under the top bar, so its chips stay usable.
-        root.addView(sk, 1, FrameLayout.LayoutParams(-1, -1))
-        root.addView(scroll, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM).apply {
-            setMargins(dp(12), 0, dp(12), dp(14) + (androidx.core.view.ViewCompat.getRootWindowInsets(root)
-                ?.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars())?.bottom ?: 0))
-        })
+        root.addView(planes, 1, FrameLayout.LayoutParams(-1, -1)); root.addView(sheet, 2, FrameLayout.LayoutParams(-1, -1))
+        val case = PenCase(this, root, sheet, "dia_").apply {
+            night = 0xFFFFEB3B.toInt(); under = sheet
+            clear = { android.graphics.Rect(0, topBar?.height ?: 0, 0, 0) }
+            onDone = { play() }
+            keep {}
+            extras = listOf(PenCase.Extra(R.drawable.ic_tool_plane, R.string.tool_plane) { stamp() })
+            north = { map.mapOrientation }
+            mile = { ground(floatArrayOf(root.width / 2f - 100, root.height / 2f, root.width / 2f + 100, root.height / 2f))?.let { (a, b) -> (200 * 1852 / a.distanceToAsDouble(b).coerceAtLeast(0.1)).toFloat() } ?: 0f }
+            reading = { e -> ground(e)?.let { (a, b) ->
+                val m = a.distanceToAsDouble(b); val far = if (m < 5556) "%,d ft · %,d m".format(java.util.Locale.US, Math.round(m * 3.28084), Math.round(m)) else "%.1f NM".format(java.util.Locale.US, m / 1852)
+                fun way(p: GeoPoint, q: GeoPoint) = Nav.deg(Nav.magnetic(Nav.bearingTrue(p.latitude, p.longitude, q.latitude, q.longitude), p.latitude, p.longitude)) + "M→ "
+                way(a, b) + far to way(b, a) + far } }
+        }
+        planes.armed = { case.stamping }
+        planes.onPlaced = { s -> case.did(PenCase.Step({ planes.take(s) }, { planes.put(s) })) }
+        sheet.onRub = { x, y -> planes.rub(x, y)?.let { s -> case.did(PenCase.Step({ planes.put(s) }, { planes.take(s) })) } }
         bottomBar?.visibility = View.GONE
-        sketch = sk
-        sketchTools = scroll
+        sketch = sheet; stamps = planes; pens = case
+        case.open(); QuickTools.show(this, false)
         Toast.makeText(this, R.string.dia_paused, Toast.LENGTH_SHORT).show()
     }
 
     private fun play() {
         val root = sketch?.parent as? FrameLayout ?: return
-        root.removeView(sketch)
-        root.removeView(sketchTools)
-        sketch = null
-        sketchTools = null
+        pens?.dispose(); pens = null
+        root.removeView(sketch); root.removeView(stamps); sketch = null; stamps = null
+        QuickTools.show(this, true)
         bottomBar?.visibility = View.VISIBLE
         pauseChip?.let { it.text = "⏸ Pause"; mark(it, false) }
     }

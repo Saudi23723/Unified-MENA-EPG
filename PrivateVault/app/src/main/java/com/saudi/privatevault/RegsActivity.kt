@@ -28,7 +28,7 @@ import java.io.File
  * contents by subpart and section, a search through the whole Part, each
  * section laid out paragraph by paragraph, and Gemini to explain it.
  */
-class RegsActivity : BaseActivity() {
+class RegsActivity : BaseActivity(), PenHost {
     companion object {
         const val EXTRA_TITLE = "title"
         const val EXTRA_PART = "part"
@@ -54,7 +54,7 @@ class RegsActivity : BaseActivity() {
         col = EfbUi.screen(this, "$title CFR Part $part")
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                if (inSection) contents("") else finish()
+                if (pens?.active == true) pens?.onDone?.invoke() else if (inSection) contents("") else finish()
             }
         })
         col.addView(EfbUi.text(this, getString(R.string.regs_loading), 14f, EfbUi.DIM).apply { setPadding(dp(4), dp(12), dp(4), 0) })
@@ -144,6 +144,7 @@ class RegsActivity : BaseActivity() {
     /** The contents by subpart, or the sections matching a search. */
     private fun contents(query: String) {
         inSection = false
+        pens?.dispose(); pens = null; room(); QuickTools.show(this, true)
         val d = doc ?: return
         col.removeAllViews()
         col.addView(EfbUi.text(this, d.head, 18f, EfbUi.TEXT, bold = true).apply { setPadding(dp(4), dp(6), dp(4), dp(2)) })
@@ -193,6 +194,11 @@ class RegsActivity : BaseActivity() {
         })
     }
 
+    /** The pens over the open section. */
+    private var pens: PenCase? = null
+    override fun pens(): Boolean { val p = pens?.takeIf { inSection } ?: return false; if (p.active) p.tray?.fold(false) else { p.open(); QuickTools.show(this, false) }; room(); return true }
+    private fun room() { val t = pens?.takeIf { it.active }?.tray; col.setPadding(col.paddingLeft, col.paddingTop, col.paddingRight, dp(32) + if (t != null && !t.edge.upright) t.depth else 0) }
+
     /** One section, paragraph by paragraph, indented by its level: (a), (1), (i), (A). */
     private fun section(s: Section, back: String) {
         inSection = true
@@ -204,24 +210,12 @@ class RegsActivity : BaseActivity() {
         col.addView(top)
         col.addView(EfbUi.ltr(EfbUi.text(this, s.head, 19f, EfbUi.TEXT, bold = true)).apply { setPadding(dp(4), dp(6), dp(4), dp(10)) })
         val card = EfbUi.card(this).apply { layoutParams = android.widget.FrameLayout.LayoutParams(-1, -2) }
-        // The pens over the section: what is written stays, the neon fades after four seconds.
-        val ink = InkLayer(this, File(filesDir, "regs/ink/t$title-p$part-${s.num}.json"))
-        val tools = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(0, dp(2), 0, dp(4)) }
-        val chips = ArrayList<Pair<InkLayer.Tool, TextView>>()
-        fun mark() = chips.forEach { (t, v) -> v.background = EfbUi.cardBg(this, if (t == ink.tool) EfbUi.ACCENT else EfbUi.CARD, 10).apply { setStroke(0, 0) }; v.setTextColor(if (t == ink.tool) EfbUi.BG else EfbUi.TEXT) }
-        for ((t, label) in listOf(InkLayer.Tool.NONE to "✋", InkLayer.Tool.PEN to "🖊", InkLayer.Tool.HIGHLIGHT to "🖍", InkLayer.Tool.NEON to "✨ Neon", InkLayer.Tool.ERASER to "🧽")) {
-            val v = EfbUi.text(this, label, 15f, EfbUi.TEXT).apply { gravity = Gravity.CENTER; setPadding(dp(11), dp(7), dp(11), dp(7)); setOnClickListener { if (t == InkLayer.Tool.NEON) NeonLayer.start(this@RegsActivity, fade = true) else { ink.tool = t; mark() } } }
-            chips.add(t to v)
-            tools.addView(v, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(5) })
-        }
-        for (cl in intArrayOf(0xFF4DA3FF.toInt(), 0xFFFFEB3B.toInt(), 0xFFFF453A.toInt(), 0xFF34C759.toInt())) tools.addView(View(this).apply {
-            background = android.graphics.drawable.GradientDrawable().apply { shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(cl) }
-            setOnClickListener { ink.color = cl; if (ink.tool == InkLayer.Tool.NONE || ink.tool == InkLayer.Tool.ERASER) { ink.tool = InkLayer.Tool.PEN; mark() } }
-        }, LinearLayout.LayoutParams(dp(24), dp(24)).apply { marginEnd = dp(7) })
-        tools.addView(EfbUi.text(this, "↶", 18f, EfbUi.TEXT).apply { setPadding(dp(8), dp(4), dp(8), dp(4)); setOnClickListener { ink.undo() } })
-        tools.addView(EfbUi.text(this, "🗑", 16f, EfbUi.TEXT).apply { setPadding(dp(8), dp(4), dp(8), dp(4)); setOnClickListener { ink.clear() } })
-        mark()
-        col.addView(android.widget.HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(tools) })
+        // The pens over the section: what is written stays on it.
+        val out = pens?.active == true; pens?.dispose()
+        val sheet = AnnotatedPageView(this).apply { flat = true }
+        val file = File(filesDir, "regs/ink/t$title-p$part-${s.num}.json")
+        sheet.marks = RegsInk.load(file, resources.displayMetrics.widthPixels - dp(28).toFloat(), resources.displayMetrics.density)
+        top.addView(Glass.button(this, R.drawable.ic_fab_pencil, R.string.pen_write, 44, 10) { pens() }.apply { imageTintList = android.content.res.ColorStateList.valueOf(EfbUi.ACCENT) }, LinearLayout.LayoutParams(dp(44), dp(44)))
         for (para in s.paras) {
             val level = when {
                 Regex("^\\([a-z]{1,2}\\)").containsMatchIn(para) && !Regex("^\\((i|ii|iii|iv|v|vi|vii|viii|ix|x)\\)").containsMatchIn(para) -> 0
@@ -237,8 +231,19 @@ class RegsActivity : BaseActivity() {
         }
         val page = android.widget.FrameLayout(this).apply { layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) } }
         page.addView(card)
-        page.addView(ink, android.widget.FrameLayout.LayoutParams(-1, -1))
+        page.addView(sheet, android.widget.FrameLayout.LayoutParams(-1, -1))
         col.addView(page)
+        val content = findViewById<android.widget.FrameLayout>(android.R.id.content)
+        pens = PenCase(this, content, sheet, "regs_").apply {
+            night = if (EfbUi.light) null else 0xFFFFEB3B.toInt()
+            clear = { val scroll = col.parent as View; val a = IntArray(2); val o = IntArray(2); scroll.getLocationInWindow(a); content.getLocationInWindow(o)
+                android.graphics.Rect(0, a[1] - o[1], 0, (content.height - (a[1] - o[1] + scroll.height)).coerceAtLeast(0)) }
+            // The last lines can still be brought up from under the pens.
+            onDocked = { room() }
+            onDone = { close(); room(); QuickTools.show(this@RegsActivity, true) }
+            keep { RegsInk.save(file, sheet.marks) }
+        }
+        if (out) pens()
         val actions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, dp(12), 0, dp(4)) }
         fun action(label: String, go: () -> Unit) = actions.addView(EfbUi.text(this, label, 14f, EfbUi.ACCENT, bold = true).apply {
             gravity = Gravity.CENTER

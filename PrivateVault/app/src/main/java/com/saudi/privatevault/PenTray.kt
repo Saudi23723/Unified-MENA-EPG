@@ -47,6 +47,20 @@ class PenTray(ctx: Context) : FrameLayout(ctx) {
     var onKind: (Kind, again: Boolean, View) -> Unit = { _, _, _ -> }
     var onShapes: (View) -> Unit = {}
     var onText: () -> Unit = {}
+    /** Straight lines only, on and off; and the card of instruments. */
+    var onStraight: () -> Unit = {}
+    var onTools: (View) -> Unit = {}
+    var straight = false
+    var tools = false
+    /** What of the screen's edges is taken by bars. */
+    var clear = android.graphics.Rect()
+    /** Folded away: only the pen in hand is left, a small disc that lies wherever it was dragged and opens the tray again. */
+    var small = false; private set
+    var onFold: () -> Unit = {}
+    /** Where the disc lies, in parts of the screen. */
+    var spot: FloatArray? = null
+    var onSpot: (FloatArray) -> Unit = {}
+    fun fold(on: Boolean) { if (on == small) return; small = on; dock(edge); alpha = 0f; scaleX = 0.9f; scaleY = 0.9f; animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(180).start(); onFold() }
     var onColor: (Int) -> Unit = {}
     var onWheel: (View) -> Unit = {}
     var onUndo: () -> Unit = {}
@@ -57,14 +71,16 @@ class PenTray(ctx: Context) : FrameLayout(ctx) {
     var onDock: (Edge) -> Unit = {}
 
     private val pens = HashMap<Kind, Instrument>(); private val dots = ArrayList<Well>()
-    private var undo: ImageButton? = null; private var redo: ImageButton? = null; private var shapes: ImageButton? = null; private var letter: ImageButton? = null
+    private var undo: ImageButton? = null; private var redo: ImageButton? = null; private var shapes: ImageButton? = null; private var letter: ImageButton? = null; private var level: ImageButton? = null; private var kit: ImageButton? = null
     private fun dp(v: Number) = Glass.dp(context, v)
 
     init { layoutDirection = LAYOUT_DIRECTION_LTR; elevation = dp(10).toFloat(); isClickable = true; clipToOutline = true }
 
     /** Lays the tray out for an edge. */
     fun dock(to: Edge) {
-        edge = to; removeAllViews(); pens.clear(); dots.clear(); background = Glass.pill(context, 26)
+        edge = to; removeAllViews(); pens.clear(); dots.clear(); face = null; undo = null; redo = null; shapes = null; letter = null; level = null; kit = null
+        if (small) { disc(); return }
+        background = Glass.pill(context, 26)
         val up = to.upright; val thick = dp(72)
         val row = LinearLayout(context).apply { orientation = if (up) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL; gravity = Gravity.CENTER
             if (up) setPadding(0, dp(10), 0, dp(10)) else setPadding(dp(10), 0, dp(10), 0) }
@@ -84,8 +100,10 @@ class PenTray(ctx: Context) : FrameLayout(ctx) {
             grid.addView(two) }
         put(grid, 132); line()
         shapes = key(R.drawable.ic_tool_shapes, R.string.pen_shapes) { onShapes(it) }; letter = key(R.drawable.ic_tool_text, R.string.pen_text) { onText() }; pair(shapes!!, letter!!)
+        level = key(R.drawable.ic_tool_straight, R.string.pen_straight) { onStraight() }; kit = key(R.drawable.ic_ruler, R.string.pen_tools) { onTools(it) }; pair(level!!, kit!!)
         val done = key(R.drawable.ic_check, R.string.pen_done) { onDone() }.apply { background = Glass.round(Glass.ACCENT); imageTintList = android.content.res.ColorStateList.valueOf(-1); setPadding(dp(6), dp(6), dp(6), dp(6)) }
-        pair(key(R.drawable.ic_more, R.string.pen_more) { onMore(it) }, FrameLayout(context).apply { addView(done, LayoutParams(dp(28), dp(28), Gravity.CENTER)) })
+        pair(key(R.drawable.ic_more, R.string.pen_more) { onMore(it) }, key(R.drawable.ic_pen_fold, R.string.pen_fold) { fold(true) })
+        put(FrameLayout(context).apply { addView(done, LayoutParams(dp(30), dp(30), Gravity.CENTER)) }, 40)
         val roll: FrameLayout = if (up) ScrollView(context).apply { isVerticalScrollBarEnabled = false; addView(row) } else HorizontalScrollView(context).apply { isHorizontalScrollBarEnabled = false; addView(row) }
         // The grip lies on the side towards the page.
         val grip = object : View(context) { override fun onDraw(c: Canvas) { val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Glass.dim; alpha = 130 }
@@ -95,22 +113,53 @@ class PenTray(ctx: Context) : FrameLayout(ctx) {
         if (up) { addView(roll, LayoutParams(thick, -2).apply { if (to == Edge.LEFT) rightMargin = g else leftMargin = g; gravity = Gravity.CENTER_VERTICAL }); addView(grip, LayoutParams(g, dp(120), (if (to == Edge.LEFT) Gravity.RIGHT else Gravity.LEFT) or Gravity.CENTER_VERTICAL)) }
         else { addView(roll, LayoutParams(-2, thick).apply { if (to == Edge.TOP) bottomMargin = g else topMargin = g; gravity = Gravity.CENTER_HORIZONTAL }); addView(grip, LayoutParams(dp(120), g, (if (to == Edge.TOP) Gravity.BOTTOM else Gravity.TOP) or Gravity.CENTER_HORIZONTAL)) }
         val m = dp(8)
-        layoutParams = LayoutParams(-2, -2, when (to) { Edge.BOTTOM -> Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL; Edge.TOP -> Gravity.TOP or Gravity.CENTER_HORIZONTAL; Edge.LEFT -> Gravity.LEFT or Gravity.CENTER_VERTICAL; Edge.RIGHT -> Gravity.RIGHT or Gravity.CENTER_VERTICAL }).apply { setMargins(m, m, m, m) }
+        layoutParams = LayoutParams(-2, -2, when (to) { Edge.BOTTOM -> Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL; Edge.TOP -> Gravity.TOP or Gravity.CENTER_HORIZONTAL; Edge.LEFT -> Gravity.LEFT or Gravity.CENTER_VERTICAL; Edge.RIGHT -> Gravity.RIGHT or Gravity.CENTER_VERTICAL }).apply { setMargins(m + clear.left, m + clear.top, m + clear.right, m + clear.bottom) }
         translationX = 0f; translationY = 0f; paint()
     }
 
     /** How much of its edge the tray takes. */
-    val depth get() = dp(72 + 16 + 14)
+    val depth get() = if (small) 0 else dp(72 + 16 + 14)
+
+    private var face: FrameLayout? = null
+    /** The tray folded: the pen in hand on a disc. A tap brings the tray back; dragged, it lies where it is let go. */
+    @SuppressLint("ClickableViewAccessibility") private fun disc() {
+        val s = dp(60); background = Glass.pill(context, 30)
+        face = FrameLayout(context).also { addView(it, LayoutParams(s, s)) }
+        contentDescription = context.getString(R.string.pen_unfold)
+        layoutParams = LayoutParams(s, s, Gravity.TOP or Gravity.LEFT); translationX = 0f; translationY = 0f
+        val at = spot ?: when (edge) { Edge.BOTTOM -> floatArrayOf(0f, 1f); Edge.TOP -> floatArrayOf(0f, 0f); Edge.LEFT -> floatArrayOf(0f, 0.8f); Edge.RIGHT -> floatArrayOf(1f, 0.8f) }
+        fun room(): FloatArray { val p = parent as? View ?: return floatArrayOf(0f, 0f, 1f, 1f); val m = dp(8); return floatArrayOf((clear.left + m).toFloat(), (clear.top + m).toFloat(), (p.width - clear.right - m - s).toFloat(), (p.height - clear.bottom - m - s).toFloat()) }
+        fun lay() { val r = room(); x = r[0] + at[0] * (r[2] - r[0]); y = r[1] + at[1] * (r[3] - r[1]) }
+        lay(); post { if (small) lay() }
+        val slop = dp(8); var sx = 0f; var sy = 0f; var ox = 0f; var oy = 0f; var moved = false
+        face!!.setOnTouchListener { _, e ->
+            when (e.actionMasked) {
+                MotionEvent.ACTION_DOWN -> { sx = e.rawX; sy = e.rawY; ox = x; oy = y; moved = false; parent.requestDisallowInterceptTouchEvent(true) }
+                MotionEvent.ACTION_MOVE -> { if (Math.hypot((e.rawX - sx).toDouble(), (e.rawY - sy).toDouble()) > slop) moved = true
+                    if (moved) { val r = room(); x = (ox + e.rawX - sx).coerceIn(r[0], maxOf(r[0], r[2])); y = (oy + e.rawY - sy).coerceIn(r[1], maxOf(r[1], r[3])) } }
+                MotionEvent.ACTION_UP -> if (moved) { val r = room(); spot = floatArrayOf(((x - r[0]) / (r[2] - r[0])).coerceIn(0f, 1f), ((y - r[1]) / (r[3] - r[1])).coerceIn(0f, 1f)).also { onSpot(it) } } else fold(false)
+            }
+            true
+        }
+        paint()
+    }
 
     fun canUndo(u: Boolean, r: Boolean) { undo?.alpha = if (u) 1f else 0.3f; redo?.alpha = if (r) 1f else 0.3f }
 
     /** Shows what is in use now. */
     fun paint() {
+        face?.let { f -> f.removeAllViews(); val k = kind
+            if (k != null) f.addView(Instrument(context, k).also { it.set(true, colorOf(k), neon && k == Kind.PEN) }, LayoutParams(-1, -1))
+            else f.addView(android.widget.ImageView(context).apply { setImageResource(icon(shape)); imageTintList = android.content.res.ColorStateList.valueOf(color or 0xFF000000.toInt()); setPadding(dp(17), dp(17), dp(17), dp(17)) }, LayoutParams(-1, -1))
+            return }
         for ((k, v) in pens) v.set(k == kind, colorOf(k), neon && k == Kind.PEN)
         val list = wells(); dots.forEachIndexed { i, w -> if (!w.wheel) { val c = list.getOrNull(i); w.visibility = if (c == null) INVISIBLE else VISIBLE; if (c != null) { w.color = c; w.on = c == color } } else w.on = color !in list; w.invalidate() }
-        shapes?.let { it.background = Glass.ripple(dp(17).toFloat(), shape != null && shape != Tool.TEXT); it.setImageResource(when (shape) { Tool.LINE -> R.drawable.ic_tool_line; Tool.ARROW -> R.drawable.ic_tool_arrow; Tool.RECT -> R.drawable.ic_tool_rect; Tool.OVAL -> R.drawable.ic_tool_oval; else -> R.drawable.ic_tool_shapes }) }
+        shapes?.let { it.background = Glass.ripple(dp(17).toFloat(), shape != null && shape != Tool.TEXT); it.setImageResource(if (shape == null || shape == Tool.TEXT) R.drawable.ic_tool_shapes else icon(shape)) }
         letter?.background = Glass.ripple(dp(17).toFloat(), shape == Tool.TEXT)
+        fun lit(b: ImageButton?, on: Boolean) = b?.let { it.background = Glass.ripple(dp(17).toFloat(), on); it.isSelected = on; it.imageTintList = android.content.res.ColorStateList.valueOf(if (on) Glass.ACCENT else Glass.ink) }
+        lit(level, straight); lit(kit, tools)
     }
+    private fun icon(s: Tool?) = when (s) { Tool.LINE -> R.drawable.ic_tool_line; Tool.ARROW -> R.drawable.ic_tool_arrow; Tool.RECT -> R.drawable.ic_tool_rect; Tool.OVAL -> R.drawable.ic_tool_oval; Tool.TEXT -> R.drawable.ic_tool_text; else -> R.drawable.ic_tool_plane }
 
     private inner class Drag : OnTouchListener {
         var x = 0f; var y = 0f

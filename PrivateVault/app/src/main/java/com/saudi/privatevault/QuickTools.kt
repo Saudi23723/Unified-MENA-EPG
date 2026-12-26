@@ -72,12 +72,15 @@ object QuickTools {
                 MotionEvent.ACTION_UP -> {
                     if (moved) prefs.edit().putFloat("qt_x", v.translationX).putFloat("qt_y", v.translationY).apply()
                     // A tap: the floating tool palette, as iPadOS has it; a long press: the other tools.
-                    else if (e.eventTime - downAt > 450) menu(act, v) else InkSheet.toggle(act)
+                    else if (e.eventTime - downAt > 450) menu(act, v) else if ((act as? PenHost)?.pens() != true) InkSheet.toggle(act)
                 }
             }
             true
         }
     }
+
+    /** Out of the way while a screen's own pens are out. */
+    fun show(act: Activity, on: Boolean) { act.findViewById<FrameLayout>(android.R.id.content)?.findViewWithTag<View>(TAG)?.visibility = if (on) View.VISIBLE else View.GONE }
 
     /** The button's panel: dark and rounded beside it, a row per tool, as an EFB's tool pop-up. */
     private fun menu(act: Activity, anchor: View) {

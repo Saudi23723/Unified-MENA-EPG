@@ -894,4 +894,22 @@ or tap an airport → Add to route, or long-press anywhere on the chart.</string
     <string name="back">Back</string>
     <string name="prev_page">Previous page</string>
     <string name="next_page">Next page</string>
+    <string name="pen_straight">Straight line</string>
+    <string name="pen_straight_on">Straight lines only</string>
+    <string name="pen_straight_off">Free writing</string>
+    <string name="pen_tools">Instruments</string>
+    <string name="pen_fold">Shrink the pens, keep writing</string>
+    <string name="pen_unfold">Bring the pens back</string>
+    <string name="pen_hold_hint">Hold any line or highlight to pick it up: drag to move it, or its ends to resize. Tap beside it to put it down.</string>
+    <string name="pen_clear_all">Clear everything written here</string>
+    <string name="tool_ruler">Ruler / plotter</string>
+    <string name="tool_disc">E6B</string>
+    <string name="tool_calc">Flight calculator</string>
+    <string name="tool_wind">Wind side</string>
+    <string name="tool_plane">Airplane</string>
+    <string name="tool_size">Instrument size</string>
+    <string name="tool_set_scale">tap to set scale</string>
+    <string name="tool_scale_title">How many nautical miles is the ruler now?</string>
+    <string name="tool_scale_text">Lay the two ends on a known distance, such as the chart\'s scale bar, and enter its length in NM.</string>
+    <string name="tool_scale_clear">No scale</string>
 </resources>

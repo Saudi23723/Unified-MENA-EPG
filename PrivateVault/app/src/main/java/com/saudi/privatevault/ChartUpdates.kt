@@ -99,29 +99,42 @@ object ChartUpdates {
         return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED)
     }
 
+    /** A tile is kept so long after it was fetched (MapActivity sets the same). */
+    const val TILE_LIFE = 21L * 24 * 3600 * 1000
+    /** Long past, and as many bytes as the time it takes the place of, so that no tile has to be written again. */
+    private const val PAST = 1_600_000_000_000L
+    /** A tile that goes off before this was fetched before the edition in force took effect. */
+    private fun freshFrom() = cycleStart(56).atTime(9, 1).toInstant(java.time.ZoneOffset.UTC).toEpochMilli() + TILE_LIFE
+
+    /** The tile store, with the marks of age set right in it. */
+    private class Store : SqlTileWriter() {
+        /** Marks up to [n] of the charts' tiles fetched before the edition as gone off; how many there were. */
+        fun age(n: Int, before: Long): Int {
+            val db = getDb() ?: return 0
+            val names = CYCLE_LAYERS.joinToString(",") { "'$it'" }
+            return db.compileStatement("UPDATE tiles SET expires = $PAST WHERE rowid IN (SELECT rowid FROM tiles WHERE expires > $PAST AND expires < $before AND provider IN ($names) LIMIT $n)")
+                .use { it.executeUpdateDelete() }
+        }
+        fun index() { getDb()?.execSQL("CREATE INDEX IF NOT EXISTS expires_index ON tiles (expires)") }
+    }
+
+    @Volatile private var ageing = false
     /**
-     * The FAA charts kept on the phone from an earlier edition are thrown away the day a new one
-     * takes effect, so a tile is never older than the edition in force. (Tiles are otherwise kept for
-     * up to a week.) Areas saved for offline use are refetched by autoUpdate straight after.
+     * When a new edition takes effect the FAA tiles kept on the phone are marked as gone off: the map still opens on them
+     * at once, and each is fetched again as it is looked at. They were once thrown away here while the map was opening,
+     * which held the map up for as long as that took, and then left it empty. In the background, a few at a time.
      */
     fun dropOldEdition(ctx: Context) {
-        val prefs = VaultLock.prefs(ctx)
-        val ed = vfrEdition()
-        val was = prefs.getString("faa_tiles_ed", null)
-        if (was == ed) return
-        if (was == null) { prefs.edit().putString("faa_tiles_ed", ed).apply(); return }
-        // Never clear what was saved for flying without signal unless the new edition can be fetched now.
-        val cm = ctx.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
-        val caps = cm.getNetworkCapabilities(cm.activeNetwork) ?: return
-        if (!caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)) return
-        try {
-            val w = SqlTileWriter()
-            for (name in CYCLE_LAYERS) {
-                try { SqlTileWriter::class.java.getMethod("purgeCache", String::class.java).invoke(w, name) } catch (e: Throwable) { }
-            }
-            try { w.onDetach() } catch (e: Throwable) { }
-        } catch (e: Throwable) { }
-        prefs.edit().putString("faa_tiles_ed", ed).apply()
+        val prefs = VaultLock.prefs(ctx); val ed = vfrEdition()
+        if (prefs.getString("faa_tiles_ed", null) == ed || ageing) return
+        ageing = true
+        kotlin.concurrent.thread(priority = Thread.MIN_PRIORITY) {
+            try {
+                val w = Store(); w.index()
+                while (w.age(60, freshFrom()) > 0) Thread.sleep(25)
+                prefs.edit().putString("faa_tiles_ed", ed).apply()
+            } catch (e: Throwable) { } finally { ageing = false }
+        }
     }
 
     /** On opening the app: if anything saved is from an old cycle and the phone is on Wi-Fi, update it now. */
@@ -222,7 +235,11 @@ object ChartUpdates {
                 val cm = try { CacheManager(source, writer, z0, z1) } catch (e: Exception) { continue }
                 var failed = 0
                 for (tile in CacheManager.getTilesCoverage(box, z0, z1)) {
+                    // Already of this edition: an update that was cut short goes on from where it was.
+                    if ((writer.getExpirationTimestamp(source, tile) ?: 0L) >= freshFrom()) continue
                     if (!cm.forceLoadTile(source, tile)) failed++
+                    // The map being looked at comes first.
+                    Thread.sleep(10)
                     if (failed > 30) break
                 }
                 if (failed <= 30) mark(ctx, area)

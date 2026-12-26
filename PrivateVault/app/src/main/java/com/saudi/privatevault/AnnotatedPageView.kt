@@ -51,6 +51,18 @@ class AnnotatedPageView @JvmOverloads constructor(
             invalidate()
         }
 
+    /** Nothing of its own to show: a clear sheet over a page of words or a map. Its marks are fractions of its width both ways. */
+    var flat = false
+    /** Widths on a sheet as wide as the screen are no thicker than on a page. */
+    val sizeK get() = if (flat && width > 0) minOf(1f, dpx(620f) / width) else 1f
+    /** The eraser passed here; for what else lies under the sheet. */
+    var onRub: ((Float, Float) -> Unit)? = null
+    /** The edge of a ruler lying by a point of this view (x, y, x, y): a stroke begun there runs along it. */
+    var guide: ((Float, Float) -> FloatArray?)? = null
+    /** How wide one page is on this view now. */
+    fun span() = pageW() * scaleNow()
+    override fun onMeasure(w: Int, h: Int) = if (flat) setMeasuredDimension(MeasureSpec.getSize(w), if (MeasureSpec.getMode(h) == MeasureSpec.EXACTLY) MeasureSpec.getSize(h) else 0) else super.onMeasure(w, h)
+
     // ---- the open pages of a book, all in one picture ----
 
     /** How many pages wide the picture is, how many of them there are, and which one is written on. */
@@ -240,7 +252,7 @@ class AnnotatedPageView @JvmOverloads constructor(
     private val ribbon = Path()
 
     init {
-        onLongPress = { x, y -> beginSelection(x, y) }
+        onLongPress = { x, y -> if (!lifted) beginSelection(x, y) }
     }
 
     sealed class Edit {
@@ -263,6 +275,7 @@ class AnnotatedPageView @JvmOverloads constructor(
     var selected: Mark? = null
         set(value) {
             field = value
+            if (value == null) lifted = false
             onSelected?.invoke(value)
             invalidate()
         }
@@ -285,8 +298,40 @@ class AnnotatedPageView @JvmOverloads constructor(
 
     private var current: Mark? = null
 
-    /** Every roughly straight stroke lands as a straight line, without holding at the end. */
+    /** The pen draws straight lines only. */
     var straighten = false
+
+    // A mark held down on is picked up with the pen still in hand: moved, made longer or shorter; a touch beside it puts it down.
+    private var lifted = false
+    private var putDown = false
+    private var pressX = 0f
+    private var pressY = 0f
+    private val lift = Runnable {
+        if (!toPage(pressX, pressY)) return@Runnable
+        val x = pt[0]; val y = pt[1]; val m = under(x, y) ?: return@Runnable
+        removeCallbacks(snap); current = null; rail = null; navigating = false
+        parent?.requestDisallowInterceptTouchEvent(true)
+        selected = m; lifted = true; drag = Drag.MOVE; before = m.points.copyOf(); lastX = x; lastY = y
+        performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+        invalidate()
+    }
+    private fun under(x: Float, y: Float) = marks.lastOrNull { it.tool != Tool.TEXTMARK && MarkPainter.hits(it, x * pageW(), y * pageH(), pageW(), pageH(), dpx(12f) / scaleNow()) }
+    /** Whether a touch is on the mark that is picked up, or on one of its ends. */
+    private fun holds(m: Mark, x: Float, y: Float) = handleAt(m, x, y) >= 0 ||
+        if (m.tool == Tool.RECT || m.tool == Tool.OVAL || m.tool == Tool.TEXT) bodyAt(m, x, y) else MarkPainter.hits(m, x * pageW(), y * pageH(), pageW(), pageH(), dpx(18f) / scaleNow())
+
+    /** The ruler's edge this stroke runs along. */
+    private var rail: FloatArray? = null
+    private fun along(x: Float, y: Float): FloatArray {
+        val r = rail ?: return floatArrayOf(x, y); val dx = r[2] - r[0]; val dy = r[3] - r[1]
+        val t = (((x - r[0]) * dx + (y - r[1]) * dy) / maxOf(1f, dx * dx + dy * dy)).coerceIn(0f, 1f)
+        return floatArrayOf(r[0] + t * dx, r[1] + t * dy)
+    }
+    /** A line all but level or upright is exactly so. */
+    private fun trued(ax: Float, ay: Float, x: Float, y: Float): Pair<Float, Float> {
+        val dx = kotlin.math.abs(x - ax) * pageW(); val dy = kotlin.math.abs(y - ay) * pageH()
+        return if (dy < dx * 0.055f) x to ay else if (dx < dy * 0.055f) ax to y else x to y
+    }
 
     /** Neon that fades: what is written is not kept, and is gone four and a half seconds after the pen lifts. */
     var neonFade = false
@@ -300,7 +345,10 @@ class AnnotatedPageView @JvmOverloads constructor(
         val m = current ?: return@Runnable
         if (snapped || !freehand()) return@Runnable
         val shape = ShapeSnap.recognize(currentPoints.toFloatArray(), pageW(), pageH(), m, tool == Tool.HIGHLIGHT) ?: return@Runnable
-        current = shape
+        val p = shape.points
+        if (shape.tool == Tool.LINE || (shape.tool == Tool.HIGHLIGHT && p.size == 4)) trued(p[0], p[1], p[2], p[3]).let { p[2] = it.first; p[3] = it.second }
+        // A straight line keeps the look of the pen it was drawn with.
+        current = if (shape.tool == Tool.LINE && penStyle != 0) Mark(Tool.PEN, shape.color, shape.width, p, pen = penStyle) else shape
         snapped = true
         performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
         invalidate()
@@ -308,7 +356,7 @@ class AnnotatedPageView @JvmOverloads constructor(
     private fun holdSoon(x: Float, y: Float) {
         holdX = x; holdY = y
         removeCallbacks(snap)
-        postDelayed(snap, 650)
+        postDelayed(snap, 480)
     }
 
     // The lasso of the select tool, and the marks it caught (moved together).
@@ -362,8 +410,8 @@ class AnnotatedPageView @JvmOverloads constructor(
     private val inverse = Matrix()
     private val pt = FloatArray(2)
 
-    private fun pageW() = (drawable?.intrinsicWidth?.toFloat() ?: 0f) / per
-    private fun pageH() = drawable?.intrinsicHeight?.toFloat() ?: 0f
+    private fun pageW() = if (flat) width.toFloat() else (drawable?.intrinsicWidth?.toFloat() ?: 0f) / per
+    private fun pageH() = if (flat) width.toFloat() else drawable?.intrinsicHeight?.toFloat() ?: 0f
 
     /** Screen point to page fractions; false while no page is shown. */
     private fun toPage(x: Float, y: Float): Boolean {
@@ -389,11 +437,13 @@ class AnnotatedPageView @JvmOverloads constructor(
     override fun onDraw(canvas: Canvas) {
         val w = pageW()
         val h = pageH()
-        val paper = paperRect()
-        if (w <= 0f || h <= 0f || paper == null) return
-        if (leaves < per) paper.right = paper.left + paper.width() * leaves / per
-        drawShadow(canvas, paper)
-        canvas.save(); canvas.clipRect(paper); super.onDraw(canvas); canvas.restore()
+        if (w <= 0f || h <= 0f) return
+        if (!flat) {
+            val paper = paperRect() ?: return
+            if (leaves < per) paper.right = paper.left + paper.width() * leaves / per
+            drawShadow(canvas, paper)
+            canvas.save(); canvas.clipRect(paper); super.onDraw(canvas); canvas.restore()
+        }
         canvas.save()
         canvas.concat(imageMatrix)
         if (per > 1) for (i in 0 until leaves) { canvas.save(); canvas.translate(i * w, 0f)
@@ -470,8 +520,19 @@ class AnnotatedPageView @JvmOverloads constructor(
             onStylusSeen?.invoke()
         }
         // The pen's side button erases even with the hand tool in use.
-        val writing = (tool != Tool.HAND && (stylus || fingerDraws)) || Stylus.erasing(event)
-        if (event.actionMasked == MotionEvent.ACTION_DOWN) navigating = !writing
+        var writing = (tool != Tool.HAND && (stylus || fingerDraws)) || Stylus.erasing(event)
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                removeCallbacks(lift); putDown = false; pressX = event.x; pressY = event.y
+                // The finger moves what is picked up, also where only the pen writes; beside it, it puts it down.
+                if (lifted && !writing && toPage(event.x, event.y)) { if (selected?.let { holds(it, pt[0], pt[1]) } == true) writing = true else selected = null }
+                navigating = !writing
+                if (tool != Tool.HAND && tool != Tool.SELECT && tool != Tool.ERASER && !neonFade && !lifted && !Stylus.erasing(event) &&
+                    toPage(event.x, event.y) && under(pt[0], pt[1]) != null) postDelayed(lift, 380)
+            }
+            MotionEvent.ACTION_MOVE -> if (hypot(event.x - pressX, event.y - pressY) > dpx(8f)) removeCallbacks(lift)
+            else -> removeCallbacks(lift)
+        }
         // A second finger while writing with a finger means zoom or pan instead.
         if (!navigating && !stylus && event.pointerCount > 1) {
             current = null
@@ -479,6 +540,8 @@ class AnnotatedPageView @JvmOverloads constructor(
             navigating = true
             invalidate()
         }
+        // Over a page of words the finger that does not write moves the page under the sheet.
+        if (navigating && flat) { parent?.requestDisallowInterceptTouchEvent(false); return tool != Tool.HAND }
         if (navigating) return super.onTouchEvent(event)
 
         val erasing = tool == Tool.ERASER || Stylus.erasing(event)
@@ -489,7 +552,8 @@ class AnnotatedPageView @JvmOverloads constructor(
         }
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
-                if (!toPage(event.x, event.y)) return true
+                rail = if (!erasing && (tool == Tool.PEN || tool == Tool.HIGHLIGHT)) guide?.invoke(event.x, event.y) else null
+                if (!along(event.x, event.y).let { toPage(it[0], it[1]) }) return true
                 if (erasing) {
                     erased = ArrayList()
                     eraseAt(event.x, event.y)
@@ -510,16 +574,21 @@ class AnnotatedPageView @JvmOverloads constructor(
                     for (i in 0 until event.historySize) eraseAt(event.getHistoricalX(i), event.getHistoricalY(i))
                     eraseAt(event.x, event.y)
                 } else if (current != null && snapped) {
-                    // A shape now: it stays as recognised until the finger lifts.
+                    // A shape now: it stays as recognised until the finger lifts; a straight line's end goes on with the finger.
+                    val m = current!!; val p = m.points
+                    if (p.size == 4 && (m.tool == Tool.LINE || m.tool == Tool.PEN || m.tool == Tool.HIGHLIGHT) && hypot(event.x - holdX, event.y - holdY) > dpx(9f) && toPage(event.x, event.y)) {
+                        holdX = -1e6f; val (x, y) = trued(p[0], p[1], pt[0], pt[1]); p[2] = x; p[3] = y
+                    }
                 } else if (current != null) {
                     if (freehand() && hypot(event.x - holdX, event.y - holdY) > dpx(7f)) holdSoon(event.x, event.y)
                     if (freehand()) {
                         for (i in 0 until event.historySize) addPoint(event.getHistoricalX(i), event.getHistoricalY(i))
                         addPoint(event.x, event.y)
-                    } else if (toPage(event.x, event.y)) {
+                    } else if (along(event.x, event.y).let { toPage(it[0], it[1]) }) {
                         currentPoints[2] = pt[0]
                         currentPoints[3] = pt[1]
-                        if (tool == Tool.HIGHLIGHT) level()
+                        if (rail != null) { } else if (tool == Tool.HIGHLIGHT) level()
+                        else if (tool != Tool.RECT && tool != Tool.OVAL) trued(currentPoints[0], currentPoints[1], pt[0], pt[1]).let { currentPoints[2] = it.first; currentPoints[3] = it.second }
                     }
                     current = build()
                 }
@@ -532,18 +601,17 @@ class AnnotatedPageView @JvmOverloads constructor(
                     if (toPage(event.x, event.y)) onTextAt?.invoke(pt[0], pt[1])
                 } else {
                     removeCallbacks(snap)
-                    if (straighten && !snapped && freehand()) current?.let { cm ->
-                        ShapeSnap.straightLine(currentPoints.toFloatArray(), pageW(), pageH(), cm, tool == Tool.HIGHLIGHT)?.let { current = it }
-                    }
+                    // The tap that puts a mark down writes nothing.
+                    if (putDown && hypot(event.x - pressX, event.y - pressY) < dpx(10f)) current = null
                     val m = current
-                    current = null
+                    current = null; rail = null
                     if (m != null && neonFade) {
                         fading.add(m to System.currentTimeMillis())
                     } else if (m != null && worthKeeping(m)) {
                         marks.add(m)
                         onEdit?.invoke(Edit.Added(m))
                         // A new shape stays picked, so it can be moved or resized straight away.
-                        if (isShape(m.tool)) selected = m
+                        if (isShape(tool)) selected = m else if (snapped) { selected = m; lifted = true }
                     }
                 }
             }
@@ -557,7 +625,7 @@ class AnnotatedPageView @JvmOverloads constructor(
         return true
     }
 
-    private fun freehand() = tool == Tool.PEN || (tool == Tool.HIGHLIGHT && !straightMarker)
+    private fun freehand() = rail == null && ((tool == Tool.PEN && !straighten && penStyle != PenStyle.DOUBLE.ordinal) || (tool == Tool.HIGHLIGHT && !straightMarker))
 
     // Whether this highlight is held level: decided once, after the first stretch of
     // the drag, so the band does not jump between level and slanted while moving.
@@ -593,9 +661,34 @@ class AnnotatedPageView @JvmOverloads constructor(
             Tool.LINE, Tool.ARROW -> listOf(p[0] to p[1], p[2] to p[3])
             Tool.RECT, Tool.OVAL -> listOf(p[0] to p[1], p[2] to p[1], p[2] to p[3], p[0] to p[3])
             // A straight highlight: its two ends, to lengthen or shorten it.
-            Tool.HIGHLIGHT -> if (p.size == 4) listOf(p[0] to p[1], p[2] to p[3]) else emptyList()
+            Tool.HIGHLIGHT, Tool.PEN -> if (p.size == 4) listOf(p[0] to p[1], p[2] to p[3]) else box(p).let { r -> listOf(r[0] to r[1], r[2] to r[1], r[2] to r[3], r[0] to r[3]) }
             else -> emptyList()
         }
+    }
+
+    /** The smallest box round what was written: left, top, right, bottom. */
+    private fun box(p: FloatArray): FloatArray {
+        val r = floatArrayOf(p[0], p[1], p[0], p[1]); var i = 0
+        while (i + 1 < p.size) { r[0] = minOf(r[0], p[i]); r[1] = minOf(r[1], p[i + 1]); r[2] = maxOf(r[2], p[i]); r[3] = maxOf(r[3], p[i + 1]); i += 2 }
+        return r
+    }
+    private fun lineLike(m: Mark) = m.points.size == 4 && (m.tool == Tool.LINE || m.tool == Tool.ARROW || m.tool == Tool.HIGHLIGHT || m.tool == Tool.PEN)
+    /** One end, or one corner, taken to another place. */
+    private fun pull(m: Mark, x: Float, y: Float) {
+        val p = m.points
+        if (lineLike(m)) { val o = if (handle == 0) 2 else 0; val (a, b) = trued(p[o], p[o + 1], x, y); p[2 - o] = a; p[3 - o] = b; return }
+        if (m.tool == Tool.PEN || m.tool == Tool.HIGHLIGHT) {
+            // Handwriting grows and shrinks whole, from the corner across.
+            val was = before ?: return; val r = box(was); val left = handle == 0 || handle == 3; val top = handle < 2
+            val ox = if (left) r[2] else r[0]; val oy = if (top) r[3] else r[1]
+            val ux = ((if (left) r[0] else r[2]) - ox) * pageW(); val uy = ((if (top) r[1] else r[3]) - oy) * pageH(); val l2 = ux * ux + uy * uy
+            if (l2 < 1f) return
+            val k = (((x - ox) * pageW() * ux + (y - oy) * pageH() * uy) / l2).coerceIn(0.1f, 12f)
+            var i = 0; while (i + 1 < p.size) { p[i] = ox + (was[i] - ox) * k; p[i + 1] = oy + (was[i + 1] - oy) * k; i += 2 }
+            return
+        }
+        if (handle == 0 || handle == 3) p[0] = x else p[2] = x
+        if (handle < 2) p[1] = y else p[3] = y
     }
 
     private fun dpx(v: Float) = v * resources.displayMetrics.density
@@ -625,7 +718,7 @@ class AnnotatedPageView @JvmOverloads constructor(
      */
     private fun grab(event: MotionEvent, erasing: Boolean): Boolean {
         if (erasing) return false
-        val picking = tool == Tool.SELECT || isShape(tool)
+        val picking = tool == Tool.SELECT || isShape(tool) || lifted
         if (!picking) {
             if (event.actionMasked == MotionEvent.ACTION_DOWN && selected != null) selected = null
             return false
@@ -641,7 +734,9 @@ class AnnotatedPageView @JvmOverloads constructor(
                 val sel = selected
                 if (sel != null) {
                     handle = handleAt(sel, x, y)
-                    if (handle >= 0) drag = Drag.HANDLE else if (bodyAt(sel, x, y)) drag = Drag.MOVE
+                    if (handle >= 0) drag = Drag.HANDLE else if (if (lifted) holds(sel, x, y) else bodyAt(sel, x, y)) drag = Drag.MOVE
+                    // Beside it: it is put down, and the pen writes on.
+                    if (lifted && drag == Drag.NONE) { selected = null; putDown = true; if (tool != Tool.SELECT) return false }
                 }
                 // Inside the lassoed marks: move them all.
                 if (tool == Tool.SELECT && group.isNotEmpty()) {
@@ -694,15 +789,7 @@ class AnnotatedPageView @JvmOverloads constructor(
                         i += 2
                     }
                 } else {
-                    when (m.tool) {
-                        Tool.LINE, Tool.ARROW, Tool.HIGHLIGHT -> if (handle == 0) { p[0] = x; p[1] = y } else { p[2] = x; p[3] = y }
-                        else -> when (handle) {
-                            0 -> { p[0] = x; p[1] = y }
-                            1 -> { p[2] = x; p[1] = y }
-                            2 -> { p[2] = x; p[3] = y }
-                            else -> { p[0] = x; p[3] = y }
-                        }
-                    }
+                    pull(m, x, y)
                 }
                 lastX = x
                 lastY = y
@@ -741,11 +828,17 @@ class AnnotatedPageView @JvmOverloads constructor(
 
     private fun drawSelected(canvas: Canvas, m: Mark, w: Float, h: Float) {
         val s = scaleNow()
-        val r = MarkPainter.bounds(m, w, h)
-        r.inset(-dpx(6f) / s, -dpx(6f) / s)
-        dash.strokeWidth = dpx(1.5f) / s
-        dash.pathEffect = android.graphics.DashPathEffect(floatArrayOf(dpx(5f) / s, dpx(4f) / s), 0f)
-        canvas.drawRect(r, dash)
+        if (lineLike(m)) {
+            // Along the line itself, so that nothing near it is covered.
+            dash.pathEffect = null; dash.alpha = 0x46; dash.strokeCap = Paint.Cap.ROUND; dash.strokeWidth = m.width * w + dpx(9f) / s
+            canvas.drawLine(m.points[0] * w, m.points[1] * h, m.points[2] * w, m.points[3] * h, dash); dash.alpha = 0xFF
+        } else {
+            val r = MarkPainter.bounds(m, w, h)
+            r.inset(-dpx(6f) / s, -dpx(6f) / s)
+            dash.strokeWidth = dpx(1.5f) / s
+            dash.pathEffect = android.graphics.DashPathEffect(floatArrayOf(dpx(5f) / s, dpx(4f) / s), 0f)
+            canvas.drawRect(r, dash)
+        }
         for ((hx, hy) in handles(m)) {
             canvas.drawCircle(hx * w, hy * h, dpx(8f) / s, knobRing)
             canvas.drawCircle(hx * w, hy * h, dpx(6f) / s, knob)
@@ -782,7 +875,14 @@ class AnnotatedPageView @JvmOverloads constructor(
         currentPoints.add(pt[1])
     }
 
-    private fun build(): Mark = Mark(tool, color, size, currentPoints.toFloatArray(), round = tool == Tool.HIGHLIGHT && roundMarker, pen = if (tool == Tool.PEN) penStyle else 0)
+    private fun build(): Mark {
+        val p = currentPoints.toFloatArray(); var t = tool
+        if (t == Tool.PEN && !freehand() && p.size == 4) {
+            // A tap with the straight pen is still a dot.
+            if (hypot((p[2] - p[0]) * pageW(), (p[3] - p[1]) * pageH()) * scaleNow() < dpx(5f)) { p[2] = p[0]; p[3] = p[1] } else if (penStyle == 0) t = Tool.LINE
+        }
+        return Mark(t, color, size * sizeK, p, round = tool == Tool.HIGHLIGHT && roundMarker, pen = if (t == Tool.PEN) penStyle else 0)
+    }
 
     /** A new thickness for the picked mark (a highlight, line or shape), undoable. */
     fun resizeSelected(w: Float, record: Boolean) {
@@ -804,6 +904,7 @@ class AnnotatedPageView @JvmOverloads constructor(
     }
 
     private fun eraseAt(x: Float, y: Float) {
+        onRub?.invoke(x, y)
         if (!toPage(x, y)) return
         val w = pageW()
         val h = pageH()
@@ -990,7 +1091,7 @@ class AnnotatedPageView @JvmOverloads constructor(
     }
 
     fun addText(x: Float, y: Float, text: String) {
-        val m = Mark(Tool.TEXT, color, textSize, floatArrayOf(x, y), text)
+        val m = Mark(Tool.TEXT, color, textSize * sizeK, floatArrayOf(x, y), text)
         marks.add(m)
         onEdit?.invoke(Edit.Added(m))
         invalidate()

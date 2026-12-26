@@ -58,17 +58,12 @@ class PdfViewerActivity : BaseActivity(), NeonHost {
     private val redo = HashMap<Int, ArrayDeque<AnnotatedPageView.Edit>>()
     private var writing = false
     private var chromeShown = true
-    private var penColor = MarkPainter.INK[0]
-    private var markerColor = MarkPainter.MARKER[0]
-    private val deck by lazy { FlightDeck(this) }
     /** The pens beside the page while writing. */
-    private var tray: PenTray? = null
-    private var pickedBar: LinearLayout? = null
+    private lateinit var pens: PenCase
+    private val tray get() = if (::pens.isInitialized) pens.tray else null
     /** The pages go on under the pens: back, where one is, onward. */
     private var turner: LinearLayout? = null
     private var turnerPage: TextView? = null
-    private var pickedCount: TextView? = null
-    private var pickedSize: View? = null
     /** The keys at the top, by what they do; the rest are in [menu], behind the last one. */
     private val keys = HashMap<Int, ImageButton>()
     private lateinit var more: androidx.appcompat.widget.PopupMenu
@@ -280,7 +275,7 @@ class PdfViewerActivity : BaseActivity(), NeonHost {
             val v: View = if (booking()) book!! else b.page; val inv = android.graphics.Matrix(); val copy = android.view.MotionEvent.obtain(e)
             if (b.desk.matrix.invert(inv)) copy.transform(inv); v.dispatchTouchEvent(copy); copy.recycle(); true
         }
-        b.root.addOnLayoutChangeListener { _, l, t, r, bt, ol, ot, or, ob -> if (r - l != or - ol || bt - t != ob - ot) b.root.post { if (writing) dockTray(); settleDesk() } }
+        b.root.addOnLayoutChangeListener { _, l, t, r, bt, ol, ot, or, ob -> if (r - l != or - ol || bt - t != ob - ot) b.root.post { if (writing) pens.dock(); settleDesk() } }
         b.page.post { show() }
         // A moment to see where things are, then the page alone.
         b.root.postDelayed({ if (!writing) setChrome(false) }, 2500)
@@ -335,7 +330,7 @@ class PdfViewerActivity : BaseActivity(), NeonHost {
                 R.id.v_note -> if (NotePad.isOpen()) NotePad.close(this) else Notebooks.choose(this, null)
                 R.id.v_neon -> NeonLayer.start(this, fade = true)
                 R.id.v_ink -> InkSheet.toggle(this)
-                R.id.v_finger -> setFinger(!b.page.fingerDraws)
+                R.id.v_finger -> pens.finger(!b.page.fingerDraws)
                 else -> Viewers.openWith(this, item)
             }
             true
@@ -357,10 +352,6 @@ class PdfViewerActivity : BaseActivity(), NeonHost {
         if (!asBook || book == null) b.page.post { b.page.fit(); settleDesk() }
     }
 
-    private fun setFinger(on: Boolean) {
-        b.page.fingerDraws = on; menu.findItem(R.id.v_finger)?.isChecked = on
-        VaultLock.prefs(this).edit().putBoolean("finger_draws", on).apply()
-    }
 
     private fun setUpStrip(count: Int) {
         val s = b.strip; s.count = count
@@ -880,14 +871,12 @@ class PdfViewerActivity : BaseActivity(), NeonHost {
 
     private fun setUpPen() {
         val p = b.page
-        p.fingerDraws = pref.getBoolean("finger_draws", true)
-        p.onStylusSeen = {
-            if (!VaultLock.prefs(this).contains("finger_draws")) {
-                Toast.makeText(this, R.string.pen_stylus_found, Toast.LENGTH_LONG).show()
-            } else {
-                p.fingerDraws = VaultLock.prefs(this).getBoolean("finger_draws", false)
-            }
-            setFinger(p.fingerDraws)
+        pens = PenCase(this, b.root, p).apply {
+            under = b.desk
+            usual = { if (b.root.width > b.root.height && asBook && book != null) PenTray.Edge.LEFT else PenTray.Edge.BOTTOM }
+            onUndo = { undoLast() }; onRedo = { redoLast() }; onDone = { stopWriting() }; onDocked = { placeTurner(); if (writing) settleDesk() }; onNeon = { neonFade() }
+            can = { openPages().any { !undo[it].isNullOrEmpty() } to openPages().any { !redo[it].isNullOrEmpty() } }
+            onFinger = { on -> menu.findItem(R.id.v_finger)?.isChecked = on }
         }
         p.onEdit = { e ->
             marks.touch(pageIndex)
@@ -895,58 +884,7 @@ class PdfViewerActivity : BaseActivity(), NeonHost {
             redo[pageIndex]?.clear()
             saveMarks()
         }
-        p.onTextAt = { x, y -> askText(x, y) }
-
         menu.findItem(R.id.v_finger)?.isChecked = p.fingerDraws
-        p.straightMarker = pref.getBoolean("straight_marker", true)
-        p.straighten = pref.getBoolean("pen_straighten", false)
-        p.roundMarker = pref.getBoolean("round_marker", true)
-        p.textSize = pref.getFloat("size_text", 0.028f)
-        penColor = pref.getInt("pen_color", penColor)
-        markerColor = pref.getInt("marker_color", markerColor)
-        p.onGroup = { showPicked() }
-        p.onSelected = { showPicked() }
-        kind = PenTray.Kind.values().getOrElse(pref.getInt("tray_kind", 0)) { PenTray.Kind.PEN }
-        p.tool = Tool.HAND
-    }
-    private val pref get() = VaultLock.prefs(this)
-
-    /** The pen in hand; [form] instead of it while a shape is drawn or text is put down. */
-    private var kind = PenTray.Kind.PEN
-    private var form: Tool? = null
-    private fun inkOf(k: PenTray.Kind) = when (k) {
-        PenTray.Kind.MARKER -> markerColor
-        PenTray.Kind.PENCIL -> pref.getInt("pencil_color", 0xFF424242.toInt())
-        PenTray.Kind.FELT -> pref.getInt("felt_color", 0xFFE53935.toInt())
-        else -> penColor
-    }
-    /** Whose colour and thickness are being chosen: shapes and text share the pen's. */
-    private fun inked() = if (form != null || kind == PenTray.Kind.ERASER || kind == PenTray.Kind.LASSO) PenTray.Kind.PEN else kind
-    private fun styleOf(k: PenTray.Kind) = when (k) {
-        PenTray.Kind.PENCIL -> PenStyle.PENCIL.ordinal
-        PenTray.Kind.FELT -> PenStyle.MARKER.ordinal
-        // The pencil and the felt pen lie on the tray themselves.
-        else -> pref.getInt("pen_style", 0).let { if (it == PenStyle.PENCIL.ordinal || it == PenStyle.MARKER.ordinal) 0 else it }
-    }
-
-    private fun trayKey() = if (b.root.width > b.root.height) "tray_wide" else "tray_tall"
-    /** The pens on the edge they were last put: beside two open pages there is room at the side, else at the foot. */
-    private fun dockTray() {
-        val t = tray ?: PenTray(this).also { t -> tray = t; b.root.addView(t)
-            t.colorOf = { inkOf(it) }; t.wells = { wells() }
-            t.onKind = { k, again, v -> if (again && (kind == k && form == null)) penOptions(k, v) else { use(k); if (again) penOptions(k, v) } }
-            t.onColor = { c -> applyColor(if (paintsMarker()) (markerColor and 0xFF000000.toInt()) or (c and 0xFFFFFF) else c, paintsMarker(), b.page.selected) }
-            t.onWheel = { chooseColor(it) }
-            t.onShapes = { v -> Glass.pop(b.root, v, 236) { col, close -> val row = LinearLayout(this).apply { gravity = Gravity.CENTER }
-                for ((tool, icon, label) in listOf(Triple(Tool.LINE, R.drawable.ic_tool_line, R.string.pen_line), Triple(Tool.ARROW, R.drawable.ic_tool_arrow, R.string.pen_arrow), Triple(Tool.RECT, R.drawable.ic_tool_rect, R.string.pen_rect), Triple(Tool.OVAL, R.drawable.ic_tool_oval, R.string.pen_oval)))
-                    row.addView(Glass.button(this, icon, label) { close(); useForm(tool) }.apply { background = Glass.ripple(dp(12).toFloat(), form == tool) }, LinearLayout.LayoutParams(dp(48), dp(48)))
-                col.addView(row) } }
-            t.onText = { useForm(Tool.TEXT) }
-            t.onUndo = { undoLast() }; t.onRedo = { redoLast() }; t.onDone = { stopWriting() }; t.onMore = { trayMore(it) }
-            t.onDock = { e -> pref.edit().putInt(trayKey(), e.ordinal).apply(); placeTurner(); showPicked() }
-        }
-        val usual = if (b.root.width > b.root.height && asBook && book != null) PenTray.Edge.LEFT else PenTray.Edge.BOTTOM
-        t.dock(PenTray.Edge.values().getOrElse(pref.getInt(trayKey(), -1)) { usual }); refreshTray(); placeTurner()
     }
 
     /** In the corner away from the pens. */
@@ -964,94 +902,6 @@ class PdfViewerActivity : BaseActivity(), NeonHost {
         l.visibility = if (writing) View.VISIBLE else View.GONE; labels()
     }
 
-    private fun paintsMarker() = b.page.selected?.let { it.tool == Tool.HIGHLIGHT || it.tool == Tool.TEXTMARK } ?: (inked() == PenTray.Kind.MARKER)
-    private fun wells(): List<Int> {
-        val base = if (paintsMarker()) listOf(0xFFFFEB3B, 0xFFFFC46B, 0xFFF8A5C2, 0xFFD7A8F0, 0xFF8FD3FF, 0xFF9BE7A8, 0xFFFF9E80) else listOf(0xFF000000, 0xFF1E6BFF, 0xFFE53935, 0xFF2E9E4F, 0xFFFF9500, 0xFFAF52DE, 0xFF8E8E93)
-        val now = (b.page.selected?.color ?: inkOf(inked())) or 0xFF000000.toInt(); val list = base.map { it.toInt() }
-        // The colour in use is always there; one of the pilot's own takes the last place.
-        return if (now in list) list else list.dropLast(1) + now
-    }
-    private fun refreshTray() {
-        val t = tray ?: return; t.kind = if (form == null) kind else null; t.shape = form
-        t.neon = styleOf(PenTray.Kind.PEN) == PenStyle.NEON.ordinal; t.color = (b.page.selected?.color ?: inkOf(inked())) or 0xFF000000.toInt(); t.paint(); refreshUndo()
-    }
-
-    private fun use(k: PenTray.Kind) {
-        kind = k; form = null; val p = b.page; p.neonFade = false; p.tool = k.tool
-        if (k.tool == Tool.PEN) p.penStyle = styleOf(k)
-        if (k != PenTray.Kind.LASSO) { p.selected = null; p.clearGroup() }
-        p.color = inkOf(inked()); p.size = pref.getFloat(sizeKey(), usualSize())
-        pref.edit().putInt("tray_kind", k.ordinal).apply(); showPicked()
-    }
-    private fun useForm(t: Tool) { form = t; val p = b.page; p.neonFade = false; p.tool = t; p.selected = null; p.clearGroup(); p.color = penColor; p.size = pref.getFloat("size_pen", MarkPainter.widths(Tool.PEN)[1]); showPicked() }
-
-    /** What can be done with what is picked: its thickness, and away with it. */
-    private fun showPicked() {
-        val m = b.page.selected; val any = writing && (m != null || b.page.hasGroup())
-        val bar = pickedBar ?: LinearLayout(this).also { l -> pickedBar = l
-            l.gravity = Gravity.CENTER_VERTICAL; l.background = Glass.pill(this, 22); l.elevation = dp(10).toFloat(); l.setPadding(dp(6), 0, dp(6), 0); l.layoutDirection = View.LAYOUT_DIRECTION_LTR
-            pickedCount = Glass.text(this, "", 14f).apply { setPadding(dp(10), 0, dp(4), 0) }; l.addView(pickedCount)
-            pickedSize = Glass.button(this, R.drawable.ic_tool_line, R.string.pen_size) { v -> Glass.pop(b.root, v, 280) { col, _ -> sizeRow(col) } }.also { l.addView(it, LinearLayout.LayoutParams(dp(44), dp(44))) }
-            l.addView(Glass.button(this, R.drawable.ic_delete, R.string.pen_delete) { b.page.deleteSelected(); b.page.deleteGroup(); showPicked() }.apply { imageTintList = tint(EfbUi.BAD) }, LinearLayout.LayoutParams(dp(44), dp(44)))
-            b.root.addView(l, FrameLayout.LayoutParams(-2, dp(46), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = dp(14) })
-        }
-        bar.visibility = if (any) View.VISIBLE else View.GONE; (bar.layoutParams as FrameLayout.LayoutParams).let { it.topMargin = if (tray?.edge == PenTray.Edge.TOP) tray!!.depth else dp(14); bar.layoutParams = it }
-        pickedCount?.visibility = if (b.page.hasGroup()) View.VISIBLE else View.GONE; pickedCount?.text = "${b.page.groupSize}"
-        pickedSize?.visibility = if (m != null && m.tool != Tool.TEXTMARK) View.VISIBLE else View.GONE
-        refreshTray()
-    }
-
-    private fun toggleRow(col: LinearLayout, label: Int, on: Boolean, change: (Boolean) -> Unit) = col.addView(com.google.android.material.materialswitch.MaterialSwitch(this).apply {
-        text = getString(label); isChecked = on; textSize = 15f; setTextColor(Glass.ink); setOnCheckedChangeListener { _, v -> change(v) } }, LinearLayout.LayoutParams(-1, dp(46)))
-
-    /** The pen's own card: how thick, how clear, and how it behaves. */
-    private fun penOptions(k: PenTray.Kind, at: View) {
-        if (k == PenTray.Kind.ERASER || k == PenTray.Kind.LASSO) return
-        val p = b.page
-        Glass.pop(b.root, at, 290) { col, close ->
-            col.addView(Glass.text(this, getString(k.label), 16f)); sizeRow(col)
-            if (k == PenTray.Kind.PEN) {
-                val row = LinearLayout(this).apply { gravity = Gravity.CENTER; setPadding(0, dp(4), 0, dp(4)) }
-                for (st in listOf(PenStyle.BALLPOINT, PenStyle.DASHED, PenStyle.NEON)) row.addView(Glass.text(this, st.label.substringAfter(' '), 13f).apply { gravity = Gravity.CENTER; background = Glass.ripple(dp(12).toFloat(), styleOf(k) == st.ordinal)
-                    setOnClickListener { pref.edit().putInt("pen_style", st.ordinal).apply(); close(); use(k) } }, LinearLayout.LayoutParams(0, dp(40), 1f))
-                col.addView(row)
-            }
-            if (k == PenTray.Kind.MARKER) {
-                col.addView(Glass.text(this, getString(R.string.pen_opacity), 13f, Glass.dim).apply { setPadding(0, dp(8), 0, 0) })
-                col.addView(Slider(this).apply { valueFrom = 15f; valueTo = 90f; stepSize = 5f; value = (((markerColor ushr 24) and 0xFF) * 100f / 255f).let { Math.round(it / 5f) * 5f }.coerceIn(15f, 90f); setLabelFormatter { "${it.toInt()}%" }
-                    addOnChangeListener { _, v, _ -> applyColor(((v / 100f * 255).toInt() shl 24) or (markerColor and 0xFFFFFF), true, null) } })
-                toggleRow(col, R.string.pen_marker_straight_opt, p.straightMarker) { p.straightMarker = it; pref.edit().putBoolean("straight_marker", it).apply() }
-                toggleRow(col, R.string.pen_marker_round_opt, p.roundMarker) { p.roundMarker = it; pref.edit().putBoolean("round_marker", it).apply() }
-            } else toggleRow(col, R.string.pen_straighten, p.straighten) { p.straighten = it; pref.edit().putBoolean("pen_straighten", it).apply() }
-        }
-    }
-
-    /** Five thicknesses to tap, and a slider for any between them; for what is picked, else for the pen in hand. */
-    private fun sizeRow(col: LinearLayout) {
-        val p = b.page; val picked = p.selected?.takeIf { it.tool != Tool.TEXTMARK }; val tool = picked?.tool ?: p.tool
-        val (lo, hi) = MarkPainter.sizeRange(tool); fun at(k: Float) = (lo * Math.pow((hi / lo).toDouble(), k.toDouble())).toFloat()
-        val now = (picked?.width ?: if (tool == Tool.TEXT) p.textSize else p.size).coerceIn(lo, hi); var k = (Math.log((now / lo).toDouble()) / Math.log((hi / lo).toDouble())).toFloat().coerceIn(0f, 1f)
-        fun set(v: Float, keep: Boolean) { k = v; val size = at(v)
-            if (picked != null) p.resizeSelected(size, record = keep) else { if (tool == Tool.TEXT) p.textSize = size else p.size = size; if (keep) pref.edit().putFloat(sizeKey(), size).apply() } }
-        val row = LinearLayout(this).apply { gravity = Gravity.CENTER; setPadding(0, dp(6), 0, 0) }; val steps = floatArrayOf(.12f, .35f, .55f, .75f, .95f); val cells = ArrayList<View>()
-        lateinit var slider: Slider
-        fun paint() = cells.forEachIndexed { i, c -> c.background = Glass.ripple(dp(12).toFloat(), kotlin.math.abs(steps[i] - k) < 0.09f) }
-        for ((i, st) in steps.withIndex()) { val c = object : View(this) { val q = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { style = android.graphics.Paint.Style.STROKE; strokeCap = android.graphics.Paint.Cap.ROUND }
-            override fun onDraw(c: android.graphics.Canvas) { q.color = Glass.ink; q.strokeWidth = Glass.dp(context, 1.5f + i * 2.6f).toFloat(); val m = width * .32f; c.drawLine(m, height - m, width - m, m, q) } }
-            c.contentDescription = getString(R.string.pen_size) + " ${i + 1}"; c.setOnClickListener { set(st, true); slider.value = st * 100; paint() }; cells += c; row.addView(c, LinearLayout.LayoutParams(0, dp(46), 1f).apply { setMargins(dp(2), 0, dp(2), 0) }) }
-        paint(); col.addView(row)
-        slider = Slider(this).apply { valueFrom = 0f; valueTo = 100f; value = k * 100; setLabelFormatter { "${it.toInt()}" }
-            addOnChangeListener { _, v, user -> if (user) { set(v / 100, false); paint() } }
-            addOnSliderTouchListener(object : Slider.OnSliderTouchListener { override fun onStartTrackingTouch(slider: Slider) {}; override fun onStopTrackingTouch(slider: Slider) = set(slider.value / 100, true) }) }
-        col.addView(slider)
-    }
-
-    private fun trayMore(at: View) = Glass.pop(b.root, at, 300) { col, close ->
-        toggleRow(col, R.string.pen_finger, b.page.fingerDraws) { setFinger(it) }
-        for ((label, go) in listOf<Pair<Int, () -> Unit>>(R.string.e6b_title to { deck.toggle(findViewById(android.R.id.content)) }, R.string.pen_instruments to { stopWriting(); InkSheet.toggle(this) }, R.string.qt_neon_t to { neonFade() }))
-            col.addView(Glass.text(this, getString(label)).apply { background = Glass.ripple(dp(12).toFloat()); setPadding(dp(4), 0, dp(4), 0); setOnClickListener { close(); go() } }, LinearLayout.LayoutParams(-1, dp(46)))
-    }
-
     /** Neon that fades after four seconds: the neon pen, with nothing kept; the pen bar stays in reach. */
     override fun neonFade() {
         neonPen()
@@ -1062,8 +912,8 @@ class PdfViewerActivity : BaseActivity(), NeonHost {
     /** Neon that stays: the neon pen on the page. */
     override fun neonPen() {
         if (!writing) startWriting()
-        pref.edit().putInt("pen_style", PenStyle.NEON.ordinal).apply()
-        use(PenTray.Kind.PEN)
+        VaultLock.prefs(this).edit().putInt("pen_style", PenStyle.NEON.ordinal).apply()
+        pens.use(PenTray.Kind.PEN)
     }
 
     /** The pens come out over the page, or over both open pages: whichever is touched is written on. */
@@ -1072,187 +922,16 @@ class PdfViewerActivity : BaseActivity(), NeonHost {
         val was = booking(); if (was) pageIndex = book!!.touched.let { if (it in openPages()) it else book!!.first }
         writing = true; desk = false; backToBook.isEnabled = true
         if (was) toSheet()
-        dockTray(); val t = tray!!; t.visibility = View.VISIBLE; t.alpha = 0f; t.animate().alpha(1f).setDuration(200).start()
+        pens.open()
         setChrome(false)
-        if (form != null) useForm(form!!) else use(kind)
     }
 
     private fun stopWriting() {
         if (!writing) return
-        b.page.selected = null; b.page.clearGroup(); Glass.closePop(b.root)
         writing = false; backToBook.isEnabled = false
-        b.page.tool = Tool.HAND; b.page.neonFade = false
-        tray?.visibility = View.GONE; turner?.visibility = View.GONE; showPicked()
+        pens.close(); turner?.visibility = View.GONE
         if (booking()) toBook()
         setChrome(true)
-    }
-
-    // ---- sizes ----
-
-    private fun sizeKey() = when { b.page.tool == Tool.TEXT -> "size_text"; inked() == PenTray.Kind.MARKER -> "size_marker"; else -> "size_" + inked().key }
-    private fun usualSize() = when (inked()) { PenTray.Kind.MARKER -> MarkPainter.widths(Tool.HIGHLIGHT)[1]; PenTray.Kind.FELT -> 0.0075f; else -> MarkPainter.widths(Tool.PEN)[1] }
-
-    // ---- colours ----
-
-    private fun customColors(): List<Int> =
-        VaultLock.prefs(this).getString("custom_colors", "")!!.split(',').mapNotNull { it.toIntOrNull() }
-
-    private fun rememberColor(c: Int) {
-        val list = (listOf(c) + customColors().filter { it != c }).take(12)
-        VaultLock.prefs(this).edit().putString("custom_colors", list.joinToString(",")).apply()
-    }
-
-    private fun applyColor(c: Int, marker: Boolean, picked: Mark?) {
-        val p = b.page
-        if (picked != null) {
-            p.recolorSelected(c)
-        } else {
-            // With the eraser or the lasso in hand, a colour means to write with it.
-            if (form == null && (kind == PenTray.Kind.ERASER || kind == PenTray.Kind.LASSO)) use(PenTray.Kind.PEN)
-            if (marker) markerColor = c else if (inked() == PenTray.Kind.PEN) penColor = c
-            pref.edit().putInt(if (marker) "marker_color" else inked().key + "_color", c).apply()
-            p.color = c
-        }
-        refreshTray()
-    }
-
-    /** Any colour: the spectrum, fine sliders for hue, saturation and brightness, and the hex code. */
-    private fun customColor(marker: Boolean, picked: Mark?, start: Int) {
-        val hsv = FloatArray(3)
-        android.graphics.Color.colorToHSV(start, hsv)
-        val preview = View(this)
-        val hex = EditText(this).apply {
-            setSingleLine(); textSize = 15f; typeface = android.graphics.Typeface.MONOSPACE
-            layoutDirection = View.LAYOUT_DIRECTION_LTR; textDirection = View.TEXT_DIRECTION_LTR
-            filters = arrayOf(android.text.InputFilter.LengthFilter(7))
-        }
-        val sliders = ArrayList<com.google.android.material.slider.Slider>()
-        var quiet = false
-        fun paint(fromHex: Boolean = false) {
-            val c = android.graphics.Color.HSVToColor(hsv)
-            preview.background = GradientDrawable().apply { setColor(c); cornerRadius = dp(12).toFloat() }
-            if (!fromHex) { quiet = true; hex.setText("#%06X".format(c and 0xFFFFFF)); quiet = false }
-        }
-        fun syncSliders() {
-            quiet = true
-            sliders.getOrNull(0)?.value = hsv[0].coerceIn(0f, 359f)
-            sliders.getOrNull(1)?.value = (hsv[1] * 100).coerceIn(0f, 100f)
-            sliders.getOrNull(2)?.value = (hsv[2] * 100).coerceIn(0f, 100f)
-            quiet = false
-        }
-        fun slider(label: String, max: Float, value: Float, onChange: (Float) -> Unit) = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            addView(TextView(this@PdfViewerActivity).apply { text = label; textSize = 12f; minWidth = dp(22) })
-            val sl = com.google.android.material.slider.Slider(this@PdfViewerActivity).apply {
-                valueFrom = 0f; valueTo = max; this.value = value.coerceIn(0f, max)
-                addOnChangeListener { _, v, fromUser -> if (fromUser && !quiet) { onChange(v); paint() } }
-            }
-            sliders.add(sl)
-            addView(sl, LinearLayout.LayoutParams(0, -2, 1f))
-        }
-        val spectrum = SpectrumView(this).apply {
-            onPick = { c -> android.graphics.Color.colorToHSV(c, hsv); syncSliders(); paint() }
-        }
-        val top = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        top.addView(preview, LinearLayout.LayoutParams(dp(56), dp(40)).apply { marginEnd = dp(12) })
-        top.addView(hex, LinearLayout.LayoutParams(0, -2, 1f))
-        val box = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(20), dp(12), dp(20), 0)
-            addView(spectrum, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) })
-            addView(top)
-            addView(slider("H", 359f, hsv[0]) { hsv[0] = it })
-            addView(slider("S", 100f, hsv[1] * 100) { hsv[1] = it / 100f })
-            addView(slider("B", 100f, hsv[2] * 100) { hsv[2] = it / 100f })
-        }
-        hex.addTextChangedListener(object : android.text.TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
-            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
-            override fun afterTextChanged(e: android.text.Editable?) {
-                if (quiet) return
-                val t = e.toString().trim().removePrefix("#")
-                if (t.length == 6) t.toIntOrNull(16)?.let { android.graphics.Color.colorToHSV(0xFF000000.toInt() or it, hsv); syncSliders(); paint(fromHex = true) }
-            }
-        })
-        paint()
-        MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.pen_custom_color)
-            .setView(android.widget.ScrollView(this).apply { addView(box) })
-            .setPositiveButton(R.string.ok) { _, _ ->
-                val c = android.graphics.Color.HSVToColor(hsv)
-                rememberColor(c)
-                applyColor(c, marker, picked)
-            }
-            .setNegativeButton(R.string.cancel, null)
-            .show()
-    }
-
-    /** A grid of colours; with a mark picked, it recolours that mark. */
-    private fun forgetColor(c: Int) =
-        VaultLock.prefs(this).edit().putString("custom_colors", customColors().filter { it != c }.joinToString(",")).apply()
-
-    /** All the colours, and the pilot's own. */
-    private fun chooseColor(at: View) {
-        val p = b.page
-        val picked = p.selected
-        val marker = if (picked != null) picked.tool == Tool.HIGHLIGHT || picked.tool == Tool.TEXTMARK else p.tool == Tool.HIGHLIGHT
-        val current = picked?.color ?: p.color
-        Glass.pop(b.root, at, 344) { col, close ->
-        fun grid() = android.widget.GridLayout(this).apply { columnCount = 6; layoutDirection = View.LAYOUT_DIRECTION_LTR }
-        fun swatch(g: android.widget.GridLayout, c: Int, mine: Boolean) {
-            val cell = FrameLayout(this)
-            cell.addView(View(this).apply {
-                background = GradientDrawable().apply {
-                    shape = GradientDrawable.OVAL
-                    setColor(c)
-                    setStroke(dp(if (c == current) 4 else 1), if (c == current) 0xFF1E88E5.toInt() else 0x44000000)
-                }
-                setOnClickListener { close(); applyColor(c, marker, picked) }
-            }, FrameLayout.LayoutParams(dp(40), dp(40)).apply { gravity = Gravity.CENTER })
-            if (mine) {
-                // Your own colours can go: the ✕ on each.
-                cell.addView(TextView(this).apply {
-                    text = "✕"; textSize = 10f; gravity = Gravity.CENTER; setTextColor(0xFFFFFFFF.toInt())
-                    background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0xFFE53935.toInt()) }
-                    setOnClickListener { forgetColor(c); g.removeView(cell) }
-                }, FrameLayout.LayoutParams(dp(18), dp(18)).apply { gravity = Gravity.TOP or Gravity.END })
-            }
-            g.addView(cell, android.widget.GridLayout.LayoutParams().apply { width = dp(48); height = dp(48); setMargins(dp(2), dp(2), dp(2), dp(2)) })
-        }
-        val base = grid()
-        for (c in (if (marker) MarkPainter.MARKER else MarkPainter.INK).toList()) swatch(base, c, false)
-        col.addView(base)
-        val mine = customColors().filter { it !in MarkPainter.MARKER && it !in MarkPainter.INK }
-        if (mine.isNotEmpty()) {
-            col.addView(TextView(this).apply { text = getString(R.string.pen_my_colors); textSize = 13f; setPadding(dp(4), dp(12), dp(4), dp(4)) })
-            val g = grid()
-            for (c in mine) swatch(g, c, true)
-            col.addView(g)
-        }
-        col.addView(Glass.text(this, getString(R.string.pen_custom_color)).apply { gravity = Gravity.CENTER; background = Glass.ripple(dp(12).toFloat(), true); setOnClickListener { close(); customColor(marker, picked, current) } }, LinearLayout.LayoutParams(-1, dp(44)).apply { topMargin = dp(8) })
-        }
-    }
-
-    private fun askText(x: Float, y: Float) {
-        val input = EditText(this).apply {
-            hint = getString(R.string.pen_text_hint)
-            minLines = 2
-        }
-        val box = FrameLayout(this).apply {
-            setPadding(dp(20), dp(8), dp(20), 0)
-            addView(input)
-        }
-        val dialog = MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.pen_text)
-            .setView(box)
-            .setPositiveButton(R.string.ok) { _, _ ->
-                val t = input.text.toString().trimEnd()
-                if (t.isNotBlank()) b.page.addText(x, y, t)
-            }
-            .setNegativeButton(R.string.cancel, null)
-            .show()
-        input.requestFocus()
-        dialog.window?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
     }
 
     private fun undoLast() {
@@ -1260,16 +939,7 @@ class PdfViewerActivity : BaseActivity(), NeonHost {
         val e = undo[pageIndex]?.removeLastOrNull() ?: return
         e.at = System.nanoTime()
         val list = marks.on(pageIndex)
-        when (e) {
-            is AnnotatedPageView.Edit.Added -> list.remove(e.mark)
-            is AnnotatedPageView.Edit.Removed -> for ((i, m) in e.removed.asReversed()) list.add(i.coerceAtMost(list.size), m)
-            is AnnotatedPageView.Edit.Moved -> for (m in e.marks) { var i = 0; while (i + 1 < m.points.size) { m.points[i] -= e.dx; m.points[i + 1] -= e.dy; i += 2 } }
-            is AnnotatedPageView.Edit.Changed -> {
-                e.before.copyInto(e.mark.points)
-                e.mark.color = e.colorBefore
-                if (!e.widthBefore.isNaN()) e.mark.width = e.widthBefore
-            }
-        }
+        e.back(list)
         b.page.selected = null
         redo.getOrPut(pageIndex) { ArrayDeque() }.addLast(e)
         marks.touch(pageIndex)
@@ -1282,16 +952,7 @@ class PdfViewerActivity : BaseActivity(), NeonHost {
         val e = redo[pageIndex]?.removeLastOrNull() ?: return
         e.at = System.nanoTime()
         val list = marks.on(pageIndex)
-        when (e) {
-            is AnnotatedPageView.Edit.Added -> list.add(e.mark)
-            is AnnotatedPageView.Edit.Removed -> for ((_, m) in e.removed) list.remove(m)
-            is AnnotatedPageView.Edit.Moved -> for (m in e.marks) { var i = 0; while (i + 1 < m.points.size) { m.points[i] += e.dx; m.points[i + 1] += e.dy; i += 2 } }
-            is AnnotatedPageView.Edit.Changed -> {
-                e.after.copyInto(e.mark.points)
-                e.mark.color = e.colorAfter
-                if (!e.widthAfter.isNaN()) e.mark.width = e.widthAfter
-            }
-        }
+        e.again(list)
         b.page.selected = null
         undo.getOrPut(pageIndex) { ArrayDeque() }.addLast(e)
         marks.touch(pageIndex)
@@ -1299,9 +960,7 @@ class PdfViewerActivity : BaseActivity(), NeonHost {
         saveMarks()
     }
 
-    private fun refreshUndo() {
-        tray?.canUndo(openPages().any { !undo[it].isNullOrEmpty() }, openPages().any { !redo[it].isNullOrEmpty() })
-    }
+    private fun refreshUndo() { if (::pens.isInitialized) pens.refreshUndo() }
 
     /** Written right away, so nothing is lost if the app is closed; shared a moment later. */
     private fun saveMarks() {
@@ -1693,7 +1352,7 @@ class PdfViewerActivity : BaseActivity(), NeonHost {
                     b.page.clearSelection()
                     if (which == 2) askAssistant(text, getString(R.string.ai_p_explain_sel)) else askAssistant(text)
                 } else if (which == 0) {
-                    b.page.highlightSelection(markerColor)
+                    b.page.highlightSelection(pens.markerColor)
                 } else {
                     val cm = getSystemService(android.content.ClipboardManager::class.java)
                     cm?.setPrimaryClip(android.content.ClipData.newPlainText("text", text))

@@ -1000,4 +1000,141 @@ class PensOnDeviceTest {
         call(a2, "startWriting"); rest(1200); shot("r19_other_pens"); call(a2, "stopWriting"); rest(800)
         call(a2, "toggleBook"); rest(1800); await<View>("the handbook open", label("Pages 1–2 of 5")); shot("r20_other_book"); prefs.edit().remove("book_view").putString("theme_mode", "dark").commit(); ui { EfbUi.applyTheme(ctx) }
     }
+
+    private fun key(text: Int) = { v: View -> v.isShown && v.contentDescription == ctx.getString(text) }
+    private fun ink(a: FloatArray, b: FloatArray, hold: Long = 0) = fingers(a to b, steps = 14, hold = hold, tool = MotionEvent.TOOL_TYPE_STYLUS)
+    private fun tile(name: Int) { tap(await<View>("instruments", key(R.string.pen_tools))); rest(600); tap(await<View>("tile", key(name))); rest(700) }
+
+    /** The reader's pens: straight lines, what is held down on, the instruments over the page, and the tray folded away. */
+    @Test fun hold() {
+        prefs.edit().remove("book_view").remove("pen_straight").remove("tray_spot").putInt("pen_style", 0).commit()
+        val f = VaultStore.downloadTarget("Lines - Study notes.pdf"); val d = android.graphics.pdf.PdfDocument(); val small = Paint().apply { textSize = 13f }
+        for (i in 1..4) { val g = d.startPage(android.graphics.pdf.PdfDocument.PageInfo.Builder(420, 595, i).create()); for (k in 0..30) g.canvas.drawText("Line $k of page $i, long enough to look like a real one.", 40f, 60f + k * 16, small); d.finishPage(g) }
+        f.outputStream().use { d.writeTo(it) }; d.close(); val id = ui { VaultStore.adopt(f, "Lines - Study notes.pdf", "application/pdf", null) }.id
+        ctx.startActivity(Intent(ctx, PdfViewerActivity::class.java).putExtra(Viewers.EXTRA_ID, id).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)); val act = comes(PdfViewerActivity::class.java); rest(2500)
+        ui { act.javaClass.getDeclaredMethod("startWriting").apply { isAccessible = true }.invoke(act) }; rest(1500)
+        val sheet = act.findViewById<AnnotatedPageView>(R.id.page); val desk = act.findViewById<View>(R.id.desk); val tray = await<PenTray>("the pens", { it is PenTray && it.isShown })
+        fun on(fx: Double, fy: Double) = ui { val r = sheet.paperRect()!!; val o = IntArray(2); sheet.getLocationOnScreen(o); val k = desk.scaleX; p(o[0] + k * (r.left + fx * r.width()), o[1] + k * (r.top + fy * r.height())) }
+        fun marks() = ui { sheet.marks.toList() }
+        fun last() = marks().last()
+        fun pts() = ui { last().points.copyOf() }
+        tap(await<View>("the pen", key(R.string.pen_pen))); rest(300); ui { Glass.closePop(act.findViewById(R.id.root)) }
+        // One key, and every stroke is a straight line.
+        tap(await<View>("straight", key(R.string.pen_straight))); rest(300)
+        pen((0..12).map { on(.08 + it * .028, .2 + .012 * Math.sin(it * 1.1)) }); rest(300); val n0 = marks().size
+        assertEquals("a straight line", 4, pts().size); shot("h01_line")
+        // Held down on, it is picked up and goes along; its end is pulled; a tap beside puts it down and writes nothing.
+        val a = pts(); ink(on(.25, .2), on(.25, .3), hold = 650); rest(300); val c = pts(); shot("h02_moved")
+        assertEquals("nothing new", n0, marks().size); assertTrue("it moved down: ${a.toList()} ${c.toList()}", c[1] > a[1] + .07f && c[3] > a[3] + .07f); assertNotNull(ui { sheet.selected })
+        fun scr(x: Float, y: Float) = on(x / 2.0, y.toDouble())
+        ink(scr(c[2], c[3]), on(.34, .4)); rest(300); val e = pts(); shot("h03_end"); assertTrue("one end pulled: ${c.toList()} ${e.toList()}", e[3] > c[3] + .06f && Math.abs(e[0] - c[0]) < .01f && Math.abs(e[1] - c[1]) < .01f)
+        on(.2, .6).let { pen(listOf(it, it)) }; rest(300); assertEquals("the tap beside writes nothing", n0, marks().size); assertEquals("and puts it down", null, ui { sheet.selected })
+        ink(on(.1, .5), on(.4, .505)); rest(300); assertEquals("and the pen writes on", n0 + 1, marks().size); pts().let { assertTrue("all but level is level: ${it.toList()}", it[1] == it[3]) }
+        // The finger picks up too, and the highlighter's marks as well.
+        tap(await<View>("the highlighter", key(R.string.pen_highlight))); rest(300); ui { Glass.closePop(act.findViewById(R.id.root)) }
+        ink(on(.08, .62), on(.4, .62)); rest(300); val h = pts(); assertEquals(4, h.size); ink(on(.2, .62), on(.2, .7), hold = 650); rest(300); assertTrue("the highlight moved", pts()[1] > h[1] + .05f); shot("h04_highlight")
+        on(.2, .85).let { pen(listOf(it, it)) }; rest(300)
+        // Handwriting, whole, by its corner.
+        tap(await<View>("the pen", key(R.string.pen_pen))); rest(300); tap(await<View>("straight", key(R.string.pen_straight))); rest(300)
+        pen((0..20).map { on(.1 + it * .008, .8 + .02 * Math.sin(it * .9)) }); rest(300); val w = pts(); assertTrue("free again", w.size > 8)
+        val start = on(.1, .8); ink(start, start, hold = 650); rest(300); assertNotNull("handwriting is picked up", ui { sheet.selected }); val q = pts(); fun wide(v: FloatArray) = v.filterIndexed { i, _ -> i % 2 == 0 }.let { it.max() - it.min() }
+        val r = q.filterIndexed { i, _ -> i % 2 == 0 }.max(); val bt = q.filterIndexed { i, _ -> i % 2 == 1 }.max(); ink(scr(r, bt), on(.4, .88)); rest(300); shot("h05_hand"); assertTrue("and grows: ${wide(q)} ${wide(pts())}", wide(pts()) > wide(q) * 1.2f)
+        on(.2, .7 - .15).let { pen(listOf(it, it)) }; rest(300)
+        // Two lines at once.
+        prefs.edit().putInt("pen_style", PenStyle.DOUBLE.ordinal).commit(); tap(await<View>("pencil", key(R.string.pen_pencil))); tap(await<View>("the pen", key(R.string.pen_pen))); rest(300)
+        pen((0..12).map { on(.58 + it * .025, .3 + .008 * Math.sin(it * 1.1)) }); rest(300); assertEquals("a double line", 4, pts().size); assertEquals(PenStyle.DOUBLE.ordinal, ui { last().pen }); shot("h06_double")
+        prefs.edit().putInt("pen_style", 0).commit(); tap(await<View>("pencil", key(R.string.pen_pencil))); tap(await<View>("the pen", key(R.string.pen_pen))); rest(300)
+        // The instruments lie on the page: same tray, same size of page.
+        val k0 = ui { desk.scaleX }; tap(await<View>("instruments", key(R.string.pen_tools))); rest(700); shot("h07_card"); tap(await<View>("ruler", key(R.string.tool_ruler))); rest(900); shot("h08_ruler")
+        assertEquals("the page keeps its size", k0, ui { desk.scaleX }, 0.0001f); assertTrue("the same pens", ui { tray.isShown }); assertEquals("no second palette", null, anywhere<View> { it is InkSheet })
+        val plot = await<PlotterSheet>("the ruler", { it is PlotterSheet && it.isShown }); val b0 = box(plot); val en = ui { plot.ends() }
+        val n1 = marks().size; val ox = b0.left; val oy = b0.top; val dx = en[2] - en[0]; val dy = en[3] - en[1]; val l = Math.hypot(dx.toDouble(), dy.toDouble()).toFloat(); val off = 26 * act.resources.displayMetrics.density
+        fun by(t: Float, o: Float) = p(ox + en[0] + dx * t - dy / l * o, oy + en[1] + dy * t + dx / l * o)
+        pen((0..12).map { by(.55f + it * .03f, off + (if (it % 2 == 0) 5 else -5)) }); rest(300); assertEquals("a line along it", n1 + 1, marks().size); assertEquals(4, pts().size); shot("h09_along")
+        drag(by(.5f, 0f), by(.5f, -140f)); rest(300); assertTrue("the finger moves the ruler", ui { plot.ends() }[1] != en[1]); assertEquals(n1 + 1, marks().size)
+        tile(R.string.tool_calc); shot("h10_calc"); tile(R.string.tool_calc); tile(R.string.tool_disc); shot("h11_disc"); tile(R.string.tool_disc); tile(R.string.tool_wind); shot("h12_wind"); tile(R.string.tool_wind); tile(R.string.tool_ruler); assertEquals("put away", null, anywhere<View> { it is PlotterSheet })
+        // Folded away, the pen writes on.
+        tap(await<View>("shrink", key(R.string.pen_fold))); rest(900); shot("h13_small"); val dp = act.resources.displayMetrics.density; assertTrue("small: ${box(tray)}", box(tray).height() < 70 * dp && box(tray).width() < 70 * dp)
+        val n2 = marks().size; pen((0..12).map { on(.6 + it * .02, .7 + .02 * Math.sin(it * .9)) }); rest(300); assertEquals("it still writes", n2 + 1, marks().size)
+        val was = box(tray); drag(p(was.exactCenterX(), was.exactCenterY()), p(box(act.window.decorView).width() - 200, 500)); rest(500); assertTrue("it lies where it is put", box(tray).left > was.left + 300); shot("h14_dragged"); assertTrue(ui { tray.small })
+        tap(tray); rest(900); assertTrue("back whole", box(tray).height() > 300 * dp || box(tray).width() > 300 * dp); shot("h15_back")
+        prefs.edit().remove("tray_spot").commit(); ui { act.finish() }
+    }
+
+    /** The regulations: the same pens, what was written before kept, and the pen's eraser. */
+    @Test fun fars() {
+        prefs.edit().remove("pen_straight").putInt("pen_style", 0).commit()
+        File(ctx.filesDir, "regs/ink").deleteRecursively(); File(ctx.filesDir, "regs/ink").mkdirs()
+        val body = (1..26).joinToString("") { "<P>(${'a' + (it - 1)}) Made-up paragraph number $it, long enough that it runs over more than one line of the screen so that the page has to be moved to be read to its end.</P>" }
+        File(ctx.filesDir, "regs/t14-p61.xml").writeText("<DIV5 N=\"61\"><HEAD>PART 61</HEAD><DIV6 N=\"A\"><HEAD>Subpart A</HEAD><DIV8 N=\"61.56\"><HEAD>§ 61.56 Flight review.</HEAD>$body</DIV8><DIV8 N=\"61.57\"><HEAD>§ 61.57 Recent flight experience.</HEAD>$body</DIV8></DIV6></DIV5>"); File(ctx.filesDir, "regs/t14-p61.xml.date").writeText("2026-12-01")
+        val ink = File(ctx.filesDir, "regs/ink/t14-p61-61.56.json"); ink.writeText("""[{"t":"PEN","c":-11689985,"p":[0.1,0.1,0.2,0.12,0.4,0.1]},{"t":"HIGHLIGHT","c":-5317,"p":[0.1,0.03,0.5,0.03]}]""")
+        ctx.startActivity(Intent(ctx, RegsActivity::class.java).putExtra("title", 14).putExtra("part", "61").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)); val act = comes(RegsActivity::class.java); rest(1200)
+        fun words(t: String) = { v: View -> v.isShown && v is android.widget.TextView && v.text.contains(t) }
+        tap(await<View>("section", words("61.56"))); rest(1200); shot("f01_section")
+        val sheet = await<AnnotatedPageView>("the sheet", { it is AnnotatedPageView }); assertEquals("the old ink is there", 2, ui { sheet.marks.size })
+        // With no pens out: the page moves under the finger, and the pen's eraser rubs out.
+        val scroll = ui { var v: View = sheet; while (v !is android.widget.ScrollView) v = v.parent as View; v }; val all = box(act.window.decorView); val s0 = box(sheet)
+        fun at(fx: Double, fy: Double) = ui { val o = IntArray(2); sheet.getLocationOnScreen(o); p(o[0] + sheet.width * fx, o[1] + sheet.width * fy) }
+        rub(at(.2, .02), at(.2, .04)); rest(300); assertEquals("the eraser works by itself", 1, ui { sheet.marks.size }); assertTrue("kept", ink.readText().contains("\"v\":2"))
+        drag(p(all.exactCenterX(), all.height() * .6), p(all.exactCenterX(), all.height() * .4)); rest(700); assertTrue("it scrolls", ui { scroll.scrollY } > 50); ui { scroll.scrollTo(0, 0) }; rest(300)
+        tap(await<View>("the pencil", key(R.string.pen_write))); rest(1000); val tray = await<PenTray>("the pens", { it is PenTray && it.isShown }); shot("f02_pens")
+        tap(await<View>("the pen", key(R.string.pen_pen))); rest(300); ui { Glass.closePop(act.findViewById(android.R.id.content)) }
+        pen((0..14).map { at(.15 + it * .02, .2 + .012 * Math.sin(it * .9)) }); rest(300); assertEquals("written", 2, ui { sheet.marks.size })
+        tap(await<View>("the highlighter", key(R.string.pen_highlight))); rest(300); ink(at(.1, .3), at(.5, .3)); rest(300); assertEquals(3, ui { sheet.marks.size }); shot("f03_written")
+        val y0 = ui { sheet.marks.last().points[1] }; ink(at(.3, .3), at(.3, .36), hold = 650); rest(300); assertTrue("held and moved", ui { sheet.marks.last().points[1] } > y0 + .03f); shot("f04_moved")
+        at(.7, .2).let { pen(listOf(it, it)) }; rest(300); rub(at(.29, .15), at(.29, .25)); rest(300); assertEquals("the eraser end", 2, ui { sheet.marks.size })
+        tap(await<View>("undo", key(R.string.pen_undo))); rest(300); assertEquals("and back", 3, ui { sheet.marks.size })
+        fingers(p(all.width() * .45, all.height() * .6) to p(all.width() * .45, all.height() * .35), p(all.width() * .55, all.height() * .6) to p(all.width() * .55, all.height() * .35)); rest(700); assertTrue("two fingers move the page", ui { scroll.scrollY } > 50); assertEquals(3, ui { sheet.marks.size }); shot("f05_scrolled"); ui { scroll.scrollTo(0, 0) }; rest(400)
+        tile(R.string.tool_ruler); shot("f06_ruler"); tile(R.string.tool_ruler)
+        tap(await<View>("shrink", key(R.string.pen_fold))); rest(700); shot("f07_small"); tap(tray); rest(700)
+        tap(await<View>("done", key(R.string.pen_done))); rest(700); shot("f08_done"); assertTrue(!ui { tray.isShown })
+        // Another section and back: it is all there.
+        tap(await<View>("contents", words("‹ " + ctx.getString(R.string.regs_contents)))); rest(800); tap(await<View>("section", words("61.56"))); rest(1000); assertEquals("kept", 3, ui { await<AnnotatedPageView>("the sheet again", { it is AnnotatedPageView }).marks.size }); shot("f09_again")
+        ui { act.finish() }
+    }
+
+    /** The airport's picture held still: the same pens, the real distance on the ground, and the aeroplane. */
+    @Test fun airport() {
+        prefs.edit().remove("pen_straight").putInt("pen_style", 0).commit()
+        ctx.startActivity(Intent(ctx, AirportDiagramActivity::class.java).putExtra("ident", "BVU").putExtra("icao", "KBVU").putExtra("name", "BOULDER CITY MUNI").putExtra("lat", 35.9475).putExtra("lon", -114.8611).putExtra("elev", 2201).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)); val act = comes(AirportDiagramActivity::class.java); rest(4000)
+        fun words(t: String) = { v: View -> v.isShown && v is android.widget.TextView && v.text.contains(t) }
+        tap(await<View>("pause", words("Pause"))); rest(1500); val sheet = await<AnnotatedPageView>("the sheet", { it is AnnotatedPageView && it.isShown }); val tray = await<PenTray>("the pens", { it is PenTray && it.isShown }); shot("a01_paused")
+        val s = box(sheet)
+        fun at(x: Double, y: Double) = p(s.left + s.width() * x, s.top + s.height() * y)
+        fun n() = ui { sheet.marks.size }
+        tap(await<View>("the pen", key(R.string.pen_pen))); rest(300); ui { find<View>(act.window.decorView) { it.tag == "glass_pop" }?.let { (it.parent as ViewGroup).removeView(it) } }
+        pen((0..14).map { at(.3 + it * .02, .4 + .02 * Math.sin(it * .9)) }); rest(300); assertEquals(1, n())
+        tap(await<View>("straight", key(R.string.pen_straight))); rest(200); ink(at(.3, .5), at(.6, .52)); rest(300); assertEquals(2, n()); assertEquals(4, ui { sheet.marks.last().points.size })
+        val map = await<org.osmdroid.views.MapView>("the map") { it is org.osmdroid.views.MapView && it.isShown }; val c0 = ui { map.mapCenter.latitude }
+        tile(R.string.tool_ruler); shot("a02_ruler"); val plot = await<PlotterSheet>("the ruler", { it is PlotterSheet && it.isShown }); val said = ui { plot.reading().first }; note("airport ruler: $said"); assertTrue(said, said.contains("ft") && said.contains(" m"))
+        val e = ui { plot.ends() }; val far = ui { val o = IntArray(2); map.getLocationOnScreen(o); val a = map.projection.fromPixels((e[0]).toInt(), (e[1]).toInt()) as org.osmdroid.util.GeoPoint; val b = map.projection.fromPixels((e[2]).toInt(), (e[3]).toInt()) as org.osmdroid.util.GeoPoint; a.distanceToAsDouble(b) }
+        val ft = Regex("([\\d,]+) ft").find(said)!!.groupValues[1].replace(",", "").toDouble(); assertTrue("the real distance: $ft and ${far * 3.28084}", Math.abs(ft / (far * 3.28084) - 1) < .02)
+        tile(R.string.tool_ruler); tile(R.string.tool_plane); drag(at(.5, .6), at(.6, .55)); rest(400); shot("a03_plane"); val planes = await<PlaneStamps>("planes", { it is PlaneStamps }); fun stamps() = ui { (PlaneStamps::class.java.getDeclaredField("all").apply { isAccessible = true }.get(planes) as List<*>).size }
+        assertEquals("an aeroplane", 1, stamps()); assertEquals("nothing drawn by it", 2, n()); tap(await<View>("undo", key(R.string.pen_undo))); rest(300); assertEquals(0, stamps()); tap(await<View>("redo", key(R.string.pen_redo))); rest(300); assertEquals(1, stamps())
+        tap(await<View>("the pen", key(R.string.pen_pen))); rest(300); ui { find<View>(act.window.decorView) { it.tag == "glass_pop" }?.let { (it.parent as ViewGroup).removeView(it) } }
+        rub(at(.48, .6), at(.52, .6)); rest(300); assertEquals("rubbed out", 0, stamps()); rub(at(.4, .47), at(.4, .55)); rest(300); assertEquals(1, n())
+        tap(await<View>("shrink", key(R.string.pen_fold))); rest(700); shot("a04_small"); tap(tray); rest(700); assertEquals("the view held still", c0, ui { map.mapCenter.latitude }, 1e-9)
+        tap(await<View>("done", key(R.string.pen_done))); rest(1000); shot("a05_plays"); assertEquals("gone when it plays", null, anywhere<View> { it is AnnotatedPageView }); ui { act.finish() }
+    }
+
+    /** A phone full of chart tiles on the day after a new edition: the map opens at once, and keeps them. */
+    @Test fun opens() {
+        val db = File(ctx.filesDir, "osmdroid/tiles/cache.db").apply { parentFile!!.mkdirs() }
+        ui { org.osmdroid.config.Configuration.getInstance().apply { osmdroidBasePath = File(ctx.filesDir, "osmdroid"); osmdroidTileCache = File(ctx.filesDir, "osmdroid/tiles") } }
+        org.osmdroid.tileprovider.modules.SqlTileWriter().onDetach(); org.osmdroid.tileprovider.modules.SqlTileWriter()
+        val n = 4000; val old = System.currentTimeMillis() + 6L * 86400000; val junk = ByteArray(60000).also { java.util.Random(1).nextBytes(it) }
+        fun sql(f: File) = android.database.sqlite.SQLiteDatabase.openDatabase(f.path, null, android.database.sqlite.SQLiteDatabase.OPEN_READWRITE)
+        sql(db).use { d -> d.beginTransaction(); for (i in 0 until n) d.insert("tiles", null, android.content.ContentValues().apply { put("key", 5_000_000L + i); put("provider", if (i % 2 == 0) "sectional" else "tac"); put("tile", junk); put("expires", old) }); d.setTransactionSuccessful(); d.endTransaction() }
+        // What the old way cost, on a copy.
+        val copy = File(ctx.cacheDir, "copy.db"); db.copyTo(copy, true); val t = SystemClock.uptimeMillis(); sql(copy).use { it.delete("tiles", "provider IN ('sectional','tac')", null) }; note("opens: throwing $n tiles away took ${SystemClock.uptimeMillis() - t} ms"); copy.delete()
+        prefs.edit().putString("faa_tiles_ed", "2026-10-29").commit()
+        val t0 = SystemClock.uptimeMillis(); ctx.startActivity(Intent(ctx, MapActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)); while (anywhere<View> { it is org.osmdroid.views.MapView && it.isShown && it.width > 0 } == null) { SystemClock.sleep(20); assertTrue(SystemClock.uptimeMillis() - t0 < 30000) }
+        val first = SystemClock.uptimeMillis() - t0; var worst = 0L; for (k in 1..30) { val a = SystemClock.uptimeMillis(); ui { }; worst = maxOf(worst, SystemClock.uptimeMillis() - a); SystemClock.sleep(50) }; note("opens: the map after $first ms, longest wait afterwards $worst ms"); shot("o01_open")
+        val end = SystemClock.uptimeMillis() + 90000; while (prefs.getString("faa_tiles_ed", null) == "2026-10-29" && SystemClock.uptimeMillis() < end) SystemClock.sleep(300); note("opens: marked after ${SystemClock.uptimeMillis() - t0} ms"); assertEquals(ChartUpdates.vfrEdition(), prefs.getString("faa_tiles_ed", null))
+        sql(db).use { d ->
+            fun c(w: String) = d.rawQuery("SELECT COUNT(*) FROM tiles WHERE key >= 5000000 AND key < ${5_000_000 + n} AND $w", null).use { it.moveToFirst(); it.getInt(0) }
+            assertEquals("all still there", n, c("1")); assertEquals("and marked", n, c("expires < ${System.currentTimeMillis()}"))
+            d.rawQuery("SELECT tile FROM tiles WHERE key = 5000007", null).use { it.moveToFirst(); assertTrue("whole", it.getBlob(0).contentEquals(junk)) }; d.delete("tiles", "key >= 5000000 AND key < ${5_000_000 + n}", null) }
+        assertTrue("the map opened in $first ms", first < 12000)
+    }
 }
