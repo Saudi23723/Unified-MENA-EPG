@@ -445,11 +445,11 @@ class HomeScreen(private val act: Activity, private val on: Hooks, private val f
     }
     /** A page of a book: its number, and the line the words are in, lit. */
     private fun foundLine(i: VaultItem, h: BookWords.Hit) = LinearLayout(act).apply {
-        background = press(card, 14); setPadding(dp(14), dp(12), dp(16), dp(12)); layoutParams = FrameLayout.LayoutParams(-1, -2); layoutDirection = View.LAYOUT_DIRECTION_LTR; tag = "line_${h.page}"
+        background = press(card, 14); setPadding(dp(14), dp(12), dp(16), dp(12)); isBaselineAligned = false; layoutParams = FrameLayout.LayoutParams(-1, -2); layoutDirection = View.LAYOUT_DIRECTION_LTR; tag = "line_${h.page}"
         addView(text(act.getString(R.string.find_page, h.page + 1), 13f, going, true).apply { gravity = Gravity.CENTER; background = shape(well, 9); setPadding(dp(10), dp(5), dp(10), dp(5)) }, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(14) })
         val s = android.text.SpannableString(h.line); val glow = EfbUi.pick(0x66FFC53D, 0x80FFD54F.toInt())
         for (r in h.lit) { if (r.last >= s.length) continue; s.setSpan(android.text.style.BackgroundColorSpan(glow), r.first, r.last + 1, 0); s.setSpan(android.text.style.StyleSpan(Typeface.BOLD), r.first, r.last + 1, 0); s.setSpan(android.text.style.ForegroundColorSpan(ink), r.first, r.last + 1, 0) }
-        addView(text(s, 14.5f, soft).apply { maxLines = 4; ellipsize = TextUtils.TruncateAt.END; setLineSpacing(0f, 1.15f); textDirection = View.TEXT_DIRECTION_FIRST_STRONG }, LinearLayout.LayoutParams(0, -2, 1f))
+        addView(text(s, 14.5f, soft).apply { setPadding(0, dp(3), 0, dp(3)); maxLines = 4; ellipsize = TextUtils.TruncateAt.END; setLineSpacing(0f, 1.15f); textDirection = View.TEXT_DIRECTION_FIRST_STRONG }, LinearLayout.LayoutParams(0, -2, 1f))
         setOnClickListener { hideKeys(); on.page(i, h.page, h.find) }
     }
 
