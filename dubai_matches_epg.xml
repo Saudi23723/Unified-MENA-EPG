@@ -5,8 +5,29 @@
     <display-name lang="ar">مباريات اليوم</display-name>
     <display-name lang="en">Today's Matches</display-name>
   </channel>
-  <programme start="20261226200000 +0000" stop="20261227110000 +0000" channel="TodayMatchesDubai">
-    <title lang="ar">⁦⏳ بعد 18 ساعة ⁨·⁩ ⁨Coventry - Chelsea · beIN 1 · Sky Main Event · beIN EN 1 +3⁩⁩</title>
+  <programme start="20261226200000 +0000" stop="20261226215500 +0000" channel="TodayMatchesDubai">
+    <title lang="ar">⁦🔴 مباشر ⁨·⁩ ⁨Newcastle United - Manchester City · beIN 1 · Available on-demand · beIN EN 1 +1⁩⁩</title>
+    <desc lang="ar">مباريات الأحد 27/12 — بتوقيت الإمارات
+⁦🔴 00:00  Newcastle United - Manchester City⁩
+        beIN 1 · Available on-demand · beIN EN 1 +1
+⁦⏳ 18:00  Coventry - Chelsea⁩
+        beIN 1 · Sky Main Event · beIN EN 1 +3
+⁦⚪ 19:00  ENPPI Club - National Bank⁩
+        On Sport Max
+⁦⚪ 20:00  Al Nassr - Al Wasl⁩
+        beIN 2 · الكأس 5 · Alwan 2
+⁦⚪ 20:30  Manchester Utd - Nottingham⁩
+        beIN 1 · beIN 1 EN · beIN 4K +2
+⁦⚪ 20:30  Manchester United - Nottingham Forest⁩
+        beIN 1 · Sky Main Event · beIN EN 1 +2
+⁦⚪ 22:00  Pyramids FC - Zamalek SC⁩
+        On Sport Max · ON Sport
+⁦⚪ 23:00  Crystal Palace - Arsenal⁩
+        beIN 1 · Sky Main Event · beIN EN 1 +3</desc>
+    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/dubai_matches_0.png" />
+  </programme>
+  <programme start="20261226215500 +0000" stop="20261227110000 +0000" channel="TodayMatchesDubai">
+    <title lang="ar">⁦⏳ بعد 16 ساعة و5 دقائق ⁨·⁩ ⁨Coventry - Chelsea · beIN 1 · Sky Main Event · beIN EN 1 +3⁩⁩</title>
     <desc lang="ar">مباريات الأحد 27/12 — بتوقيت الإمارات
 ⁦⏳ 18:00  Coventry - Chelsea⁩
         beIN 1 · Sky Main Event · beIN EN 1 +3
@@ -390,4 +411,4 @@
 انتهت مباريات اليوم</desc>
     <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/dubai_matches_1.png" />
   </programme>
-<programme start="20261228200000 +0000" stop="20261228232024 +0000" channel="TodayMatchesDubai"><title lang="ar">لم يُعلن البث — No listing published</title></programme></tv>
+<programme start="20261228200000 +0000" stop="20261228232603 +0000" channel="TodayMatchesDubai"><title lang="ar">لم يُعلن البث — No listing published</title></programme></tv>
