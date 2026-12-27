@@ -24,11 +24,6 @@
     <display-name lang="en">Hub Premier 6</display-name>
     <icon src="https://poster.starhubgo.com/Linear_Channels2/226_1920x1080_HTV.png?w=272" />
   </channel>
-  <programme start="20261226020000 +0000" stop="20261226023000 +0000" channel="HubPremier1.sg">
-    <title lang="en">PREVIEW - THU 24 DEC</title>
-    <desc lang="en">The festive fixtures are upon us, and we'll be previewing Arsenal's trip to Crystal Palace, Coventry boss Frank Lampard taking on his former club Chelsea, and Hull's clash with Liverpool.</desc>
-    <category lang="en">Sport</category>
-  </programme>
   <programme start="20261226023000 +0000" stop="20261226033000 +0000" channel="HubPremier1.sg">
     <title lang="en">WELCOME TO THE WEEKEND - THU 24 DEC</title>
     <desc lang="en">Light-hearted, inclusive and entertaining, Welcome to the Weekend is the show that kicks off the Premier League Weekend. We will focus on the football, but also on the lifestyle topics that footballers and fans love - food, fashion, music, movies and much, much more.</desc>
@@ -656,6 +651,11 @@
   </programme>
   <programme start="20261230020000 +0000" stop="20261230023000 +0000" channel="HubPremier1.sg">
     <title lang="en">MATCH HIGHLIGHTS 26/27 MW18 Hull City v Leeds United</title>
+    <desc lang="en">Each Premier League game from the 2026/27 season condensed into an individual 26-minute highlights show.</desc>
+    <category lang="en">Sport</category>
+  </programme>
+  <programme start="20261230023000 +0000" stop="20261230030000 +0000" channel="HubPremier1.sg">
+    <title lang="en">MATCH HIGHLIGHTS 26/27 MW18 Everton v Manchester City</title>
     <desc lang="en">Each Premier League game from the 2026/27 season condensed into an individual 26-minute highlights show.</desc>
     <category lang="en">Sport</category>
   </programme>
