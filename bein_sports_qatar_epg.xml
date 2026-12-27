@@ -1396,14 +1396,6 @@
     <display-name lang="ar">الرابعة قرآن</display-name>
     <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/main/logos/alrabiaa_quran.png" />
   </channel>
-  <programme start="20261225235000 +0000" stop="20261226014000 +0000" channel="beIN4K.qa">
-    <title lang="en">Chelsea vs Aston Villa - English Premier League 2026/2027</title>
-    <desc lang="en">All 380 fixtures from the English premier league are live and exclusive only on beIN SPORTS with a choice of Arabic or English commentary.
-The 2026–27 season consists of 33 weekend and five midweek rounds of matches.
-Arsenal are the defending Champions.</desc>
-    <category lang="ar">الدوري الإنجليزي الممتاز</category>
-    <category lang="en">English Premier League</category>
-  </programme>
   <programme start="20261226014000 +0000" stop="20261226034000 +0000" channel="beIN4K.qa">
     <title lang="en">F1 Abu Dhabi Grand Prix - 2026 - Main Race</title>
     <desc lang="en">24 Grand Prix from the Formula 1 Season are live and exclusive only on beIN.
@@ -2322,11 +2314,17 @@ Held across a spectacular city course with closed roads and iconic landmarks, th
     <category lang="ar">كرة اليد</category>
     <category lang="en">Handball</category>
   </programme>
-  <programme start="20261230000000 +0000" stop="20261230033000 +0000" channel="beINSports.qa">
-    <title lang="en">Tours vs Poitiers - Alterna Volstar Volleyball French league 2026 ‎• Live 🔵‎</title>
-    <category lang="ar">الكرة الطائرة</category>
-    <category lang="en">Live</category>
-    <category lang="en">Volleyball</category>
+  <programme start="20261230000000 +0000" stop="20261230020000 +0000" channel="beINSports.qa">
+    <title lang="en">Al Sadd vs Al Rayyan - Qatar Cup 2026 - Final</title>
+    <desc lang="en">The 2026 Qatar Cup Final between Al Sadd and Al Rayyan takes place on Monday, December 14, 2026, at Khalifa International Stadium in Doha.</desc>
+    <category lang="ar">كاس قطر</category>
+    <category lang="en">Qatar Cup</category>
+  </programme>
+  <programme start="20261230020000 +0000" stop="20261230033000 +0000" channel="beINSports.qa">
+    <title lang="en">Nîmes vs Toulouse - Daikin StarLigue - French Handball - 2026</title>
+    <desc lang="en">features the Liqui Moly StarLigue, France’s top men’s handball division. The competition brings together leading French clubs in a regular-season campaign, with teams battling for points, European qualification and the league title. The season showcases fast-paced action, tactical play and some of the country’s leading handball talent.</desc>
+    <category lang="ar">كرة اليد</category>
+    <category lang="en">Handball</category>
   </programme>
   <programme start="20261230033000 +0000" stop="20261230070500 +0000" channel="beINSports.qa">
     <title lang="en">T100 Triathlon World Tour 2026 - Qatar - The Final  Women’s</title>
@@ -2341,15 +2339,73 @@ Held across a spectacular city course with closed roads and iconic landmarks, th
     <category lang="en">Entertainment</category>
   </programme>
   <programme start="20261230103000 +0000" stop="20261230143000 +0000" channel="beINSports.qa">
-    <title lang="en">Tours vs Poitiers - Alterna Volstar Volleyball French league 2026</title>
-    <category lang="ar">الكرة الطائرة</category>
-    <category lang="en">Volleyball</category>
-  </programme>
-  <programme start="20261230143000 +0000" stop="20261230183000 +0000" channel="beINSports.qa">
     <title lang="en">Athletics UTMB World Series 2026 - Round 1 - 174km</title>
     <desc lang="en">Athletics UTMB World Series 2026, is a world series for trail run racing between the famous cities around the world, top stars are among the participants.</desc>
     <category lang="ar">ألعاب القوى</category>
     <category lang="en">Athletics</category>
+  </programme>
+  <programme start="20261230170000 +0000" stop="20261230190000 +0000" channel="beINSports.qa">
+    <title lang="en">Tours vs Poitiers - Alterna Volstar Volleyball French league 2026 ‎• Live 🔵‎</title>
+    <category lang="ar">الكرة الطائرة</category>
+    <category lang="en">Live</category>
+    <category lang="en">Volleyball</category>
+  </programme>
+  <programme start="20261230190000 +0000" stop="20261230203000 +0000" channel="beINSports.qa">
+    <title lang="en">Paris vs Nîmes - Daikin StarLigue - French Handball - 2026</title>
+    <desc lang="en">features the Liqui Moly StarLigue, France’s top men’s handball division. The competition brings together leading French clubs in a regular-season campaign, with teams battling for points, European qualification and the league title. The season showcases fast-paced action, tactical play and some of the country’s leading handball talent.</desc>
+    <category lang="ar">كرة اليد</category>
+    <category lang="en">Handball</category>
+  </programme>
+  <programme start="20261230203000 +0000" stop="20261230213000 +0000" channel="beINSports.qa">
+    <title lang="en">Swimming - 2026 Youth Olympic Games – Dakar</title>
+    <desc lang="en">The Dakar 2026 Summer Youth Olympic Games take place from 31 October to 13 November 2026 in Senegal. The Dakar 2026 Summer Youth Olympic Games will be the first-ever Olympic event hosted in Africa.</desc>
+    <category lang="ar">ترفيه</category>
+    <category lang="en">Entertainment</category>
+  </programme>
+  <programme start="20261230213000 +0000" stop="20261231020000 +0000" channel="beINSports.qa">
+    <title lang="en">Athletics - 2026 Youth Olympic Games – Dakar</title>
+    <desc lang="en">The Dakar 2026 Summer Youth Olympic Games take place from 31 October to 13 November 2026 in Senegal. The Dakar 2026 Summer Youth Olympic Games will be the first-ever Olympic event hosted in Africa.</desc>
+    <category lang="ar">ترفيه</category>
+    <category lang="en">Entertainment</category>
+  </programme>
+  <programme start="20261231020000 +0000" stop="20261231040000 +0000" channel="beINSports.qa">
+    <title lang="en">Tours vs Poitiers - Alterna Volstar Volleyball French league 2026</title>
+    <category lang="ar">الكرة الطائرة</category>
+    <category lang="en">Volleyball</category>
+  </programme>
+  <programme start="20261231040000 +0000" stop="20261231084500 +0000" channel="beINSports.qa">
+    <title lang="en">Athletics - 2026 Youth Olympic Games – Dakar</title>
+    <desc lang="en">The Dakar 2026 Summer Youth Olympic Games take place from 31 October to 13 November 2026 in Senegal. The Dakar 2026 Summer Youth Olympic Games will be the first-ever Olympic event hosted in Africa.</desc>
+    <category lang="ar">ترفيه</category>
+    <category lang="en">Entertainment</category>
+  </programme>
+  <programme start="20261231084500 +0000" stop="20261231133000 +0000" channel="beINSports.qa">
+    <title lang="en">Athletics - 2026 Youth Olympic Games – Dakar</title>
+    <desc lang="en">The Dakar 2026 Summer Youth Olympic Games take place from 31 October to 13 November 2026 in Senegal. The Dakar 2026 Summer Youth Olympic Games will be the first-ever Olympic event hosted in Africa.</desc>
+    <category lang="ar">ترفيه</category>
+    <category lang="en">Entertainment</category>
+  </programme>
+  <programme start="20261231133000 +0000" stop="20261231153000 +0000" channel="beINSports.qa">
+    <title lang="en">Tours vs Poitiers - Alterna Volstar Volleyball French league 2026</title>
+    <category lang="ar">الكرة الطائرة</category>
+    <category lang="en">Volleyball</category>
+  </programme>
+  <programme start="20261231153000 +0000" stop="20261231170000 +0000" channel="beINSports.qa">
+    <title lang="en">Paris vs Nîmes - Daikin StarLigue - French Handball - 2026</title>
+    <desc lang="en">features the Liqui Moly StarLigue, France’s top men’s handball division. The competition brings together leading French clubs in a regular-season campaign, with teams battling for points, European qualification and the league title. The season showcases fast-paced action, tactical play and some of the country’s leading handball talent.</desc>
+    <category lang="ar">كرة اليد</category>
+    <category lang="en">Handball</category>
+  </programme>
+  <programme start="20261231170000 +0000" stop="20261231203000 +0000" channel="beINSports.qa">
+    <title lang="en">T100 Triathlon World Tour 2026 - Qatar - The Final Men’s</title>
+    <desc lang="en">The final of the 100-kilometer triathlon championship in Qatar will feature intense competition among the world’s elite professional male and female athletes. The event will include a swim in the waters of the Arabian Gulf, a cycling race through the streets of Lusail, and a run across Lusail Plaza and the Lusail Boulevard.</desc>
+    <category lang="ar">ترفيه</category>
+    <category lang="en">Entertainment</category>
+  </programme>
+  <programme start="20261231203000 +0000" stop="20261231205959 +0000" channel="beINSports.qa">
+    <title lang="en">Tours vs Poitiers - Alterna Volstar Volleyball French league 2026</title>
+    <category lang="ar">الكرة الطائرة</category>
+    <category lang="en">Volleyball</category>
   </programme>
   <programme start="20261226010000 +0000" stop="20261226033000 +0000" channel="beINSports1.qa">
     <title lang="en">Oklahoma City vs Minnesota - NBA Season - 2026 ‎• Live 🔵‎</title>
@@ -11020,7 +11076,79 @@ Covering everything from prototypes to endurance racing, karting to airplanes an
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20261228190000 +0000" stop="20261228205959 +0000" channel="beINSportsMax3.qa">
+  <programme start="20261228190000 +0000" stop="20261228210000 +0000" channel="beINSportsMax3.qa">
+    <title lang="en">beIN SPORTS MAX</title>
+    <desc lang="en">beIN SPORTS MAX Channel for exclusive coverage of major sporting tournaments.</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
+  <programme start="20261228210000 +0000" stop="20261228230000 +0000" channel="beINSportsMax3.qa">
+    <title lang="en">beIN SPORTS MAX</title>
+    <desc lang="en">beIN SPORTS MAX Channel for exclusive coverage of major sporting tournaments.</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
+  <programme start="20261228230000 +0000" stop="20261229010000 +0000" channel="beINSportsMax3.qa">
+    <title lang="en">beIN SPORTS MAX</title>
+    <desc lang="en">beIN SPORTS MAX Channel for exclusive coverage of major sporting tournaments.</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
+  <programme start="20261229010000 +0000" stop="20261229030000 +0000" channel="beINSportsMax3.qa">
+    <title lang="en">beIN SPORTS MAX</title>
+    <desc lang="en">beIN SPORTS MAX Channel for exclusive coverage of major sporting tournaments.</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
+  <programme start="20261229030000 +0000" stop="20261229050000 +0000" channel="beINSportsMax3.qa">
+    <title lang="en">beIN SPORTS MAX</title>
+    <desc lang="en">beIN SPORTS MAX Channel for exclusive coverage of major sporting tournaments.</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
+  <programme start="20261229050000 +0000" stop="20261229070000 +0000" channel="beINSportsMax3.qa">
+    <title lang="en">beIN SPORTS MAX</title>
+    <desc lang="en">beIN SPORTS MAX Channel for exclusive coverage of major sporting tournaments.</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
+  <programme start="20261229070000 +0000" stop="20261229090000 +0000" channel="beINSportsMax3.qa">
+    <title lang="en">beIN SPORTS MAX</title>
+    <desc lang="en">beIN SPORTS MAX Channel for exclusive coverage of major sporting tournaments.</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
+  <programme start="20261229090000 +0000" stop="20261229110000 +0000" channel="beINSportsMax3.qa">
+    <title lang="en">beIN SPORTS MAX</title>
+    <desc lang="en">beIN SPORTS MAX Channel for exclusive coverage of major sporting tournaments.</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
+  <programme start="20261229110000 +0000" stop="20261229130000 +0000" channel="beINSportsMax3.qa">
+    <title lang="en">beIN SPORTS MAX</title>
+    <desc lang="en">beIN SPORTS MAX Channel for exclusive coverage of major sporting tournaments.</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
+  <programme start="20261229130000 +0000" stop="20261229150000 +0000" channel="beINSportsMax3.qa">
+    <title lang="en">beIN SPORTS MAX</title>
+    <desc lang="en">beIN SPORTS MAX Channel for exclusive coverage of major sporting tournaments.</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
+  <programme start="20261229150000 +0000" stop="20261229170000 +0000" channel="beINSportsMax3.qa">
+    <title lang="en">beIN SPORTS MAX</title>
+    <desc lang="en">beIN SPORTS MAX Channel for exclusive coverage of major sporting tournaments.</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
+  <programme start="20261229170000 +0000" stop="20261229190000 +0000" channel="beINSportsMax3.qa">
+    <title lang="en">beIN SPORTS MAX</title>
+    <desc lang="en">beIN SPORTS MAX Channel for exclusive coverage of major sporting tournaments.</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
+  <programme start="20261229190000 +0000" stop="20261229205959 +0000" channel="beINSportsMax3.qa">
     <title lang="en">beIN SPORTS MAX</title>
     <desc lang="en">beIN SPORTS MAX Channel for exclusive coverage of major sporting tournaments.</desc>
     <category lang="ar">الرياضة العام</category>
@@ -11224,7 +11352,79 @@ Covering everything from prototypes to endurance racing, karting to airplanes an
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20261228190000 +0000" stop="20261228205959 +0000" channel="beINSportsMax4.qa">
+  <programme start="20261228190000 +0000" stop="20261228210000 +0000" channel="beINSportsMax4.qa">
+    <title lang="en">beIN SPORTS MAX</title>
+    <desc lang="en">beIN SPORTS MAX Channel for exclusive coverage of major sporting tournaments.</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
+  <programme start="20261228210000 +0000" stop="20261228230000 +0000" channel="beINSportsMax4.qa">
+    <title lang="en">beIN SPORTS MAX</title>
+    <desc lang="en">beIN SPORTS MAX Channel for exclusive coverage of major sporting tournaments.</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
+  <programme start="20261228230000 +0000" stop="20261229010000 +0000" channel="beINSportsMax4.qa">
+    <title lang="en">beIN SPORTS MAX</title>
+    <desc lang="en">beIN SPORTS MAX Channel for exclusive coverage of major sporting tournaments.</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
+  <programme start="20261229010000 +0000" stop="20261229030000 +0000" channel="beINSportsMax4.qa">
+    <title lang="en">beIN SPORTS MAX</title>
+    <desc lang="en">beIN SPORTS MAX Channel for exclusive coverage of major sporting tournaments.</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
+  <programme start="20261229030000 +0000" stop="20261229050000 +0000" channel="beINSportsMax4.qa">
+    <title lang="en">beIN SPORTS MAX</title>
+    <desc lang="en">beIN SPORTS MAX Channel for exclusive coverage of major sporting tournaments.</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
+  <programme start="20261229050000 +0000" stop="20261229070000 +0000" channel="beINSportsMax4.qa">
+    <title lang="en">beIN SPORTS MAX</title>
+    <desc lang="en">beIN SPORTS MAX Channel for exclusive coverage of major sporting tournaments.</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
+  <programme start="20261229070000 +0000" stop="20261229090000 +0000" channel="beINSportsMax4.qa">
+    <title lang="en">beIN SPORTS MAX</title>
+    <desc lang="en">beIN SPORTS MAX Channel for exclusive coverage of major sporting tournaments.</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
+  <programme start="20261229090000 +0000" stop="20261229110000 +0000" channel="beINSportsMax4.qa">
+    <title lang="en">beIN SPORTS MAX</title>
+    <desc lang="en">beIN SPORTS MAX Channel for exclusive coverage of major sporting tournaments.</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
+  <programme start="20261229110000 +0000" stop="20261229130000 +0000" channel="beINSportsMax4.qa">
+    <title lang="en">beIN SPORTS MAX</title>
+    <desc lang="en">beIN SPORTS MAX Channel for exclusive coverage of major sporting tournaments.</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
+  <programme start="20261229130000 +0000" stop="20261229150000 +0000" channel="beINSportsMax4.qa">
+    <title lang="en">beIN SPORTS MAX</title>
+    <desc lang="en">beIN SPORTS MAX Channel for exclusive coverage of major sporting tournaments.</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
+  <programme start="20261229150000 +0000" stop="20261229170000 +0000" channel="beINSportsMax4.qa">
+    <title lang="en">beIN SPORTS MAX</title>
+    <desc lang="en">beIN SPORTS MAX Channel for exclusive coverage of major sporting tournaments.</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
+  <programme start="20261229170000 +0000" stop="20261229190000 +0000" channel="beINSportsMax4.qa">
+    <title lang="en">beIN SPORTS MAX</title>
+    <desc lang="en">beIN SPORTS MAX Channel for exclusive coverage of major sporting tournaments.</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
+  <programme start="20261229190000 +0000" stop="20261229205959 +0000" channel="beINSportsMax4.qa">
     <title lang="en">beIN SPORTS MAX</title>
     <desc lang="en">beIN SPORTS MAX Channel for exclusive coverage of major sporting tournaments.</desc>
     <category lang="ar">الرياضة العام</category>
@@ -11428,7 +11628,79 @@ Covering everything from prototypes to endurance racing, karting to airplanes an
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20261228190000 +0000" stop="20261228205959 +0000" channel="beINSportsMax5.qa">
+  <programme start="20261228190000 +0000" stop="20261228210000 +0000" channel="beINSportsMax5.qa">
+    <title lang="en">beIN SPORTS MAX</title>
+    <desc lang="en">beIN SPORTS MAX Channel for exclusive coverage of major sporting tournaments.</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
+  <programme start="20261228210000 +0000" stop="20261228230000 +0000" channel="beINSportsMax5.qa">
+    <title lang="en">beIN SPORTS MAX</title>
+    <desc lang="en">beIN SPORTS MAX Channel for exclusive coverage of major sporting tournaments.</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
+  <programme start="20261228230000 +0000" stop="20261229010000 +0000" channel="beINSportsMax5.qa">
+    <title lang="en">beIN SPORTS MAX</title>
+    <desc lang="en">beIN SPORTS MAX Channel for exclusive coverage of major sporting tournaments.</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
+  <programme start="20261229010000 +0000" stop="20261229030000 +0000" channel="beINSportsMax5.qa">
+    <title lang="en">beIN SPORTS MAX</title>
+    <desc lang="en">beIN SPORTS MAX Channel for exclusive coverage of major sporting tournaments.</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
+  <programme start="20261229030000 +0000" stop="20261229050000 +0000" channel="beINSportsMax5.qa">
+    <title lang="en">beIN SPORTS MAX</title>
+    <desc lang="en">beIN SPORTS MAX Channel for exclusive coverage of major sporting tournaments.</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
+  <programme start="20261229050000 +0000" stop="20261229070000 +0000" channel="beINSportsMax5.qa">
+    <title lang="en">beIN SPORTS MAX</title>
+    <desc lang="en">beIN SPORTS MAX Channel for exclusive coverage of major sporting tournaments.</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
+  <programme start="20261229070000 +0000" stop="20261229090000 +0000" channel="beINSportsMax5.qa">
+    <title lang="en">beIN SPORTS MAX</title>
+    <desc lang="en">beIN SPORTS MAX Channel for exclusive coverage of major sporting tournaments.</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
+  <programme start="20261229090000 +0000" stop="20261229110000 +0000" channel="beINSportsMax5.qa">
+    <title lang="en">beIN SPORTS MAX</title>
+    <desc lang="en">beIN SPORTS MAX Channel for exclusive coverage of major sporting tournaments.</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
+  <programme start="20261229110000 +0000" stop="20261229130000 +0000" channel="beINSportsMax5.qa">
+    <title lang="en">beIN SPORTS MAX</title>
+    <desc lang="en">beIN SPORTS MAX Channel for exclusive coverage of major sporting tournaments.</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
+  <programme start="20261229130000 +0000" stop="20261229150000 +0000" channel="beINSportsMax5.qa">
+    <title lang="en">beIN SPORTS MAX</title>
+    <desc lang="en">beIN SPORTS MAX Channel for exclusive coverage of major sporting tournaments.</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
+  <programme start="20261229150000 +0000" stop="20261229170000 +0000" channel="beINSportsMax5.qa">
+    <title lang="en">beIN SPORTS MAX</title>
+    <desc lang="en">beIN SPORTS MAX Channel for exclusive coverage of major sporting tournaments.</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
+  <programme start="20261229170000 +0000" stop="20261229190000 +0000" channel="beINSportsMax5.qa">
+    <title lang="en">beIN SPORTS MAX</title>
+    <desc lang="en">beIN SPORTS MAX Channel for exclusive coverage of major sporting tournaments.</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
+  <programme start="20261229190000 +0000" stop="20261229205959 +0000" channel="beINSportsMax5.qa">
     <title lang="en">beIN SPORTS MAX</title>
     <desc lang="en">beIN SPORTS MAX Channel for exclusive coverage of major sporting tournaments.</desc>
     <category lang="ar">الرياضة العام</category>
@@ -11637,12 +11909,6 @@ Covering everything from prototypes to endurance racing, karting to airplanes an
     <desc lang="en">beIN SPORTS MAX Channel for exclusive coverage of major sporting tournaments.</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
-  </programme>
-  <programme start="20261226010000 +0000" stop="20261226020000 +0000" channel="beINSportsNews.qa">
-    <title lang="en">Al Hassad</title>
-    <desc lang="en">Al Hassad is a nighltly studio from beIN Sports News that looks at the stories that have made the headlines in the world of sport and those stories that will be making the headlines tomorrow morning.</desc>
-    <category lang="ar">الأخبار الرياضية</category>
-    <category lang="en">Sports News</category>
   </programme>
   <programme start="20261226020000 +0000" stop="20261226023000 +0000" channel="beINSportsNews.qa">
     <title lang="en">News Bulletin</title>
@@ -13618,12 +13884,6 @@ Covering everything from prototypes to endurance racing, karting to airplanes an
     <category lang="ar">ترفيه</category>
     <category lang="en">Entertainment</category>
   </programme>
-  <programme start="20261226010000 +0000" stop="20261226020000 +0000" channel="beINSportsXtra1.qa">
-    <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - December - 2026</title>
-    <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Sports General</category>
-  </programme>
   <programme start="20261226020000 +0000" stop="20261226030000 +0000" channel="beINSportsXtra1.qa">
     <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - December - 2026</title>
     <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
@@ -14602,12 +14862,6 @@ Covering everything from prototypes to endurance racing, karting to airplanes an
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20261226010000 +0000" stop="20261226020000 +0000" channel="beINSportsXtra2.qa">
-    <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - December - 2026</title>
-    <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Sports General</category>
-  </programme>
   <programme start="20261226020000 +0000" stop="20261226030000 +0000" channel="beINSportsXtra2.qa">
     <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - December - 2026</title>
     <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
@@ -15580,14 +15834,44 @@ Covering everything from prototypes to endurance racing, karting to airplanes an
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20270101200000 +0000" stop="20270101205959 +0000" channel="beINSportsXtra2.qa">
+  <programme start="20270101200000 +0000" stop="20270101210000 +0000" channel="beINSportsXtra2.qa">
     <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - January - 2027</title>
     <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20261226010000 +0000" stop="20261226020000 +0000" channel="beINSportsXtra3.qa">
-    <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - December - 2026</title>
+  <programme start="20270101210000 +0000" stop="20270101220000 +0000" channel="beINSportsXtra2.qa">
+    <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - January - 2027</title>
+    <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
+  <programme start="20270101220000 +0000" stop="20270101230000 +0000" channel="beINSportsXtra2.qa">
+    <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - January - 2027</title>
+    <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
+  <programme start="20270101230000 +0000" stop="20270102000000 +0000" channel="beINSportsXtra2.qa">
+    <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - January - 2027</title>
+    <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
+  <programme start="20270102000000 +0000" stop="20270102010000 +0000" channel="beINSportsXtra2.qa">
+    <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - January - 2027</title>
+    <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
+  <programme start="20270102010000 +0000" stop="20270102020000 +0000" channel="beINSportsXtra2.qa">
+    <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - January - 2027</title>
+    <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
+  <programme start="20270102020000 +0000" stop="20270102030000 +0000" channel="beINSportsXtra2.qa">
+    <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - January - 2027</title>
     <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
@@ -16570,12 +16854,6 @@ Covering everything from prototypes to endurance racing, karting to airplanes an
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20261226010000 +0000" stop="20261226020000 +0000" channel="beINSportsXtra4.qa">
-    <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - December - 2026</title>
-    <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Sports General</category>
-  </programme>
   <programme start="20261226020000 +0000" stop="20261226030000 +0000" channel="beINSportsXtra4.qa">
     <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - December - 2026</title>
     <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
@@ -17554,12 +17832,6 @@ Covering everything from prototypes to endurance racing, karting to airplanes an
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20261226010000 +0000" stop="20261226020000 +0000" channel="beINSportsXtra5.qa">
-    <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - December - 2026</title>
-    <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Sports General</category>
-  </programme>
   <programme start="20261226020000 +0000" stop="20261226030000 +0000" channel="beINSportsXtra5.qa">
     <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - December - 2026</title>
     <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
@@ -18532,14 +18804,44 @@ Covering everything from prototypes to endurance racing, karting to airplanes an
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20270101200000 +0000" stop="20270101205959 +0000" channel="beINSportsXtra5.qa">
+  <programme start="20270101200000 +0000" stop="20270101210000 +0000" channel="beINSportsXtra5.qa">
     <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - January - 2027</title>
     <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20261226010000 +0000" stop="20261226020000 +0000" channel="beINSportsXtra6.qa">
-    <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - December - 2026</title>
+  <programme start="20270101210000 +0000" stop="20270101220000 +0000" channel="beINSportsXtra5.qa">
+    <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - January - 2027</title>
+    <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
+  <programme start="20270101220000 +0000" stop="20270101230000 +0000" channel="beINSportsXtra5.qa">
+    <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - January - 2027</title>
+    <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
+  <programme start="20270101230000 +0000" stop="20270102000000 +0000" channel="beINSportsXtra5.qa">
+    <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - January - 2027</title>
+    <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
+  <programme start="20270102000000 +0000" stop="20270102010000 +0000" channel="beINSportsXtra5.qa">
+    <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - January - 2027</title>
+    <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
+  <programme start="20270102010000 +0000" stop="20270102020000 +0000" channel="beINSportsXtra5.qa">
+    <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - January - 2027</title>
+    <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
+  <programme start="20270102020000 +0000" stop="20270102030000 +0000" channel="beINSportsXtra5.qa">
+    <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - January - 2027</title>
     <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
@@ -19516,14 +19818,44 @@ Covering everything from prototypes to endurance racing, karting to airplanes an
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20270101200000 +0000" stop="20270101205959 +0000" channel="beINSportsXtra6.qa">
+  <programme start="20270101200000 +0000" stop="20270101210000 +0000" channel="beINSportsXtra6.qa">
     <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - January - 2027</title>
     <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20261226010000 +0000" stop="20261226020000 +0000" channel="beINSportsXtra7.qa">
-    <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - December - 2026</title>
+  <programme start="20270101210000 +0000" stop="20270101220000 +0000" channel="beINSportsXtra6.qa">
+    <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - January - 2027</title>
+    <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
+  <programme start="20270101220000 +0000" stop="20270101230000 +0000" channel="beINSportsXtra6.qa">
+    <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - January - 2027</title>
+    <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
+  <programme start="20270101230000 +0000" stop="20270102000000 +0000" channel="beINSportsXtra6.qa">
+    <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - January - 2027</title>
+    <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
+  <programme start="20270102000000 +0000" stop="20270102010000 +0000" channel="beINSportsXtra6.qa">
+    <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - January - 2027</title>
+    <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
+  <programme start="20270102010000 +0000" stop="20270102020000 +0000" channel="beINSportsXtra6.qa">
+    <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - January - 2027</title>
+    <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
+  <programme start="20270102020000 +0000" stop="20270102030000 +0000" channel="beINSportsXtra6.qa">
+    <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - January - 2027</title>
     <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
@@ -20506,12 +20838,6 @@ Covering everything from prototypes to endurance racing, karting to airplanes an
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20261226010000 +0000" stop="20261226020000 +0000" channel="beINSportsXtra8.qa">
-    <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - December - 2026</title>
-    <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Sports General</category>
-  </programme>
   <programme start="20261226020000 +0000" stop="20261226030000 +0000" channel="beINSportsXtra8.qa">
     <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - December - 2026</title>
     <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
@@ -21484,14 +21810,44 @@ Covering everything from prototypes to endurance racing, karting to airplanes an
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20270101200000 +0000" stop="20270101205959 +0000" channel="beINSportsXtra8.qa">
+  <programme start="20270101200000 +0000" stop="20270101210000 +0000" channel="beINSportsXtra8.qa">
     <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - January - 2027</title>
     <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20261226010000 +0000" stop="20261226020000 +0000" channel="beINSportsXtra9.qa">
-    <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - December - 2026</title>
+  <programme start="20270101210000 +0000" stop="20270101220000 +0000" channel="beINSportsXtra8.qa">
+    <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - January - 2027</title>
+    <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
+  <programme start="20270101220000 +0000" stop="20270101230000 +0000" channel="beINSportsXtra8.qa">
+    <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - January - 2027</title>
+    <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
+  <programme start="20270101230000 +0000" stop="20270102000000 +0000" channel="beINSportsXtra8.qa">
+    <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - January - 2027</title>
+    <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
+  <programme start="20270102000000 +0000" stop="20270102010000 +0000" channel="beINSportsXtra8.qa">
+    <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - January - 2027</title>
+    <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
+  <programme start="20270102010000 +0000" stop="20270102020000 +0000" channel="beINSportsXtra8.qa">
+    <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - January - 2027</title>
+    <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
+  <programme start="20270102020000 +0000" stop="20270102030000 +0000" channel="beINSportsXtra8.qa">
+    <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - January - 2027</title>
     <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
@@ -23523,57 +23879,57 @@ Director: Cameron Crowe.</desc>
     <desc lang="ar">أربع شقيقات يواجهن الحياة.</desc>
     <category lang="ar">أفلام</category>
   </programme>
-  <programme start="20261227230000 +0000" stop="20261228004500 +0000" channel="beINMovies3.qa">
+  <programme start="20261227230000 +0000" stop="20261228004400 +0000" channel="beINMovies3.qa">
     <title lang="ar">المنزل الريفي</title>
     <desc lang="ar">ملاذ عائلي هادئ يخفي سراً مرعباً.</desc>
     <category lang="ar">أفلام</category>
   </programme>
-  <programme start="20261228004500 +0000" stop="20261228023000 +0000" channel="beINMovies3.qa">
+  <programme start="20261228004400 +0000" stop="20261228022900 +0000" channel="beINMovies3.qa">
     <title lang="ar">زوجات ستبفورد</title>
     <desc lang="ar">مثاليتهن تعج بالشوائب.</desc>
     <category lang="ar">أفلام</category>
   </programme>
-  <programme start="20261228023000 +0000" stop="20261228040000 +0000" channel="beINMovies3.qa">
+  <programme start="20261228022900 +0000" stop="20261228035900 +0000" channel="beINMovies3.qa">
     <title lang="ar">أمة الحيتان</title>
     <desc lang="ar">عالم الحيتان كما لم تعرفه من قبل.</desc>
     <category lang="ar">أفلام</category>
   </programme>
-  <programme start="20261228040000 +0000" stop="20261228061500 +0000" channel="beINMovies3.qa">
+  <programme start="20261228035900 +0000" stop="20261228061400 +0000" channel="beINMovies3.qa">
     <title lang="ar">صالة الوصول</title>
     <desc lang="ar">لعل الوطن في أغرب الأمكنة.</desc>
     <category lang="ar">أفلام</category>
   </programme>
-  <programme start="20261228061500 +0000" stop="20261228083000 +0000" channel="beINMovies3.qa">
+  <programme start="20261228061400 +0000" stop="20261228082900 +0000" channel="beINMovies3.qa">
     <title lang="ar">ا فيو قود من</title>
     <desc lang="ar">الكشف عن سر مظلم وراء إعدام عسكري.</desc>
     <category lang="ar">أفلام</category>
   </programme>
-  <programme start="20261228083000 +0000" stop="20261228101500 +0000" channel="beINMovies3.qa">
+  <programme start="20261228082900 +0000" stop="20261228101400 +0000" channel="beINMovies3.qa">
     <title lang="ar">أريكة أمي</title>
     <desc lang="ar">السخافة من أحوال الدنيا.</desc>
     <category lang="ar">أفلام</category>
   </programme>
-  <programme start="20261228101500 +0000" stop="20261228121500 +0000" channel="beINMovies3.qa">
+  <programme start="20261228101400 +0000" stop="20261228121400 +0000" channel="beINMovies3.qa">
     <title lang="ar">هيتش</title>
     <desc lang="ar">إنه كيوبيد العصر الحديث.</desc>
     <category lang="ar">أفلام</category>
   </programme>
-  <programme start="20261228121500 +0000" stop="20261228143000 +0000" channel="beINMovies3.qa">
+  <programme start="20261228121400 +0000" stop="20261228142900 +0000" channel="beINMovies3.qa">
     <title lang="ar">ا فيو قود من</title>
     <desc lang="ar">الكشف عن سر مظلم وراء إعدام عسكري.</desc>
     <category lang="ar">أفلام</category>
   </programme>
-  <programme start="20261228143000 +0000" stop="20261228164500 +0000" channel="beINMovies3.qa">
+  <programme start="20261228142900 +0000" stop="20261228164400 +0000" channel="beINMovies3.qa">
     <title lang="ar">نساء صغيرات</title>
     <desc lang="ar">أربع شقيقات يواجهن الحياة.</desc>
     <category lang="ar">أفلام</category>
   </programme>
-  <programme start="20261228164500 +0000" stop="20261228183000 +0000" channel="beINMovies3.qa">
+  <programme start="20261228164400 +0000" stop="20261228182900 +0000" channel="beINMovies3.qa">
     <title lang="ar">سليلس إن سياـتل</title>
     <desc lang="ar">الحب يتطاير عبر موجات الأثير، لكن هل سيجمعهم القدر؟</desc>
     <category lang="ar">أفلام</category>
   </programme>
-  <programme start="20261228183000 +0000" stop="20261228204700 +0000" channel="beINMovies3.qa">
+  <programme start="20261228182900 +0000" stop="20261228204700 +0000" channel="beINMovies3.qa">
     <title lang="ar">العطلة</title>
     <desc lang="ar">هل تشعرين بالكآبة بعد الانفصال؟ امرأتان تتبادلان المنازل، تجدان الحب، لكن عيد الميلاد ينهي علاقتهما.</desc>
     <category lang="ar">أفلام</category>
@@ -23583,67 +23939,67 @@ Director: Cameron Crowe.</desc>
     <desc lang="ar">أحياناً يكمن الحب في طيات الأمواج.</desc>
     <category lang="ar">أفلام</category>
   </programme>
-  <programme start="20261228223000 +0000" stop="20261229004500 +0000" channel="beINMovies3.qa">
+  <programme start="20261228223000 +0000" stop="20261229004400 +0000" channel="beINMovies3.qa">
     <title lang="ar">تقليص الحجم</title>
     <desc lang="ar">صُغِّروا لإنقاذ الأرض، ليجدوا حياة صغيرة عظيمة.</desc>
     <category lang="ar">أفلام</category>
   </programme>
-  <programme start="20261229004500 +0000" stop="20261229021500 +0000" channel="beINMovies3.qa">
+  <programme start="20261229004400 +0000" stop="20261229021400 +0000" channel="beINMovies3.qa">
     <title lang="ar">المذكرة: قانون بريكر</title>
     <desc lang="ar">في بلدة لا تعترف بأي سلطة، لا قيمة للمذكرة.</desc>
     <category lang="ar">أفلام</category>
   </programme>
-  <programme start="20261229021500 +0000" stop="20261229034500 +0000" channel="beINMovies3.qa">
+  <programme start="20261229021400 +0000" stop="20261229034500 +0000" channel="beINMovies3.qa">
     <title lang="ar">الحب الأبدي</title>
     <desc lang="ar">الحب الحقيقي يغيرك للأفضل.</desc>
     <category lang="ar">أفلام</category>
   </programme>
-  <programme start="20261229034500 +0000" stop="20261229053000 +0000" channel="beINMovies3.qa">
+  <programme start="20261229034500 +0000" stop="20261229052900 +0000" channel="beINMovies3.qa">
     <title lang="ar">سو اللطيفة</title>
     <desc lang="ar">يحتاج الأمر إلى امرأة لطيفة لتغيير كل شيء.</desc>
     <category lang="ar">أفلام</category>
   </programme>
-  <programme start="20261229053000 +0000" stop="20261229070100 +0000" channel="beINMovies3.qa">
+  <programme start="20261229052900 +0000" stop="20261229070000 +0000" channel="beINMovies3.qa">
     <title lang="ar">سجن ذاتي</title>
     <desc lang="ar">أحدهم يريدك هنا.</desc>
     <category lang="ar">أفلام</category>
   </programme>
-  <programme start="20261229070100 +0000" stop="20261229093000 +0000" channel="beINMovies3.qa">
+  <programme start="20261229070000 +0000" stop="20261229091900 +0000" channel="beINMovies3.qa">
     <title lang="ar">العطلة</title>
     <desc lang="ar">هل تشعرين بالكآبة بعد الانفصال؟ امرأتان تتبادلان المنازل، تجدان الحب، لكن عيد الميلاد ينهي علاقتهما.</desc>
     <category lang="ar">أفلام</category>
   </programme>
-  <programme start="20261229093000 +0000" stop="20261229110000 +0000" channel="beINMovies3.qa">
+  <programme start="20261229091900 +0000" stop="20261229104900 +0000" channel="beINMovies3.qa">
     <title lang="ar">زوجات ستبفورد</title>
     <desc lang="ar">مثاليتهن تعج بالشوائب.</desc>
     <category lang="ar">أفلام</category>
   </programme>
-  <programme start="20261229110000 +0000" stop="20261229124500 +0000" channel="beINMovies3.qa">
+  <programme start="20261229104900 +0000" stop="20261229123400 +0000" channel="beINMovies3.qa">
     <title lang="ar">سليلس إن سياـتل</title>
     <desc lang="ar">الحب يتطاير عبر موجات الأثير، لكن هل سيجمعهم القدر؟</desc>
     <category lang="ar">أفلام</category>
   </programme>
-  <programme start="20261229124500 +0000" stop="20261229151500 +0000" channel="beINMovies3.qa">
+  <programme start="20261229123400 +0000" stop="20261229145300 +0000" channel="beINMovies3.qa">
     <title lang="ar">العطلة</title>
     <desc lang="ar">هل تشعرين بالكآبة بعد الانفصال؟ امرأتان تتبادلان المنازل، تجدان الحب، لكن عيد الميلاد ينهي علاقتهما.</desc>
     <category lang="ar">أفلام</category>
   </programme>
-  <programme start="20261229151500 +0000" stop="20261229170000 +0000" channel="beINMovies3.qa">
+  <programme start="20261229145300 +0000" stop="20261229163800 +0000" channel="beINMovies3.qa">
     <title lang="ar">الطفو</title>
     <desc lang="ar">أحياناً يكمن الحب في طيات الأمواج.</desc>
     <category lang="ar">أفلام</category>
   </programme>
-  <programme start="20261229170000 +0000" stop="20261229183000 +0000" channel="beINMovies3.qa">
+  <programme start="20261229163800 +0000" stop="20261229180800 +0000" channel="beINMovies3.qa">
     <title lang="ar">مرحبا!</title>
     <desc lang="ar">بعض النساء لا يسعهن تقبل الرفض.</desc>
     <category lang="ar">أفلام</category>
   </programme>
-  <programme start="20261229183000 +0000" stop="20261229201500 +0000" channel="beINMovies3.qa">
+  <programme start="20261229180800 +0000" stop="20261229195300 +0000" channel="beINMovies3.qa">
     <title lang="ar">اللقطة الأخيرة</title>
     <desc lang="ar">في الحياة أسرار لم يفصح عنها بعد.</desc>
     <category lang="ar">أفلام</category>
   </programme>
-  <programme start="20261229201500 +0000" stop="20261229223000 +0000" channel="beINMovies3.qa">
+  <programme start="20261229195300 +0000" stop="20261229223000 +0000" channel="beINMovies3.qa">
     <title lang="ar">الموتى لا يؤذون</title>
     <desc lang="ar">في خضم المأساة، يجد الحب طريقه إليهما.</desc>
     <category lang="ar">أفلام</category>
@@ -23653,62 +24009,62 @@ Director: Cameron Crowe.</desc>
     <desc lang="ar">كانت تلاحق قصص الحب، فسطرت قصتها الخاصة.</desc>
     <category lang="ar">أفلام</category>
   </programme>
-  <programme start="20261230000000 +0000" stop="20261230013000 +0000" channel="beINMovies3.qa">
+  <programme start="20261230000000 +0000" stop="20261230012900 +0000" channel="beINMovies3.qa">
     <title lang="ar">الفتاة في المسبح</title>
     <desc lang="ar">جريمة تهدد حياته الأشبه بالمثالية.</desc>
     <category lang="ar">أفلام</category>
   </programme>
-  <programme start="20261230013000 +0000" stop="20261230030100 +0000" channel="beINMovies3.qa">
+  <programme start="20261230012900 +0000" stop="20261230030000 +0000" channel="beINMovies3.qa">
     <title lang="ar">أبي الكبير</title>
     <desc lang="ar">الأبوة ليست لعبة أطفال.</desc>
     <category lang="ar">أفلام</category>
   </programme>
-  <programme start="20261230030100 +0000" stop="20261230044500 +0000" channel="beINMovies3.qa">
+  <programme start="20261230030000 +0000" stop="20261230044400 +0000" channel="beINMovies3.qa">
     <title lang="ar">الروح في الدم</title>
     <desc lang="ar">تستمد فتيات مراهقات قوتهن من الظلام بعد أن شاهدن أرواحًا شريرة.</desc>
     <category lang="ar">أفلام</category>
   </programme>
-  <programme start="20261230044500 +0000" stop="20261230070000 +0000" channel="beINMovies3.qa">
+  <programme start="20261230044400 +0000" stop="20261230065900 +0000" channel="beINMovies3.qa">
     <title lang="ar">مدينة الأسفلت</title>
     <desc lang="ar">حين تنام المدينة، تستيقظ الأخطار.</desc>
     <category lang="ar">أفلام</category>
   </programme>
-  <programme start="20261230070000 +0000" stop="20261230084500 +0000" channel="beINMovies3.qa">
+  <programme start="20261230065900 +0000" stop="20261230084400 +0000" channel="beINMovies3.qa">
     <title lang="ar">اللقطة الأخيرة</title>
     <desc lang="ar">في الحياة أسرار لم يفصح عنها بعد.</desc>
     <category lang="ar">أفلام</category>
   </programme>
-  <programme start="20261230084500 +0000" stop="20261230110000 +0000" channel="beINMovies3.qa">
+  <programme start="20261230084400 +0000" stop="20261230105900 +0000" channel="beINMovies3.qa">
     <title lang="ar">تقليص الحجم</title>
     <desc lang="ar">صُغِّروا لإنقاذ الأرض، ليجدوا حياة صغيرة عظيمة.</desc>
     <category lang="ar">أفلام</category>
   </programme>
-  <programme start="20261230110000 +0000" stop="20261230123000 +0000" channel="beINMovies3.qa">
+  <programme start="20261230105900 +0000" stop="20261230122900 +0000" channel="beINMovies3.qa">
     <title lang="ar">مرحبا!</title>
     <desc lang="ar">بعض النساء لا يسعهن تقبل الرفض.</desc>
     <category lang="ar">أفلام</category>
   </programme>
-  <programme start="20261230123000 +0000" stop="20261230141500 +0000" channel="beINMovies3.qa">
+  <programme start="20261230122900 +0000" stop="20261230141400 +0000" channel="beINMovies3.qa">
     <title lang="ar">اللقطة الأخيرة</title>
     <desc lang="ar">في الحياة أسرار لم يفصح عنها بعد.</desc>
     <category lang="ar">أفلام</category>
   </programme>
-  <programme start="20261230141500 +0000" stop="20261230163000 +0000" channel="beINMovies3.qa">
+  <programme start="20261230141400 +0000" stop="20261230162900 +0000" channel="beINMovies3.qa">
     <title lang="ar">الموتى لا يؤذون</title>
     <desc lang="ar">في خضم المأساة، يجد الحب طريقه إليهما.</desc>
     <category lang="ar">أفلام</category>
   </programme>
-  <programme start="20261230163000 +0000" stop="20261230183000 +0000" channel="beINMovies3.qa">
+  <programme start="20261230162900 +0000" stop="20261230182900 +0000" channel="beINMovies3.qa">
     <title lang="ar">ماري أنطوانيت</title>
     <desc lang="ar">شابة، ملكية، قاتلة: صعود ماري أنطوانيت وسقوط فرساي</desc>
     <category lang="ar">أفلام</category>
   </programme>
-  <programme start="20261230183000 +0000" stop="20261230200000 +0000" channel="beINMovies3.qa">
+  <programme start="20261230182900 +0000" stop="20261230195900 +0000" channel="beINMovies3.qa">
     <title lang="ar">كوكب المريخ</title>
     <desc lang="ar">في ظلال المريخ، تختبئ الحقيقة.</desc>
     <category lang="ar">أفلام</category>
   </programme>
-  <programme start="20261230200000 +0000" stop="20261230220000 +0000" channel="beINMovies3.qa">
+  <programme start="20261230195900 +0000" stop="20261230220000 +0000" channel="beINMovies3.qa">
     <title lang="ar">حديقة إيزابيل</title>
     <desc lang="ar">تكمن الحياة بعيداً فيما وراء لمعة الأضواء.</desc>
     <category lang="ar">أفلام</category>
@@ -74574,4 +74930,4 @@ Big Ed draws a singing T-Rex.</desc>
     <title lang="en">24/7 Program</title>
     <desc lang="ar">IQ| Al Rabiaa Quran — الرابعة قرآن</desc>
   </programme>
-<programme start="20261228191500 +0000" stop="20261228223000 +0000" channel="beINSports.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261230094500 +0000" stop="20261230130000 +0000" channel="beINSports8.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261231001500 +0000" stop="20270101180000 +0000" channel="beINSports8.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261227011000 +0000" stop="20261227212500 +0000" channel="beINSportsEn2.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261226011500 +0000" stop="20261226064500 +0000" channel="beINSportsFr1.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261225231000 +0000" stop="20261226050000 +0000" channel="beINSportsFr2.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261228205959 +0000" stop="20261229013827 +0000" channel="beINSportsMax1.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261228205959 +0000" stop="20261229013827 +0000" channel="beINSportsMax2.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261228205959 +0000" stop="20261229013827 +0000" channel="beINSportsMax3.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261228205959 +0000" stop="20261229013827 +0000" channel="beINSportsMax4.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261228205959 +0000" stop="20261229013827 +0000" channel="beINSportsMax5.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261228205959 +0000" stop="20261229013827 +0000" channel="beINSportsMax6.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme></tv>
+<programme start="20261228191500 +0000" stop="20261228223000 +0000" channel="beINSports.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261230143000 +0000" stop="20261230170000 +0000" channel="beINSports.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261230094500 +0000" stop="20261230130000 +0000" channel="beINSports8.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261231001500 +0000" stop="20270101180000 +0000" channel="beINSports8.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261227011000 +0000" stop="20261227212500 +0000" channel="beINSportsEn2.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261226011500 +0000" stop="20261226064500 +0000" channel="beINSportsFr1.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261225231000 +0000" stop="20261226050000 +0000" channel="beINSportsFr2.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261228205959 +0000" stop="20261229021254 +0000" channel="beINSportsMax1.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261228205959 +0000" stop="20261229021254 +0000" channel="beINSportsMax2.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261228205959 +0000" stop="20261229021254 +0000" channel="beINSportsMax6.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme></tv>
