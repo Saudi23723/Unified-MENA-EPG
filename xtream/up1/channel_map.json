@@ -706,14 +706,14 @@
   "stream_id": 194170,
   "name": "Eurosport 2 FHD",
   "group": "TR | SPOR",
-  "epg": "a:Playlist.TR3EUROSPORT2tr",
+  "epg": "l:turkey/Eurosport2.tr",
   "sort": 7
  },
  {
   "stream_id": 194171,
   "name": "Eurosport 2 HD",
   "group": "TR | SPOR",
-  "epg": "a:Playlist.TR3EUROSPORT2tr",
+  "epg": "l:turkey/Eurosport2.tr",
   "sort": 7
  },
  {
@@ -1490,14 +1490,14 @@
   "stream_id": 189606,
   "name": "Haber Global FHD",
   "group": "TR | HABER",
-  "epg": "a:Playlist.TR3HABERGLOBALtr",
+  "epg": "l:turkey/HABERGLOBAL.tr",
   "sort": 6
  },
  {
   "stream_id": 189607,
   "name": "Haber Global HD",
   "group": "TR | HABER",
-  "epg": "a:Playlist.TR3HABERGLOBALtr",
+  "epg": "l:turkey/HABERGLOBAL.tr",
   "sort": 6
  },
  {
@@ -1566,7 +1566,7 @@
   "stream_id": 168665,
   "name": "EkoTurk",
   "group": "TR | HABER",
-  "epg": "a:Playlist.TR3EKOTRKtr",
+  "epg": "l:turkey/ekoturk.tr",
   "sort": 17
  },
  {
@@ -1586,7 +1586,7 @@
   "stream_id": 168668,
   "name": "Haber Global",
   "group": "TR | HABER",
-  "epg": "a:Playlist.TR3HABERGLOBALtr",
+  "epg": "l:turkey/HABERGLOBAL.tr",
   "sort": 6
  },
  {

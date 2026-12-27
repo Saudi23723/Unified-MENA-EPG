@@ -33,7 +33,7 @@
   "stream_id": 2329,
   "name": "Al Araby 2 4K",
   "group": "📰 | قنوات الأخبار ",
-  "epg": "u:AlAraby2.qa"
+  "epg": "l:combined/alaraby2.ae"
  },
  {
   "stream_id": 4529,
@@ -393,7 +393,7 @@
   "stream_id": 325025,
   "name": "US: BEIN SPORTS",
   "group": "🇺🇲 | USA",
-  "epg": "a:Playlist.fertequebeINSportsus"
+  "epg": "a:beINSports.us"
  },
  {
   "stream_id": 325031,
@@ -615,7 +615,7 @@
   "stream_id": 324921,
   "name": "US: NBC LOS ANGELES",
   "group": "🇺🇲 | USA",
-  "epg": ""
+  "epg": "a:Playlist.fertequeknbcus"
  },
  {
   "stream_id": 324920,
@@ -1551,7 +1551,7 @@
   "stream_id": 2063009,
   "name": "AMMAN TV ᴴᴰ",
   "group": "🇸🇦 | STC ᴇxᴄʟᴜѕɪᴠᴇ",
-  "epg": "u:AmmanTV.jo"
+  "epg": "a:Playlist.AE1AmmanTVHDae"
  },
  {
   "stream_id": 2063007,
@@ -3514,19 +3514,19 @@
   "stream_id": 1820271,
   "name": "US: NBC 2 (KJRH) TULSA (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKJRHus"
+  "epg": "a:Playlist.fertequekjrhus"
  },
  {
   "stream_id": 1820122,
   "name": "US: NBC 2 (KJRH) TULSA (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKJRHus"
+  "epg": "a:Playlist.fertequekjrhus"
  },
  {
   "stream_id": 1820544,
   "name": "US: NBC 2 (KNOP) NORTH PLATTE (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKNOPus"
+  "epg": "a:Playlist.fertequeknopus"
  },
  {
   "stream_id": 1820085,
@@ -3538,37 +3538,37 @@
   "stream_id": 1819987,
   "name": "US: NBC 2 (KTUU) ANCHORAGE (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKTUUus"
+  "epg": "a:Playlist.fertequektuuus"
  },
  {
   "stream_id": 1820151,
   "name": "US: NBC 2 (WCBD) CHARLESTON (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWCBDus"
+  "epg": "a:Playlist.fertequewcbdus"
  },
  {
   "stream_id": 1820280,
   "name": "US: NBC 2 (WDTN) DAYTON (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWDTNus"
+  "epg": "a:Playlist.fertequewdtnus"
  },
  {
   "stream_id": 1820078,
   "name": "US: NBC 2 (WDTN) DAYTON (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWDTNus"
+  "epg": "a:Playlist.fertequewdtnus"
  },
  {
   "stream_id": 1820095,
   "name": "US: NBC 2 (WESH) DAYTONA BEACH (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWESHus"
+  "epg": "a:Playlist.fertequeweshus"
  },
  {
   "stream_id": 1820282,
   "name": "US: NBC 2 (WESH) ORLANDO (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWESHus"
+  "epg": "a:Playlist.fertequeweshus"
  },
  {
   "stream_id": 1820039,
@@ -3586,67 +3586,67 @@
   "stream_id": 1820182,
   "name": "US: NBC 2 (WLBZ) BANGOR (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWLBZus"
+  "epg": "a:Playlist.fertequewlbzus"
  },
  {
   "stream_id": 1820240,
   "name": "US: NBC 2 (WLBZ/WCSH) BANGOR / PORTLAND, ME (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWLBZus"
+  "epg": "a:Playlist.fertequewlbzus"
  },
  {
   "stream_id": 1820569,
   "name": "US: NBC 2 (WTWO) TERRE HAUTE (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWTWOus"
+  "epg": "a:Playlist.fertequewtwous"
  },
  {
   "stream_id": 1820170,
   "name": "US: NBC 2 (WTWO) TERRE HAUTE (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWTWOus"
+  "epg": "a:Playlist.fertequewtwous"
  },
  {
   "stream_id": 1820264,
   "name": "US: NBC 3 (KCRA) SACRAMENTO (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKCRAus"
+  "epg": "a:Playlist.fertequekcraus"
  },
  {
   "stream_id": 1820508,
   "name": "US: NBC 3 (KCRA) SACRAMENTO (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKCRAus"
+  "epg": "a:Playlist.fertequekcraus"
  },
  {
   "stream_id": 1820098,
   "name": "US: NBC 3 (KCRA) SACRAMENTO (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKCRAus"
+  "epg": "a:Playlist.fertequekcraus"
  },
  {
   "stream_id": 1820025,
   "name": "US: NBC 3 (KFDX) WICHITA FALLS (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKFDXus"
+  "epg": "a:Playlist.fertequekfdxus"
  },
  {
   "stream_id": 1820484,
   "name": "US: NBC 3 (KIEM) EUREKA (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKIEMus"
+  "epg": "a:Playlist.fertequekiemus"
  },
  {
   "stream_id": 1820212,
   "name": "US: NBC 3 (KSNV) LAS VEGAS (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKSNVus"
+  "epg": "a:Playlist.fertequeksnvus"
  },
  {
   "stream_id": 1820162,
   "name": "US: NBC 3 (KSNV) LAS VEGAS (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKSNVus"
+  "epg": "a:Playlist.fertequeksnvus"
  },
  {
   "stream_id": 1820026,
@@ -3658,205 +3658,205 @@
   "stream_id": 1820113,
   "name": "US: NBC 3 (KYTV) SPRINGFIELD (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKYTVus"
+  "epg": "a:Playlist.fertequekytvdtus"
  },
  {
   "stream_id": 1820007,
   "name": "US: NBC 3 (WAVE) LOUISVILLE (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWAVEus"
+  "epg": "a:Playlist.fertequewaveus"
  },
  {
   "stream_id": 1820250,
   "name": "US: NBC 3 (WKYC) CLEVELAND (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWKYCus"
+  "epg": "a:Playlist.fertequewkycus"
  },
  {
   "stream_id": 1820040,
   "name": "US: NBC 3 (WKYC) CLEVELAND (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWKYCus"
+  "epg": "a:Playlist.fertequewkycus"
  },
  {
   "stream_id": 1820239,
   "name": "US: NBC 3 (WKYC) CLEVELAND, OH (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWKYCus"
+  "epg": "a:Playlist.fertequewkycus"
  },
  {
   "stream_id": 1820555,
   "name": "US: NBC 3 (WLBT) JACKSON (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWLBTus"
+  "epg": "a:Playlist.fertequewlbtus"
  },
  {
   "stream_id": 1820093,
   "name": "US: NBC 3 (WLBT) JACKSON (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWLBTus"
+  "epg": "a:Playlist.fertequewlbtus"
  },
  {
   "stream_id": 1820031,
   "name": "US: NBC 3 (WRCB) CHATTANOOGA (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWRCBus"
+  "epg": "a:Playlist.fertequewrcbus"
  },
  {
   "stream_id": 1820072,
   "name": "US: NBC 3 (WSAV) SAVANNAH (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWSAVus"
+  "epg": "a:Playlist.fertequewsavus"
  },
  {
   "stream_id": 1820514,
   "name": "US: NBC 3 (WSAZ) HUNTINGTON (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWSAZus"
+  "epg": "a:Playlist.fertequewsazus"
  },
  {
   "stream_id": 1820118,
   "name": "US: NBC 3 (WSAZ) HUNTINGTON (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWSAZus"
+  "epg": "a:Playlist.fertequewsazus"
  },
  {
   "stream_id": 1820211,
   "name": "US: NBC 3 (WSTM) SYRACUSE (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWSTMus"
+  "epg": "a:Playlist.fertequewstmus"
  },
  {
   "stream_id": 1820539,
   "name": "US: NBC 3 (WSTM) SYRACUSE (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWSTMus"
+  "epg": "a:Playlist.fertequewstmus"
  },
  {
   "stream_id": 1820184,
   "name": "US: NBC 3 (WSTM) SYRACUSE (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWSTMus"
+  "epg": "a:Playlist.fertequewstmus"
  },
  {
   "stream_id": 1820146,
   "name": "US: NBC 4 (KAMR) AMARILLO (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKAMRus"
+  "epg": "a:Playlist.fertequekamrus"
  },
  {
   "stream_id": 1820444,
   "name": "US: NBC 4 (KAMR) AMARILLO, TX (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKAMRus"
+  "epg": "a:Playlist.fertequekamrus"
  },
  {
   "stream_id": 1820480,
   "name": "US: NBC 4 (KARK) LITTLE ROCK (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKARKus"
+  "epg": "a:Playlist.fertequekarkus"
  },
  {
   "stream_id": 1819991,
   "name": "US: NBC 4 (KARK) LITTLE ROCK (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKARKus"
+  "epg": "a:Playlist.fertequekarkus"
  },
  {
   "stream_id": 1820253,
   "name": "US: NBC 4 (KFOR) OKLAHOMA CITY (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKFORus"
+  "epg": "a:Playlist.fertequekforus"
  },
  {
   "stream_id": 1820016,
   "name": "US: NBC 4 (KFOR) OKLAHOMA CITY (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKFORus"
+  "epg": "a:Playlist.fertequekforus"
  },
  {
   "stream_id": 1820236,
   "name": "US: NBC 4 (KNBC) LOS ANGELES (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKNBCus"
+  "epg": "a:Playlist.fertequeknbcus"
  },
  {
   "stream_id": 1820023,
   "name": "US: NBC 4 (KNBC) LOS ANGELES (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKNBCus"
+  "epg": "a:Playlist.fertequeknbcus"
  },
  {
   "stream_id": 1820208,
   "name": "US: NBC 4 (KNBC) LOS ANGELES (S) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKNBCus"
+  "epg": "a:Playlist.fertequeknbcus"
  },
  {
   "stream_id": 1820273,
   "name": "US: NBC 4 (KOB) ALBUQUERQUE (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKOBus"
+  "epg": "a:Playlist.fertequekobus"
  },
  {
   "stream_id": 1820136,
   "name": "US: NBC 4 (KOB) ALBUQUERQUE-SANTA FE (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKOBus"
+  "epg": "a:Playlist.fertequekobus"
  },
  {
   "stream_id": 1820105,
   "name": "US: NBC 4 (KSNB) LINCOLN (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKSNBus"
+  "epg": "a:Playlist.fertequeksnbus"
  },
  {
   "stream_id": 1820567,
   "name": "US: NBC 4 (KTIV) SIOUX CITY (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKTIVus"
+  "epg": "a:Playlist.fertequektivus"
  },
  {
   "stream_id": 1820140,
   "name": "US: NBC 4 (KTIV) SIOUX CITY (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKTIVus"
+  "epg": "a:Playlist.fertequektivus"
  },
  {
   "stream_id": 1820112,
   "name": "US: NBC 4 (KVOA) MARANA (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKVOAus"
+  "epg": "a:Playlist.fertequekvoaus"
  },
  {
   "stream_id": 1820478,
   "name": "US: NBC 4 (KVOA) TUCSON (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKVOAus"
+  "epg": "a:Playlist.fertequekvoaus"
  },
  {
   "stream_id": 1820279,
   "name": "US: NBC 4 (WCMH) COLUMBUS OH (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWCMHus"
+  "epg": "a:Playlist.fertequewcmhus"
  },
  {
   "stream_id": 1820081,
   "name": "US: NBC 4 (WCMH) COLUMBUS OH (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWCMHus"
+  "epg": "a:Playlist.fertequewcmhus"
  },
  {
   "stream_id": 1820275,
   "name": "US: NBC 4 (WDIV) DETROIT (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWDIVus"
+  "epg": "a:Playlist.fertequewdivus"
  },
  {
   "stream_id": 1820108,
   "name": "US: NBC 4 (WDIV) DETROIT (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWDIVus"
+  "epg": "a:Playlist.fertequewdivus"
  },
  {
   "stream_id": 1820259,
@@ -3880,43 +3880,43 @@
   "stream_id": 1820114,
   "name": "US: NBC 4 (WRC) LEESBURG (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWRCus"
+  "epg": "a:Playlist.fertequewrcus"
  },
  {
   "stream_id": 1820260,
   "name": "US: NBC 4 (WRC) WASHINGTON (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWRCus"
+  "epg": "a:Playlist.fertequewrcus"
  },
  {
   "stream_id": 1820265,
   "name": "US: NBC 4 (WSMV) NASHVILLE (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWSMVus"
+  "epg": "a:Playlist.fertequewsmvus"
  },
  {
   "stream_id": 1820100,
   "name": "US: NBC 4 (WSMV) NASHVILLE (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWSMVus"
+  "epg": "a:Playlist.fertequewsmvus"
  },
  {
   "stream_id": 1820268,
   "name": "US: NBC 4 (WTMJ) MILWAUKEE (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWTMJus"
+  "epg": "a:Playlist.fertequewtmjus"
  },
  {
   "stream_id": 1820038,
   "name": "US: NBC 4 (WTMJ) MILWAUKEE (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWTMJus"
+  "epg": "a:Playlist.fertequewtmjus"
  },
  {
   "stream_id": 1820132,
   "name": "US: NBC 4 (WYFF) GREENVILLE/SPARTANBURG/ASHEVILLE/ANDERSON (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWYFFus"
+  "epg": "a:Playlist.fertequewyffus"
  },
  {
   "stream_id": 1820145,
@@ -3940,19 +3940,19 @@
   "stream_id": 1820263,
   "name": "US: NBC 5 (KING) SEATTLE (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKINGus"
+  "epg": "a:Playlist.fertequekingus"
  },
  {
   "stream_id": 1819998,
   "name": "US: NBC 5 (KING) SEATTLE (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKINGus"
+  "epg": "a:Playlist.fertequekingus"
  },
  {
   "stream_id": 1820235,
   "name": "US: NBC 5 (KING) SEATTLE, WA (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKINGus"
+  "epg": "a:Playlist.fertequekingus"
  },
  {
   "stream_id": 1820487,
@@ -4072,7 +4072,7 @@
   "stream_id": 1820134,
   "name": "US: NBC 5 (WPTV) WEST PALM BEACH (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWPTVus"
+  "epg": "a:Playlist.fertequewptvus"
  },
  {
   "stream_id": 1820133,
@@ -4102,169 +4102,169 @@
   "stream_id": 1820154,
   "name": "US: NBC 6 (KBJR) DULUTH/SUPERIOR (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKBJRus"
+  "epg": "a:Playlist.fertequekbjrus"
  },
  {
   "stream_id": 1820119,
   "name": "US: NBC 6 (KCEN) TEMPLE (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKCENus"
+  "epg": "a:Playlist.fertequekcenus"
  },
  {
   "stream_id": 1820232,
   "name": "US: NBC 6 (KCEN) WACO, TX (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKCENus"
+  "epg": "a:Playlist.fertequekcenus"
  },
  {
   "stream_id": 1819996,
   "name": "US: NBC 6 (KHQ) SPOKANE (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKHQus"
+  "epg": "a:Playlist.fertequekhqus"
  },
  {
   "stream_id": 1820180,
   "name": "US: NBC 6 (KMIR) PALM SPRINGS (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKMIRus"
+  "epg": "a:Playlist.fertequekmirus"
  },
  {
   "stream_id": 1819982,
   "name": "US: NBC 6 (KPVI) IDAHO FALLS (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKPVIus"
+  "epg": "a:Playlist.fertequekpvius"
  },
  {
   "stream_id": 1820021,
   "name": "US: NBC 6 (KPVI) IDAHO FALLS (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKPVIus"
+  "epg": "a:Playlist.fertequekpvius"
  },
  {
   "stream_id": 1820525,
   "name": "US: NBC 6 (KRIS) CORPUS CHRISTI (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKRISus"
+  "epg": "a:Playlist.fertequekrisus"
  },
  {
   "stream_id": 1820080,
   "name": "US: NBC 6 (KRIS) CORPUS CHRISTI (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKRISus"
+  "epg": "a:Playlist.fertequekrisus"
  },
  {
   "stream_id": 1820123,
   "name": "US: NBC 6 (KSBY) SAN LUIS OBISPO (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKSBYus"
+  "epg": "a:Playlist.fertequeksbyus"
  },
  {
   "stream_id": 1819981,
   "name": "US: NBC 6 (KSBY) SANTA BARBARA (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKSBYus"
+  "epg": "a:Playlist.fertequeksbyus"
  },
  {
   "stream_id": 1820486,
   "name": "US: NBC 6 (KSBY) SANTA BARBARA/SANTA MARIA/SAN LUIS OBISPO (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKSBYus"
+  "epg": "a:Playlist.fertequeksbyus"
  },
  {
   "stream_id": 1820071,
   "name": "US: NBC 6 (KTAL) SHREVEPORT (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKTALus"
+  "epg": "a:Playlist.fertequektalus"
  },
  {
   "stream_id": 1820079,
   "name": "US: NBC 6 (KWQC) DAVENPORT (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKWQCus"
+  "epg": "a:Playlist.fertequekwqcus"
  },
  {
   "stream_id": 1820568,
   "name": "US: NBC 6 (KWQC) DAVENPORT/ROCK ISLAND/MOLIN (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKWQCus"
+  "epg": "a:Playlist.fertequekwqcus"
  },
  {
   "stream_id": 1820088,
   "name": "US: NBC 6 (WCSH) PORTLAND (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWCSHus"
+  "epg": "a:Playlist.fertequewcshus"
  },
  {
   "stream_id": 1820231,
   "name": "US: NBC 6 (WDSU) NEW ORLEANS (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWDSUus"
+  "epg": "a:Playlist.fertequewdsuus"
  },
  {
   "stream_id": 1820092,
   "name": "US: NBC 6 (WDSU) NEW ORLEANS (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWDSUus"
+  "epg": "a:Playlist.fertequewdsuus"
  },
  {
   "stream_id": 1820124,
   "name": "US: NBC 6 (WECT) WILMINGTON (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWECTus"
+  "epg": "a:Playlist.fertequewectus"
  },
  {
   "stream_id": 1820256,
   "name": "US: NBC 6 (WJAC) JOHNSTOWN (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWJACus"
+  "epg": "a:Playlist.fertequewjacus"
  },
  {
   "stream_id": 1820531,
   "name": "US: NBC 6 (WJAC) JOHNSTOWN (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWJACus"
+  "epg": "a:Playlist.fertequewjacus"
  },
  {
   "stream_id": 1819988,
   "name": "US: NBC 6 (WJAC) JOHNSTOWN (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWJACus"
+  "epg": "a:Playlist.fertequewjacus"
  },
  {
   "stream_id": 1820559,
   "name": "US: NBC 6 (WLUC) MARQUETTE (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWLUCus"
+  "epg": "a:Playlist.fertequewlucus"
  },
  {
   "stream_id": 1820230,
   "name": "US: NBC 6 (WLUC) MARQUETTE (F) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWLUCus"
+  "epg": "a:Playlist.fertequewlucus"
  },
  {
   "stream_id": 1820543,
   "name": "US: NBC 6 (WOWT) OMAHA (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWOWTus"
+  "epg": "a:Playlist.fertequewowtus"
  },
  {
   "stream_id": 1820006,
   "name": "US: NBC 6 (WOWT) OMAHA (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWOWTus"
+  "epg": "a:Playlist.fertequewowtus"
  },
  {
   "stream_id": 1820063,
   "name": "US: NBC 6 (WPSD) PADUCAH (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWPSDus"
+  "epg": "a:Playlist.fertequewpsdus"
  },
  {
   "stream_id": 1820565,
   "name": "US: NBC 6 (WPSD) PADUCAH/CAPE GIRARDEAU/HARRISBURG/MT VERNO (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWPSDus"
+  "epg": "a:Playlist.fertequewpsdus"
  },
  {
   "stream_id": 1820252,
@@ -4288,7 +4288,7 @@
   "stream_id": 1820516,
   "name": "US: NBC 6 (WVVA) BLUEFIELD (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWVVAus"
+  "epg": "a:Playlist.fertequewvvaus"
  },
  {
   "stream_id": 1820558,
@@ -4300,19 +4300,19 @@
   "stream_id": 1820261,
   "name": "US: NBC 7 (KNSD) SAN DIEGO (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKNSDus"
+  "epg": "a:Playlist.fertequeknsdus"
  },
  {
   "stream_id": 1820563,
   "name": "US: NBC 7 (KPLC) LAKE CHARLES (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKPLCus"
+  "epg": "a:Playlist.fertequekplcus"
  },
  {
   "stream_id": 1820161,
   "name": "US: NBC 7 (KPLC) LAKE CHARLES (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKPLCus"
+  "epg": "a:Playlist.fertequekplcus"
  },
  {
   "stream_id": 1820542,
@@ -4342,67 +4342,67 @@
   "stream_id": 1820494,
   "name": "US: NBC 7 (KTVB) BOISE (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKTVBus"
+  "epg": "a:Playlist.fertequektvbus"
  },
  {
   "stream_id": 1820094,
   "name": "US: NBC 7 (KTVB) BOISE (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKTVBus"
+  "epg": "a:Playlist.fertequektvbus"
  },
  {
   "stream_id": 1820281,
   "name": "US: NBC 7 (KWWL) CEDAR RAPIDS (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKWWLus"
+  "epg": "a:Playlist.fertequekwwlus"
  },
  {
   "stream_id": 1820139,
   "name": "US: NBC 7 (KWWL) WATERLOO (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKWWLus"
+  "epg": "a:Playlist.fertequekwwlus"
  },
  {
   "stream_id": 1820293,
   "name": "US: NBC 7 (WDAM) HATTIESBURG (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWDAMus"
+  "epg": "a:Playlist.fertequewdamus"
  },
  {
   "stream_id": 1820553,
   "name": "US: NBC 7 (WDAM) HATTIESBURG (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWDAMus"
+  "epg": "a:Playlist.fertequewdamus"
  },
  {
   "stream_id": 1820014,
   "name": "US: NBC 7 (WDAM) HATTIESBURG (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWDAMus"
+  "epg": "a:Playlist.fertequewdamus"
  },
  {
   "stream_id": 1820107,
   "name": "US: NBC 7 (WITN) GREENVILLE (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWITNus"
+  "epg": "a:Playlist.fertequewitnus"
  },
  {
   "stream_id": 1820501,
   "name": "US: NBC 7 (WJHG) PANAMA CITY (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWJHGus"
+  "epg": "a:Playlist.fertequewjhgus"
  },
  {
   "stream_id": 1819986,
   "name": "US: NBC 7 (WJHG) PANAMA CITY (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWJHGus"
+  "epg": "a:Playlist.fertequewjhgus"
  },
  {
   "stream_id": 1820158,
   "name": "US: NBC 8 (KAIT) JONESBORO (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgABCKAITus"
+  "epg": "l:combined/NBCKAITDT2.us"
  },
  {
   "stream_id": 1820523,
@@ -4414,235 +4414,235 @@
   "stream_id": 1819977,
   "name": "US: NBC 8 (KGW) PORTLAND (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgkgwus"
+  "epg": "a:Playlist.fertequekgwus"
  },
  {
   "stream_id": 1820003,
   "name": "US: NBC 8 (KGW) PORTLAND (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgkgwus"
+  "epg": "a:Playlist.fertequekgwus"
  },
  {
   "stream_id": 1820443,
   "name": "US: NBC 8 (KGW) PORTLAND, OR (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgkgwus"
+  "epg": "a:Playlist.fertequekgwus"
  },
  {
   "stream_id": 1820443,
   "name": "US: NBC 8 (KGW) PORTLAND, OR (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgkgwus"
+  "epg": "a:Playlist.fertequekgwus"
  },
  {
   "stream_id": 1820551,
   "name": "US: NBC 8 (KOMU) JEFFERSON CITY (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKOMUus"
+  "epg": "a:Playlist.fertequekomuus"
  },
  {
   "stream_id": 1820142,
   "name": "US: NBC 8 (KOMU) JEFFERSON CITY (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKOMUus"
+  "epg": "a:Playlist.fertequekomuus"
  },
  {
   "stream_id": 1820485,
   "name": "US: NBC 8 (KSBW) SALINAS (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKSBWus"
+  "epg": "a:Playlist.fertequeksbwus"
  },
  {
   "stream_id": 1820125,
   "name": "US: NBC 8 (KSBW) SALINAS (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKSBWus"
+  "epg": "a:Playlist.fertequeksbwus"
  },
  {
   "stream_id": 1820548,
   "name": "US: NBC 8 (KULR) BILLINGS (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKULRus"
+  "epg": "a:Playlist.fertequekulrus"
  },
  {
   "stream_id": 1820149,
   "name": "US: NBC 8 (KULR) BILLINGS (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKULRus"
+  "epg": "a:Playlist.fertequekulrus"
  },
  {
   "stream_id": 1820069,
   "name": "US: NBC 8 (WFLA) TAMPA (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWFLAus"
+  "epg": "a:Playlist.fertequewflaus"
  },
  {
   "stream_id": 1820137,
   "name": "US: NBC 8 (WGAL) LANCASTER (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWGALus"
+  "epg": "a:Playlist.fertequewgalus"
  },
  {
   "stream_id": 1820536,
   "name": "US: NBC 8 (WLIO) LIMA (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWLIOus"
+  "epg": "a:Playlist.fertequewlious"
  },
  {
   "stream_id": 1820028,
   "name": "US: NBC 8 (WLIO) LIMA (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWLIOus"
+  "epg": "a:Playlist.fertequewlious"
  },
  {
   "stream_id": 1820077,
   "name": "US: NBC 8 (WOOD) GRAND RAPIDS (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWOODus"
+  "epg": "a:Playlist.fertequewoodus"
  },
  {
   "stream_id": 1820009,
   "name": "US: NBC 9 (KRBC) ABILENE (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKRBCus"
+  "epg": "a:Playlist.fertequekrbcus"
  },
  {
   "stream_id": 1820002,
   "name": "US: NBC 9 (KTSM) EL PASO (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKTSMus"
+  "epg": "a:Playlist.fertequektsmus"
  },
  {
   "stream_id": 1820103,
   "name": "US: NBC 9 (KUSA) DENVER (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKUSAus"
+  "epg": "a:Playlist.fertequekusaus"
  },
  {
   "stream_id": 1820228,
   "name": "US: NBC 9 (KUSA) DENVER, CO (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKUSAus"
+  "epg": "a:Playlist.fertequekusaus"
  },
  {
   "stream_id": 1820227,
   "name": "US: NBC 9 (KWES) MIDLAND-ODESSA, TX (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKWESus"
+  "epg": "a:Playlist.fertequekwesus"
  },
  {
   "stream_id": 1820165,
   "name": "US: NBC 9 (KWES) ODESSA/MIDLAND (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKWESus"
+  "epg": "a:Playlist.fertequekwesus"
  },
  {
   "stream_id": 1820489,
   "name": "US: NBC 9 (WNBW) GAINESVILLE (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": ""
+  "epg": "a:Playlist.fertequewnbwdtus"
  },
  {
   "stream_id": 1820167,
   "name": "US: NBC 9 (WNBW) GAINESVILLE (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": ""
+  "epg": "a:Playlist.fertequewnbwdtus"
  },
  {
   "stream_id": 1819970,
   "name": "US: NBC 9 (WTOV) STEUBENVILLE (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWTOVus"
+  "epg": "a:Playlist.fertequewtovus"
  },
  {
   "stream_id": 1820535,
   "name": "US: NBC 9 (WTOV) STEUBENVILLE (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWTOVus"
+  "epg": "a:Playlist.fertequewtovus"
  },
  {
   "stream_id": 1820552,
   "name": "US: NBC 9 (WTVA) TUPELO (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWTVAus"
+  "epg": "a:Playlist.fertequewtvaus"
  },
  {
   "stream_id": 1820185,
   "name": "US: NBC 9 (WTVA) TUPELO (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWTVAus"
+  "epg": "a:Playlist.fertequewtvaus"
  },
  {
   "stream_id": 1820524,
   "name": "US: NBC 10 (KTEN) ADA (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKTENus"
+  "epg": "a:Playlist.fertequektenus"
  },
  {
   "stream_id": 1820019,
   "name": "US: NBC 10 (KTEN) ADA (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKTENus"
+  "epg": "a:Playlist.fertequektenus"
  },
  {
   "stream_id": 1820557,
   "name": "US: NBC 10 (KTTC) ROCHESTER (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKTTCus"
+  "epg": "a:Playlist.fertequekttcus"
  },
  {
   "stream_id": 1820018,
   "name": "US: NBC 10 (KTTC) ROCHESTER (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKTTCus"
+  "epg": "a:Playlist.fertequekttcus"
  },
  {
   "stream_id": 1820562,
   "name": "US: NBC 10 (KTVE) EL DORADO (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKTVEus"
+  "epg": "a:Playlist.fertequektveus"
  },
  {
   "stream_id": 1819994,
   "name": "US: NBC 10 (KTVE) EL DORADO (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKTVEus"
+  "epg": "a:Playlist.fertequektveus"
  },
  {
   "stream_id": 1820491,
   "name": "US: NBC 10 (WALB) ALBANY (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWALBus"
+  "epg": "a:Playlist.fertequewalbus"
  },
  {
   "stream_id": 1820144,
   "name": "US: NBC 10 (WALB) ALBANY (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWALBus"
+  "epg": "a:Playlist.fertequewalbus"
  },
  {
   "stream_id": 1820287,
   "name": "US: NBC 10 (WAVY) HAMPTON ROADS (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWAVYus"
+  "epg": "a:Playlist.fertequewavyus"
  },
  {
   "stream_id": 1820074,
   "name": "US: NBC 10 (WAVY) NORFOLK/PORTSMOUTH/NEWPORT NEWS (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWAVYus"
+  "epg": "a:Playlist.fertequewavyus"
  },
  {
   "stream_id": 1820507,
   "name": "US: NBC 10 (WBIR) KNOXVILLE (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWBIRus"
+  "epg": "a:Playlist.fertequewbirus"
  },
  {
   "stream_id": 1819984,
   "name": "US: NBC 10 (WBIR) KNOXVILLE (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWBIRus"
+  "epg": "a:Playlist.fertequewbirus"
  },
  {
   "stream_id": 1820187,
@@ -4672,13 +4672,13 @@
   "stream_id": 1820498,
   "name": "US: NBC 10 (WGEM) QUINCY (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWGEMus"
+  "epg": "a:Playlist.fertequewgemus"
  },
  {
   "stream_id": 1820027,
   "name": "US: NBC 10 (WGEM-DT) QUINCY (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWGEMus"
+  "epg": "a:Playlist.fertequewgemus"
  },
  {
   "stream_id": 1820130,
@@ -4690,13 +4690,13 @@
   "stream_id": 1820560,
   "name": "US: NBC 10 (WILX) ONONDAGA (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWILXus"
+  "epg": "a:Playlist.fertequewilxus"
  },
  {
   "stream_id": 1820075,
   "name": "US: NBC 10 (WILX) ONONDAGA (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWILXus"
+  "epg": "a:Playlist.fertequewilxus"
  },
  {
   "stream_id": 1820128,
@@ -4708,133 +4708,133 @@
   "stream_id": 1820270,
   "name": "US: NBC 10 (WJAR) RHODE ISLAND (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWJARus"
+  "epg": "a:Playlist.fertequewjarus"
  },
  {
   "stream_id": 1820530,
   "name": "US: NBC 10 (WJAR) RHODE ISLAND (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWJARus"
+  "epg": "a:Playlist.fertequewjarus"
  },
  {
   "stream_id": 1820168,
   "name": "US: NBC 10 (WJAR) RHODE ISLAND (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWJARus"
+  "epg": "a:Playlist.fertequewjarus"
  },
  {
   "stream_id": 1820257,
   "name": "US: NBC 10 (WSLS) ROANOKE (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWSLSus"
+  "epg": "a:Playlist.fertequewslsus"
  },
  {
   "stream_id": 1820102,
   "name": "US: NBC 10 (WSLS) ROANOKE (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWSLSus"
+  "epg": "a:Playlist.fertequewslsus"
  },
  {
   "stream_id": 1820089,
   "name": "US: NBC 11 (KARE) MINNEAPOLIS (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKAREus"
+  "epg": "a:Playlist.fertequekareus"
  },
  {
   "stream_id": 1820244,
   "name": "US: NBC 11 (KARE) MINNEAPOLIS, MN (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKAREus"
+  "epg": "a:Playlist.fertequekareus"
  },
  {
   "stream_id": 1820522,
   "name": "US: NBC 11 (KCBD) LUBBOCK/TEXAS (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKCBDus"
+  "epg": "a:Playlist.fertequekcbdus"
  },
  {
   "stream_id": 1820143,
   "name": "US: NBC 11 (KCBD) LUBBOCK/TEXAS (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKCBDus"
+  "epg": "a:Playlist.fertequekcbdus"
  },
  {
   "stream_id": 1820506,
   "name": "US: NBC 11 (KKCO) GRAND JUNCTION (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKKCOus"
+  "epg": "a:Playlist.fertequekkcous"
  },
  {
   "stream_id": 1820156,
   "name": "US: NBC 11 (KKCO) GRAND JUNCTION (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKKCOus"
+  "epg": "a:Playlist.fertequekkcous"
  },
  {
   "stream_id": 1820131,
   "name": "US: NBC 11 (KNTV) CONCORD (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKNTVus"
+  "epg": "a:Playlist.fertequekntvus"
  },
  {
   "stream_id": 1820243,
   "name": "US: NBC 11 (KNTV) SAN FRANCISCO (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKNTVus"
+  "epg": "a:Playlist.fertequekntvus"
  },
  {
   "stream_id": 1820203,
   "name": "US: NBC 11 (KNTV) SAN FRANCISCO (S) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKNTVus"
+  "epg": "a:Playlist.fertequekntvus"
  },
  {
   "stream_id": 1819960,
   "name": "US: NBC 11 (KTVF) FAIRBANKS (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKTVFus"
+  "epg": "a:Playlist.fertequektvfus"
  },
  {
   "stream_id": 1820064,
   "name": "US: NBC 11 (KVLY) FARGO (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKVLYus"
+  "epg": "a:Playlist.fertequekvlyus"
  },
  {
   "stream_id": 1820249,
   "name": "US: NBC 11 (WBAL) BALTIMORE (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWBALus"
+  "epg": "a:Playlist.fertequewbalus"
  },
  {
   "stream_id": 1820504,
   "name": "US: NBC 11 (WBAL) BALTIMORE (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWBALus"
+  "epg": "a:Playlist.fertequewbalus"
  },
  {
   "stream_id": 1820116,
   "name": "US: NBC 11 (WBAL) BALTIMORE (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWBALus"
+  "epg": "a:Playlist.fertequewbalus"
  },
  {
   "stream_id": 1820126,
   "name": "US: NBC 11 (WPXI) PITTSBURGH (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWPXIus"
+  "epg": "a:Playlist.fertequewpxius"
  },
  {
   "stream_id": 1820278,
   "name": "US: NBC 11 (WXIA) ATLANTA (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWXIAus"
+  "epg": "a:Playlist.fertequewxiaus"
  },
  {
   "stream_id": 1820041,
   "name": "US: NBC 11 (WXIA) ATLANTA (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWXIAus"
+  "epg": "a:Playlist.fertequewxiaus"
  },
  {
   "stream_id": 1820527,
@@ -4852,19 +4852,19 @@
   "stream_id": 1820269,
   "name": "US: NBC 12 (KPNX) PHOENIX (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKPNXus"
+  "epg": "a:Playlist.fertequekpnxus"
  },
  {
   "stream_id": 1820091,
   "name": "US: NBC 12 (KPNX) PHOENIX (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKPNXus"
+  "epg": "a:Playlist.fertequekpnxus"
  },
  {
   "stream_id": 1820242,
   "name": "US: NBC 12 (KPNX) PHOENIX, AZ (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKPNXus"
+  "epg": "a:Playlist.fertequekpnxus"
  },
  {
   "stream_id": 1820157,
@@ -4876,43 +4876,43 @@
   "stream_id": 1820546,
   "name": "US: NBC 12 (KTVH) HELENA (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKTVHus"
+  "epg": "a:Playlist.fertequektvhus"
  },
  {
   "stream_id": 1819949,
   "name": "US: NBC 12 (KTVH) HELENA (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKTVHus"
+  "epg": "a:Playlist.fertequektvhus"
  },
  {
   "stream_id": 1820515,
   "name": "US: NBC 12 (WBOY) CLARKSBURG/WESTON (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWBOYus"
+  "epg": "a:Playlist.fertequewboyus"
  },
  {
   "stream_id": 1820155,
   "name": "US: NBC 12 (WICU) ERIE (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWICUus"
+  "epg": "a:Playlist.fertequewicuus"
  },
  {
   "stream_id": 1820510,
   "name": "US: NBC 12 (WJFW) RHINELANDER (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWJFWus"
+  "epg": "a:Playlist.fertequewjfwus"
  },
  {
   "stream_id": 1820178,
   "name": "US: NBC 12 (WJFW) WAUSAU (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWJFWus"
+  "epg": "a:Playlist.fertequewjfwus"
  },
  {
   "stream_id": 1819999,
   "name": "US: NBC 12 (WSFA) MONTGOMERY (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWSFAus"
+  "epg": "a:Playlist.fertequewsfaus"
  },
  {
   "stream_id": 1820286,
@@ -4942,37 +4942,37 @@
   "stream_id": 1820030,
   "name": "US: NBC 12 (WXII) GREENSBORO/HIGH POINT/WINSTON-SALEM (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWXIIus"
+  "epg": "a:Playlist.fertequewxiius"
  },
  {
   "stream_id": 1820509,
   "name": "US: NBC 13 (KCWY) CASPER/RIVERTON (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKCWYus"
+  "epg": "a:Playlist.fertequekcwyus"
  },
  {
   "stream_id": 1820043,
   "name": "US: NBC 13 (KCWY) CASPER/RIVERTON (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKCWYus"
+  "epg": "a:Playlist.fertequekcwyus"
  },
  {
   "stream_id": 1820043,
   "name": "US: NBC 13 (KCWY) CASPER/RIVERTON (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKCWYus"
+  "epg": "a:Playlist.fertequekcwyus"
  },
  {
   "stream_id": 1820545,
   "name": "US: NBC 13 (KECI) MISSOULA (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKECIus"
+  "epg": "a:Playlist.fertequekecius"
  },
  {
   "stream_id": 1820166,
   "name": "US: NBC 13 (KECI) MISSOULA (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKECIus"
+  "epg": "a:Playlist.fertequekecius"
  },
  {
   "stream_id": 1820121,
@@ -4984,43 +4984,43 @@
   "stream_id": 1820547,
   "name": "US: NBC 13 (KTVM) MONTANA (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKTVMus"
+  "epg": "a:Playlist.fertequektvmus"
  },
  {
   "stream_id": 1820011,
   "name": "US: NBC 13 (KTVM) MONTANA (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKTVMus"
+  "epg": "a:Playlist.fertequektvmus"
  },
  {
   "stream_id": 1820179,
   "name": "US: NBC 13 (KYMA) EL CENTRO (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSKYMAus"
+  "epg": "l:combined/NBCKYMADT2.us"
  },
  {
   "stream_id": 1820479,
   "name": "US: NBC 13 (KYMA) YUMA (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSKYMAus"
+  "epg": "l:combined/NBCKYMADT2.us"
  },
  {
   "stream_id": 1820076,
   "name": "US: NBC 13 (WEAU) EAU CLAIRE (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWEAUus"
+  "epg": "a:Playlist.fertequeweauus"
  },
  {
   "stream_id": 1820255,
   "name": "US: NBC 13 (WHO) DES MOINES (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWHOus"
+  "epg": "a:Playlist.fertequewhous"
  },
  {
   "stream_id": 1820152,
   "name": "US: NBC 13 (WHO) DES MOINES (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWHOus"
+  "epg": "a:Playlist.fertequewhous"
  },
  {
   "stream_id": 1820117,
@@ -5038,43 +5038,43 @@
   "stream_id": 1820499,
   "name": "US: NBC 13 (WREX) ROCKFORD (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWREXus"
+  "epg": "a:Playlist.fertequewrexus"
  },
  {
   "stream_id": 1819995,
   "name": "US: NBC 13 (WREX) ROCKFORD (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWREXus"
+  "epg": "a:Playlist.fertequewrexus"
  },
  {
   "stream_id": 1819972,
   "name": "US: NBC 13 (WRGX) DOTHAN (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCWWRGXus"
+  "epg": "l:combined/NBCWRGX.us"
  },
  {
   "stream_id": 1820475,
   "name": "US: NBC 13 (WRGX) DOTHAN (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCWWRGXus"
+  "epg": "l:combined/NBCWRGX.us"
  },
  {
   "stream_id": 1820153,
   "name": "US: NBC 13 (WRGX) DOTHAN (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCWWRGXus"
+  "epg": "l:combined/NBCWRGX.us"
  },
  {
   "stream_id": 1820262,
   "name": "US: NBC 13 (WTHR) INDIANAPOLIS (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWTHRus"
+  "epg": "a:Playlist.fertequewthrus"
  },
  {
   "stream_id": 1820109,
   "name": "US: NBC 13 (WTHR) INDIANAPOLIS (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWTHRus"
+  "epg": "a:Playlist.fertequewthrus"
  },
  {
   "stream_id": 1820267,
@@ -5092,55 +5092,55 @@
   "stream_id": 1820065,
   "name": "US: NBC 14 (WFIE) EVANSVILLE (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWFIEus"
+  "epg": "a:Playlist.fertequewfieus"
  },
  {
   "stream_id": 1820511,
   "name": "US: NBC 15 (WMTV) MADISON (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWMTVus"
+  "epg": "a:Playlist.fertequewmtvus"
  },
  {
   "stream_id": 1820191,
   "name": "US: NBC 15 (WMTV) MADISON (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWMTVus"
+  "epg": "a:Playlist.fertequewmtvus"
  },
  {
   "stream_id": 1820311,
   "name": "US: NBC 15 (WPMI) MOBILE/ALABAMA (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": ""
+  "epg": "a:Playlist.fertequewpmius"
  },
  {
   "stream_id": 1820190,
   "name": "US: NBC 15 (WPMI) MOBILE/ALABAMA (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": ""
+  "epg": "a:Playlist.fertequewpmius"
  },
  {
   "stream_id": 1820513,
   "name": "US: NBC 15 (WTAP) PARKERSBURG (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWTAPus"
+  "epg": "a:Playlist.fertequewtapus"
  },
  {
   "stream_id": 1820490,
   "name": "US: NBC 16 (KMTR) EUGENE (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKMTRus"
+  "epg": "a:Playlist.fertequekmtrus"
  },
  {
   "stream_id": 1820013,
   "name": "US: NBC 16 (KMTR) EUGENE (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKMTRus"
+  "epg": "a:Playlist.fertequekmtrus"
  },
  {
   "stream_id": 1820169,
   "name": "US: NBC 16 (KSAN) SAN ANGELO (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKSANus"
+  "epg": "a:Playlist.fertequeksanus"
  },
  {
   "stream_id": 1820492,
@@ -5158,37 +5158,37 @@
   "stream_id": 1820004,
   "name": "US: NBC 16 (WNDU) ELKHART (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWNDUus"
+  "epg": "a:Playlist.fertequewnduus"
  },
  {
   "stream_id": 1820500,
   "name": "US: NBC 16 (WNDU) SOUTH BEND (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWNDUus"
+  "epg": "a:Playlist.fertequewnduus"
  },
  {
   "stream_id": 1820503,
   "name": "US: NBC 16 (WPBI) LAFAYETTE (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgFOXWPBIus"
+  "epg": "l:combined/NBCWPBIDT2.us"
  },
  {
   "stream_id": 1820029,
   "name": "US: NBC 16 (WPBI-LD2) LAFAYETTE (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgFOXWPBIus"
+  "epg": "l:combined/NBCWPBIDT2.us"
  },
  {
   "stream_id": 1820482,
   "name": "US: NBC 17 (KGET) BAKERSFIELD (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKGETus"
+  "epg": "a:Playlist.fertequekgetus"
  },
  {
   "stream_id": 1820138,
   "name": "US: NBC 17 (KGET) BAKERSFIELD (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKGETus"
+  "epg": "a:Playlist.fertequekgetus"
  },
  {
   "stream_id": 1820520,
@@ -5206,79 +5206,79 @@
   "stream_id": 1820159,
   "name": "US: NBC 17 (KSNF) JOPLIN (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKSNFus"
+  "epg": "a:Playlist.fertequeksnfus"
  },
  {
   "stream_id": 1820496,
   "name": "US: NBC 17 (WAND) DECATUR (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWANDus"
+  "epg": "a:Playlist.fertequewandus"
  },
  {
   "stream_id": 1820090,
   "name": "US: NBC 17 (WAND) SPRINGFIELD (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWANDus"
+  "epg": "a:Playlist.fertequewandus"
  },
  {
   "stream_id": 1820540,
   "name": "US: NBC 18 (WETM) ELMIRA (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWETMus"
+  "epg": "a:Playlist.fertequewetmus"
  },
  {
   "stream_id": 1820534,
   "name": "US: NBC 18 (WHIZ) ZANESVILLE (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWHIZus"
+  "epg": "a:Playlist.fertequewhizus"
  },
  {
   "stream_id": 1820272,
   "name": "US: NBC 18 (WLEX) LEXINGTON (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWLEXus"
+  "epg": "a:Playlist.fertequewlexus"
  },
  {
   "stream_id": 1820477,
   "name": "US: NBC 18 (WLEX) LEXINGTON (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWLEXus"
+  "epg": "a:Playlist.fertequewlexus"
  },
  {
   "stream_id": 1820087,
   "name": "US: NBC 18 (WLEX) LEXINGTON (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWLEXus"
+  "epg": "a:Playlist.fertequewlexus"
  },
  {
   "stream_id": 1820037,
   "name": "US: NBC 20 (WBBH) FORT MYERS (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWBBHus"
+  "epg": "a:Playlist.fertequewbbhus"
  },
  {
   "stream_id": 1820541,
   "name": "US: NBC 20 (WBGH) BINGHAMTON (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWBGHus"
+  "epg": "a:Playlist.fertequewbghdtus"
  },
  {
   "stream_id": 1820150,
   "name": "US: NBC 20 (WBGH) BINGHAMTON (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWBGHus"
+  "epg": "a:Playlist.fertequewbghdtus"
  },
  {
   "stream_id": 1820529,
   "name": "US: NBC 21 (KNBN) RAPID CITY (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKNBNus"
+  "epg": "a:Playlist.fertequeknbnus"
  },
  {
   "stream_id": 1820017,
   "name": "US: NBC 21 (KNBN) RAPID CITY (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKNBNus"
+  "epg": "a:Playlist.fertequeknbnus"
  },
  {
   "stream_id": 1820549,
@@ -5296,25 +5296,25 @@
   "stream_id": 1820533,
   "name": "US: NBC 21 (KTVZ) BEND (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKTVZus"
+  "epg": "a:Playlist.fertequektvzus"
  },
  {
   "stream_id": 1820148,
   "name": "US: NBC 21 (KTVZ) BEND (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKTVZus"
+  "epg": "a:Playlist.fertequektvzus"
  },
  {
   "stream_id": 1820067,
   "name": "US: NBC 21 (WFMJ) YOUNGSTOWN (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWFMJus"
+  "epg": "a:Playlist.fertequewfmjus"
  },
  {
   "stream_id": 1820000,
   "name": "US: NBC 21 (WPTA) FORT WAYNE (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgABCWPTAus"
+  "epg": "l:combined/NBCWPTADT2.us"
  },
  {
   "stream_id": 1820045,
@@ -5326,7 +5326,7 @@
   "stream_id": 1820070,
   "name": "US: NBC 22 (WWLP) SPRINGFIELD (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWWLPus"
+  "epg": "a:Playlist.fertequewwlpus"
  },
  {
   "stream_id": 1820213,
@@ -5344,19 +5344,19 @@
   "stream_id": 1820141,
   "name": "US: NBC 23 (KNDO) YAKIMA (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKNDOus"
+  "epg": "a:Playlist.fertequekndous"
  },
  {
   "stream_id": 1820517,
   "name": "US: NBC 23 (KNDO) YAKIMA/PASCO/RICHLAND/KENNEWICK (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKNDOus"
+  "epg": "a:Playlist.fertequekndous"
  },
  {
   "stream_id": 1820526,
   "name": "US: NBC 23 (KVEO) HARLINGEN/WESLACO/BROWNSVILLE/MCALLEN (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKVEOus"
+  "epg": "a:Playlist.fertequekveous"
  },
  {
   "stream_id": 1820175,
@@ -5374,121 +5374,121 @@
   "stream_id": 1820505,
   "name": "US: NBC 24 (KSEE) FRESNO/VISALIA (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKSEEus"
+  "epg": "a:Playlist.fertequekseeus"
  },
  {
   "stream_id": 1820001,
   "name": "US: NBC 24 (KSEE) FRESNO/VISALIA (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKSEEus"
+  "epg": "a:Playlist.fertequekseeus"
  },
  {
   "stream_id": 1820254,
   "name": "US: NBC 24 (WNWO) TOLEDO (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWNWOus"
+  "epg": "a:Playlist.fertequewnwous"
  },
  {
   "stream_id": 1820171,
   "name": "US: NBC 24 (WNWO) TOLEDO (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWNWOus"
+  "epg": "a:Playlist.fertequewnwous"
  },
  {
   "stream_id": 1820497,
   "name": "US: NBC 25 (WEEK) PEORIA (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWEEKus"
+  "epg": "a:Playlist.fertequeweekus"
  },
  {
   "stream_id": 1820073,
   "name": "US: NBC 25 (WEEK) PEORIA (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWEEKus"
+  "epg": "a:Playlist.fertequeweekus"
  },
  {
   "stream_id": 1820561,
   "name": "US: NBC 25 (WEYI) FLINT/SAGINAW/BAY CITY (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": ""
+  "epg": "a:Playlist.fertequeweyius"
  },
  {
   "stream_id": 1819969,
   "name": "US: NBC 25 (WXXV) GULFPORT/BILOXI (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgFOXWXXVus"
+  "epg": "l:combined/NBCWXXVDT2.us"
  },
  {
   "stream_id": 1819989,
   "name": "US: NBC 25 (WXXV) GULFPORT/BILOXI (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgFOXWXXVus"
+  "epg": "l:combined/NBCWXXVDT2.us"
  },
  {
   "stream_id": 1820135,
   "name": "US: NBC 26 (WGBA) FOND DU LAC (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWGBAus"
+  "epg": "a:Playlist.fertequewgbaus"
  },
  {
   "stream_id": 1819976,
   "name": "US: NBC 26 (WGBA) GREEN BAY (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWGBAus"
+  "epg": "a:Playlist.fertequewgbaus"
  },
  {
   "stream_id": 1820512,
   "name": "US: NBC 26 (WGBA) GREEN BAY (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWGBAus"
+  "epg": "a:Playlist.fertequewgbaus"
  },
  {
   "stream_id": 1820172,
   "name": "US: NBC 27 (KSNT) TOPEKA (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKSNTus"
+  "epg": "a:Playlist.fertequeksntus"
  },
  {
   "stream_id": 1820068,
   "name": "US: NBC 28 (WBRE) WILKES-BARRE (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWBREus"
+  "epg": "a:Playlist.fertequewbreus"
  },
  {
   "stream_id": 1820519,
   "name": "US: NBC 29 (WVIR) CHARLOTTESVILLE (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWVIRus"
+  "epg": "a:Playlist.fertequewvirus"
  },
  {
   "stream_id": 1820012,
   "name": "US: NBC 29 (WVIR) CHARLOTTESVILLE (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWVIRus"
+  "epg": "a:Playlist.fertequewvirus"
  },
  {
   "stream_id": 1820554,
   "name": "US: NBC 30 (WGBC) MERIDIAN (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgFOXWGBCus"
+  "epg": "l:combined/NBCWGBCDT2.us"
  },
  {
   "stream_id": 1820033,
   "name": "US: NBC 30 (WGBC-DT2) MERIDIAN (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgFOXWGBCus"
+  "epg": "l:combined/NBCWGBCDT2.us"
  },
  {
   "stream_id": 1819992,
   "name": "US: NBC 30 (WVIT) HARTFORD (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWVITus"
+  "epg": "a:Playlist.fertequewvitdtus"
  },
  {
   "stream_id": 1820202,
   "name": "US: NBC 30 (WVIT) NEW BRITAIN (S) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWVITus"
+  "epg": "a:Playlist.fertequewvitdtus"
  },
  {
   "stream_id": 1820488,
@@ -5506,13 +5506,13 @@
   "stream_id": 1820096,
   "name": "US: NBC 32 (WMBF) MYRTLE BEACH (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWMBFus"
+  "epg": "a:Playlist.fertequewmbfdtus"
  },
  {
   "stream_id": 1820147,
   "name": "US: NBC 32 (WVLA) BATON ROUGE (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWVLAus"
+  "epg": "a:Playlist.fertequewvlaus"
  },
  {
   "stream_id": 1820556,
@@ -5524,49 +5524,49 @@
   "stream_id": 1820238,
   "name": "US: NBC 33 (WVLA) BATON ROUGE (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWVLAus"
+  "epg": "a:Playlist.fertequewvlaus"
  },
  {
   "stream_id": 1820564,
   "name": "US: NBC 33 (WVLA) BATON ROUGE (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWVLAus"
+  "epg": "a:Playlist.fertequewvlaus"
  },
  {
   "stream_id": 1820083,
   "name": "US: NBC 36 (KXAN) AUSTIN (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKXANus"
+  "epg": "a:Playlist.fertequekxanus"
  },
  {
   "stream_id": 1820251,
   "name": "US: NBC 36 (WCNC) CHARLOTTE (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWCNCus"
+  "epg": "a:Playlist.fertequewcncus"
  },
  {
   "stream_id": 1820237,
   "name": "US: NBC 36 (WCNC) CHARLOTTE (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWCNCus"
+  "epg": "a:Playlist.fertequewcncus"
  },
  {
   "stream_id": 1820101,
   "name": "US: NBC 36 (WCNC) CHARLOTTE (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWCNCus"
+  "epg": "a:Playlist.fertequewcncus"
  },
  {
   "stream_id": 1820082,
   "name": "US: NBC 38 (WLTZ) COLUMBUS (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWLTZus"
+  "epg": "a:Playlist.fertequewltzus"
  },
  {
   "stream_id": 1820008,
   "name": "US: NBC 39 (KNSD) SAN DIEGO (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKNSDus"
+  "epg": "a:Playlist.fertequeknsdus"
  },
  {
   "stream_id": 1820177,
@@ -5590,37 +5590,37 @@
   "stream_id": 1820024,
   "name": "US: NBC 40 (WTWC-DT) TALLAHASSEE (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWTWCus"
+  "epg": "a:Playlist.fertequewtwcus"
  },
  {
   "stream_id": 1820266,
   "name": "US: NBC 41 (KSHB) KANSAS CITY (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKSHBus"
+  "epg": "a:Playlist.fertequekshbus"
  },
  {
   "stream_id": 1820115,
   "name": "US: NBC 41 (KSHB) KANSAS CITY (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKSHBus"
+  "epg": "a:Playlist.fertequekshbus"
  },
  {
   "stream_id": 1820493,
   "name": "US: NBC 41 (WMGT) MACON (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWMGTus"
+  "epg": "a:Playlist.fertequewmgtus"
  },
  {
   "stream_id": 1820163,
   "name": "US: NBC 41 (WMGT) MACON (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWMGTus"
+  "epg": "a:Playlist.fertequewmgtus"
  },
  {
   "stream_id": 1820110,
   "name": "US: NBC 46 (KDLT) SIOUX FALLS (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKDLTus"
+  "epg": "a:Playlist.fertequekdltus"
  },
  {
   "stream_id": 1820160,
@@ -5632,43 +5632,43 @@
   "stream_id": 1820476,
   "name": "US: NBC 48 (WAFF) HUNTSVILLE (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWAFFus"
+  "epg": "a:Playlist.fertequewaffus"
  },
  {
   "stream_id": 1820106,
   "name": "US: NBC 48 (WAFF) HUNTSVILLE (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWAFFus"
+  "epg": "a:Playlist.fertequewaffus"
  },
  {
   "stream_id": 1820233,
   "name": "US: NBC 51 (KNWA) FORT SMITH (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKNWAus"
+  "epg": "a:Playlist.fertequeknwaus"
  },
  {
   "stream_id": 1820481,
   "name": "US: NBC 51 (KNWA) FORT SMITH (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKNWAus"
+  "epg": "a:Playlist.fertequeknwaus"
  },
  {
   "stream_id": 1820188,
   "name": "US: NBC 51 (KNWA) FORT SMITH (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKNWAus"
+  "epg": "a:Playlist.fertequeknwaus"
  },
  {
   "stream_id": 1820521,
   "name": "US: NBC 56 (KETK) JACKSONVILLE (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKETKus"
+  "epg": "a:Playlist.fertequeketkus"
  },
  {
   "stream_id": 1819997,
   "name": "US: NBC 56 (KETK) JACKSONVILLE (H) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKETKus"
+  "epg": "a:Playlist.fertequeketkus"
  },
  {
   "stream_id": 1820295,
@@ -5680,67 +5680,67 @@
   "stream_id": 1820296,
   "name": "US: CHARLESTON, WV WSAZ NBC 3 (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWSAZus"
+  "epg": "a:Playlist.fertequewsazus"
  },
  {
   "stream_id": 1820298,
   "name": "US: FORT MYERS, FL WBBH NBC 20 (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWBBHus"
+  "epg": "a:Playlist.fertequewbbhus"
  },
  {
   "stream_id": 1820299,
   "name": "US: GREENSBORO, NC WXII NBC 12 (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWXIIus"
+  "epg": "a:Playlist.fertequewxiius"
  },
  {
   "stream_id": 1820300,
   "name": "US: KNOXVILLE, TN WBIR NBC 10 (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWBIRus"
+  "epg": "a:Playlist.fertequewbirus"
  },
  {
   "stream_id": 1820301,
   "name": "US: LANSING, MI WILX NBC 10 (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWILXus"
+  "epg": "a:Playlist.fertequewilxus"
  },
  {
   "stream_id": 1820302,
   "name": "US: LINCOLN, NE KSNB NBC 4 (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKSNBus"
+  "epg": "a:Playlist.fertequeksnbus"
  },
  {
   "stream_id": 1820303,
   "name": "US: LITTLE ROCK, AR KARK NBC 4 (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKARKus"
+  "epg": "a:Playlist.fertequekarkus"
  },
  {
   "stream_id": 1820304,
   "name": "US: LOUISVILLE, KY WAVE NBC 3 (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWAVEus"
+  "epg": "a:Playlist.fertequewaveus"
  },
  {
   "stream_id": 1820305,
   "name": "US: LUBBOCK, TX KCBD NBC 11 (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKCBDus"
+  "epg": "a:Playlist.fertequekcbdus"
  },
  {
   "stream_id": 1820306,
   "name": "US: MACON, GA WMGT NBC 41 (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWMGTus"
+  "epg": "a:Playlist.fertequewmgtus"
  },
  {
   "stream_id": 1820307,
   "name": "US: MADISON, WI WMTV NBC 15 (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWMTVus"
+  "epg": "a:Playlist.fertequewmtvus"
  },
  {
   "stream_id": 1820308,
@@ -5752,31 +5752,31 @@
   "stream_id": 1820310,
   "name": "US: MISSOULA, MT KECI NBC 13 (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKECIus"
+  "epg": "a:Playlist.fertequekecius"
  },
  {
   "stream_id": 1820312,
   "name": "US: MONTEREY, CA KSBW NBC 8 (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKSBWus"
+  "epg": "a:Playlist.fertequeksbwus"
  },
  {
   "stream_id": 1820313,
   "name": "US: MONTGOMERY, AL WSFA NBC 12 (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWSFAus"
+  "epg": "a:Playlist.fertequewsfaus"
  },
  {
   "stream_id": 1820314,
   "name": "US: MYRTLE BEACH, SC WMBF NBC 32 (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWMBFus"
+  "epg": "a:Playlist.fertequewmbfdtus"
  },
  {
   "stream_id": 1820377,
   "name": "US: NBC (KARE) MINNEAPOLIS, MN (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKAREus"
+  "epg": "a:Playlist.fertequekareus"
  },
  {
   "stream_id": 1820402,
@@ -5788,19 +5788,19 @@
   "stream_id": 1820393,
   "name": "US: NBC (KBJR) ST. DULUTH, MN (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKBJRus"
+  "epg": "a:Playlist.fertequekbjrus"
  },
  {
   "stream_id": 1820419,
   "name": "US: NBC (KCEN) EDDY, TX (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKCENus"
+  "epg": "a:Playlist.fertequekcenus"
  },
  {
   "stream_id": 1820425,
   "name": "US: NBC (KCRA) SACRAMENTO, CA (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKCRAus"
+  "epg": "a:Playlist.fertequekcraus"
  },
  {
   "stream_id": 1820455,
@@ -5812,25 +5812,25 @@
   "stream_id": 1820395,
   "name": "US: NBC (KDLT) SIOUX FALLS, SD (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKDLTus"
+  "epg": "a:Playlist.fertequekdltus"
  },
  {
   "stream_id": 1820446,
   "name": "US: NBC (KFDX) JOHNSTOWN, PA (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKFDXus"
+  "epg": "a:Playlist.fertequekfdxus"
  },
  {
   "stream_id": 1820445,
   "name": "US: NBC (KFDX) WICHITA FALLS, TX (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKFDXus"
+  "epg": "a:Playlist.fertequekfdxus"
  },
  {
   "stream_id": 1820416,
   "name": "US: NBC (KGWN) CHEYENNE, WY (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSKGWNus"
+  "epg": "l:combined/NBCKGWNDT2.us"
  },
  {
   "stream_id": 1820284,
@@ -5848,43 +5848,43 @@
   "stream_id": 1820412,
   "name": "US: NBC (KHQ) SPOKANE, WA (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKHQus"
+  "epg": "a:Playlist.fertequekhqus"
  },
  {
   "stream_id": 1820375,
   "name": "US: NBC (KING) SEATTLE, WA (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKINGus"
+  "epg": "a:Playlist.fertequekingus"
  },
  {
   "stream_id": 1820415,
   "name": "US: NBC (KJRH) TULSA, OK (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKJRHus"
+  "epg": "a:Playlist.fertequekjrhus"
  },
  {
   "stream_id": 1820438,
   "name": "US: NBC (KMIR) PALM DESERT, CALIFORNIA (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKMIRus"
+  "epg": "a:Playlist.fertequekmirus"
  },
  {
   "stream_id": 1820420,
   "name": "US: NBC (KNBC) LOS ANGELES, CA (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKNBCus"
+  "epg": "a:Playlist.fertequeknbcus"
  },
  {
   "stream_id": 1820406,
   "name": "US: NBC (KNSD) SAN DIEGO, CA (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKNSDus"
+  "epg": "a:Playlist.fertequeknsdus"
  },
  {
   "stream_id": 1820379,
   "name": "US: NBC (KNTV) BAY AREA, CA (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKNTVus"
+  "epg": "a:Playlist.fertequekntvus"
  },
  {
   "stream_id": 1820434,
@@ -5896,13 +5896,13 @@
   "stream_id": 1820370,
   "name": "US: NBC (KOB) ALBUQUERQUE, NM (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKOBus"
+  "epg": "a:Playlist.fertequekobus"
  },
  {
   "stream_id": 1820367,
   "name": "US: NBC (KPNX) PHOENIX, AZ (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKPNXus"
+  "epg": "a:Playlist.fertequekpnxus"
  },
  {
   "stream_id": 1819975,
@@ -5920,19 +5920,19 @@
   "stream_id": 1820411,
   "name": "US: NBC (KPVI) POCATELLO, ID (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKPVIus"
+  "epg": "a:Playlist.fertequekpvius"
  },
  {
   "stream_id": 1820413,
   "name": "US: NBC (KSAN) ABILENE, TX (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKSANus"
+  "epg": "a:Playlist.fertequeksanus"
  },
  {
   "stream_id": 1820397,
   "name": "US: NBC (KSHB) KANSAS CITY, MO (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKSHBus"
+  "epg": "a:Playlist.fertequekshbus"
  },
  {
   "stream_id": 1820283,
@@ -5950,43 +5950,43 @@
   "stream_id": 1820449,
   "name": "US: NBC (KSNB) WEST HASTINGS, NE (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKSNBus"
+  "epg": "a:Playlist.fertequeksnbus"
  },
  {
   "stream_id": 1820550,
   "name": "US: NBC (KSNF) JOPLIN-PITTSBURG (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKSNFus"
+  "epg": "a:Playlist.fertequeksnfus"
  },
  {
   "stream_id": 1820404,
   "name": "US: NBC (KSNT) TOPEKA, KS (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKSNTus"
+  "epg": "a:Playlist.fertequeksntus"
  },
  {
   "stream_id": 1820400,
   "name": "US: NBC (KSNV) LAS VEGAS, NV (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKSNVus"
+  "epg": "a:Playlist.fertequeksnvus"
  },
  {
   "stream_id": 1820405,
   "name": "US: NBC (KSNW) WICHITA, KS (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKSNWus"
+  "epg": "a:Playlist.fertequeksnwus"
  },
  {
   "stream_id": 1820454,
   "name": "US: NBC (KSTS) TELEMUNDO (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgkstsus"
+  "epg": "a:Playlist.fertequekstsus"
  },
  {
   "stream_id": 1820390,
   "name": "US: NBC (KTAL) SHREVEPORT, LA (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKTALus"
+  "epg": "a:Playlist.fertequektalus"
  },
  {
   "stream_id": 1820459,
@@ -5998,19 +5998,19 @@
   "stream_id": 1820360,
   "name": "US: NBC (KTSM) EL PASO, TX (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKTSMus"
+  "epg": "a:Playlist.fertequektsmus"
  },
  {
   "stream_id": 1820285,
   "name": "US: NBC (KTUU) ANCHORAGE (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKTUUus"
+  "epg": "a:Playlist.fertequektuuus"
  },
  {
   "stream_id": 1820403,
   "name": "US: NBC (KTUU) ANCHORAGE, AK (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKTUUus"
+  "epg": "a:Playlist.fertequektuuus"
  },
  {
   "stream_id": 1820451,
@@ -6022,7 +6022,7 @@
   "stream_id": 1820376,
   "name": "US: NBC (KUSA) DENVER, CO (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKUSAus"
+  "epg": "a:Playlist.fertequekusaus"
  },
  {
   "stream_id": 1820463,
@@ -6040,19 +6040,19 @@
   "stream_id": 1820394,
   "name": "US: NBC (KVLY) FARGO, ND (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKVLYus"
+  "epg": "a:Playlist.fertequekvlyus"
  },
  {
   "stream_id": 1820436,
   "name": "US: NBC (KWWL) WATERLOO, IA (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKWWLus"
+  "epg": "a:Playlist.fertequekwwlus"
  },
  {
   "stream_id": 1820361,
   "name": "US: NBC (KXAN) AUSTIN, TX (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKXANus"
+  "epg": "a:Playlist.fertequekxanus"
  },
  {
   "stream_id": 1820353,
@@ -6064,7 +6064,7 @@
   "stream_id": 1820382,
   "name": "US: NBC (KYTV) SPRINGFIELD, MO (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKYTVus"
+  "epg": "a:Playlist.fertequekytvdtus"
  },
  {
   "stream_id": 1820433,
@@ -6076,31 +6076,31 @@
   "stream_id": 1820435,
   "name": "US: NBC (WAVE) LOUISVILLE, KY (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWAVEus"
+  "epg": "a:Playlist.fertequewaveus"
  },
  {
   "stream_id": 1820407,
   "name": "US: NBC (WAVY) ST. PORTSMOUTH, VA (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWAVYus"
+  "epg": "a:Playlist.fertequewavyus"
  },
  {
   "stream_id": 1820380,
   "name": "US: NBC (WBAL) BALTIMORE, MD (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWBALus"
+  "epg": "a:Playlist.fertequewbalus"
  },
  {
   "stream_id": 1820417,
   "name": "US: NBC (WBBH) FORT MYERS, FL (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWBBHus"
+  "epg": "a:Playlist.fertequewbbhus"
  },
  {
   "stream_id": 1820399,
   "name": "US: NBC (WBRE) ST. WILKES-BARRE, PA (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWBREus"
+  "epg": "a:Playlist.fertequewbreus"
  },
  {
   "stream_id": 1820364,
@@ -6124,25 +6124,25 @@
   "stream_id": 1820424,
   "name": "US: NBC (WCBD) MOUNT PLEASANT, SC (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWCBDus"
+  "epg": "a:Playlist.fertequewcbdus"
  },
  {
   "stream_id": 1820409,
   "name": "US: NBC (WCMH) COLUMBUS, OH (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWCMHus"
+  "epg": "a:Playlist.fertequewcmhus"
  },
  {
   "stream_id": 1820352,
   "name": "US: NBC (WCNC) CHARLOTTE (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWCNCus"
+  "epg": "a:Playlist.fertequewcncus"
  },
  {
   "stream_id": 1820366,
   "name": "US: NBC (WCSH) PORTLAND, ME (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWCSHus"
+  "epg": "a:Playlist.fertequewcshus"
  },
  {
   "stream_id": 1820414,
@@ -6154,49 +6154,49 @@
   "stream_id": 1820374,
   "name": "US: NBC (WDIV) DETROIT, MI (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWDIVus"
+  "epg": "a:Playlist.fertequewdivus"
  },
  {
   "stream_id": 1820423,
   "name": "US: NBC (WDSU) NEW ORLEANS, LA (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWDSUus"
+  "epg": "a:Playlist.fertequewdsuus"
  },
  {
   "stream_id": 1820427,
   "name": "US: NBC (WDTN) DAYTON, OH (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWDTNus"
+  "epg": "a:Playlist.fertequewdtnus"
  },
  {
   "stream_id": 1820388,
   "name": "US: NBC (WEAU) EAU CLAIRE, WI (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWEAUus"
+  "epg": "a:Playlist.fertequeweauus"
  },
  {
   "stream_id": 1820398,
   "name": "US: NBC (WESH) WINTER PARK, FL (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWESHus"
+  "epg": "a:Playlist.fertequeweshus"
  },
  {
   "stream_id": 1820358,
   "name": "US: NBC (WFLA) TAMPA, FL (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWFLAus"
+  "epg": "a:Playlist.fertequewflaus"
  },
  {
   "stream_id": 1820386,
   "name": "US: NBC (WFMJ) YOUNGSTOWN, OH (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWFMJus"
+  "epg": "a:Playlist.fertequewfmjus"
  },
  {
   "stream_id": 1820401,
   "name": "US: NBC (WGAL) LANCASTER, PA (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWGALus"
+  "epg": "a:Playlist.fertequewgalus"
  },
  {
   "stream_id": 1820373,
@@ -6208,55 +6208,55 @@
   "stream_id": 1820365,
   "name": "US: NBC (WHEC) ROCHESTER, NY (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWHECus"
+  "epg": "a:Playlist.fertequewhecus"
  },
  {
   "stream_id": 1820357,
   "name": "US: NBC (WHO) DES MOINES, IA (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWHOus"
+  "epg": "a:Playlist.fertequewhous"
  },
  {
   "stream_id": 1820426,
   "name": "US: NBC (WICU) ST. ERIE, PA (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWICUus"
+  "epg": "a:Playlist.fertequewicuus"
  },
  {
   "stream_id": 1820389,
   "name": "US: NBC (WIS) COLUMBIA, SC (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWISus"
+  "epg": "a:Playlist.fertequewisus"
  },
  {
   "stream_id": 1820538,
   "name": "US: NBC (WITN) WASHINGTON (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWITNus"
+  "epg": "a:Playlist.fertequewitnus"
  },
  {
   "stream_id": 1820428,
   "name": "US: NBC (WITN) WASHINGTON, NC (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWITNus"
+  "epg": "a:Playlist.fertequewitnus"
  },
  {
   "stream_id": 1820418,
   "name": "US: NBC (WKYC) CLEVELAND, OH (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWKYCus"
+  "epg": "a:Playlist.fertequewkycus"
  },
  {
   "stream_id": 1820441,
   "name": "US: NBC (WLBZ) BANGOR, ME (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWLBZus"
+  "epg": "a:Playlist.fertequewlbzus"
  },
  {
   "stream_id": 1820383,
   "name": "US: NBC (WLTZ) COLUMBUS, GA (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWLTZus"
+  "epg": "a:Playlist.fertequewltzus"
  },
  {
   "stream_id": 1820363,
@@ -6274,7 +6274,7 @@
   "stream_id": 1820448,
   "name": "US: NBC (WMBF) MYRTLE BEACH, SC (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWMBFus"
+  "epg": "a:Playlist.fertequewmbfdtus"
  },
  {
   "stream_id": 1820349,
@@ -6304,7 +6304,7 @@
   "stream_id": 1820450,
   "name": "US: NBC (WNWO) TOLEDO, OH (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWNWOus"
+  "epg": "a:Playlist.fertequewnwous"
  },
  {
   "stream_id": 1820430,
@@ -6316,37 +6316,37 @@
   "stream_id": 1820359,
   "name": "US: NBC (WOAI) SAN ANTONIO, TX (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWOAIus"
+  "epg": "a:Playlist.fertequewoaius"
  },
  {
   "stream_id": 1820392,
   "name": "US: NBC (WOOD) GRAND RAPIDS, MI (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWOODus"
+  "epg": "a:Playlist.fertequewoodus"
  },
  {
   "stream_id": 1820372,
   "name": "US: NBC (WPTV) WEST PALM BEACH, FL (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWPTVus"
+  "epg": "a:Playlist.fertequewptvus"
  },
  {
   "stream_id": 1820387,
   "name": "US: NBC (WPXI) PITTSBURGH, PA (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWPXIus"
+  "epg": "a:Playlist.fertequewpxius"
  },
  {
   "stream_id": 1820356,
   "name": "US: NBC (WRC) WASHINGTON DC (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWRCus"
+  "epg": "a:Playlist.fertequewrcus"
  },
  {
   "stream_id": 1820422,
   "name": "US: NBC (WRCB) CHATTANOOGA, TN (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWRCBus"
+  "epg": "a:Playlist.fertequewrcbus"
  },
  {
   "stream_id": 1820464,
@@ -6358,25 +6358,25 @@
   "stream_id": 1820439,
   "name": "US: NBC (WSAV) SAVANNAH, GA (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWSAVus"
+  "epg": "a:Playlist.fertequewsavus"
  },
  {
   "stream_id": 1820391,
   "name": "US: NBC (WSFA) MONTGOMERY, AL (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWSFAus"
+  "epg": "a:Playlist.fertequewsfaus"
  },
  {
   "stream_id": 1820408,
   "name": "US: NBC (WSLS) ROANOKE, VA (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWSLSus"
+  "epg": "a:Playlist.fertequewslsus"
  },
  {
   "stream_id": 1820431,
   "name": "US: NBC (WSMV) NASHVILLE, TN (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWSMVus"
+  "epg": "a:Playlist.fertequewsmvus"
  },
  {
   "stream_id": 1820453,
@@ -6388,13 +6388,13 @@
   "stream_id": 1820442,
   "name": "US: NBC (WSTM) SYRACUSE, NY (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWSTMus"
+  "epg": "a:Playlist.fertequewstmus"
  },
  {
   "stream_id": 1820429,
   "name": "US: NBC (WTHR) INDIANAPOLIS, IN (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWTHRus"
+  "epg": "a:Playlist.fertequewthrus"
  },
  {
   "stream_id": 1820432,
@@ -6406,7 +6406,7 @@
   "stream_id": 1820378,
   "name": "US: NBC (WTMJ) MILWAUKEE, WI (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWTMJus"
+  "epg": "a:Playlist.fertequewtmjus"
  },
  {
   "stream_id": 1820462,
@@ -6424,13 +6424,13 @@
   "stream_id": 1820437,
   "name": "US: NBC (WTWC) TALLAHASSEE, FL (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWTWCus"
+  "epg": "a:Playlist.fertequewtwcus"
  },
  {
   "stream_id": 1820362,
   "name": "US: NBC (WVIT) WEST HARTFORD, CT (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWVITus"
+  "epg": "a:Playlist.fertequewvitdtus"
  },
  {
   "stream_id": 1820421,
@@ -6448,7 +6448,7 @@
   "stream_id": 1820440,
   "name": "US: NBC (WWLP) SPRINGFIELD, MA (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWWLPus"
+  "epg": "a:Playlist.fertequewwlpus"
  },
  {
   "stream_id": 1820456,
@@ -6460,19 +6460,19 @@
   "stream_id": 1820350,
   "name": "US: NBC (WXIA) ATLANTA (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWXIAus"
+  "epg": "a:Playlist.fertequewxiaus"
  },
  {
   "stream_id": 1820447,
   "name": "US: NBC (WXII) WINSTON-SALEM, NC (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWXIIus"
+  "epg": "a:Playlist.fertequewxiius"
  },
  {
   "stream_id": 1820369,
   "name": "US: NBC (WYFF) GREENVILLE/SPARTANBURG/ASHEVILLE/ANDERSON (D) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWYFFus"
+  "epg": "a:Playlist.fertequewyffus"
  },
  {
   "stream_id": 1820452,
@@ -6484,13 +6484,13 @@
   "stream_id": 1820325,
   "name": "US: NEW ORLEANS, LA WDSU NBC 6 (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWDSUus"
+  "epg": "a:Playlist.fertequewdsuus"
  },
  {
   "stream_id": 1820326,
   "name": "US: PADUCAH, KY WPSD NBC 6 (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWPSDus"
+  "epg": "a:Playlist.fertequewpsdus"
  },
  {
   "stream_id": 1820327,
@@ -6502,115 +6502,115 @@
   "stream_id": 1820328,
   "name": "US: PITTSBURGH, PA WPXI NBC 11 (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWPXIus"
+  "epg": "a:Playlist.fertequewpxius"
  },
  {
   "stream_id": 1820329,
   "name": "US: PORTLAND, OR KGW NBC 8 (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgkgwus"
+  "epg": "a:Playlist.fertequekgwus"
  },
  {
   "stream_id": 1820330,
   "name": "US: ROCHESTER, NY WHEC NBC 10 (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWHECus"
+  "epg": "a:Playlist.fertequewhecus"
  },
  {
   "stream_id": 1820331,
   "name": "US: SAN ANTONIO, TX WOAI NBC 4 (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWOAIus"
+  "epg": "a:Playlist.fertequewoaius"
  },
  {
   "stream_id": 1820332,
   "name": "US: SAVANNAH, GA WSAV NBC 3 (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWSAVus"
+  "epg": "a:Playlist.fertequewsavus"
  },
  {
   "stream_id": 1820333,
   "name": "US: SEATTLE, WA KING NBC 5 (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKINGus"
+  "epg": "a:Playlist.fertequekingus"
  },
  {
   "stream_id": 1820335,
   "name": "US: SIOUX FALLS, SD KDLT NBC 46 (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKDLTus"
+  "epg": "a:Playlist.fertequekdltus"
  },
  {
   "stream_id": 1820336,
   "name": "US: SPOKANE, WA KHQ NBC 6 (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKHQus"
+  "epg": "a:Playlist.fertequekhqus"
  },
  {
   "stream_id": 1820337,
   "name": "US: SPRINGFIELD, MA WWLP NBC 22 (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWWLPus"
+  "epg": "a:Playlist.fertequewwlpus"
  },
  {
   "stream_id": 1820338,
   "name": "US: SPRINGFIELD, MO KYTV NBC 3 (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKYTVus"
+  "epg": "a:Playlist.fertequekytvdtus"
  },
  {
   "stream_id": 1820339,
   "name": "US: SYRACUSE, NY WSTM NBC 3 (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWSTMus"
+  "epg": "a:Playlist.fertequewstmus"
  },
  {
   "stream_id": 1820340,
   "name": "US: TAMPA, FL WFLA NBC 8 (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWFLAus"
+  "epg": "a:Playlist.fertequewflaus"
  },
  {
   "stream_id": 1820342,
   "name": "US: TRAVERSE CITY, MI WPBN NBC 7 (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWPBNus"
+  "epg": "a:Playlist.fertequewpbnus"
  },
  {
   "stream_id": 1820343,
   "name": "US: TYLER, TX KETK NBC 56 (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKETKus"
+  "epg": "a:Playlist.fertequeketkus"
  },
  {
   "stream_id": 1820344,
   "name": "US: WACO, TX KCEN NBC 6 (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKCENus"
+  "epg": "a:Playlist.fertequekcenus"
  },
  {
   "stream_id": 1820345,
   "name": "US: WAUSAU, WI WJFW NBC 12 (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWJFWus"
+  "epg": "a:Playlist.fertequewjfwus"
  },
  {
   "stream_id": 1820346,
   "name": "US: WICHITA, KS KSNW NBC 3 (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCKSNWus"
+  "epg": "a:Playlist.fertequeksnwus"
  },
  {
   "stream_id": 1820347,
   "name": "US: WILKES BARRE, PA WBRE NBC 28 (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWBREus"
+  "epg": "a:Playlist.fertequewbreus"
  },
  {
   "stream_id": 1820348,
   "name": "US: YOUNGSTOWN, OH WFMJ NBC 21 (A) ᴿᴬᵂ",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWFMJus"
+  "epg": "a:Playlist.fertequewfmjus"
  },
  {
   "stream_id": 890808,
@@ -6718,7 +6718,7 @@
   "stream_id": 429520,
   "name": "US: FOX (KABB) SAN ANTONIO",
   "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgFOXKABBus"
+  "epg": "a:Playlist.fertequekabbus"
  },
  {
   "stream_id": 429519,
@@ -6730,13 +6730,13 @@
   "stream_id": 429518,
   "name": "US: FOX (KBSI) PADUCAH",
   "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgFOXKBSIus"
+  "epg": "a:Playlist.fertequekbsius"
  },
  {
   "stream_id": 429517,
   "name": "US: FOX (KDSM) DES MOINES",
   "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgFOXKDSMus"
+  "epg": "a:Playlist.fertequekdsmus"
  },
  {
   "stream_id": 429516,
@@ -6748,13 +6748,13 @@
   "stream_id": 429515,
   "name": "US: FOX (KFXA) CEDAR RAPIDS",
   "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": ""
+  "epg": "a:Playlist.iptvepgkfxaus"
  },
  {
   "stream_id": 429514,
   "name": "US: FOX (KFXL) LINCOLN",
   "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgFOXKFXLus"
+  "epg": "a:Playlist.fertequekfxlus"
  },
  {
   "stream_id": 429513,
@@ -6778,13 +6778,13 @@
   "stream_id": 429510,
   "name": "US: FOX (KPTM) OMAHA",
   "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgFOXKPTMus"
+  "epg": "a:Playlist.fertequekptmus"
  },
  {
   "stream_id": 429510,
   "name": "US: FOX (KPTM) OMAHA",
   "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgFOXKPTMus"
+  "epg": "a:Playlist.fertequekptmus"
  },
  {
   "stream_id": 429508,
@@ -6796,7 +6796,7 @@
   "stream_id": 429507,
   "name": "US: FOX (KRXI) RENO",
   "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgFOXKRXIus"
+  "epg": "a:Playlist.fertequekrxius"
  },
  {
   "stream_id": 429506,
@@ -6808,7 +6808,7 @@
   "stream_id": 429505,
   "name": "US: FOX (KSCC) CORPCHRISTI",
   "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgFOXKSCCus"
+  "epg": "a:Playlist.fertequeksccus"
  },
  {
   "stream_id": 429504,
@@ -6826,13 +6826,13 @@
   "stream_id": 429502,
   "name": "US: FOX (WDKY) LEXINGTON",
   "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgFOXWDKYus"
+  "epg": "a:Playlist.fertequewdkyus"
  },
  {
   "stream_id": 429501,
   "name": "US: FOX (WEMT) TRI-CITIES",
   "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgFOXWEMTus"
+  "epg": "a:Playlist.fertequewemtus"
  },
  {
   "stream_id": 429500,
@@ -6844,7 +6844,7 @@
   "stream_id": 429497,
   "name": "US: FOX (WGXA) MACON",
   "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgFOXWGXAus"
+  "epg": "a:Playlist.fertequewgxaus"
  },
  {
   "stream_id": 429496,
@@ -6855,13 +6855,14 @@
  {
   "stream_id": 429495,
   "name": "US: FOX (WVAH) CHARLESTON",
-  "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ"
+  "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
+  "epg": "a:Playlist.fertequewvahus"
  },
  {
   "stream_id": 429494,
   "name": "US: FOX (WZTV) NASHVILLE",
   "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgFOXWZTVus"
+  "epg": "a:Playlist.fertequewztvus"
  },
  {
   "stream_id": 429467,
@@ -6879,7 +6880,7 @@
   "stream_id": 429468,
   "name": "US: FOX 2 (KHON) HONOLULU",
   "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgFOXKHONus"
+  "epg": "a:Playlist.fertequekhonus"
  },
  {
   "stream_id": 429335,
@@ -6897,7 +6898,7 @@
   "stream_id": 411635,
   "name": "US: FOX 4 BILLINGS MT (KHMT)",
   "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgFOXKHMTus"
+  "epg": "a:Playlist.fertequekhmtus"
  },
  {
   "stream_id": 411634,
@@ -6921,25 +6922,25 @@
   "stream_id": 429403,
   "name": "US: FOX 5 (WTTG) WASHINGTON",
   "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgFOXWTTGus"
+  "epg": "a:Playlist.fertequewttgus"
  },
  {
   "stream_id": 429334,
   "name": "US: FOX 5 HD [SAN DIEGO]",
   "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgFOXKSWBus"
+  "epg": "a:Playlist.fertequekswbdtus"
  },
  {
   "stream_id": 429334,
   "name": "US: FOX 5 HD [SAN DIEGO]",
   "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgFOXKSWBus"
+  "epg": "a:Playlist.fertequekswbdtus"
  },
  {
   "stream_id": 429332,
   "name": "US: FOX 5 HD [LAS VEGAS]",
   "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgFOXKVVUus"
+  "epg": "a:Playlist.fertequekvvuus"
  },
  {
   "stream_id": 429331,
@@ -6969,7 +6970,7 @@
   "stream_id": 429376,
   "name": "US: FOX 7 (KTBC) ATIN",
   "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgFOXKTBCus"
+  "epg": "a:Playlist.fertequektbcus"
  },
  {
   "stream_id": 429375,
@@ -6987,7 +6988,7 @@
   "stream_id": 429374,
   "name": "US: FOX 8 (WGHP) HIGH POINT",
   "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgFOXWGHPus"
+  "epg": "a:Playlist.fertequewghpdtus"
  },
  {
   "stream_id": 429373,
@@ -7011,13 +7012,13 @@
   "stream_id": 429370,
   "name": "US: FOX 9 (KNIN) CALDWELL",
   "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgFOXKNINus"
+  "epg": "a:Playlist.fertequekninus"
  },
  {
   "stream_id": 429370,
   "name": "US: FOX 9 (KNIN) CALDWELL",
   "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgFOXKNINus"
+  "epg": "a:Playlist.fertequekninus"
  },
  {
   "stream_id": 429328,
@@ -7041,13 +7042,13 @@
   "stream_id": 429491,
   "name": "US: FOX 11 (KRXI) RENO",
   "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgFOXKRXIus"
+  "epg": "a:Playlist.fertequekrxius"
  },
  {
   "stream_id": 429491,
   "name": "US: FOX 11 (KRXI) RENO",
   "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgFOXKRXIus"
+  "epg": "a:Playlist.fertequekrxius"
  },
  {
   "stream_id": 429489,
@@ -7064,7 +7065,8 @@
  {
   "stream_id": 429487,
   "name": "US: FOX 11 (WVAH) CHARLESTON",
-  "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ"
+  "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
+  "epg": "a:Playlist.fertequewvahus"
  },
  {
   "stream_id": 429486,
@@ -7076,7 +7078,7 @@
   "stream_id": 429484,
   "name": "US: FOX 13 (KCPQ) TACOMA",
   "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgFOXKCPQus"
+  "epg": "a:Playlist.fertequekcpqus"
  },
  {
   "stream_id": 429483,
@@ -7100,13 +7102,13 @@
   "stream_id": 429323,
   "name": "US: FOX 13 HD [SEATTLE]",
   "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgFOXKCPQus"
+  "epg": "a:Playlist.fertequekcpqus"
  },
  {
   "stream_id": 429481,
   "name": "US: FOX 13 (WTVT) TAMPA",
   "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgFOXWTVTus"
+  "epg": "a:Playlist.fertequewtvtus"
  },
  {
   "stream_id": 429322,
@@ -7160,7 +7162,7 @@
   "stream_id": 429474,
   "name": "US: FOX 17 (KDSM) DES MOINES",
   "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgFOXKDSMus"
+  "epg": "a:Playlist.fertequekdsmus"
  },
  {
   "stream_id": 429472,
@@ -7172,7 +7174,7 @@
   "stream_id": 429471,
   "name": "US: FOX 17 (WZTV) NASHVILLE",
   "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgFOXWZTVus"
+  "epg": "a:Playlist.fertequewztvus"
  },
  {
   "stream_id": 429470,
@@ -7184,13 +7186,13 @@
   "stream_id": 429469,
   "name": "US: FOX 19 (WXIX) NEWPORT",
   "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgFOXWXIXus"
+  "epg": "a:Playlist.fertequewxixus"
  },
  {
   "stream_id": 429321,
   "name": "US: FOX 19 HD [CINCINNATI]",
   "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgFOXWXIXus"
+  "epg": "a:Playlist.fertequewxixus"
  },
  {
   "stream_id": 1574922,
@@ -7202,7 +7204,7 @@
   "stream_id": 429319,
   "name": "US: FOX 21 HD [GREENVILLE SC]",
   "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgFOXWHNSus"
+  "epg": "a:Playlist.fertequewhnsdtus"
  },
  {
   "stream_id": 429464,
@@ -7220,25 +7222,25 @@
   "stream_id": 429463,
   "name": "US: FOX 22 (WSBT) SOUTH BEND",
   "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSWSBTus"
+  "epg": "l:combined/FOXWSBTDT2.us"
  },
  {
   "stream_id": 429462,
   "name": "US: FOX 23 (KBSI) CAPE GIRARDEAU",
   "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgFOXKBSIus"
+  "epg": "a:Playlist.fertequekbsius"
  },
  {
   "stream_id": 429461,
   "name": "US: FOX 23 (KOKI) TULSA",
   "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": ""
+  "epg": "a:Playlist.fertequekokius"
  },
  {
   "stream_id": 429460,
   "name": "US: FOX 23 (WPFO) PORTLAND",
   "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": ""
+  "epg": "a:Playlist.fertequewpfous"
  },
  {
   "stream_id": 429459,
@@ -7286,13 +7288,13 @@
   "stream_id": 429453,
   "name": "US: FOX 25 (WLAX) EAU CLAIRE",
   "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgFOXWLAXus"
+  "epg": "a:Playlist.fertequewlaxus"
  },
  {
   "stream_id": 429453,
   "name": "US: FOX 25 (WLAX) EAU CLAIRE",
   "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgFOXWLAXus"
+  "epg": "a:Playlist.fertequewlaxus"
  },
  {
   "stream_id": 429451,
@@ -7310,25 +7312,25 @@
   "stream_id": 429449,
   "name": "US: FOX 27 (WFXR) ROANOKE",
   "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgFOXWFXRus"
+  "epg": "a:Playlist.fertequewfxrus"
  },
  {
   "stream_id": 429448,
   "name": "US: FOX 28 (KAYU) SPOKANE",
   "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgFOXKAYUus"
+  "epg": "a:Playlist.fertequekayuus"
  },
  {
   "stream_id": 429448,
   "name": "US: FOX 28 (KAYU) SPOKANE",
   "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgFOXKAYUus"
+  "epg": "a:Playlist.fertequekayuus"
  },
  {
   "stream_id": 429446,
   "name": "US: FOX 28 (WTGS) HARDEEVILLE",
   "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgFOXWTGSus"
+  "epg": "a:Playlist.fertequewtgsus"
  },
  {
   "stream_id": 429445,
@@ -7340,7 +7342,7 @@
   "stream_id": 429444,
   "name": "US: FOX 29 (KABB) SAN ANTONIO",
   "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgFOXKABBus"
+  "epg": "a:Playlist.fertequekabbus"
  },
  {
   "stream_id": 429317,
@@ -7382,7 +7384,7 @@
   "stream_id": 429438,
   "name": "US: FOX 31 (WUHF) ROCHESTER",
   "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgFOXWUHFus"
+  "epg": "a:Playlist.fertequewuhfus"
  },
  {
   "stream_id": 429437,
@@ -7400,7 +7402,7 @@
   "stream_id": 1939660,
   "name": "US: FOX 33 (KMSS) SHREVEPORT",
   "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgFOXKMSSus"
+  "epg": "a:Playlist.fertequekmssus"
  },
  {
   "stream_id": 429436,
@@ -7424,7 +7426,7 @@
   "stream_id": 429432,
   "name": "US: FOX 36 (WFTX) CAPE CORAL",
   "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgFOXWFTXus"
+  "epg": "a:Playlist.fertequewftxus"
  },
  {
   "stream_id": 429431,
@@ -7442,13 +7444,13 @@
   "stream_id": 429429,
   "name": "US: FOX 38 (KSCC) CORPCHRISTI",
   "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgFOXKSCCus"
+  "epg": "a:Playlist.fertequeksccus"
  },
  {
   "stream_id": 429429,
   "name": "US: FOX 38 (KSCC) CORPCHRISTI",
   "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgFOXKSCCus"
+  "epg": "a:Playlist.fertequeksccus"
  },
  {
   "stream_id": 538471,
@@ -7466,7 +7468,7 @@
   "stream_id": 429425,
   "name": "US: FOX 40 (KTXL) SACRAMENTO",
   "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgFOXKTXLus"
+  "epg": "a:Playlist.fertequektxlus"
  },
  {
   "stream_id": 429424,
@@ -7490,13 +7492,13 @@
   "stream_id": 429421,
   "name": "US: FOX 43 (WFXB) MYRTLE BEACH",
   "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgFOXWFXBus"
+  "epg": "a:Playlist.fertequewfxbus"
  },
  {
   "stream_id": 429312,
   "name": "US: FOX 43 HD [HARRISBURG]",
   "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgFOXWPMTus"
+  "epg": "a:Playlist.fertequewpmtus"
  },
  {
   "stream_id": 429311,
@@ -7508,7 +7510,7 @@
   "stream_id": 429420,
   "name": "US: FOX 43 (WPMT) YORK",
   "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgFOXWPMTus"
+  "epg": "a:Playlist.fertequewpmtus"
  },
  {
   "stream_id": 429419,
@@ -7526,19 +7528,19 @@
   "stream_id": 429417,
   "name": "US: FOX 43 (WYZZ) BLOOMINGTON",
   "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgFOXWYZZus"
+  "epg": "a:Playlist.fertequewyzzus"
  },
  {
   "stream_id": 429417,
   "name": "US: FOX 43 (WYZZ) BLOOMINGTON",
   "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgFOXWYZZus"
+  "epg": "a:Playlist.fertequewyzzus"
  },
  {
   "stream_id": 429415,
   "name": "US: FOX 44 (KWKT) WACO",
   "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgFOXKWKTus"
+  "epg": "a:Playlist.fertequekwktus"
  },
  {
   "stream_id": 429414,
@@ -7550,7 +7552,7 @@
   "stream_id": 429413,
   "name": "US: FOX 44 (WGMB) BATON ROUGE",
   "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgFOXWGMBus"
+  "epg": "a:Playlist.fertequewgmbus"
  },
  {
   "stream_id": 429412,
@@ -7568,13 +7570,13 @@
   "stream_id": 429410,
   "name": "US: FOX 46 (WJZY) BELMONT",
   "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgFOXWJZYus"
+  "epg": "a:Playlist.fertequewjzyus"
  },
  {
   "stream_id": 429409,
   "name": "US: FOX 47 (WMSN) MADISON",
   "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgFOXWMSNus"
+  "epg": "a:Playlist.fertequewmsnus"
  },
  {
   "stream_id": 429408,
@@ -7592,13 +7594,13 @@
   "stream_id": 429406,
   "name": "US: FOX 49 (KRBK) OSAGE BEACH",
   "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgFOXKRBKus"
+  "epg": "a:Playlist.fertequekrbkus"
  },
  {
   "stream_id": 429402,
   "name": "US: FOX 50 (WRAZ) RALEIGH",
   "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:fox50wraz.us"
+  "epg": "a:Playlist.fertequewrazus"
  },
  {
   "stream_id": 429401,
@@ -7610,19 +7612,19 @@
   "stream_id": 429399,
   "name": "US: FOX 51 (WOGX) OCALA",
   "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgFOXWOGXus"
+  "epg": "a:Playlist.fertequewogxus"
  },
  {
   "stream_id": 429400,
   "name": "US: FOX 51 (KFXL) LINCOLN",
   "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgFOXKFXLus"
+  "epg": "a:Playlist.fertequekfxlus"
  },
  {
   "stream_id": 429397,
   "name": "US: FOX 54 (WFXG) AUGTA",
   "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgFOXWFXGus"
+  "epg": "a:Playlist.fertequewfxgus"
  },
  {
   "stream_id": 429398,
@@ -7634,7 +7636,7 @@
   "stream_id": 429397,
   "name": "US: FOX 54 (WFXG) AUGTA",
   "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgFOXWFXGus"
+  "epg": "a:Playlist.fertequewfxgus"
  },
  {
   "stream_id": 429395,
@@ -7652,19 +7654,19 @@
   "stream_id": 429394,
   "name": "US: FOX 55 (WFFT) FORT WAYNE",
   "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgFOXWFFTus"
+  "epg": "a:Playlist.fertequewfftus"
  },
  {
   "stream_id": 429393,
   "name": "US: FOX 55 (WRSP) SPRINGFIELD",
   "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgFOXWRSPus"
+  "epg": "a:Playlist.fertequewrspus"
  },
  {
   "stream_id": 429392,
   "name": "US: FOX 56 (WDKY) DANVILLE",
   "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgFOXWDKYus"
+  "epg": "a:Playlist.fertequewdkyus"
  },
  {
   "stream_id": 429390,
@@ -7700,37 +7702,37 @@
   "stream_id": 429382,
   "name": "US: FOX 64 (WNAC) PROVIDENCE",
   "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgFOXWNACus"
+  "epg": "a:Playlist.fertequewnacus"
  },
  {
   "stream_id": 429381,
   "name": "US: FOX 66 (WSMH) FLINT",
   "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgFOXWSMHus"
+  "epg": "a:Playlist.fertequewsmhus"
  },
  {
   "stream_id": 429380,
   "name": "US: FOX 67 (KFXV) TEXAS",
   "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgFOXKFXVus"
+  "epg": "a:Playlist.fertequekfxvus"
  },
  {
   "stream_id": 429380,
   "name": "US: FOX 67 (KFXV) TEXAS",
   "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgFOXKFXVus"
+  "epg": "a:Playlist.fertequekfxvus"
  },
  {
   "stream_id": 429378,
   "name": "US: FOX 68 (WSYT) SYRACE",
   "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgFOXWSYTus"
+  "epg": "a:Playlist.fertequewsytus"
  },
  {
   "stream_id": 429378,
   "name": "US: FOX 68 (WSYT) SYRACE",
   "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgFOXWSYTus"
+  "epg": "a:Playlist.fertequewsytus"
  },
  {
   "stream_id": 429368,
@@ -7892,7 +7894,7 @@
   "stream_id": 1782812,
   "name": "US: FOX MO CAPE GIRARDEAU (KBSI)",
   "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgFOXKBSIus"
+  "epg": "a:Playlist.fertequekbsius"
  },
  {
   "stream_id": 429358,
@@ -7904,13 +7906,13 @@
   "stream_id": 429349,
   "name": "US: FOX (WPFO) WATERVILLE MAINE",
   "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": ""
+  "epg": "a:Playlist.fertequewpfous"
  },
  {
   "stream_id": 429347,
   "name": "US: FOX (WRAZ) RALEIGH NORTH CAROLINA",
   "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:fox50wraz.us"
+  "epg": "a:Playlist.fertequewrazus"
  },
  {
   "stream_id": 429544,
@@ -8204,7 +8206,8 @@
  {
   "stream_id": 429526,
   "name": "US: FOX NET [TWIN FALLS ID]",
-  "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ"
+  "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
+  "epg": "a:Playlist.iptvepgFOXKSVTus"
  },
  {
   "stream_id": 429525,
@@ -8279,91 +8282,91 @@
   "stream_id": 1578947,
   "name": "US: ABC (WDAY) FARGO",
   "group": "🇺🇸 | ABC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgABCWDAYus"
+  "epg": "a:Playlist.fertequewdayus"
  },
  {
   "stream_id": 430318,
   "name": "US: ABC 2 (WKRN) NASHVILLE",
   "group": "🇺🇸 | ABC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgABCWKRNus"
+  "epg": "a:Playlist.fertequewkrnus"
  },
  {
   "stream_id": 430319,
   "name": "US: ABC 2 (KATU) PORTLAND (A)",
   "group": "🇺🇸 | ABC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgABCKATUus"
+  "epg": "a:Playlist.fertequekatuus"
  },
  {
   "stream_id": 538469,
   "name": "US: ABC 3 CORPUS CHRISTI TX (KIII)",
   "group": "🇺🇸 | ABC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgABCKIIIus"
+  "epg": "a:Playlist.fertequekiiius"
  },
  {
   "stream_id": 1574921,
   "name": "US: ABC 3 (KOTA) RAPID CITY",
   "group": "🇺🇸 | ABC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgABCKOTAus"
+  "epg": "a:Playlist.fertequekotaus"
  },
  {
   "stream_id": 430324,
   "name": "US: ABC 3 WSIL",
   "group": "🇺🇸 | ABC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgABCWSILus"
+  "epg": "a:Playlist.fertequewsilus"
  },
  {
   "stream_id": 430315,
   "name": "US: ABC 4 (KOMO) SEATTLE",
   "group": "🇺🇸 | ABC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgABCKOMOus"
+  "epg": "a:Playlist.fertequekomous"
  },
  {
   "stream_id": 430314,
   "name": "US: ABC 4 (KTVX) SALT LAKE CITY",
   "group": "🇺🇸 | ABC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgABCKTVXus"
+  "epg": "a:Playlist.fertequektvxus"
  },
  {
   "stream_id": 430312,
   "name": "US: ABC 5 (WCVB) BOSTON",
   "group": "🇺🇸 | ABC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgABCWCVBus"
+  "epg": "a:Playlist.fertequewcvbus"
  },
  {
   "stream_id": 2034304,
   "name": "US: ABC 5 WEST DES MOINES IA (WOI)",
   "group": "🇺🇸 | ABC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgABCWOIus"
+  "epg": "a:Playlist.fertequewoius"
  },
  {
   "stream_id": 430311,
   "name": "US: ABC 5 (WEWS) CLEVELAND",
   "group": "🇺🇸 | ABC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgABCWEWSus"
+  "epg": "a:Playlist.fertequewewsus"
  },
  {
   "stream_id": 430310,
   "name": "US: ABC 6 (WPVI) PHILADELPHIA",
   "group": "🇺🇸 | ABC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgABCWPVIus"
+  "epg": "a:Playlist.fertequewpvius"
  },
  {
   "stream_id": 720809,
   "name": "US: ABC 6 WESLACO TX (KRGV)",
   "group": "🇺🇸 | ABC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgABCKRGVus"
+  "epg": "a:Playlist.fertequekrgvus"
  },
  {
   "stream_id": 430309,
   "name": "US: ABC 6 (WRTV) INDIANAPOLIS",
   "group": "🇺🇸 | ABC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgABCWRTVus"
+  "epg": "a:Playlist.fertequewrtvus"
  },
  {
   "stream_id": 1312365,
   "name": "US: ABC 6 (WSYX) COLUMBUS",
   "group": "🇺🇸 | ABC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgABCWSYXus"
+  "epg": "a:Playlist.fertequewsyxus"
  },
  {
   "stream_id": 430308,
@@ -8393,13 +8396,13 @@
   "stream_id": 430307,
   "name": "US: ABC 7 (KGO) SAN FRANCISCO",
   "group": "🇺🇸 | ABC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgABCKGOus"
+  "epg": "a:Playlist.fertequekgous"
  },
  {
   "stream_id": 430305,
   "name": "US: ABC 7 (WJLA) WASHINGTON",
   "group": "🇺🇸 | ABC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgABCWJLAus"
+  "epg": "a:Playlist.fertequewjlaus"
  },
  {
   "stream_id": 430304,
@@ -8429,49 +8432,49 @@
   "stream_id": 430250,
   "name": "US: ABC 8 RICHMOND VA (WRIC)",
   "group": "🇺🇸 | ABC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgABCWRICus"
+  "epg": "a:Playlist.fertequewricus"
  },
  {
   "stream_id": 430301,
   "name": "US: ABC 8 (WTNH) NEW HAVEN",
   "group": "🇺🇸 | ABC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgABCWTNHus"
+  "epg": "a:Playlist.fertequewtnhdtus"
  },
  {
   "stream_id": 430300,
   "name": "US: ABC 9 (KMBC) KANSAS CITY",
   "group": "🇺🇸 | ABC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgABCKMBCus"
+  "epg": "a:Playlist.fertequekmbcus"
  },
  {
   "stream_id": 430299,
   "name": "US: ABC 9 (WFTV) ORLANDO",
   "group": "🇺🇸 | ABC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgABCWFTVus"
+  "epg": "a:Playlist.fertequewftvus"
  },
  {
   "stream_id": 700061,
   "name": "US: ABC 9 COLUMBUS GA (WTVM)",
   "group": "🇺🇸 | ABC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgABCWTVMus"
+  "epg": "a:Playlist.fertequewtvmus"
  },
  {
   "stream_id": 430326,
   "name": "US: ABC 10 (KXTV) SACRAMENTO",
   "group": "🇺🇸 | ABC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgABCKXTVus"
+  "epg": "a:Playlist.fertequekxtvus"
  },
  {
   "stream_id": 640345,
   "name": "US: ABC 9 CEDAR RAPIDS IA (KCRG)",
   "group": "🇺🇸 | ABC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgABCKCRGus"
+  "epg": "a:Playlist.fertequekcrgus"
  },
  {
   "stream_id": 430327,
   "name": "US: ABC 10 (KGTV) SAN DIEGO",
   "group": "🇺🇸 | ABC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgABCKGTVus"
+  "epg": "a:Playlist.fertequekgtvus"
  },
  {
   "stream_id": 430325,
@@ -8489,7 +8492,7 @@
   "stream_id": 1604179,
   "name": "US: ABC 10 (KAKE) WICHITA",
   "group": "🇺🇸 | ABC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgABCKAKEus"
+  "epg": "a:Playlist.fertequekakeus"
  },
  {
   "stream_id": 411636,
@@ -8501,7 +8504,7 @@
   "stream_id": 411637,
   "name": "US: ABC 11 MERIDIAN MS (WTOK)",
   "group": "🇺🇸 | ABC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgABCWTOKus"
+  "epg": "a:Playlist.fertequewtokus"
  },
  {
   "stream_id": 411638,
@@ -8513,7 +8516,7 @@
   "stream_id": 430323,
   "name": "US: ABC 12 (KSAT) SAN ANTONIO",
   "group": "🇺🇸 | ABC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgABCKSATus"
+  "epg": "a:Playlist.fertequeksatus"
  },
  {
   "stream_id": 430313,
@@ -8525,7 +8528,7 @@
   "stream_id": 430322,
   "name": "US: ABC 12 (WISN) MILWAUKEE",
   "group": "🇺🇸 | ABC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgABCWISNus"
+  "epg": "a:Playlist.fertequewisnus"
  },
  {
   "stream_id": 430321,
@@ -8537,13 +8540,13 @@
   "stream_id": 505986,
   "name": "US: ABC 13 LYNCHBURG VA (WSET)",
   "group": "🇺🇸 | ABC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgABCWSETus"
+  "epg": "a:Playlist.fertequewsetus"
  },
  {
   "stream_id": 1021170,
   "name": "US: ABC 13 TOLEDO OH (WTVG)",
   "group": "🇺🇸 | ABC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgABCWTVGus"
+  "epg": "a:Playlist.fertequewtvgus"
  },
  {
   "stream_id": 1455707,
@@ -8555,7 +8558,7 @@
   "stream_id": 1224128,
   "name": "US: ABC 13 (WBKO) BOWLING GREEN",
   "group": "🇺🇸 | ABC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgABCWBKOus"
+  "epg": "a:Playlist.fertequewbkous"
  },
  {
   "stream_id": 430242,
@@ -8567,13 +8570,13 @@
   "stream_id": 617490,
   "name": "US: ABC 13 ANCHORAGE AK (KYUR)",
   "group": "🇺🇸 | ABC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgABCKYURus"
+  "epg": "a:Playlist.fertequekyurdtus"
  },
  {
   "stream_id": 576880,
   "name": "US: ABC 13 GRAND RAPIDS MI (WZZM)",
   "group": "🇺🇸 | ABC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgABCWZZMus"
+  "epg": "a:Playlist.fertequewzzmus"
  },
  {
   "stream_id": 430320,
@@ -8585,7 +8588,7 @@
   "stream_id": 1432787,
   "name": "US: ABC 15 (WPDE) FLORENCE",
   "group": "🇺🇸 | ABC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgABCWPDEus"
+  "epg": "a:Playlist.fertequewpdeus"
  },
  {
   "stream_id": 430255,
@@ -8597,7 +8600,7 @@
   "stream_id": 430240,
   "name": "US: ABC 16 (WNEP)",
   "group": "🇺🇸 | ABC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgABCWNEPus"
+  "epg": "a:Playlist.fertequewnepus"
  },
  {
   "stream_id": 742175,
@@ -8609,19 +8612,19 @@
   "stream_id": 697181,
   "name": "US: ABC 18 DOTHAN AL (WDHN)",
   "group": "🇺🇸 | ABC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgABCWDHNus"
+  "epg": "a:Playlist.fertequewdhnus"
  },
  {
   "stream_id": 1440271,
   "name": "US:  ABC 22 (WKEF) DAYTON",
   "group": "🇺🇸 | ABC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgABCWKEFus"
+  "epg": "a:Playlist.fertequewkefus"
  },
  {
   "stream_id": 1162323,
   "name": "US: ABC 23 (KERO) BAKERSFIELD (H)",
   "group": "🇺🇸 | ABC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgABCKEROus"
+  "epg": "a:Playlist.fertequekerous"
  },
  {
   "stream_id": 885786,
@@ -8633,25 +8636,25 @@
   "stream_id": 1397524,
   "name": "US: ABC 24 (WJET) ERIE",
   "group": "🇺🇸 | ABC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgABCWJETus"
+  "epg": "a:Playlist.fertequewjetus"
  },
  {
   "stream_id": 759623,
   "name": "US: ABC 25 (WPBF) West Palm Beach",
   "group": "🇺🇸 | ABC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgABCWPBFus"
+  "epg": "a:Playlist.fertequewpbfus"
  },
  {
   "stream_id": 1171091,
   "name": "US: ABC 25 JACKSONVILLE FL (WJXX)",
   "group": "🇺🇸 | ABC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgABCWJXXus"
+  "epg": "a:Playlist.fertequewjxxus"
  },
  {
   "stream_id": 728963,
   "name": "US: ABC 22 WJCL Savannah",
   "group": "🇺🇸 | ABC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgABCWJCLus"
+  "epg": "a:Playlist.fertequewjclus"
  },
  {
   "stream_id": 1569089,
@@ -8675,7 +8678,7 @@
   "stream_id": 1588482,
   "name": "US: ABC 31 HUNTSVILLE AL (WAAY)",
   "group": "🇺🇸 | ABC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgABCWAAYus"
+  "epg": "a:Playlist.fertequewaaydtus"
  },
  {
   "stream_id": 1396741,
@@ -8789,25 +8792,25 @@
   "stream_id": 430292,
   "name": "US: ABC (KGO) SAN FRANCISCO CALIFORNIA",
   "group": "🇺🇸 | ABC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgABCKGOus"
+  "epg": "a:Playlist.fertequekgous"
  },
  {
   "stream_id": 430276,
   "name": "US: ABC (WMTW) PORTLAND MAINE",
   "group": "🇺🇸 | ABC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgABCWMTWus"
+  "epg": "a:Playlist.fertequewmtwus"
  },
  {
   "stream_id": 430289,
   "name": "US: ABC (KOAT) ALBUQUERQUE NEW MEXICO",
   "group": "🇺🇸 | ABC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgABCKOATus"
+  "epg": "a:Playlist.fertequekoatus"
  },
  {
   "stream_id": 1782810,
   "name": "US: ABC AL MONTGOMERY (WNCF)",
   "group": "🇺🇸 | ABC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgABCWNCFus"
+  "epg": "a:Playlist.fertequewncfus"
  },
  {
   "stream_id": 430269,
@@ -8819,13 +8822,13 @@
   "stream_id": 430267,
   "name": "US: ABC (WZVN) FORT MYERS FLORIDA",
   "group": "🇺🇸 | ABC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgABCWZVNus"
+  "epg": "a:Playlist.fertequewzvnus"
  },
  {
   "stream_id": 1464986,
   "name": "US: ABC WATE - KNOXVILLE",
   "group": "🇺🇸 | ABC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgABCWATEus"
+  "epg": "a:Playlist.fertequewateus"
  },
  {
   "stream_id": 429910,
@@ -8849,7 +8852,7 @@
   "stream_id": 429909,
   "name": "US: CBS 2 WCBS (NEW YORK)",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSEastWCBSus"
+  "epg": "a:Playlist.fertequewcbsus"
  },
  {
   "stream_id": 430059,
@@ -8867,13 +8870,13 @@
   "stream_id": 430060,
   "name": "US: CBS 2 (KCBS) LOS ANGELES",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:cbs2kcbs.us"
+  "epg": "a:Playlist.fertequekcbsdtus"
  },
  {
   "stream_id": 430058,
   "name": "US: CBS 2 (KGAN) CEDAR RAPIDS",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSKGANus"
+  "epg": "a:Playlist.fertequekganus"
  },
  {
   "stream_id": 430056,
@@ -8885,13 +8888,13 @@
   "stream_id": 430055,
   "name": "US: CBS 2 (KTVN) RENO",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSKTVNus"
+  "epg": "a:Playlist.fertequektvnus"
  },
  {
   "stream_id": 430054,
   "name": "US: CBS 2 (KTVQ) BILLINGS",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSKTVQus"
+  "epg": "a:Playlist.fertequektvqus"
  },
  {
   "stream_id": 430053,
@@ -8903,13 +8906,13 @@
   "stream_id": 430052,
   "name": "US: CBS 2 (WBBM) CHICAGO",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSWBBMus"
+  "epg": "a:cbs2wbbm.us"
  },
  {
   "stream_id": 430051,
   "name": "US: CBS 2 (WCBS) NEW YORK",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSEastWCBSus"
+  "epg": "a:Playlist.fertequewcbsus"
  },
  {
   "stream_id": 430050,
@@ -8921,7 +8924,7 @@
   "stream_id": 430038,
   "name": "US: CBS 3 (KIMT) ROCHESTER",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSKIMTus"
+  "epg": "a:Playlist.fertequekimtus"
  },
  {
   "stream_id": 430037,
@@ -8933,7 +8936,7 @@
   "stream_id": 430036,
   "name": "US: CBS 3 (KRTV) GREAT FALLS",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSKRTVus"
+  "epg": "a:Playlist.fertequekrtvus"
  },
  {
   "stream_id": 430035,
@@ -8957,7 +8960,7 @@
   "stream_id": 430032,
   "name": "US: CBS 3 (WCIA) CHAMPAIGN",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSWCIAus"
+  "epg": "a:Playlist.fertequewciaus"
  },
  {
   "stream_id": 430031,
@@ -8993,19 +8996,19 @@
   "stream_id": 430025,
   "name": "US: CBS 3 (WTKR) HAMPTON ROADS",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSWTKRus"
+  "epg": "a:Playlist.fertequewtkrus"
  },
  {
   "stream_id": 430024,
   "name": "US: CBS 3 (WWAY) WILMINGTON",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgABCWWAYus"
+  "epg": "l:combined/CBSWWAYDT2.us"
  },
  {
   "stream_id": 430024,
   "name": "US: CBS 3 (WWAY-DT2) WILMINGTON",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgABCWWAYus"
+  "epg": "l:combined/CBSWWAYDT2.us"
  },
  {
   "stream_id": 430022,
@@ -9017,7 +9020,7 @@
   "stream_id": 739956,
   "name": "US: CBS 3 BRYAN TX (KBTX)",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSKBTXus"
+  "epg": "a:Playlist.fertequekbtxus"
  },
  {
   "stream_id": 430012,
@@ -9029,13 +9032,13 @@
   "stream_id": 430011,
   "name": "US: CBS 4 (KDBC) EL PASO",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSKDBCus"
+  "epg": "a:Playlist.fertequekdbcus"
  },
  {
   "stream_id": 430010,
   "name": "US: CBS 4 (KGBT) HARLINGEN",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCWKGBTus"
+  "epg": "a:Playlist.fertequekgbtus"
  },
  {
   "stream_id": 430009,
@@ -9047,13 +9050,13 @@
   "stream_id": 430008,
   "name": "US: CBS 4 (KXLF) BUTTE",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSKXLFus"
+  "epg": "a:Playlist.fertequekxlfus"
  },
  {
   "stream_id": 430007,
   "name": "US: CBS 4 (WBZ) BOSTON",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSWBZus"
+  "epg": "a:Playlist.fertequewbzus"
  },
  {
   "stream_id": 430005,
@@ -9071,7 +9074,7 @@
   "stream_id": 430003,
   "name": "US: CBS 4 (WHBF) ROCK ISLAND",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSWHBFus"
+  "epg": "a:Playlist.fertequewhbfus"
  },
  {
   "stream_id": 430002,
@@ -9083,7 +9086,7 @@
   "stream_id": 430001,
   "name": "US: CBS 4 (WTVY) DOTHAN",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSWTVYus"
+  "epg": "a:Playlist.fertequewtvyus"
  },
  {
   "stream_id": 430000,
@@ -9113,13 +9116,13 @@
   "stream_id": 429987,
   "name": "US: CBS 5 (KGMB) HONOLULU",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSKGMBus"
+  "epg": "a:Playlist.fertequekgmbus"
  },
  {
   "stream_id": 429986,
   "name": "US: CBS 5 (KGWN) CHEYENNE",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSKGWNus"
+  "epg": "a:Playlist.fertequekgwnus"
  },
  {
   "stream_id": 429985,
@@ -9137,31 +9140,31 @@
   "stream_id": 429983,
   "name": "US: CBS 5 (KREX) GRAND JUNCTION",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSKREXus"
+  "epg": "a:Playlist.fertequekrexus"
  },
  {
   "stream_id": 429982,
   "name": "US: CBS 5 (WCSC) CHARLESTON",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSWCSCus"
+  "epg": "a:Playlist.fertequewcscus"
  },
  {
   "stream_id": 429981,
   "name": "US: CBS 5 (WFRV) GREEN BAY",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSWFRVus"
+  "epg": "a:Playlist.fertequewfrvus"
  },
  {
   "stream_id": 429980,
   "name": "US: CBS 5 (WKRG) MOBILE",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSWKRGus"
+  "epg": "a:Playlist.fertequewkrgus"
  },
  {
   "stream_id": 429979,
   "name": "US: CBS 5 (WNEM) BAY CITY",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSWNEMus"
+  "epg": "a:Playlist.fertequewnemus"
  },
  {
   "stream_id": 429978,
@@ -9173,13 +9176,13 @@
   "stream_id": 429977,
   "name": "US: CBS 5 (WTVH) SYRACUSE",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": ""
+  "epg": "a:Playlist.fertequewtvhus"
  },
  {
   "stream_id": 429973,
   "name": "US: CBS 6 (KFDM) PORT ARTHUR",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSKFDMus"
+  "epg": "a:Playlist.fertequekfdmus"
  },
  {
   "stream_id": 429974,
@@ -9197,19 +9200,19 @@
   "stream_id": 429971,
   "name": "US: CBS 6 (KOTV) TULSA",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSKOTVus"
+  "epg": "a:Playlist.fertequekotvus"
  },
  {
   "stream_id": 429970,
   "name": "US: CBS 6 (WCTV) TALLAHASSEE",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSWCTVus"
+  "epg": "a:Playlist.fertequewctvus"
  },
  {
   "stream_id": 429969,
   "name": "US: CBS 6 (WKMG) ORLANDO",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSWKMGus"
+  "epg": "a:Playlist.fertequewkmgus"
  },
  {
   "stream_id": 429968,
@@ -9221,13 +9224,13 @@
   "stream_id": 429967,
   "name": "US: CBS 6 (WRGB) ALBANY",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSWRGBus"
+  "epg": "a:Playlist.fertequewrgbus"
  },
  {
   "stream_id": 429966,
   "name": "US: CBS 6 (WTVR) RICHMOND",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSWTVRus"
+  "epg": "a:Playlist.fertequewtvrus"
  },
  {
   "stream_id": 429964,
@@ -9239,7 +9242,7 @@
   "stream_id": 429963,
   "name": "US: CBS 7 (KHQA-DT) QUINCY",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSKHQAus"
+  "epg": "a:Playlist.fertequekhqadtus"
  },
  {
   "stream_id": 429962,
@@ -9251,13 +9254,13 @@
   "stream_id": 429961,
   "name": "US: CBS 7 (KOAM) JOPLIN",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSKOAMus"
+  "epg": "a:Playlist.fertequekoamus"
  },
  {
   "stream_id": 429960,
   "name": "US: CBS 7 (KOSA) MIDLAND",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSKOSAus"
+  "epg": "a:Playlist.fertequekosaus"
  },
  {
   "stream_id": 429959,
@@ -9269,7 +9272,7 @@
   "stream_id": 429958,
   "name": "US: CBS 7 (WDBJ) ROANOKE",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSWDBJus"
+  "epg": "a:Playlist.fertequewdbjus"
  },
  {
   "stream_id": 429957,
@@ -9281,19 +9284,19 @@
   "stream_id": 429956,
   "name": "US: CBS 7 (WSAW) WAUSAU",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSWSAWus"
+  "epg": "a:Playlist.fertequewsawus"
  },
  {
   "stream_id": 429955,
   "name": "US: CBS 7 (WSPA) SPARTANBURG",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCWWSPAus"
+  "epg": "a:Playlist.fertequewspaus"
  },
  {
   "stream_id": 429954,
   "name": "US: CBS 8 (KCCI) DES MOINES",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSKCCIus"
+  "epg": "a:Playlist.fertequekccius"
  },
  {
   "stream_id": 429953,
@@ -9305,13 +9308,13 @@
   "stream_id": 429952,
   "name": "US: CBS 8 (KLAS) LAS VEGAS",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSKLASus"
+  "epg": "a:Playlist.fertequeklasus"
  },
  {
   "stream_id": 429951,
   "name": "US: CBS 8 (KLST) SAN ANGELO",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSKLSTus"
+  "epg": "a:Playlist.fertequeklstus"
  },
  {
   "stream_id": 429950,
@@ -9323,13 +9326,13 @@
   "stream_id": 429949,
   "name": "US: CBS 8 (WAKA) SELMA",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSWAKAus"
+  "epg": "a:Playlist.fertequewakaus"
  },
  {
   "stream_id": 429948,
   "name": "US: CBS 8 (WKBT) LA CROSSE",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSWKBTus"
+  "epg": "a:Playlist.fertequewkbtus"
  },
  {
   "stream_id": 429947,
@@ -9359,19 +9362,19 @@
   "stream_id": 429943,
   "name": "US: CBS 9 (KWTV) OKLAHOMA CITY",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSKWTVus"
+  "epg": "a:Playlist.fertequekwtvus"
  },
  {
   "stream_id": 429942,
   "name": "US: CBS 9 (WNCT) GREENVILLE",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSWNCTus"
+  "epg": "a:Playlist.fertequewnctus"
  },
  {
   "stream_id": 429941,
   "name": "US: CBS 9 (WUSA) WASHINGTON",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSWUSAus"
+  "epg": "a:Playlist.fertequewusaus"
  },
  {
   "stream_id": 429940,
@@ -9383,13 +9386,13 @@
   "stream_id": 430121,
   "name": "US: CBS 10 (KFDA) AMARILLO",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSKFDAus"
+  "epg": "a:Playlist.fertequekfdaus"
  },
  {
   "stream_id": 430120,
   "name": "US: CBS 10 (KLFY) LAFAYETTE",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSKLFYus"
+  "epg": "a:Playlist.fertequeklfyus"
  },
  {
   "stream_id": 430119,
@@ -9401,13 +9404,13 @@
   "stream_id": 430118,
   "name": "US: CBS 10 (KOLR) SPRINGFIELD",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSKOLRus"
+  "epg": "a:Playlist.fertequekolrus"
  },
  {
   "stream_id": 430117,
   "name": "US: CBS 10 (KTVL) MEDFORD",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSKTVLus"
+  "epg": "a:Playlist.fertequektvlus"
  },
  {
   "stream_id": 430116,
@@ -9419,49 +9422,49 @@
   "stream_id": 430115,
   "name": "US: CBS 10 (KZTV) CORPCHRISTI",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSKZTVus"
+  "epg": "a:Playlist.fertequekztvus"
  },
  {
   "stream_id": 430113,
   "name": "US: CBS 10 (WTAJ) ALTOONA",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSWTAJus"
+  "epg": "a:Playlist.fertequewtajus"
  },
  {
   "stream_id": 430112,
   "name": "US: CBS 10 (WTHI) TERRE HAUTE",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSWTHIus"
+  "epg": "a:Playlist.fertequewthius"
  },
  {
   "stream_id": 430111,
   "name": "US: CBS 10 (WTSP) ST. PETERSBURG",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSWTSPus"
+  "epg": "a:Playlist.fertequewtspus"
  },
  {
   "stream_id": 534012,
   "name": "US: CBS 10 TAMPA FL (WTSP)",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSWTSPus"
+  "epg": "a:Playlist.fertequewtspus"
  },
  {
   "stream_id": 538470,
   "name": "US: CBS 10 CORPUS CHRISTI TX (KZTV)",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSKZTVus"
+  "epg": "a:Playlist.fertequekztvus"
  },
  {
   "stream_id": 430110,
   "name": "US: CBS 11 (KCLO) RAPID CITY",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCWKCLOus"
+  "epg": "a:Playlist.fertequekclous"
  },
  {
   "stream_id": 430109,
   "name": "US: CBS 11 (KELO) SIOUX FALLS",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSKELOus"
+  "epg": "a:Playlist.fertequekelous"
  },
  {
   "stream_id": 430108,
@@ -9479,7 +9482,7 @@
   "stream_id": 430106,
   "name": "US: CBS 11 (KMVT) TWIN FALLS",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSKMVTus"
+  "epg": "a:Playlist.fertequekmvtus"
  },
  {
   "stream_id": 417448,
@@ -9491,7 +9494,7 @@
   "stream_id": 430107,
   "name": "US: CBS 11 (KKTV) COLORADO SPRINGS",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSKKTVus"
+  "epg": "a:Playlist.fertequekktvus"
  },
  {
   "stream_id": 430105,
@@ -9515,7 +9518,7 @@
   "stream_id": 430102,
   "name": "US: CBS 11 (WJHL) JOHNSON CITY",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSWJHLus"
+  "epg": "a:Playlist.fertequewjhlus"
  },
  {
   "stream_id": 430101,
@@ -9539,7 +9542,7 @@
   "stream_id": 430098,
   "name": "US: CBS 12 (KFVS) CAPE GIRARDEAU",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSKFVSus"
+  "epg": "a:Playlist.fertequekfvsus"
  },
  {
   "stream_id": 430097,
@@ -9551,19 +9554,19 @@
   "stream_id": 430096,
   "name": "US: CBS 12 (KWCH) HUTCHINSON",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSKWCHus"
+  "epg": "a:Playlist.fertequekwchus"
  },
  {
   "stream_id": 430095,
   "name": "US: CBS 12 (KXII) SHERMAN",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSKXIIus"
+  "epg": "a:Playlist.fertequekxiius"
  },
  {
   "stream_id": 430094,
   "name": "US: CBS 12 (WBNG) BINGHAMTON",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSWBNGus"
+  "epg": "a:Playlist.fertequewbngus"
  },
  {
   "stream_id": 430093,
@@ -9575,13 +9578,13 @@
   "stream_id": 430092,
   "name": "US: CBS 12 (WJTV) JACKSON",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCWWJTVus"
+  "epg": "a:Playlist.fertequewjtvus"
  },
  {
   "stream_id": 430091,
   "name": "US: CBS 12 (WKRC) CINCINNATI",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSWKRCus"
+  "epg": "a:Playlist.fertequewkrcus"
  },
  {
   "stream_id": 430090,
@@ -9599,19 +9602,19 @@
   "stream_id": 430088,
   "name": "US: CBS 12 (WRDW) AUGUSTA",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSWRDWus"
+  "epg": "a:Playlist.fertequewrdwus"
  },
  {
   "stream_id": 430086,
   "name": "US: CBS 13 (KOVR) STOCKTON",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSKOVRus"
+  "epg": "a:Playlist.fertequekovrus"
  },
  {
   "stream_id": 430087,
   "name": "US: CBS 13 (KOLD) TUCSON",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSKOLDus"
+  "epg": "a:Playlist.fertequekoldus"
  },
  {
   "stream_id": 430085,
@@ -9623,19 +9626,19 @@
   "stream_id": 430084,
   "name": "US: CBS 13 (KVAL) EUGENE",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSKVALus"
+  "epg": "a:Playlist.fertequekvalus"
  },
  {
   "stream_id": 430083,
   "name": "US: CBS 13 (KXMC) MINOT",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgkxmcus"
+  "epg": "a:Playlist.fertequekxmcus"
  },
  {
   "stream_id": 430082,
   "name": "US: CBS 13 (WBTW) FLORENCE",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSWBTWus"
+  "epg": "a:Playlist.fertequewbtwus"
  },
  {
   "stream_id": 430081,
@@ -9647,7 +9650,7 @@
   "stream_id": 430080,
   "name": "US: CBS 13 (WIBW) TOPEKA",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSWIBWus"
+  "epg": "a:Playlist.fertequewibwus"
  },
  {
   "stream_id": 430078,
@@ -9671,13 +9674,13 @@
   "stream_id": 430077,
   "name": "US: CBS 13 (WMAZ) GEORGIA   (P)",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSWMAZus"
+  "epg": "a:Playlist.fertequewmazus"
  },
  {
   "stream_id": 430076,
   "name": "US: CBS 13 (WMAZ) MACON",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSWMAZus"
+  "epg": "a:Playlist.fertequewmazus"
  },
  {
   "stream_id": 430074,
@@ -9689,25 +9692,25 @@
   "stream_id": 430075,
   "name": "US: CBS 13 (WOWK) HUNTINGTON",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSWOWKus"
+  "epg": "a:Playlist.fertequewowkus"
  },
  {
   "stream_id": 488590,
   "name": "US: CBS 13 SACRAMENTO CA (KOVR)",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSKOVRus"
+  "epg": "a:Playlist.fertequekovrus"
  },
  {
   "stream_id": 430073,
   "name": "US: CBS 14 (KMEG) SIOUX CITY",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": ""
+  "epg": "a:Playlist.fertequekmegus"
  },
  {
   "stream_id": 430072,
   "name": "US: CBS 15 (WANE) FORT WAYNE",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSWANEus"
+  "epg": "a:Playlist.fertequewanedtus"
  },
  {
   "stream_id": 430071,
@@ -9719,7 +9722,7 @@
   "stream_id": 430070,
   "name": "US: CBS 17 (WNCN) GOLDSBORO",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSWNCNus"
+  "epg": "a:Playlist.fertequewncnus"
  },
  {
   "stream_id": 430069,
@@ -9731,37 +9734,37 @@
   "stream_id": 430068,
   "name": "US: CBS 18 (WLFI-DT) LAFAYETTE",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSWLFIus"
+  "epg": "a:Playlist.fertequewlfidtus"
  },
  {
   "stream_id": 430067,
   "name": "US: CBS 19 (KYTX) LONGVIEW",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSKYTXus"
+  "epg": "a:Playlist.fertequekytxus"
  },
  {
   "stream_id": 430066,
   "name": "US: CBS 19 (KYTX) TYLER   (P)",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSKYTXus"
+  "epg": "a:Playlist.fertequekytxus"
  },
  {
   "stream_id": 430065,
   "name": "US: CBS 19 (WCAV) CHARLOTTESVILLE",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSWCAVus"
+  "epg": "a:Playlist.fertequewcavus"
  },
  {
   "stream_id": 430064,
   "name": "US: CBS 19 (WHNT) HUNTSVILLE",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSWHNTus"
+  "epg": "a:Playlist.fertequewhntus"
  },
  {
   "stream_id": 430063,
   "name": "US: CBS 19 (WLTX) COLUMBIA",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSWLTXus"
+  "epg": "a:Playlist.fertequewltxus"
  },
  {
   "stream_id": 430062,
@@ -9785,25 +9788,25 @@
   "stream_id": 430049,
   "name": "US: CBS 21 (WHP) HARRISBURG",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSWHPus"
+  "epg": "a:Playlist.fertequewhpus"
  },
  {
   "stream_id": 430047,
   "name": "US: CBS 22 (WSBT) SOUTH BEND",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSWSBTus"
+  "epg": "a:Playlist.fertequewsbtdtus"
  },
  {
   "stream_id": 430048,
   "name": "US: CBS 22 (WHLT) HATTIESBURG",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSWHLTus"
+  "epg": "a:Playlist.fertequewhltus"
  },
  {
   "stream_id": 430046,
   "name": "US: CBS 22 (WYOU) SCRANTON",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSWYOUus"
+  "epg": "a:Playlist.fertequewyouus"
  },
  {
   "stream_id": 430045,
@@ -9815,19 +9818,19 @@
   "stream_id": 430044,
   "name": "US: CBS 24 (WMDN) MERIDIAN",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSWMDNus"
+  "epg": "a:Playlist.fertequewmdnus"
  },
  {
   "stream_id": 430042,
   "name": "US: CBS 27 (WKBN) YOUNGSTOWN",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSWKBNus"
+  "epg": "a:Playlist.fertequewkbnus"
  },
  {
   "stream_id": 430041,
   "name": "US: CBS 27 (WKYT) LEXINGTON",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSWKYTus"
+  "epg": "a:Playlist.fertequewkytus"
  },
  {
   "stream_id": 430040,
@@ -9839,7 +9842,7 @@
   "stream_id": 430039,
   "name": "US: CBS 29 (KIMA) YAKIMA",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSKIMAus"
+  "epg": "a:Playlist.fertequekimaus"
  },
  {
   "stream_id": 430021,
@@ -9857,13 +9860,13 @@
   "stream_id": 430019,
   "name": "US: CBS 31 (WMBD) PEORIA",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSWMBDus"
+  "epg": "a:Playlist.fertequewmbdus"
  },
  {
   "stream_id": 430018,
   "name": "US: CBS 32 (KTAB) ABILENE",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSKTABus"
+  "epg": "a:Playlist.fertequektabdtus"
  },
  {
   "stream_id": 430017,
@@ -9881,19 +9884,19 @@
   "stream_id": 430015,
   "name": "US: CBS 35 (WSEE) ERIE",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSWSEEus"
+  "epg": "a:Playlist.fertequewseeus"
  },
  {
   "stream_id": 430014,
   "name": "US: CBS 39 (KJNB-LD2) JONESBORO",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgFOXKJNBus"
+  "epg": "l:combined/CBSKJNBLD2.us"
  },
  {
   "stream_id": 429999,
   "name": "US: CBS 40 (WNKY-DT2) BOWLING GREEN",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgNBCWNKYus"
+  "epg": "l:combined/CBSWNKYDT2.us"
  },
  {
   "stream_id": 429998,
@@ -9917,7 +9920,7 @@
   "stream_id": 429995,
   "name": "US: CBS 46 (KION) MONTEREY",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSKIONus"
+  "epg": "a:Playlist.fertequekionus"
  },
  {
   "stream_id": 429993,
@@ -9935,13 +9938,13 @@
   "stream_id": 429976,
   "name": "US: CBS 57 (WYMT-DT) HAZARD",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSWYMTus"
+  "epg": "a:Playlist.fertequewymtdtus"
  },
  {
   "stream_id": 429975,
   "name": "US: CBS 58 (WDJT) MILWAUKEE",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSWDJTus"
+  "epg": "a:Playlist.fertequewdjtus"
  },
  {
   "stream_id": 429965,
@@ -10109,7 +10112,7 @@
   "stream_id": 577489,
   "name": "US:  California CBS (KOVR) Sacramento",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:Playlist.iptvepgCBSKOVRus"
+  "epg": "a:Playlist.fertequekovrus"
  },
  {
   "stream_id": 2162029,
@@ -12053,43 +12056,43 @@
   "stream_id": 1239006,
   "name": "SPORTSN ET 360 ᴿᴬᵂ",
   "group": "🇨🇦 | ᴄᴀɴᴀᴅᴀ - ᴛꜱɴ - ꜱɴ 🍁",
-  "epg": "o:Sportsnet360.ca"
+  "epg": "l:combined/Sportsnet360.ca"
  },
  {
   "stream_id": 1238999,
   "name": "SPORTSN ET EAST ᴿᴬᵂ",
   "group": "🇨🇦 | ᴄᴀɴᴀᴅᴀ - ᴛꜱɴ - ꜱɴ 🍁",
-  "epg": "o:SportsnetEast.ca"
+  "epg": "l:combined/SportsnetEast.ca"
  },
  {
   "stream_id": 1238991,
   "name": "SPORTSN ET ONE ᴿᴬᵂ",
   "group": "🇨🇦 | ᴄᴀɴᴀᴅᴀ - ᴛꜱɴ - ꜱɴ 🍁",
-  "epg": "o:SportsnetOne.ca"
+  "epg": "l:combined/SportsnetOne.ca"
  },
  {
   "stream_id": 1238984,
   "name": "SPORTSN ET ONTARIO ᴿᴬᵂ",
   "group": "🇨🇦 | ᴄᴀɴᴀᴅᴀ - ᴛꜱɴ - ꜱɴ 🍁",
-  "epg": "o:SportsnetOntario.ca"
+  "epg": "l:combined/SportsnetOntario.ca"
  },
  {
   "stream_id": 1238976,
   "name": "SPORTSN ET PACIFIC ᴿᴬᵂ",
   "group": "🇨🇦 | ᴄᴀɴᴀᴅᴀ - ᴛꜱɴ - ꜱɴ 🍁",
-  "epg": "o:SportsnetPacific.ca"
+  "epg": "l:combined/SportsnetPacific.ca"
  },
  {
   "stream_id": 1238968,
   "name": "SPORTSN ET WEST ᴿᴬᵂ",
   "group": "🇨🇦 | ᴄᴀɴᴀᴅᴀ - ᴛꜱɴ - ꜱɴ 🍁",
-  "epg": "o:SportsnetWest.ca"
+  "epg": "l:combined/SportsnetWest.ca"
  },
  {
   "stream_id": 1238961,
   "name": "SPORTSN ET WORLD ⁽ᴮᴷ⁾ ᴿᴬᵂ",
   "group": "🇨🇦 | ᴄᴀɴᴀᴅᴀ - ᴛꜱɴ - ꜱɴ 🍁",
-  "epg": "o:SportsnetWorld.ca"
+  "epg": "l:combined/SportsnetWorld.ca"
  },
  {
   "stream_id": 1239048,
@@ -12131,73 +12134,73 @@
   "stream_id": 1238976,
   "name": "SPORTSNET PACIFIC",
   "group": "🇨🇦 | ᴄᴀɴᴀᴅᴀ - ᴛꜱɴ - ꜱɴ 🍁",
-  "epg": "o:SportsnetPacific.ca"
+  "epg": "l:combined/SportsnetPacific.ca"
  },
  {
   "stream_id": 1238999,
   "name": "SPORTSNET EAST",
   "group": "🇨🇦 | ᴄᴀɴᴀᴅᴀ - ᴛꜱɴ - ꜱɴ 🍁",
-  "epg": "o:SportsnetEast.ca"
+  "epg": "l:combined/SportsnetEast.ca"
  },
  {
   "stream_id": 1238984,
   "name": "SPORTSNET ONTARIO",
   "group": "🇨🇦 | ᴄᴀɴᴀᴅᴀ - ᴛꜱɴ - ꜱɴ 🍁",
-  "epg": "o:SportsnetOntario.ca"
+  "epg": "l:combined/SportsnetOntario.ca"
  },
  {
   "stream_id": 1238961,
   "name": "SPORTSNET WORLD",
   "group": "🇨🇦 | ᴄᴀɴᴀᴅᴀ - ᴛꜱɴ - ꜱɴ 🍁",
-  "epg": "o:SportsnetWorld.ca"
+  "epg": "l:combined/SportsnetWorld.ca"
  },
  {
   "stream_id": 1239006,
   "name": "SPORTSNET 360",
   "group": "🇨🇦 | ᴄᴀɴᴀᴅᴀ - ᴛꜱɴ - ꜱɴ 🍁",
-  "epg": "o:Sportsnet360.ca"
+  "epg": "l:combined/Sportsnet360.ca"
  },
  {
   "stream_id": 1239006,
   "name": "SPORTSNET 360 4K",
   "group": "🇨🇦 | ᴄᴀɴᴀᴅᴀ - ᴛꜱɴ - ꜱɴ 🍁",
-  "epg": "o:Sportsnet360.ca"
+  "epg": "l:combined/Sportsnet360.ca"
  },
  {
   "stream_id": 1238999,
   "name": "SPORTSNET EAST",
   "group": "🇨🇦 | ᴄᴀɴᴀᴅᴀ - ᴛꜱɴ - ꜱɴ 🍁",
-  "epg": "o:SportsnetEast.ca"
+  "epg": "l:combined/SportsnetEast.ca"
  },
  {
   "stream_id": 1238991,
   "name": "SPORTSNET ONE",
   "group": "🇨🇦 | ᴄᴀɴᴀᴅᴀ - ᴛꜱɴ - ꜱɴ 🍁",
-  "epg": "o:SportsnetOne.ca"
+  "epg": "l:combined/SportsnetOne.ca"
  },
  {
   "stream_id": 1238984,
   "name": "SPORTSNET ONTARIO",
   "group": "🇨🇦 | ᴄᴀɴᴀᴅᴀ - ᴛꜱɴ - ꜱɴ 🍁",
-  "epg": "o:SportsnetOntario.ca"
+  "epg": "l:combined/SportsnetOntario.ca"
  },
  {
   "stream_id": 1238976,
   "name": "SPORTSNET PACIFIC",
   "group": "🇨🇦 | ᴄᴀɴᴀᴅᴀ - ᴛꜱɴ - ꜱɴ 🍁",
-  "epg": "o:SportsnetPacific.ca"
+  "epg": "l:combined/SportsnetPacific.ca"
  },
  {
   "stream_id": 1238968,
   "name": "SPORTSNET WEST",
   "group": "🇨🇦 | ᴄᴀɴᴀᴅᴀ - ᴛꜱɴ - ꜱɴ 🍁",
-  "epg": "o:SportsnetWest.ca"
+  "epg": "l:combined/SportsnetWest.ca"
  },
  {
   "stream_id": 1238968,
   "name": "SPORTSNET WEST",
   "group": "🇨🇦 | ᴄᴀɴᴀᴅᴀ - ᴛꜱɴ - ꜱɴ 🍁",
-  "epg": "o:SportsnetWest.ca"
+  "epg": "l:combined/SportsnetWest.ca"
  },
  {
   "stream_id": 325003,
@@ -42131,145 +42134,145 @@
   "stream_id": 1239005,
   "name": "SPORTSN ET 360 ⁽ᴮᴷ⁾ ᴿᴬᵂ",
   "group": "🇨🇦 | BACKUP ꜱᴘᴏʀᴛꜱ ²",
-  "epg": "o:Sportsnet360.ca"
+  "epg": "l:combined/Sportsnet360.ca"
  },
  {
   "stream_id": 1239005,
   "name": "SPORTSN ET 360 ⁽ᴮᴷ⁾ ᴿᴬᵂ",
   "group": "🇨🇦 | BACKUP ꜱᴘᴏʀᴛꜱ ²",
-  "epg": "o:Sportsnet360.ca"
+  "epg": "l:combined/Sportsnet360.ca"
  },
  {
   "stream_id": 1239005,
   "name": "SPORTSN ET 360 ⁽ᴮᴷ⁾ ᴿᴬᵂ",
   "group": "🇨🇦 | BACKUP ꜱᴘᴏʀᴛꜱ ²",
-  "epg": "o:Sportsnet360.ca"
+  "epg": "l:combined/Sportsnet360.ca"
  },
  {
   "stream_id": 1238998,
   "name": "SPORTSN ET EAST ⁽ᴮᴷ⁾ ᴿᴬᵂ",
   "group": "🇨🇦 | BACKUP ꜱᴘᴏʀᴛꜱ ²",
-  "epg": "o:SportsnetEast.ca"
+  "epg": "l:combined/SportsnetEast.ca"
  },
  {
   "stream_id": 1238998,
   "name": "SPORTSN ET EAST ⁽ᴮᴷ⁾ ᴿᴬᵂ",
   "group": "🇨🇦 | BACKUP ꜱᴘᴏʀᴛꜱ ²",
-  "epg": "o:SportsnetEast.ca"
+  "epg": "l:combined/SportsnetEast.ca"
  },
  {
   "stream_id": 1238998,
   "name": "SPORTSN ET EAST ⁽ᴮᴷ⁾ ᴿᴬᵂ",
   "group": "🇨🇦 | BACKUP ꜱᴘᴏʀᴛꜱ ²",
-  "epg": "o:SportsnetEast.ca"
+  "epg": "l:combined/SportsnetEast.ca"
  },
  {
   "stream_id": 1238998,
   "name": "SPORTSN ET EAST ⁽ᴮᴷ⁾ ᴿᴬᵂ",
   "group": "🇨🇦 | BACKUP ꜱᴘᴏʀᴛꜱ ²",
-  "epg": "o:SportsnetEast.ca"
+  "epg": "l:combined/SportsnetEast.ca"
  },
  {
   "stream_id": 1238990,
   "name": "SPORTSN ET ONE ⁽ᴮᴷ⁾ ᴿᴬᵂ",
   "group": "🇨🇦 | BACKUP ꜱᴘᴏʀᴛꜱ ²",
-  "epg": "o:SportsnetOne.ca"
+  "epg": "l:combined/SportsnetOne.ca"
  },
  {
   "stream_id": 1238990,
   "name": "SPORTSN ET ONE ⁽ᴮᴷ⁾ ᴿᴬᵂ",
   "group": "🇨🇦 | BACKUP ꜱᴘᴏʀᴛꜱ ²",
-  "epg": "o:SportsnetOne.ca"
+  "epg": "l:combined/SportsnetOne.ca"
  },
  {
   "stream_id": 1238990,
   "name": "SPORTSN ET ONE ⁽ᴮᴷ⁾ ᴿᴬᵂ",
   "group": "🇨🇦 | BACKUP ꜱᴘᴏʀᴛꜱ ²",
-  "epg": "o:SportsnetOne.ca"
+  "epg": "l:combined/SportsnetOne.ca"
  },
  {
   "stream_id": 1238983,
   "name": "SPORTSN ET ONTARIO ⁽ᴮᴷ⁾ ᴿᴬᵂ",
   "group": "🇨🇦 | BACKUP ꜱᴘᴏʀᴛꜱ ²",
-  "epg": "o:SportsnetOntario.ca"
+  "epg": "l:combined/SportsnetOntario.ca"
  },
  {
   "stream_id": 1238983,
   "name": "SPORTSN ET ONTARIO ⁽ᴮᴷ⁾ ᴿᴬᵂ",
   "group": "🇨🇦 | BACKUP ꜱᴘᴏʀᴛꜱ ²",
-  "epg": "o:SportsnetOntario.ca"
+  "epg": "l:combined/SportsnetOntario.ca"
  },
  {
   "stream_id": 1238983,
   "name": "SPORTSN ET ONTARIO ⁽ᴮᴷ⁾ ᴿᴬᵂ",
   "group": "🇨🇦 | BACKUP ꜱᴘᴏʀᴛꜱ ²",
-  "epg": "o:SportsnetOntario.ca"
+  "epg": "l:combined/SportsnetOntario.ca"
  },
  {
   "stream_id": 1238983,
   "name": "SPORTSN ET ONTARIO ⁽ᴮᴷ⁾ ᴿᴬᵂ",
   "group": "🇨🇦 | BACKUP ꜱᴘᴏʀᴛꜱ ²",
-  "epg": "o:SportsnetOntario.ca"
+  "epg": "l:combined/SportsnetOntario.ca"
  },
  {
   "stream_id": 1238975,
   "name": "SPORTSN ET PACIFIC ⁽ᴮᴷ⁾ ᴿᴬᵂ",
   "group": "🇨🇦 | BACKUP ꜱᴘᴏʀᴛꜱ ²",
-  "epg": "o:SportsnetPacific.ca"
+  "epg": "l:combined/SportsnetPacific.ca"
  },
  {
   "stream_id": 1238975,
   "name": "SPORTSN ET PACIFIC ⁽ᴮᴷ⁾ ᴿᴬᵂ",
   "group": "🇨🇦 | BACKUP ꜱᴘᴏʀᴛꜱ ²",
-  "epg": "o:SportsnetPacific.ca"
+  "epg": "l:combined/SportsnetPacific.ca"
  },
  {
   "stream_id": 1238975,
   "name": "SPORTSN ET PACIFIC ⁽ᴮᴷ⁾ ᴿᴬᵂ",
   "group": "🇨🇦 | BACKUP ꜱᴘᴏʀᴛꜱ ²",
-  "epg": "o:SportsnetPacific.ca"
+  "epg": "l:combined/SportsnetPacific.ca"
  },
  {
   "stream_id": 1238975,
   "name": "SPORTSN ET PACIFIC ⁽ᴮᴷ⁾ ᴿᴬᵂ",
   "group": "🇨🇦 | BACKUP ꜱᴘᴏʀᴛꜱ ²",
-  "epg": "o:SportsnetPacific.ca"
+  "epg": "l:combined/SportsnetPacific.ca"
  },
  {
   "stream_id": 1238967,
   "name": "SPORTSN ET WEST ⁽ᴮᴷ⁾ ᴿᴬᵂ",
   "group": "🇨🇦 | BACKUP ꜱᴘᴏʀᴛꜱ ²",
-  "epg": "o:SportsnetWest.ca"
+  "epg": "l:combined/SportsnetWest.ca"
  },
  {
   "stream_id": 1238967,
   "name": "SPORTSN ET WEST ⁽ᴮᴷ⁾ ᴿᴬᵂ",
   "group": "🇨🇦 | BACKUP ꜱᴘᴏʀᴛꜱ ²",
-  "epg": "o:SportsnetWest.ca"
+  "epg": "l:combined/SportsnetWest.ca"
  },
  {
   "stream_id": 1238967,
   "name": "SPORTSN ET WEST ⁽ᴮᴷ⁾ ᴿᴬᵂ",
   "group": "🇨🇦 | BACKUP ꜱᴘᴏʀᴛꜱ ²",
-  "epg": "o:SportsnetWest.ca"
+  "epg": "l:combined/SportsnetWest.ca"
  },
  {
   "stream_id": 1238961,
   "name": "SPORTSN ET WORLD ⁽ᴮᴷ⁾ ᴿᴬᵂ",
   "group": "🇨🇦 | BACKUP ꜱᴘᴏʀᴛꜱ ²",
-  "epg": "o:SportsnetWorld.ca"
+  "epg": "l:combined/SportsnetWorld.ca"
  },
  {
   "stream_id": 1238961,
   "name": "SPORTSN ET WORLD ⁽ᴮᴷ⁾ ᴿᴬᵂ",
   "group": "🇨🇦 | BACKUP ꜱᴘᴏʀᴛꜱ ²",
-  "epg": "o:SportsnetWorld.ca"
+  "epg": "l:combined/SportsnetWorld.ca"
  },
  {
   "stream_id": 1238961,
   "name": "SPORTSN ET WORLD ⁽ᴮᴷ⁾ ᴿᴬᵂ",
   "group": "🇨🇦 | BACKUP ꜱᴘᴏʀᴛꜱ ²",
-  "epg": "o:SportsnetWorld.ca"
+  "epg": "l:combined/SportsnetWorld.ca"
  },
  {
   "stream_id": 1527598,

@@ -4239,13 +4239,13 @@
   "stream_id": 430015,
   "name": "Al Araby 2",
   "group": "📰 | قنوات الأخبار ",
-  "epg": "u:AlAraby2.qa"
+  "epg": "l:combined/alaraby2.ae"
  },
  {
   "stream_id": 430016,
   "name": "Al Araby 2 FHD",
   "group": "📰 | قنوات الأخبار ",
-  "epg": "u:AlAraby2.qa"
+  "epg": "l:combined/alaraby2.ae"
  },
  {
   "stream_id": 46970,
@@ -4839,7 +4839,7 @@
   "stream_id": 335127,
   "name": "Al Araby 2 TV",
   "group": "Qatar",
-  "epg": "u:AlAraby2.qa"
+  "epg": "l:combined/alaraby2.ae"
  },
  {
   "stream_id": 33051,
@@ -4929,7 +4929,7 @@
   "stream_id": 226310,
   "name": "Amman",
   "group": "🇯🇴 | JORDAN",
-  "epg": "AmmanTV.jo"
+  "epg": "a:Playlist.AE1AmmanTVHDae"
  },
  {
   "stream_id": 531586,
@@ -7602,25 +7602,25 @@
   "stream_id": 242346,
   "name": "Sportsnet 360",
   "group": "🇨🇦 | ᴄᴀɴᴀᴅᴀ - ᴛꜱɴ - ꜱɴ 🍁",
-  "epg": "o:Sportsnet360.ca"
+  "epg": "l:combined/Sportsnet360.ca"
  },
  {
   "stream_id": 242345,
   "name": "Sportsnet East",
   "group": "🇨🇦 | ᴄᴀɴᴀᴅᴀ - ᴛꜱɴ - ꜱɴ 🍁",
-  "epg": "o:SportsnetEast.ca"
+  "epg": "l:combined/SportsnetEast.ca"
  },
  {
   "stream_id": 242351,
   "name": "Sportsnet One",
   "group": "🇨🇦 | ᴄᴀɴᴀᴅᴀ - ᴛꜱɴ - ꜱɴ 🍁",
-  "epg": "o:SportsnetOne.ca"
+  "epg": "l:combined/SportsnetOne.ca"
  },
  {
   "stream_id": 242343,
   "name": "Sportsnet Pacific",
   "group": "🇨🇦 | ᴄᴀɴᴀᴅᴀ - ᴛꜱɴ - ꜱɴ 🍁",
-  "epg": "o:SportsnetPacific.ca"
+  "epg": "l:combined/SportsnetPacific.ca"
  },
  {
   "stream_id": 242342,
@@ -7632,7 +7632,7 @@
   "stream_id": 242341,
   "name": "Sportsnet West",
   "group": "🇨🇦 | ᴄᴀɴᴀᴅᴀ - ᴛꜱɴ - ꜱɴ 🍁",
-  "epg": "o:SportsnetWest.ca"
+  "epg": "l:combined/SportsnetWest.ca"
  },
  {
   "stream_id": 242382,
