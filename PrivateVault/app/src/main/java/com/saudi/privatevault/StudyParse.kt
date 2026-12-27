@@ -53,7 +53,7 @@ object StudyParse {
             if (t.isNotEmpty()) choices.put(JSONObject().put("l", m.groupValues[1]).put("t", t))
             if (choices.length() >= 5) break
         }
-        if (choices.length() < 2) return null
+        apart(choices); if (choices.length() < 2) return null
         if (!RE_ANS.containsMatchIn(body) && !RE_VERDICT.containsMatchIn(body)) return null
         val head = clean(text.substring(0, first.range.first))
             .lines().filter { it.isNotBlank() }.takeLast(3).joinToString(" ")
@@ -116,9 +116,9 @@ object StudyParse {
     /** Where, after a reason, the choice [next] begins: the last such place, after a sentence's end if there is one. */
     private fun follows(t: String, next: Char, strict: Boolean = false): MatchResult? =
         Regex("""(?:(?<=[.?!)\]"”])\s+|\n\s*)(?=$next[.)]\s+\S)""").findAll(t).lastOrNull()
-            ?: if (strict) null else Regex("""(?<!Class|Area|Part|Point|Appendix|Figure|Chart)\s+(?=$next[.)]\s+\S)""").findAll(t).lastOrNull()
+            ?: if (strict) null else Regex("""(?<!Class|Area|Part|Point|Appendix|Figure|Chart|°)\s+(?=$next[.)]\s+\S)""").findAll(t).lastOrNull()
 
-    /** A page kept with a choice inside the reason of the one before it: the choice gets its own place. True if one was found. */
+    /** A page kept with a choice inside the words or the reason of the one before it: the choice gets its own place. True if one was found. */
     fun mend(p: JSONObject): Boolean {
         for (k in listOf("unit", "sub")) p.optString(k).let { val n = name(it); if (n != it) p.put(k, n) }
         if (p.optString("kind") != "qa") return false
@@ -130,11 +130,11 @@ object StudyParse {
         while (i < all.size && all.size < 5) {
             val c = all[i++]
             val next = (c.optString("l").firstOrNull() ?: continue) + 1
-            if (next !in 'B'..'E' || (next > 'C' && c.optString("why").isNotEmpty()) || all.any { it.optString("l") == next.toString() }) continue
-            // Out of its reason; or, one found so a moment ago, out of the words of that one.
-            val from = if (c.optString("why").isNotEmpty()) "why" else if (c.has("mended")) "t" else continue
-            val text = c.optString(from)
-            val at = follows(text, next, strict = true) ?: continue
+            if (next !in 'B'..'E' || (next > 'C' && !c.has("mended")) || all.any { it.optString("l") == next.toString() }) continue
+            // Out of the words of the choice, or out of its reason.
+            var from = "t"; var text = StudyParse.choiceOnly(c.optString("t"))
+            var at = follows(text, next, strict = next > 'C')?.takeIf { it.range.first > 0 }
+            if (at == null) { if (c.optString("why").isEmpty()) continue; from = "why"; text = c.optString("why"); at = follows(text, next, strict = true) ?: continue }
             val rest = text.substring(at.range.last + 1).trim().drop(2).trim()
             if (rest.isEmpty() || rest.length > 400) continue
             val was = text.substring(0, at.range.first).trimEnd()
@@ -142,6 +142,8 @@ object StudyParse {
             c.put(from, was)
             val o = JSONObject().put("l", next.toString()).put("t", rest).put("mended", 1)
             if (ans.isNotEmpty()) o.put("ok", ans.equals(next.toString(), true))
+            // The reason of the right answer, kept with the page while its choice was missing.
+            val why = p.optString("why"); if (why.isNotEmpty() && ans.equals(next.toString(), true) && all.none { it.optString("why") == why }) { o.put("why", why); if (p.has("wx")) o.put("wx", p.get("wx")) }
             all.add(i, o); found = true
         }
         if (!found) return false
@@ -151,6 +153,19 @@ object StudyParse {
     }
 
     // ---- a question ----
+
+    /** A page whose letters stand on lines of their own can run one choice on into the words of the next: each gets its place. */
+    private fun apart(ch: JSONArray) {
+        val all = (0 until ch.length()).map { ch.getJSONObject(it) }.toMutableList(); val n = all.size; var i = 0
+        while (i < all.size && all.size < 5) {
+            val c = all[i++]; val next = c.getString("l")[0] + 1; val text = c.getString("t")
+            if (next > 'C' || all.any { it.getString("l") == next.toString() }) continue
+            val at = follows(text, next)?.takeIf { it.range.first > 0 } ?: continue; val rest = text.substring(at.range.last + 1).trim().drop(2).trim()
+            if (rest.isEmpty() || rest.length > 400) continue
+            c.put("t", text.substring(0, at.range.first).trimEnd()); all.add(i, JSONObject().put("l", next.toString()).put("t", rest))
+        }
+        if (all.size > n) for ((k, c) in all.withIndex()) ch.put(k, c)
+    }
 
     // "Question Properties" is a button on the bank's own toolbar, not a question. A question is
     // written "Question: 5" or "Question 5", so the colon or the number is required.
@@ -188,7 +203,7 @@ object StudyParse {
             if (t.isNotEmpty()) choices.put(JSONObject().put("l", letter).put("t", t))
             if (choices.length() >= 5) break
         }
-        if (choices.length() < 2) return null
+        apart(choices); if (choices.length() < 2) return null
         val holder = JSONObject()
         verdicts(body, choices, holder)
         val ans = holder.optString("ans")
