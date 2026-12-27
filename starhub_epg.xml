@@ -24,11 +24,6 @@
     <display-name lang="en">Hub Premier 6</display-name>
     <icon src="https://poster.starhubgo.com/Linear_Channels2/226_1920x1080_HTV.png?w=272" />
   </channel>
-  <programme start="20261226110000 +0000" stop="20261226113000 +0000" channel="HubPremier1.sg">
-    <title lang="en">PREVIEW - THU 24 DEC</title>
-    <desc lang="en">The festive fixtures are upon us, and we'll be previewing Arsenal's trip to Crystal Palace, Coventry boss Frank Lampard taking on his former club Chelsea, and Hull's clash with Liverpool.</desc>
-    <category lang="en">Sport</category>
-  </programme>
   <programme start="20261226113000 +0000" stop="20261226122000 +0000" channel="HubPremier1.sg">
     <title lang="en">PREMIER LEAGUE LIVE</title>
     <desc lang="en">A bumper Premier League Boxing Day begins with Aston Villa against Leeds United before Tottenham Hotspur host Bournemouth in Goal Rush. Hull City versus Liverpool and Newcastle United against Manchester City completes the action.</desc>
@@ -656,6 +651,11 @@
   </programme>
   <programme start="20261230110000 +0000" stop="20261230113000 +0000" channel="HubPremier1.sg">
     <title lang="en">MATCH HIGHLIGHTS 26/27 MW18 Tottenham Hotspur v Brighton and Hove Albion</title>
+    <desc lang="en">Each Premier League game from the 2026/27 season condensed into an individual 26-minute highlights show.</desc>
+    <category lang="en">Sport</category>
+  </programme>
+  <programme start="20261230113000 +0000" stop="20261230120000 +0000" channel="HubPremier1.sg">
+    <title lang="en">MATCH HIGHLIGHTS 26/27 MW18 Hull City v Leeds United</title>
     <desc lang="en">Each Premier League game from the 2026/27 season condensed into an individual 26-minute highlights show.</desc>
     <category lang="en">Sport</category>
   </programme>
