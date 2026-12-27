@@ -1396,14 +1396,6 @@
     <display-name lang="ar">الرابعة قرآن</display-name>
     <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/main/logos/alrabiaa_quran.png" />
   </channel>
-  <programme start="20261226113500 +0000" stop="20261226132500 +0000" channel="beIN4K.qa">
-    <title lang="en">Liverpool vs Tottenham Hotspur - English Premier League 2026/2027</title>
-    <desc lang="en">All 380 fixtures from the English premier league are live and exclusive only on beIN SPORTS with a choice of Arabic or English commentary.
-The 2026–27 season consists of 33 weekend and five midweek rounds of matches.
-Arsenal are the defending Champions.</desc>
-    <category lang="ar">الدوري الإنجليزي الممتاز</category>
-    <category lang="en">English Premier League</category>
-  </programme>
   <programme start="20261226132500 +0000" stop="20261226151200 +0000" channel="beIN4K.qa">
     <title lang="en">Arsenal vs Manchester United - English Premier League 2026/2027</title>
     <desc lang="en">All 380 fixtures from the English premier league are live and exclusive only on beIN SPORTS with a choice of Arabic or English commentary.
@@ -6111,12 +6103,6 @@ Al Nahyan Stadium Stadium</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20261226122000 +0000" stop="20261226133000 +0000" channel="beINSports6.qa">
-    <title lang="en">Trendyol Super Lig Highlight 2027</title>
-    <desc lang="en">Every game, goal, penalty, red card and everything in between is squeezed into this Trendyol Super Lig weekly show to ensure no football fan misses a kick across the game season.</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Sports General</category>
-  </programme>
   <programme start="20261226133000 +0000" stop="20261226135700 +0000" channel="beINSports6.qa">
     <title lang="en">EPL Netbusters - 2026/2027 EP 16</title>
     <desc lang="en">Highlights of the Premier League Matchweek from an alternative angle. A look back at every goal from every game using the best ISOs and Slow Motion angles.</desc>
@@ -7293,12 +7279,6 @@ The world’s best players return to the clay courts of Paris for the 125th edit
     <category lang="ar">تنس</category>
     <category lang="en">Live</category>
     <category lang="en">Tennis</category>
-  </programme>
-  <programme start="20261226123000 +0000" stop="20261226133500 +0000" channel="beINSports8.qa">
-    <title lang="en">Race 1 - Le Castellet Round - Formula 4 Italy - 2026</title>
-    <desc lang="en">The Italian Formula 4 Championship is a leading entry-level single-seater series and an important first step in the FIA driver development pathway. The 2026 season features seven events and 21 races, with young drivers competing in identical Tatuus F4-T421 cars. The championship focuses on developing speed, consistency, race skills and technical ex</desc>
-    <category lang="ar">رياضة السيارات</category>
-    <category lang="en">MotorSports</category>
   </programme>
   <programme start="20261226133500 +0000" stop="20261226143000 +0000" channel="beINSports8.qa">
     <title lang="en">Race 2 - Le Castellet Round - Formula 4 Italy - 2026</title>
@@ -10010,6 +9990,13 @@ Covering everything from prototypes to endurance racing, karting to airplanes an
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
+  <programme start="20270102133000 +0000" stop="20270102140000 +0000" channel="beINSportsEn2.qa">
+    <title lang="en">EN Fast Zone 2026</title>
+    <desc lang="en">Your weekly motor/racing update - distilled into one half-hour programme.
+Covering everything from prototypes to endurance racing, karting to airplanes and even some real oddities… With both tradition and a fresh take on motorsport, Fast/Zone is the ultimate resource for everything that's fast and fascinating!</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
   <programme start="20261226121500 +0000" stop="20261226150000 +0000" channel="beINSportsFr1.qa">
     <title lang="en">Philadelphie 76ers vs Los Angeles Sparks Lakers - NBA - BASKETBALL 2026-2027</title>
     <desc lang="en">Sport.</desc>
@@ -12175,12 +12162,6 @@ Covering everything from prototypes to endurance racing, karting to airplanes an
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20261226130000 +0000" stop="20261226133000 +0000" channel="beINSportsNews.qa">
-    <title lang="en">News Bulletin</title>
-    <desc lang="en">Latest news from the beIn SPORTS News room, previewing and reviewing developments and scores with contribution from around the world from beIN's reporters.</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Sports General</category>
-  </programme>
   <programme start="20261226133000 +0000" stop="20261226134500 +0000" channel="beINSportsNews.qa">
     <title lang="en">Special Interview  - 26/12/26</title>
     <desc lang="en">A  daily Special Interview related to an important issue of the day. The interview offers the background and insight into the issue chosen from the world of sport.</desc>
@@ -14214,6 +14195,12 @@ Covering everything from prototypes to endurance racing, karting to airplanes an
   <programme start="20270102130000 +0000" stop="20270102133000 +0000" channel="beINSportsNews.qa">
     <title lang="en">News Bulletin - Live Studio @02:00</title>
     <desc lang="en">Latest news from the beIn SPORTS News room, previewing and reviewing developments and scores with contribution from around the world from beIN's reporters.</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
+  <programme start="20270102133000 +0000" stop="20270102134500 +0000" channel="beINSportsNews.qa">
+    <title lang="en">Special Interview  - 2/01/27</title>
+    <desc lang="en">A  daily Special Interview related to an important issue of the day. The interview offers the background and insight into the issue chosen from the world of sport.</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
@@ -75478,4 +75465,4 @@ Big Ed draws a singing T-Rex.</desc>
     <title lang="en">24/7 Program</title>
     <desc lang="ar">IQ| Al Rabiaa Quran — الرابعة قرآن</desc>
   </programme>
-<programme start="20261228191500 +0000" stop="20261228223000 +0000" channel="beINSports.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261230143500 +0000" stop="20261230170000 +0000" channel="beINSports.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20270102044000 +0000" stop="20270102120000 +0000" channel="beINSports1.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20270102051000 +0000" stop="20270102103000 +0000" channel="beINSports3.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20270101133000 +0000" stop="20270101230000 +0000" channel="beINSports7.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261229072000 +0000" stop="20261229130823 +0000" channel="beINSports9.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme></tv>
+<programme start="20261228191500 +0000" stop="20261228223000 +0000" channel="beINSports.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261230143500 +0000" stop="20261230170000 +0000" channel="beINSports.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20270102044000 +0000" stop="20270102120000 +0000" channel="beINSports1.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20270102051000 +0000" stop="20270102103000 +0000" channel="beINSports3.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20270101133000 +0000" stop="20270101230000 +0000" channel="beINSports7.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261229072000 +0000" stop="20261229133804 +0000" channel="beINSports9.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme></tv>
