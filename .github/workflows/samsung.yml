@@ -40,12 +40,12 @@ jobs:
             u="https://download.tizen.org/sdk/Installer/tizen-studio_$v/web-cli_Tizen_Studio_${v}_ubuntu-64.bin"
             if curl -fsSL --retry 2 -o cli.bin "$u"; then echo "Tizen Studio $v"; break; fi
           done
-          ls -la cli.bin; chmod +x cli.bin; ./cli.bin --accept-license /tmp/tizen-studio | tail -4
-          cat /tmp/tizen-studio/sdk.info
+          ls -la cli.bin; chmod +x cli.bin; ./cli.bin --accept-license "$HOME/tizen-studio" | tail -4
+          cat "$HOME/tizen-studio/sdk.info"; rm cli.bin
       - name: Sign and pack
         run: |
-          export PATH=/tmp/tizen-studio/tools/ide/bin:$PATH
-          D=$(grep TIZEN_SDK_DATA_PATH /tmp/tizen-studio/sdk.info | cut -d= -f2)
+          export PATH="$HOME/tizen-studio/tools/ide/bin:$PATH"
+          D=$(grep TIZEN_SDK_DATA_PATH "$HOME/tizen-studio/sdk.info" | cut -d= -f2)
           W=$(head -c 12 /dev/urandom | od -An -tx1 | tr -d ' \n'); echo "::add-mask::$W"
           tizen certificate -a sauditv -p "$W" -c US -o "SAUDI.TV" -n "SAUDI.TV" -f sauditv | tail -2
           tizen security-profiles add -n sauditv -a "$D/keystore/author/sauditv.p12" -p "$W" | tail -2
