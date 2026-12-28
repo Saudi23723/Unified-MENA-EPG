@@ -33,7 +33,7 @@ jobs:
         run: |
           npx --yes acorn@8 --ecma5 --silent ios/samsung.js
           npx --yes acorn@8 --ecma5 --silent samsung/boot.js
-          python3 -c "import xml.dom.minidom as m; m.parse('samsung/config.xml'); print('config.xml read')"
+          python3 -c "import xml.dom.minidom as m; m.parse('samsung/config.xml'); t=open('samsung/config.xml').read().split('-->')[-1]; assert 'allow-navigation' not in t and 'content-security-policy' not in t; print('config.xml read')"
           mkdir -p /tmp/pkg && cp samsung/config.xml samsung/index.html samsung/boot.js samsung/icon.png /tmp/pkg/ && cp ios/samsung.js /tmp/pkg/app.js && ls -la /tmp/pkg
       - name: Tizen's command line tools
         run: |

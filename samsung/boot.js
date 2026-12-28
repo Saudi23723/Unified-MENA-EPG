@@ -4,7 +4,7 @@
   "use strict";
   var SITE = "https://saudi1.1saifsaudi.workers.dev/tv/samsung.js", own = false;
   if (window.SAUDI_TEST && window.SAUDI_TEST.live !== undefined) SITE = window.SAUDI_TEST.live;
-  window.SAUDI_APP = { v: "1.0.0", from: "site" };
+  window.SAUDI_APP = { v: "1.0.1", from: "site" };
   function add(src, end) {
     var s = document.createElement("script"); s.charset = "utf-8"; s.src = src;
     s.onload = function () { end(!!window.SAUDI_OK); }; s.onerror = function () { end(false); };
