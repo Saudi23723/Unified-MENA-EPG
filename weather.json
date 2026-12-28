@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-28T22:34:47.827Z",
+  "updated_at": "2026-12-28T22:40:27.142Z",
   "source": "Open-Meteo",
   "cities": [
     {
@@ -433,21 +433,21 @@
       "country": "أمريكا",
       "latitude": 40.7128,
       "longitude": -74.006,
-      "temperature_c": 6.5,
+      "temperature_c": 6.9,
       "humidity": 91,
       "wind_speed": 27.5,
       "rain_chance": 60,
       "condition": "رذاذ خفيف",
       "weather_code": 51,
       "observed_at": "2026-12-28T17:30",
-      "feels_c": 1.3,
+      "feels_c": 1.8,
       "utc_offset": -18000,
       "days": [
         {
           "date": "2026-12-28",
           "code": 63,
-          "max": 7.1,
-          "min": 5.3,
+          "max": 7.4,
+          "min": 4.7,
           "rain": 100
         },
         {
@@ -493,8 +493,8 @@
           "rain": 9
         }
       ],
-      "today_max": 7.1,
-      "today_min": 5.3,
+      "today_max": 7.4,
+      "today_min": 4.7,
       "sunrise": "07:19",
       "sunset": "16:36",
       "uv": 0
@@ -504,20 +504,20 @@
       "country": "أمريكا",
       "latitude": 34.0522,
       "longitude": -118.2437,
-      "temperature_c": 21.2,
+      "temperature_c": 21.6,
       "humidity": 24,
       "wind_speed": 8.3,
       "rain_chance": 0,
       "condition": "غائم",
       "weather_code": 3,
       "observed_at": "2026-12-28T14:30",
-      "feels_c": 17.9,
+      "feels_c": 18.3,
       "utc_offset": -28800,
       "days": [
         {
           "date": "2026-12-28",
           "code": 3,
-          "max": 21.7,
+          "max": 21.8,
           "min": 10.2,
           "rain": 31
         },
@@ -525,7 +525,7 @@
           "date": "2026-12-29",
           "code": 61,
           "max": 15.5,
-          "min": 9.6,
+          "min": 9.9,
           "rain": 56
         },
         {
@@ -564,7 +564,7 @@
           "rain": 41
         }
       ],
-      "today_max": 21.7,
+      "today_max": 21.8,
       "today_min": 10.2,
       "sunrise": "06:57",
       "sunset": "16:51",
@@ -575,14 +575,14 @@
       "country": "أمريكا",
       "latitude": 41.8781,
       "longitude": -87.6298,
-      "temperature_c": 1.5,
+      "temperature_c": 1.6,
       "humidity": 81,
       "wind_speed": 11.5,
       "rain_chance": 0,
       "condition": "غائم",
       "weather_code": 3,
       "observed_at": "2026-12-28T16:30",
-      "feels_c": -2.5,
+      "feels_c": -2.4,
       "utc_offset": -21600,
       "days": [
         {
@@ -596,7 +596,7 @@
           "date": "2026-12-29",
           "code": 3,
           "max": 3.8,
-          "min": 0.1,
+          "min": -0.6,
           "rain": 1
         },
         {
@@ -646,20 +646,20 @@
       "country": "أمريكا",
       "latitude": 36.1699,
       "longitude": -115.1398,
-      "temperature_c": 15.3,
+      "temperature_c": 14.8,
       "humidity": 16,
       "wind_speed": 4.6,
       "rain_chance": 0,
       "condition": "غائم",
       "weather_code": 3,
       "observed_at": "2026-12-28T14:30",
-      "feels_c": 11.4,
+      "feels_c": 10.9,
       "utc_offset": -28800,
       "days": [
         {
           "date": "2026-12-28",
           "code": 3,
-          "max": 15.5,
+          "max": 15.0,
           "min": -0.4,
           "rain": 0
         },
@@ -667,7 +667,7 @@
           "date": "2026-12-29",
           "code": 3,
           "max": 14.4,
-          "min": 3.3,
+          "min": 3.2,
           "rain": 3
         },
         {
@@ -706,7 +706,7 @@
           "rain": 7
         }
       ],
-      "today_max": 15.5,
+      "today_max": 15.0,
       "today_min": -0.4,
       "sunrise": "06:50",
       "sunset": "16:33",
@@ -717,14 +717,14 @@
       "country": "أمريكا",
       "latitude": 32.7767,
       "longitude": -96.797,
-      "temperature_c": 14.2,
+      "temperature_c": 14.4,
       "humidity": 40,
       "wind_speed": 15.2,
       "rain_chance": 0,
       "condition": "صافٍ",
       "weather_code": 0,
       "observed_at": "2026-12-28T16:30",
-      "feels_c": 9.9,
+      "feels_c": 10.2,
       "utc_offset": -21600,
       "days": [
         {
@@ -738,7 +738,7 @@
           "date": "2026-12-29",
           "code": 3,
           "max": 13.7,
-          "min": -0.2,
+          "min": -0.1,
           "rain": 0
         },
         {
@@ -788,28 +788,28 @@
       "country": "أمريكا",
       "latitude": 37.7749,
       "longitude": -122.4194,
-      "temperature_c": 11.0,
+      "temperature_c": 12.0,
       "humidity": 89,
       "wind_speed": 15.0,
       "rain_chance": 90,
       "condition": "رذاذ",
       "weather_code": 53,
       "observed_at": "2026-12-28T14:30",
-      "feels_c": 8.6,
+      "feels_c": 9.9,
       "utc_offset": -28800,
       "days": [
         {
           "date": "2026-12-28",
           "code": 63,
           "max": 13.2,
-          "min": 9.6,
+          "min": 9.1,
           "rain": 90
         },
         {
           "date": "2026-12-29",
           "code": 65,
           "max": 14.2,
-          "min": 8.4,
+          "min": 8.6,
           "rain": 100
         },
         {
@@ -849,7 +849,7 @@
         }
       ],
       "today_max": 13.2,
-      "today_min": 9.6,
+      "today_min": 9.1,
       "sunrise": "07:24",
       "sunset": "16:58",
       "uv": 1
