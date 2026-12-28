@@ -6,7 +6,7 @@
   "use strict";
   if (window.SAUDI_ON) return;
   window.SAUDI_ON = 1;
-  var VER = "1.4.1", W = window, D = document, T = W.SAUDI_TEST || {};
+  var VER = "1.4.2", W = window, D = document, T = W.SAUDI_TEST || {};
   var SITE = T.site || "https://saudi1.1saifsaudi.workers.dev";
   var RAW = T.raw || "https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/main/";
   var DATA = T.data || "https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/xtream-data/";
@@ -1749,8 +1749,16 @@
     D.addEventListener("keyup", function (e) { if (e.keyCode !== 13) return; var w = okT; clearTimeout(okT); okT = 0; if (okAt && w) { okAt = 0; go("ok"); } okAt = 0; });
     // the TV went to another app or to standby: the picture stops, and comes back with the app
     D.addEventListener("visibilitychange", function () {
-      if (D.hidden) { L.was = cur === "live" && L.playing && Player.state() !== "none"; if (cur === "film" && F.ok) save(); Player.stop(); post("/api/ping", { code: code(), off: true }); }
-      else { activate(); if (cur === "live" && L.was && L.playing) playLive(L.playing); else if (cur === "film" && F.x) film(F.x, at(F.x.k)); }
+      if (D.hidden) { L.hid = Date.now(); L.was = cur === "live" && L.playing && Player.state() !== "none"; if (cur === "film" && F.ok) save(); Player.stop(); post("/api/ping", { code: code(), off: true }); }
+      else {
+        activate();
+        // (owner, 28 Dec 2026: "always show the welcome when he leaves and opens it again"): back in the app is like opening
+        // it. Only a moment's absence (the TV's own menu passing over it) goes on where it was
+        if (cur === "setup" || !st.lists.length) return;
+        if (Date.now() - L.hid < 1500) { if (cur === "live" && L.was && L.playing) playLive(L.playing); else if (cur === "film" && F.x) film(F.x, at(F.x.k)); return; }
+        menuOff(); askOff(false); clearTimeout(jumpT); F.to = null; fnote(""); if (Arr.dirty) again(); L.playing = null; home();
+        if (sw("open_last") && LS.get("last_" + pn())) { L.auto = 1; openLive(); } else welcome();
+      }
     });
     // a pointer (Samsung's air remote, a mouse): a click is OK on what it points at
     D.addEventListener("click", function (e) {
