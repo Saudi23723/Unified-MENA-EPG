@@ -6,7 +6,7 @@
   "use strict";
   if (window.SAUDI_ON) return;
   window.SAUDI_ON = 1;
-  var VER = "1.0", W = window, D = document, T = W.SAUDI_TEST || {};
+  var VER = "1.1", W = window, D = document, T = W.SAUDI_TEST || {};
   var SITE = T.site || "https://saudi1.1saifsaudi.workers.dev";
   var RAW = T.raw || "https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/main/";
   var DATA = T.data || "https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/xtream-data/";
@@ -612,7 +612,7 @@
     });
   }
   function about() {
-    menu("About this TV", [{ t: "Code  " + pretty(code()) }, { t: "Playlist  " + pn() }, { t: "TV  " + (tv.model || "\u2014") }, { t: "Tizen  " + (tv.v || "\u2014") + "   \u00B7   " + Player.kind }, { t: "Version  " + VER + "   \u00B7   app " + ((W.SAUDI_APP || {}).v || "\u2014") + ((W.SAUDI_APP || {}).from === "app" ? " (own copy)" : "") }], function () { menuOff(); });
+    menu("About this TV", [{ t: "Code  " + pretty(code()) }, { t: "Playlist  " + pn() }, { t: "TV  " + (tv.model || "\u2014") }, { t: "Tizen  " + (tv.v || "\u2014") + "   \u00B7   " + Player.kind }, { t: "Version  " + VER + "   \u00B7   app " + ((W.SAUDI_APP || {}).v || "\u2014") + "" }, { t: "Updates  " + ((W.SAUDI_APP || {}).from === "app" ? "not reached, own copy" : "by themselves, each time it opens") }], function () { menuOff(); });
   }
 
   // ------------------------------------------------------------------ side panel and typing
