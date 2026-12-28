@@ -60,7 +60,7 @@ API = "https://api.aladhan.com/v1/timings/{date}"
 SOURCE = "Aladhan"
 CACHE = "prayer_times.json"
 
-# The four cities, each with the calculation its own authority uses and
+# The five cities, each with the calculation its own authority uses and
 # the zone its own day is counted in. THE METHOD IS THE POINT: the same
 # coordinates under another method are another mosque's minute, and a
 # board that printed Jordan's عمّان by ISNA's rule would be printing a
@@ -68,10 +68,12 @@ CACHE = "prayer_times.json"
 #
 #   23 — Jordan, Ministry of Awqaf (awqaf.gov.jo)
 #   16 — UAE, General Authority of Islamic Affairs (awqaf.gov.ae)
-#    2 — ISNA, the North American standard (Henderson, Nevada)
+#    2 — ISNA, the North American standard (Henderson, Nevada, and
+#        Dallas, Texas: الفجر and العشاء at 15°, as its mosques print)
 #   13 — Diyanet, Türkiye (namazvakitleri.diyanet.gov.tr)
 # The order is the order the reader asked to read them in, left to
-# right down the board: Amman, Abu Dhabi, Henderson NV, Istanbul.
+# right down the board: Amman, Abu Dhabi, Henderson NV, Dallas TX (asked
+# for on 27 Dec 2026), Istanbul.
 CITIES = (
     ("عمّان", "Amman", "الأردن", "دائرة الإفتاء والأوقاف", 31.9539,
      35.9106, 23, "Asia/Amman"),
@@ -79,6 +81,8 @@ CITIES = (
      24.4539, 54.3773, 16, "Asia/Dubai"),
     ("هندرسون · نيفادا", "Henderson NV", "أمريكا", "ISNA", 36.0397,
      -114.9819, 2, "America/Los_Angeles"),
+    ("دالاس · تكساس", "Dallas TX", "أمريكا", "ISNA", 32.7767,
+     -96.7970, 2, "America/Chicago"),
     ("إسطنبول", "Istanbul", "تركيا", "Diyanet", 41.0082, 28.9784, 13,
      "Europe/Istanbul"),
 )
@@ -95,7 +99,7 @@ PRAYERS = (
     ("Isha", "العشاء"),
 )
 
-ON_PAGE = 4
+ON_PAGE = 5
 HOUR = timedelta(hours=1)
 HOURS_AHEAD = 12
 
@@ -249,6 +253,13 @@ def draw_board(cities: list[dict], *, page: int = 1, pages: int = 1) -> Image.Im
 
     room = H - top - PAD
     height = min(126, room // len(cities))
+    # Five cities share the page four used to have (27 Dec 2026): the row
+    # is lower, so its three lines and its pills sit closer to its edges.
+    # Measured, not guessed: at 100 the old margins left a pill 40 high,
+    # and the prayer's name and its time were printed over each other.
+    low = height < 118
+    lines = (25, 51, 74) if low else (30, 60, 84)
+    margin = 12 if low else 26
     y = top + 8
 
     for index, city in enumerate(cities):
@@ -259,25 +270,26 @@ def draw_board(cities: list[dict], *, page: int = 1, pages: int = 1) -> Image.Im
 
         # The city on the left and its six times running away to the
         # right, because that is the order the reader reads the board
-        # in: Amman, Abu Dhabi, Henderson NV, Istanbul, top to bottom.
+        # in: Amman, Abu Dhabi, Henderson NV, Dallas TX, Istanbul, top
+        # to bottom.
         label = PAD + 6
         name = city.get("city_en") or city["city"]
         at = size_that_fits(name, 30, 18, 284)
-        draw_text(pen, (label, y + 30), name, at, WHITE, anchor="lm",
+        draw_text(pen, (label, y + lines[0]), name, at, WHITE, anchor="lm",
                   weight="heavy")
         under = f"{city['city']} · {city['country']}"
-        draw_text(pen, (label, y + 60), under,
+        draw_text(pen, (label, y + lines[1]), under,
                   size_that_fits(under, 16, 12, 290), MUTED, anchor="lm",
                   thin=True)
-        draw_text(pen, (label, y + 84), city["authority"],
+        draw_text(pen, (label, y + lines[2]), city["authority"],
                   size_that_fits(city["authority"], 14, 11, 290), MUTED,
                   anchor="lm", thin=True)
 
         wide = 138
         gap = 8
         left = label + 300
-        pill_y = y + 26
-        pill_h = height - 8 - 52
+        pill_y = y + margin
+        pill_h = height - 8 - 2 * margin
         for slot, (key, label_ar) in enumerate(PRAYERS):
             px = left + slot * (wide + gap)
             pen.rounded_rectangle([px, pill_y, px + wide, pill_y + pill_h],
