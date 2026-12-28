@@ -6,7 +6,7 @@
   "use strict";
   if (window.SAUDI_ON) return;
   window.SAUDI_ON = 1;
-  var VER = "1.4", W = window, D = document, T = W.SAUDI_TEST || {};
+  var VER = "1.4.1", W = window, D = document, T = W.SAUDI_TEST || {};
   var SITE = T.site || "https://saudi1.1saifsaudi.workers.dev";
   var RAW = T.raw || "https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/main/";
   var DATA = T.data || "https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/xtream-data/";
@@ -248,7 +248,7 @@
     h += '<div class="scr night" id="s-set"><div id="zhead">Settings</div><div id="zsub"></div><div id="nbox"></div><div id="ztitle"></div><div id="zbox"></div></div><div id="pclock"></div>';
     h += '<div class="scr night" id="s-arr"><div id="xhead">Arrange</div><div id="xtabs"></div><div id="xhint">OK on a group: its channels &nbsp;\u00B7&nbsp; OK on a channel: hide / show &nbsp;\u00B7&nbsp; Hold OK: move, hide, rename &nbsp;\u00B7&nbsp; \u25C4 first group, again: the last</div><div id="xg"></div><div id="xt"></div><div id="xc"></div></div>';
     h += '<div id="osd"><div class="lg"></div><div class="n1"></div><div class="n2"></div><div class="bar"><i></i></div><div class="n3"></div><div class="ck"></div><div class="qk"></div><div class="lc"></div><div class="tl"></div><div class="op">\u25C4 \u25BA OK to open &nbsp;&nbsp;\u00B7&nbsp;&nbsp; \u25BC Options</div></div><div id="egp"><div id="eh"></div><div id="ebox"></div><div id="ed"></div></div><div id="fmsg"></div>';
-    h += '<div id="menu"><h2></h2><div class="in"></div></div><div id="ask"><p></p><input type="text" autocomplete="off" spellcheck="false"></div><div id="wel"><div class="gl" id="wg1"></div><div class="gl" id="wg2"></div><div id="w1"><p>This app was developed by</p><div id="wsig"><svg width="1420" height="460" viewBox="-20 -742 3760 1218"><path fill="#fff" d="' + SIGN + '"/></svg></div></div><div id="w2"><div class="brand">SAUDI<b>.TV</b></div><div id="w3"></div><div id="w4"></div><div id="w5"></div><div id="w6"></div><div id="w7" class="ok"><span>Press OK to start</span></div><div id="w8">Developed by &nbsp;<b>SAIF SAUDI</b></div></div></div><div id="toast"></div><div id="warm"></div><div id="dim"></div>';
+    h += '<div id="menu"><h2></h2><div class="in"></div></div><div id="ask"><p></p><input type="text" autocomplete="off" spellcheck="false"></div><div id="wel"><div class="gl" id="wg1"></div><div class="gl" id="wg2"></div><div id="w2"><div class="brand">SAUDI<b>.TV</b></div><div id="w3"></div><div id="w4"></div><div id="w5"></div><div id="w6"></div><div id="w7" class="ok"><span>Press OK to start</span></div><div id="w8">Developed by &nbsp;<b>SAIF SAUDI</b></div></div></div><div id="toast"></div><div id="warm"></div><div id="dim"></div>';
     root.innerHTML = h;
     var a = root.querySelectorAll("[id]"); for (var i = 0; i < a.length; i++) S[a[i].id] = a[i];
   }
@@ -883,15 +883,15 @@
   function wayWorked(c, i) { if (c.url || !i) return; var w = Number(LS.get("way_" + pn())) || 0, o = [0, 1, 2, 3]; if (w) o.unshift(o.splice(w, 1)[0]); LS.set("way_" + pn(), String(o[i])); }
 
   // ------------------------------------------------------------------ the welcome, every time the app opens
-  // (owner, 27 Dec 2026: "where is the welcome?", "this app was developed by Saif Saudi"): his name as a signature, then
-  // the viewer's own welcome, as on Android. A key during the signature goes on to the welcome, the next one goes in.
+  // (owner, 27 Dec 2026: "where is the welcome?", "this app was developed by Saif Saudi"): the viewer's own
+  // welcome, as on Android, with his name under it. Any key goes in.
   var WL = { on: 0, step: 0, t: [], at: 0 };
   function welcome() {
     if (T.nowel) return; var full = st.name && st.name !== st.who, w = full ? st.name : (flat(st.name) || "").split(" ")[0], h = new Date().getHours(); if (!full && (w.length < 2 || w.length > 20 || /^\d+$/.test(w))) w = "";
     S.w3.textContent = h >= 5 && h < 12 ? "GOOD MORNING" : h >= 12 && h < 17 ? "GOOD AFTERNOON" : h >= 17 && h < 22 ? "GOOD EVENING" : "GOOD NIGHT";
     S.w4.innerHTML = "Welcome" + (w ? ' <b dir="auto">' + nice(w) + "</b>" : ""); var last = LS.get("last_" + pn() + "_n");
     S.w6.innerHTML = esc(S.hdate.textContent + "   \u00B7   " + hma(Date.now() / 1000)) + (last ? "   \u00B7   Last watched: <span dir=\"auto\">" + nice(last) + "</span>" : "");
-    S.w5.textContent = ""; S.w5.className = ""; S.w7.className = "ok"; WL.on = 1; WL.step = 1; WL.at = Date.now(); S.wel.className = "on s1"; WL.t = [setTimeout(welcome2, 3500)];
+    S.w5.textContent = ""; S.w5.className = ""; S.w7.className = "ok"; WL.on = 1; welcome2();   // (owner, 28 Dec 2026: "the first screen is not needed": no signature before it)
   }
   function welcome2() {
     WL.t.forEach(clearTimeout); WL.t = []; if (!WL.on) return; WL.step = 2; WL.at = Date.now(); S.wel.className = "on s2"; var n = 0;
@@ -902,7 +902,7 @@
     })();
   }
   function welcomeOff() { WL.t.forEach(clearTimeout); WL.t = []; WL.on = 0; S.wel.className = "on s2 bye"; setTimeout(function () { if (!WL.on) S.wel.className = ""; }, 460); }
-  function keyWelcome() { if (Date.now() - WL.at < 250) return; if (WL.step === 1) welcome2(); else welcomeOff(); }
+  function keyWelcome() { if (Date.now() - WL.at > 250) welcomeOff(); }
 
   // ------------------------------------------------------------------ Home
   var IC = {
