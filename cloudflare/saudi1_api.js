@@ -553,9 +553,18 @@ a.btn{display:block;margin-top:22px;background:#10b981;color:#04130d;font-weight
     if (p === "/tv") return Response.redirect(url.origin + "/tv/", 301);
     if (p.startsWith("/tv/")) {
       const f = p.slice(4) || "index.html";
-      const types = { html: "text/html; charset=utf-8", json: "application/manifest+json", png: "image/png", js: "text/javascript" };
+      const types = { html: "text/html; charset=utf-8", json: "application/manifest+json", png: "image/png", js: "text/javascript", mp4: "video/mp4", jpg: "image/jpeg" };
       const ext = f.split(".").pop();
       if (!/^[a-z0-9_-]+\.[a-z0-9]+$/.test(f) || !types[ext]) return new Response("not found", { status: 404 });
+      // the welcome film of the TV app (owner, 28 Dec 2026): a TV's player asks for a film piece by piece
+      if (ext === "mp4") {
+        const h = {}, rg = req.headers.get("Range"); if (rg) h.Range = rg;
+        const m = await fetch("https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/main/ios/" + f + url.search, { headers: h, cf: { cacheTtl: 86400, cacheEverything: true } });
+        if (!m.ok) return new Response("not found", { status: 404 });
+        const o = new Headers({ "Content-Type": "video/mp4", "Accept-Ranges": "bytes", "Cache-Control": "public, max-age=86400", "Access-Control-Allow-Origin": "*", "X-Robots-Tag": "noindex, nofollow" });
+        for (const k of ["content-length", "content-range", "etag"]) if (m.headers.get(k)) o.set(k, m.headers.get(k));
+        return new Response(m.body, { status: m.status, headers: o });
+      }
       const r = await fetch("https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/main/ios/" + f, { cf: { cacheTtl: 120, cacheEverything: true } });
       if (!r.ok) return new Response("not found", { status: 404 });
       return new Response(r.body, { headers: { "Content-Type": types[ext], "Cache-Control": "public, max-age=120", "X-Robots-Tag": "noindex, nofollow" } });
