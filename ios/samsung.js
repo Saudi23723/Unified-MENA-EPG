@@ -6,7 +6,7 @@
   "use strict";
   if (window.SAUDI_ON) return;
   window.SAUDI_ON = 1;
-  var VER = "1.7.4", W = window, D = document, T = W.SAUDI_TEST || {};
+  var VER = "1.9", W = window, D = document, T = W.SAUDI_TEST || {};
   var SITE = T.site || "https://saudi1.1saifsaudi.workers.dev";
   var RAW = T.raw || "https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/main/";
   var DATA = T.data || "https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/xtream-data/";
@@ -244,6 +244,15 @@
     "#ibtn{position:absolute;left:88px;top:826px;width:1760px}#s-info.ser #ibtn{top:458px}#irows{position:absolute;left:0;top:560px;width:1920px;height:520px;overflow:hidden;display:none}#s-info.ser #irows{display:block}#itrack{position:absolute;left:0;top:0;width:1920px}.srow{position:absolute;left:0;width:1920px;height:388px}.sh{position:absolute;left:88px;top:0;height:50px;line-height:50px;font-size:31px;font-weight:700}.sn{position:absolute;right:88px;top:0;height:50px;line-height:50px;font-size:27px;color:#B4BCCB}",
     // an episode: its picture, where it is on it, and its name
     ".ec{position:absolute;top:0;width:416px;height:300px}.srow .ec{top:62px}.ec .ep{position:absolute;left:0;top:0;width:416px;height:234px;border-radius:14px;background:#1B2130;overflow:hidden}.ec .ep img{width:416px;height:234px;object-fit:cover}.ec.seen .ep img{opacity:.6}.ec .es{position:absolute;left:0;right:0;bottom:0;height:110px;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.82))}.ec .et{position:absolute;left:14px;bottom:20px;height:38px;line-height:38px;padding:0 13px;border-radius:9px;background:rgba(0,0,0,.84);font-size:22px;font-weight:700;white-space:nowrap}.ec .et.go{color:#FFC83D}.ec .et.dn{color:#4ADE80}.ec .el{position:absolute;left:0;bottom:0;height:9px;width:0;background:#FFC83D}.ec .el.dn{background:#22C55E}.ec .en{position:absolute;left:6px;right:6px;top:244px;height:36px;line-height:36px;font-size:25px;font-weight:700;color:#C9D2E3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ec.sel .ep{box-shadow:0 0 0 6px #F4F6FB}.ec.sel .en{color:#fff}.ec .eb{position:absolute;left:14px;top:14px;height:32px;line-height:32px;padding:0 13px;border-radius:9px;background:#E9B949;color:#1A1200;font-size:20px;font-weight:700}.ec .eb.now{background:#fff;color:#000}",
+    // the TV Guide, the search, the PIN, a reminder
+    "#gdname{position:absolute;left:28px;top:22px;max-width:430px;height:68px;line-height:66px;padding:0 24px;border-radius:14px;background:#16284A;border:2px solid rgba(255,255,255,.12);font-size:31px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#gdname.sel{background:#F2C230;color:#0D1A30}#gdinfo{position:absolute;left:492px;top:18px;width:1392px;height:84px;line-height:40px;font-size:27px;color:#C9D2E3;overflow:hidden;white-space:nowrap}#gdinfo b{color:#fff}#gdinfo div{font-size:23px;line-height:36px;color:#9FB0CC;overflow:hidden;text-overflow:ellipsis;text-align:left}",
+    "#gdruler{position:absolute;left:460px;top:112px;width:1424px;height:44px}#gdruler span{position:absolute;top:0;line-height:44px;font-size:24px;color:#9FB0CC;white-space:nowrap}#gdruler .d{left:-420px;color:#F2F4F8;font-weight:700;font-size:26px}#gdrows{position:absolute;left:0;top:160px;width:1920px;height:832px}#gdnow{position:absolute;top:156px;width:3px;height:836px;background:#E5484D}#gdhint{position:absolute;left:0;bottom:24px;width:1920px;text-align:center;font-size:24px;color:#7F90AE}",
+    ".gr{position:absolute;left:0;width:1920px;height:98px}.gh{position:absolute;left:28px;top:0;width:424px;height:96px;background:#16284A;border-radius:10px;overflow:hidden}.gh .lg{left:12px;top:14px;width:112px;height:68px}.gh .lg img{max-width:112px;max-height:68px}.gh .lg span{width:112px;height:68px;font-size:20px}.gh .nm{position:absolute;left:138px;right:12px;top:14px;height:38px;line-height:38px;font-size:26px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gh .pg{position:absolute;left:138px;top:54px;font-size:22px;color:#9FB0CC}.gr.lit .gh{background:#21406E}.gc{position:absolute;left:460px;top:0;width:1424px;height:96px;overflow:hidden}.gp{position:absolute;top:0;height:96px;border-radius:8px;background:#14233F;overflow:hidden}.gp span{position:absolute;left:14px;right:10px;top:0;height:96px;line-height:96px;font-size:25px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;unicode-bidi:plaintext}.gp.now{background:#21406E}.gp.sel{background:#F2C230;color:#0D1A30;font-weight:700}",
+    "#fdq{position:absolute;left:60px;top:44px;width:1800px;height:92px;line-height:88px;padding:0 34px;border-radius:18px;background:#16284A;border:2px solid rgba(255,255,255,.14);font-size:36px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#fdq.none{color:#8B95A9;font-weight:400}#fdq.sel{background:#F4F6FB;color:#0D1A30}#fdinfo{position:absolute;left:66px;top:150px;font-size:25px;color:#9AA3B5}#fdbox{position:absolute;left:0;top:204px;width:1920px;height:876px;overflow:hidden}#fdrows{position:absolute;left:0;top:0;width:1920px}.fr{position:absolute;left:0;width:1920px}.ft2{position:absolute;left:66px;top:8px;font-size:30px;font-weight:700;color:#34D399}.fs{position:absolute;left:66px;top:62px;width:1854px}",
+    ".fc{position:absolute;top:0;width:480px;height:104px;border-radius:12px;background:#16284A;overflow:hidden}.fc .lg{left:14px;top:16px}.fc .nm{position:absolute;left:156px;right:16px;top:16px;height:40px;line-height:40px;font-size:27px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fc .pg{position:absolute;left:156px;right:16px;top:56px;height:32px;line-height:32px;font-size:21px;color:#9FB0CC;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fc.sel{background:#F2C230;color:#0D1A30}.fc.sel .pg{color:#4C4630}",
+    "#pin,#rem{position:absolute;left:0;top:0;width:1920px;height:1080px;background:rgba(4,8,16,.72);visibility:hidden}#pin .bx,#rem .bx{position:absolute;left:460px;top:330px;width:1000px;padding:46px 40px 40px;border-radius:36px;background:#101826;border:2px solid rgba(255,255,255,.14);text-align:center}#pin p,#rem p{margin:0;font-size:36px;font-weight:700}#pin .dt{margin:34px 0 30px}#pin .dt i{display:inline-block;width:30px;height:30px;margin:0 16px;border-radius:15px;border:3px solid #9AA3B5}#pin .dt i.on{background:#34D399;border-color:#34D399}#pin .bad .dt i{border-color:#E5484D}#pin .kp span{display:inline-block;width:72px;height:72px;line-height:70px;margin:0 5px;border-radius:16px;background:#1B2A46;font-size:34px;font-weight:700}#pin .kp span.sel{background:#F2C230;color:#0D1A30}#pin small{display:block;margin-top:26px;font-size:24px;color:#8B95A9}#pin .bad small{color:#FF8080}",
+    "#rem p{font-size:27px;color:#34D399}#rem b{display:block;margin:16px 0 4px;font-size:42px;line-height:54px;max-height:108px;overflow:hidden}#rem i{font-style:normal;font-size:29px;color:#C9D2E3}#rem .ct{display:block;margin:20px 0 26px;font-size:28px;color:#9AA3B5}#rem .pill{margin:0 14px}",
+    ".tile .hb{position:absolute;left:78px;right:78px;bottom:26px;height:6px;border-radius:3px;background:rgba(255,255,255,.22)}.tile .hb i{position:absolute;left:0;top:0;height:6px;border-radius:3px;background:#34D399}.tile.sel .hb{background:rgba(13,26,48,.2)}",
     // side panel, question, short notes
     "#menu{position:absolute;right:0;top:0;width:640px;height:1080px;background:rgba(10,15,26,.97);visibility:hidden}#menu.on{visibility:visible}#menu h2{position:absolute;left:48px;right:48px;top:56px;margin:0;font-size:40px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#menu .in{position:absolute;left:32px;top:150px;width:576px;height:880px;overflow:hidden}#menu .row{height:84px;background:transparent}#menu .row.act{box-shadow:none}#menu .row.sel{background:#F2F4F8}#menu .row .nm{left:28px;right:80px;top:20px;font-size:30px;font-weight:400}#menu .row .pg{display:none}#menu .row .no{display:none}#menu .row.act .nm:after{content:'  \\2713';color:#00D68F}",
     "#ask{position:absolute;left:0;top:0;width:1920px;height:1080px;background:rgba(4,8,16,.86);visibility:hidden}#ask.on{visibility:visible}#ask p{position:absolute;left:360px;top:180px;width:1200px;margin:0;font-size:40px;font-weight:700}#ask input{position:absolute;left:360px;top:250px;width:1200px;height:96px;border:0;border-radius:16px;background:#F2F4F8;color:#0B0E14;font-size:42px;padding:0 32px}",
@@ -260,13 +269,16 @@
     ".mr{position:absolute;left:48px;width:1184px;height:68px;background:#090C12}.mr .tm{position:absolute;left:20px;top:0;line-height:68px;font-size:26px;font-weight:700;color:#7EE87A}.mr .mk{position:absolute;left:112px;top:20px;height:28px;line-height:28px;padding:0 10px;border-radius:9px;font-size:16px;color:#fff;background:#6C7C94}.mr .bx{position:absolute;left:112px;right:360px;top:0;height:68px}.mr.m .bx{left:186px}.mr .b1{position:absolute;left:0;right:0;top:4px;height:34px;line-height:34px;font-size:25px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mr .b2{position:absolute;left:0;right:0;top:37px;height:28px;line-height:28px;font-size:21px;color:#D6E2F2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mr.one .b1{top:17px}",
     ".mr .wh{position:absolute;right:20px;width:320px;top:0;line-height:68px;font-size:20px;color:#96ACCA;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mr.live{background:#4A1218}.mr.live .tm{color:#FF6961}.mr.live .mk{background:#E03131}.mr.over{background:#18212F}.mr.over .tm,.mr.over .wh,.mr.over .b2{color:#8EA1BC}#board .none{position:absolute;left:0;top:320px;width:1280px;text-align:center;font-size:30px;font-weight:700}#board .pgs{position:absolute;left:0;top:690px;height:5px;background:#7EE87A}",
     // the film's bar, its cards, its episodes, subtitles
-    "#fblk{position:absolute;left:0;top:0;width:1920px;height:1080px;background:#000;visibility:hidden}#fb{position:absolute;left:0;top:0;width:1920px;height:1080px;visibility:hidden}#fb.on{visibility:visible}.ft{position:absolute;left:0;top:0;width:1920px;height:360px;background:linear-gradient(rgba(0,0,0,.86),rgba(0,0,0,0))}.fd{position:absolute;left:0;bottom:0;width:1920px;height:400px;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.9) 60%)}#fse{position:absolute;left:96px;top:46px;font-size:30px;font-weight:700;color:#E9B949;letter-spacing:1px}#fname{position:absolute;left:96px;top:86px;width:1280px;height:62px;line-height:62px;font-size:48px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}#fplot{position:absolute;left:96px;top:160px;width:1080px;max-height:126px;line-height:42px;font-size:29px;overflow:hidden;color:rgba(255,255,255,.88);unicode-bidi:plaintext;text-align:start}#fck{position:absolute;right:96px;top:46px;font-size:44px}#fchips{position:absolute;right:96px;top:114px;white-space:nowrap}#fchips span{display:inline-block;height:32px;line-height:32px;padding:0 11px;margin-left:10px;border-radius:7px;background:rgba(255,255,255,.9);color:#0B0E14;font-size:20px;font-weight:700}",
-    "#fpos,#fleft{position:absolute;bottom:222px;height:40px;line-height:40px;font-size:29px}#fpos{left:96px}#fleft{right:96px}#fbar{position:absolute;left:96px;right:96px;bottom:192px;height:9px;border-radius:5px;background:rgba(255,255,255,.32)}#fline{position:absolute;left:0;top:0;height:9px;border-radius:5px;background:#fff}#fknob{position:absolute;top:-9px;width:26px;height:26px;margin-left:-13px;border-radius:13px;background:#fff}#fbar.sc{height:13px;bottom:190px}#fbar.sc #fline{height:13px;background:#E9B949}#fbar.sc #fknob{top:-14px;width:40px;height:40px;margin-left:-20px;border-radius:20px;background:#E9B949}",
-    "#frow{position:absolute;left:0;bottom:56px;width:1920px;height:100px}.pill{display:inline-block;height:68px;line-height:66px;padding:0 32px;border-radius:34px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.22);font-size:28px;font-weight:700;white-space:nowrap;color:#fff}.pill svg{fill:currentColor;vertical-align:-8px;margin-right:14px}.pill.act{background:rgba(255,255,255,.36);border-color:#fff}.pill.sel{background:#F2C230;border-color:#F2C230;color:#0B0E14}#frow .pill{position:absolute;top:16px}.rb2{position:absolute;top:0;width:100px;height:100px;border-radius:50px;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center}.rb2 svg{fill:#fff}.rb2.sel{background:#F2C230}.rb2.sel svg{fill:#0B0E14}.rb2.dimmed{opacity:.4}",
-    "#fcard{position:absolute;right:76px;bottom:92px;padding:24px 40px 24px 24px;border-radius:32px;background:rgba(16,18,24,.92);border:2px solid rgba(255,255,255,.14);visibility:hidden}#fb.on~#fcard{bottom:262px}#fcard .np{position:relative;float:left;width:320px;height:180px;border-radius:18px;background:#1B2030;overflow:hidden}#fcard .np img{width:320px;height:180px;object-fit:cover}#fcard .rg{position:absolute;right:12px;bottom:12px}#fcard .nt{margin-left:354px;width:420px}#fcard .nt p{margin:0;font-size:20px;letter-spacing:3px;color:#9AA3B2;font-weight:700}#fcard .nt b{display:block;font-size:38px;line-height:48px}#fcard .nt i{display:block;font-style:normal;font-size:25px;line-height:34px;color:#C3C8D0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#fcard .nt .pill{margin-top:14px;height:60px;line-height:58px;font-size:26px}",
-    "#fseek{position:absolute;left:560px;top:500px;width:800px;height:84px;line-height:84px;border-radius:22px;background:rgba(10,14,22,.9);text-align:center;font-size:40px;font-weight:700;visibility:hidden;white-space:pre}#fask{position:absolute;left:460px;top:360px;width:1000px;height:330px;border-radius:40px;background:rgba(16,18,24,.96);border:2px solid rgba(255,255,255,.15);text-align:center;visibility:hidden}#fask .nm{margin:44px 50px 0;height:56px;line-height:56px;font-size:40px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#fask .se{height:36px;line-height:36px;font-size:27px;color:#E9B949}#fask .ps{margin-top:30px}#fask .pill{margin:0 14px}#fask .ct{position:absolute;left:0;right:0;bottom:30px;font-size:25px;color:rgba(255,255,255,.6)}",
-    "#ftray{position:absolute;left:0;bottom:0;width:1920px;height:560px;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.9) 26%,rgba(0,0,0,.97));visibility:hidden}#ftray .hn{position:absolute;left:88px;top:118px;width:560px;height:56px;line-height:56px;font-size:36px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}#ftray .hc{position:absolute;right:88px;top:110px;width:1100px;height:76px;overflow:hidden;text-align:right}#ftray .hc div{position:absolute;left:0;top:2px;white-space:nowrap}#ftray .hc .pill{margin-right:14px}#ftray .cs{position:absolute;left:88px;top:222px;width:1832px;height:330px}#ftray.story{height:900px}#ftray.story .hn{top:150px;width:1700px;font-size:44px}#ftray .sl{position:absolute;left:88px;top:212px;font-size:28px;color:#E9B949}#ftray .sp{position:absolute;left:88px;top:260px;width:1500px;max-height:168px;line-height:42px;font-size:29px;overflow:hidden;unicode-bidi:plaintext;text-align:start}#ftray .sc2{position:absolute;left:88px;top:440px;width:1500px;height:36px;line-height:36px;font-size:25px;color:#B9C2D2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#ftray .ml{position:absolute;left:88px;top:492px;font-size:30px;font-weight:700}#ftray.story .cs{top:546px}.mc{position:absolute;top:0;width:194px;height:330px}.mc:before{content:' ';position:absolute;left:0;top:0;width:194px;height:286px;border-radius:12px;background:#1B2030}.mc img{position:relative;width:194px;height:286px;object-fit:cover;border-radius:12px;background:#1B2030}.mc .en{position:absolute;left:0;right:0;top:294px;height:30px;line-height:30px;font-size:21px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#D9DEE8}.mc.sel img{box-shadow:0 0 0 6px #F4F6FB}",
-    "#fsub{position:absolute;left:160px;right:160px;bottom:84px;text-align:center;font-size:48px;line-height:64px;font-weight:700;pointer-events:none}#fsub.up{bottom:330px}#fsub span{display:inline-block;padding:2px 22px;border-radius:10px;background:rgba(0,0,0,.52);text-shadow:0 0 6px #000,0 2px 4px #000;max-width:1560px}",
+    "#fblk{position:absolute;left:0;top:0;width:1920px;height:1080px;background:#000;visibility:hidden}#fb{position:absolute;left:0;top:0;width:1920px;height:1080px;visibility:hidden}#fb.on{visibility:visible}.fd{position:absolute;left:0;bottom:0;width:1920px;height:430px;background:linear-gradient(rgba(4,7,14,0),rgba(4,7,14,.62) 46%,rgba(4,7,14,.92))}#fname{position:absolute;left:96px;bottom:158px;width:1330px;height:58px;line-height:58px;font-size:46px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#fpos{position:absolute;left:96px;bottom:116px;height:42px;line-height:42px;font-size:30px;color:#DCE2EE;white-space:nowrap}#fpos svg{fill:#fff;vertical-align:-7px;margin:0 10px 0 -6px}#fck{position:absolute;right:96px;bottom:158px;height:58px;line-height:58px;font-size:46px;font-weight:700}#fleft{position:absolute;right:96px;bottom:116px;height:42px;line-height:42px;font-size:27px;color:#B4BDCE}",
+    "#fbar{position:absolute;left:96px;right:96px;bottom:90px;height:8px;border-radius:7px;background:rgba(255,255,255,.3)}#fline{position:absolute;left:0;top:0;height:100%;border-radius:7px;background:#34D399}#fknob{position:absolute;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:#fff}#fb.grab #fbar{height:14px;bottom:87px}#fb.grab #fline{background:#F2C230}#fb.grab #fknob{width:42px;height:42px;margin:-21px 0 0 -21px;box-shadow:0 0 0 6px #F2C230}#fb.grab #fknob:before,#fb.grab #fknob:after{content:' ';position:absolute;top:9px;border:12px solid transparent}#fb.grab #fknob:before{left:-44px;border-right-color:#F2C230}#fb.grab #fknob:after{right:-44px;border-left-color:#F2C230}",
+    ".pill{display:inline-block;height:68px;line-height:66px;padding:0 32px;border-radius:34px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.22);font-size:28px;font-weight:700;white-space:nowrap;color:#fff}.pill svg{fill:currentColor;vertical-align:-8px;margin-right:14px}.pill.act{background:rgba(255,255,255,.36);border-color:#fff}.pill.sel{background:#F2C230;border-color:#F2C230;color:#0B0E14}",
+    "#fcard{position:absolute;right:76px;bottom:92px;padding:24px 40px 24px 24px;border-radius:32px;background:rgba(16,18,24,.92);border:2px solid rgba(255,255,255,.14);visibility:hidden}#fb.on~#fcard{bottom:252px}#fcard .np{position:relative;float:left;width:320px;height:180px;border-radius:18px;background:#1B2030;overflow:hidden}#fcard .np img{width:320px;height:180px;object-fit:cover}#fcard .rg{position:absolute;right:12px;bottom:12px}#fcard .nt{margin-left:354px;width:420px}#fcard .nt p{margin:0;font-size:20px;letter-spacing:3px;color:#9AA3B2;font-weight:700}#fcard .nt b{display:block;font-size:38px;line-height:48px}#fcard .nt i{display:block;font-style:normal;font-size:25px;line-height:34px;color:#C3C8D0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#fcard .nt .pill{margin-top:14px;height:60px;line-height:58px;font-size:26px}",
+    "#fseek{position:absolute;bottom:18px;width:280px;margin-left:-140px;height:46px;line-height:46px;text-align:center;white-space:nowrap;visibility:hidden}#fseek b{font-size:35px;font-weight:700}#fseek i{font-style:normal;font-size:27px;color:#F2C230;margin-left:14px}#fask{position:absolute;left:460px;top:360px;width:1000px;height:330px;border-radius:40px;background:rgba(16,18,24,.96);border:2px solid rgba(255,255,255,.15);text-align:center;visibility:hidden}#fask .nm{margin:44px 50px 0;height:56px;line-height:56px;font-size:40px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#fask .se{height:36px;line-height:36px;font-size:27px;color:#E9B949}#fask .ps{margin-top:30px}#fask .pill{margin:0 14px}#fask .ct{position:absolute;left:0;right:0;bottom:30px;font-size:25px;color:rgba(255,255,255,.6)}",
+    "#ftray{position:absolute;right:64px;top:40px;width:640px;padding:16px 18px;border-radius:34px;background:rgba(10,16,29,.9);border:2px solid rgba(255,255,255,.13);visibility:hidden}#ftray .hd{margin:4px 160px 14px 14px;height:52px;line-height:52px;font-size:34px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#ftray .ss{position:absolute;right:24px;top:20px;height:52px;line-height:52px;padding:0 24px;border-radius:26px;background:rgba(255,255,255,.12);font-size:26px;font-weight:700;white-space:nowrap}#ftray .ss em{font-style:normal;margin:0 6px;opacity:.75}#ftray .ss em:first-child{margin-left:-6px;margin-right:12px}#ftray .ss em:last-child{margin-right:-6px;margin-left:12px}#ftray .ss .no{opacity:.2}#ftray .in{position:relative;overflow:hidden}",
+    "#ftray .row{height:112px;border-radius:20px;background:transparent}#ftray .row.sel{background:#F4F6FB;color:#0D1A30}#ftray .ep{position:absolute;left:8px;top:8px;width:171px;height:96px;border-radius:12px;background:#1B2130;overflow:hidden}#ftray .ep img{width:171px;height:96px;object-fit:cover}#ftray .seen .ep img{opacity:.55}#ftray .el{position:absolute;left:0;bottom:0;height:7px;width:0;background:#34D399}#ftray .eb{position:absolute;left:8px;top:8px;height:26px;line-height:26px;padding:0 9px;border-radius:7px;background:#fff;color:#0B0E14;font-size:16px;font-weight:700}#ftray .row .nm{left:200px;right:16px;top:15px;height:42px;line-height:42px;font-size:29px;text-align:left}#ftray .sx{position:absolute;left:200px;right:16px;top:58px;height:36px;line-height:36px;font-size:25px;color:#9AA6BC;white-space:nowrap}#ftray .sx.dn{color:#4ADE80}#ftray .sx.go{color:#FFC83D}#ftray .sel .sx{color:#4A5670}#ftray .sel .sx.go{color:#9A6A00}#ftray .sel .sx.dn{color:#0B7A3B}",
+    "#ftray.more .ep{left:58px;width:70px;height:96px}#ftray.more .ep img{width:70px;height:96px}#ftray.more .row .nm,#ftray.more .sx{left:152px}#ftray.story{padding:26px 34px 34px}#ftray.story .hd{margin:0 0 6px}#ftray .sl{font-size:26px;line-height:38px;color:#F2C230;margin-bottom:16px}#ftray .sp{font-size:28px;line-height:42px;max-height:504px;overflow:hidden;color:#E6EAF3;unicode-bidi:plaintext;text-align:start}#ftray .sc2{margin-top:18px;font-size:25px;line-height:36px;max-height:108px;overflow:hidden;color:#9AA6BC}#ftray .sc2 b{color:#E6EAF3}",
+    "#menu.flo{right:64px;top:60px;width:540px;height:auto;padding:18px;border-radius:34px;background:rgba(10,16,29,.9);border:2px solid rgba(255,255,255,.13)}#menu.flo h2{position:static;margin:4px 12px 12px;height:52px;line-height:52px;font-size:33px}#menu.flo h2 em{font-style:normal;margin-right:18px;opacity:.6}#menu.flo .in{position:relative;left:0;top:0;width:100%}#menu.flo .row{height:74px;border-radius:20px}#menu.flo .row .nm{left:22px;right:22px;top:0;height:74px;line-height:74px;font-weight:600}#menu.flo.ics .row .nm{left:88px;right:180px}#menu.flo .row.nov .nm,#menu.flo.ics .row.nov .nm{right:22px}#menu.flo .ic{position:absolute;left:14px;top:11px;width:52px;height:52px;border-radius:26px;background:rgba(255,255,255,.09);display:flex;align-items:center;justify-content:center}#menu.flo .ic svg{fill:#fff}#menu.flo .vl{position:absolute;right:20px;top:0;height:74px;line-height:74px;max-width:210px;font-size:26px;color:#9AA6BC;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#menu.flo .row.act .nm:after{content:''}#menu.flo .row.act .vl{color:#34D399}#menu.flo .row.sel{background:#F4F6FB}#menu.flo .row.sel .ic{background:#0D1A30}#menu.flo .row.sel .vl{color:#4A5670}",
+    "#fsub{position:absolute;left:160px;right:160px;bottom:84px;text-align:center;font-size:48px;line-height:64px;font-weight:700;pointer-events:none}#fsub.up{bottom:250px}#fsub.side{right:760px}#fsub.side span{max-width:1040px}#fsub span{display:inline-block;padding:2px 22px;border-radius:10px;background:rgba(0,0,0,.52);text-shadow:0 0 6px #000,0 2px 4px #000;max-width:1560px}",
     // the last channels under the band, and the guide of the channel that is on
     "#osd .lc,#osd .tl,#osd .op{display:none}#osd.strip{height:606px;background:linear-gradient(rgba(4,8,16,0),rgba(4,8,16,.9) 34%,rgba(4,8,16,.97))}#osd.strip .lc,#osd.strip .tl,#osd.strip .op{display:block}#osd .lc{position:absolute;left:96px;top:314px;font-size:25px;color:#9FB0CC}#osd .tl{position:absolute;left:96px;top:358px;width:1740px;height:180px}#osd .op{position:absolute;left:0;top:552px;width:1920px;text-align:center;font-size:23px;color:rgba(255,255,255,.62)}",
     "#osd .rt{position:absolute;top:0;width:232px;height:174px;border-radius:18px;background:rgba(255,255,255,.13);text-align:center}#osd .rt .lg{left:46px;top:14px;width:140px;height:76px}#osd .rt .lg img{max-width:140px;max-height:76px}#osd .rt .lg span{width:140px;height:76px;font-size:23px;line-height:26px}#osd .rt .a{position:absolute;left:12px;right:12px;top:98px;height:32px;line-height:32px;font-size:24px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#osd .rt .b{position:absolute;left:12px;right:12px;top:132px;height:28px;line-height:28px;font-size:20px;color:#B9C6DC;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#osd .rt.sel{background:#F4F6FB;color:#0D1A30}#osd .rt.sel .b{color:#46546E}",
@@ -304,12 +316,12 @@
       '<div id="rhint">\u25C4 Groups &nbsp;&nbsp; OK Play / Full screen &nbsp;&nbsp; <span id="hold">Hold OK \u2605 Favorite</span></div><div id="rclock"></div><div id="rname"></div><div id="rprog"></div><div id="pmsg"></div></div>' +
       '<div id="left"><div id="lhead"></div><div id="lcount"></div><div id="lbox"></div></div><div id="num"></div></div>';
     h += '<div class="scr navy" id="s-vod"><div id="vhead"></div><div id="vname"></div><div id="vhint"></div><div id="vclock"></div><div id="cbox"></div><div id="gbox"></div><div id="vmsg"></div></div>';
-    h += '<div class="scr" id="s-info"><div id="ipic"><img id="iart" alt=""><div class="a"></div><div class="b"></div></div><div id="itext"><div id="ititle"></div><div id="imeta"><span id="irate"></span><span id="iline"></span></div><div id="icast"></div><div id="iplot" dir="auto"></div></div><div id="ibtn"></div><div id="irows"><div id="itrack"></div></div></div>';
+    h += '<div class="scr navy" id="s-gd"><div id="gdname"></div><div id="gdinfo"></div><div id="gdruler"></div><div id="gdrows"></div><div id="gdnow"></div><div id="gdhint">OK  watch, or a reminder for later &nbsp;&nbsp;\u00B7&nbsp;&nbsp; \u23EA \u23E9  a day &nbsp;&nbsp;\u00B7&nbsp;&nbsp; Hold OK  the group</div></div><div class="scr night" id="s-find"><div id="fdq"></div><div id="fdinfo"></div><div id="fdbox"><div id="fdrows"></div></div></div><div class="scr" id="s-info"><div id="ipic"><img id="iart" alt=""><div class="a"></div><div class="b"></div></div><div id="itext"><div id="ititle"></div><div id="imeta"><span id="irate"></span><span id="iline"></span></div><div id="icast"></div><div id="iplot" dir="auto"></div></div><div id="ibtn"></div><div id="irows"><div id="itrack"></div></div></div>';
     h += '<div class="scr" id="s-film"></div>';
     h += '<div class="scr night" id="s-set"><div id="zhead">Settings</div><div id="zsub"></div><div id="nbox"></div><div id="ztitle"></div><div id="zbox"></div></div><div id="pclock"></div>';
     h += '<div class="scr night" id="s-arr"><div id="xhead">Arrange</div><div id="xtabs"></div><div id="xhint">OK on a group: its channels &nbsp;\u00B7&nbsp; OK on a channel: hide / show &nbsp;\u00B7&nbsp; Hold OK: move, hide, rename &nbsp;\u00B7&nbsp; \u25C4 first group, again: the last</div><div id="xg"></div><div id="xt"></div><div id="xc"></div></div>';
-    h += '<div id="osd"><div class="lg"></div><div class="n1"></div><div class="n2"></div><div class="bar"><i></i></div><div class="n3"></div><div class="ck"></div><div class="qk"></div><div class="lc"></div><div class="tl"></div><div class="op">\u25C4 \u25BA OK to open &nbsp;&nbsp;\u00B7&nbsp;&nbsp; \u25BC Options</div></div><div id="egp"><div id="eh"></div><div id="ebox"></div><div id="ed"></div></div><div id="fblk"></div><div id="fsub"></div><div id="fb"><div class="ft"><div id="fse"></div><div id="fname" dir="auto"></div><div id="fplot" dir="auto"></div><div id="fck"></div><div id="fchips"></div></div><div class="fd"><div id="fpos"></div><div id="fleft"></div><div id="fbar"><div id="fline"></div><div id="fknob"></div></div><div id="frow"></div></div></div><div id="fcard"></div><div id="ftray"></div><div id="fseek"></div><div id="fask"></div><div id="fmsg"></div>';
-    h += '<div id="menu"><h2></h2><div class="in"></div></div><div id="ask"><p></p><input type="text" autocomplete="off" spellcheck="false"></div><div id="wel"><div id="wf"><img id="wp" alt=""><div id="wn"></div><div id="wo"></div></div><div class="gl" id="wg1"></div><div class="gl" id="wg2"></div><div id="w2"><div class="brand">SAUDI<b>.TV</b></div><div id="w3"></div><div id="w4"></div><div id="w5"></div><div id="w6"></div><div id="w7" class="ok"><span>Press OK to start</span></div><div id="w8">Created by &nbsp;<b>SAIF SAUDI</b></div></div></div><div id="toast"></div><div id="warm"></div><div id="dim"></div>';
+    h += '<div id="osd"><div class="lg"></div><div class="n1"></div><div class="n2"></div><div class="bar"><i></i></div><div class="n3"></div><div class="ck"></div><div class="qk"></div><div class="lc"></div><div class="tl"></div><div class="op">\u25C4 \u25BA OK to open &nbsp;&nbsp;\u00B7&nbsp;&nbsp; \u25BC Options</div></div><div id="egp"><div id="eh"></div><div id="ebox"></div><div id="ed"></div></div><div id="fblk"></div><div id="fsub"></div><div id="fb"><div class="fd"><div id="fname"></div><div id="fpos"></div><div id="fck"></div><div id="fleft"></div><div id="fbar"><div id="fline"></div><div id="fknob"></div></div></div></div><div id="fcard"></div><div id="ftray"></div><div id="fseek"></div><div id="fask"></div><div id="fmsg"></div>';
+    h += '<div id="menu"><h2></h2><div class="in"></div></div><div id="ask"><p></p><input type="text" autocomplete="off" spellcheck="false"></div><div id="wel"><div id="wf"><img id="wp" alt=""><div id="wn"></div><div id="wo"></div></div><div class="gl" id="wg1"></div><div class="gl" id="wg2"></div><div id="w2"><div class="brand">SAUDI<b>.TV</b></div><div id="w3"></div><div id="w4"></div><div id="w5"></div><div id="w6"></div><div id="w7" class="ok"><span>Press OK to start</span></div><div id="w8">Created by &nbsp;<b>SAIF SAUDI</b></div></div></div><div id="pin"></div><div id="rem"></div><div id="toast"></div><div id="warm"></div><div id="dim"></div>';
     root.innerHTML = h;
     var a = root.querySelectorAll("[id]"); for (var i = 0; i < a.length; i++) S[a[i].id] = a[i];
   }
@@ -395,7 +407,7 @@
       LS.set("lists", JSON.stringify({ l: st.lists, n: st.name, w: st.who, e: st.ends })); if (!first) { first = true; Sync.again(); }
       if (other || !st.pl) pick(); if (other) st.groups = null;
       if (cur === "setup" || !cur) { home(); welcome(); } else if (cur === "home") drawHome();
-      if (then) then(true); else if (cur === "home" && !st.groups) load(function () { }, function () { });   // Live TV then opens at once
+      if (then) then(true); else if (cur === "home" && !st.groups) load(function () { if (cur === "home") homeNow(); }, function () { });   // Live TV then opens at once
       clearTimeout(actT); actT = setTimeout(activate, 10 * 60000);
     }, function (why) {
       // no internet for a moment: what the TV was given before still opens
@@ -1052,6 +1064,9 @@
     move: "M16,17.01V10h-2v7.01h-3L15,21l4,-3.99h-3zM9,3L5,6.99h3V14h2V6.99h3L9,3z",
     info: "M12,2C6.48,2 2,6.48 2,12s4.48,10 10,10 10,-4.48 10,-10S17.52,2 12,2zM13,17h-2v-6h2v6zM13,9h-2V7h2v2z"
   };
+  IC.guide = "M20,3h-1V1h-2v2H7V1H5v2H4c-1.1,0 -2,0.9 -2,2v16c0,1.1 0.9,2 2,2h16c1.1,0 2,-0.9 2,-2V5c0,-1.1 -0.9,-2 -2,-2zM20,21H4V8h16v13z"; IC.epg = "M12,6v3l4,-4 -4,-4v3c-4.42,0 -8,3.58 -8,8 0,1.57 0.46,3.03 1.24,4.26L6.7,14.8c-0.45,-0.83 -0.7,-1.79 -0.7,-2.8 0,-3.31 2.69,-6 6,-6zM18.76,7.74L17.3,9.2c0.44,0.84 0.7,1.79 0.7,2.8 0,3.31 -2.69,6 -6,6v-3l-4,4 4,4v-3c4.42,0 8,-3.58 8,-8 0,-1.57 -0.46,-3.03 -1.24,-4.26z";
+  IC.sound = "M3,9v6h4l5,5V4L7,9H3zM16.5,12c0,-1.77 -1.02,-3.29 -2.5,-4.03v8.05c1.48,-0.73 2.5,-2.25 2.5,-4.02zM14,3.23v2.06c2.89,0.86 5,3.54 5,6.71s-2.11,5.85 -5,6.71v2.06c4.01,-0.91 7,-4.49 7,-8.77s-2.99,-7.86 -7,-8.77z"; IC.moon = "M9.5,2c-1.82,0 -3.53,0.5 -5,1.35 2.99,1.73 5,4.95 5,8.65s-2.01,6.92 -5,8.65c1.47,0.85 3.18,1.35 5,1.35 5.52,0 10,-4.48 10,-10S15.02,2 9.5,2z";
+  IC.frame = "M19,12h-2v3h-3v2h5v-5zM7,9h3V7H5v5h2V9zM21,3H3c-1.1,0 -2,0.9 -2,2v14c0,1.1 0.9,2 2,2h18c1.1,0 2,-0.9 2,-2V5c0,-1.1 -0.9,-2 -2,-2zM21,19.01H3V4.99h18v14.02z"; IC.clock = "M13,3c-4.97,0 -9,4.03 -9,9H1l3.89,3.89 0.07,0.14L9,12H6c0,-3.87 3.13,-7 7,-7s7,3.13 7,7 -3.13,7 -7,7c-1.93,0 -3.68,-0.79 -4.94,-2.06l-1.42,1.42C8.27,19.99 10.51,21 13,21c4.97,0 9,-4.03 9,-9s-4.03,-9 -9,-9zM12,8v5l4.28,2.54 0.72,-1.21 -3.5,-2.08V8H12z"; IC.star0 = "M22,9.24l-7.19,-0.62L12,2 9.19,8.63 2,9.24l5.46,4.73L5.82,21 12,17.27 18.18,21l-1.63,-7.03L22,9.24zM12,15.4l-3.76,2.27 1,-4.28 -3.32,-2.88 4.38,-0.38L12,6.1l1.71,4.04 4.38,0.38 -3.32,2.88 1,4.28L12,15.4z"; IC.text = "M14,17H4v2h10v-2zM20,9H4v2h16V9zM4,15h16v-2H4v2zM4,5v2h16V5H4z"; IC.hq = "M19,4H5c-1.11,0 -2,0.9 -2,2v12c0,1.1 0.89,2 2,2h14c1.1,0 2,-0.9 2,-2V6c0,-1.1 -0.9,-2 -2,-2zM11,15H9.5v-2h-2v2H6V9h1.5v2.5h2V9H11v6zM18,14c0,0.55 -0.45,1 -1,1h-0.75v1.5h-1.5V15H14c-0.55,0 -1,-0.45 -1,-1v-4c0,-0.55 0.45,-1 1,-1h3c0.55,0 1,0.45 1,1v4zM14.5,13.5h2v-3h-2v3z";
   function icon(n, px) { return '<svg width="' + px + '" height="' + px + '" viewBox="0 0 24 24"><path d="' + IC[n] + '"/></svg>'; }
   var H = { r: 0, c: 0, rows: [] };
   function drawHome() {
@@ -1061,16 +1076,16 @@
     var last = LS.get("last_" + pn() + "_n") || "";
     H.rows = [
       [["live", "Live TV", last], ["movies", "Movies", ""], ["series", "Series", ""]],
-      [["star", "Favorites", ""], ["sports", "Sports today", ""]],
-      [["search", "Search", ""], ["list", "Playlists", ""], ["reload", "Reload", ""], ["gear", "Settings", ""]]
+      [["star", "Favorites", ""], ["guide", "TV Guide", ""], ["sports", "Sports today", ""]],
+      [["search", "Search", ""], ["list", "Playlists", ""], ["reload", "Reload", ""], ["epg", "Update EPG", ""], ["gear", "Settings", ""]]
     ];
     var o = "", y = 216;
     H.rows.forEach(function (row, r) {
       row.forEach(function (t, c) {
         var w, x, hh;
         if (r === 0) { w = big; hh = big; x = L + c * (big + gap); }
-        else if (r === 1) { w = 600; hh = 128; x = L + c * (600 + gap); }
-        else { w = 294; hh = 136; x = L + c * (294 + 32); }
+        else if (r === 1) { w = big; hh = 128; x = L + c * (big + gap); }
+        else { w = 234; hh = 136; x = L + c * (234 + 25.5); }
         o += '<div class="tile" data-r="' + r + '" data-c="' + c + '" style="left:' + x + "px;top:" + y + "px;width:" + w + "px;height:" + hh + "px;border-radius:" + (r ? 28 : 36) + 'px">';
         if (r === 0) o += '<div style="height:92px"></div>' + icon(t[0], 120) + '<div class="t" style="font-size:38px;margin-top:22px">' + t[1] + '</div><div class="sub" dir="auto">' + (t[2] ? nice(t[2]) : "") + "</div>";
         else if (r === 1) o += '<div style="display:flex;align-items:center;justify-content:center;height:124px">' + icon(t[0], 56).replace("<svg", '<svg style="margin:0 24px 0 0"') + '<div class="t" style="font-size:34px">' + t[1] + "</div></div>";
@@ -1079,8 +1094,14 @@
       });
       y += r === 0 ? big + 60 : 128 + 52;
     });
-    S.tiles.innerHTML = o; H.r = clamp(H.r, 0, 2); H.c = clamp(H.c, 0, H.rows[H.r].length - 1); litHome();
+    S.tiles.innerHTML = o; setTimeout(homeNow, 0); H.r = clamp(H.r, 0, 2); H.c = clamp(H.c, 0, H.rows[H.r].length - 1); litHome();
   }
+  /** what is on now on the channel that was on, and how far it is (as on Android) */
+  function homeNow() {
+    var c = st.groups && byAny(Number(LS.get("last_" + pn()))); if (!c || !(c.id > 0)) return;
+    guide(c, function (l) { var i = nowOf(l), t = S.tiles.children[0], e, now = Date.now() / 1000; if (i < 0 || !t || cur !== "home") return; e = t.querySelector(".hb"); if (!e) { e = el("div", "hb", t); el("i", "", e); } e.firstChild.style.width = clamp((now - l[i].s) / (l[i].e - l[i].s) * 100, 0, 100) + "%"; e = t.querySelector(".s2") || el("div", "sub s2", t); e.setAttribute("dir", "auto"); e.textContent = text(l[i], "a"); });
+  }
+  function updateEpg() { G.got = {}; G.map = {}; G.n = 0; var a = [], seen = {}, left, g = homeOf({ id: Number(LS.get("last_" + pn())) }); toast("Updating the guide\u2026", 30000); load(function () { favs().map(byAny).concat(g && g.id !== "all" ? g.ch : []).forEach(function (c) { if (c && c.id > 0 && !seen[c.id] && a.length < 150) { seen[c.id] = 1; a.push(c); } }); left = a.length; if (!left) { toast("The guide is read again as you open the channels"); return; } a.forEach(function (c) { guide(c, function () { left--; if (cur !== "home") return; if (left) { if (left % 10 === 0) toast("Updating the guide\u2026  " + (a.length - left) + " / " + a.length, 30000); } else { toast("The guide is updated  \u00B7  " + a.length + " channels"); homeNow(); } }); }); }, function (e) { toast("Could not load the channels: " + e); }); }
   function litHome() { var a = S.tiles.children; for (var i = 0; i < a.length; i++) on(a[i], "sel", Number(a[i].getAttribute("data-r")) === H.r && Number(a[i].getAttribute("data-c")) === H.c); }
   function home() { Player.stop(); Now.stop(); subOff(); osdOff(); egpOff(); drawHome(); show("home"); }
   function keyHome(k) {
@@ -1093,7 +1114,7 @@
     else if (k === "ok") {
       n = row[H.c][0];
       if (n === "live") openLive(); else if (n === "movies") openVod(false); else if (n === "series") openVod(true);
-      else if (n === "star") favorites(); else if (n === "sports") openSports(); else if (n === "search") search();
+      else if (n === "star") favorites(); else if (n === "guide") openGuide(); else if (n === "epg") updateEpg(); else if (n === "sports") openSports(); else if (n === "search") openFind();
       else if (n === "list") playlists(); else if (n === "reload") reload(); else openSet();
     }
     else if (k === "back" || k === "exit") bye(k === "exit");
@@ -1108,7 +1129,9 @@
     activate(function (ok, why) { if (!ok) { toast("Could not reach the server: " + why); return; } load(function () { toast(st.groups.length + " groups  \u00B7  " + st.all.length + " channels"); drawHome(); }, function (e) { toast("Could not load the channels: " + e); }); });
   }
   function playlists() {
-    menu("Playlists", st.lists.map(function (p) { return { t: p.name ? p.name.charAt(0).toUpperCase() + p.name.slice(1) : "Playlist", on: p === st.pl, p: p }; }), function (m) {
+    function rows() { return st.lists.map(function (p) { return { t: (p.name ? p.name.charAt(0).toUpperCase() + p.name.slice(1) : "Playlist") + Days.text(p), on: p === st.pl, p: p, days: 1 }; }); }
+    st.lists.forEach(function (p) { Days.ask(p, function () { if (menuOn() && M.list.items[0] && M.list.items[0].days) { M.list.items = rows(); M.list.draw(); } }); });
+    menu("Playlists", rows(), function (m) {
       if (m.p !== st.pl) { Player.stop(); LS.set("pl", m.p.name); st.pl = m.p; st.groups = null; V.cats = {}; V.items = {}; }
       menuOff(); drawHome(); reload();
     });
@@ -1119,7 +1142,7 @@
   }
 
   // ------------------------------------------------------------------ Settings (owner, 27 Dec 2026: "why is there no settings at all?")
-  function sw(k) { var v = LS.get("set_" + k); return v === "1" || v == null && (k === "clock" || k === "wsnd"); }   // the clock is on by itself, as on Android
+  function sw(k) { var v = LS.get("set_" + k); return v === "1" || v == null && (k === "clock" || k === "wsnd" || k === "autoq"); }   // the clock is on by itself, as on Android
   var Z = { nav: null, list: null, s: 0, zone: "nav", last: {}, a: [] };
   function turn(k) { LS.set("set_" + k, sw(k) ? "0" : "1"); drawSet(); clocks(); }
   function count(c) { var n = 0, w = "done_" + pn() + "_" + c; for (var i = 0; i < localStorage.length; i++) if (localStorage.key(i).indexOf(w) === 0) n++; return n; }
@@ -1149,7 +1172,8 @@
       ["Channel change with \u25B2 / \u25BC", sw("zap_invert") ? "\u25B2 previous  \u00B7  \u25BC next" : "\u25B2 next  \u00B7  \u25BC previous", function () { turn("zap_invert"); }],
       ["Clock on the picture", "In the corner while a channel is full screen", function () { turn("clock"); }, sw("clock")],
       ["Where the clock stands", SPOT.filter(function (x) { return x[0] === spot(); })[0][1], function () { choose("Where the clock stands", SPOT, spot(), function (v) { LS.set("set_clock_at", v); LS.set("set_clock", "1"); corner(); }); }],
-      ["Arrange groups and channels", Arr.any() ? "Your own order  \u00B7  hidden by you: groups " + Object.keys(Arr.hg || {}).length + ", channels " + Object.keys(Arr.hc || {}).length : "Live TV, Movies and Series: move or hide groups and channels; the provider's new ones are in Hidden", openArr]]],
+      ["Arrange groups and channels", Arr.any() ? "Your own order  \u00B7  hidden by you: groups " + Object.keys(Arr.hg || {}).length + ", channels " + Object.keys(Arr.hc || {}).length : "Live TV, Movies and Series: move or hide groups and channels; the provider's new ones are in Hidden", openArr],
+      ["Reminders", Rem.all().length ? Rem.all().length + " set" : "None  \u00B7  the TV Guide: OK on a coming programme", Rem.all().length ? remRows : null]]],
     ["Movies and Series", [
       ["Clear Continue watching", gm + ge ? gm + " movies  \u00B7  " + ge + " series" : "Nothing started", gm + ge ? function () { menu("Clear Continue watching", [{ t: "Movies  (" + gm + ")", c: "m" }, { t: "Series  (" + ge + ")", c: "e" }, { t: "Both", c: "" }, { t: "Cancel" }], function (m) { menuOff(); if (m.c != null) { clearGo(m.c); Sync.soon(2000); drawSet(); } }, 3); } : null],
       ["Clear watched movies", dm ? dm + " watched to the end  \u00B7  their \u2713 goes" : "None watched to the end", dm ? function () { sure("Clear watched movies?", function () { clearDone("m", "Watched movies"); }); } : null],
@@ -1160,6 +1184,11 @@
       ["Eye comfort", (n ? num("night_warm", 25) : num("warm", 0)) ? "Warmer picture  \u00B7  " + (n ? num("night_warm", 25) : num("warm", 0)) + " %" : "Off", function () { var k = n ? "night_warm" : "warm"; choose("Warmer picture", pct(WARM), num(k, n ? 25 : 0), function (v) { LS.set("set_" + k, v); }); }],
       ["Night mode at a set time", "Every day  " + hour(num("from", 1320)) + " \u2013 " + hour(num("to", 360)), function () { turn("night"); dim(); }, sw("night")]].concat(sw("night") ? [
       ["Night mode starts", hour(num("from", 1320)), function () { hours("Night mode starts", "from", 1320); }], ["Night mode ends", hour(num("to", 360)), function () { hours("Night mode ends", "to", 360); }]] : [])],
+    ["General", [
+      ["PIN lock", Pin.on() ? "On  \u00B7  adult groups are locked" : "Off", pinRow]].concat(Pin.on() ? [["Lock or unlock groups", Pin.list().length + " chosen by you", lockRows]] : []).concat([
+      ["Lower the quality when the connection is slow", sw("autoq") ? "4K \u2192 FHD \u2192 HD by itself after repeated waits, and back" : "Off", function () { turn("autoq"); }, sw("autoq")],
+      ["Back up now", "Favorites, your order, reminders and settings  \u00B7  " + (Number(LS.get("kept_t")) ? "last " + hma(Number(LS.get("kept_t")) / 1000) + " " + new Date(Number(LS.get("kept_t"))).toDateString().slice(4, 10) : "not yet") + "  \u00B7  daily by itself", function () { toast("Saving\u2026", 20000); Keep.save(function (e) { toast(e ? "Could not save: " + e : "Saved"); drawSet(); }); }],
+      ["Restore", "Put back the last backup of this TV", function () { menu("Put back the last backup?", [{ t: "Restore", d: 1 }, { t: "Cancel" }], function (m) { menuOff(); if (!m.d) return; toast("Restoring\u2026", 20000); Keep.load(function (e) { if (e) { toast("Not restored: " + e); return; } toast("Restored"); setTimeout(function () { try { W.location.reload(); } catch (x) { } }, 900); }); }, 1); }]])],
     ["App", [
       ["Version", VER + "   \u00B7   OK to look for a newer one", function () { toast("Looking for the newest version\u2026", 20000); setTimeout(function () { try { W.location.reload(); } catch (e) { } }, 600); }],
       ["The remote", "What each key does", help],
@@ -1170,6 +1199,7 @@
       ["Longest stops", Stall.text(), null],
       ["This TV", (tv.model || "Samsung") + "   \u00B7   Tizen " + (tv.v || "\u2014") + "   \u00B7   app " + ((W.SAUDI_APP || {}).v || "\u2014") + ((W.SAUDI_APP || {}).from === "app" ? "   \u00B7   the site was not reached, own copy" : "")]]]];
   }
+  function remRows() { menu("Reminders  \u00B7  OK takes one off", Rem.all().sort(function (a, b) { return a.s - b.s; }).map(function (r) { return { t: fdWhen(r.s) + "   " + r.t, r: r }; }), function (m) { Rem.drop(m.r); toast("Reminder removed"); drawSet(); if (Rem.all().length) remRows(); else menuOff(); }, 0); }
   function hours(title, k, d) { var a = [], i; for (i = 0; i < 24; i++) a.push([i * 60, hour(i * 60)]); choose(title, a, num(k, d), function (v) { LS.set("set_" + k, v); }); }
   function help() {
     menu("The remote", [["OK", "play \u00B7 full screen"], ["OK again", "what is on, last channels"], ["Hold OK", "\u2605 favorite \u00B7 the options"], ["\u25B2 \u25BC", "next / previous channel"], ["\u25C4", "the channels"], ["\u25BA", "the channel's guide"], ["0 \u2013 9", "a channel by its number"], ["CH + / \u2013", "a page in the lists"], ["Back", "one step back"]].map(function (x) { return { h: "<b>" + x[0] + "</b>&nbsp;&nbsp; " + x[1] }; }), menuOff, 0);
@@ -1289,15 +1319,31 @@
     "\uD83C\uDF0D \uD83D\uDD25 \u2B50 \uD83D\uDCF0 \u26BD \uD83C\uDFC0 \uD83C\uDFC8 \u26BE \uD83C\uDFBE \uD83E\uDD4A \uD83C\uDFCE \uD83C\uDFAC \uD83D\uDCFA \uD83E\uDDF8 \uD83D\uDD4C \uD83C\uDFB5 \uD83C\uDF7F \uD83D\uDC51 \uD83D\uDC8E \u2705").split(" ");
 
   // ------------------------------------------------------------------ side panel and typing
-  var M = { list: null, cb: null };
-  function menu(title, items, cb, sel) {
-    if (!M.list) M.list = new List(S.menu.querySelector(".in"), 92, 9, mkRow, function (e, it) { on(e, "act", !!it.on); e.lg.style.display = "none"; e.st.textContent = ""; e.nm.innerHTML = it.h || esc(it.t); });
-    S.menu.querySelector("h2").innerHTML = nice(title); var k = sel || 0; if (sel == null) items.forEach(function (it, i) { if (it.on) k = i; });
+  var M = { list: null, cb: null, root: null };
+  /** a list on the right. Over a picture it floats (owner, 28 Dec 2026), elsewhere it is as high as the screen. Of a row: t its words (h the
+   *  same with pictures), i an icon, v what it is set to, on the chosen one. "root" draws the first list again: Back in the lists
+   *  that were opened from it goes there */
+  function menu(title, items, cb, sel, root) {
+    var flo = cur === "film" || cur === "live" && L.full, k = sel || 0, n = Math.min(10, items.length), b = S.menu.querySelector(".in"), ics = items.some(function (it) { return it.i; });
+    if (!M.list || M.flo !== flo) {
+      M.flo = flo; b.style.height = "";
+      M.list = new List(b, flo ? 74 : 92, flo ? 10 : 9, mkRow, function (e, it) {
+        on(e, "act", !!it.on); e.lg.style.display = "none"; e.st.textContent = ""; e.nm.innerHTML = it.h || esc(it.t); if (!flo) return; if (!e.ic) { e.ic = el("div", "ic", e); e.vl = el("div", "vl", e); e.vl.setAttribute("dir", "auto"); }
+        if (e.ic._i !== it.i) { e.ic._i = it.i; e.ic.innerHTML = it.i ? icon(it.i, 32) : ""; e.ic.style.display = it.i ? "" : "none"; } e.vl.textContent = it.on && it.v == null ? "\u2713" : it.v == null ? "" : it.v; on(e, "nov", !e.vl.textContent);
+      }, 1);
+    }
+    if (!root && !title) title = ""; M.back = flo && !root ? M.root : null; if (root || !flo) M.root = root || null;
+    on(S.menu, "flo", flo); on(S.menu, "ics", flo && ics); if (flo) { b.style.height = n * 74 + "px"; if (cur === "film") barOn(); }
+    S.menu.querySelector("h2").innerHTML = (M.back ? '<em>\u2039</em>' : "") + nice(title); S.menu.querySelector("h2").style.display = title ? "" : "none"; if (sel == null) items.forEach(function (it, i) { if (it.on) k = i; });
     M.cb = cb; M.list.set(items, k); on(S.menu, "on", true);
   }
-  function menuOff() { on(S.menu, "on", false); }
+  function menuOff() { on(S.menu, "on", false); M.root = M.back = null; F.at = Date.now(); }
   function menuOn() { return S.menu.classList.contains("on"); }
-  function keyMenu(k) { if (k === "up") M.list.move(-1); else if (k === "down") M.list.move(1); else if (k === "ok") { var it = M.list.at(); if (it) M.cb(it); } else if (k === "back" || k === "left" || k === "right") menuOff(); }
+  function keyMenu(k) {
+    if (k === "up") M.list.move(-1); else if (k === "down") M.list.move(1); else if (k === "ok") { var it = M.list.at(); if (it) M.cb(it); }
+    else if ((k === "back" || k === "left") && M.back) M.back(1); else if (k === "back" || k === "left" || k === "exit" || k === "right" && !M.flo) menuOff();
+    else if (M.flo && cur === "film" && (k === "playpause" || k === "play" || k === "pause")) flipPlay();
+  }
   var A = { cb: null };
   function ask(title, was, cb) { S.ask.querySelector("p").textContent = title; var i = S.ask.querySelector("input"); i.value = was || ""; A.cb = cb; on(S.ask, "on", true); setTimeout(function () { i.focus(); }, 60); }
   function askOff(ok) { if (!S.ask.classList.contains("on")) return; var i = S.ask.querySelector("input"), v = i.value.replace(/^\s+|\s+$/g, ""); i.blur(); on(S.ask, "on", false); W.focus(); if (ok && A.cb) A.cb(v); }
@@ -1308,15 +1354,17 @@
   var L = { first: 0, list: null, mode: "chans", g: null, sel: 0, playing: null, full: false, tries: [], ti: 0, again: 0 };
   var EXTRA = 3;
   function groupsNow() {
-    var a = [{ id: "fav", name: "\u2605 Favorites", ch: favs().map(byAny).filter(function (c) { return !!c; }) }, { id: "all", name: "All channels", ch: st.all }, { id: "find", name: "\uD83D\uDD0D  Search channels", ch: null }];
+    var a = [{ id: "fav", name: "\u2605 Favorites", ch: favs().map(byAny).filter(function (c) { return !!c; }) }, { id: "all", name: "All channels", ch: allOpen() }, { id: "find", name: "\uD83D\uDD0D  Search channels", ch: null }];
     if (st.sports) a.push(st.sports);
     return a.concat(st.groups);
   }
+  /** every channel, without those of the groups the PIN keeps closed */
+  function allOpen() { if (!Pin.on() || Pin.open) return st.all; var k = LS.get("locked_groups") || ""; if (st.openOf === st.all && st.openK === k) return st.openAll; var no = {}; st.groups.forEach(function (g) { if (Pin.locked(g)) g.ch.forEach(function (c) { no[c.id] = 1; }); }); st.openOf = st.all; st.openK = k; st.openAll = st.all.filter(function (c) { return !no[c.id]; }); return st.openAll; }
   function rowPaint(e, it, k) {
     if (L.mode === "groups") {
       e.className = "row g" + (it.ch ? "" : " one") + (L.g && it.id === L.g.id ? " act" : "") + (k === L.list.sel ? " sel" : "");
       e.lg.style.display = "none"; e.no.style.display = "none"; e.st.textContent = "";
-      if (e._n !== it.name) { e._n = it.name; e.nm.innerHTML = nice(it.name); } e.pg.textContent = it.ch ? "Total : " + it.ch.length : ""; return;
+      if (e._n !== it.name) { e._n = it.name; e.nm.innerHTML = nice(it.name); } e.pg.textContent = it.ch ? (Pin.locked(it) ? "Locked" : "Total : " + it.ch.length) : ""; return;
     }
     e.className = "row" + (L.playing && it.id === L.playing.id ? " act" : "") + (k === L.list.sel ? L.mv ? " sel up" : " sel" : "");
     e.lg.style.display = ""; e.no.style.display = ""; logo(e.lg, it);
@@ -1335,7 +1383,7 @@
       var last = Number(LS.get("last_" + pn())), gs = groupsNow(), g = null, was = byAny(last); if (was && was.id < 0) was = null;
       if (which) gs.forEach(function (x) { if (x.id === which && x.ch) g = x; }); else g = was ? homeOf(was, LS.get("pgroup_" + pn())) || homeOf(was, LS.get("group_" + pn())) : null;
       if (!g && !which) gs.forEach(function (x) { if (x.id === LS.get("group_" + pn()) && x.ch) g = x; });
-      if (which !== "fav" && (!g || !g.ch.length)) g = gs[EXTRA + (st.sports ? 1 : 0)] || gs[1];
+      if (which !== "fav" && (!g || !g.ch.length || Pin.locked(g))) { last = 0; g = gs.slice(EXTRA + (st.sports ? 1 : 0)).filter(function (x) { return x.ch.length && !Pin.locked(x); })[0] || gs[1]; }
       group(g, last);
       var c = L.list.at(); if (c && which !== "fav") { L.pg = g; playLive(c); } else if (c) detail(c);
       if (L.auto) { L.auto = 0; if (L.playing) full(true); }
@@ -1435,14 +1483,14 @@
   function playLive(c, again) {
     subOff(); L.playing = c; L.tries = liveUrls(c); L.ti = 0; if (!again) L.again = 0; L.ok = false;
     if (!L.pg || L.pg.id === "found" || !L.pg.ch.some(function (y) { return y.id === c.id; })) L.pg = homeOf(c);   // found by a search: its own group is the one to come back to
-    if (c.id > 0) { LS.set("last_" + pn(), String(c.id)); LS.set("last_" + pn() + "_n", c.name); if (L.pg) LS.set("pgroup_" + pn(), L.pg.id); } if (!again) seen(c);
+    if (c.id > 0) { LS.set("last_" + pn(), String(c.id)); LS.set("last_" + pn() + "_n", c.name); if (L.pg) LS.set("pgroup_" + pn(), L.pg.id); } if (!again && !(Pin.on() && L.pg && (Pin.adult(L.pg.name) || Pin.list().indexOf(String(L.pg.id)) >= 0))) seen(c);
     pmsg("Loading\u2026"); Player.open(L.tries[0], 0, true); cover(c); Now.say("live", c.name); if (cur === "live") L.list.draw(); if (L.full) band(c);
   }
   function liveEvent(e, d, t) {
     if (cur !== "live" || !L.playing) return;
     if (e === "sub") { sub(d, t); return; }
-    if (e === "time" || e === "go") { if (e === "time" && !L.ok) { L.ok = true; L.again = 0; wayWorked(L.playing, L.ti); pickTracks(false); } if (L.ok || e === "go") pmsg(""); }
-    else if (e === "wait") { if (L.ok) pmsg("Loading\u2026"); }
+    if (e === "time" || e === "go") { if (e === "time" && !L.ok) { L.ok = true; L.again = 0; L.heard = 0; clearTimeout(L.ht); L.ht = setTimeout(function () { L.heard = 1; }, 8000); wayWorked(L.playing, L.ti); pickTracks(false); } if (L.ok || e === "go") pmsg(""); }
+    else if (e === "wait") { if (L.ok) { pmsg("Loading\u2026"); if (L.heard) Slow.wait(); } }
     else if (e === "error" || e === "end") {
       L.why = d || "stopped"; var c = L.playing;
       if (L.ok) { if (L.again++ < 5) { pmsg("Reconnecting\u2026"); L.ok = false; setTimeout(function () { if (L.playing === c && cur === "live") Player.open(L.tries[L.ti], 0, true); }, 1200); return; } }
@@ -1502,7 +1550,7 @@
   }
   /** \u25C4 in the groups: to the first one, and from the first to the last (as on Android) */
   function ends() { L.list.sel = L.list.sel ? 0 : L.list.items.length - 1; L.list.fit(); }
-  function openGroup(g) { if (!g) return; if (!g.ch) { search(); return; } if (!g.ch.length) { toast("This group is empty"); return; } group(g, L.playing ? L.playing.id : 0); }
+  function openGroup(g) { if (!g) return; if (!g.ch) { search(); return; } if (Pin.locked(g)) { openLocked(g, function () { openGroup(g); }); return; } if (!g.ch.length) { toast("This group is empty"); return; } group(g, L.playing ? L.playing.id : 0); }
   function keyFull(k) {
     if (S.egp.classList.contains("on")) { keyEgp(k); return; } if (O.on) { keyStrip(k); return; }
     var listOn = S["s-live"].classList.contains("list"), c = L.list.at();
@@ -1522,14 +1570,16 @@
     else if (k === "playpause" || k === "play" || k === "pause") { if (Player.state() === "paused") Player.resume(); else if (k !== "play") { Player.pause(); toast("Paused"); } }
     else if (k === "back" || k === "stop" || k === "exit") full(false);
   }
-  function options() {
-    osdOff();
-    var a = [{ t: isFav(L.playing.id) ? "\u2605 Remove from Favorites" : "\u2606 Add to Favorites", d: "fav" }, { t: "Last channels", d: "last" }, { t: "Guide of this channel", d: "egp" }, { t: "Channels", d: "list" }, { t: "Picture: " + ["Normal", "Full", "Auto"][Player.mode()], d: "mode" }, { t: "Sound", d: "AUDIO" }, { t: "Subtitles", d: "TEXT" }, { t: "Try this channel again", d: "again" }];
-    menu(L.playing.name, a, function (m) {
-      if (m.d === "fav") { flip(L.playing); menuOff(); } else if (m.d === "last") { menuOff(); if (!L.full) full(true); strip(); } else if (m.d === "egp") { menuOff(); if (!L.full) full(true); openEgp(); } else if (m.d === "list") { menuOff(); keyFull("left"); }
-      else if (m.d === "mode") { Player.mode((Player.mode() + 1) % 3); options(); M.list.sel = 4; M.list.draw(); }
-      else if (m.d === "again") { menuOff(); playLive(L.playing); } else trackMenu(m.d);
-    }, 0);
+  function options(again) {
+    osdOff(); var c = L.playing, q = c.id > 0 ? qualities(c).length : 0;
+    var a = [{ i: isFav(c.id) ? "star" : "star0", t: isFav(c.id) ? "In Favorites" : "Add to Favorites", v: isFav(c.id) ? "\u2713" : "", d: "fav" }, { i: "clock", t: "Last channels", d: "last" }, { i: "search", t: "Search", d: "find" }, { i: "frame", t: "Picture", v: PIC[Player.mode()], d: "mode" }, { i: "sound", t: "Audio", v: trackNow("AUDIO"), d: "AUDIO" }, { i: "subs", t: "Subtitles", v: trackNow("TEXT"), d: "TEXT" }];
+    if (q > 1) a.push({ i: "hq", t: "Quality", v: String(q), d: "q" });
+    a.push({ i: "moon", t: "Sleep timer", v: sleepLeft(), d: "sleep" }, { i: "eye", t: "Night mode", d: "night" }, { i: "guide", t: "Guide of this channel", d: "egp" }, { i: "guide", t: "TV Guide", d: "gd" }, { i: "list", t: "Channels", d: "list" }, { i: "info", t: "Info", d: "info" }, { i: "reload", t: "Try this channel again", d: "again" });
+    menu(c.name, a, function (m) {
+      M.rk = M.list.sel;
+      if (m.d === "AUDIO" || m.d === "TEXT") trackMenu(m.d); else if (m.d === "mode") modeMenu(); else if (m.d === "q") qualityMenu(); else if (m.d === "night") nightMenu(); else if (m.d === "sleep") sleepMenu(); else if (m.d === "info") infoMenu("Info");
+      else { menuOff(); if (m.d === "fav") flip(L.playing); else if (m.d === "last") { if (!L.full) full(true); strip(); } else if (m.d === "egp") { if (!L.full) full(true); openEgp(); } else if (m.d === "gd") openGuide(); else if (m.d === "find") { full(false); search(); } else if (m.d === "list") keyFull("left"); else playLive(L.playing); }
+    }, again === 1 ? clamp(M.rk || 0, 0, a.length - 1) : 0, options);
   }
   function trackNow(type) { if (type === "TEXT") return F.sub || "Off"; var a = Player.tracks(type), i; for (i = 0; i < a.length; i++) if (a[i].on) return a[i].label; return a.length ? a[0].label : "\u2014"; }
   function trackMenu(type) {
@@ -1546,7 +1596,7 @@
     digT = setTimeout(function () {
       var w = Number(digs), c = null, g = null; digs = ""; S.num.style.visibility = "hidden";
       L.g.ch.forEach(function (x) { if (!c && x.num === w) { c = x; g = L.g; } });
-      if (!c) st.groups.forEach(function (o) { o.ch.forEach(function (x) { if (!c && x.num === w) { c = x; g = o; } }); });
+      if (!c) openGroups().forEach(function (o) { o.ch.forEach(function (x) { if (!c && x.num === w) { c = x; g = o; } }); });
       if (!c) { toast("No channel " + w); return; } if (g !== L.g || !L.full) group(g, c.id); else { L.list.sel = g.ch.indexOf(c); L.list.fit(true); } L.pg = g; playLive(c);
     }, 1600);
   }
@@ -1561,7 +1611,7 @@
       if (q.length < 2) return;
       function go() {
         var w = flat(q).toLowerCase().split(" "), seen = {}, out = [];
-        st.groups.forEach(function (g) { g.ch.forEach(function (c) { if (seen[c.id]) return; var n = flat(c.name).toLowerCase(); for (var i = 0; i < w.length; i++) if (n.indexOf(w[i]) < 0) return; seen[c.id] = 1; out.push(c); }); });
+        openGroups().forEach(function (g) { g.ch.forEach(function (c) { if (seen[c.id]) return; var n = flat(c.name).toLowerCase(); for (var i = 0; i < w.length; i++) if (n.indexOf(w[i]) < 0) return; seen[c.id] = 1; out.push(c); }); });
         if (!out.length) { toast("Nothing found for \u201C" + q + "\u201D"); return; }
         if (cur !== "live") { L.playing = null; Player.on(liveEvent); Player.rect(852, 124, 1032, 580); if (!L.list) L.list = new List(S.lbox, 110, 8, mkRow, rowPaint, 1); L.full = false; on(S["s-live"], "full", false); show("live"); S.rname.textContent = ""; S.rprog.innerHTML = ""; pmsg(""); }
         group({ id: "found", name: "\uD83D\uDD0D " + q, ch: out }, 0);
@@ -1637,9 +1687,9 @@
     /** the provider changed its groups while they were being looked at: the same one stays lit */
     function changed(a) { if (cur !== "vod" || k !== vkey() || !V.cat) return; var l = row(a), s = -1, w = (V.cl.at() || {}).id; l.forEach(function (c, i) { if (c.id === w) s = i; }); if (s >= 0) V.cl.set(l, s); }
     function ready(a) {
-      if (cur !== "vod" || k !== vkey()) return; var list = row(a), w = LS.get("vcat_" + k), s = 3;
-      // opens as on Android: Continue watching when there is something to go on with, else Favorites, else the group seen last
-      if (V.want === "fav") { s = 2; V.want = ""; } else if (going().length) s = 1; else if (LS.obj(vfk(series), []).length) s = 2; else list.forEach(function (c, i) { if (c.id === w) s = i; });
+      if (cur !== "vod" || k !== vkey()) return; var list = row(a), s = 3;
+      // (owner, 28 Dec 2026): always on Continue watching, else on the favorites, else on the first group
+      if (V.want === "fav") { s = 2; V.want = ""; } else if (going().length) s = 1; else if (LS.obj(vfk(series), []).length) s = 2;
       V.cl.focus = true; V.cl.set(list, Math.min(s, list.length - 1)); pickCat(V.cl.at());
     }
     Sync.soon(300);
@@ -1662,7 +1712,7 @@
   function movieRow(x) { return { id: Number(x.stream_id), n: x.name, p: x.stream_icon || "", at: Number(x.added) || 0, ext: x.container_extension || "mp4", r: x.rating || "", y: x.year || "" }; }
   function seriesRow(x) { return { id: Number(x.series_id), n: x.name, p: x.cover || "", at: Number(x.last_modified) || 0, y: x.releaseDate || x.release_date || "", r: x.rating || "", plot: x.plot || "", s: 1 }; }
   function pickCat(c) {
-    if (!c || c.id === "find") return; V.cat = c; S.vname.innerHTML = nice(c.name); S.vname.setAttribute("dir", way(c.name) === "rtl" ? "rtl" : "ltr"); V.cl.draw(); V.sel = 0; V.top = 0;
+    if (!c || c.id === "find") return; if (Pin.vod(c)) { V.cat = c; S.vname.innerHTML = nice(c.name); V.cl.draw(); V.grid = []; V.sel = V.top = 0; drawGrid(); vmsg("\uD83D\uDD12  Locked  \u2014  OK to enter the PIN"); return; } V.cat = c; S.vname.innerHTML = nice(c.name); S.vname.setAttribute("dir", way(c.name) === "rtl" ? "rtl" : "ltr"); V.cl.draw(); V.sel = 0; V.top = 0;
     if (own()) { clearTimeout(V.w); clearTimeout(V.f); relist(); return; }
     LS.set("vcat_" + vkey(), c.id); var k = vkey(), ser = V.series; clearTimeout(V.f); clearTimeout(V.w);
     function here() { return cur === "vod" && V.cat === c && k === vkey(); }
@@ -1711,7 +1761,7 @@
     if (V.focus === "cats") {
       var c;
       if (k === "up" || k === "down" || k === "chup" || k === "chdown") { V.cl.move(k === "up" ? -1 : k === "down" ? 1 : k === "chup" ? -9 : 9); clearTimeout(V.t); V.t = setTimeout(function () { if (cur === "vod" && V.focus === "cats") pickCat(V.cl.at()); }, V.cl.at() && (V.items[vkey() + "/" + V.cl.at().id] || Number(LS.obj("vt_" + vkey(), {})[V.cl.at().id])) ? 130 : 330); }
-      else if (k === "ok" || k === "right") { c = V.cl.at(); if (c && c.id === "find") { if (k === "ok") findVod(); return; } clearTimeout(V.t); if (c && c !== V.cat) pickCat(c); if (V.grid.length) { V.focus = "grid"; V.cl.focus = false; V.cl.draw(); drawGrid(); } }
+      else if (k === "ok" || k === "right") { c = V.cl.at(); if (c && c.id === "find") { if (k === "ok") findVod(); return; } clearTimeout(V.t); if (c && Pin.vod(c)) { if (k === "ok") openLocked(c, function () { V.cl.draw(); pickCat(c); }, 1); return; } if (c && c !== V.cat) pickCat(c); if (V.grid.length) { V.focus = "grid"; V.cl.focus = false; V.cl.draw(); drawGrid(); } }
       else if (k === "back" || k === "exit") home(); else if (k === "search") findVod();
       return;
     }
@@ -1834,7 +1884,7 @@
     all: function (ser, ok, bad) {
       var me = this, b = me.base(ser), a = V.cats[b] || LS.obj("vc_" + b, null), t = LS.obj("vt_" + b, {}), left, parts = [], miss = 0;
       function net() { getBig(api(ser ? "get_series" : "get_vod_streams"), function (l) { ok((l || []).map(ser ? seriesRow : movieRow)); }, bad, 90000); }
-      a = a ? Arr.vod(ser, a) : []; if (!a.length || a.some(function (c) { return !t[c.id]; })) { net(); return; } left = a.length;
+      a = a ? Arr.vod(ser, a).filter(function (c) { return !Pin.vod(c); }) : []; if (!a.length || a.some(function (c) { return !t[c.id]; })) { net(); return; } left = a.length;
       a.forEach(function (c, i) { DB.get("vl_" + b + "/" + c.id, function (s) { if (s) parts[i] = me.unpack(s, ser); else miss++; if (--left) return; if (miss) { net(); return; } var ids = {}, out = []; parts.forEach(function (l) { l.forEach(function (x) { if (!ids[x.id]) { ids[x.id] = 1; out.push(x); } }); }); ok(out); }); });
     },
     /** the provider did not answer there: the relay for ten minutes, and it is asked again where the provider is */
@@ -1998,18 +2048,14 @@
   /** the episodes after this one, as Android keeps them with the title: [[link, title, key], ...] */
   function after(q) { var a = flatEps(), i; for (i = 0; i < a.length; i++) if (a[i].id === q.id) return a.slice(i + 1, i + 41).map(function (p) { return [vodUrl("series", p.id, p.ext), epName(p), "e" + p.id]; }); return []; }
 
-  // ------------------------------------------------------------------ playing a movie or an episode (as on Android)
-  // the bar: S4 E8 and the name on top (and the story while it is paused), the line with what is left and when it ends,
-  // the buttons under it. The left and right arrows move the film (faster when held), OK shows the bar and then pauses,
-  // up goes onto the line, down to the buttons and down again to the episodes (a movie: its story).
+  // ------------------------------------------------------------------ playing a movie or an episode
   var F = { x: null, to: null }, GOLD = "#E9B949";
   IC.play = "M8,5v14l11,-7z"; IC.pause = "M6,19h4V5H6v14zM14,5v14h4V5h-4z"; IC.zero = "M6,6h2v12H6zM9.5,12l8.5,6V6z"; IC.next = "M6,18l8.5,-6L6,6v12zM16,6v12h2V6h-2z";
   IC.more = "M6,10c-1.1,0 -2,0.9 -2,2s0.9,2 2,2 2,-0.9 2,-2 -0.9,-2 -2,-2zM18,10c-1.1,0 -2,0.9 -2,2s0.9,2 2,2 2,-0.9 2,-2 -0.9,-2 -2,-2zM12,10c-1.1,0 -2,0.9 -2,2s0.9,2 2,2 2,-0.9 2,-2 -0.9,-2 -2,-2z";
   IC.subs = "M20,4H4c-1.1,0 -2,0.9 -2,2v12c0,1.1 0.9,2 2,2h16c1.1,0 2,-0.9 2,-2V6c0,-1.1 -0.9,-2 -2,-2zM4,12h4v2H4v-2zM14,18H4v-2h10v2zM20,18h-4v-2h4v2zM20,14H10v-2h10v2z";
-  function turnIcon(on10) { return '<svg width="54" height="54" viewBox="0 0 24 24"><path ' + (on10 ? 'transform="translate(24,0) scale(-1,1)" ' : "") + 'd="M12,5V1L7,6l5,5V7c3.31,0 6,2.69 6,6s-2.69,6 -6,6 -6,-2.69 -6,-6H4c0,4.42 3.58,8 8,8s8,-3.58 8,-8 -3.58,-8 -8,-8z"/><text x="12" y="15.6" font-size="6.6" font-weight="700" text-anchor="middle">10</text></svg>'; }
   function film(x, from, asked) {
     S.fblk.style.visibility = "hidden"; cardOff(); trayOff(); subOff(); clearTimeout(jumpT); from = from || 0; var hold = !asked && from > 60000;
-    F.x = x; F.ok = false; F.fin = false; F.last = 0; F.ti = 0; F.from = from; F.again = 0; F.savedAt = 0; F.to = null; F.nextOff = 0; F.trk = 0; F.ask = 0; F.row = F.scrub = F.byArrow = 0; F.at = Date.now(); S.fseek.style.visibility = "hidden";
+    F.x = x; F.ok = false; F.fin = false; F.last = 0; F.ti = 0; F.from = from; F.again = 0; F.savedAt = 0; F.to = null; F.nextOff = 0; F.trk = 0; F.ask = 0; F.scrub = 0; F.at = Date.now(); S.fseek.style.visibility = "hidden";
     if (!x.se) { var m = / \u00B7 S(\d+) E(\d+)\s*$/.exec(x.t || ""); x.se = m ? "S" + m[1] + " \u00B7 E" + m[2] : ""; } if (!x.nm) x.nm = title(String(x.t || x.n).split(" \u00B7 S")[0]);
     Player.on(filmEvent); Player.rect(0, 0, 1920, 1080); show("film"); shape();
     var p = st.pl, b = (x.kind === "movie" ? "/movie/" : "/series/") + encodeURIComponent(p.user) + "/" + encodeURIComponent(p.pass) + "/" + x.id;
@@ -2061,51 +2107,41 @@
   function askOut() { F.ask = 0; clearTimeout(F.askT); S.fask.style.visibility = "hidden"; }
   function askGo(k) { askOut(); if (k) F.from = 0; Player.release(!!k); if (!F.ok) fnote("Loading\u2026"); barOn(); }
 
-  // ---- the bar
+  // ---- the bar (owner, 28 Dec 2026: "the Samsung player was nicer; let the list be on the right"): the name, the time and one line. Left and
+  // right move ten seconds, faster when held. Up takes hold of the line: left and right draw it along, OK goes there. Down
+  // opens the list on the right. OK pauses and goes on.
   function shape() { var m = Player.mode(); Player.mode(m, true); }
-  function barMake() {
-    var x = F.x, a = [[x.sid ? "eps" : x.kind === "movie" ? "story" : "", x.sid ? icon("list", 34) + "Episodes" : icon("info", 34) + "Story"], ["as", icon("subs", 34) + "Audio &amp; Subs"], ["zero", icon("zero", 50)], ["rew", turnIcon(false)], ["pp", ""], ["ff", turnIcon(true)], ["next", icon("next", 50)], ["more", icon("more", 34) + "More"]].filter(function (b) { return b[0] && (b[0] !== "next" || x.sid); });
-    F.btn = a; S.frow.innerHTML = a.map(function (b, i) { var r = /^(zero|rew|pp|ff|next)$/.test(b[0]); return '<div class="' + (r ? "rb2" : "pill") + '" data-i="' + i + '">' + b[1] + "</div>"; }).join("");
-    var e = S.frow.children, mid = a.filter(function (b) { return /^(zero|rew|pp|ff|next)$/.test(b[0]); }).length, X = 96, C = 960 - (mid * 100 + (mid - 1) * 22) / 2, i; F.ki = 0;
-    for (i = 0; i < a.length; i++) { if (e[i].className === "rb2") { e[i].style.left = C + "px"; C += 122; if (a[i][0] === "pp") F.ki = i; } else if (a[i][0] === "more") e[i].style.right = "96px"; else { e[i].style.left = X + "px"; X += e[i].offsetWidth + 18; } }
-    S.fse.textContent = x.se || ""; S.fname.textContent = x.nm; F.k = F.ki;
-  }
-  function barOn(byArrow) { if (!F.bar) F.byArrow = !!byArrow; else if (!byArrow) F.byArrow = 0; F.bar = 1; F.at = Date.now(); on(S.fb, "on", true); barDraw(); on(S.fsub, "up", true); }
-  function barOff() { F.bar = 0; F.row = F.scrub = F.byArrow = 0; on(S.fb, "on", false); on(S.fsub, "up", false); }
-  function plotNow() { var q = F.x && F.x.ep; return q ? q.plot : I.x && !I.x.s && F.x && I.x.id === F.x.id ? plotOf(I.o) : ""; }
+  function barMake() { var x = F.x, e = x.ep ? "S" + x.ep.s + " E" + x.ep.num : String(x.se || "").replace(" \u00B7 ", " "); S.fname.innerHTML = '<bdi>' + esc(x.nm) + "</bdi>" + (e ? "&nbsp;&nbsp;\u00B7&nbsp;&nbsp;" + esc(e) : ""); }
+  function barOn() { F.bar = 1; F.at = Date.now(); on(S.fb, "on", true); barDraw(); on(S.fsub, "up", true); }
+  function barOff() { F.bar = 0; F.scrub = 0; on(S.fb, "on", false); on(S.fb, "grab", false); on(S.fsub, "up", false); if (F.to == null) S.fseek.style.visibility = "hidden"; }
   function barDraw() {
-    var p = F.to != null ? F.to : Player.pos() || F.last || F.from, d = Player.dur() || F.dur || 0, ps = Player.state() === "paused", i, e = S.frow.children, c, t; if (Player.dur()) F.dur = d;
-    S.fpos.textContent = clock(p); S.fleft.textContent = d ? "\u2212" + clock(Math.max(0, d - p)) + "   \u00B7   Ends " + hma((Date.now() + Math.max(0, d - p)) / 1000) : ""; S.fline.style.width = S.fknob.style.left = (d ? clamp(p / d * 100, 0, 100) : 0) + "%"; on(S.fbar, "sc", !!F.scrub);
-    S.fck.textContent = hma(Date.now() / 1000); t = ps ? plotNow() : ""; if (S.fplot._t !== t) { S.fplot._t = t; S.fplot.textContent = t; }
-    c = chips().map(function (v) { return "<span>" + esc(v) + "</span>"; }).join(""); if (S.fchips._t !== c) { S.fchips._t = c; S.fchips.innerHTML = c; }
-    for (i = 0; i < e.length; i++) { on(e[i], "sel", !!F.row && i === F.k); if (F.btn[i][0] === "pp" && e[i]._p !== ps) { e[i]._p = ps; e[i].innerHTML = icon(ps ? "play" : "pause", 58); } if (F.btn[i][0] === "next") on(e[i], "dimmed", !nextOf(F.x.ep)); }
-  }
-  /** what the film sends: 1080P, H.264, AAC 2.0 */
-  function chips() {
-    var a = [], i = Player.info(), v = i.v || {}, s = i.a || {}, h = Number(v.Height) || 0, w = Number(v.Width) || 0, c; if (h && w) h = Math.min(h, w);
-    if (w >= 3000 || h >= 2000) a.push("4K"); else if (h) a.push((w >= 1800 ? 1080 : w >= 1200 ? 720 : h) + "P"); c = String(v.fourCC || "").toUpperCase(); if (c) a.push(/HEVC|H265|HVC|HEV/.test(c) ? "HEVC" : /AVC|H264/.test(c) ? "H.264" : c.slice(0, 6));
-    c = String(s.fourCC || "").toUpperCase(); if (c) a.push((/EAC3|EC-3/.test(c) ? "E-AC3" : /AC3|AC-3/.test(c) ? "AC3" : /AAC|MP4A/.test(c) ? "AAC" : /DTS/.test(c) ? "DTS" : /MP3|MPEG/.test(c) ? "MP3" : c.slice(0, 6)) + ({ 1: " 1.0", 2: " 2.0", 6: " 5.1", 8: " 7.1" }[Number(s.channels)] || "")); return a;
-  }
-  function pressBar(b) {
-    if (b === "eps" || b === "story") { F.row = 0; tray(); } else if (b === "as") soundMenu(); else if (b === "zero") { Player.seek(0); Player.resume(); } else if (b === "rew") seekBy(-1, true); else if (b === "ff") seekBy(1, true);
-    else if (b === "pp") flipPlay(); else if (b === "next") { if (nextOf(F.x.ep)) playNext(); else toast("This is the last episode for now"); } else if (b === "more") filmMenu();
-    if (F.bar) barDraw();
+    var now = Player.pos() || F.last || F.from, p = F.to != null ? F.to : now, d = Player.dur() || F.dur || 0, ps = Player.state() === "paused", f, t, x; if (Player.dur()) F.dur = d;
+    t = (ps ? icon("pause", 34) : "") + "<span>" + clock(p) + (d ? "  /  " + clock(d) : "") + "</span>"; if (S.fpos._t !== t) { S.fpos._t = t; S.fpos.innerHTML = t; }
+    f = d ? clamp(p / d, 0, 1) : 0; S.fline.style.width = S.fknob.style.left = f * 100 + "%"; S.fck.textContent = hma(Date.now() / 1000); S.fleft.textContent = d ? "Ends " + hma((Date.now() + Math.max(0, d - p)) / 1000) : ""; on(S.fb, "grab", !!F.scrub);
+    // under the knob: where it would go, and how far that is from here
+    if (F.scrub || F.to != null) { x = p - now; t = "<b>" + clock(p) + "</b>" + (F.to != null && Math.abs(x) >= 1000 ? "<i>" + (x > 0 ? "+" : "\u2212") + clock(Math.abs(x)) + "</i>" : ""); if (S.fseek._t !== t) { S.fseek._t = t; S.fseek.innerHTML = t; } S.fseek.style.left = clamp(96 + f * 1728, 236, 1684) + "px"; S.fseek.style.visibility = "inherit"; }
   }
   function flipPlay() { if (Player.state() === "paused") Player.resume(); else Player.pause(); barOn(); return Player.state() === "paused"; }
 
   // ---- moving in the film
   var jumpT = 0;
-  function seekBy(dir, once) {
-    var now = Date.now(); F.rep = !once && F.dir === dir && now - F.sa < 280 ? F.rep + 1 : 0; F.dir = dir; F.sa = now;
+  function seekBy(dir) {
+    var now = Date.now(); F.rep = F.dir === dir && now - F.sa < 280 ? F.rep + 1 : 0; F.dir = dir; F.sa = now;
     pend(dir * (F.rep < 4 ? 10000 : F.rep < 12 ? 30000 : F.rep < 24 ? 60000 : F.rep < 40 ? 120000 : 300000));
   }
-  function pend(ms) {
-    var d = Player.dur(), now = Player.pos(), p = F.to != null ? F.to : now, v; if (Player.state() === "none") return; F.to = clamp(p + ms, 0, d ? d - 1000 : p + ms); v = F.to - now;
-    S.fseek.textContent = (v >= 0 ? "+" : "\u2212") + clock(Math.abs(v)) + "      " + clock(F.to) + (d ? "  /  " + clock(d) : ""); S.fseek.style.visibility = "inherit"; barOn(true); clearTimeout(jumpT); jumpT = setTimeout(commit, 900);
+  /** the line is held: one press is ten seconds, a held arrow crosses the whole film in a few seconds, whatever its length */
+  function drag(dir) {
+    var now = Date.now(), d = Player.dur() || 0, st = clamp(d / 200, 10000, 60000); F.rep = F.dir === dir && now - F.sa < 280 ? F.rep + 1 : 0; F.dir = dir; F.sa = now;
+    pend(dir * (F.rep < 2 ? 10000 : F.rep < 10 ? st : F.rep < 24 ? st * 2 : st * 4));
   }
-  /** the arrow was let go: the film goes there */
-  function let_go() { if (F.to != null) { clearTimeout(jumpT); jumpT = setTimeout(commit, 160); } }
-  function commit() { var t = F.to; clearTimeout(jumpT); if (t == null) return; F.to = null; F.last = t; Player.seek(t); setTimeout(function () { if (F.to == null) S.fseek.style.visibility = "hidden"; }, 700); }
+  function pend(ms) {
+    var d = Player.dur(), p = F.to != null ? F.to : Player.pos(); if (Player.state() === "none") return; F.to = clamp(p + ms, 0, d ? d - 1000 : p + ms);
+    barOn(); clearTimeout(jumpT); jumpT = setTimeout(commit, F.scrub ? 1800 : 900);
+  }
+  /** the arrow was let go: the film goes there (the held line waits for OK, or goes by itself after a moment) */
+  function let_go() { if (F.to != null && !F.scrub) { clearTimeout(jumpT); jumpT = setTimeout(commit, 160); } }
+  function commit() { var t = F.to; clearTimeout(jumpT); if (t == null) return; F.to = null; F.last = t; Player.seek(t); setTimeout(function () { if (F.to == null && !F.scrub) S.fseek.style.visibility = "hidden"; }, 700); }
+  function grab(yes) { F.scrub = yes ? 1 : 0; if (!yes && F.to == null) S.fseek.style.visibility = "hidden"; barOn(); }
 
   // ---- the last two minutes: the next episode is offered. (Skip intro is not here: owner, 28 Dec 2026, "it must not learn from
   // me; as on Android or not at all". Android finds the intro by its sound, and a Samsung TV gives an app no sound to listen to.)
@@ -2126,48 +2162,43 @@
   function playNext() { var q = nextOf(F.x.ep); if (!q) { endFilm(); return; } if (Player.state() !== "none") save(); cardOff(); goEp(q); }
   function goEp(q) { onto(q); toast("S" + q.s + " E" + q.num + "   " + q.t); episode(q, done("e" + q.id) ? 0 : at("e" + q.id), true); }
 
-  // ---- the episodes over the picture (a movie: its story and others like it)
-  var Y = { s: "", l: [], k: 0, z: "card", c: 0, e: [] };
-  function trayOff() { F.tray = 0; S.ftray.style.visibility = "hidden"; S.fsub.style.visibility = ""; }
-  function tray() {
-    if (F.x.sid) { if (!I.x || I.x.id !== F.x.sid || !I.seas.length) { toast("Loading the episodes\u2026"); return; } barOff(); F.tray = "eps"; Y.s = F.x.ep ? F.x.ep.s : I.seas[0]; Y.k = 0; I.eps[Y.s].forEach(function (p, i) { if (F.x.ep && p.id === F.x.ep.id) Y.k = i; }); Y.z = "card"; trayMake(); }
-    else if (F.x.kind === "movie") { barOff(); F.tray = "story"; Y.k = 0; Y.l = []; storyMake(); }
+  // ---- in the same place on the right: the episodes, a film's story, and films like it
+  var Y = { s: "", l: [], list: null, up: 0 };
+  function trayOff() { F.tray = 0; S.ftray.style.visibility = "hidden"; F.at = Date.now(); }
+  function trayBox(kind, head, h) { menuOff(); F.tray = kind; S.ftray.className = kind; S.ftray.innerHTML = '<div class="hd"><b dir="auto">' + head + "</b></div>" + h; S.ftray.style.visibility = "inherit"; barOn(); Y.list = null; Y.l = []; }
+  function rows(step, n, make, paint) { var b = S.ftray.querySelector(".in"); b.style.height = step * n + "px"; return new List(b, step, n, make, paint, 1); }
+  /** the episodes; "up": opened from the list, and Back goes there again */
+  function tray(up) {
+    if (!I.x || I.x.id !== F.x.sid || !I.seas.length) { toast("Loading the episodes\u2026"); return; }
+    trayBox("eps", "Episodes", '<span class="ss"></span><div class="in"></div>'); Y.up = !!up;
+    Y.list = rows(116, 6, function (e) { var b = el("div", "ep", e); e.im = Pix.make(el("img", "", b)); e.ln = el("div", "el", b); e.bd = el("div", "eb", b); e.nm = el("div", "nm", e); e.nm.setAttribute("dir", "auto"); e.sx = el("div", "sx", e); }, epRow); season(F.x.ep ? F.x.ep.s : I.seas[0]);
   }
-  function trayMake() {
-    var h = '<div class="hn" dir="auto">' + esc(F.x.nm) + '</div><div class="hc"><div>' + I.seas.map(function (s) { return '<span class="pill' + (s === Y.s ? " act" : "") + '">Season ' + esc(s) + "</span>"; }).join("") + '</div></div><div class="cs"></div>', i, c, b;
-    Y.l = I.eps[Y.s]; Y.c = I.seas.indexOf(Y.s); S.ftray.className = ""; S.ftray.innerHTML = h; S.ftray.style.visibility = "inherit"; S.fsub.style.visibility = "hidden"; b = S.ftray.querySelector(".cs"); Y.e = [];
-    for (i = 0; i < Math.min(CARDS, Y.l.length); i++) { c = el("div", "ec", b); c.b = el("div", "ep", c); c.im = el("img", "", c.b); el("div", "es", c.b); c.bd = el("div", "eb", c.b); c.st = el("div", "et", c.b); c.ln = el("div", "el", c.b); c.nm = el("div", "en", c); c.nm.setAttribute("dir", "auto"); Pix.make(c.im); Y.e.push(c); }
-    trayDraw();
+  function season(s) {
+    var i = I.seas.indexOf(s), k = 0, n = I.seas.length; if (i < 0) return; Y.s = s; Y.l = I.eps[s]; Y.l.forEach(function (p, j) { if (F.x.ep && p.id === F.x.ep.id) k = j; });
+    S.ftray.querySelector(".ss").innerHTML = (n > 1 ? "<em" + (i ? "" : ' class="no"') + ">\u2039</em>" : "") + "Season " + esc(s) + (n > 1 ? "<em" + (i < n - 1 ? "" : ' class="no"') + ">\u203A</em>" : ""); Y.list.set(Y.l, k);
   }
-  function trayDraw() {
-    var l = Y.l, off = clamp(Y.k, 0, Math.max(0, l.length - 4)), i, j, c, p, q, a = flatEps(), lastId = a[a.length - 1].id, b = S.ftray.querySelector(".hc div"), s = b.children, me;
-    for (i = 0; i < s.length; i++) on(s[i], "sel", Y.z === "chip" && i === Y.c); me = s[Y.c]; j = b.offsetWidth - 14; if (me) b.style.left = (j <= 1100 ? 1100 - j : Math.min(0, 1100 - me.offsetLeft - me.offsetWidth - 40)) + "px";
-    for (i = 0; i < Y.e.length; i++) {
-      j = off + i; c = Y.e[j % Y.e.length]; p = l[j]; if (!p) { c.style.visibility = "hidden"; continue; } c.style.visibility = "inherit"; c.style.left = i * CW + "px"; on(c, "sel", Y.z === "card" && j === Y.k); c.setAttribute("data-y", j);
-      if (c._id !== p.id) { c._id = p.id; Pix.put(c.im, p.img || wideOf(I.o, F.x.p), STILLS); c.nm.textContent = "E" + p.num + ".  " + p.t; }
-      me = F.x.ep && p.id === F.x.ep.id; q = epState(p); if (me && Player.dur()) q = { done: false, go: true, f: Player.pos() / Player.dur(), t: clock(Player.pos()) + " / " + clock(Player.dur()) };
-      c.bd.textContent = me ? "NOW" : p.id === lastId ? "LAST EPISODE" : ""; c.bd.className = "eb" + (me ? " now" : ""); c.bd.style.display = c.bd.textContent ? "" : "none"; c.st.textContent = q.t; c.st.className = "et" + (q.done ? " dn" : q.go ? " go" : ""); c.st.style.display = q.t ? "" : "none"; c.ln.style.width = q.f * 100 + "%"; on(c.ln, "dn", q.done);
-    }
+  function epRow(e, p) {
+    var me = F.x.ep && p.id === F.x.ep.id, q = epState(p), t; if (e._id !== p.id) { e._id = p.id; Pix.put(e.im, p.img || wideOf(I.o, F.x.p), "w300"); e.nm.textContent = "E" + p.num + ".  " + p.t; }
+    if (me && Player.dur()) q = { done: false, go: true, f: Player.pos() / Player.dur(), left: Player.dur() - Player.pos() }; t = q.done ? "\u2713  Watched" : q.go ? q.left ? "\u25BA  " + mins(q.left) + " left" : q.t : q.t; e.sx.textContent = t; e.sx.className = "sx" + (q.done ? " dn" : q.go ? " go" : "");
+    e.ln.style.width = q.f * 100 + "%"; on(e, "seen", q.done); e.bd.style.display = me ? "" : "none"; e.bd.textContent = "NOW";
   }
-  function storyMake() {
-    var o = I.o, h = '<div class="hn" dir="auto">' + esc(F.x.nm) + '</div><div class="sl">' + esc(lineOf(o, false, "")) + '</div><div class="sp" dir="auto">' + esc(plotOf(o)) + '</div><div class="sc2">' + esc(castOf(o) ? "Cast:  " + castOf(o) : "") + '</div><div class="ml"></div><div class="cs"></div>', cat = o && o.movie_data && String(o.movie_data.category_id || ""), k = pn() + "_m/" + cat;
-    S.ftray.className = "story"; S.ftray.innerHTML = h; S.ftray.style.visibility = "inherit"; S.fsub.style.visibility = "hidden"; if (!cat) return;
-    function got(a) {
-      if (F.tray !== "story") return; Y.l = a.filter(function (x) { return x.id !== F.x.id; }).slice(0, 24); if (!Y.l.length) return; S.ftray.querySelector(".ml").textContent = "More like this"; Y.e = []; var b = S.ftray.querySelector(".cs");
-      for (var i = 0; i < Math.min(9, Y.l.length); i++) { var c = el("div", "mc", b); c.im = el("img", "", c); c.nm = el("div", "en", c); Pix.make(c.im); Y.e.push(c); } moreDraw();
-    }
-    Lib.list(false, cat, got, function () { });
+  function story(up) { var o = I.o; trayBox("story", esc(F.x.nm), '<div class="sl">' + esc(lineOf(o, false, "")) + '</div><div class="sp" dir="auto">' + esc(plotOf(o) || "No story for this one") + '</div><div class="sc2" dir="auto">' + (castOf(o) ? "<b>Cast</b>&nbsp;&nbsp; " + esc(castOf(o)) : "") + "</div>"); Y.up = !!up; }
+  function catOf() { return String(I.o && I.o.movie_data && I.o.movie_data.category_id || ""); }
+  function alike(up) {
+    var x = F.x; trayBox("more", "More like this", '<div class="in"></div>'); Y.up = !!up;
+    Lib.list(false, catOf(), function (a) {
+      if (F.tray !== "more" || F.x !== x) return; Y.l = a.filter(function (q) { return q.id !== x.id; }).slice(0, 40);
+      Y.list = rows(116, 6, function (e) { var b = el("div", "ep", e); e.im = Pix.make(el("img", "", b)); e.nm = el("div", "nm", e); e.nm.setAttribute("dir", "auto"); e.sx = el("div", "sx", e); }, function (e, q) { if (e._id === q.id) return; e._id = q.id; Pix.put(e.im, q.p, POSTER); e.nm.textContent = title(q.n); e.sx.textContent = [String(q.y || "").slice(0, 4), Number(q.r) ? "\u2605 " + Number(q.r).toFixed(1) : ""].filter(Boolean).join("   \u00B7   "); }); Y.list.set(Y.l, 0);
+    }, function () { });
   }
-  function moreDraw() { var l = Y.l, off = clamp(Y.k - 3, 0, Math.max(0, l.length - 8)), i, j, c, p; for (i = 0; i < Y.e.length; i++) { j = off + i; c = Y.e[j % Y.e.length]; p = l[j]; if (!p) { c.style.visibility = "hidden"; continue; } c.style.visibility = "inherit"; c.style.left = i * 214 + "px"; on(c, "sel", j === Y.k); c.setAttribute("data-y", j); if (c._id !== p.id) { c._id = p.id; Pix.put(c.im, p.p, POSTER); c.nm.textContent = title(p.n); } } }
   function keyTray(k) {
-    var n = Y.l.length, d = { left: -1, right: 1, chup: -4, chdown: 4, rew: -4, ff: 4 }[k];
-    if (k === "back" || k === "exit" || k === "stop") { trayOff(); return; }
-    if (F.tray === "story") { if (d && n) { Y.k = clamp(Y.k + d, 0, n - 1); moreDraw(); } else if (k === "ok" && Y.l[Y.k]) { var x = Y.l[Y.k]; endFilm(); openInfo(x); } else if (k === "up") { trayOff(); barOn(); } return; }
-    if (Y.z === "chip") {
-      if (d) { Y.c = clamp(Y.c + (d < 0 ? -1 : 1), 0, I.seas.length - 1); trayDraw(); } else if (k === "ok") { Y.s = I.seas[Y.c]; Y.k = 0; Y.z = "card"; if (F.x.ep && F.x.ep.s === Y.s) I.eps[Y.s].forEach(function (p, i) { if (p.id === F.x.ep.id) Y.k = i; }); trayMake(); } else if (k === "down") { Y.z = "card"; Y.c = I.seas.indexOf(Y.s); trayDraw(); } else if (k === "up") { trayOff(); barOn(); } return;
-    }
-    if (d) { Y.k = clamp(Y.k + d, 0, n - 1); trayDraw(); } else if (k === "up") { if (I.seas.length > 1) { Y.z = "chip"; trayDraw(); } else { trayOff(); barOn(); } }
-    else if (k === "ok" || k === "play") { var p = Y.l[Y.k]; trayOff(); if (F.x.ep && p.id === F.x.ep.id) { Player.resume(); return; } save(); goEp(p); }
+    function back() { trayOff(); if (Y.up) filmMenu(1); }
+    if (k === "back" || k === "stop") { back(); return; } if (k === "exit") { trayOff(); return; } if (k === "hold" || k === "tools" || k === "info") { trayOff(); filmMenu(); return; }
+    var l = Y.list, d = { up: -1, down: 1, chup: -5, chdown: 5 }[k], i, p, kind = F.tray; if (!l) { if (k === "ok" || k === "left") back(); return; }
+    if (d) { l.move(d); return; }
+    if (F.tray === "eps" && (k === "left" || k === "right")) { i = I.seas.indexOf(Y.s) + (k === "left" ? -1 : 1); if (I.seas[i] != null) season(I.seas[i]); else if (k === "left") back(); return; }
+    if (k === "left") { back(); return; } if (k !== "ok" && k !== "play") return; p = l.at(); if (!p) return; trayOff();
+    if (kind === "more") { endFilm(); openInfo(p); } else if (F.x.ep && p.id === F.x.ep.id) { Player.resume(); barOn(); } else { save(); goEp(p); }
   }
 
   // ---- its options
@@ -2189,15 +2220,18 @@
     var i = Player.info(), v = i.v || {}, a = i.a || {}, d = Player.dur(), l = []; if (Number(v.Width)) l.push("Picture:  " + v.Width + " \u00D7 " + v.Height + (v.fourCC ? "   \u00B7   " + v.fourCC : "")); if (a.fourCC) l.push("Sound:  " + a.fourCC + (Number(a.channels) ? "   \u00B7   " + a.channels + " ch" : "") + (a.language ? "   \u00B7   " + lang(a.language) : "")); if (d) l.push("Length:  " + mins(d));
     menu(t, (l.length ? l : ["No details yet"]).map(function (x) { return { t: x }; }), function () { menuOff(); }, 0);
   }
-  function soundMenu() { menu("Audio & Subtitles", [{ t: "Audio:  " + trackNow("AUDIO"), d: "AUDIO" }, { t: "Subtitles:  " + trackNow("TEXT"), d: "TEXT" }], function (m) { trackMenu(m.d); }, 0); }
-  function filmMenu() {
-    var x = F.x, a = [], ser = !!x.sid, fav = ser ? { id: x.sid, n: I.x && I.x.n || x.nm, p: x.p } : { id: x.id, n: x.t, p: x.p, ext: x.ext }, liked = isVfav(ser, fav.id);
-    if (nextOf(x.ep)) a.push({ t: "Next episode", d: "next" }); if (ser) a.push({ t: "Episodes", d: "eps" }); else if (x.kind === "movie") a.push({ t: "Story", d: "eps" });
-    a.push({ t: "Picture:  " + PIC[Player.mode()], d: "pic" }, { t: "From the start", d: "zero" }, { t: "Audio:  " + trackNow("AUDIO"), d: "AUDIO" }, { t: "Subtitles:  " + trackNow("TEXT"), d: "TEXT" }, { t: liked ? "\u2605  Remove from Favorites" : "\u2606  Add to Favorites", d: "fav" }, { t: "Sleep timer:  " + sleepLeft(), d: "sleep" }, { t: "Night mode", d: "night" }, { t: "Info", d: "info" });
-    menu(x.n, a, function (m) {
-      if (m.d === "AUDIO" || m.d === "TEXT") trackMenu(m.d); else if (m.d === "pic") modeMenu(); else if (m.d === "sleep") sleepMenu(); else if (m.d === "night") nightMenu(); else if (m.d === "info") infoMenu(x.n);
-      else { menuOff(); if (m.d === "next") playNext(); else if (m.d === "eps") tray(); else if (m.d === "zero") { Player.seek(0); Player.resume(); } else if (m.d === "fav") flipV(ser, fav); }
-    }, 0);
+  /** the first list: "again" comes back to the row it was left on */
+  function filmMenu(again) {
+    var x = F.x, a = [], ser = !!x.sid, fav = ser ? { id: x.sid, n: I.x && I.x.n || x.nm, p: x.p } : { id: x.id, n: x.t, p: x.p, ext: x.ext }, liked = isVfav(ser, fav.id), nx = nextOf(x.ep), l = x.ep && I.x && I.x.id === x.sid ? I.eps[x.ep.s] || [] : [], k = 0, mine = I.x && !I.x.s && I.x.id === x.id;
+    if (nx) a.push({ i: "next", t: "Next episode", d: "next", v: (nx.s !== x.ep.s ? "S" + nx.s + " " : "") + "E" + nx.num });
+    if (ser) { k = a.length; a.push({ i: "list", t: "Episodes", d: "eps", v: l.length ? l.indexOf(l.filter(function (p) { return p.id === x.ep.id; })[0]) + 1 + " / " + l.length : "" }); } else if (mine) { a.push({ i: "text", t: "Story", d: "story" }); if (catOf()) a.push({ i: "movies", t: "More like this", d: "more" }); }
+    a.push({ i: "sound", t: "Audio", d: "AUDIO", v: trackNow("AUDIO") }, { i: "subs", t: "Subtitles", d: "TEXT", v: trackNow("TEXT") }, { i: "frame", t: "Picture", d: "pic", v: PIC[Player.mode()] }, { i: "moon", t: "Sleep timer", d: "sleep", v: sleepLeft() }, { i: liked ? "star" : "star0", t: liked ? "In Favorites" : "Add to Favorites", d: "fav", v: liked ? "\u2713" : "" }, { i: "zero", t: "From the start", d: "zero" }, { i: "eye", t: "Night mode", d: "night" }, { i: "info", t: "Info", d: "info" });
+    if (again) k = clamp(M.rk || 0, 0, a.length - 1);
+    menu("", a, function (m) {
+      M.rk = M.list.sel;
+      if (m.d === "AUDIO" || m.d === "TEXT") trackMenu(m.d); else if (m.d === "pic") modeMenu(); else if (m.d === "sleep") sleepMenu(); else if (m.d === "night") nightMenu(); else if (m.d === "info") infoMenu("Info");
+      else if (m.d === "eps") tray(1); else if (m.d === "story") story(1); else if (m.d === "more") alike(1); else { menuOff(); if (m.d === "next") playNext(); else if (m.d === "zero") { F.to = null; Player.seek(0); Player.resume(); barOn(); } else if (m.d === "fav") { flipV(ser, fav); filmMenu(1); } }
+    }, k, filmMenu);
   }
 
   // ---- subtitles: the TV's player reads them, the page writes them
@@ -2212,31 +2246,234 @@
 
   function filmTick() {
     if (cur !== "film" || !F.x) { clearInterval(F.tk); return; }
-    if (F.ok) skipTick(); if (cur === "film" && F.bar) { barDraw(); if (Player.state() === "playing" && !F.row && !F.scrub && F.to == null && Date.now() - F.at > 3500) barOff(); else if (F.row && Player.state() === "playing" && Date.now() - F.at > 8000) barOff(); }
+    on(S.fsub, "side", menuOn() || !!F.tray); if (F.ok) skipTick(); if (cur !== "film" || !F.bar) return; barDraw(); if (Player.state() !== "playing") return; var idle = Date.now() - Math.max(F.at, keyAt);
+    if (menuOn() || F.tray) { if (idle > 25000) { menuOff(); trayOff(); barOff(); } } else if (F.to == null && idle > (F.scrub ? 6000 : 3500)) barOff();
   }
   function keyFilm(k) {
     F.at = Date.now(); var side = k === "left" ? -1 : k === "right" ? 1 : 0;
     if (F.ask) { if (side) { F.askK = side > 0 ? 1 : 0; var q = S.fask.querySelectorAll(".pill"); on(q[0], "sel", !F.askK); on(q[1], "sel", !!F.askK); } else if (k === "ok" || k === "play" || k === "playpause") askGo(F.askK); else if (k === "back" || k === "exit" || k === "stop") { askOut(); F.ok = false; endFilm(); } return; }
     if (F.tray) { keyTray(k); return; }
     if (F.card === "auto") { if (k === "ok" || k === "play" || k === "playpause") playNext(); else if (k === "back" || k === "exit" || k === "stop") { cardOff(); F.nextOff = 1; if (Player.state() === "none") endFilm(); } return; }
-    if (F.scrub) {
-      if (side) { var now = F.at; F.rep = F.dir === side && now - F.sa < 280 ? F.rep + 1 : 0; F.dir = side; F.sa = now; pend(side * (F.rep > 20 ? 60000 : F.rep > 6 ? 30000 : 10000)); }
-      else if (k === "ok") { if (F.to != null) commit(); else flipPlay(); } else if (k === "down") { F.scrub = 0; F.row = 1; F.k = F.ki; barDraw(); } else if (k === "up" || k === "back") { F.scrub = 0; barDraw(); } else if (k === "hold" || k === "tools" || k === "info") filmMenu(); return;
-    }
-    if (side && F.bar && !F.row && !F.byArrow && !F.card) { F.row = 1; F.k = clamp(F.ki + side, 0, F.btn.length - 1); barDraw(); return; }
-    if (F.row && !F.card) {
-      if (side) { F.k = clamp(F.k + side, 0, F.btn.length - 1); barDraw(); return; } if (k === "ok") { pressBar(F.btn[F.k][0]); return; }
-      if (k === "down") { F.row = 0; tray(); return; } if (k === "up") { F.row = 0; F.scrub = 1; barDraw(); return; } if (k === "back") { F.row = 0; barDraw(); return; }
+    if (F.scrub) {   // the line is held
+      if (side) drag(side); else if (k === "ok" || k === "play" || k === "playpause") { if (F.to != null) { commit(); Player.resume(); } grab(0); } else if (k === "back") { clearTimeout(jumpT); F.to = null; grab(0); }
+      else if (k === "down") { if (F.to != null) commit(); grab(0); } else if (k === "ff") pend(60000); else if (k === "rew") pend(-60000); else if (k === "hold" || k === "tools" || k === "info") { grab(0); filmMenu(); } else if (k === "stop" || k === "exit") endFilm(); return;
     }
     if (F.card === "next" && k === "back") { F.nextOff = 1; cardOff(); return; }
-    if (k === "back" && F.bar) { barOff(); return; }
+    if (k === "back" && F.bar && Player.state() === "playing") { barOff(); return; }
     if (F.card && k === "ok") { playNext(); return; }
     if (side) seekBy(side); else if (k === "ff") pend(60000); else if (k === "rew") pend(-60000);
-    else if (k === "ok") { if (!F.bar) barOn(); else if (flipPlay()) { F.row = 1; F.k = F.ki; barDraw(); } }
-    else if (k === "playpause") flipPlay(); else if (k === "play") { Player.resume(); barOn(); } else if (k === "pause") { Player.pause(); barOn(); }
-    else if (k === "up") { barOn(); F.scrub = 1; barDraw(); } else if (k === "down") { if (F.bar && !F.byArrow) { F.row = 1; F.k = F.ki; barDraw(); } else barOn(); }
-    else if (k === "hold" || k === "tools" || k === "info") filmMenu(); else if (k === "back" || k === "stop" || k === "exit") endFilm();
+    else if (k === "ok" || k === "playpause") flipPlay(); else if (k === "play") { Player.resume(); barOn(); } else if (k === "pause") { Player.pause(); barOn(); }
+    else if (k === "up") grab(1); else if (k === "down" || k === "hold" || k === "tools" || k === "info" || k === "list") filmMenu(); else if (k === "back" || k === "stop" || k === "exit") endFilm();
   }
+
+  // ------------------------------------------------------------------ to a channel from any screen (a reminder, the guide, the search): full screen
+  function tune(id, pl) {
+    if (pl && pl !== pn()) { var p = st.lists.filter(function (x) { return x.name === pl; })[0]; if (!p) return; Player.stop(); LS.set("pl", pl); st.pl = p; st.groups = null; V.cats = {}; V.items = {}; }
+    if (!st.groups) toast("Loading channels\u2026", 20000);
+    load(function () {
+      S.toast.style.visibility = "hidden"; var c = byAny(id), g = c && homeOf(c); if (!c) { toast("This channel is not in this playlist"); return; } if (cur === "film") endFilm(); menuOff();
+      if (cur !== "live") liveScreen(); if (g) { group(g, c.id); L.pg = g; } if (!L.playing || L.playing.id !== c.id || Player.state() === "none") playLive(c); full(true);
+    }, function (e) { toast("Could not load the channels: " + e); });
+  }
+  function liveScreen() { L.playing = null; cover(null); Player.on(liveEvent); Player.rect(852, 124, 1032, 580); if (!L.list) L.list = new List(S.lbox, 110, 8, mkRow, rowPaint, 1); L.full = false; on(S["s-live"], "full", false); on(S["s-live"], "list", false); show("live"); S.rname.textContent = ""; S.rprog.innerHTML = ""; pmsg(""); }
+
+  // ------------------------------------------------------------------ reminders (as on Android): a minute before the start ten seconds are
+  // counted, then the TV changes to the channel
+  var Rem = {
+    on: 0, t: 0,
+    all: function () { return LS.obj("reminders", []); }, save: function (l) { LS.set("reminders", JSON.stringify(l)); },
+    has: function (c, s) { return this.all().some(function (r) { return r.c === c && r.s === s && r.pl === pn(); }); },
+    drop: function (q) { this.save(this.all().filter(function (r) { return !(r.c === q.c && r.s === q.s && r.pl === q.pl); })); },
+    flip: function (c, s, t, n) { var r = { c: c, s: s, t: t, n: n, pl: pn() }; if (this.has(c, s)) { this.drop(r); toast("Reminder removed"); return false; } var l = this.all(); l.push(r); this.save(l); toast("\u23F0  Reminder set  \u2014  the TV changes to it a minute before", 4500); return true; },
+    look: function () {
+      if (this.on || !st.lists.length || cur === "setup" || WL.on) return; var now = Date.now() / 1000, me = this, a = this.all(), due = null; if (!a.length) return;
+      a.forEach(function (r) { if (r.s < now - 120) me.drop(r); else if (!due && r.s - now <= 60) due = r; }); if (due) this.show(due, now);
+    },
+    show: function (r, now) {
+      var me = this, left = r.s > now ? 10 : 3; me.on = r; me.k = 0; S.rem.innerHTML = '<div class="bx"><p>\u23F0  Reminder</p><b dir="auto">' + esc(r.t) + "</b><i>" + nice(r.n) + '</i><span class="ct"></span><div><span class="pill sel">Watch now</span><span class="pill">Cancel</span></div></div>'; S.rem.style.visibility = "visible";
+      (function tick() { if (me.on !== r) return; if (left <= 0) { me.go(true); return; } S.rem.querySelector(".ct").textContent = "Switching in " + left-- + " s"; me.t = setTimeout(tick, 1000); })();
+    },
+    go: function (yes) { var r = this.on; clearTimeout(this.t); this.on = 0; S.rem.style.visibility = "hidden"; if (!r) return; this.drop(r); if (yes) tune(r.c, r.pl); },
+    key: function (k) { if (k === "left" || k === "right") { this.k = k === "right" ? 1 : 0; var p = S.rem.querySelectorAll(".pill"); on(p[0], "sel", !this.k); on(p[1], "sel", !!this.k); } else if (k === "ok") this.go(!this.k); else if (k === "back" || k === "exit") this.go(false); }
+  };
+  setInterval(function () { Rem.look(); }, 3000);
+  /** a coming programme: remind me, or take the reminder off */
+  function planMenu(c, s, t, after) { menu(t + "   \u00B7   " + c.name, [{ t: Rem.has(c.id, s) ? "\u2715  Remove the reminder" : "\u23F0  Remind me", d: 1 }, { t: "Watch the channel now", d: 2 }], function (m) { menuOff(); if (m.d === 1) { Rem.flip(c.id, s, t, c.name); if (after) after(); } else tune(c.id); }, 0); }
+
+  // ------------------------------------------------------------------ the TV Guide (as on Android): channels down, four hours across. Up and
+  // down stay in the same hour, right past the end goes two hours on, the fast keys a day; OK watches, or reminds
+  var GD = { g: null, r: 0, top: 0, from: 0, aim: 0, z: "row", rows: [], back: "home" }, SPAN = 14400, GPX = 1424 / 14400, GROWS = 8;
+  function openGuide() {
+    var b = cur; toast("Loading\u2026", 15000);
+    load(function () {
+      S.toast.style.visibility = "hidden"; GD.back = b === "live" ? "live" : "home"; Player.stop(); Now.stop(); subOff(); show("gd"); GD.aim = Math.floor(Date.now() / 1000); GD.from = Math.floor(GD.aim / 1800) * 1800; GD.z = "row";
+      var c = byAny(Number(LS.get("last_" + pn()))), g = c && c.id > 0 ? homeOf(c, LS.get("pgroup_" + pn())) || homeOf(c) : null; if (!g || !g.ch.length || g.id === "sports") g = st.groups.filter(function (x) { return x.ch.length; })[0];
+      if (!GD.rows.length) for (var i = 0; i < GROWS; i++) { var e = el("div", "gr", S.gdrows); e.style.top = i * 104 + "px"; e.hd = el("div", "gh", e); mkRow(e.hd); e.cs = el("div", "gc", e); GD.rows.push(e); }
+      gdGroup(g, c ? c.id : 0);
+    }, function (e) { toast("Could not load the channels: " + e); });
+  }
+  function gdGroup(g, want) { var k = 0; GD.g = g; g.ch.forEach(function (c, i) { if (c.id === want) k = i; }); GD.r = k; GD.top = clamp(k - 2, 0, Math.max(0, g.ch.length - GROWS)); S.gdname.innerHTML = "\u25BE&nbsp;&nbsp;" + nice(g.name); gdDraw(); }
+  function gdPick() { var a = groupsNow().filter(function (x) { return x.ch && x.ch.length && x.id !== "sports"; }); menu("Group", a.map(function (g) { return { t: g.name, h: nice(g.name), g: g, on: GD.g && g.id === GD.g.id }; }), function (m) { openLocked(m.g, function () { menuOff(); GD.z = "row"; gdGroup(m.g, 0); }); }); }
+  function gdList(c) { var o = G.got[pn() + "/" + c.id]; return o && o.list ? o.list : null; }
+  /** the programmes of a row inside the hours on the screen, or one cell to stand on */
+  function gdCells(c) { var l = gdList(c), a = (l || []).filter(function (p) { return p.e > GD.from && p.s < GD.from + SPAN; }); return a.length ? a : [{ s: GD.from, e: GD.from + SPAN, none: 1, at: l ? "No guide" : "\u2026", bt: "" }]; }
+  function gdAt(c) { var a = gdCells(c), i; for (i = 0; i < a.length; i++) if (GD.aim < a[i].e) return a[i]; return a[a.length - 1]; }
+  function gdDraw() {
+    var h = "", i, t = GD.from, now = Date.now() / 1000, d = new Date(t * 1000), x; h = '<span class="d">' + (d.toDateString() === new Date().toDateString() ? "Today  \u00B7  " : "") + ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][d.getDay()] + " " + d.getDate() + " " + d.toDateString().slice(4, 7) + "</span>"; for (i = 0; i < 8; i++) h += '<span style="left:' + i * 178 + 'px">' + hma(t + i * 1800) + "</span>"; S.gdruler.innerHTML = h;
+    on(S.gdname, "sel", GD.z === "head"); x = (now - GD.from) * GPX; S.gdnow.style.left = 460 + x + "px"; S.gdnow.style.display = x >= 0 && x <= 1424 ? "" : "none";
+    for (i = 0; i < GROWS; i++) gdRow(i); var c = GD.g.ch[GD.r]; if (c) gdTell(c, gdAt(c));
+    for (i = -3; i < GROWS + 5; i++) (function (c) { if (c && !gdList(c)) guide(c, function () { if (cur !== "gd") return; var k = GD.g.ch.indexOf(c) - GD.top; if (k >= 0 && k < GROWS) gdRow(k); if (GD.g.ch[GD.r] === c) gdTell(c, gdAt(c)); }); })(GD.g.ch[GD.top + i]);
+  }
+  function gdRow(i) {
+    var e = GD.rows[i], k = GD.top + i, c = GD.g.ch[k], h = "", now = Date.now() / 1000, me; if (!c) { e.style.visibility = "hidden"; return; } e.style.visibility = "inherit"; on(e, "lit", GD.z === "row" && k === GD.r);
+    logo(e.hd.lg, c); e.hd.nm.innerHTML = nice(c.name); e.hd.pg.textContent = c.num; me = GD.z === "row" && k === GD.r ? gdAt(c) : null;
+    gdCells(c).forEach(function (p) { var a = Math.max(p.s, GD.from), b = Math.min(p.e, GD.from + SPAN), t = p.none ? p.at : text(p, "a"); h += '<div class="gp' + (!p.none && p.s <= now && p.e > now ? " now" : "") + (me && p.s === me.s ? " sel" : "") + '" style="left:' + Math.round((a - GD.from) * GPX) + "px;width:" + Math.max(10, Math.round((b - a) * GPX) - 5) + 'px" dir="' + way(t) + '"><span>' + (Rem.has(c.id, p.s) ? "\u23F0 " : "") + esc(t) + "</span></div>"; }); e.cs.innerHTML = h;
+  }
+  function gdTell(c, p) { S.gdinfo.innerHTML = p.none ? nice(c.name) : nice(c.name) + "&nbsp;&nbsp;\u00B7&nbsp;&nbsp;" + hma(p.s) + " \u2013 " + hma(p.e) + '&nbsp;&nbsp;&nbsp;<b dir="auto">' + esc(text(p, "a")) + '</b><div dir="' + way(text(p, "b")) + '">' + esc(text(p, "b")) + "</div>"; }
+  function gdShift(by) { var min = Math.floor((Date.now() / 1000 - 7200) / 1800) * 1800, max = Math.floor(Date.now() / 1000 / 1800) * 1800 + 32 * 3600; GD.from = clamp(GD.from + by, min, max); GD.aim = clamp(GD.aim, GD.from, GD.from + SPAN - 1); gdDraw(); }
+  function keyGuide(k) {
+    var a = GD.g ? GD.g.ch : [], c = a[GD.r], p, l, i;
+    if (k === "back" || k === "exit") { if (GD.back === "live" && k === "back") openLive(); else home(); return; }
+    if (k === "hold" || k === "tools" || k === "red") { gdPick(); return; } if (k === "ff") { GD.aim += 86400; gdShift(86400); return; } if (k === "rew") { GD.aim -= 86400; gdShift(-86400); return; }
+    if (GD.z === "head") { if (k === "ok") gdPick(); else if (k === "down") { GD.z = "row"; gdDraw(); } return; }
+    if (k === "up" || k === "down" || k === "chup" || k === "chdown") {
+      if (k === "up" && !GD.r) { GD.z = "head"; gdDraw(); return; } GD.r = clamp(GD.r + { up: -1, down: 1, chup: -GROWS, chdown: GROWS }[k], 0, a.length - 1); if (GD.r < GD.top + 1) GD.top = Math.max(0, GD.r - 1); if (GD.r > GD.top + GROWS - 2) GD.top = clamp(GD.r - GROWS + 2, 0, Math.max(0, a.length - GROWS)); gdDraw(); return;
+    }
+    if (!c) return; p = gdAt(c); l = gdCells(c); i = l.indexOf(p);
+    if (k === "right") { if (p.none) { GD.aim = GD.from + SPAN - 1; gdShift(7200); } else if (i < l.length - 1) { p = l[i + 1]; GD.aim = Math.max(p.s, GD.from); if (p.e > GD.from + SPAN && p.s > GD.from + SPAN - 3600) gdShift(7200); else gdDraw(); } else { GD.aim = p.e; gdShift(7200); } }
+    else if (k === "left") { if (p.none) { gdShift(-7200); } else if (i > 0) { GD.aim = Math.max(l[i - 1].s, GD.from); gdDraw(); } else { GD.aim = Math.max(p.s, GD.from) - 1; gdShift(-7200); } }
+    else if (k === "ok" || k === "play") { if (p.none || p.s <= Date.now() / 1000) tune(c.id); else planMenu(c, p.s, text(p, "a"), gdDraw); }
+    else if (k === "search") openFind();
+  }
+
+  // ------------------------------------------------------------------ one search for everything (as on Android): channels, programmes, movies, series
+  var FD = { q: "", rows: [], r: -1, back: "home", all: {}, pl: "" };
+  function openFind(q) { if (cur !== "find" && cur !== "info") FD.back = cur === "live" || cur === "gd" ? "home" : cur; if (cur === "live" || cur === "film") { Player.stop(); Now.stop(); L.playing = null; cover(null); } subOff(); show("find"); if (q) { FD.q = q; } fdBox(); if (!FD.q || q == null) fdAsk(); else fdRun(); }
+  function fdBox() { S.fdq.textContent = FD.q || "Search channels, programmes, movies and series\u2026"; on(S.fdq, "sel", FD.r < 0); on(S.fdq, "none", !FD.q); }
+  function fdAsk() { FD.r = -1; fdBox(); ask("Search channels, programmes, movies and series", FD.q, function (q) { if (q.length < 2) return; FD.q = q; fdRun(); }); fdWarm(); }
+  /** every title of the playlist, read once behind the screen */
+  function fdWarm() {
+    if (FD.pl !== pn()) { FD.pl = pn(); FD.all = {}; FD.busy = 0; } if (FD.busy || FD.all.m && FD.all.s) return; FD.busy = 1; var me = pn();
+    function read(ser, then) { var k = ser ? "s" : "m"; if (FD.all[k]) { then(); return; } Lib.all(ser, function (a) { if (me === pn()) { FD.all[k] = a.sort(function (x, y) { return y.at - x.at; }); FD.all[k].forEach(function (x) { x.f = flat(x.n).toLowerCase(); x.plot = ""; }); if (cur === "find" && FD.q) fdRun(true); } then(); }, function () { then(); }); }
+    read(false, function () { read(true, function () { FD.busy = 0; if (cur === "find") fdInfo(); }); });
+  }
+  function words(q) { return flat(q).toLowerCase().split(/\s+/).filter(function (x) { return x; }); }
+  function hit(n, w) { for (var i = 0; i < w.length; i++) if (n.indexOf(w[i]) < 0) return false; return true; }
+  function fdRun(again) {
+    var w = words(FD.q), lit = again && FD.rows[FD.r] ? FD.rows[FD.r].k : "", was = {}; FD.rows.forEach(function (r) { was[r.k] = r; });
+    load(function () {
+      if (cur !== "find") return; var ch = [], seen = {}, pr = [], now = Date.now() / 1000, rows = [];
+      openGroups().forEach(function (g) { g.ch.forEach(function (c) { if (!seen[c.id]) { seen[c.id] = 1; if (ch.length < 200 && hit(c.f || (c.f = flat(c.name).toLowerCase()), w)) ch.push(c); var l = c.id > 0 && gdList(c); if (l) l.forEach(function (p) { if (p.e > now && pr.length < 400 && hit(p.f || (p.f = flat(text(p, "a")).toLowerCase()), w)) pr.push({ c: c, p: p }); }); } }); });
+      pr.sort(function (a, b) { return a.p.s - b.p.s; });
+      function add(k, t, l) { if (l.length) rows.push({ k: k, t: t, l: l, sel: again && was[k] ? clamp(was[k].sel, 0, l.length - 1) : 0 }); }
+      add("live", "Live TV", ch); add("prog", "TV Guide  (programmes)", pr.slice(0, 120)); add("m", "Movies", (FD.all.m || []).filter(function (x) { return hit(x.f, w); }).slice(0, 200)); add("s", "Series", (FD.all.s || []).filter(function (x) { return hit(x.f, w); }).slice(0, 200));
+      FD.rows = rows; if (again) { FD.r = -1; rows.forEach(function (r, i) { if (r.k === lit) FD.r = i; }); if (FD.r < 0 && lit) FD.r = 0; if (!lit && !menuOn() && rows.length && !FD.moved) FD.r = 0; } else { FD.r = rows.length ? 0 : -1; FD.moved = 0; } fdDraw(true); fdGuides(ch);
+    }, function (e) { S.fdinfo.textContent = "Could not load the channels: " + e; });
+  }
+  /** the guides of the channels he uses (favorites, the last ones, the group he was in) so that their programmes are found by name */
+  function fdGuides() {
+    var a = [], seen = {}, g = homeOf({ id: Number(LS.get("last_" + pn())) }), left = 0, k = pn() + FD.q; if (FD.gk === k) return; FD.gk = k; favs().map(byAny).concat(hist().map(byAny), g && g.id !== "all" ? g.ch : []).forEach(function (c) { if (c && c.id > 0 && !seen[c.id] && a.length < 80) { seen[c.id] = 1; if (!gdList(c)) a.push(c); } });
+    left = a.length; a.forEach(function (c) { guide(c, function () { left--; if ((left === 0 || left % 16 === 0) && cur === "find" && pn() + FD.q === k) fdRun(true); }); });
+  }
+  function fdInfo() { var n = {}; FD.rows.forEach(function (r) { n[r.k] = r.l.length; }); S.fdinfo.textContent = !FD.q ? "OK to write" : (n.live || 0) + " channels   \u00B7   " + (n.prog || 0) + " programmes   \u00B7   " + (n.m || 0) + " movies   \u00B7   " + (n.s || 0) + " series" + (!FD.all.m || !FD.all.s ? FD.busy ? "   \u00B7   movies and series are still loading\u2026" : "" : ""); }
+  function fdDraw(make) {
+    var b = S.fdrows, y = 0, off = 0; if (make) { b.innerHTML = ""; FD.rows.forEach(function (r) { r.e = el("div", "fr", b); r.e.style.top = y + "px"; r.y = y; el("div", "ft2", r.e, r.t + "    " + r.l.length); r.b = el("div", "fs", r.e); r.po = r.k === "m" || r.k === "s"; r.w = r.po ? 224 : 500; r.n = r.po ? 9 : 5; r.c = []; for (var i = 0; i < Math.min(r.n, r.l.length); i++) { var c = el("div", r.po ? "mc" : "fc", r.b); if (r.po) { c.im = el("img", "", c); c.nm = el("div", "en", c); Pix.make(c.im); } else mkRow(c); r.c.push(c); } y += r.po ? 430 : 190; }); }
+    fdBox(); fdInfo();
+    FD.rows.forEach(function (r, i) {
+      var vis = r.po ? 8 : 3, o = clamp(r.sel - (r.po ? 3 : 1), 0, Math.max(0, r.l.length - vis)), j, k, c, x; for (j = 0; j < r.c.length; j++) {
+        k = o + j; c = r.c[k % r.c.length]; x = r.l[k]; if (!x) { c.style.visibility = "hidden"; continue; } c.style.visibility = "inherit"; c.style.left = j * r.w + "px"; on(c, "sel", i === FD.r && k === r.sel); c.setAttribute("data-f", i + "," + k); if (c._x === x) continue; c._x = x;
+        if (r.po) { Pix.put(c.im, x.p, POSTER); c.nm.textContent = title(x.n); c.nm.setAttribute("dir", "auto"); }
+        else if (r.k === "live") { logo(c.lg, x); c.nm.innerHTML = nice(x.name); var g = homeOf(x); c.pg.innerHTML = g ? nice(g.name) : ""; } else { logo(c.lg, x.c); c.nm.textContent = text(x.p, "a"); c.pg.innerHTML = (x.p.s <= Date.now() / 1000 ? "\u25CF Now" : fdWhen(x.p.s)) + "&nbsp;&nbsp;\u00B7&nbsp;&nbsp;" + nice(x.c.name); }
+      }
+    });
+    if (FD.r >= 0) { var r = FD.rows[FD.r], h = r.po ? 430 : 190; off = Math.max(0, r.y + h - 830); if (r.y < off) off = r.y; } b.style.top = -off + "px";
+  }
+  function fdWhen(s) { var d = new Date(s * 1000); return (d.getDate() === new Date().getDate() ? "" : ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][d.getDay()] + " ") + hma(s); }
+  function keyFind(k) {
+    var r = FD.rows[FD.r], x; FD.moved = 1;
+    if (k === "back" || k === "exit") { if (FD.r >= 0 && k === "back") { FD.r = -1; fdDraw(); return; } FD.q = ""; FD.rows = []; S.fdrows.innerHTML = ""; if (FD.back === "vod") openVod(V.series); else home(); return; }
+    if (k === "search") { fdAsk(); return; } if (FD.r < 0) { if (k === "ok") fdAsk(); else if (k === "down" && FD.rows.length) { FD.r = 0; fdDraw(); } return; }
+    if (k === "up") { FD.r--; fdDraw(); } else if (k === "down") { if (FD.r + 1 < FD.rows.length) { FD.r++; fdDraw(); } }
+    else if (k === "left" || k === "right" || k === "chup" || k === "chdown") { r.sel = clamp(r.sel + { left: -1, right: 1, chup: -r.n + 2, chdown: r.n - 2 }[k], 0, r.l.length - 1); fdDraw(); }
+    else if (k === "ok" || k === "play") { x = r.l[r.sel]; if (r.k === "live") tune(x.id); else if (r.k === "prog") { if (x.p.s <= Date.now() / 1000) tune(x.c.id); else planMenu(x.c, x.p.s, text(x.p, "a")); } else openInfo(x, "find"); }
+    else if (k === "hold") { x = r.l[r.sel]; if (r.k === "live") flip(x); else if (r.k === "prog") planMenu(x.c, x.p.s, text(x.p, "a")); else flipV(r.k === "s", x); }
+  }
+
+  // ------------------------------------------------------------------ the same channel in its other qualities, and the lighter one by itself
+  function baseName(n) {
+    n = String(n || ""); try { n = n.normalize("NFKC"); } catch (e) { } n = n.toUpperCase().replace(/^\|?[A-Z]{2,3}\s*[:|]\s*/, "").replace(/^[^A-Z0-9\u0600-\u06FF]+/, "").replace(".QA", " ").replace(/\bENGLISH\b|\bENG\b/g, "EN").replace(/\bFRENCH\b|\bFRANCE\b/g, "FR");
+    return n.replace(/\b(UHD|FHD|HD|SD|LQ|4K|8K|HEVC|H265|RAW|3840P|2160P|1080P|720P|60FPS|50FPS|HDR|BACKUP|BK)\b/g, " ").replace(/SPORTS/g, "SPORT").replace(/\bXTRA\s*(\d)/, "$1 XTRA").replace(/\b0(\d)\b/g, "$1").replace(/[^A-Z0-9\u0600-\u06FF]/g, "");
+  }
+  function tier(n) { try { n = n.normalize("NFKC"); } catch (e) { } n = n.toUpperCase(); return /\b(8K|4K|UHD|2160P?|3840P?|RAW)\b/.test(n) ? 4 : /\b(FHD|1080P?)\b/.test(n) ? 3 : /\b(SD|LQ|LOW|LITE|480P?|576P?)\b/.test(n) ? 1 : 2; }
+  function qualities(c) {
+    if (st.baseOf !== st.all) { st.baseOf = st.all; st.base = {}; st.all.forEach(function (x) { var k = baseName(x.name); if (k) (st.base[k] = st.base[k] || []).push(x); }); }
+    var a = (st.base[baseName(c.name)] || []).filter(function (x) { return x.id > 0; }); if (a.length < 2) return [c]; return a.slice().sort(function (x, y) { return tier(y.name) - tier(x.name); });
+  }
+  function qualityMenu() {
+    var c = L.playing, a = qualities(c), T4 = { 4: "4K", 3: "FHD", 2: "HD", 1: "SD" }; if (a.length < 2) { menuOff(); toast("This channel has one quality"); return; }
+    menu("Quality", a.map(function (x) { return { t: x.name, h: nice(x.name) + "&nbsp;&nbsp;\u00B7&nbsp;&nbsp;" + T4[tier(x.name)], c: x, on: x.id === c.id }; }), function (m) { menuOff(); Slow.back = null; if (m.c.id !== c.id) { Slow.low = m.c.id; jumpTo(m.c); } });
+  }
+  /** three waits in two minutes: the channel goes to its next lighter copy by itself, and back after five quiet minutes, once */
+  var Slow = {
+    a: [], low: -1, back: null, at: 0, went: {},
+    wait: function () {
+      var c = L.playing, now = Date.now(), mine, l; if (!c || c.id <= 0) return; this.a.push(now); this.a = this.a.filter(function (t) { return now - t < 120000; }); if (!sw("autoq") || this.low === c.id && !this.back || this.a.length < 3) return;
+      this.a = []; mine = tier(c.name); l = qualities(c).filter(function (x) { return x.id !== c.id && tier(x.name) < mine; })[0]; if (!l) return; this.back = this.went[c.id] ? null : this.back || c; this.low = l.id; this.at = now; toast("Slow connection  \u2014  now on " + flat(l.name), 6000); this.go(l);
+    },
+    tick: function () { var up = this.back, now = Date.now(); if (!up || cur !== "live" || !L.playing) return; if (L.playing.id !== this.low) { this.back = null; return; } if (this.a.length) { this.at = now; this.a = []; return; } if (now - this.at < 300000) return; this.back = null; this.went[up.id] = 1; this.low = -1; toast("The connection is better  \u2014  back on " + flat(up.name), 6000); this.go(up); },
+    go: function (c) { var g = L.pg; playLive(c); if (g && homeOf(c, g.id)) L.pg = homeOf(c, g.id); if (!L.full) L.list.draw(); }
+  };
+  setInterval(function () { Slow.tick(); }, 5000);
+
+  // ------------------------------------------------------------------ the PIN: the adult groups and the ones the owner of the TV locks
+  var Pin = {
+    open: false, on: function () { return (LS.get("pin") || "").length === 4; }, list: function () { return LS.obj("locked_groups", []); },
+    adult: function (n) { return /\b(xxx|adults?|18\+|for adults|porn|erotic)\b|\+18|18\+|\u0644\u0644\u0643\u0628\u0627\u0631/i.test(flat(n)); },
+    locked: function (g) { return !!g && this.on() && !this.open && (this.list().indexOf(String(g.id)) >= 0 || this.adult(g.name || "")); },
+    /** a group of movies or series: its number is not a channel group's number */
+    vod: function (c) { return this.on() && !this.open && !!c && this.adult(c.name || ""); },
+    ask: function (t, ok) { this.t = t; this.ok = ok; this.v = ""; this.k = 1; this.up = 1; S.pin.style.visibility = "visible"; this.draw(); },
+    draw: function (bad) { var h = "<p>" + esc(this.t) + '</p><div class="dt">', i; for (i = 0; i < 4; i++) h += "<i" + (i < this.v.length ? ' class="on"' : "") + "></i>"; h += '</div><div class="kp">'; for (i = 1; i <= 11; i++) h += '<span class="' + (this.k === i ? "sel" : "") + '">' + (i === 11 ? "\u232B" : i % 10) + "</span>"; S.pin.innerHTML = '<div class="bx' + (bad ? " bad" : "") + '">' + h + "</div><small>" + (bad ? "Wrong PIN" : "The arrows and OK, or the number keys") + "</small></div>"; },
+    off: function () { this.up = 0; S.pin.style.visibility = "hidden"; },
+    key: function (k, n) {
+      if (n != null) { this.add(n); return; } if (k === "left") this.k = this.k > 1 ? this.k - 1 : 11; else if (k === "right") this.k = this.k < 11 ? this.k + 1 : 1; else if (k === "ok") { if (this.k === 11) this.v = this.v.slice(0, -1); else { this.add(this.k % 10); return; } } else if (k === "back" || k === "exit") { if (this.v && k === "back") this.v = this.v.slice(0, -1); else { this.off(); return; } } this.draw();
+    },
+    add: function (n) { var me = this, v; if (me.v.length >= 4) return; me.v += n; me.draw(); if (me.v.length < 4) return; v = me.v; setTimeout(function () { if (!me.up) return; if (me.ok(v) === false) { me.v = ""; me.draw(true); } }, 160); }
+  };
+  /** opens a group, after the PIN when it is locked */
+  function openLocked(g, go, vod) { if (vod ? !Pin.vod(g) : !Pin.locked(g)) { go(); return; } Pin.ask("\uD83D\uDD12  Locked \u2014 enter the PIN", function (v) { if (v !== LS.get("pin")) return false; Pin.open = true; Pin.off(); go(); }); }
+  function openGroups() { return st.groups.filter(function (g) { return !Pin.locked(g); }); }
+  function pinRow() {
+    function set() { Pin.ask("New PIN  (4 digits)", function (a) { Pin.ask("The same PIN again", function (b) { if (a !== b) return false; LS.set("pin", a); Pin.open = false; Pin.off(); toast("PIN lock is on  \u00B7  adult groups are locked"); drawSet(); }); }); }
+    if (!Pin.on()) { set(); return; }
+    Pin.ask("\uD83D\uDD12  Enter the PIN", function (v) { if (v !== LS.get("pin")) return false; Pin.off(); menu("PIN lock", [{ t: "Change the PIN", d: 1 }, { t: "Turn it off", d: 2 }], function (m) { menuOff(); if (m.d === 1) set(); else { LS.del("pin"); Pin.open = false; toast("PIN lock is off"); drawSet(); } }, 0); });
+  }
+  function lockRows() {
+    Pin.ask("\uD83D\uDD12  Enter the PIN", function (v) {
+      if (v !== LS.get("pin")) return false; Pin.off();
+      (function list(k) { var l = Pin.list(); menu("Lock or unlock groups", st.groups.map(function (g) { return { t: g.name, h: (Pin.adult(g.name) || l.indexOf(String(g.id)) >= 0 ? "\uD83D\uDD12&nbsp;&nbsp;" : "") + nice(g.name), g: g }; }), function (m) { var a = Pin.list(), i = a.indexOf(String(m.g.id)); if (Pin.adult(m.g.name)) { toast("Adult groups are always locked"); return; } if (i >= 0) a.splice(i, 1); else a.push(String(m.g.id)); LS.set("locked_groups", JSON.stringify(a)); Pin.open = false; list(M.list.sel); drawSet(); }, k); })(0);
+    });
+  }
+
+  // ------------------------------------------------------------------ the settings of this TV kept on the owner's site under its code, daily by itself
+  var Keep = {
+    skip: /^(code|lists|pl|tidy_t|kept_t|sync_meta|err_|ng_|hist_|pin$|boot|way_|vt_|vc_)/,
+    dump: function () { var o = {}, i, k; for (i = 0; i < localStorage.length; i++) { k = localStorage.key(i); if (!this.skip.test(k)) o[k] = localStorage.getItem(k); } return JSON.stringify({ samsung: 1, v: o }); },
+    save: function (cb) { var d = this.dump(); if (d.length > 390000) { if (cb) cb("too much to keep"); return; } req("POST", SITE + "/api/backup", JSON.stringify({ code: code(), data: d }), function () { LS.set("kept_t", String(Date.now())); if (cb) cb(null); }, function (e) { if (cb) cb(e); }, 25000); },
+    load: function (cb) { var me = this; get(SITE + "/api/backup?code=" + code(), function (r) { var o; try { o = JSON.parse(r.data); } catch (e) { } if (!o || !o.samsung) { cb("nothing kept for this TV yet"); return; } Object.keys(o.v).forEach(function (k) { if (!me.skip.test(k)) LS.set(k, o.v[k]); }); cb(null, r.t); }, function (e) { cb(e === "HTTP 404" ? "nothing kept for this TV yet" : e); }, 25000); },
+    auto: function () { var t = Number(LS.get("kept_t")) || 0; if (st.lists.length && Date.now() - t > 86400000) this.save(); }
+  };
+  setTimeout(function () { Keep.auto(); }, 90000); setInterval(function () { Keep.auto(); }, 3600000);
+
+  // ------------------------------------------------------------------ how long each playlist has left, from the provider's own answer, kept six hours
+  var Days = {
+    key: function (p) { return "days_" + p.name; }, text: function (p) { var v = LS.obj(this.key(p), null), l, d; if (!v) return ""; if (!v.e) return "   \u00B7   no end date"; l = v.e * 1000 - Date.now(); d = Math.floor(l / 86400000); return "   \u00B7   " + (l <= 0 ? "ended" : d === 0 ? "ends today" : d === 1 ? "1 day left" : d + " days left"); },
+    ask: function (p, cb) {
+      var v = LS.obj(this.key(p), null), me = this, x, over = 0, t; if (v && Date.now() - v.t < 21600000) return; var q = "/player_api.php?username=" + encodeURIComponent(p.user) + "&password=" + encodeURIComponent(p.pass);
+      function end(u) { if (over) return; over = 1; clearTimeout(t); try { x.abort(); } catch (e) { } var m = /^(https?:\/\/[^\/]+)\/player_api\.php/.exec(u || ""); if (!m) return; get(m[1] + q, function (o) { var i = o && o.user_info; if (!i || i.auth === 0) return; LS.set(me.key(p), JSON.stringify({ e: Number(i.exp_date) || 0, t: Date.now() })); cb(); }, null, 9000); }
+      try { x = new XMLHttpRequest(); x.open("GET", p.server + q + "&action=where", true); x.onreadystatechange = function () { if (x.readyState >= 2 && x.status) end(x.responseURL); }; x.onerror = function () { end(""); }; t = setTimeout(function () { end(""); }, 12000); x.send(); } catch (e) { }
+    }
+  };
 
   // ------------------------------------------------------------------ what the owner's page sees: open, and what plays
   var Now = {
@@ -2258,8 +2495,9 @@
   var KEYS = { 37: "left", 38: "up", 39: "right", 40: "down", 13: "ok", 10009: "back", 27: "back", 8: "back", 10182: "exit", 415: "play", 19: "pause", 10252: "playpause", 179: "playpause", 413: "stop", 417: "ff", 412: "rew", 427: "chup", 428: "chdown", 33: "chup", 34: "chdown", 10073: "list", 457: "info", 403: "red", 404: "green", 405: "yellow", 406: "blue", 10225: "search", 10135: "tools", 10133: "tools", 10190: "prev" };
   function go(k, n) {
     keyAt = Date.now(); if (WL.on) { keyWelcome(); return; }
+    if (Rem.on) { if (k) Rem.key(k); return; } if (Pin.up) { Pin.key(k, n); return; }
     if (menuOn()) { if (k) keyMenu(k); return; }
-    if (cur === "home") keyHome(k); else if (cur === "live") keyLive(k, n); else if (cur === "vod") keyVod(k); else if (cur === "info") keyInfo(k); else if (cur === "film") keyFilm(k); else if (cur === "set") keySet(k); else if (cur === "arr") keyArr(k);
+    if (cur === "home") keyHome(k); else if (cur === "live") keyLive(k, n); else if (cur === "vod") keyVod(k); else if (cur === "info") keyInfo(k); else if (cur === "film") keyFilm(k); else if (cur === "set") keySet(k); else if (cur === "arr") keyArr(k); else if (cur === "gd") keyGuide(k); else if (cur === "find") keyFind(k);
     else if (cur === "setup" && (k === "back" || k === "exit")) bye(k === "exit"); else if (cur === "setup" && k === "ok") activate();
   }
   var okAt = 0, okT = 0;
@@ -2283,7 +2521,7 @@
         activate();
         // (owner, 28 Dec 2026: "always show the welcome when he leaves and opens it again"): back in the app is like opening
         // it. Only a moment's absence (the TV's own menu passing over it) goes on where it was
-        if (cur === "setup" || !st.lists.length) return;
+        if (cur === "setup" || !st.lists.length) return; Pin.open = false; Pin.off();
         if (Date.now() - L.hid < 1500) { if (cur === "live" && L.was && L.playing) playLive(L.playing); else if (cur === "film" && F.x) film(F.x, F.last || at(F.x.k), true); return; }
         menuOff(); askOff(false); clearTimeout(jumpT); F.to = null; fnote(""); if (Arr.dirty) again(); L.playing = null; home();
         if (sw("open_last") && LS.get("last_" + pn())) { L.auto = 1; openLive(); } else welcome();
@@ -2294,10 +2532,11 @@
       if (WL.on) { keyWelcome(); return; }
       var n = e.target; while (n && n !== D) {
         if (n.className && String(n.className).indexOf("rt") === 0 && O.on) { O.k = Number(n.getAttribute("data-k")); go("ok"); return; }
+        if (n.getAttribute && cur === "find" && !menuOn()) { if (n === S.fdq) { fdAsk(); return; } if (n.getAttribute("data-f")) { var fd = n.getAttribute("data-f").split(","); FD.r = Number(fd[0]); FD.rows[FD.r].sel = Number(fd[1]); fdDraw(); go("ok"); return; } }
         if (n.getAttribute && cur === "info" && !menuOn()) { if (n.getAttribute("data-b")) { I.zone = "btn"; I.b = Number(n.getAttribute("data-b")); buttons(); go("ok"); return; } if (n.getAttribute("data-r")) { I.zone = "eps"; I.s = Number(n.getAttribute("data-r")); I.k[I.seas[I.s]] = Number(n.getAttribute("data-k")); rowsDraw(); go("ok"); return; } }
-        if (n.getAttribute && cur === "film" && !menuOn()) { if (n.getAttribute("data-y")) { Y.z = "card"; Y.k = Number(n.getAttribute("data-y")); go("ok"); return; } if (n.getAttribute("data-i") && n.parentNode === S.frow) { F.row = 1; F.k = Number(n.getAttribute("data-i")); go("ok"); return; } if (n === S.fcard) { go("ok"); return; } }
+        if (n.getAttribute && cur === "film" && !menuOn()) { if (n === S.fbar && Player.dur()) { F.to = clamp((e.clientX - 96) / 1728, 0, 1) * Player.dur(); commit(); barOn(); return; } if (n === S.fcard) { go("ok"); return; } }
         if (n.className && String(n.className).indexOf("tile") >= 0) { H.r = Number(n.getAttribute("data-r")); H.c = Number(n.getAttribute("data-c")); litHome(); go("ok"); return; }
-        var l = [[M.list, menuOn()], [L.list, cur === "live"], [V.cl, cur === "vod"], [Z.nav, cur === "set"], [Z.list, cur === "set"], [X.gl, cur === "arr"], [X.cl, cur === "arr"]];
+        var l = [[M.list, menuOn()], [Y.list, cur === "film" && F.tray], [L.list, cur === "live"], [V.cl, cur === "vod"], [Z.nav, cur === "set"], [Z.list, cur === "set"], [X.gl, cur === "arr"], [X.cl, cur === "arr"]];
         for (var i = 0; i < l.length; i++) if (l[i][0] && l[i][1]) { var q = l[i][0].r.indexOf(n); if (q >= 0) { var s = l[i][0].top + q; if (s < l[i][0].items.length) { if (l[i][0] === V.cl) { V.focus = "cats"; V.cl.focus = true; } if (cur === "set") { Z.zone = l[i][0] === Z.nav ? "nav" : "rows"; Z.nav.focus = l[i][0] === Z.nav; Z.list.focus = !Z.nav.focus; } l[i][0].sel = s; l[i][0].fit(); if (l[i][0] === L.list) settle(); if (l[i][0] === Z.nav) { section(); Z.nav.draw(); return; } if (cur === "set") Z.nav.draw(); if (cur === "arr") { if (X.mv) return; xZone(l[i][0] === X.gl ? "g" : "c"); } go("ok"); } return; } }
         if (cur === "arr" && n.parentNode === S.xtabs) { X.z = "tabs"; X.tb = Number(n.getAttribute("data-i")); if (X.tb < 3) { X.z = "g"; xTab(X.tb); } else if (X.tb === 3) xToHidden(); else { xTabs(); xReset(); } return; }
         q = V.cells.indexOf(n); if (cur === "vod" && q >= 0) { V.focus = "grid"; V.cl.focus = false; V.sel = V.top * COLS + q; V.cl.draw(); drawGrid(); go("ok"); return; }
@@ -2317,6 +2556,6 @@
     activate(); if (st.lists.length) post("/api/ping", { code: code(), off: false });
     W.SAUDI_OK = 1;   // the app keeps this copy (samsung/boot.js takes its own one when this did not come)
   }
-  if (T.expose) T.expose({ Stall: Stall, Lib: Lib, Pix: Pix, M: M, Y: Y, done: done, at: at, rowsDraw: rowsDraw, openVod: openVod, home: home, tidyUp: tidyUp, WL: WL, O: O, E: E, hist: hist, Arr: Arr, X: X, Fresh: Fresh, DB: DB, Sync: Sync, B: B, Z: Z, places: places, favs: favs, st: st, L: L, V: V, I: I, F: F, G: G, Player: Player, nice: nice, flat: flat, sha: sha, cur: function () { return cur; } });
+  if (T.expose) T.expose({ GD: GD, FD: FD, Rem: Rem, Pin: Pin, Slow: Slow, Keep: Keep, Days: Days, Sleep: Sleep, qualities: qualities, tune: tune, gdAt: gdAt, openFind: openFind, openSet: openSet, Stall: Stall, Lib: Lib, filmMenu: filmMenu, grab: function () { return F.scrub; }, Pix: Pix, M: M, Y: Y, done: done, at: at, rowsDraw: rowsDraw, openVod: openVod, home: home, tidyUp: tidyUp, WL: WL, O: O, E: E, hist: hist, Arr: Arr, X: X, Fresh: Fresh, DB: DB, Sync: Sync, B: B, Z: Z, places: places, favs: favs, st: st, L: L, V: V, I: I, F: F, G: G, Player: Player, nice: nice, flat: flat, sha: sha, cur: function () { return cur; } });
   if (D.body) start(); else D.addEventListener("DOMContentLoaded", start);
 })();
