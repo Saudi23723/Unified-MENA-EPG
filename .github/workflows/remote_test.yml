@@ -1,0 +1,111 @@
+name: SAUDI.TV remote test
+
+# The film player on an Android TV (emulator), driven with the remote's keys, before a player change goes to the
+# viewers (owner, 24 Dec 2026: ◀ ▶ did not move the film since 16 Dec and nobody saw it). By hand, or by pushing a
+# branch named remote-test: nothing here reaches a viewer. First the version the viewers have, then this one.
+on:
+  workflow_dispatch:
+  push:
+    branches: [remote-test]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.7" }
+      - name: A film of 1:46:32 that shows its own time
+        run: |
+          (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core) >/dev/null 2>&1
+          ffmpeg -v error -f lavfi -i "color=c=0x204060:s=640x360:r=2:d=6392" -vf "drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf:text='%{pts\:hms}':fontsize=54:fontcolor=white:x=(w-tw)/2:y=70" -c:v libx264 -preset ultrafast -tune zerolatency -pix_fmt yuv420p -g 4 -movflags +faststart film.mp4
+          ls -la film.mp4
+      - name: Build this version
+        env:
+          BUILD_NUMBER: "9999"
+        run: |
+          M=$(grep -o 'media3-exoplayer:[0-9.]*' saudi1/app/build.gradle.kts | head -1 | cut -d: -f2)
+          export FFMPEG_VER=$(curl -s https://repo1.maven.org/maven2/org/jellyfin/media3/media3-ffmpeg-decoder/maven-metadata.xml | grep -o '<version>[^<]*' | sed 's/<version>//' | grep "^$M+" | tail -1)
+          mkdir -p saudi1/app/src/main/assets/groups
+          for f in xtream/*/live_categories.json; do cp "$f" "saudi1/app/src/main/assets/groups/$(basename "$(dirname "$f")").json"; done
+          gradle -p saudi1 assembleRelease --no-daemon --console=plain
+          cp saudi1/app/build/outputs/apk/release/app-release.apk new.apk
+      - name: The version the viewers have
+        run: curl -sSL -o now.apk "https://github.com/${{ github.repository }}/releases/download/saudi1/SAUDI1.apk"; ls -la now.apk new.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: to-test
+          retention-days: 1
+          path: |
+            film.mp4
+            new.apk
+            now.apk
+
+  remote:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # the newest Android TV image that lets a test open the player's own screen (later ones have no root)
+          - { name: android-tv-9, api: 28, target: android-tv, arch: x86 }
+          - { name: android-11, api: 30, target: google_apis, arch: x86_64 }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: to-test }
+      - name: Let the emulator use the machine's own processor
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+      # read by whoever started it, in the results below: a check that fails here mails nobody
+      - name: The remote, on an Android TV
+        continue-on-error: true
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: ${{ matrix.target }}
+          arch: ${{ matrix.arch }}
+          profile: tv_1080p
+          force-avd-creation: true
+          enable-hw-keyboard: true
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot
+          script: |
+            python3 tools/remote_test.py now.apk viewers-now || true
+            python3 tools/remote_test.py new.apk this-version
+      - name: Results
+        if: always()
+        run: for d in viewers-now this-version; do echo "=== ${{ matrix.name }} · $d"; cat "shots/$d/results.txt" 2>/dev/null || echo "NO RESULT"; done | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Pictures and results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: remote-test-${{ matrix.name }}
+          path: shots
+          if-no-files-found: ignore
+
+  # the pictures on a side branch of their own (remote-test-pictures), to be looked at with git
+  pictures:
+    needs: remote
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: "remote-test-*", path: /tmp/pictures }
+      - run: |
+          git checkout -q --orphan pictures && git rm -rfq . && cp -r /tmp/pictures/* . && git add -A
+          git -c user.name=remote-test -c user.email=noreply@github.com commit -qm "Pictures of remote test run $GITHUB_RUN_ID"
+          git push -q -f origin HEAD:refs/heads/remote-test-pictures

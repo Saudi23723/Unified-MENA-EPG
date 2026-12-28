@@ -1,0 +1,34 @@
+name: SAUDI.TV to the viewers
+
+# The only way a new app version reaches the viewers' TVs: the build that was installed and watched on one TV
+# (from "saudi1-test") is copied as it is to the "saudi1" release. Give the build number that was tested;
+# if the test release holds another build, nothing is copied.
+on:
+  workflow_dispatch:
+    inputs:
+      build: { description: "the tested build number (e.g. 97)", required: true }
+
+permissions:
+  contents: write
+
+concurrency:
+  group: saudi1
+  cancel-in-progress: false
+
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Copy the tested build to the viewers
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          for i in 1 2 3 4 5; do gh release download saudi1-test -p SAUDI1_test.apk -p test_version.txt --clobber && break; sleep $((i*15)); done
+          got=$(cat test_version.txt)
+          if [ "$got" != "build ${{ inputs.build }}" ]; then echo "the test release holds '$got', not build ${{ inputs.build }}: nothing copied"; exit 1; fi
+          mv SAUDI1_test.apk SAUDI1.apk
+          echo "build ${{ inputs.build }}" > version.txt
+          # GitHub fails now and then: each upload up to 5 times (owner, 26 Nov 2026)
+          up() { for i in 1 2 3 4 5; do gh release upload saudi1 "$1" --clobber && return 0; echo "upload of $1 failed (try $i)"; sleep $((i*15)); done; return 1; }
+          up SAUDI1.apk && up version.txt

@@ -1,0 +1,89 @@
+name: Samsung TV app
+
+# The Samsung version of SAUDI.TV (owner, 27 Dec 2026). samsung/ is the installed part, ios/samsung.js the screens: the app
+# takes the newest screens from our site by itself, so this runs only when the installed part changes. The package is put
+# in the release "samsung"; the installer on the phone signs it again for each TV with the owner's Samsung account.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["samsung/**", ".github/workflows/samsung.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: samsung-app
+  cancel-in-progress: false
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    # nothing here touches the viewers: when it does not work, the package of before stays in the release
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            samsung
+            ios
+          fetch-depth: 1
+      - name: An old TV can read the code
+        run: |
+          npx --yes acorn@8 --ecma5 --silent ios/samsung.js
+          npx --yes acorn@8 --ecma5 --silent samsung/boot.js
+          python3 -c "import xml.dom.minidom as m; m.parse('samsung/config.xml'); t=open('samsung/config.xml').read().split('-->')[-1]; assert 'allow-navigation' not in t and 'content-security-policy' not in t; print('config.xml read')"
+          mkdir -p /tmp/pkg && cp samsung/config.xml samsung/index.html samsung/boot.js samsung/icon.png /tmp/pkg/ && cp ios/samsung.js /tmp/pkg/app.js && ls -la /tmp/pkg
+      - name: Tizen's command line tools
+        run: |
+          cd /tmp
+          for v in 6.1 6.0 5.6 5.5 5.1; do
+            u="https://download.tizen.org/sdk/Installer/tizen-studio_$v/web-cli_Tizen_Studio_${v}_ubuntu-64.bin"
+            if curl -fsSL --retry 2 -o cli.bin "$u"; then echo "Tizen Studio $v"; break; fi
+          done
+          ls -la cli.bin; chmod +x cli.bin; ./cli.bin --accept-license "$HOME/tizen-studio" | tail -4
+          cat "$HOME/tizen-studio/sdk.info"; rm cli.bin
+      - name: Sign and pack
+        run: |
+          export PATH="$HOME/tizen-studio/tools/ide/bin:$PATH"
+          D=$(grep TIZEN_SDK_DATA_PATH "$HOME/tizen-studio/sdk.info" | cut -d= -f2)
+          W=$(head -c 12 /dev/urandom | od -An -tx1 | tr -d ' \n'); echo "::add-mask::$W"
+          tizen certificate -a sauditv -p "$W" -c US -o "SAUDI.TV" -n "SAUDI.TV" -f sauditv | tail -2
+          tizen security-profiles add -n sauditv -a "$D/keystore/author/sauditv.p12" -p "$W" | tail -2
+          P="$D/profile/profiles.xml"; [ -f "$P" ] || P=$(find "$D" -name profiles.xml | head -1)
+          # without a desktop keyring the tool asks for the passwords: they are typed to it here
+          python3 - "$P" <<'PY'
+          import re, sys
+          p = sys.argv[1]; s = open(p).read()
+          def f(m):
+              t = m.group(0); d = re.search(r'distributor="(\d)"', t).group(1)
+              return re.sub(r'password="[^"]*"', 'password="%s"' % ("tizenpkcs12passfordsigner" if d == "1" else ""), t)
+          open(p, "w").write(re.sub(r"<profileitem[^>]*>", f, s))
+          PY
+          sudo apt-get install -y -q expect >/dev/null 2>&1
+          mkdir -p /tmp/out; export W
+          cat > /tmp/s.exp <<'X'
+          log_user 0
+          set timeout 240
+          spawn tizen package -t wgt -s sauditv -o /tmp/out -- /tmp/pkg
+          expect {
+            "Author password:" { puts "asked: author"; send -- "$env(W)\r"; exp_continue }
+            -re {[Dd]istributor[0-9]* password:} { puts "asked: distributor"; send -- "tizenpkcs12passfordsigner\r"; exp_continue }
+            "Yes: (Y), No: (N)" { puts "asked: keep the password"; send -- "N\r"; exp_continue }
+            -re {Package File Location[^\r\n]*} { puts $expect_out(0,string); exp_continue }
+            -re {[Ee]rror[^\r\n]*} { puts $expect_out(0,string); exp_continue }
+            eof
+          }
+          X
+          expect /tmp/s.exp; tail -5 "$D/cli/logs/cli.log" 2>/dev/null | cut -c1-300
+          cd /tmp/out && ls -la && f=$(ls *.wgt | head -1) && [ "$f" = SAUDITV.wgt ] || mv "$f" SAUDITV.wgt
+          unzip -l SAUDITV.wgt; unzip -p SAUDITV.wgt signature1.xml | tr -d '\n' | grep -o "<X509Certificate>[^<]*" | sed 's/<X509Certificate>//' | while read c; do echo "$c" | base64 -d 2>/dev/null | openssl x509 -inform DER -noout -subject -enddate; done || true
+          for n in config.xml index.html boot.js app.js icon.png author-signature.xml signature1.xml; do unzip -l SAUDITV.wgt | grep -q " $n$" || { echo "missing $n"; exit 1; }; done
+      - name: Put it where the phone gets it
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view samsung -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create samsung -R "$GITHUB_REPOSITORY" --title "SAUDI.TV for Samsung TVs" --notes "The SAUDI.TV app for Samsung TVs (Tizen). Install it with a developer-mode installer." --latest=false
+          gh release upload samsung /tmp/out/SAUDITV.wgt --clobber -R "$GITHUB_REPOSITORY"
+          gh release view samsung -R "$GITHUB_REPOSITORY" --json assets --jq '.assets[]|[.name,.size,.url]|@tsv'

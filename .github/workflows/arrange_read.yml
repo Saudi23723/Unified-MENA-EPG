@@ -1,0 +1,67 @@
+name: "The owner arrangement (one-off read)"
+
+# Manual, one-off (owner, 25 Nov 2026). Same throw-away device lookup as web_e2e.yml, then tools/e2e/diag.sh.
+on:
+  workflow_dispatch:
+    inputs:
+      note:
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    env:
+      CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      ACC: 6ebea2f90132db027f0713f5ca1ffa01
+    steps:
+      - uses: actions/checkout@v4
+      - name: The owner's group arrangement
+        run: |
+          API=https://api.cloudflare.com/client/v4/accounts/$ACC/workers/scripts
+          DB=$(curl -sS "$API/saudi1/settings" -H "Authorization: Bearer $CF_TOKEN" | python3 -c 'import json,sys; print([b for b in json.load(sys.stdin)["result"]["bindings"] if b["type"]=="d1"][0]["id"])')
+          KEY=$(python3 -c 'import secrets; print(secrets.token_hex(16))'); echo "::add-mask::$KEY"
+          META=$(python3 -c 'import json,sys; print(json.dumps({"main_module":"worker.js","compatibility_date":"2024-09-01","bindings":[{"type":"d1","name":"DB","id":sys.argv[1]},{"type":"secret_text","name":"KEY","text":sys.argv[2]}]}))' "$DB" "$KEY")
+          curl -sS -o up.json -w "upload %{http_code}\n" -X PUT "$API/saudi1-arrange" -H "Authorization: Bearer $CF_TOKEN" \
+            -F "metadata=$META;type=application/json" -F 'worker.js=@tools/e2e/arrange_pick.js;type=application/javascript+module;filename=worker.js'
+          python3 -c 'import json; r=json.load(open("up.json")); print("ok" if r.get("success") else r.get("errors"))'
+          curl -sS -o /dev/null -w "subdomain %{http_code}\n" -X POST "$API/saudi1-arrange/subdomain" -H "Authorization: Bearer $CF_TOKEN" -H "Content-Type: application/json" --data '{"enabled":true,"previews_enabled":false}'
+          for i in $(seq 1 24); do curl -s -H "x-key: $KEY" https://saudi1-arrange.1saifsaudi.workers.dev/ > owner_arrange.json; python3 -c 'import json; json.load(open("owner_arrange.json"))' 2>/dev/null && break; sleep 5; done
+          curl -sS -o /dev/null -w "throw-away worker deleted %{http_code}\n" -X DELETE "$API/saudi1-arrange?force=true" -H "Authorization: Bearer $CF_TOKEN"
+          python3 -c 'import json; a=json.load(open("owner_arrange.json")); print(a) if isinstance(a,dict) else [print(x["device"], x["playlist"], x["saved"], {k:(len(v) if isinstance(v,(list,dict)) else len(str(v))) for k,v in x["keys"].items()}) for x in a]'
+      - name: Remove the throw-away worker (if still there)
+        if: always()
+        run: |
+          curl -sS -o /dev/null -w "%{http_code}\n" -X DELETE "https://api.cloudflare.com/client/v4/accounts/$ACC/workers/scripts/saudi1-arrange?force=true" -H "Authorization: Bearer $CF_TOKEN"
+      - uses: actions/upload-artifact@v4
+        with: { name: owner-arrange, path: owner_arrange.json }
+      - name: Keep it in the repo (live groups only; no favorites, no series)
+        run: |
+          python3 - <<'PY'
+          import json, os
+          a = json.load(open("owner_arrange.json"))
+          if isinstance(a, dict): raise SystemExit("nothing found")
+          for pl in ("strong", "argon"):
+              src = next((x for x in a if ("go_" + pl) in x["keys"] or ("gs_" + pl) in x["keys"]), None)
+              if not src: continue
+              k = src["keys"]
+              def val(n):
+                  v = k.get(n + "_" + pl)
+                  if isinstance(v, str) and v[:1] in "[{":
+                      return json.loads(v)
+                  return v
+              out = {"from": src["device"], "saved": src["saved"], "order": val("go") or [], "hidden": sorted(val("gh") or []),
+                     "shown": sorted(val("gs") or []), "hidden_channels": val("ch") or [],
+                     "channel_order": {kk[len("co_" + pl + "_"):]: json.loads(v) for kk, v in k.items() if kk.startswith("co_" + pl + "_")},
+                     "names": val("gr") or {}}
+              os.makedirs(f"xtream/{pl}", exist_ok=True)
+              json.dump(out, open(f"xtream/{pl}/owner_arrange.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+              print(pl, {x: len(y) for x, y in out.items() if isinstance(y, (list, dict))})
+          PY
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add xtream/*/owner_arrange.json
+          git diff --cached --quiet && echo "no change" || git commit -qm "The owner's live group arrangement (from his backup)"
+          for i in 1 2 3 4 5; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 5; done

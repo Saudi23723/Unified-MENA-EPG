@@ -1,0 +1,40 @@
+name: Official FAA VFR charts for SSEFB
+
+# Looks every day whether the FAA has put a new 56-day edition in force, and
+# builds it into the vfr-charts release when it has. A schedule only runs from
+# the default branch, so this file lives here; the builder itself is on the
+# app's own branch.
+on:
+  schedule:
+    - cron: "23 9 * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Build again even if the release holds this edition"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vfr-charts
+  cancel-in-progress: false
+
+jobs:
+  charts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ccr-950e878e-2bt6ud
+          sparse-checkout: PrivateVault/charts
+      - name: GDAL
+        run: sudo apt-get update -q && sudo apt-get install -y -q gdal-bin
+      - name: Python libraries
+        run: python3 -m pip install --quiet numpy pillow
+      - name: Build and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 PrivateVault/charts/build_charts.py ${{ inputs.force && '--force' || '' }}

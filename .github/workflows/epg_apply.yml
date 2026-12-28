@@ -1,0 +1,55 @@
+name: "Guide choices from the admin site"
+# owner, 8 Dec 2026: "change a channel's guide from the web, and it must not fight GitHub". The admin site keeps only
+# the request (worker saudi1, /api/epg-ask); this writes it into the repository (xtream/<playlist>/web_epg.json,
+# which xtream_epg.py puts before every rule), rebuilds the app's guide data, then checks the guides again so the
+# EPG page shows the result. Started by the live_patch.yml loop when a new choice is seen (within ~30 seconds).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: epg-apply
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Write the new choices into the repository
+        id: w
+        run: |
+          curl -sSf -m 30 https://saudi1.1saifsaudi.workers.dev/api/epg-ask -o ask.json
+          changed=$(python tools/epg_web_apply.py ask.json)
+          echo "changed: ${changed:-none}"
+          git add xtream
+          if git diff --cached --quiet; then echo "nothing new"; echo "built=0" >> "$GITHUB_OUTPUT"; exit 0; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "Guide chosen on the admin site: ${changed:-marker}"
+          for attempt in 1 2 3 4 5; do
+            git pull -q --rebase origin main && git push -q origin HEAD:main && { echo "built=1" >> "$GITHUB_OUTPUT"; exit 0; }
+            sleep $(( (RANDOM % 5) + 2 ))
+          done
+          exit 1
+      - name: Rebuild the app's guide data, then check the guides
+        if: steps.w.outputs.built == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          since=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          gh workflow run update_argon_epg.yml -R "${{ github.repository }}" --ref main
+          id=""
+          for i in $(seq 30); do
+            sleep 10
+            id=$(gh run list -R "${{ github.repository }}" --workflow update_argon_epg.yml --limit 5 --json databaseId,createdAt,event \
+                 --jq "[.[] | select(.event==\"workflow_dispatch\" and .createdAt >= \"$since\")][0].databaseId // empty")
+            [ -n "$id" ] && break
+          done
+          [ -n "$id" ] && gh run watch "$id" -R "${{ github.repository }}" --interval 30 --exit-status || echo "the build did not finish well"
+          gh workflow run epg_monitor.yml -R "${{ github.repository }}" --ref main

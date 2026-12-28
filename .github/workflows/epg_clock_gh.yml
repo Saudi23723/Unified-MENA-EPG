@@ -1,0 +1,55 @@
+name: "EPG clock (GitHub)"
+
+# Owner, 1 Dec 2026: GitHub drops most scheduled runs of "Build every EPG" (gaps of up to three hours were measured).
+# This one job stays awake for five and a half hours and starts "Build every EPG" itself at :07 and :37 of every hour
+# (a workflow_dispatch made with the job's own token does start the build), then starts itself again. No personal
+# token is needed. The hourly schedule below is only a safety net: if the chain ever stops, the next scheduled event
+# that GitHub does deliver brings it back; while one clock runs, another waits behind it (one group, never two).
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/epg_clock_gh.yml"]
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: epg-clock-gh
+  cancel-in-progress: false
+
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    steps:
+      - name: Start the EPG build at :07 and :37 for five and a half hours
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          end=$(( $(date +%s) + 330*60 ))
+          fire() {
+            code=$(curl -s -o /dev/null -w "%{http_code}" -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+              "https://api.github.com/repos/$REPO/actions/workflows/update_all_epg.yml/dispatches" -d '{"ref":"main"}')
+            echo "$(date -u +%H:%M) started Build every EPG: $code"
+          }
+          fire
+          while [ $(date +%s) -lt $end ]; do
+            m=$(date -u +%-M); s=$(date -u +%-S)
+            # seconds until the next :07 or :37
+            if [ $m -lt 7 ]; then w=$(( (7-m)*60 - s )); elif [ $m -lt 37 ]; then w=$(( (37-m)*60 - s )); else w=$(( (67-m)*60 - s )); fi
+            [ $(( $(date +%s) + w )) -ge $end ] && break
+            sleep $w; fire; sleep 5
+          done
+      - name: Start the next clock
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          curl -s -o /dev/null -w "next clock: %{http_code}\n" -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$REPO/actions/workflows/epg_clock_gh.yml/dispatches" -d '{"ref":"main"}'
