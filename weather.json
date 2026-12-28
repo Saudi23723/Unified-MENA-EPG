@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-28T18:05:00.812Z",
+  "updated_at": "2026-12-28T18:10:25.324Z",
   "source": "Open-Meteo",
   "cities": [
     {
@@ -9,12 +9,12 @@
       "longitude": 35.9284,
       "temperature_c": 9.4,
       "humidity": 90,
-      "wind_speed": 13.8,
+      "wind_speed": 17.4,
       "rain_chance": 50,
-      "condition": "غائم",
-      "weather_code": 3,
+      "condition": "مطر خفيف",
+      "weather_code": 61,
       "observed_at": "2026-12-28T21:00",
-      "feels_c": 6.8,
+      "feels_c": 6.2,
       "utc_offset": 10800,
       "days": [
         {
@@ -27,8 +27,8 @@
         {
           "date": "2026-12-29",
           "code": 61,
-          "max": 9.9,
-          "min": 8.8,
+          "max": 10.0,
+          "min": 8.9,
           "rain": 45
         },
         {
@@ -78,28 +78,28 @@
       "country": "الأردن",
       "latitude": 29.532,
       "longitude": 35.006,
-      "temperature_c": 17.3,
+      "temperature_c": 17.4,
       "humidity": 54,
-      "wind_speed": 5.0,
+      "wind_speed": 4.9,
       "rain_chance": 0,
       "condition": "صافٍ",
       "weather_code": 0,
       "observed_at": "2026-12-28T21:00",
-      "feels_c": 16.0,
+      "feels_c": 16.1,
       "utc_offset": 10800,
       "days": [
         {
           "date": "2026-12-28",
           "code": 2,
           "max": 22.0,
-          "min": 15.0,
+          "min": 14.9,
           "rain": 0
         },
         {
           "date": "2026-12-29",
           "code": 3,
-          "max": 20.2,
-          "min": 14.3,
+          "max": 20.1,
+          "min": 13.8,
           "rain": 0
         },
         {
@@ -139,7 +139,7 @@
         }
       ],
       "today_max": 22.0,
-      "today_min": 15.0,
+      "today_min": 14.9,
       "sunrise": "07:33",
       "sunset": "17:49",
       "uv": 4
@@ -222,7 +222,7 @@
       "longitude": 55.2708,
       "temperature_c": 19.1,
       "humidity": 72,
-      "wind_speed": 5.8,
+      "wind_speed": 5.4,
       "rain_chance": 0,
       "condition": "صافٍ",
       "weather_code": 0,
@@ -241,7 +241,7 @@
           "date": "2026-12-29",
           "code": 0,
           "max": 24.1,
-          "min": 17.5,
+          "min": 17.9,
           "rain": 0
         },
         {
