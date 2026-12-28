@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-28T00:50:58.310Z",
+  "updated_at": "2026-12-28T00:56:35.287Z",
   "source": "Open-Meteo",
   "cities": [
     {
@@ -437,8 +437,8 @@
       "humidity": 83,
       "wind_speed": 8.5,
       "rain_chance": 4,
-      "condition": "غائم",
-      "weather_code": 3,
+      "condition": "غائم جزئياً",
+      "weather_code": 2,
       "observed_at": "2026-12-27T19:45",
       "feels_c": 1.4,
       "utc_offset": -18000,
@@ -771,7 +771,7 @@
         },
         {
           "date": "2027-01-02",
-          "code": 82,
+          "code": 95,
           "max": 21.4,
           "min": 11.8,
           "rain": 38
