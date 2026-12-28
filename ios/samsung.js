@@ -6,7 +6,7 @@
   "use strict";
   if (window.SAUDI_ON) return;
   window.SAUDI_ON = 1;
-  var VER = "1.3", W = window, D = document, T = W.SAUDI_TEST || {};
+  var VER = "1.4", W = window, D = document, T = W.SAUDI_TEST || {};
   var SITE = T.site || "https://saudi1.1saifsaudi.workers.dev";
   var RAW = T.raw || "https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/main/";
   var DATA = T.data || "https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/xtream-data/";
@@ -209,6 +209,16 @@
     "#board{position:absolute;left:0;top:0;width:1280px;height:720px;overflow:hidden;visibility:hidden;transform-origin:0 0;-webkit-transform-origin:0 0;background:#253ED6}#board svg{position:absolute;left:0;top:0}#board .chip{position:absolute;left:48px;top:40px;height:40px;line-height:40px;padding:0 17px;background:#7EE87A;color:#08180C;font-size:22px;font-weight:700;white-space:nowrap}#board .zone{position:absolute;right:48px;top:40px;height:40px;line-height:40px;padding:0 14px;background:rgba(9,12,18,.72);font-size:20px}",
     ".mr{position:absolute;left:48px;width:1184px;height:68px;background:#090C12}.mr .tm{position:absolute;left:20px;top:0;line-height:68px;font-size:26px;font-weight:700;color:#7EE87A}.mr .mk{position:absolute;left:112px;top:20px;height:28px;line-height:28px;padding:0 10px;border-radius:9px;font-size:16px;color:#fff;background:#6C7C94}.mr .bx{position:absolute;left:112px;right:360px;top:0;height:68px}.mr.m .bx{left:186px}.mr .b1{position:absolute;left:0;right:0;top:4px;height:34px;line-height:34px;font-size:25px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mr .b2{position:absolute;left:0;right:0;top:37px;height:28px;line-height:28px;font-size:21px;color:#D6E2F2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mr.one .b1{top:17px}",
     ".mr .wh{position:absolute;right:20px;width:320px;top:0;line-height:68px;font-size:20px;color:#96ACCA;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mr.live{background:#4A1218}.mr.live .tm{color:#FF6961}.mr.live .mk{background:#E03131}.mr.over{background:#18212F}.mr.over .tm,.mr.over .wh,.mr.over .b2{color:#8EA1BC}#board .none{position:absolute;left:0;top:320px;width:1280px;text-align:center;font-size:30px;font-weight:700}#board .pgs{position:absolute;left:0;top:690px;height:5px;background:#7EE87A}",
+    // the last channels under the band, and the guide of the channel that is on
+    "#osd .lc,#osd .tl,#osd .op{display:none}#osd.strip{height:606px;background:linear-gradient(rgba(4,8,16,0),rgba(4,8,16,.9) 34%,rgba(4,8,16,.97))}#osd.strip .lc,#osd.strip .tl,#osd.strip .op{display:block}#osd .lc{position:absolute;left:96px;top:314px;font-size:25px;color:#9FB0CC}#osd .tl{position:absolute;left:96px;top:358px;width:1740px;height:180px}#osd .op{position:absolute;left:0;top:552px;width:1920px;text-align:center;font-size:23px;color:rgba(255,255,255,.62)}",
+    "#osd .rt{position:absolute;top:0;width:232px;height:174px;border-radius:18px;background:rgba(255,255,255,.13);text-align:center}#osd .rt .lg{left:46px;top:14px;width:140px;height:76px}#osd .rt .lg img{max-width:140px;max-height:76px}#osd .rt .lg span{width:140px;height:76px;font-size:23px;line-height:26px}#osd .rt .a{position:absolute;left:12px;right:12px;top:98px;height:32px;line-height:32px;font-size:24px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#osd .rt .b{position:absolute;left:12px;right:12px;top:132px;height:28px;line-height:28px;font-size:20px;color:#B9C6DC;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#osd .rt.sel{background:#F4F6FB;color:#0D1A30}#osd .rt.sel .b{color:#46546E}",
+    "#egp{position:absolute;right:0;top:0;width:820px;height:1080px;background:rgba(8,14,26,.95);visibility:hidden}#egp.on{visibility:visible}#eh{position:absolute;left:40px;right:40px;top:44px;height:56px;line-height:56px;font-size:38px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#ebox{position:absolute;left:32px;top:124px;width:756px;height:712px;overflow:hidden}#ebox .row{height:80px;border-radius:14px}#ebox .tm{position:absolute;left:22px;top:0;line-height:80px;font-size:25px;color:#9FB0CC}#ebox .nm{left:212px;right:18px;top:18px;font-size:29px;font-weight:400}#ebox .row.act{background:#21406E;box-shadow:none}#ebox .row.act .nm{font-weight:700}#ebox .row.sel{background:#F2C230}#ebox .row.sel .tm{color:#4C4630}#ed{position:absolute;left:40px;right:40px;top:862px;height:180px;line-height:36px;font-size:26px;color:#C9D2E3;overflow:hidden}",
+    // the welcome
+    "@keyframes wIn{from{opacity:0}to{opacity:1}}@keyframes wUp{from{opacity:0;transform:translateY(46px)}to{opacity:1;transform:translateY(0)}}@keyframes wOut{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(1.05)}}@keyframes wBr{from{transform:scale(1)}to{transform:scale(1.13)}}@keyframes wPen{from{width:0}to{width:1420px}}@keyframes wLs{from{opacity:0;letter-spacing:44px}to{opacity:1;letter-spacing:9px}}@keyframes wPu{from{opacity:1}to{opacity:.45}}",
+    "#wel{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#04060B;visibility:hidden;text-align:center}#wel.on{visibility:visible}#wel.bye{animation:wOut .45s ease-in both}#wel .gl{position:absolute;border-radius:50%}#wg1{left:-230px;top:-345px;width:1440px;height:1440px;background:radial-gradient(circle,rgba(16,185,129,.40),rgba(16,185,129,0) 68%)}#wg2{left:864px;top:96px;width:1248px;height:1248px;background:radial-gradient(circle,rgba(59,130,246,.34),rgba(59,130,246,0) 68%)}#wel.on #wg1{animation:wBr 3.4s ease-in-out infinite alternate}#wel.on #wg2{animation:wBr 4s ease-in-out infinite alternate}",
+    "#w1,#w2{position:absolute;left:0;top:0;width:1920px;height:1080px;display:none}#wel.s1 #w1{display:block;animation:wOut .42s 3.1s ease-in both}#wel.s2 #w2{display:block}#w1 p{position:absolute;left:0;top:236px;width:1920px;margin:0;font-size:46px;font-weight:300;letter-spacing:1.5px;color:rgba(255,255,255,.84)}#wel.s1 #w1 p{animation:wIn .8s .2s ease both}#wsig{position:absolute;left:250px;top:330px;width:1420px;height:460px;overflow:hidden}#wel.s1 #wsig{animation:wPen 1.75s .75s cubic-bezier(.45,.05,.35,1) both}#wsig svg{position:absolute;left:0;top:0}",
+    "#w2 div{position:absolute;left:0;width:1920px;opacity:0}#w2 .brand{top:196px;font-size:66px}#wel.s2 #w2 .brand{animation:wLs 1.2s ease-out both}#w3{top:336px;font-size:30px;letter-spacing:13px;color:rgba(255,255,255,.62)}#wel.s2 #w3{animation:wIn .7s .4s ease both}#w4{top:386px;height:150px;line-height:150px;font-size:116px;font-weight:300}#w4 b{font-weight:300;color:#34D399}#wel.s2 #w4{animation:wUp .9s .55s ease-out both}#w5{top:568px;font-size:41px;font-weight:300;color:rgba(255,255,255,.82)}#w5.rd{color:#34D399}#wel.s2 #w5{animation:wIn .8s 1s ease both}#w6{top:656px;font-size:29px;color:rgba(255,255,255,.52)}#wel.s2 #w6{animation:wIn .8s 1.3s ease both}",
+    "#w7{top:752px}#w7 span{display:inline-block;border:3px solid rgba(255,255,255,.4);border-radius:60px;padding:16px 54px;font-size:32px;letter-spacing:3px}#w7.go{animation:wPu 1.3s .3s ease-in-out infinite alternate}#w8{top:956px;font-size:27px;letter-spacing:1px;color:rgba(255,255,255,.55)}#w8 b{color:#fff;letter-spacing:3px}#wel.s2 #w8{animation:wIn .9s 1.6s ease both}",
     // arrange
     "#xhead{position:absolute;left:60px;top:44px;font-size:48px;font-weight:700}#xtabs{position:absolute;left:330px;top:38px;white-space:nowrap}#xtabs .btn{position:static;display:inline-block;height:68px;line-height:64px;padding:0 34px;margin-right:18px;font-size:27px}#xhint{position:absolute;left:62px;top:124px;font-size:23px;color:#8B95A9}",
     "#xg{position:absolute;left:60px;top:176px;width:830px;height:880px;overflow:hidden}#xt{position:absolute;left:934px;top:172px;width:920px;height:44px;line-height:44px;font-size:28px;font-weight:700;color:#34D399;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#xc{position:absolute;left:930px;top:230px;width:930px;height:826px;overflow:hidden}",
@@ -216,6 +226,9 @@
     "#s-arr .row.off{opacity:.5}#s-arr .row.off .ic svg{fill:#FF8A80}#s-arr .row.act{background:#21406E;box-shadow:none}#s-arr .row.sel{background:#F4F6FB;color:#0D1A30;opacity:1}#s-arr .row.sel .pg{color:#46546E}#s-arr .row.sel .ic svg{fill:#0B7A55}#s-arr .row.sel.off .ic svg{fill:#C62828}#s-arr .row.up,#s-arr .row.up.sel{background:#10B981;color:#0B0E14;opacity:1}#s-arr .row.up .ic svg{fill:#0B0E14}",
     "#toast{position:absolute;left:360px;bottom:20px;width:1200px;text-align:center;visibility:hidden}#toast span{display:inline-block;background:#1D2638;border-radius:18px;padding:14px 34px;font-size:29px;border:2px solid rgba(255,255,255,.14)}"
   ].join("\n");
+
+  // "Saif Saudi" written by hand (outline of the open font Mrs Saint Delafield, Alejandro Paul, OFL)
+  var SIGN = "M325 -99Q301 -131 263 -188Q0 -214 0 -298Q0 -317 20 -329Q39 -341 79 -341Q179 -341 278 -214Q378 -204 505 -204H516Q644 -281 754 -359Q799 -441 832 -494Q865 -548 912 -606Q1005 -724 1108 -724Q1135 -724 1135 -700Q1135 -642 1039 -548Q943 -454 784 -346Q736 -254 712 -212Q852 -223 914 -246H917Q921 -246 921 -240Q921 -235 914 -225Q839 -202 698 -189Q644 -96 594 -44Q543 7 492 7Q410 7 337 -84Q194 -12 84 26Q69 31 50 31Q30 31 30 16Q30 8 38 2Q46 -5 59 -5Q139 -5 325 -99ZM516 -179Q440 -136 366 -98Q433 -15 488 -15Q529 -15 570 -59Q610 -103 659 -186Q598 -181 516 -179ZM1080 -700Q1011 -700 941 -608Q883 -530 814 -402Q940 -495 1016 -572Q1092 -648 1092 -690Q1092 -700 1080 -700ZM48 -302Q48 -245 241 -219Q163 -323 84 -323Q48 -323 48 -302ZM354 -113Q416 -146 473 -179H469Q382 -179 301 -185Q339 -132 354 -113ZM727 -308Q673 -272 559 -204Q636 -206 672 -209Q691 -242 727 -308ZM1006 -120Q1000 -120 1000 -124Q1000 -129 1007 -135Q1040 -162 1040 -184Q1040 -198 1015 -200Q970 -199 908 -135Q845 -71 845 -39Q845 -28 858 -28Q870 -28 891 -45Q910 -57 962 -105Q974 -117 985 -117Q999 -117 999 -104Q999 -99 996 -96Q993 -93 985 -84Q977 -74 971 -66Q953 -40 953 -32Q953 -12 969 -12Q990 -12 1048 -50Q1106 -89 1154 -128L1202 -166Q1209 -171 1215 -171Q1221 -171 1221 -164V-162Q1144 -97 1058 -40Q973 17 946 17Q914 17 914 -17Q914 -25 917 -32Q920 -39 920 -42Q920 -45 918 -46Q915 -46 880 -19Q844 8 818 8Q791 8 791 -20Q791 -48 828 -96Q866 -143 929 -182Q992 -221 1052 -221Q1066 -221 1076 -214Q1085 -207 1085 -192Q1085 -178 1056 -149Q1027 -120 1006 -120ZM1310 -302Q1320 -302 1326 -296Q1331 -290 1331 -279Q1331 -268 1316 -251Q1301 -234 1290 -234Q1279 -234 1274 -240Q1269 -247 1269 -256Q1269 -264 1285 -283Q1301 -302 1310 -302ZM1393 -167Q1401 -172 1406 -172Q1410 -172 1410 -166V-163Q1414 -163 1356 -119Q1299 -75 1234 -31Q1168 13 1151 13Q1122 13 1122 -11Q1122 -40 1172 -120Q1222 -201 1245 -201Q1262 -201 1262 -188Q1262 -175 1216 -117Q1170 -59 1170 -34Q1170 -20 1180 -20Q1191 -20 1233 -48Q1308 -98 1371 -149ZM1351 0 1372 -28Q1343 -80 1279 -80Q1257 -80 1242 -72Q1227 -65 1227 -50Q1227 -34 1254 -16Q1282 3 1308 3Q1333 3 1351 0ZM1387 37Q1387 29 1385 15Q1138 366 1138 400Q1138 409 1150 409Q1195 409 1252 346Q1308 284 1348 196Q1387 107 1387 37ZM1672 -162Q1518 -34 1421 2Q1424 16 1424 31Q1424 89 1392 162Q1361 236 1315 298Q1269 360 1214 402Q1160 445 1117 445Q1088 445 1088 422Q1088 377 1334 25Q1319 26 1313 26Q1262 26 1232 5Q1202 -16 1202 -42Q1202 -67 1226 -82Q1251 -97 1287 -97Q1352 -97 1391 -55L1618 -366Q1618 -368 1615 -368Q1528 -276 1462 -213Q1397 -150 1375 -133L1353 -116L1348 -131Q1424 -193 1489 -259Q1554 -325 1581 -360L1608 -395Q1677 -482 1693 -500Q1718 -527 1732 -527Q1746 -527 1746 -510Q1746 -495 1687 -410Q1628 -325 1595 -278Q1492 -133 1467 -100L1413 -24L1416 -16Q1491 -43 1580 -109L1653 -166Q1661 -171 1666 -171Q1672 -171 1672 -164ZM2067 -99Q2043 -131 2005 -188Q1742 -214 1742 -298Q1742 -317 1762 -329Q1781 -341 1821 -341Q1921 -341 2020 -214Q2120 -204 2247 -204H2258Q2386 -281 2496 -359Q2541 -441 2574 -494Q2607 -548 2654 -606Q2747 -724 2850 -724Q2877 -724 2877 -700Q2877 -642 2781 -548Q2685 -454 2526 -346Q2478 -254 2454 -212Q2594 -223 2656 -246H2659Q2663 -246 2663 -240Q2663 -235 2656 -225Q2581 -202 2440 -189Q2386 -96 2336 -44Q2285 7 2234 7Q2152 7 2079 -84Q1936 -12 1826 26Q1811 31 1792 31Q1772 31 1772 16Q1772 8 1780 2Q1788 -5 1801 -5Q1881 -5 2067 -99ZM2258 -179Q2182 -136 2108 -98Q2175 -15 2230 -15Q2271 -15 2312 -59Q2352 -103 2401 -186Q2340 -181 2258 -179ZM2822 -700Q2753 -700 2683 -608Q2625 -530 2556 -402Q2682 -495 2758 -572Q2834 -648 2834 -690Q2834 -700 2822 -700ZM1790 -302Q1790 -245 1983 -219Q1905 -323 1826 -323Q1790 -323 1790 -302ZM2096 -113Q2158 -146 2215 -179H2211Q2124 -179 2043 -185Q2081 -132 2096 -113ZM2469 -308Q2415 -272 2301 -204Q2378 -206 2414 -209Q2433 -242 2469 -308ZM2748 -120Q2742 -120 2742 -124Q2742 -129 2749 -135Q2782 -162 2782 -184Q2782 -198 2757 -200Q2712 -199 2650 -135Q2587 -71 2587 -39Q2587 -28 2600 -28Q2612 -28 2633 -45Q2652 -57 2704 -105Q2716 -117 2727 -117Q2741 -117 2741 -104Q2741 -99 2738 -96Q2735 -93 2727 -84Q2719 -74 2713 -66Q2695 -40 2695 -32Q2695 -12 2711 -12Q2732 -12 2790 -50Q2848 -89 2896 -128L2944 -166Q2951 -171 2957 -171Q2963 -171 2963 -164V-162Q2886 -97 2800 -40Q2715 17 2688 17Q2656 17 2656 -17Q2656 -25 2659 -32Q2662 -39 2662 -42Q2662 -45 2660 -46Q2657 -46 2622 -19Q2586 8 2560 8Q2533 8 2533 -20Q2533 -48 2570 -96Q2608 -143 2671 -182Q2734 -221 2794 -221Q2808 -221 2818 -214Q2827 -207 2827 -192Q2827 -178 2798 -149Q2769 -120 2748 -120ZM2965 -13Q2965 -28 2980 -52Q2994 -76 2995 -80Q2996 -84 2993 -84Q2990 -84 2984 -78Q2979 -73 2924 -36Q2868 0 2847 0Q2833 0 2833 -18Q2833 -36 2889 -111Q2945 -186 2968 -186Q2973 -186 2978 -182Q2982 -177 2982 -174Q2982 -172 2930 -113Q2879 -54 2879 -37Q2879 -33 2883 -33Q2902 -33 2965 -84Q3028 -135 3054 -163Q3081 -191 3096 -191Q3111 -191 3111 -178Q3111 -170 3105 -162Q3099 -154 3082 -134Q3066 -113 3052 -95Q3013 -45 3013 -32Q3013 -20 3024 -20Q3034 -20 3075 -48Q3151 -98 3214 -149L3236 -167Q3243 -172 3248 -172Q3253 -172 3253 -166V-163Q3257 -163 3200 -119Q3142 -75 3076 -31Q3011 13 2994 13Q2965 13 2965 -13ZM3306 -143 3338 -192Q3335 -193 3332 -193Q3290 -193 3222 -129Q3154 -65 3154 -39Q3154 -32 3162 -32Q3187 -32 3238 -74Q3289 -117 3306 -143ZM3529 -162Q3321 6 3277 6Q3260 6 3260 -14Q3260 -34 3275 -81Q3275 -82 3273 -82Q3158 13 3120 13Q3094 13 3094 -6Q3094 -48 3184 -129Q3275 -210 3329 -210Q3336 -210 3344 -200Q3367 -234 3602 -569Q3627 -600 3642 -600Q3658 -600 3658 -590Q3658 -565 3486 -354Q3422 -274 3368 -188Q3315 -101 3315 -56Q3315 -37 3326 -37Q3339 -37 3372 -60Q3440 -109 3491 -150L3510 -166Q3517 -171 3523 -171Q3529 -171 3529 -164ZM3618 -302Q3627 -302 3632 -296Q3638 -290 3638 -279Q3638 -268 3623 -251Q3608 -234 3597 -234Q3586 -234 3581 -240Q3576 -247 3576 -256Q3576 -264 3592 -283Q3608 -302 3618 -302ZM3700 -167Q3708 -172 3712 -172Q3717 -172 3717 -166V-163Q3721 -163 3664 -119Q3606 -75 3540 -31Q3475 13 3458 13Q3429 13 3429 -11Q3429 -40 3479 -120Q3529 -201 3552 -201Q3569 -201 3569 -188Q3569 -175 3523 -117Q3477 -59 3477 -34Q3477 -20 3488 -20Q3498 -20 3540 -48Q3615 -98 3678 -149Z";
 
   // ------------------------------------------------------------------ the page
   var root, S = {}, cur = "";
@@ -234,8 +247,8 @@
     h += '<div class="scr" id="s-film"></div>';
     h += '<div class="scr night" id="s-set"><div id="zhead">Settings</div><div id="zsub"></div><div id="nbox"></div><div id="ztitle"></div><div id="zbox"></div></div><div id="pclock"></div>';
     h += '<div class="scr night" id="s-arr"><div id="xhead">Arrange</div><div id="xtabs"></div><div id="xhint">OK on a group: its channels &nbsp;\u00B7&nbsp; OK on a channel: hide / show &nbsp;\u00B7&nbsp; Hold OK: move, hide, rename &nbsp;\u00B7&nbsp; \u25C4 first group, again: the last</div><div id="xg"></div><div id="xt"></div><div id="xc"></div></div>';
-    h += '<div id="osd"><div class="lg"></div><div class="n1"></div><div class="n2"></div><div class="bar"><i></i></div><div class="n3"></div><div class="ck"></div><div class="qk"></div></div><div id="fmsg"></div>';
-    h += '<div id="menu"><h2></h2><div class="in"></div></div><div id="ask"><p></p><input type="text" autocomplete="off" spellcheck="false"></div><div id="toast"></div><div id="warm"></div><div id="dim"></div>';
+    h += '<div id="osd"><div class="lg"></div><div class="n1"></div><div class="n2"></div><div class="bar"><i></i></div><div class="n3"></div><div class="ck"></div><div class="qk"></div><div class="lc"></div><div class="tl"></div><div class="op">\u25C4 \u25BA OK to open &nbsp;&nbsp;\u00B7&nbsp;&nbsp; \u25BC Options</div></div><div id="egp"><div id="eh"></div><div id="ebox"></div><div id="ed"></div></div><div id="fmsg"></div>';
+    h += '<div id="menu"><h2></h2><div class="in"></div></div><div id="ask"><p></p><input type="text" autocomplete="off" spellcheck="false"></div><div id="wel"><div class="gl" id="wg1"></div><div class="gl" id="wg2"></div><div id="w1"><p>This app was developed by</p><div id="wsig"><svg width="1420" height="460" viewBox="-20 -742 3760 1218"><path fill="#fff" d="' + SIGN + '"/></svg></div></div><div id="w2"><div class="brand">SAUDI<b>.TV</b></div><div id="w3"></div><div id="w4"></div><div id="w5"></div><div id="w6"></div><div id="w7" class="ok"><span>Press OK to start</span></div><div id="w8">Developed by &nbsp;<b>SAIF SAUDI</b></div></div></div><div id="toast"></div><div id="warm"></div><div id="dim"></div>';
     root.innerHTML = h;
     var a = root.querySelectorAll("[id]"); for (var i = 0; i < a.length; i++) S[a[i].id] = a[i];
   }
@@ -320,7 +333,7 @@
       st.name = o.welcome || o.name || ""; st.who = o.name || ""; st.ends = Number(o.expires) || 0;
       LS.set("lists", JSON.stringify({ l: st.lists, n: st.name, w: st.who, e: st.ends })); if (!first) { first = true; Sync.again(); }
       pick(); if (was !== JSON.stringify(st.lists)) st.groups = null;
-      if (cur === "setup" || !cur) home(); else if (cur === "home") drawHome();
+      if (cur === "setup" || !cur) { home(); welcome(); } else if (cur === "home") drawHome();
       if (then) then(true); else if (cur === "home" && !st.groups) load(function () { }, function () { });   // Live TV then opens at once
       clearTimeout(actT); actT = setTimeout(activate, 10 * 60000);
     }, function (why) {
@@ -427,8 +440,20 @@
       try { var r = W.indexedDB.open("saudi", 1); r.onupgradeneeded = function () { r.result.createObjectStore("kv"); }; r.onsuccess = function () { end(r.result); }; r.onerror = function () { end(null); }; } catch (e) { end(null); }
     },
     get: function (k, cb) { this.open(function (d) { if (!d) { cb(null); return; } try { var q = d.transaction("kv").objectStore("kv").get(k); q.onsuccess = function () { cb(q.result || null); }; q.onerror = function () { cb(null); }; } catch (e) { cb(null); } }); },
+    keys: function (cb) { this.open(function (d) { if (d) try { var a = [], q = d.transaction("kv").objectStore("kv").openCursor(); q.onsuccess = function () { var c = q.result; if (c) { a.push(String(c.key)); c["continue"](); } else cb(a); }; } catch (e) { } }); },
+    del: function (k) { this.open(function (d) { if (d) try { d.transaction("kv", "readwrite").objectStore("kv")["delete"](k); } catch (e) { } }); },
     set: function (k, v) { this.open(function (d) { if (d) try { d.transaction("kv", "readwrite").objectStore("kv").put(v, k); } catch (e) { } }); }
   };
+
+  /** old things let go, by itself once a day (as on Android) and from Settings: guides, lists of films, notes, and what
+   *  belongs to a playlist this TV no longer has. The pictures are kept by the TV itself, which clears them on its own */
+  function tidyUp(force) {
+    var now = Date.now(), mine = {}, kill = [], i, k, m; if (!force && now - (Number(LS.get("tidy_t")) || 0) < 86400000 || !st.lists.length) return; LS.set("tidy_t", String(now));
+    st.lists.forEach(function (p) { mine[p.name] = 1; });
+    try { for (i = 0; i < localStorage.length; i++) { k = localStorage.key(i); m = /^(?:ng_t|ng_o|ng_origin|hist|way|group|vcat)_([a-z0-9]+)(?:_[ms])?$/.exec(k); if (/^err_/.test(k) || m && !mine[m[1]]) kill.push(k); } } catch (e) { }
+    kill.forEach(LS.del); DB.keys(function (a) { a.forEach(function (q) { var w = /^fresh_(.+)$/.exec(q); if (w && !mine[w[1]]) DB.del(q); }); });
+    if (cur !== "live") { G.got = {}; G.n = 0; } if (cur !== "vod" && cur !== "info") V.items = {}; if (force) { V.cats = {}; G.map = {}; kept = {}; keptN = 0; }
+  }
 
   // ------------------------------------------------------------------ the provider's groups the playlist does not have
   // (as NewGroups.kt): the TV asks the provider itself for its whole list every 6 hours and at every Reload; a group with
@@ -484,13 +509,28 @@
     [/KIDS|CARTOON|\u0623\u0637\u0641\u0627\u0644/, "\uD83E\uDDF8"], [/QURAN|ISLAM|\u0642\u0631\u0622\u0646/, "\uD83D\uDD4C"], [/MOVIE|CINEMA|\u0627\u0641\u0644\u0627\u0645|\u0623\u0641\u0644\u0627\u0645/, "\uD83C\uDFAC"], [/PPV|UFC|BOXING|FIGHT|EVENT/, "\uD83D\uDD25"], [/SPORT|SOCCER|FOOTBALL|LEAGUE|\u0631\u064A\u0627\u0636/, "\u26BD"]];
   function chan(n) { return n.replace(/[\u24E7\u00A7]/g, "").replace(/\s*\[(\d{3,4}p|4K|UHD|FHD|HD|SD)]\s*$/i, "").replace(/\s+/g, " ").replace(/^ | $/g, ""); }
 
+  // ------------------------------------------------------------------ the match screens, prayer times and Ain FM
+  // (owner, 27 Dec 2026: "whatever playlist is on, when I put the listings in Favorites they must show in Favorites"):
+  // read with the lists, under the same numbers as on Android, so a favorite of one is a favorite on every device
+  function screensUrl() { var z = -new Date().getTimezoneOffset() / 60; return RAW + (z >= 2 && z <= 5 ? "ai_sports_dashboard_dubai.m3u" : "ai_sports_dashboard.m3u") + "?t=" + Math.floor(Date.now() / 600000); }
+  function screens(t) {
+    var g = { id: "sports", name: "\u26BD Sports today", ch: [] }, n = "", lg = "", k = 0; if (!t) return;
+    t.split("\n").forEach(function (l) { if (l.indexOf("#EXTINF") === 0) { n = l.slice(l.lastIndexOf(",") + 1); lg = (/tvg-logo="([^"]*)"/.exec(l) || [])[1] || ""; } else if (/^http/.test(l) && n) { k++; g.ch.push({ id: -k, num: k, name: tidy(n).replace(/\s*\u00B7\s*\u0628\u062A\u0648\u0642\u064A\u062A \u0627\u0644\u0625\u0645\u0627\u0631\u0627\u062A$/, ""), logo: lg, g: "sports", url: l.replace(/\s+$/, "") }); n = ""; } });
+    if (!g.ch.length) return; st.scr = g; st.scrBy = {}; g.ch.forEach(function (c) { st.scrBy[c.id] = c; });
+  }
+  /** any channel by its number: the playlist's, or one of the screens */
+  function byAny(i) { return (st.byId || {})[i] || (st.scrBy || {})[i]; }
+  /** the last channels that were opened, newest first */
+  function hist() { return LS.obj("hist_" + pn(), []); }
+  function seen(c) { var a = hist().filter(function (i) { return i !== c.id; }); a.unshift(c.id); LS.set("hist_" + pn(), JSON.stringify(a.slice(0, 9))); }
+
   // ------------------------------------------------------------------ the channels, in the same order as on Android
   var loading = null;
   function load(ok, bad) {
     if (st.groups) { if (Arr.dirty) again(); ok(); return; }
     if (loading) { loading.push([ok, bad]); return; }
     loading = [[ok, bad]];
-    var p = st.pl, left = 5, R = {}, dir = RAW + "xtream/" + encodeURIComponent(p.name) + "/";
+    var p = st.pl, left = 6, R = {}, dir = RAW + "xtream/" + encodeURIComponent(p.name) + "/";
     function done() {
       if (--left) return;
       var l = loading; loading = null; var good = false, i;
@@ -503,6 +543,7 @@
       get(api(action), function (v) { if (v && v.length) { R[k] = v; done(); } else raw("empty list"); }, raw, 40000);
     }
     DB.get("fresh_" + pn(), function (v) { R.f = v; done(); });
+    req("GET", screensUrl(), null, function (t) { screens(t); done(); }, done, 15000, true);
     own("get_live_categories", "live_categories.json", "c"); own("get_live_streams", "live_streams.json", "s");
     if (p.name) { get(dir + "owner_arrange.json", function (v) { R.d = v; done(); }, done, 20000); get(dir + "hidden_live.json", function (v) { R.h = v; done(); }, done, 40000); } else { done(); done(); }
   }
@@ -581,7 +622,6 @@
   function favs() { return LS.obj("favorites", []); }
   function isFav(id) { return favs().indexOf(String(id)) >= 0; }
   function flip(c) {
-    if (c.id < 0) { toast("This screen is always under Sports today"); return false; }
     var a = favs(), k = String(c.id), i = a.indexOf(k); if (i >= 0) a.splice(i, 1); else a.push(k);
     LS.set("favorites", JSON.stringify(a)); Sync.soon(2000); toast(i >= 0 ? "Removed from Favorites" : "\u2605 Added to Favorites"); return i < 0;
   }
@@ -842,6 +882,28 @@
   }
   function wayWorked(c, i) { if (c.url || !i) return; var w = Number(LS.get("way_" + pn())) || 0, o = [0, 1, 2, 3]; if (w) o.unshift(o.splice(w, 1)[0]); LS.set("way_" + pn(), String(o[i])); }
 
+  // ------------------------------------------------------------------ the welcome, every time the app opens
+  // (owner, 27 Dec 2026: "where is the welcome?", "this app was developed by Saif Saudi"): his name as a signature, then
+  // the viewer's own welcome, as on Android. A key during the signature goes on to the welcome, the next one goes in.
+  var WL = { on: 0, step: 0, t: [], at: 0 };
+  function welcome() {
+    if (T.nowel) return; var full = st.name && st.name !== st.who, w = full ? st.name : (flat(st.name) || "").split(" ")[0], h = new Date().getHours(); if (!full && (w.length < 2 || w.length > 20 || /^\d+$/.test(w))) w = "";
+    S.w3.textContent = h >= 5 && h < 12 ? "GOOD MORNING" : h >= 12 && h < 17 ? "GOOD AFTERNOON" : h >= 17 && h < 22 ? "GOOD EVENING" : "GOOD NIGHT";
+    S.w4.innerHTML = "Welcome" + (w ? ' <b dir="auto">' + nice(w) + "</b>" : ""); var last = LS.get("last_" + pn() + "_n");
+    S.w6.innerHTML = esc(S.hdate.textContent + "   \u00B7   " + hma(Date.now() / 1000)) + (last ? "   \u00B7   Last watched: <span dir=\"auto\">" + nice(last) + "</span>" : "");
+    S.w5.textContent = ""; S.w5.className = ""; S.w7.className = "ok"; WL.on = 1; WL.step = 1; WL.at = Date.now(); S.wel.className = "on s1"; WL.t = [setTimeout(welcome2, 3500)];
+  }
+  function welcome2() {
+    WL.t.forEach(clearTimeout); WL.t = []; if (!WL.on) return; WL.step = 2; WL.at = Date.now(); S.wel.className = "on s2"; var n = 0;
+    (function tick() {
+      if (!WL.on) return; var t = Date.now() - WL.at;
+      if (t > 1700 && (st.groups || t > 9000)) { S.w5.className = "rd"; S.w5.textContent = "\u2713  Your entertainment is ready"; S.w7.className = "ok go"; return; }
+      S.w5.textContent = "Connecting to your entertainment experience" + "...".slice(0, n++ % 4); WL.t.push(setTimeout(tick, 450));
+    })();
+  }
+  function welcomeOff() { WL.t.forEach(clearTimeout); WL.t = []; WL.on = 0; S.wel.className = "on s2 bye"; setTimeout(function () { if (!WL.on) S.wel.className = ""; }, 460); }
+  function keyWelcome() { if (Date.now() - WL.at < 250) return; if (WL.step === 1) welcome2(); else welcomeOff(); }
+
   // ------------------------------------------------------------------ Home
   var IC = {
     live: "M21,6h-7.59l3.29,-3.29L16,2l-4,4 -4,-4 -0.71,0.71L10.59,6H3c-1.1,0 -2,0.89 -2,2v12c0,1.1 0.9,2 2,2h18c1.1,0 2,-0.9 2,-2V8c0,-1.11 -0.9,-2 -2,-2zM21,20H3V8h18v12zM9,10v8l7,-4z",
@@ -889,7 +951,7 @@
     S.tiles.innerHTML = o; H.r = clamp(H.r, 0, 2); H.c = clamp(H.c, 0, H.rows[H.r].length - 1); litHome();
   }
   function litHome() { var a = S.tiles.children; for (var i = 0; i < a.length; i++) on(a[i], "sel", Number(a[i].getAttribute("data-r")) === H.r && Number(a[i].getAttribute("data-c")) === H.c); }
-  function home() { Player.stop(); Now.stop(); osdOff(); drawHome(); show("home"); }
+  function home() { Player.stop(); Now.stop(); osdOff(); egpOff(); drawHome(); show("home"); }
   function keyHome(k) {
     var row = H.rows[H.r], n;
     if (k === "left" || k === "right") { H.c = clamp(H.c + (k === "left" ? -1 : 1), 0, row.length - 1); litHome(); }
@@ -970,12 +1032,13 @@
       ["Version", VER + "   \u00B7   OK to look for a newer one", function () { toast("Looking for the newest version\u2026", 20000); setTimeout(function () { try { W.location.reload(); } catch (e) { } }, 600); }],
       ["The remote", "What each key does", help],
       ["Sync with your other devices", Sync.note() + "   \u00B7   OK to do it now", function () { Sync.again(); setTimeout(drawSet, 3500); }],
+      ["Clear the cache", "Guides, lists and temporary files  \u00B7  also done by itself every day", function () { tidyUp(true); toast("Cache cleared"); }],
       ["Time zone", zone() + "   \u00B7   " + hma(Date.now() / 1000) + "   \u00B7   the TV's own clock"],
       ["This TV", (tv.model || "Samsung") + "   \u00B7   Tizen " + (tv.v || "\u2014") + "   \u00B7   app " + ((W.SAUDI_APP || {}).v || "\u2014") + ((W.SAUDI_APP || {}).from === "app" ? "   \u00B7   the site was not reached, own copy" : "")]]]];
   }
   function hours(title, k, d) { var a = [], i; for (i = 0; i < 24; i++) a.push([i * 60, hour(i * 60)]); choose(title, a, num(k, d), function (v) { LS.set("set_" + k, v); }); }
   function help() {
-    menu("The remote", [["OK", "play \u00B7 full screen"], ["Hold OK", "\u2605 favorite, more options"], ["\u25B2 \u25BC", "next / previous channel"], ["\u25C4", "channels over the picture"], ["\u25BA", "options: sound, subtitles"], ["0 \u2013 9", "a channel by its number"], ["CH + / \u2013", "a page in the lists"], ["Back", "one step back"]].map(function (x) { return { h: "<b>" + x[0] + "</b>&nbsp;&nbsp; " + x[1] }; }), menuOff, 0);
+    menu("The remote", [["OK", "play \u00B7 full screen"], ["OK again", "what is on, last channels"], ["Hold OK", "\u2605 favorite \u00B7 the options"], ["\u25B2 \u25BC", "next / previous channel"], ["\u25C4", "the channels"], ["\u25BA", "the channel's guide"], ["0 \u2013 9", "a channel by its number"], ["CH + / \u2013", "a page in the lists"], ["Back", "one step back"]].map(function (x) { return { h: "<b>" + x[0] + "</b>&nbsp;&nbsp; " + x[1] }; }), menuOff, 0);
   }
   function openSet() {
     Player.stop(); Now.stop(); show("set"); Z.zone = "nav"; S.zsub.textContent = "Device " + pretty(code()) + "   \u00B7   " + VER;
@@ -1109,7 +1172,7 @@
   var L = { list: null, mode: "chans", g: null, sel: 0, playing: null, full: false, tries: [], ti: 0, again: 0 };
   var EXTRA = 3;
   function groupsNow() {
-    var a = [{ id: "fav", name: "\u2605 Favorites", ch: favs().map(function (i) { return st.byId[i]; }).filter(function (c) { return !!c; }) }, { id: "all", name: "All channels", ch: st.all }, { id: "find", name: "\uD83D\uDD0D  Search channels", ch: null }];
+    var a = [{ id: "fav", name: "\u2605 Favorites", ch: favs().map(byAny).filter(function (c) { return !!c; }) }, { id: "all", name: "All channels", ch: st.all }, { id: "find", name: "\uD83D\uDD0D  Search channels", ch: null }];
     if (st.sports) a.push(st.sports);
     return a.concat(st.groups);
   }
@@ -1135,7 +1198,7 @@
       gs.forEach(function (x) { if (x.id === gid && x.ch) g = x; });
       if (which !== "fav" && (!g || !g.ch.length)) g = gs[EXTRA + (st.sports ? 1 : 0)] || gs[1];
       group(g, last);
-      var c = L.list.at(); if (c && which !== "fav") playLive(c); else if (c) detail(c);
+      var c = L.list.at(); if (c && which !== "fav") { L.pg = g; playLive(c); } else if (c) detail(c);
       if (L.auto) { L.auto = 0; if (L.playing) full(true); }
       if (which === "fav" && !g.ch.length) S.rname.textContent = "No favorites yet \u2014 hold OK on a channel";
     }, function (e) { if (cur === "live") { S.lhead.textContent = "Could not load the channels"; S.lcount.textContent = ""; S.rname.textContent = e + "  \u2014  press Back, then Reload"; } });
@@ -1219,7 +1282,7 @@
   function pmsg(t) { S.pmsg.innerHTML = t && !L.full ? "<span>" + esc(t) + "</span>" : ""; S.fmsg.innerHTML = t && L.full ? "<span>" + esc(t) + "</span>" : ""; L.note = t; }
   function playLive(c, again) {
     L.playing = c; L.tries = liveUrls(c); L.ti = 0; if (!again) L.again = 0; L.ok = false;
-    if (c.id > 0) { LS.set("last_" + pn(), String(c.id)); LS.set("last_" + pn() + "_n", c.name); }
+    if (c.id > 0) { LS.set("last_" + pn(), String(c.id)); LS.set("last_" + pn() + "_n", c.name); } if (!again) seen(c);
     pmsg("Loading\u2026"); Player.open(L.tries[0], 0, true); cover(c); Now.say("live", c.name); if (cur === "live") L.list.draw(); if (L.full) band(c);
   }
   function liveEvent(e, d) {
@@ -1234,7 +1297,7 @@
     }
   }
   function full(yes) {
-    L.full = yes; on(S["s-live"], "full", yes); on(S["s-live"], "list", false);
+    egpOff(); L.full = yes; on(S["s-live"], "full", yes); on(S["s-live"], "list", false);
     corner(); setTimeout(place, 0);
     if (yes) { Player.rect(0, 0, 1920, 1080); band(L.playing); } else { Player.rect(852, 124, 1032, 580); osdOff(); L.list.draw(); settle(); }
     pmsg(L.note);
@@ -1259,7 +1322,7 @@
     else if (k === "hold" || k === "yellow") { if (L.mode === "chans" && c) { L.fav[c.id] = flip(c) ? 1 : 0; L.list.draw(); } }
     // Back: the groups close; then the choice returns to the channel that plays; then Home
     else if (k === "back") { if (L.mode === "groups" && L.g) { if (!toPlaying()) group(L.g, 0); return; } if (st.groups && toPlaying()) return; L.playing = null; home(); }
-    else if (k === "search") search();
+    else if (k === "search") search(); else if (k === "prev") before();
     else if (k === "exit") { L.playing = null; home(); }
     else if (k === "stop") { Player.stop(); Now.stop(); L.playing = null; cover(null); pmsg(""); L.list.draw(); }
   }
@@ -1267,6 +1330,7 @@
   function ends() { L.list.sel = L.list.sel ? 0 : L.list.items.length - 1; L.list.fit(); }
   function openGroup(g) { if (!g) return; if (!g.ch) { search(); return; } if (!g.ch.length) { toast("This group is empty"); return; } group(g, L.playing ? L.playing.id : 0); }
   function keyFull(k) {
+    if (S.egp.classList.contains("on")) { keyEgp(k); return; } if (O.on) { keyStrip(k); return; }
     var listOn = S["s-live"].classList.contains("list"), c = L.list.at();
     if (listOn) {
       if (k === "up") { L.list.move(-1); settle(); } else if (k === "down") { L.list.move(1); settle(); } else if (k === "chdown") { L.list.move(8); settle(); } else if (k === "chup") { L.list.move(-8); settle(); }
@@ -1277,19 +1341,19 @@
       return;
     }
     if (k === "up" || k === "down") hop((k === "up") === sw("zap_invert") ? -1 : 1); else if (k === "chup" || k === "chdown") hop(k === "chup" ? 1 : -1);
-    else if (k === "ok" || k === "info") { if (S.osd.classList.contains("on") && k === "ok") options(); else band(L.playing); }
+    else if (k === "ok") strip(); else if (k === "info") band(L.playing); else if (k === "prev") before();
     else if (k === "left" || k === "list") { osdOff(); if (!toPlaying()) L.list.draw(); on(S["s-live"], "list", true); settle(); }
-    else if (k === "right" || k === "tools" || k === "red") options();
-    else if (k === "hold" || k === "yellow") { flip(L.playing); }
+    else if (k === "right") openEgp(); else if (k === "hold" || k === "tools" || k === "red") options();
+    else if (k === "yellow") { flip(L.playing); }
     else if (k === "playpause" || k === "play" || k === "pause") { if (Player.state() === "paused") Player.resume(); else if (k !== "play") { Player.pause(); toast("Paused"); } }
     else if (k === "back" || k === "stop" || k === "exit") full(false);
   }
   function options() {
     osdOff();
-    var a = [{ t: isFav(L.playing.id) ? "\u2605 Remove from Favorites" : "\u2606 Add to Favorites", d: "fav" }, { t: "Channels", d: "list" }, { t: "Picture: " + ["Normal", "Full", "Auto"][Player.mode()], d: "mode" }, { t: "Sound", d: "AUDIO" }, { t: "Subtitles", d: "TEXT" }, { t: "Try this channel again", d: "again" }];
+    var a = [{ t: isFav(L.playing.id) ? "\u2605 Remove from Favorites" : "\u2606 Add to Favorites", d: "fav" }, { t: "Last channels", d: "last" }, { t: "Guide of this channel", d: "egp" }, { t: "Channels", d: "list" }, { t: "Picture: " + ["Normal", "Full", "Auto"][Player.mode()], d: "mode" }, { t: "Sound", d: "AUDIO" }, { t: "Subtitles", d: "TEXT" }, { t: "Try this channel again", d: "again" }];
     menu(L.playing.name, a, function (m) {
-      if (m.d === "fav") { flip(L.playing); menuOff(); } else if (m.d === "list") { menuOff(); keyFull("left"); }
-      else if (m.d === "mode") { Player.mode((Player.mode() + 1) % 3); options(); M.list.sel = 2; M.list.draw(); }
+      if (m.d === "fav") { flip(L.playing); menuOff(); } else if (m.d === "last") { menuOff(); if (!L.full) full(true); strip(); } else if (m.d === "egp") { menuOff(); if (!L.full) full(true); openEgp(); } else if (m.d === "list") { menuOff(); keyFull("left"); }
+      else if (m.d === "mode") { Player.mode((Player.mode() + 1) % 3); options(); M.list.sel = 4; M.list.draw(); }
       else if (m.d === "again") { menuOff(); playLive(L.playing); } else trackMenu(m.d);
     }, 0);
   }
@@ -1311,11 +1375,8 @@
   }
   function openSports() {
     toast("Loading\u2026", 15000);
-    var z = -new Date().getTimezoneOffset() / 60, east = z >= 2 && z <= 5;
-    req("GET", RAW + (east ? "ai_sports_dashboard_dubai.m3u" : "ai_sports_dashboard.m3u") + "?t=" + Math.floor(Date.now() / 600000), null, function (t) {
-      var g = { id: "sports", name: "\u26BD Sports today", ch: [] }, n = "", lg = "", k = 0;
-      t.split("\n").forEach(function (l) { if (l.indexOf("#EXTINF") === 0) { n = l.slice(l.lastIndexOf(",") + 1); lg = (/tvg-logo="([^"]*)"/.exec(l) || [])[1] || ""; } else if (/^http/.test(l) && n) { k++; g.ch.push({ id: -k, num: k, name: tidy(n).replace(/\s*\u00B7\s*\u0628\u062A\u0648\u0642\u064A\u062A \u0627\u0644\u0625\u0645\u0627\u0631\u0627\u062A$/, ""), logo: lg, g: "sports", url: l.replace(/\s+$/, "") }); n = ""; } });
-      S.toast.style.visibility = "hidden"; if (!g.ch.length) { toast("Nothing to show now"); return; } st.sports = g; L.playing = null; openLive("sports");
+    req("GET", screensUrl(), null, function (t) {
+      screens(t); S.toast.style.visibility = "hidden"; if (!st.scr) { toast("Nothing to show now"); return; } st.sports = st.scr; L.playing = null; openLive("sports");
     }, function (e) { toast("Could not load: " + e); }, 20000, true);
   }
   function search() {
@@ -1335,12 +1396,52 @@
 
   // ------------------------------------------------------------------ the band over the picture
   var osdT = 0;
-  function osdOff() { clearTimeout(osdT); on(S.osd, "on", false); S.fmsg.innerHTML = ""; }
+  function osdOff() { clearTimeout(osdT); on(S.osd, "on", false); on(S.osd, "strip", false); O.on = 0; S.fmsg.innerHTML = ""; }
   function q$(c) { return S.osd.querySelector(c); }
+  // OK over the picture (as on Android): what is on, and the last channels along the bottom; down for the options
+  var O = { on: 0, a: [], k: 0 };
+  function strip() {
+    if (!L.playing) return; band(L.playing); O.on = 1; O.k = 0; on(S.osd, "strip", true);
+    O.a = hist().filter(function (i) { return i !== L.playing.id; }).map(byAny).filter(function (c) { return !!c; }).slice(0, 7);
+    q$(".lc").textContent = O.a.length ? "Last channels" : "No other channel watched yet"; var box = q$(".tl"); box.innerHTML = "";
+    O.a.forEach(function (c, i) {
+      var e = el("div", "rt", box), l = el("div", "lg", e), a = el("div", "a", e), b = el("div", "b", e); e.style.left = i * 249 + "px"; e.setAttribute("data-k", i);
+      l.img = el("img", "", l); l.tx = el("span", "", l); l.img.onerror = function () { l.img.style.display = "none"; l.tx.style.display = ""; }; logo(l, c); a.innerHTML = nice(c.name); a.setAttribute("dir", way(c.name));
+      if (c.id > 0) guide(c, function (p) { var n = nowOf(p); if (n >= 0) b.textContent = text(p[n], "a"); });
+    });
+    stripLit();
+  }
+  function stripLit() { var a = q$(".tl").children; for (var i = 0; i < a.length; i++) on(a[i], "sel", i === O.k); clearTimeout(osdT); osdT = setTimeout(osdOff, 9000); }
+  function keyStrip(k) {
+    var c = O.a[O.k];
+    if (k === "left" || k === "right") { O.k = clamp(O.k + (k === "left" ? -1 : 1), 0, Math.max(0, O.a.length - 1)); stripLit(); }
+    else if (k === "ok") { osdOff(); if (c) jumpTo(c); } else if (k === "down" || k === "hold" || k === "tools" || k === "red") options();
+    else if (k === "up" || k === "back" || k === "info") osdOff(); else { osdOff(); keyFull(k); }
+  }
+  /** to a channel wherever it is: its own group is then the one the list and the arrows follow */
+  function jumpTo(c) {
+    var g = null; if (c.id < 0) g = st.sports = st.scr; else groupsNow().forEach(function (x) { if (!g && x.id !== "all" && x.id !== "fav" && x.ch && x.ch.indexOf(c) >= 0) g = x; });
+    if (g) { group(g, c.id); L.pg = g; } playLive(c);
+  }
+  /** the channel before this one */
+  function before() { var c = hist().filter(function (i) { return !L.playing || i !== L.playing.id; }).map(byAny).filter(function (x) { return !!x; })[0]; if (c) jumpTo(c); else toast("No previous channel"); }
+  // the guide of the channel that is on (as on Android: the right arrow over the picture)
+  var E = { l: null };
+  function openEgp() {
+    var c = L.playing; if (!c) return; osdOff(); on(S.egp, "on", true); S.eh.innerHTML = c.num + "&nbsp;&nbsp;&nbsp;" + nice(c.name); S.ed.textContent = "Loading\u2026";
+    if (!E.l) E.l = new List(S.ebox, 88, 8, function (e) { e.tm = el("div", "tm", e); e.nm = el("div", "nm", e); }, function (e, p, k, sel) { on(e, "act", k === E.now); e.tm.textContent = p.w; e.nm.textContent = p.t; e.nm.setAttribute("dir", way(p.t)); if (sel) S.ed.textContent = p.d; }, 1);
+    E.l.set([], 0); guide(c, function (a) {
+      if (L.playing !== c || !S.egp.classList.contains("on")) return; var t = Date.now() / 1000, day = new Date().getDate(), D3 = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+      var l = a.filter(function (p) { return p.e > t; }).map(function (p) { var d = new Date(p.s * 1000); return { w: (d.getDate() !== day ? D3[d.getDay()] + "  " : "") + hma(p.s), t: text(p, "a"), d: text(p, "b"), s: p.s }; });
+      E.now = l.length && l[0].s <= t ? 0 : -1; E.l.set(l, 0); if (!l.length) S.ed.textContent = "No guide for this channel";
+    });
+  }
+  function egpOff() { on(S.egp, "on", false); }
+  function keyEgp(k) { if (k === "up" || k === "down") E.l.move(k === "up" ? -1 : 1); else if (k === "chup" || k === "chdown") E.l.move(k === "chup" ? -7 : 7); else if (k !== "right") { egpOff(); if (k === "exit") full(false); } }
   function band(c) {
-    if (!c) return; on(S.osd, "vod", false); on(S.osd, "on", true); clearTimeout(osdT); osdT = setTimeout(function () { on(S.osd, "on", false); }, 5000);
+    if (!c) return; O.on = 0; on(S.osd, "strip", false); on(S.osd, "vod", false); on(S.osd, "on", true); clearTimeout(osdT); osdT = setTimeout(function () { on(S.osd, "on", false); }, 5000);
     var l = q$(".lg"); if (!l.img) { l.big = 1; l.img = el("img", "", l); l.tx = el("span", "", l); l.img.onerror = function () { l.img.style.display = "none"; l.tx.style.display = ""; }; }
-    logo(l, c); q$(".n1").innerHTML = c.num + "&nbsp;&nbsp;&nbsp;" + nice(c.name); q$(".n2").textContent = ""; q$(".n3").textContent = ""; q$(".bar i").style.width = "0"; q$(".ck").textContent = hma(Date.now() / 1000); q$(".qk").textContent = "";
+    logo(l, c); q$(".n1").innerHTML = c.num + "&nbsp;&nbsp;&nbsp;" + nice(c.name); q$(".n2").textContent = ""; q$(".n3").textContent = ""; q$(".bar i").style.width = "0"; q$(".ck").textContent = sw("clock") ? "" : hma(Date.now() / 1000); q$(".qk").textContent = "";
     guide(c, function (a) {
       if (L.playing !== c) return; var i = nowOf(a), t = Date.now() / 1000; if (i < 0) return;
       q$(".n2").textContent = hm(a[i].s) + " \u2013 " + hm(a[i].e) + "    " + text(a[i], "a"); q$(".bar i").style.width = clamp((t - a[i].s) / (a[i].e - a[i].s) * 100, 0, 100) + "%";
@@ -1622,17 +1723,19 @@
     if (cur === "live" && !L.full && L.mode === "chans" && L.shown && d.getSeconds() < 10) { guide(L.shown, progs); L.list.draw(); }
   }
   setInterval(clocks, 10000);
+  setTimeout(tidyUp, 25000); setInterval(tidyUp, 3600000);
 
   // ------------------------------------------------------------------ the remote
-  var KEYS = { 37: "left", 38: "up", 39: "right", 40: "down", 13: "ok", 10009: "back", 27: "back", 8: "back", 10182: "exit", 415: "play", 19: "pause", 10252: "playpause", 179: "playpause", 413: "stop", 417: "ff", 412: "rew", 427: "chup", 428: "chdown", 33: "chup", 34: "chdown", 10073: "list", 457: "info", 403: "red", 404: "green", 405: "yellow", 406: "blue", 10225: "search", 10135: "tools", 10133: "tools" };
+  var KEYS = { 37: "left", 38: "up", 39: "right", 40: "down", 13: "ok", 10009: "back", 27: "back", 8: "back", 10182: "exit", 415: "play", 19: "pause", 10252: "playpause", 179: "playpause", 413: "stop", 417: "ff", 412: "rew", 427: "chup", 428: "chdown", 33: "chup", 34: "chdown", 10073: "list", 457: "info", 403: "red", 404: "green", 405: "yellow", 406: "blue", 10225: "search", 10135: "tools", 10133: "tools", 10190: "prev" };
   function go(k, n) {
+    if (WL.on) { keyWelcome(); return; }
     if (menuOn()) { if (k) keyMenu(k); return; }
     if (cur === "home") keyHome(k); else if (cur === "live") keyLive(k, n); else if (cur === "vod") keyVod(k); else if (cur === "info") keyInfo(k); else if (cur === "film") keyFilm(k); else if (cur === "set") keySet(k); else if (cur === "arr") keyArr(k);
     else if (cur === "setup" && (k === "back" || k === "exit")) bye(k === "exit"); else if (cur === "setup" && k === "ok") activate();
   }
   var okAt = 0, okT = 0;
   function keys() {
-    ["ChannelUp", "ChannelDown", "ChannelList", "MediaPlay", "MediaPause", "MediaPlayPause", "MediaStop", "MediaFastForward", "MediaRewind", "ColorF0Red", "ColorF1Green", "ColorF2Yellow", "ColorF3Blue", "Info", "Search", "Tools", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9"].forEach(function (k) { try { W.tizen.tvinputdevice.registerKey(k); } catch (e) { } });
+    ["ChannelUp", "ChannelDown", "ChannelList", "MediaPlay", "MediaPause", "MediaPlayPause", "MediaStop", "MediaFastForward", "MediaRewind", "ColorF0Red", "ColorF1Green", "ColorF2Yellow", "ColorF3Blue", "Info", "Search", "Tools", "PreviousChannel", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9"].forEach(function (k) { try { W.tizen.tvinputdevice.registerKey(k); } catch (e) { } });
     D.addEventListener("keydown", function (e) {
       var c = e.keyCode, k = KEYS[c];
       if (S.ask && S.ask.classList.contains("on")) {   // typing: the TV's own keyboard has the keys; Done, Cancel and Back come here
@@ -1651,7 +1754,9 @@
     });
     // a pointer (Samsung's air remote, a mouse): a click is OK on what it points at
     D.addEventListener("click", function (e) {
+      if (WL.on) { keyWelcome(); return; }
       var n = e.target; while (n && n !== D) {
+        if (n.className && String(n.className).indexOf("rt") === 0 && O.on) { O.k = Number(n.getAttribute("data-k")); go("ok"); return; }
         if (n.className && String(n.className).indexOf("tile") >= 0) { H.r = Number(n.getAttribute("data-r")); H.c = Number(n.getAttribute("data-c")); litHome(); go("ok"); return; }
         var l = [[M.list, menuOn()], [L.list, cur === "live"], [V.cl, cur === "vod"], [I.el, cur === "info"], [Z.nav, cur === "set"], [Z.list, cur === "set"], [X.gl, cur === "arr"], [X.cl, cur === "arr"]];
         for (var i = 0; i < l.length; i++) if (l[i][0] && l[i][1]) { var q = l[i][0].r.indexOf(n); if (q >= 0) { var s = l[i][0].top + q; if (s < l[i][0].items.length) { if (l[i][0] === V.cl) { V.focus = "cats"; V.cl.focus = true; } if (l[i][0] === I.el) I.zone = "eps"; if (cur === "set") { Z.zone = l[i][0] === Z.nav ? "nav" : "rows"; Z.nav.focus = l[i][0] === Z.nav; Z.list.focus = !Z.nav.focus; } l[i][0].sel = s; l[i][0].fit(); if (l[i][0] === L.list) settle(); if (l[i][0] === Z.nav) { section(); Z.nav.draw(); return; } if (cur === "set") Z.nav.draw(); if (cur === "arr") { if (X.mv) return; xZone(l[i][0] === X.gl ? "g" : "c"); } go("ok"); } return; } }
@@ -1668,11 +1773,11 @@
   function start() {
     who(); build(); moveOld(); Player.mode(Number(LS.get("resize")) || 0); keys(); clocks(); var b = D.getElementById("boot"); if (b) b.parentNode.removeChild(b);
     var k = LS.obj("lists", null);   // opens at once with what this TV had, and asks the site behind it
-    if (k && k.l && k.l.length) { st.lists = k.l; st.name = k.n || ""; st.who = k.w || ""; st.ends = k.e || 0; pick(); home(); if (sw("open_last") && LS.get("last_" + pn())) { L.auto = 1; openLive(); } else load(function () { }, function () { }); }
+    if (k && k.l && k.l.length) { st.lists = k.l; st.name = k.n || ""; st.who = k.w || ""; st.ends = k.e || 0; pick(); home(); if (sw("open_last") && LS.get("last_" + pn())) { L.auto = 1; openLive(); } else { welcome(); load(function () { }, function () { }); } }
     else setup("Connecting\u2026");
     activate(); if (st.lists.length) post("/api/ping", { code: code(), off: false });
     W.SAUDI_OK = 1;   // the app keeps this copy (samsung/boot.js takes its own one when this did not come)
   }
-  if (T.expose) T.expose({ Arr: Arr, X: X, Fresh: Fresh, DB: DB, Sync: Sync, B: B, Z: Z, places: places, favs: favs, st: st, L: L, V: V, I: I, F: F, G: G, Player: Player, nice: nice, flat: flat, sha: sha, cur: function () { return cur; } });
+  if (T.expose) T.expose({ tidyUp: tidyUp, WL: WL, O: O, E: E, hist: hist, Arr: Arr, X: X, Fresh: Fresh, DB: DB, Sync: Sync, B: B, Z: Z, places: places, favs: favs, st: st, L: L, V: V, I: I, F: F, G: G, Player: Player, nice: nice, flat: flat, sha: sha, cur: function () { return cur; } });
   if (D.body) start(); else D.addEventListener("DOMContentLoaded", start);
 })();
