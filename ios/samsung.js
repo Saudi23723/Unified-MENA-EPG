@@ -6,7 +6,7 @@
   "use strict";
   if (window.SAUDI_ON) return;
   window.SAUDI_ON = 1;
-  var VER = "1.2.1", W = window, D = document, T = W.SAUDI_TEST || {};
+  var VER = "1.3", W = window, D = document, T = W.SAUDI_TEST || {};
   var SITE = T.site || "https://saudi1.1saifsaudi.workers.dev";
   var RAW = T.raw || "https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/main/";
   var DATA = T.data || "https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/xtream-data/";
@@ -209,6 +209,11 @@
     "#board{position:absolute;left:0;top:0;width:1280px;height:720px;overflow:hidden;visibility:hidden;transform-origin:0 0;-webkit-transform-origin:0 0;background:#253ED6}#board svg{position:absolute;left:0;top:0}#board .chip{position:absolute;left:48px;top:40px;height:40px;line-height:40px;padding:0 17px;background:#7EE87A;color:#08180C;font-size:22px;font-weight:700;white-space:nowrap}#board .zone{position:absolute;right:48px;top:40px;height:40px;line-height:40px;padding:0 14px;background:rgba(9,12,18,.72);font-size:20px}",
     ".mr{position:absolute;left:48px;width:1184px;height:68px;background:#090C12}.mr .tm{position:absolute;left:20px;top:0;line-height:68px;font-size:26px;font-weight:700;color:#7EE87A}.mr .mk{position:absolute;left:112px;top:20px;height:28px;line-height:28px;padding:0 10px;border-radius:9px;font-size:16px;color:#fff;background:#6C7C94}.mr .bx{position:absolute;left:112px;right:360px;top:0;height:68px}.mr.m .bx{left:186px}.mr .b1{position:absolute;left:0;right:0;top:4px;height:34px;line-height:34px;font-size:25px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mr .b2{position:absolute;left:0;right:0;top:37px;height:28px;line-height:28px;font-size:21px;color:#D6E2F2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mr.one .b1{top:17px}",
     ".mr .wh{position:absolute;right:20px;width:320px;top:0;line-height:68px;font-size:20px;color:#96ACCA;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mr.live{background:#4A1218}.mr.live .tm{color:#FF6961}.mr.live .mk{background:#E03131}.mr.over{background:#18212F}.mr.over .tm,.mr.over .wh,.mr.over .b2{color:#8EA1BC}#board .none{position:absolute;left:0;top:320px;width:1280px;text-align:center;font-size:30px;font-weight:700}#board .pgs{position:absolute;left:0;top:690px;height:5px;background:#7EE87A}",
+    // arrange
+    "#xhead{position:absolute;left:60px;top:44px;font-size:48px;font-weight:700}#xtabs{position:absolute;left:330px;top:38px;white-space:nowrap}#xtabs .btn{position:static;display:inline-block;height:68px;line-height:64px;padding:0 34px;margin-right:18px;font-size:27px}#xhint{position:absolute;left:62px;top:124px;font-size:23px;color:#8B95A9}",
+    "#xg{position:absolute;left:60px;top:176px;width:830px;height:880px;overflow:hidden}#xt{position:absolute;left:934px;top:172px;width:920px;height:44px;line-height:44px;font-size:28px;font-weight:700;color:#34D399;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#xc{position:absolute;left:930px;top:230px;width:930px;height:826px;overflow:hidden}",
+    "#s-arr .row{height:64px;border-radius:14px}#s-arr .row .ic{position:absolute;left:18px;top:15px;width:34px;height:34px}#s-arr .row .ic svg{fill:#34D399}#s-arr .row .nm{left:72px;right:250px;top:11px;height:42px;line-height:42px;font-size:28px;font-weight:400}#xc .row .nm{right:20px}#s-arr .row .pg{left:auto;right:22px;top:16px;font-size:22px}",
+    "#s-arr .row.off{opacity:.5}#s-arr .row.off .ic svg{fill:#FF8A80}#s-arr .row.act{background:#21406E;box-shadow:none}#s-arr .row.sel{background:#F4F6FB;color:#0D1A30;opacity:1}#s-arr .row.sel .pg{color:#46546E}#s-arr .row.sel .ic svg{fill:#0B7A55}#s-arr .row.sel.off .ic svg{fill:#C62828}#s-arr .row.up,#s-arr .row.up.sel{background:#10B981;color:#0B0E14;opacity:1}#s-arr .row.up .ic svg{fill:#0B0E14}",
     "#toast{position:absolute;left:360px;bottom:20px;width:1200px;text-align:center;visibility:hidden}#toast span{display:inline-block;background:#1D2638;border-radius:18px;padding:14px 34px;font-size:29px;border:2px solid rgba(255,255,255,.14)}"
   ].join("\n");
 
@@ -228,6 +233,7 @@
     h += '<div class="scr night" id="s-info"><div id="ipost"></div><div id="ititle"></div><div id="imeta"></div><div id="iplot"></div><div id="ibtn"></div><div id="iseas"></div><div id="ieps"></div></div>';
     h += '<div class="scr" id="s-film"></div>';
     h += '<div class="scr night" id="s-set"><div id="zhead">Settings</div><div id="zsub"></div><div id="nbox"></div><div id="ztitle"></div><div id="zbox"></div></div><div id="pclock"></div>';
+    h += '<div class="scr night" id="s-arr"><div id="xhead">Arrange</div><div id="xtabs"></div><div id="xhint">OK on a group: its channels &nbsp;\u00B7&nbsp; OK on a channel: hide / show &nbsp;\u00B7&nbsp; Hold OK: move, hide, rename &nbsp;\u00B7&nbsp; \u25C4 first group, again: the last</div><div id="xg"></div><div id="xt"></div><div id="xc"></div></div>';
     h += '<div id="osd"><div class="lg"></div><div class="n1"></div><div class="n2"></div><div class="bar"><i></i></div><div class="n3"></div><div class="ck"></div><div class="qk"></div></div><div id="fmsg"></div>';
     h += '<div id="menu"><h2></h2><div class="in"></div></div><div id="ask"><p></p><input type="text" autocomplete="off" spellcheck="false"></div><div id="toast"></div><div id="warm"></div><div id="dim"></div>';
     root.innerHTML = h;
@@ -315,7 +321,7 @@
       LS.set("lists", JSON.stringify({ l: st.lists, n: st.name, w: st.who, e: st.ends })); if (!first) { first = true; Sync.again(); }
       pick(); if (was !== JSON.stringify(st.lists)) st.groups = null;
       if (cur === "setup" || !cur) home(); else if (cur === "home") drawHome();
-      if (then) then(true);
+      if (then) then(true); else if (cur === "home" && !st.groups) load(function () { }, function () { });   // Live TV then opens at once
       clearTimeout(actT); actT = setTimeout(activate, 10 * 60000);
     }, function (why) {
       // no internet for a moment: what the TV was given before still opens
@@ -331,24 +337,172 @@
   function api(action, more) { var p = st.pl; return p.server + "/player_api.php?username=" + encodeURIComponent(p.user) + "&password=" + encodeURIComponent(p.pass) + (action ? "&action=" + action : "") + (more || ""); }
   function pn() { return (st.pl && st.pl.name) || "x"; }
 
+  // ------------------------------------------------------------------ the viewer's own arrangement (as Arrange.kt)
+  // (owner, 27 Dec 2026: "why is there no arranging of groups and channels and hidden, as in the Android app, with the
+  // provider's new ones going to hidden?"). Kept on this TV under the names Android uses, per playlist. Nothing is taken
+  // out of the playlist: Show brings anything back. A part the viewer never touched comes from the owner's arrangement.
+  function setOf(a) { var o = {}; (a || []).forEach(function (v) { o[v] = 1; }); return o; }
+  function nkey(n) { var f = "", p = points(String(n || "")), i; for (i = 0; i < p.length; i++) if (p[i] >= 0x1F1E6 && p[i] <= 0x1F1FF) f += String.fromCharCode(97 + p[i] - 0x1F1E6); return f + flat(n || "").replace(/[^A-Za-z0-9]/g, "").toUpperCase(); }
+  /** [now] as put in order on the screen, with whatever [before] held that is not on the screen today: each right after
+   *  the one it followed (a group that is away for a day must not lose its place) */
+  function keep(now, before, anchor) {
+    var here = setOf(now), after = {}, at = "", out, seen = {}; if (before.every(function (v) { return here[v]; })) return now;
+    before.forEach(function (v) { if (seen[v]) return; seen[v] = 1; if (here[v]) { if (!anchor || anchor(v)) at = v; } else (after[at] = after[at] || []).push(v); });
+    out = after[""] || []; now.forEach(function (v) { out.push(v); if (after[v]) out = out.concat(after[v]); }); return out;
+  }
+  /** those named in [o] in its order, in the places they take together; the others stay where they are */
+  function inOrder(a, o, key) {
+    var pos = {}, known, n = 0; (o || []).forEach(function (v, q) { pos[v] = q; });
+    known = a.filter(function (v) { return pos[key(v)] != null; }); if (!known.length) return a;
+    known.sort(function (p, q) { return pos[key(p)] - pos[key(q)]; });
+    return a.map(function (v) { return pos[key(v)] != null ? known[n++] : v; });
+  }
+  function idOf(v) { return String(v.id); }
+  var Arr = {
+    def: {}, dh: {}, name: {}, raw: [], dirty: 0,
+    mine: function (k) { return LS.get(k + "_" + pn()) != null; },
+    part: function (k, d) { return this.mine(k) ? LS.obj(k + "_" + pn(), []) : d || []; },
+    put: function (k, v) { LS.set(k + "_" + pn(), JSON.stringify(v)); this.dirty = 1; },
+    /** what is hidden and shown, read once for a whole list */
+    read: function () { var d = this.def; this.hg = setOf(this.part("gh", d.hidden)); this.sg = setOf(this.part("gs", d.shown)); this.hc = setOf(this.part("ch", d.hidden_channels)); this.ev = setOf(d.everyone); this.sn = setOf(LS.obj("gsn_" + pn(), [])); return this; },
+    isHidden: function (id) { if (this.hg[id]) return true; if (!this.dh[id] || this.sg[id] || this.ev[id]) return false; var k = nkey(this.name[id]); return k.length < 3 || !this.sn[k]; },
+    setHidden: function (id, hide) {
+      var k = nkey(this.name[id]), gh = this.part("gh", this.def.hidden).filter(function (v) { return v !== id; }), gs = this.part("gs", this.def.shown).filter(function (v) { return v !== id; }), sn = LS.obj("gsn_" + pn(), []).filter(function (v) { return v !== k; });
+      if (hide) gh.push(id); else if (this.dh[id]) { gs.push(id); if (k.length >= 3) sn.push(k); }
+      this.put("gh", gh); this.put("gs", gs); this.put("gsn", sn); this.read();
+    },
+    setChan: function (id, hide) { var a = this.part("ch", this.def.hidden_channels).filter(function (v) { return String(v) !== String(id); }); if (hide) a.push(String(id)); this.put("ch", a); this.read(); },
+    /** his own order, completed with the groups that came after he made it, each beside the one it follows */
+    whole: function () { var o = this.part("go", this.def.order), d = this.def.order; return d && this.mine("go") ? keep(o, d) : o; },
+    saveOrder: function (now) { var me = this; this.put("go", keep(now, this.whole(), function (id) { return !me.isHidden(id); })); },
+    chanOrder: function (g) { return this.mine("co_" + g) || LS.get("co_" + pn() + "_" + g) != null ? LS.obj("co_" + pn() + "_" + g, []) : (this.def.channel_order || {})[g] || []; },
+    ownChan: function (g) { return LS.get("co_" + pn() + "_" + g) != null; },
+    saveChan: function (g, now) { LS.set("co_" + pn() + "_" + g, JSON.stringify(keep(now, this.chanOrder(g).map(String)))); this.dirty = 1; },
+    // the groups' names: 0 Live TV, 1 movies, 2 series
+    rk: function (t) { return t ? "vr_" + (t === 2 ? "s_" : "v_") + pn() : "gr_" + pn(); },
+    names: function (t) { return !t && !this.mine("gr") ? this.def.names || {} : LS.obj(this.rk(t), {}); },
+    rename: function (t, id, n) { var m = this.names(t), o = {}, k; for (k in m) o[k] = m[k]; if (n) o[id] = n; else delete o[id]; LS.set(this.rk(t), JSON.stringify(o)); this.dirty = 1; },
+    any: function () { var me = this; return ["gh", "ch", "go", "gs", "gr"].some(function (k) { return me.mine(k); }); },
+    // movies and series: moved and hidden the same way; a group the provider adds later comes hidden, at the end
+    vk: function (k, series) { return k + (series ? "_s_" : "_v_") + pn(); },
+    vHid: function (series) { return LS.obj(this.vk("vh", series), []); },
+    vSet: function (k, series, v) { LS.set(this.vk(k, series), JSON.stringify(v)); },
+    vod: function (series, cats, all) {
+      var me = this, o = LS.obj(me.vk("vo", series), []), pos = setOf(o), seen = LS.obj(me.vk("vk", series), null), late = LS.obj(me.vk("vl", series), []), hid = me.vHid(series), nm = me.names(series ? 2 : 1), ids = cats.map(idOf), sn, fresh, out;
+      if (cats.length > 3) {
+        if (!seen) me.vSet("vk", series, ids);
+        else {
+          sn = setOf(seen); fresh = ids.filter(function (v) { return !sn[v] && !pos[v]; });
+          if (fresh.length) { me.vSet("vk", series, seen.concat(fresh)); hid = hid.concat(fresh); me.vSet("vh", series, hid); if (!o.length) { late = late.concat(fresh); me.vSet("vl", series, late); } }
+        }
+        if (o.length) { fresh = ids.filter(function (v) { return !pos[v]; }); if (fresh.length) { o = o.concat(fresh); me.vSet("vo", series, o); hid = hid.concat(fresh); me.vSet("vh", series, hid); } }
+      }
+      if (!o.length && late.length) { sn = setOf(late); out = cats.filter(function (c) { return !sn[c.id]; }).concat(inOrder(cats.filter(function (c) { return sn[c.id]; }), late, idOf)); }
+      else out = inOrder(cats, o, idOf);
+      out = out.map(function (c) { return nm[c.id] ? { id: c.id, name: nm[c.id] } : c; });
+      if (all) return out; sn = setOf(hid); return out.filter(function (c) { return !sn[c.id]; });
+    },
+    saveVod: function (series, now) { var h = setOf(this.vHid(series)); this.vSet("vo", series, keep(now, LS.obj(this.vk("vo", series), []), function (id) { return !h[id]; })); },
+    reset: function () {
+      var me = this; ["gh", "ch", "go", "gs", "gr", "gsn"].forEach(function (k) { LS.del(k + "_" + pn()); }); wipe("co_" + pn() + "_");
+      [true, false].forEach(function (v) { ["vh", "vo", "vl", "vr"].forEach(function (k) { LS.del(me.vk(k, v)); }); }); this.dirty = 1; this.read();
+    },
+    /** every group, the hidden ones too, in the viewer's order */
+    all: function () { var nm = this.names(0); return inOrder(this.raw, this.whole(), idOf).map(function (g) { return { id: g.id, name: nm[g.id] || g.name, was: g.name, n: g.n, g: g }; }); },
+    /** the channels of any group, the hidden ones too, in the viewer's order */
+    chans: function (g) {
+      var a = g.ch, R = st.raw;
+      if (!a) { a = []; [R.h, R.f].forEach(function (h) { ((h || {}).streams || []).forEach(function (x) { if (String(x.category_id) === g.id) a.push({ id: Number(x.stream_id), name: tidy(x.name) }); }); }); }
+      return inOrder(a.slice(0), this.chanOrder(g.id), idOf);
+    }
+  };
+  /** the lists made again from what is already here, after the viewer changed something (no network) */
+  function again() { var R = st.raw; Arr.dirty = 0; if (R && R.c && R.s) try { arrange(R.c, R.s, R.d, R.h, R.f); } catch (e) { } }
+
+  // ------------------------------------------------------------------ a place for what is too big for localStorage
+  var DB = {
+    open: function (cb) {
+      var me = this, over = 0; function end(d) { if (!over) { over = 1; me.d = d; cb(d); } }
+      if (me.d) { cb(me.d); return; } setTimeout(function () { end(null); }, 2500);
+      try { var r = W.indexedDB.open("saudi", 1); r.onupgradeneeded = function () { r.result.createObjectStore("kv"); }; r.onsuccess = function () { end(r.result); }; r.onerror = function () { end(null); }; } catch (e) { end(null); }
+    },
+    get: function (k, cb) { this.open(function (d) { if (!d) { cb(null); return; } try { var q = d.transaction("kv").objectStore("kv").get(k); q.onsuccess = function () { cb(q.result || null); }; q.onerror = function () { cb(null); }; } catch (e) { cb(null); } }); },
+    set: function (k, v) { this.open(function (d) { if (d) try { d.transaction("kv", "readwrite").objectStore("kv").put(v, k); } catch (e) { } }); }
+  };
+
+  // ------------------------------------------------------------------ the provider's groups the playlist does not have
+  // (as NewGroups.kt): the TV asks the provider itself for its whole list every 6 hours and at every Reload; a group with
+  // channels the app does not have comes in at the END of the hidden ones, with a clean name and a flag. The relay is
+  // only asked where the provider is: it sends a question it does not know on to it.
+  var Fresh = {
+    busy: 0,
+    origin: function (cb) {
+      var p = st.pl, o = LS.obj("ng_origin_" + pn(), null), x, t, over = 0; if (o && o.f === p.server) { cb(o.o); return; }
+      function end(u) { if (over) return; over = 1; clearTimeout(t); var m = /^(https?:\/\/[^\/]+)\/player_api\.php/.exec(u || ""); if (m) LS.set("ng_origin_" + pn(), JSON.stringify({ o: m[1], f: p.server })); cb(m ? m[1] : ""); try { x.abort(); } catch (e) { } }
+      try { x = new XMLHttpRequest(); x.open("GET", api("where"), true); x.onreadystatechange = function () { if (x.readyState >= 2 && x.status) end(x.responseURL); else if (x.readyState === 4) end(""); }; x.onerror = function () { end(""); }; t = setTimeout(function () { end(""); }, 20000); x.send(); } catch (e) { end(""); }
+    },
+    ask: function (o, action, cb) { var p = st.pl; get(o + "/player_api.php?username=" + encodeURIComponent(p.user) + "&password=" + encodeURIComponent(p.pass) + "&action=" + action, cb, function () { cb(null); }, 120000); },
+    check: function (force) {
+      var me = this, p = st.pl, R = st.raw, k = "ng_t_" + pn(); if (me.busy || !R || !R.s || R.s.length < 20) return;
+      if (!force && Date.now() - (Number(LS.get(k)) || 0) < 6 * 3600000) return;
+      me.busy = 1; me.origin(function (o) {
+        if (!o || p !== st.pl) { me.busy = 0; return; }
+        LS.set(k, Date.now());
+        me.ask(o, "get_live_categories", function (c) { if (!c || !c.length || p !== st.pl) { me.busy = 0; return; } me.ask(o, "get_live_streams", function (l) { me.busy = 0; if (l && l.length && p === st.pl) try { me.take(c, l, force); } catch (e) { } }); });
+      });
+    },
+    take: function (cats, live, told) {
+      var R = st.raw, known = {}, names = {}, by = {}, order = [], hit = 0, i, x, id, c, n, was = LS.obj("ng_o_" + pn(), []), w = setOf(was), out = { cats: [], streams: [] }, sh = Arr.part("gs", Arr.def.shown), sn = LS.obj("gsn_" + pn(), []);
+      R.s.forEach(function (v) { known[v.stream_id] = 1; }); ((R.h || {}).streams || []).forEach(function (v) { known[v.stream_id] = 1; });
+      cats.forEach(function (v) { names[v.category_id] = String(v.category_name || ""); });
+      // one of the device's own new groups the viewer showed keeps that by name, for when the playlist carries it itself
+      sh.forEach(function (v) { if (v.indexOf("pv") === 0 && names[v.slice(2)]) { var q = nkey(groupName(names[v.slice(2)])); if (q.length >= 3 && sn.indexOf(q) < 0) sn.push(q); } }); if (sn.length) LS.set("gsn_" + pn(), JSON.stringify(sn));
+      for (i = 0; i < live.length; i++) {
+        x = live[i]; id = Number(x.stream_id); if (!id) continue; if (known[id]) { hit++; continue; }
+        n = String(x.name || ""); if (!n.replace(/\s/g, "") || /\u2736|\u22C6|^\s*#{3,}|#{3,}\s*$|^\s*[-=_]{4,}/.test(n)) continue;
+        c = String(x.category_id); if (/XXX|ADULT|\+18|18\+/i.test(names[c] || "")) continue;
+        if (!by[c]) { by[c] = []; order.push(c); } by[c].push([id, chan(n), x.stream_icon || ""]);
+      }
+      if (!hit && !order.length) return;   // an empty answer is trouble, not "nothing new"
+      // the groups keep the places they had; one the provider adds goes to the end
+      n = order.filter(function (v) { return !w[v]; }); order = was.filter(function (v) { return by[v]; }).concat(n); LS.set("ng_o_" + pn(), JSON.stringify(was.concat(n)));
+      order.forEach(function (v) { out.cats.push({ category_id: "pv" + v, category_name: groupName(names[v] || "Other") }); by[v].forEach(function (q) { out.streams.push({ stream_id: q[0], name: q[1], stream_icon: q[2], category_id: "pv" + v }); }); });
+      if (JSON.stringify(out) === JSON.stringify(R.f || {})) return;
+      R.f = out; DB.set("fresh_" + pn(), out); again(); if (told && n.length) toast(n.length + " new group" + (n.length > 1 ? "s" : "") + " in Hidden", 4000);
+    }
+  };
+  /** "USA: FUBO [PPV EVENTS]" -> the flag, "| FUBO PPV", like the groups above it */
+  function groupName(raw) {
+    var t = String(raw).replace(/[\u24E7\u00A7\u272A\u2605\u2606]/g, " ").replace(/\s+/g, " ").replace(/^ | $/g, ""), flag = "", m = /^\|?\s*([A-Za-z]{2,3})\s*[:|]\s*(.+)$/.exec(t), iso, u, i;
+    if (m) { iso = { USA: "US", UK: "GB", EN: "GB", UAE: "AE", KSA: "SA" }[m[1].toUpperCase()] || m[1].toUpperCase(); if (iso.length === 2 && m[1].toUpperCase() !== "AR") flag = str(0x1F1E6 + iso.charCodeAt(0) - 65) + str(0x1F1E6 + iso.charCodeAt(1) - 65); t = m[2]; }
+    t = t.replace(/\[\s*PPV\s*EVENTS?\s*]/i, " PPV ").replace(/\[\s*(\d{3,4}p|4K|UHD|FHD|HD|SD|HEVC|RAW|\d{2}\s*FPS)\s*]/ig, " ").replace(/[\[\]]/g, " ").replace(/\s+/g, " ").replace(/^ | $/g, "");
+    if (!flag) { u = t.toUpperCase(); for (i = 0; i < HINT.length && !flag; i++) if (HINT[i][0].test(u)) flag = HINT[i][1]; }
+    return (flag || "\uD83C\uDF10") + " | " + t.replace(/\bBEIN\b/, "beIN");
+  }
+  var HINT = [[/JORDAN|ROYA/, "\uD83C\uDDEF\uD83C\uDDF4"], [/LEBAN/, "\uD83C\uDDF1\uD83C\uDDE7"], [/EGYPT/, "\uD83C\uDDEA\uD83C\uDDEC"], [/IRAQ/, "\uD83C\uDDEE\uD83C\uDDF6"], [/SYRIA/, "\uD83C\uDDF8\uD83C\uDDFE"], [/QATAR|BEIN|ALKASS/, "\uD83C\uDDF6\uD83C\uDDE6"], [/UAE|EMIRAT|DUBAI|ABU DHABI/, "\uD83C\uDDE6\uD83C\uDDEA"],
+    [/SAUDI|KSA|MBC|SHAHID|\bSTC\b|\bSSC\b|ROTANA/, "\uD83C\uDDF8\uD83C\uDDE6"], [/KUWAIT/, "\uD83C\uDDF0\uD83C\uDDFC"], [/PALESTIN/, "\uD83C\uDDF5\uD83C\uDDF8"], [/MOROC|MAROC/, "\uD83C\uDDF2\uD83C\uDDE6"], [/OSN|NETFLIX|SHOOF|DISNEY|PRIME/, "\uD83D\uDD18"], [/NEWS|\u0623\u062E\u0628\u0627\u0631|\u0627\u062E\u0628\u0627\u0631/, "\uD83D\uDCF0"],
+    [/KIDS|CARTOON|\u0623\u0637\u0641\u0627\u0644/, "\uD83E\uDDF8"], [/QURAN|ISLAM|\u0642\u0631\u0622\u0646/, "\uD83D\uDD4C"], [/MOVIE|CINEMA|\u0627\u0641\u0644\u0627\u0645|\u0623\u0641\u0644\u0627\u0645/, "\uD83C\uDFAC"], [/PPV|UFC|BOXING|FIGHT|EVENT/, "\uD83D\uDD25"], [/SPORT|SOCCER|FOOTBALL|LEAGUE|\u0631\u064A\u0627\u0636/, "\u26BD"]];
+  function chan(n) { return n.replace(/[\u24E7\u00A7]/g, "").replace(/\s*\[(\d{3,4}p|4K|UHD|FHD|HD|SD)]\s*$/i, "").replace(/\s+/g, " ").replace(/^ | $/g, ""); }
+
   // ------------------------------------------------------------------ the channels, in the same order as on Android
   var loading = null;
   function load(ok, bad) {
-    if (st.groups) { ok(); return; }
+    if (st.groups) { if (Arr.dirty) again(); ok(); return; }
     if (loading) { loading.push([ok, bad]); return; }
     loading = [[ok, bad]];
-    var p = st.pl, left = 4, R = {}, dir = RAW + "xtream/" + encodeURIComponent(p.name) + "/";
+    var p = st.pl, left = 5, R = {}, dir = RAW + "xtream/" + encodeURIComponent(p.name) + "/";
     function done() {
       if (--left) return;
       var l = loading; loading = null; var good = false, i;
       if (p !== st.pl) { for (i = 0; i < l.length; i++) load(l[i][0], l[i][1]); return; }
-      if (R.c && R.s && R.s.length) { try { arrange(R.c, R.s, R.d, R.h); good = st.groups && st.groups.length > 0; } catch (e) { R.e = "list: " + e.message; st.groups = null; } }
+      if (R.c && R.s && R.s.length) { try { arrange(R.c, R.s, R.d, R.h, R.f); good = st.groups && st.groups.length > 0; st.raw = R; Arr.dirty = 0; setTimeout(function () { Fresh.check(Fresh.now); Fresh.now = 0; }, Fresh.now ? 300 : 9000); } catch (e) { R.e = "list: " + e.message; st.groups = null; } }
       for (i = 0; i < l.length; i++) if (good) l[i][0](); else if (l[i][1]) l[i][1](R.e || "no channels");
     }
     function own(action, file, k) {
       function raw(why) { if (!p.name) { R.e = why; done(); return; } get(dir + file, function (v) { R[k] = v; done(); }, function (e) { R.e = why || e; done(); }, 40000); }
       get(api(action), function (v) { if (v && v.length) { R[k] = v; done(); } else raw("empty list"); }, raw, 40000);
     }
+    DB.get("fresh_" + pn(), function (v) { R.f = v; done(); });
     own("get_live_categories", "live_categories.json", "c"); own("get_live_streams", "live_streams.json", "s");
     if (p.name) { get(dir + "owner_arrange.json", function (v) { R.d = v; done(); }, done, 20000); get(dir + "hidden_live.json", function (v) { R.h = v; done(); }, done, 40000); } else { done(); done(); }
   }
@@ -360,11 +514,9 @@
     var n = {}, w, most = 0; names.forEach(function (t) { var o = {}; t.split(/[^a-z0-9\u0600-\u06ff+&']+/).forEach(function (q) { if (q.length > 1 && !/^(?:the|al|tv|news|live|sports?|channel|event|movies?|cinema|plus|east|west|hd|usa?|uk|city|new|los|san|st)$/.test(q)) o[q] = 1; }); for (w in o) n[w] = (n[w] || 0) + 1; });
     for (w in n) most = Math.max(most, n[w]); return most >= names.length * .7;
   }
-  function arrange(cats, streams, def, hid) {
+  function arrange(cats, streams, def, hid, more2) {
     var map = {}, order = [], extras = [], all = [], ids = {}, dh = {}, i, j, k, g, x, c;
-    def = def || {}; hid = hid || {};
-    function set(a) { var o = {}; (a || []).forEach(function (v) { o[v] = 1; }); return o; }
-    var dHid = set(def.hidden), dShow = set(def.shown), dEvery = set(def.everyone), dCh = set(def.hidden_channels), names = def.names || {};
+    hid = hid || {}; Arr.def = def || {}; Arr.dh = dh; Arr.name = {}; Arr.read(); var names = Arr.names(0);
     for (i = 0; i < cats.length; i++) {
       var id = String(cats[i].category_id), nm = String(cats[i].category_name || "").replace(/^\s+|\s+$/g, ""), ex = /^91\d\d$/.test(id);
       if (!id || map[id]) continue;
@@ -385,34 +537,32 @@
       slot.sort(function (a, b) { return a.s - b.s || a.i - b.i; });
       g.ch = slot.map(function (v, n) { v.c.num = nums[n]; return v.c; });
     }
-    // the provider's groups that come hidden: only those the owner shows to everyone
-    var more = 0, hc = hid.cats || [], hs = hid.streams || [];
-    for (i = 0; i < hc.length; i++) { x = String(hc[i].category_id); if (map[x]) continue; g = map[x] = { id: x, name: String(hc[i].category_name || ""), ch: [] }; dh[x] = 1; order.push(g); }
-    for (i = 0; i < hs.length; i++) {
-      x = hs[i]; k = Number(x.stream_id); more++; g = map[x.category_id]; if (!g || !k || ids[k]) continue;
-      if (dh[g.id] && !dShow[g.id] && !dEvery[g.id]) continue;
-      c = { id: k, num: all.length + more, name: tidy(x.name), logo: x.stream_icon || "", g: g.id, url: x.url || "" }; ids[k] = c; g.ch.push(c);
-    }
+    // the provider's groups that come hidden (the playlist's own file, then those this TV found itself): the channels are
+    // only made for the ones that are shown
+    var more = 0, mine = {}, shut = {}; for (k in map) mine[map[k].id] = Arr.name[map[k].id] = map[k].name;
+    [hid, more2 || {}].forEach(function (h) {
+      (h.cats || []).forEach(function (v) { var q = String(v.category_id); if (map[q]) return; g = map[q] = { id: q, name: String(v.category_name || ""), ch: [], n: 0 }; dh[q] = 1; Arr.name[q] = g.name; order.push(g); });
+      (h.streams || []).forEach(function (v) {
+        var n = Number(v.stream_id), o = map[v.category_id]; more++; if (!o || !n || ids[n]) return;
+        if (dh[o.id]) { if (shut[o.id] == null) shut[o.id] = Arr.isHidden(o.id) ? 1 : 0; o.n++; if (shut[o.id]) return; }
+        c = { id: n, num: all.length + more, name: tidy(v.name), logo: v.stream_icon || "", g: o.id, url: v.url || "" }; ids[n] = c; o.ch.push(c);
+      });
+    });
     extras.forEach(function (e) { order.push(e); dh[e.id] = 1; });
     (hid.copies || []).forEach(function (v) { var a = ids[v.stream_id], b = map[v.category_id]; if (a && b && b.ch.indexOf(a) < 0) b.ch.splice(clamp((Number(v.pos) || 1) - 1, 0, b.ch.length), 0, a); });
-    // the owner's order; a group he never moved keeps its place among the others
-    function sort(a, o, key) {
-      var pos = {}, known, n = 0; (o || []).forEach(function (v, q) { pos[v] = q; });
-      known = a.filter(function (v) { return pos[key(v)] != null; }); if (!known.length) return a;
-      known.sort(function (p, q) { return pos[key(p)] - pos[key(q)]; });
-      return a.map(function (v) { return pos[key(v)] != null ? known[n++] : v; });
-    }
-    order = sort(order.filter(function (v) { return v.ch.length; }), def.order, function (v) { return v.id; });
-    order = order.filter(function (v) { return !(dHid[v.id] || dh[v.id] && !dShow[v.id] && !dEvery[v.id]); });
+    // every group as it came, for the arranging screen; then the viewer's order (else the owner's): a group nobody moved
+    // keeps its place among the others
+    order = order.filter(function (v) { return v.ch.length || v.n; });
+    Arr.raw = order.map(function (v) { return { id: v.id, name: v.name, n: v.ch.length || v.n, ch: shut[v.id] ? null : v.ch }; });
+    order = inOrder(order, Arr.whole(), idOf).filter(function (v) { return v.ch.length && !Arr.isHidden(v.id); });
     order.forEach(function (v) {
-      var o = (def.channel_order || {})[v.id]; if (o) v.ch = sort(v.ch, o, function (q) { return String(q.id); });
-      v.ch = v.ch.filter(function (q) { return !dCh[q.id]; }); if (names[v.id]) v.name = names[v.id];
+      v.ch = inOrder(v.ch, Arr.chanOrder(v.id), idOf).filter(function (q) { return !Arr.hc[q.id]; }); if (names[v.id]) v.name = names[v.id];
     });
     order = order.filter(function (v) { return v.ch.length; });
     (hid.copies || []).forEach(function (v) {
       if (!v.before) return;
       order.forEach(function (o) {
-        if (o.id !== String(v.category_id) || (def.channel_order || {})[o.id]) return;
+        if (o.id !== String(v.category_id) || Arr.ownChan(o.id) || (Arr.def.channel_order || {})[o.id]) return;
         var a = -1, b = -1; o.ch.forEach(function (q, n) { if (q.id === Number(v.stream_id)) a = n; }); if (a < 0) return;
         var m = o.ch.splice(a, 1)[0]; o.ch.forEach(function (q, n) { if (q.id === Number(v.before)) b = n; }); o.ch.splice(b < 0 ? a : b, 0, m);
       });
@@ -703,6 +853,10 @@
     reload: "M17.65,6.35C16.2,4.9 14.21,4 12,4c-4.42,0 -7.99,3.58 -7.99,8s3.57,8 7.99,8c3.73,0 6.84,-2.55 7.73,-6h-2.08c-0.82,2.33 -3.04,4 -5.65,4 -3.31,0 -6,-2.69 -6,-6s2.69,-6 6,-6c1.66,0 3.14,0.69 4.22,1.78L13,11h7V4l-2.35,2.35z",
     star: "M12,17.27L18.18,21l-1.64,-7.03L22,9.24l-7.19,-0.61L12,2 9.19,8.63 2,9.24l5.46,4.73L5.82,21z",
     gear: "M19.14,12.94c0.04,-0.3 0.06,-0.61 0.06,-0.94c0,-0.32 -0.02,-0.64 -0.07,-0.94l2.03,-1.58c0.18,-0.14 0.23,-0.41 0.12,-0.61l-1.92,-3.32c-0.12,-0.22 -0.37,-0.29 -0.59,-0.22l-2.39,0.96c-0.5,-0.38 -1.03,-0.7 -1.62,-0.94L14.4,2.81c-0.04,-0.24 -0.24,-0.41 -0.48,-0.41h-3.84c-0.24,0 -0.43,0.17 -0.47,0.41L9.25,5.35C8.66,5.59 8.12,5.92 7.63,6.29L5.24,5.33c-0.22,-0.08 -0.47,0 -0.59,0.22L2.74,8.87C2.62,9.08 2.66,9.34 2.86,9.48l2.03,1.58C4.84,11.36 4.8,11.69 4.8,12s0.02,0.64 0.07,0.94l-2.03,1.58c-0.18,0.14 -0.23,0.41 -0.12,0.61l1.92,3.32c0.12,0.22 0.37,0.29 0.59,0.22l2.39,-0.96c0.5,0.38 1.03,0.7 1.62,0.94l0.36,2.54c0.05,0.24 0.24,0.41 0.48,0.41h3.84c0.24,0 0.44,-0.17 0.47,-0.41l0.36,-2.54c0.59,-0.24 1.13,-0.56 1.62,-0.94l2.39,0.96c0.22,0.08 0.47,0 0.59,-0.22l1.92,-3.32c0.12,-0.22 0.07,-0.47 -0.12,-0.61L19.14,12.94zM12,15.6c-1.98,0 -3.6,-1.62 -3.6,-3.6s1.62,-3.6 3.6,-3.6s3.6,1.62 3.6,3.6S13.98,15.6 12,15.6z",
+    eye: "M12,4.5C7,4.5 2.73,7.61 1,12c1.73,4.39 6,7.5 11,7.5s9.27,-3.11 11,-7.5c-1.73,-4.39 -6,-7.5 -11,-7.5zM12,17c-2.76,0 -5,-2.24 -5,-5s2.24,-5 5,-5 5,2.24 5,5 -2.24,5 -5,5zM12,9c-1.66,0 -3,1.34 -3,3s1.34,3 3,3 3,-1.34 3,-3 -1.34,-3 -3,-3z",
+    off: "M12,7c2.76,0 5,2.24 5,5 0,0.65 -0.13,1.26 -0.36,1.83l2.92,2.92c1.51,-1.26 2.7,-2.89 3.43,-4.75 -1.73,-4.39 -6,-7.5 -11,-7.5 -1.4,0 -2.74,0.25 -3.98,0.7l2.16,2.16C10.74,7.13 11.35,7 12,7zM2,4.27l2.28,2.28 0.46,0.46C3.08,8.3 1.78,10.02 1,12c1.73,4.39 6,7.5 11,7.5 1.55,0 3.03,-0.3 4.38,-0.84l0.42,0.42L19.73,22 21,20.73 3.27,3 2,4.27zM7.53,9.8l1.55,1.55c-0.05,0.21 -0.08,0.43 -0.08,0.65 0,1.66 1.34,3 3,3 0.22,0 0.44,-0.03 0.65,-0.08l1.55,1.55c-0.67,0.33 -1.41,0.53 -2.2,0.53 -2.76,0 -5,-2.24 -5,-5 0,-0.79 0.2,-1.53 0.53,-2.2z",
+    check: "M9,16.17L4.83,12l-1.42,1.41L9,19 21,7l-1.41,-1.41z",
+    move: "M16,17.01V10h-2v7.01h-3L15,21l4,-3.99h-3zM9,3L5,6.99h3V14h2V6.99h3L9,3z",
     info: "M12,2C6.48,2 2,6.48 2,12s4.48,10 10,10 10,-4.48 10,-10S17.52,2 12,2zM13,17h-2v-6h2v6zM13,9h-2V7h2v2z"
   };
   function icon(n, px) { return '<svg width="' + px + '" height="' + px + '" viewBox="0 0 24 24"><path d="' + IC[n] + '"/></svg>'; }
@@ -757,7 +911,7 @@
     byeT = Date.now(); toast("Press Back again to exit", 2800);
   }
   function reload() {
-    toast("Reloading\u2026", 20000); st.groups = null; V.cats = {}; V.items = {}; G.got = {}; G.map = {}; G.n = 0;
+    toast("Reloading\u2026", 20000); st.groups = null; Fresh.now = 1; V.cats = {}; V.items = {}; G.got = {}; G.map = {}; G.n = 0;
     activate(function (ok, why) { if (!ok) { toast("Could not reach the server: " + why); return; } load(function () { toast(st.groups.length + " groups  \u00B7  " + st.all.length + " channels"); drawHome(); }, function (e) { toast("Could not load the channels: " + e); }); });
   }
   function playlists() {
@@ -772,7 +926,7 @@
   }
 
   // ------------------------------------------------------------------ Settings (owner, 27 Dec 2026: "why is there no settings at all?")
-  function sw(k) { return LS.get("set_" + k) === "1"; }
+  function sw(k) { var v = LS.get("set_" + k); return v === "1" || v == null && k === "clock"; }   // the clock is on by itself, as on Android
   var Z = { nav: null, list: null, s: 0, zone: "nav", last: {}, a: [] };
   function turn(k) { LS.set("set_" + k, sw(k) ? "0" : "1"); drawSet(); clocks(); }
   function count(c) { var n = 0, w = "done_" + pn() + "_" + c; for (var i = 0; i < localStorage.length; i++) if (localStorage.key(i).indexOf(w) === 0) n++; return n; }
@@ -800,7 +954,8 @@
     ["Live TV", [
       ["Start on the last channel", "The app opens on the channel that was on, full screen", function () { turn("open_last"); }, sw("open_last")],
       ["Channel change with \u25B2 / \u25BC", sw("zap_invert") ? "\u25B2 previous  \u00B7  \u25BC next" : "\u25B2 next  \u00B7  \u25BC previous", function () { turn("zap_invert"); }],
-      ["Clock on the picture", "In the corner while a channel is full screen", function () { turn("clock"); }, sw("clock")]]],
+      ["Clock on the picture", "In the corner while a channel is full screen", function () { turn("clock"); }, sw("clock")],
+      ["Arrange groups and channels", Arr.any() ? "Your own order  \u00B7  hidden by you: groups " + Object.keys(Arr.hg || {}).length + ", channels " + Object.keys(Arr.hc || {}).length : "Live TV, Movies and Series: move or hide groups and channels; the provider's new ones are in Hidden", openArr]]],
     ["Movies and Series", [
       ["Clear Continue watching", gm + ge ? gm + " movies  \u00B7  " + ge + " series" : "Nothing started", gm + ge ? function () { menu("Clear Continue watching", [{ t: "Movies  (" + gm + ")", c: "m" }, { t: "Series  (" + ge + ")", c: "e" }, { t: "Both", c: "" }, { t: "Cancel" }], function (m) { menuOff(); if (m.c != null) { clearGo(m.c); Sync.soon(2000); drawSet(); } }, 3); } : null],
       ["Clear watched movies", dm ? dm + " watched to the end  \u00B7  their \u2713 goes" : "None watched to the end", dm ? function () { sure("Clear watched movies?", function () { clearDone("m", "Watched movies"); }); } : null],
@@ -844,6 +999,97 @@
     else if (k === "left" || k === "back") { Z.zone = "nav"; Z.nav.focus = true; Z.list.focus = false; Z.nav.draw(); Z.list.draw(); }
     else if (k === "ok") { var r = Z.list.at(); if (r && r[2]) r[2](); }
   }
+
+  // ------------------------------------------------------------------ Arrange (as ArrangeActivity.kt)
+  // Live TV / Movies / Series on top; the groups on the left, the hidden ones after the shown ones; the channels of the
+  // group on the right. OK on a channel hides or shows it; hold OK picks a group or a channel up and the arrows carry it.
+  var X = { t: 0, z: "g", gs: [], cs: [], open: null, mv: "", gl: null, cl: null, vh: {} };
+  function openArr() {
+    Player.stop(); Now.stop(); show("arr"); X.z = "g"; X.mv = "";
+    if (!X.gl) {
+      X.gl = new List(S.xg, 72, 12, xRow, function (e, it, k) { xPaint(e, xHid(it.id), X.mv === "g" && k === X.gl.sel, it.name, it.n == null ? "" : it.n + (it.hc ? "  \u00B7  " + it.hc + " hidden" : ""), X.open && X.open.id === it.id); }, 1);
+      X.cl = new List(S.xc, 72, 11, xRow, function (e, it, k) { xPaint(e, !!Arr.hc[it.id], X.mv === "c" && k === X.cl.sel, (k + 1) + ".  " + it.name, "", false, 1); }, 1);
+    }
+    xTab(X.t);
+  }
+  function xRow(e) { e.ic = el("div", "ic", e); e.nm = el("div", "nm", e); e.pg = el("div", "pg", e); }
+  function xPaint(e, off, up, name, more, act, chan) {
+    var i = up ? "move" : off ? "off" : chan ? "check" : "eye"; if (e._i !== i) { e._i = i; e.ic.innerHTML = icon(i, 34); }
+    on(e, "off", off && !up); on(e, "up", up); on(e, "act", act); if (e._n !== name) { e._n = name; e.nm.innerHTML = nice(name); } e.pg.textContent = more;
+  }
+  function xHid(id) { return X.t ? !!X.vh[id] : Arr.isHidden(id); }
+  function xTab(t) {
+    X.t = t; X.open = null; X.gs = []; X.cs = []; X.mv = ""; xTabs(); X.gl.focus = X.z === "g"; X.cl.focus = false; X.gl.set([], 0); X.cl.set([], 0); S.xt.textContent = "Loading\u2026";
+    function ready(a) {
+      if (cur !== "arr" || X.t !== t) return; if (t) X.vh = setOf(Arr.vHid(t === 2));
+      // the shown groups first, the hidden ones after them, each part in its order
+      X.gs = a.filter(function (g) { return !xHid(g.id); }).concat(a.filter(function (g) { return xHid(g.id); })); if (!t) X.gs.forEach(xCount);
+      X.gl.set(X.gs, 0); xTabs(); S.xt.textContent = t ? "Groups of " + (t === 2 ? "series" : "movies") + ": move, hide or rename them" : "OK on a group shows its channels here";
+      if (!a.length) S.xt.textContent = "Nothing here";
+    }
+    function bad(e) { if (cur === "arr" && X.t === t) S.xt.textContent = "Could not load the groups  (" + e + ")"; }
+    if (!t) load(function () { if (Arr.dirty) again(); ready(Arr.all()); }, bad);
+    else { var k = pn() + (t === 2 ? "_s" : "_m"); if (V.cats[k]) ready(Arr.vod(t === 2, V.cats[k], true)); else vcats(t === 2, function (a) { V.cats[k] = a; ready(Arr.vod(t === 2, a, true)); }, bad); }
+  }
+  function xCount(g) { g.hc = g.g.ch ? g.g.ch.filter(function (c) { return Arr.hc[c.id]; }).length : 0; }
+  function xTabs() {
+    var h = "", n = X.gs.filter(function (g) { return xHid(g.id); }).length; ["Live TV", "Movies", "Series", "Hidden" + (n ? "  (" + n + ")" : ""), "Reset"].forEach(function (n, i) { h += '<div class="btn' + (X.z === "tabs" && X.tb === i ? " sel" : "") + (i === X.t ? " act" : "") + '" data-i="' + i + '">' + n + "</div>"; }); S.xtabs.innerHTML = h;
+  }
+  function xZone(z) { X.z = z; if (z === "tabs") X.tb = X.t; X.gl.focus = z === "g"; X.cl.focus = z === "c"; xTabs(); X.gl.draw(); X.cl.draw(); }
+  function xChans(stay) {
+    var it = X.gl.at(); if (!it) return; if (X.t) { xGroupMenu(); return; }
+    X.open = it; X.cs = Arr.chans(it.g); S.xt.innerHTML = nice(it.name) + "  \u00B7  " + X.cs.length + " channels"; X.cl.set(X.cs, 0); if (!stay && X.cs.length) xZone("c"); else X.gl.draw();
+  }
+  function xSave(what) { if (what === "c") Arr.saveChan(X.open.id, X.cs.map(idOf)); else if (X.t) Arr.saveVod(X.t === 2, X.gs.map(idOf)); else Arr.saveOrder(X.gs.map(idOf)); }
+  /** carries the row the remote stands on to another place */
+  function xCarry(l, a, to) { var from = l.sel; to = clamp(to, 0, a.length - 1); if (to === from) return; a.splice(to, 0, a.splice(from, 1)[0]); l.items = a; l.sel = to; l.fit(Math.abs(to - from) > 1); }
+  function xPick(what) { X.mv = what; (what === "g" ? X.gl : X.cl).draw(); toast("Picked up  \u2014  \u25B2\u25BC one place  \u00B7  \u25C4\u25BA ten places  \u00B7  OK to drop", 6000); }
+  function xDrop() { if (!X.mv) return; var w = X.mv; X.mv = ""; xSave(w); (w === "g" ? X.gl : X.cl).draw(); toast("Dropped here", 1500); }
+  function xGroupMenu() {
+    var it = X.gl.at(), off, k; if (!it) return; off = xHid(it.id);
+    menu(it.name, [{ t: "Move   \u25B2\u25BC", d: "mv" }, { t: "Move to the top", d: "top" }, { t: "Move to the end", d: "end" }, { t: off ? "Show this group" : "Hide this group", d: "hide" }, { t: "Rename", d: "name" }, { t: "Flag or emoji", d: "emo" }], function (m) {
+      menuOff();
+      if (m.d === "mv") xPick("g"); else if (m.d === "top" || m.d === "end") { xCarry(X.gl, X.gs, m.d === "top" ? 0 : X.gs.length - 1); X.gl.fit(true); xSave("g"); }
+      else if (m.d === "hide") { if (X.t) { X.vh[it.id] = off ? 0 : 1; Arr.vSet("vh", X.t === 2, Object.keys(X.vh).filter(function (v) { return X.vh[v]; })); } else Arr.setHidden(it.id, !off); X.gl.draw(); xTabs(); toast(off ? "Shown" : "Hidden", 1500); }
+      else if (m.d === "name") ask("Rename the group  (empty = the name it came with)", it.name, function (v) { xName(it, v); });
+      else menu("In front of the name", EMOS.map(function (v) { return { t: v, h: '<span style="font-size:40px">' + nice(v) + "</span>", v: v }; }), function (q) { menuOff(); xName(it, q.v + " | " + it.name.replace(/^[^|]{1,14}\|\s*/, "").replace(/^[\s\u2000-\u2BFF\uD83C-\uD83E\uDC00-\uDFFF]+/, "")); }, 0);
+    }, 0);
+  }
+  function xName(it, v) {
+    var was = it.was || (V.cats[pn() + (X.t === 2 ? "_s" : "_m")] || []).filter(function (c) { return c.id === it.id; }).map(function (c) { return c.name; })[0] || it.name;
+    Arr.rename(X.t, it.id, v && v !== was ? v : ""); it.name = v || was; X.gl.draw(); if (X.open === it) S.xt.innerHTML = nice(it.name) + "  \u00B7  " + X.cs.length + " channels";
+  }
+  function xChanMenu() {
+    var c = X.cl.at(), off; if (!c) return; off = !!Arr.hc[c.id];
+    menu(c.name, [{ t: "Move   \u25B2\u25BC", d: "mv" }, { t: "Move to the top", d: "top" }, { t: "Move to the end", d: "end" }, { t: off ? "Show this channel" : "Hide this channel", d: "hide" }], function (m) {
+      menuOff(); if (m.d === "mv") xPick("c"); else if (m.d === "hide") xFlip(); else { xCarry(X.cl, X.cs, m.d === "top" ? 0 : X.cs.length - 1); X.cl.fit(true); xSave("c"); }
+    }, 0);
+  }
+  function xFlip() { var c = X.cl.at(); if (!c) return; Arr.setChan(c.id, !Arr.hc[c.id]); xCount(X.open); X.cl.draw(); X.gl.draw(); }
+  function xToHidden() { var i = -1; X.gs.forEach(function (g, k) { if (i < 0 && xHid(g.id)) i = k; }); if (i < 0) { toast("Nothing is hidden"); return; } X.gl.sel = i; xZone("g"); X.gl.top = i; X.gl.fit(); }
+  function xReset() {
+    menu("Reset the order?", [{ t: "Yes, everything as it came", d: 1 }, { t: "Cancel" }], function (m) { menuOff(); if (m.d) { Arr.reset(); again(); toast("The playlist's own order"); X.z = "g"; xTab(X.t); } }, 1);
+  }
+  function closeArr() { xDrop(); if (Arr.dirty) again(); openSet(); Z.zone = "rows"; Z.nav.focus = false; Z.list.focus = true; Z.nav.draw(); Z.list.draw(); }
+  function keyArr(k) {
+    var l = X.z === "c" ? X.cl : X.gl, d = { up: -1, down: 1, left: -10, right: 10, chup: -10, chdown: 10, rew: -10, ff: 10 }[k];
+    if (X.mv) { if (d) xCarry(l, X.mv === "g" ? X.gs : X.cs, l.sel + d); else if (k === "ok" || k === "back" || k === "hold") xDrop(); return; }
+    if (k === "exit") { if (Arr.dirty) again(); home(); return; }
+    if (X.z === "tabs") {
+      if (k === "left" || k === "right") { X.tb = clamp(X.tb + (k === "left" ? -1 : 1), 0, 4); xTabs(); }
+      else if (k === "ok" || k === "down") { if (X.tb < 3 && X.tb !== X.t) { X.z = "g"; xTab(X.tb); } else if (X.tb === 3) xToHidden(); else if (X.tb === 4 && k === "ok") xReset(); else if (X.gs.length) xZone("g"); }
+      else if (k === "back") closeArr();
+      return;
+    }
+    if (k === "up" && l.sel === 0) xZone("tabs"); else if (k === "up" || k === "down") l.move(d);
+    else if (k === "chup" || k === "chdown" || k === "ff" || k === "rew") l.move(d);
+    else if (X.z === "g") {
+      if (k === "left") { l.sel = l.sel ? 0 : l.items.length - 1; l.fit(); } else if (k === "ok" || k === "right" && !X.t) xChans(); else if (k === "hold" || k === "tools" || k === "info") xGroupMenu(); else if (k === "back") closeArr();
+    }
+    else if (k === "ok") xFlip(); else if (k === "hold" || k === "tools" || k === "info") xChanMenu(); else if (k === "left" || k === "back") xZone("g");
+  }
+  var EMOS = ("\uD83C\uDDEF\uD83C\uDDF4 \uD83C\uDDF8\uD83C\uDDE6 \uD83C\uDDE6\uD83C\uDDEA \uD83C\uDDF6\uD83C\uDDE6 \uD83C\uDDF0\uD83C\uDDFC \uD83C\uDDE7\uD83C\uDDED \uD83C\uDDF4\uD83C\uDDF2 \uD83C\uDDEA\uD83C\uDDEC \uD83C\uDDF1\uD83C\uDDE7 \uD83C\uDDF5\uD83C\uDDF8 \uD83C\uDDF8\uD83C\uDDFE \uD83C\uDDEE\uD83C\uDDF6 \uD83C\uDDFE\uD83C\uDDEA \uD83C\uDDF2\uD83C\uDDE6 \uD83C\uDDE9\uD83C\uDDFF \uD83C\uDDF9\uD83C\uDDF3 \uD83C\uDDF9\uD83C\uDDF7 \uD83C\uDDFA\uD83C\uDDF2 \uD83C\uDDE8\uD83C\uDDE6 \uD83C\uDDEC\uD83C\uDDE7 \uD83C\uDDEB\uD83C\uDDF7 \uD83C\uDDE9\uD83C\uDDEA \uD83C\uDDEA\uD83C\uDDF8 \uD83C\uDDEE\uD83C\uDDF9 \uD83C\uDDF5\uD83C\uDDF9 \uD83C\uDDE6\uD83C\uDDFA \uD83C\uDDF2\uD83C\uDDFD " +
+    "\uD83C\uDF0D \uD83D\uDD25 \u2B50 \uD83D\uDCF0 \u26BD \uD83C\uDFC0 \uD83C\uDFC8 \u26BE \uD83C\uDFBE \uD83E\uDD4A \uD83C\uDFCE \uD83C\uDFAC \uD83D\uDCFA \uD83E\uDDF8 \uD83D\uDD4C \uD83C\uDFB5 \uD83C\uDF7F \uD83D\uDC51 \uD83D\uDC8E \u2705").split(" ");
 
   // ------------------------------------------------------------------ side panel and typing
   var M = { list: null, cb: null };
@@ -1110,15 +1356,16 @@
     if (!V.cl) V.cl = new List(S.cbox, 86, 10, mkRow, function (e, it) { on(e, "act", V.cat && it.id === V.cat.id); e.lg.style.display = "none"; if (e._n !== it.name) { e._n = it.name; e.nm.innerHTML = nice(it.name); e.nm.setAttribute("dir", way(it.name)); } }, 1);
     V.cl.set([], 0); var k = vkey();
     function ready(a) {
-      if (cur !== "vod" || k !== vkey()) return; V.cats[k] = a; var list = [{ id: "find", name: "\uD83D\uDD0D  Search" }, { id: "go", name: "Continue watching" }, { id: "fav", name: "\u2605  Favorites" }].concat(a), w = LS.get("vcat_" + k), s = 3;
+      if (cur !== "vod" || k !== vkey()) return; V.cats[k] = a; a = Arr.vod(series, a); var list = [{ id: "find", name: "\uD83D\uDD0D  Search" }, { id: "go", name: "Continue watching" }, { id: "fav", name: "\u2605  Favorites" }].concat(a), w = LS.get("vcat_" + k), s = 3;
       // opens as on Android: Continue watching when there is something to go on with, else Favorites, else the group seen last
       if (V.want === "fav") { s = 2; V.want = ""; } else if (going().length) s = 1; else if (LS.obj(vfk(series), []).length) s = 2; else list.forEach(function (c, i) { if (c.id === w) s = i; });
       V.cl.focus = true; V.cl.set(list, Math.min(s, list.length - 1)); pickCat(V.cl.at());
     }
     Sync.soon(300);
     if (V.cats[k]) { ready(V.cats[k]); return; }
-    get(api(series ? "get_series_categories" : "get_vod_categories"), function (a) { ready((a || []).map(function (c) { return { id: String(c.category_id), name: String(c.category_name || "") }; })); }, function (e) { if (cur === "vod") vmsg("Could not load the groups  (" + e + ")"); }, 40000);
+    vcats(series, ready, function (e) { if (cur === "vod") vmsg("Could not load the groups  (" + e + ")"); });
   }
+  function vcats(series, ok, bad) { get(api(series ? "get_series_categories" : "get_vod_categories"), function (a) { ok((a || []).map(function (c) { return { id: String(c.category_id), name: String(c.category_name || "") }; })); }, bad, 40000); }
   function hint() { S.vhint.textContent = V.focus !== "grid" ? "" : V.cat && V.cat.id === "go" ? "OK  resume      Hold OK  remove and more" : "Hold OK  \u2605 Favorite"; }
   /** Continue watching of this side, as the grid shows it */
   function going() { var c = V.series ? "e" : "m"; return places().filter(function (y) { return String(y.k).charAt(0) === c; }).map(function (y) { return { k: y.k, n: y.t, p: y.p, y: y }; }); }
@@ -1380,7 +1627,7 @@
   var KEYS = { 37: "left", 38: "up", 39: "right", 40: "down", 13: "ok", 10009: "back", 27: "back", 8: "back", 10182: "exit", 415: "play", 19: "pause", 10252: "playpause", 179: "playpause", 413: "stop", 417: "ff", 412: "rew", 427: "chup", 428: "chdown", 33: "chup", 34: "chdown", 10073: "list", 457: "info", 403: "red", 404: "green", 405: "yellow", 406: "blue", 10225: "search", 10135: "tools", 10133: "tools" };
   function go(k, n) {
     if (menuOn()) { if (k) keyMenu(k); return; }
-    if (cur === "home") keyHome(k); else if (cur === "live") keyLive(k, n); else if (cur === "vod") keyVod(k); else if (cur === "info") keyInfo(k); else if (cur === "film") keyFilm(k); else if (cur === "set") keySet(k);
+    if (cur === "home") keyHome(k); else if (cur === "live") keyLive(k, n); else if (cur === "vod") keyVod(k); else if (cur === "info") keyInfo(k); else if (cur === "film") keyFilm(k); else if (cur === "set") keySet(k); else if (cur === "arr") keyArr(k);
     else if (cur === "setup" && (k === "back" || k === "exit")) bye(k === "exit"); else if (cur === "setup" && k === "ok") activate();
   }
   var okAt = 0, okT = 0;
@@ -1406,8 +1653,9 @@
     D.addEventListener("click", function (e) {
       var n = e.target; while (n && n !== D) {
         if (n.className && String(n.className).indexOf("tile") >= 0) { H.r = Number(n.getAttribute("data-r")); H.c = Number(n.getAttribute("data-c")); litHome(); go("ok"); return; }
-        var l = [[M.list, menuOn()], [L.list, cur === "live"], [V.cl, cur === "vod"], [I.el, cur === "info"], [Z.nav, cur === "set"], [Z.list, cur === "set"]];
-        for (var i = 0; i < l.length; i++) if (l[i][0] && l[i][1]) { var q = l[i][0].r.indexOf(n); if (q >= 0) { var s = l[i][0].top + q; if (s < l[i][0].items.length) { if (l[i][0] === V.cl) { V.focus = "cats"; V.cl.focus = true; } if (l[i][0] === I.el) I.zone = "eps"; if (cur === "set") { Z.zone = l[i][0] === Z.nav ? "nav" : "rows"; Z.nav.focus = l[i][0] === Z.nav; Z.list.focus = !Z.nav.focus; } l[i][0].sel = s; l[i][0].fit(); if (l[i][0] === L.list) settle(); if (l[i][0] === Z.nav) { section(); Z.nav.draw(); return; } if (cur === "set") Z.nav.draw(); go("ok"); } return; } }
+        var l = [[M.list, menuOn()], [L.list, cur === "live"], [V.cl, cur === "vod"], [I.el, cur === "info"], [Z.nav, cur === "set"], [Z.list, cur === "set"], [X.gl, cur === "arr"], [X.cl, cur === "arr"]];
+        for (var i = 0; i < l.length; i++) if (l[i][0] && l[i][1]) { var q = l[i][0].r.indexOf(n); if (q >= 0) { var s = l[i][0].top + q; if (s < l[i][0].items.length) { if (l[i][0] === V.cl) { V.focus = "cats"; V.cl.focus = true; } if (l[i][0] === I.el) I.zone = "eps"; if (cur === "set") { Z.zone = l[i][0] === Z.nav ? "nav" : "rows"; Z.nav.focus = l[i][0] === Z.nav; Z.list.focus = !Z.nav.focus; } l[i][0].sel = s; l[i][0].fit(); if (l[i][0] === L.list) settle(); if (l[i][0] === Z.nav) { section(); Z.nav.draw(); return; } if (cur === "set") Z.nav.draw(); if (cur === "arr") { if (X.mv) return; xZone(l[i][0] === X.gl ? "g" : "c"); } go("ok"); } return; } }
+        if (cur === "arr" && n.parentNode === S.xtabs) { X.z = "tabs"; X.tb = Number(n.getAttribute("data-i")); if (X.tb < 3) { X.z = "g"; xTab(X.tb); } else if (X.tb === 3) xToHidden(); else { xTabs(); xReset(); } return; }
         q = V.cells.indexOf(n); if (cur === "vod" && q >= 0) { V.focus = "grid"; V.cl.focus = false; V.sel = V.top * COLS + q; V.cl.draw(); drawGrid(); go("ok"); return; }
         n = n.parentNode;
       }
@@ -1425,6 +1673,6 @@
     activate(); if (st.lists.length) post("/api/ping", { code: code(), off: false });
     W.SAUDI_OK = 1;   // the app keeps this copy (samsung/boot.js takes its own one when this did not come)
   }
-  if (T.expose) T.expose({ Sync: Sync, B: B, Z: Z, places: places, favs: favs, st: st, L: L, V: V, I: I, F: F, G: G, Player: Player, nice: nice, flat: flat, sha: sha, cur: function () { return cur; } });
+  if (T.expose) T.expose({ Arr: Arr, X: X, Fresh: Fresh, DB: DB, Sync: Sync, B: B, Z: Z, places: places, favs: favs, st: st, L: L, V: V, I: I, F: F, G: G, Player: Player, nice: nice, flat: flat, sha: sha, cur: function () { return cur; } });
   if (D.body) start(); else D.addEventListener("DOMContentLoaded", start);
 })();
