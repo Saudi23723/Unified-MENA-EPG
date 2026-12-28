@@ -6,7 +6,7 @@
   "use strict";
   if (window.SAUDI_ON) return;
   window.SAUDI_ON = 1;
-  var VER = "1.7.1", W = window, D = document, T = W.SAUDI_TEST || {};
+  var VER = "1.7.2", W = window, D = document, T = W.SAUDI_TEST || {};
   var SITE = T.site || "https://saudi1.1saifsaudi.workers.dev";
   var RAW = T.raw || "https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/main/";
   var DATA = T.data || "https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/xtream-data/";
@@ -485,6 +485,7 @@
     check: function (force) {
       var me = this, p = st.pl, R = st.raw, k = "ng_t_" + pn(); if (me.busy || !R || !R.s || R.s.length < 20) return;
       if (!force && Date.now() - (Number(LS.get(k)) || 0) < 6 * 3600000) return;
+      if (!force && (WL.on || Date.now() - keyAt < 20000)) { clearTimeout(me.later); me.later = setTimeout(function () { me.check(); }, 10000); return; }
       me.busy = 1; me.origin(function (o) {
         if (!o || p !== st.pl) { me.busy = 0; return; }
         LS.set(k, Date.now());
@@ -839,7 +840,8 @@
       /** what the picture and the sound are: {v: {Width, Height, fourCC}, a: {fourCC, channels, language}} */
       info: function () { var o = {}; if (state !== "playing" && state !== "paused") return o; if (!av) { if (v && v.videoWidth) o.v = { Width: v.videoWidth, Height: v.videoHeight }; return o; } try { av.getCurrentStreamInfo().forEach(function (x) { var i = {}; try { i = JSON.parse(x.extra_info) || {}; } catch (e) { } if (x.type === "VIDEO") o.v = i; else if (x.type === "AUDIO") o.a = i; }); } catch (e) { } return o; },
       open: function (url, from, isLive, hold) {
-        shut(); var me = run; live = isLive; held = hold ? 1 : 0; goOn = null; wantAt = from || 0; state = "wait"; dog(); saver(true);
+        shut(); var me = run, self = this; if (WL.v) { filmOff(); state = "wait"; live = isLive; setTimeout(function () { if (me === run) self.open(url, from, isLive, hold); }, 300); return; }
+         live = isLive; held = hold ? 1 : 0; goOn = null; wantAt = from || 0; state = "wait"; dog(); saver(true);
         if (url.indexOf("sound:") === 0) {   // sound only: the page's own player (the TV's refuses an endless MP3 inside a playlist)
           snd = true; if (!au) au = D.createElement("audio");
           au.ontimeupdate = function () { if (me === run && au.currentTime > 0) { state = au.paused ? "paused" : "playing"; tick(au.currentTime * 1000); } };
@@ -969,7 +971,15 @@
       S.w5.textContent = "Connecting to your entertainment experience" + "...".slice(0, n++ % 4); WL.t.push(setTimeout(tick, 450));
     })();
   }
-  function welcomeOff() { WL.t.forEach(clearTimeout); WL.t = []; WL.on = 0; filmOff(); S.wel.className = (WL.f ? "on f" : "on s2") + " bye"; setTimeout(function () { if (!WL.on) S.wel.className = ""; }, 460); }
+  /** out of the welcome at once (owner, 28 Dec 2026: "it hangs when I press on it"): a TV stands still for a moment while it closes a
+   *  film, so the film is only put out of sight now and closed later: before a channel is opened, or when no key is pressed */
+  function welcomeOff() {
+    WL.t.forEach(clearTimeout); WL.t = []; WL.on = 0; clearInterval(WL.i); var v = WL.v;
+    if (!WL.f) { S.wel.className = "on s2 bye"; setTimeout(function () { if (!WL.on) S.wel.className = ""; }, 460); return; }
+    S.wel.className = ""; if (v) { v.style.display = "none"; try { v.muted = true; if (!v.paused) v.pause(); } catch (e) { } }
+  }
+  var keyAt = 0;
+  setInterval(function () { if (!WL.on && WL.v && Date.now() - keyAt > 8000) filmOff(); }, 2000);
   function keyWelcome() { if (Date.now() - WL.at > 250) welcomeOff(); }
 
   // ------------------------------------------------------------------ Home
@@ -2093,7 +2103,7 @@
   // ------------------------------------------------------------------ the remote
   var KEYS = { 37: "left", 38: "up", 39: "right", 40: "down", 13: "ok", 10009: "back", 27: "back", 8: "back", 10182: "exit", 415: "play", 19: "pause", 10252: "playpause", 179: "playpause", 413: "stop", 417: "ff", 412: "rew", 427: "chup", 428: "chdown", 33: "chup", 34: "chdown", 10073: "list", 457: "info", 403: "red", 404: "green", 405: "yellow", 406: "blue", 10225: "search", 10135: "tools", 10133: "tools", 10190: "prev" };
   function go(k, n) {
-    if (WL.on) { keyWelcome(); return; }
+    keyAt = Date.now(); if (WL.on) { keyWelcome(); return; }
     if (menuOn()) { if (k) keyMenu(k); return; }
     if (cur === "home") keyHome(k); else if (cur === "live") keyLive(k, n); else if (cur === "vod") keyVod(k); else if (cur === "info") keyInfo(k); else if (cur === "film") keyFilm(k); else if (cur === "set") keySet(k); else if (cur === "arr") keyArr(k);
     else if (cur === "setup" && (k === "back" || k === "exit")) bye(k === "exit"); else if (cur === "setup" && k === "ok") activate();
@@ -2114,7 +2124,7 @@
     D.addEventListener("keyup", function (e) { var u = KEYS[e.keyCode]; if (cur === "film" && (u === "left" || u === "right")) let_go(); if (e.keyCode !== 13) return; var w = okT; clearTimeout(okT); okT = 0; if (okAt && w) { okAt = 0; go("ok"); } okAt = 0; });
     // the TV went to another app or to standby: the picture stops, and comes back with the app
     D.addEventListener("visibilitychange", function () {
-      if (D.hidden) { L.hid = Date.now(); if (WL.on && WL.v) { WL.p = 0; filmOff(); still(); } L.was = cur === "live" && L.playing && Player.state() !== "none"; if (cur === "film" && F.ok) save(); Player.stop(); post("/api/ping", { code: code(), off: true }); }
+      if (D.hidden) { L.hid = Date.now(); if (WL.v) { WL.p = 0; filmOff(); still(); } L.was = cur === "live" && L.playing && Player.state() !== "none"; if (cur === "film" && F.ok) save(); Player.stop(); post("/api/ping", { code: code(), off: true }); }
       else {
         activate();
         // (owner, 28 Dec 2026: "always show the welcome when he leaves and opens it again"): back in the app is like opening
