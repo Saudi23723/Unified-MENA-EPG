@@ -6,7 +6,7 @@
   "use strict";
   if (window.SAUDI_ON) return;
   window.SAUDI_ON = 1;
-  var VER = "1.4.3", W = window, D = document, T = W.SAUDI_TEST || {};
+  var VER = "1.5", W = window, D = document, T = W.SAUDI_TEST || {};
   var SITE = T.site || "https://saudi1.1saifsaudi.workers.dev";
   var RAW = T.raw || "https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/main/";
   var DATA = T.data || "https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/xtream-data/";
@@ -154,6 +154,7 @@
     // lists
     ".row{position:absolute;left:0;width:100%;height:100px;background:#16284A;border-radius:8px;overflow:hidden}",
     ".row.act{background:#21406E;box-shadow:inset 0 0 0 4px #F2C230}.row.sel{background:#F2C230;color:#0D1A30;box-shadow:none}",
+    "#lbox .row.up{background:#10B981;color:#0B0E14}#lbox .row.up .pg{color:#063D2B}",
     ".row .nm{position:absolute;left:168px;right:128px;top:14px;height:44px;line-height:44px;font-size:32px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
     ".row .pg{position:absolute;left:168px;right:128px;top:58px;height:32px;line-height:32px;font-size:23px;color:#9FB0CC;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.row.sel .pg{color:#4C4630}",
     ".row .no{position:absolute;right:20px;top:30px;height:40px;line-height:40px;min-width:84px;padding:0 12px;border-radius:20px;background:#2D7FF9;color:#fff;text-align:center;font-size:24px;font-weight:700}",
@@ -203,7 +204,8 @@
     "#nbox .row{height:84px;background:transparent;border-radius:24px}#nbox .row .nm{left:30px;right:20px;top:20px;font-weight:400;font-size:32px}#nbox .row .pg,#nbox .row .no{display:none}#nbox .row.act{background:rgba(16,185,129,.15);box-shadow:none;color:#34D399}#nbox .row.sel{background:#F4F6FB;color:#0D1A30}",
     "#ztitle{position:absolute;left:620px;top:86px;font-size:42px;font-weight:700}#zbox{position:absolute;left:600px;top:166px;width:1240px;height:880px;overflow:hidden}#zbox .row{height:104px;border-radius:16px}#zbox .row .nm{left:32px;right:170px;top:14px}#zbox .row .pg{left:32px;right:170px;top:58px;font-size:25px}#zbox .row .no{display:none}#zbox .row.sel{background:#F4F6FB;color:#0D1A30}#zbox .row.sel .pg{color:#46546E}",
     ".sw{position:absolute;right:32px;top:30px;width:84px;height:44px;border-radius:22px;background:#4A5468}.sw i{position:absolute;left:5px;top:5px;width:34px;height:34px;border-radius:17px;background:#fff}.sw.on{background:#10B981}.sw.on i{left:45px}",
-    "#warm,#dim{position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none;visibility:hidden}#warm{background:#FF8A1E}#dim{background:#000}#pclock{position:absolute;right:56px;top:36px;font-size:44px;font-weight:700;text-shadow:0 0 8px #000,0 2px 4px #000;visibility:hidden}",
+    "#warm,#dim{position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none;visibility:hidden}#warm{background:#FF8A1E}#dim{background:#000}#pclock{position:absolute;right:56px;bottom:34px;font-size:40px;font-weight:700;text-shadow:0 0 8px #000,0 2px 4px #000;visibility:hidden}",
+    "#s-live.full.list~#pclock.lf{visibility:hidden!important}",
     // a radio station's picture, and the match screens drawn here in this TV's own clock
     "#still{position:absolute;visibility:hidden;background:#0B1222;background:radial-gradient(circle at 50% 42%,#1B2C52,#0B1222 70%)}#still img{position:absolute;left:0;right:0;top:0;bottom:0;margin:auto;max-width:56%;max-height:46%}#still b{position:absolute;left:0;right:0;bottom:12%;text-align:center;font-size:34px;font-weight:400;color:#C9D2E3}",
     "#board{position:absolute;left:0;top:0;width:1280px;height:720px;overflow:hidden;visibility:hidden;transform-origin:0 0;-webkit-transform-origin:0 0;background:#253ED6}#board svg{position:absolute;left:0;top:0}#board .chip{position:absolute;left:48px;top:40px;height:40px;line-height:40px;padding:0 17px;background:#7EE87A;color:#08180C;font-size:22px;font-weight:700;white-space:nowrap}#board .zone{position:absolute;right:48px;top:40px;height:40px;line-height:40px;padding:0 14px;background:rgba(9,12,18,.72);font-size:20px}",
@@ -240,7 +242,7 @@
     h += '<div class="scr night" id="s-home"><div class="brand">SAUDI<b>.TV</b></div><div id="hello"></div><div id="hclock"></div><div id="hdate"></div><div id="tiles"></div><div id="hfoot"></div></div>';
     // the live screen has no background where the picture is: the TV shows its video under the page
     h += '<div class="scr" id="s-live"><div id="still"></div><div id="board"></div><div class="side"><div class="bgc" style="left:0;top:0;width:852px;height:1080px"></div><div class="bgc" style="left:852px;top:0;width:1068px;height:124px"></div><div class="bgc" style="left:1884px;top:124px;width:36px;height:580px"></div><div class="bgc" style="left:852px;top:704px;width:1068px;height:376px"></div>' +
-      '<div id="rhint">\u25C4 Groups &nbsp;&nbsp; OK Play / Full screen &nbsp;&nbsp; Hold OK \u2605 Favorite</div><div id="rclock"></div><div id="rname"></div><div id="rprog"></div><div id="pmsg"></div></div>' +
+      '<div id="rhint">\u25C4 Groups &nbsp;&nbsp; OK Play / Full screen &nbsp;&nbsp; <span id="hold">Hold OK \u2605 Favorite</span></div><div id="rclock"></div><div id="rname"></div><div id="rprog"></div><div id="pmsg"></div></div>' +
       '<div id="left"><div id="lhead"></div><div id="lcount"></div><div id="lbox"></div></div><div id="num"></div></div>';
     h += '<div class="scr navy" id="s-vod"><div id="vhead"></div><div id="vname"></div><div id="vhint"></div><div id="vclock"></div><div id="cbox"></div><div id="gbox"></div><div id="vmsg"></div></div>';
     h += '<div class="scr night" id="s-info"><div id="ipost"></div><div id="ititle"></div><div id="imeta"></div><div id="iplot"></div><div id="ibtn"></div><div id="iseas"></div><div id="ieps"></div></div>';
@@ -425,7 +427,7 @@
     /** the channels of any group, the hidden ones too, in the viewer's order */
     chans: function (g) {
       var a = g.ch, R = st.raw;
-      if (!a) { a = []; [R.h, R.f].forEach(function (h) { ((h || {}).streams || []).forEach(function (x) { if (String(x.category_id) === g.id) a.push({ id: Number(x.stream_id), name: tidy(x.name) }); }); }); }
+      if (!a) { a = []; [R.h, R.f].forEach(function (h) { ((h || {}).streams || []).forEach(function (x) { if (String(x.category_id) === g.id) a.push({ id: Number(x.stream_id), name: noAR(tidy(x.name)) }); }); }); }
       return inOrder(a.slice(0), this.chanOrder(g.id), idOf);
     }
   };
@@ -518,6 +520,15 @@
     t.split("\n").forEach(function (l) { if (l.indexOf("#EXTINF") === 0) { n = l.slice(l.lastIndexOf(",") + 1); lg = (/tvg-logo="([^"]*)"/.exec(l) || [])[1] || ""; } else if (/^http/.test(l) && n) { k++; g.ch.push({ id: -k, num: k, name: tidy(n).replace(/\s*\u00B7\s*\u0628\u062A\u0648\u0642\u064A\u062A \u0627\u0644\u0625\u0645\u0627\u0631\u0627\u062A$/, ""), logo: lg, g: "sports", url: l.replace(/\s+$/, "") }); n = ""; } });
     if (!g.ch.length) return; st.scr = g; st.scrBy = {}; g.ch.forEach(function (c) { st.scrBy[c.id] = c; });
   }
+  // (owner, 28 Dec 2026: "a nice logo for all the channels of the Quran group", "without AR:, all of them"): the groups this
+  // TV found at the provider by itself get them here; the playlists' own come with them already (quran_logos.py)
+  function noAR(n) { var o = String(n).replace(/^\s*\|?\s*AR\s*(?:[|:\u258E]|-(?=\s))\s*\|?\s*/, ""); return o.length > 1 ? o : n; }
+  function quranPic(name, group, have) {
+    var g = flat(group).toUpperCase(), q = /QURAN|\u0642\u0631\u0622\u0646|\u0627\u0644\u0642\u0631\u0627\u0646/.test(g), n, i; if (!q && !/ISLAM|\u0625\u0633\u0644\u0627\u0645|\u0627\u0633\u0644\u0627\u0645/.test(g) || /\/logos\/quran\//.test(have) || !st.qr) return have;
+    n = flat(name).toUpperCase(); if (n.charAt(0) === "#") return have;
+    for (i = 0; i < st.qr.length; i++) if (st.qr[i][1].test(n) && (q || st.qr[i][0] !== "tafsir")) return RAW + "logos/quran/" + st.qr[i][0] + ".webp";
+    return q || !have && /QURAN|\u0642\u0631\u0622\u0646|\u0627\u0644\u0642\u0631\u0627\u0646/.test(n) ? RAW + "logos/quran/quran.webp" : have;
+  }
   /** any channel by its number: the playlist's, or one of the screens */
   function byAny(i) { return (st.byId || {})[i] || (st.scrBy || {})[i]; }
   /** the last channels that were opened, newest first */
@@ -530,7 +541,7 @@
     if (st.groups) { if (Arr.dirty) again(); ok(); return; }
     if (loading) { loading.push([ok, bad]); return; }
     loading = [[ok, bad]];
-    var p = st.pl, left = 6, R = {}, dir = RAW + "xtream/" + encodeURIComponent(p.name) + "/";
+    var p = st.pl, left = 7, R = {}, dir = RAW + "xtream/" + encodeURIComponent(p.name) + "/";
     function done() {
       if (--left) return;
       var l = loading; loading = null; var good = false, i;
@@ -544,6 +555,7 @@
     }
     DB.get("fresh_" + pn(), function (v) { R.f = v; done(); });
     req("GET", screensUrl(), null, function (t) { screens(t); done(); }, done, 15000, true);
+    if (st.qr) done(); else get(RAW + "logos/quran/table.json", function (v) { try { st.qr = v.map(function (x) { return [x[0], new RegExp(x[1])]; }); } catch (e) { } done(); }, done, 12000);
     own("get_live_categories", "live_categories.json", "c"); own("get_live_streams", "live_streams.json", "s");
     if (p.name) { get(dir + "owner_arrange.json", function (v) { R.d = v; done(); }, done, 20000); get(dir + "hidden_live.json", function (v) { R.h = v; done(); }, done, 40000); } else { done(); done(); }
   }
@@ -586,7 +598,7 @@
       (h.streams || []).forEach(function (v) {
         var n = Number(v.stream_id), o = map[v.category_id]; more++; if (!o || !n || ids[n]) return;
         if (dh[o.id]) { if (shut[o.id] == null) shut[o.id] = Arr.isHidden(o.id) ? 1 : 0; o.n++; if (shut[o.id]) return; }
-        c = { id: n, num: all.length + more, name: tidy(v.name), logo: v.stream_icon || "", g: o.id, url: v.url || "" }; ids[n] = c; o.ch.push(c);
+        c = { id: n, num: all.length + more, name: noAR(tidy(v.name)), logo: quranPic(v.name, o.name, v.stream_icon || ""), g: o.id, url: v.url || "" }; ids[n] = c; o.ch.push(c);
       });
     });
     extras.forEach(function (e) { order.push(e); dh[e.id] = 1; });
@@ -619,11 +631,12 @@
   // favorites, Continue watching, where each film was left and what was watched to the end (owner, 27 Dec 2026: "why no
   // favorites for movies and series, and nothing to take one off Continue watching"): under the same names and in the
   // same form as on Android, so the devices of one customer share them (Sync, below)
-  function favs() { return LS.obj("favorites", []); }
+  /** in the order the viewer put them in (owner, 28 Dec 2026: "I cannot change their order?"); a new one goes to the end */
+  function favs() { var a = LS.obj("favorites", []), o = LS.obj("favs_order", []), h = setOf(a), k = setOf(o); return o.length ? o.filter(function (v) { return h[v]; }).concat(a.filter(function (v) { return !k[v]; })) : a; }
   function isFav(id) { return favs().indexOf(String(id)) >= 0; }
   function flip(c) {
     var a = favs(), k = String(c.id), i = a.indexOf(k); if (i >= 0) a.splice(i, 1); else a.push(k);
-    LS.set("favorites", JSON.stringify(a)); Sync.soon(2000); toast(i >= 0 ? "Removed from Favorites" : "\u2605 Added to Favorites"); return i < 0;
+    LS.set("favorites", JSON.stringify(a)); if (LS.get("favs_order")) LS.set("favs_order", JSON.stringify(a)); Sync.soon(2000); toast(i >= 0 ? "Removed from Favorites" : "\u2605 Added to Favorites"); return i < 0;
   }
   function vfk(series) { return (series ? "vfav_s_" : "vfav_m_") + pn(); }
   function isVfav(series, id) { return LS.obj(vfk(series), []).some(function (y) { return Number(y.id) === id; }); }
@@ -737,7 +750,7 @@
   /** another device changed something: the screen shown now says so at once */
   function pulled() {
     if (cur === "vod") relist(); else if (cur === "info") { buttons(); if (I.x.s) I.el.draw(); }
-    else if (cur === "live" && L.g) { L.fav = {}; favs().forEach(function (i) { L.fav[i] = 1; }); if (L.g.id === "fav" && L.mode === "chans" && !L.full) { var c = L.list.at(); group(groupsNow()[0], c ? c.id : 0); } else L.list.draw(); }
+    else if (cur === "live" && L.g && !L.mv) { L.fav = {}; favs().forEach(function (i) { L.fav[i] = 1; }); if (L.g.id === "fav" && L.mode === "chans" && !L.full) { var c = L.list.at(); group(groupsNow()[0], c ? c.id : 0); } else L.list.draw(); }
   }
 
   // ------------------------------------------------------------------ the programme guide (the same files as on Android)
@@ -1017,6 +1030,7 @@
       ["Start on the last channel", "The app opens on the channel that was on, full screen", function () { turn("open_last"); }, sw("open_last")],
       ["Channel change with \u25B2 / \u25BC", sw("zap_invert") ? "\u25B2 previous  \u00B7  \u25BC next" : "\u25B2 next  \u00B7  \u25BC previous", function () { turn("zap_invert"); }],
       ["Clock on the picture", "In the corner while a channel is full screen", function () { turn("clock"); }, sw("clock")],
+      ["Where the clock stands", SPOT.filter(function (x) { return x[0] === spot(); })[0][1], function () { choose("Where the clock stands", SPOT, spot(), function (v) { LS.set("set_clock_at", v); LS.set("set_clock", "1"); corner(); }); }],
       ["Arrange groups and channels", Arr.any() ? "Your own order  \u00B7  hidden by you: groups " + Object.keys(Arr.hg || {}).length + ", channels " + Object.keys(Arr.hc || {}).length : "Live TV, Movies and Series: move or hide groups and channels; the provider's new ones are in Hidden", openArr]]],
     ["Movies and Series", [
       ["Clear Continue watching", gm + ge ? gm + " movies  \u00B7  " + ge + " series" : "Nothing started", gm + ge ? function () { menu("Clear Continue watching", [{ t: "Movies  (" + gm + ")", c: "m" }, { t: "Series  (" + ge + ")", c: "e" }, { t: "Both", c: "" }, { t: "Cancel" }], function (m) { menuOff(); if (m.c != null) { clearGo(m.c); Sync.soon(2000); drawSet(); } }, 3); } : null],
@@ -1184,7 +1198,7 @@
       e.lg.style.display = "none"; e.no.style.display = "none"; e.st.textContent = "";
       if (e._n !== it.name) { e._n = it.name; e.nm.innerHTML = nice(it.name); } e.pg.textContent = it.ch ? "Total : " + it.ch.length : ""; return;
     }
-    e.className = "row" + (L.playing && it.id === L.playing.id ? " act" : "") + (k === L.list.sel ? " sel" : "");
+    e.className = "row" + (L.playing && it.id === L.playing.id ? " act" : "") + (k === L.list.sel ? L.mv ? " sel up" : " sel" : "");
     e.lg.style.display = ""; e.no.style.display = ""; logo(e.lg, it);
     if (e._n !== it.name) { e._n = it.name; e.nm.innerHTML = nice(it.name); } e.no.textContent = it.num; e.st.textContent = L.fav[it.id] ? "\u2605" : "";
     var o = G.got[pn() + "/" + it.id], i = o && o.list ? nowOf(o.list) : -1;
@@ -1208,7 +1222,7 @@
   function group(g, want) {
     var k = 0; L.g = g; L.mode = "chans"; L.fav = {}; favs().forEach(function (i) { L.fav[i] = 1; });
     g.ch.forEach(function (c, i) { if (c.id === want) k = i; });
-    on(S.left, "groups", false); S.lhead.innerHTML = nice(g.name); S.lhead.style.right = "130px"; S.lcount.textContent = g.ch.length;
+    L.mv = 0; S.hold.textContent = g.id === "fav" ? "Hold OK  move, remove" : "Hold OK \u2605 Favorite"; on(S.left, "groups", false); S.lhead.innerHTML = nice(g.name); S.lhead.style.right = "130px"; S.lcount.textContent = g.ch.length;
     if (g.id !== "found") LS.set("group_" + pn(), g.id); L.list.set(g.ch, k); settle();
   }
   function showGroups() {
@@ -1224,7 +1238,14 @@
     var r = L.full ? [0, 0, 1920, 1080] : [852, 124, 1032, 580], a = S.still.style, b = S.board.style, z = "scale(" + r[2] / 1280 + ")";
     a.left = r[0] + "px"; a.top = r[1] + "px"; a.width = r[2] + "px"; a.height = r[3] + "px"; b.left = r[0] + "px"; b.top = r[1] + "px"; b.webkitTransform = z; b.transform = z;
   }
-  function corner() { S.pclock.style.visibility = cur === "live" && L.full && sw("clock") && !(B.pages.length && S.board.style.visibility === "inherit") ? "visible" : "hidden"; }   // a match screen has the time on it
+  // the clock over the picture: at the bottom, where no channel has its mark, unless the viewer puts it elsewhere; away
+  // while the band is up (that has the time on it)
+  var SPOT = [["br", "Bottom right"], ["bl", "Bottom left"], ["tr", "Top right"], ["tl", "Top left"]];
+  function spot() { var v = LS.get("set_clock_at"); return SPOT.some(function (x) { return x[0] === v; }) ? v : "br"; }
+  function corner() {
+    var p = spot(), e = S.pclock.style; e.top = p.charAt(0) === "t" ? "32px" : "auto"; e.bottom = p.charAt(0) === "t" ? "auto" : "34px"; e.right = p.charAt(1) === "r" ? "56px" : "auto"; e.left = p.charAt(1) === "r" ? "auto" : "56px"; on(S.pclock, "lf", p.charAt(1) === "l");
+    e.visibility = cur === "live" && L.full && sw("clock") && !S.osd.classList.contains("on") && !(B.pages.length && S.board.style.visibility === "inherit") ? "visible" : "hidden";
+  }
   function cover(c) {
     var m = c && /\/stream\/(?:dubai_)?([a-z0-9_]+)\.m3u8/.exec(c.url || ""); B.c = c; B.key = m ? m[1] : ""; clearInterval(B.t); S.board.style.visibility = "hidden"; B.pages = []; corner();
     if (c && radio(c)) { S.still.innerHTML = '<img src="' + esc(c.logo) + '" onerror="this.style.display=\'none\'"><b dir="auto">' + nice(c.name) + "</b>"; S.still.style.visibility = "inherit"; } else S.still.style.visibility = "hidden";
@@ -1315,18 +1336,35 @@
     if (n != null) { digit(n); return; }
     if (L.full) { keyFull(k); return; }
     var c = L.list.at();
+    if (L.mv) { var d = { up: -1, down: 1, left: -10, right: 10, chup: -10, chdown: 10 }[k]; if (d) favCarry(L.list.sel + d); else if (k === "ok" || k === "back" || k === "hold") favDrop(); return; }
     if (k === "up") { if (!L.list.move(-1) && L.list.items.length > 8) { L.list.sel = L.list.items.length - 1; L.list.fit(); } settle(); }
     else if (k === "down") { if (!L.list.move(1) && L.list.items.length > 8) { L.list.sel = 0; L.list.fit(); } settle(); }
     else if (k === "chdown" || k === "ff") { L.list.move(8); settle(); } else if (k === "chup" || k === "rew") { L.list.move(-8); settle(); }
     else if (k === "left") { if (L.mode === "groups") ends(); else if (st.groups) showGroups(); }
     else if (k === "right") { if (L.mode === "groups") { if (L.g) group(L.g, L.playing ? L.playing.id : 0); else openGroup(c); } else if (L.playing) full(true); }
-    else if (k === "ok") { if (L.mode === "groups") openGroup(c); else if (c) { if (L.playing && L.playing.id === c.id && Player.state() !== "none") { if (Date.now() - L.first > 450) full(true); } else { L.first = Date.now(); L.pg = L.g; playLive(c); detail(c); } } }
+    else if (k === "ok") { if (L.mode === "groups") openGroup(c); else if (c) { if (L.playing && L.playing.id === c.id && Player.state() !== "none") { if (Date.now() - L.first > 150) full(true); } else { L.first = Date.now(); L.pg = L.g; playLive(c); detail(c); } } }
+    else if (k === "hold" && L.mode === "chans" && L.g && L.g.id === "fav") favMenu();
     else if (k === "hold" || k === "yellow") { if (L.mode === "chans" && c) { L.fav[c.id] = flip(c) ? 1 : 0; L.list.draw(); } }
     // Back: the groups close; then the choice returns to the channel that plays; then Home
     else if (k === "back") { if (L.mode === "groups" && L.g) { if (!toPlaying()) group(L.g, 0); return; } if (st.groups && toPlaying()) return; L.playing = null; home(); }
     else if (k === "search") search(); else if (k === "prev") before();
     else if (k === "exit") { L.playing = null; home(); }
     else if (k === "stop") { Player.stop(); Now.stop(); L.playing = null; cover(null); pmsg(""); L.list.draw(); }
+  }
+  // hold OK in Favorites: the row is picked up and the arrows carry it, or it leaves Favorites
+  function favMenu() {
+    var c = L.list.at(); if (!c) return;
+    menu(c.name, [{ t: "Move   \u25B2\u25BC", d: "mv" }, { t: "Move to the top", d: "top" }, { t: "Move to the end", d: "end" }, { t: "\u2605 Remove from Favorites", d: "out" }], function (m) {
+      menuOff();
+      if (m.d === "mv") { L.mv = 1; L.list.draw(); toast("Picked up  \u2014  \u25B2\u25BC one place  \u00B7  OK to drop", 6000); }
+      else if (m.d === "out") { var k = L.list.sel; flip(c); L.g = { id: "fav", name: L.g.name, ch: groupsNow()[0].ch }; S.lcount.textContent = L.g.ch.length; L.fav[c.id] = 0; L.list.set(L.g.ch, Math.min(k, L.g.ch.length - 1)); if (L.g.ch.length) settle(); }
+      else { favCarry(m.d === "top" ? 0 : L.g.ch.length - 1); favDrop(); }
+    }, 0);
+  }
+  function favCarry(to) { var a = L.g.ch, l = L.list, from = l.sel; to = clamp(to, 0, a.length - 1); if (to === from) return; a.splice(to, 0, a.splice(from, 1)[0]); l.items = a; l.sel = to; l.fit(); }
+  function favDrop() {
+    L.mv = 0; var now = L.g.ch.map(function (c) { return String(c.id); });   // those of other playlists keep their places among them
+    LS.set("favs_order", JSON.stringify(keep(now, favs()))); L.list.draw(); toast("Dropped here", 1500);
   }
   /** \u25C4 in the groups: to the first one, and from the first to the last (as on Android) */
   function ends() { L.list.sel = L.list.sel ? 0 : L.list.items.length - 1; L.list.fit(); }
@@ -1398,7 +1436,7 @@
 
   // ------------------------------------------------------------------ the band over the picture
   var osdT = 0;
-  function osdOff() { clearTimeout(osdT); on(S.osd, "on", false); on(S.osd, "strip", false); O.on = 0; S.fmsg.innerHTML = ""; }
+  function osdOff() { clearTimeout(osdT); on(S.osd, "on", false); on(S.osd, "strip", false); O.on = 0; S.fmsg.innerHTML = ""; corner(); }
   function q$(c) { return S.osd.querySelector(c); }
   // OK over the picture (as on Android): what is on, and the last channels along the bottom; down for the options
   var O = { on: 0, a: [], k: 0 };
@@ -1441,9 +1479,9 @@
   function egpOff() { on(S.egp, "on", false); }
   function keyEgp(k) { if (k === "up" || k === "down") E.l.move(k === "up" ? -1 : 1); else if (k === "chup" || k === "chdown") E.l.move(k === "chup" ? -7 : 7); else if (k !== "right") { egpOff(); if (k === "exit") full(false); } }
   function band(c) {
-    if (!c) return; O.on = 0; on(S.osd, "strip", false); on(S.osd, "vod", false); on(S.osd, "on", true); clearTimeout(osdT); osdT = setTimeout(function () { on(S.osd, "on", false); }, 5000);
+    if (!c) return; O.on = 0; on(S.osd, "strip", false); on(S.osd, "vod", false); on(S.osd, "on", true); clearTimeout(osdT); osdT = setTimeout(function () { on(S.osd, "on", false); corner(); }, 5000); corner();
     var l = q$(".lg"); if (!l.img) { l.big = 1; l.img = el("img", "", l); l.tx = el("span", "", l); l.img.onerror = function () { l.img.style.display = "none"; l.tx.style.display = ""; }; }
-    logo(l, c); q$(".n1").innerHTML = c.num + "&nbsp;&nbsp;&nbsp;" + nice(c.name); q$(".n2").textContent = ""; q$(".n3").textContent = ""; q$(".bar i").style.width = "0"; q$(".ck").textContent = sw("clock") ? "" : hma(Date.now() / 1000); q$(".qk").textContent = "";
+    logo(l, c); q$(".n1").innerHTML = c.num + "&nbsp;&nbsp;&nbsp;" + nice(c.name); q$(".n2").textContent = ""; q$(".n3").textContent = ""; q$(".bar i").style.width = "0"; q$(".ck").textContent = hma(Date.now() / 1000); q$(".qk").textContent = "";
     guide(c, function (a) {
       if (L.playing !== c) return; var i = nowOf(a), t = Date.now() / 1000; if (i < 0) return;
       q$(".n2").textContent = hm(a[i].s) + " \u2013 " + hm(a[i].e) + "    " + text(a[i], "a"); q$(".bar i").style.width = clamp((t - a[i].s) / (a[i].e - a[i].s) * 100, 0, 100) + "%";

@@ -156,6 +156,7 @@ def late(sp, name):
 # the worker fills the rest with the provider's logo.
 import channel_logos
 LOGOS = channel_logos.Logos()
+import quran_logos                         # a logo for every Quran channel, and no "AR:" on the provider's names (owner, 28 Dec 2026)
 import official_picks                      # Dream4K and Family4K: the official logo of every channel (owner, 27 Dec 2026)
 TRUE_LOGOS = official_picks.Official(LOGOS)
 # logos shared between playlists: the last build's real logos of every playlist (xtream/*/live_streams.json)
@@ -360,6 +361,9 @@ for f in sorted(glob.glob("xtream/*/channel_map.json")):
     _did = TRUE_LOGOS.run(streams, {catid[g]: g for g in cats}, name)
     if _did:
         print(f"{name}: official logos: {_did}")
+    _did = quran_logos.run(streams, {catid[g]: g for g in cats})
+    if _did:
+        print(f"{name}: {_did} Quran channels with their reciter's logo")
     # channels shown in a second group too (xtream_order.COPIES), for SAUDI.TV
     copies = []
     for _rx, _grx, _pos in getattr(xtream_order, "COPIES", {}).get(name, []):
@@ -648,6 +652,9 @@ for f in sorted(glob.glob("xtream/*/channel_map.json")):
             if _new:
                 print(f"{name}: new hidden group(s) at the end: " + ", ".join(x["category_name"] for x in _new))
         copies = copies + copies_before(name, streams, hstreams, cats, catid, copies)
+        quran_logos.run(hstreams, {c2["category_id"]: c2["category_name"] for c2 in hcats})
+        for x in hstreams:                     # last: the names above still say which country a copy is from
+            x["name"] = quran_logos.no_ar(x["name"])
         built[name]["hidden"] = {"cats": hcats, "streams": hstreams, "copies": copies}
         built[name]["names"].update({c2["category_id"]: c2["category_name"] for c2 in hcats})
         dump(built[name]["hidden"], f"{play}/hidden_live.json")
