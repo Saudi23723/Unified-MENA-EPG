@@ -6,7 +6,7 @@
   "use strict";
   if (window.SAUDI_ON) return;
   window.SAUDI_ON = 1;
-  var VER = "1.4.2", W = window, D = document, T = W.SAUDI_TEST || {};
+  var VER = "1.4.3", W = window, D = document, T = W.SAUDI_TEST || {};
   var SITE = T.site || "https://saudi1.1saifsaudi.workers.dev";
   var RAW = T.raw || "https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/main/";
   var DATA = T.data || "https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/xtream-data/";
@@ -1169,7 +1169,9 @@
   function askOff(ok) { if (!S.ask.classList.contains("on")) return; var i = S.ask.querySelector("input"), v = i.value.replace(/^\s+|\s+$/g, ""); i.blur(); on(S.ask, "on", false); W.focus(); if (ok && A.cb) A.cb(v); }
 
   // ------------------------------------------------------------------ Live TV
-  var L = { list: null, mode: "chans", g: null, sel: 0, playing: null, full: false, tries: [], ti: 0, again: 0 };
+  // L.first: when a channel was put on from the list. The first OK plays it beside the list, only a second press of its
+  // own makes it full screen (one press that the TV hands over twice does not count as two)
+  var L = { first: 0, list: null, mode: "chans", g: null, sel: 0, playing: null, full: false, tries: [], ti: 0, again: 0 };
   var EXTRA = 3;
   function groupsNow() {
     var a = [{ id: "fav", name: "\u2605 Favorites", ch: favs().map(byAny).filter(function (c) { return !!c; }) }, { id: "all", name: "All channels", ch: st.all }, { id: "find", name: "\uD83D\uDD0D  Search channels", ch: null }];
@@ -1318,7 +1320,7 @@
     else if (k === "chdown" || k === "ff") { L.list.move(8); settle(); } else if (k === "chup" || k === "rew") { L.list.move(-8); settle(); }
     else if (k === "left") { if (L.mode === "groups") ends(); else if (st.groups) showGroups(); }
     else if (k === "right") { if (L.mode === "groups") { if (L.g) group(L.g, L.playing ? L.playing.id : 0); else openGroup(c); } else if (L.playing) full(true); }
-    else if (k === "ok") { if (L.mode === "groups") openGroup(c); else if (c) { if (L.playing && L.playing.id === c.id && Player.state() !== "none") full(true); else { L.pg = L.g; playLive(c); detail(c); } } }
+    else if (k === "ok") { if (L.mode === "groups") openGroup(c); else if (c) { if (L.playing && L.playing.id === c.id && Player.state() !== "none") { if (Date.now() - L.first > 450) full(true); } else { L.first = Date.now(); L.pg = L.g; playLive(c); detail(c); } } }
     else if (k === "hold" || k === "yellow") { if (L.mode === "chans" && c) { L.fav[c.id] = flip(c) ? 1 : 0; L.list.draw(); } }
     // Back: the groups close; then the choice returns to the channel that plays; then Home
     else if (k === "back") { if (L.mode === "groups" && L.g) { if (!toPlaying()) group(L.g, 0); return; } if (st.groups && toPlaying()) return; L.playing = null; home(); }
