@@ -6,7 +6,7 @@
   "use strict";
   if (window.SAUDI_ON) return;
   window.SAUDI_ON = 1;
-  var VER = "1.2", W = window, D = document, T = W.SAUDI_TEST || {};
+  var VER = "1.2.1", W = window, D = document, T = W.SAUDI_TEST || {};
   var SITE = T.site || "https://saudi1.1saifsaudi.workers.dev";
   var RAW = T.raw || "https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/main/";
   var DATA = T.data || "https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/xtream-data/";
@@ -1007,8 +1007,8 @@
     if (k === "up") { if (!L.list.move(-1) && L.list.items.length > 8) { L.list.sel = L.list.items.length - 1; L.list.fit(); } settle(); }
     else if (k === "down") { if (!L.list.move(1) && L.list.items.length > 8) { L.list.sel = 0; L.list.fit(); } settle(); }
     else if (k === "chdown" || k === "ff") { L.list.move(8); settle(); } else if (k === "chup" || k === "rew") { L.list.move(-8); settle(); }
-    else if (k === "left") { if (L.mode === "chans" && st.groups) showGroups(); }
-    else if (k === "right") { if (L.mode === "groups") openGroup(c); else if (L.playing) full(true); }
+    else if (k === "left") { if (L.mode === "groups") ends(); else if (st.groups) showGroups(); }
+    else if (k === "right") { if (L.mode === "groups") { if (L.g) group(L.g, L.playing ? L.playing.id : 0); else openGroup(c); } else if (L.playing) full(true); }
     else if (k === "ok") { if (L.mode === "groups") openGroup(c); else if (c) { if (L.playing && L.playing.id === c.id && Player.state() !== "none") full(true); else { L.pg = L.g; playLive(c); detail(c); } } }
     else if (k === "hold" || k === "yellow") { if (L.mode === "chans" && c) { L.fav[c.id] = flip(c) ? 1 : 0; L.list.draw(); } }
     // Back: the groups close; then the choice returns to the channel that plays; then Home
@@ -1017,12 +1017,14 @@
     else if (k === "exit") { L.playing = null; home(); }
     else if (k === "stop") { Player.stop(); Now.stop(); L.playing = null; cover(null); pmsg(""); L.list.draw(); }
   }
+  /** \u25C4 in the groups: to the first one, and from the first to the last (as on Android) */
+  function ends() { L.list.sel = L.list.sel ? 0 : L.list.items.length - 1; L.list.fit(); }
   function openGroup(g) { if (!g) return; if (!g.ch) { search(); return; } if (!g.ch.length) { toast("This group is empty"); return; } group(g, L.playing ? L.playing.id : 0); }
   function keyFull(k) {
     var listOn = S["s-live"].classList.contains("list"), c = L.list.at();
     if (listOn) {
       if (k === "up") { L.list.move(-1); settle(); } else if (k === "down") { L.list.move(1); settle(); } else if (k === "chdown") { L.list.move(8); settle(); } else if (k === "chup") { L.list.move(-8); settle(); }
-      else if (k === "left") { if (L.mode === "chans") showGroups(); } else if (k === "right") { if (L.mode === "groups") openGroup(c); else on(S["s-live"], "list", false); }
+      else if (k === "left") { if (L.mode === "chans") showGroups(); else ends(); } else if (k === "right") { if (L.mode === "groups") openGroup(c); else on(S["s-live"], "list", false); }
       else if (k === "ok") { if (L.mode === "groups") openGroup(c); else if (c) { on(S["s-live"], "list", false); if (!L.playing || c.id !== L.playing.id) { L.pg = L.g; playLive(c); } } }
       else if (k === "hold" && c && L.mode === "chans") { L.fav[c.id] = flip(c) ? 1 : 0; L.list.draw(); }
       else if (k === "back") on(S["s-live"], "list", false);

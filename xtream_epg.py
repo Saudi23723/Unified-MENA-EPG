@@ -156,6 +156,8 @@ def late(sp, name):
 # the worker fills the rest with the provider's logo.
 import channel_logos
 LOGOS = channel_logos.Logos()
+import official_picks                      # Dream4K and Family4K: the official logo of every channel (owner, 27 Dec 2026)
+OFFICIAL = official_picks.Official(LOGOS)
 # logos shared between playlists: the last build's real logos of every playlist (xtream/*/live_streams.json)
 for _f in glob.glob("xtream/*/live_streams.json"):
     try:
@@ -355,6 +357,9 @@ for f in sorted(glob.glob("xtream/*/channel_map.json")):
     for s_ in streams:
         if s_["stream_id"] in loop_ids and str(s_.get("stream_icon", "")).endswith("#weak"):
             s_["stream_icon"] = s_["stream_icon"][:-5]
+    _did = OFFICIAL.run(streams, {catid[g]: g for g in cats}, name)
+    if _did:
+        print(f"{name}: official logos: {_did}")
     # channels shown in a second group too (xtream_order.COPIES), for SAUDI.TV
     copies = []
     for _rx, _grx, _pos in getattr(xtream_order, "COPIES", {}).get(name, []):
