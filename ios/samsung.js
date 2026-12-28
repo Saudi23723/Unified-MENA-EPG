@@ -6,7 +6,7 @@
   "use strict";
   if (window.SAUDI_ON) return;
   window.SAUDI_ON = 1;
-  var VER = "1.10", W = window, D = document, T = W.SAUDI_TEST || {};
+  var VER = "1.11", W = window, D = document, T = W.SAUDI_TEST || {};
   var SITE = T.site || "https://saudi1.1saifsaudi.workers.dev";
   var RAW = T.raw || "https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/main/";
   var DATA = T.data || "https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/xtream-data/";
@@ -287,7 +287,7 @@
     "#egp{position:absolute;right:0;top:0;width:820px;height:1080px;background:rgba(8,14,26,.95);visibility:hidden}#egp.on{visibility:visible}#eh{position:absolute;left:40px;right:40px;top:44px;height:56px;line-height:56px;font-size:38px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#ebox{position:absolute;left:32px;top:124px;width:756px;height:712px;overflow:hidden}#ebox .row{height:80px;border-radius:14px}#ebox .tm{position:absolute;left:22px;top:0;line-height:80px;font-size:25px;color:#9FB0CC}#ebox .nm{left:212px;right:18px;top:18px;font-size:29px;font-weight:400}#ebox .row.act{background:#21406E;box-shadow:none}#ebox .row.act .nm{font-weight:700}#ebox .row.sel{background:#F2C230}#ebox .row.sel .tm{color:#4C4630}#ed{position:absolute;left:40px;right:40px;top:862px;height:180px;line-height:36px;font-size:26px;color:#C9D2E3;overflow:hidden}",
     // the welcome
     "@keyframes wIn{from{opacity:0}to{opacity:1}}@keyframes wUp{from{opacity:0;transform:translateY(46px)}to{opacity:1;transform:translateY(0)}}@keyframes wOut{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(1.05)}}@keyframes wBr{from{transform:scale(1)}to{transform:scale(1.13)}}@keyframes wPen{from{width:0}to{width:1420px}}@keyframes wLs{from{opacity:0;letter-spacing:44px}to{opacity:1;letter-spacing:9px}}@keyframes wPu{from{opacity:1}to{opacity:.45}}",
-    "#wel{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#04060B;visibility:hidden;text-align:center}#wel.on{visibility:visible}#wel.under{z-index:-1}#wel.bye{animation:wOut .45s ease-in both}#wel .gl{position:absolute;border-radius:50%}#wg1{left:-230px;top:-345px;width:1440px;height:1440px;background:radial-gradient(circle,rgba(16,185,129,.40),rgba(16,185,129,0) 68%)}#wg2{left:864px;top:96px;width:1248px;height:1248px;background:radial-gradient(circle,rgba(59,130,246,.34),rgba(59,130,246,0) 68%)}#wel.on #wg1{animation:wBr 3.4s ease-in-out infinite alternate}#wel.on #wg2{animation:wBr 4s ease-in-out infinite alternate}",
+    "#s-home{will-change:opacity,transform}#s-home.pre{visibility:visible;opacity:.003;z-index:70;pointer-events:none}#wel{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#04060B;visibility:hidden;text-align:center}#wel.on{visibility:visible}#wel.under{z-index:-1}#wel.bye{animation:wOut .45s ease-in both}#wel .gl{position:absolute;border-radius:50%}#wg1{left:-230px;top:-345px;width:1440px;height:1440px;background:radial-gradient(circle,rgba(16,185,129,.40),rgba(16,185,129,0) 68%)}#wg2{left:864px;top:96px;width:1248px;height:1248px;background:radial-gradient(circle,rgba(59,130,246,.34),rgba(59,130,246,0) 68%)}#wel.on #wg1{animation:wBr 3.4s ease-in-out infinite alternate}#wel.on #wg2{animation:wBr 4s ease-in-out infinite alternate}",
     "#w1,#w2{position:absolute;left:0;top:0;width:1920px;height:1080px;display:none}#wel.s1 #w1{display:block;animation:wOut .42s 3.1s ease-in both}#wel.s2 #w2{display:block}#w1 p{position:absolute;left:0;top:236px;width:1920px;margin:0;font-size:46px;font-weight:300;letter-spacing:1.5px;color:rgba(255,255,255,.84)}#wel.s1 #w1 p{animation:wIn .8s .2s ease both}#wsig{position:absolute;left:250px;top:330px;width:1420px;height:460px;overflow:hidden}#wel.s1 #wsig{animation:wPen 1.75s .75s cubic-bezier(.45,.05,.35,1) both}#wsig svg{position:absolute;left:0;top:0}",
     "#w2 div{position:absolute;left:0;width:1920px;opacity:0}#w2 .brand{top:196px;font-size:66px}#wel.s2 #w2 .brand{animation:wLs 1.2s ease-out both}#w3{top:336px;font-size:30px;letter-spacing:13px;color:rgba(255,255,255,.62)}#wel.s2 #w3{animation:wIn .7s .4s ease both}#w4{top:386px;height:150px;line-height:150px;font-size:116px;font-weight:300}#w4 b{font-weight:300;color:#34D399}#wel.s2 #w4{animation:wUp .9s .55s ease-out both}#w5{top:568px;font-size:41px;font-weight:300;color:rgba(255,255,255,.82)}#w5.rd{color:#34D399}#wel.s2 #w5{animation:wIn .8s 1s ease both}#w6{top:656px;font-size:29px;color:rgba(255,255,255,.52)}#wel.s2 #w6{animation:wIn .8s 1.3s ease both}",
     "#w7{top:752px}#w7 span{display:inline-block;border:3px solid rgba(255,255,255,.4);border-radius:60px;padding:16px 54px;font-size:32px;letter-spacing:3px}#w7.go{animation:wPu 1.3s .3s ease-in-out infinite alternate}#w8{top:956px;font-size:27px;letter-spacing:1px;color:rgba(255,255,255,.55)}#w8 b{color:#fff;letter-spacing:3px}#wel.s2 #w8{animation:wIn .9s 1.6s ease both}",
@@ -907,7 +907,7 @@
       /** what the picture and the sound are: {v: {Width, Height, fourCC}, a: {fourCC, channels, language}} */
       info: function () { var o = {}; if (state !== "playing" && state !== "paused") return o; if (!av) { if (v && v.videoWidth) o.v = { Width: v.videoWidth, Height: v.videoHeight }; return o; } try { av.getCurrentStreamInfo().forEach(function (x) { var i = {}; try { i = JSON.parse(x.extra_info) || {}; } catch (e) { } if (x.type === "VIDEO") o.v = i; else if (x.type === "AUDIO") o.a = i; }); } catch (e) { } return o; },
       open: function (url, from, isLive, hold) {
-        shut(); var me = run, self = this; if (WL.v) { filmOff(); state = "wait"; live = isLive; setTimeout(function () { if (me === run) self.open(url, from, isLive, hold); }, 300); return; }
+        shut(); var me = run, self = this; if (WL.v) { filmOff(); if (!WL.on) S.wel.className = ""; state = "wait"; live = isLive; setTimeout(function () { if (me === run) self.open(url, from, isLive, hold); }, 300); return; }
          live = isLive; held = hold ? 1 : 0; goOn = null; wantAt = from || 0; state = "wait"; dog(); saver(true);
         if (url.indexOf("sound:") === 0) {   // sound only: the page's own player (the TV's refuses an endless MP3 inside a playlist)
           snd = true; if (!au) au = D.createElement("audio");
@@ -998,9 +998,14 @@
     S.w4.innerHTML = "Welcome" + (w ? ' <b dir="auto">' + nice(w) + "</b>" : ""); var last = LS.get("last_" + pn() + "_n");
     S.w6.innerHTML = esc(S.hdate.textContent + "   \u00B7   " + hma(Date.now() / 1000)) + (last ? "   \u00B7   Last watched: <span dir=\"auto\">" + nice(last) + "</span>" : "");
     S.w5.textContent = ""; S.w5.className = ""; S.w7.className = "ok";
-    WL.t.forEach(clearTimeout); WL.t = []; WL.on = 1; WL.step = 1; WL.f = 1; WL.p = 0; WL.at = Date.now();
+    WL.t.forEach(clearTimeout); WL.t = []; WL.on = 1; WL.step = 1; WL.f = 1; WL.p = 0; WL.at = Date.now(); clearTimeout(WL.c); if (cur === "home") on(S["s-home"], "pre", true);
     S.wn.className = S.wp.className = S.wo.className = ""; S.wn.innerHTML = "<p><span>Welcome</span>" + (w ? '<b dir="auto">' + nice(w) + "</b>" : "") + "</p>";
-    S.wel.className = "on f"; if (!WL.pic) { S.wp.onload = function () { WL.pic = 1; }; S.wp.src = STILL; } filmOn(0);
+    S.wel.className = "on f"; S.wp.className = ""; if (LS.get("set_wkind") === "pic") { filmOff(); pictured(0); return; } if (!WL.pic) { S.wp.onload = function () { WL.pic = 1; }; S.wp.src = STILL; } filmOn(0);
+  }
+  /** the welcome as a picture (Settings > App): the same scene and the same name, and nothing for the TV's player to do */
+  function pictured(n) {
+    if (!WL.on) return; if (!WL.pic) { if (!n) { S.wp.onload = function () { WL.pic = 1; }; S.wp.src = STILL; } if (n < 40) later(function () { pictured(n + 1); }, 100); else { WL.f = 0; welcome2(); } return; }
+    WL.p = 1; WL.step = 2; S.wp.className = "on"; later(named, 450); later(function () { S.wo.className = "on"; }, 1300);
   }
   function filmOff() {
     clearInterval(WL.i); var v = WL.v; WL.v = null; if (!v) return;
@@ -1038,15 +1043,19 @@
       S.w5.textContent = "Connecting to your entertainment experience" + "...".slice(0, n++ % 4); WL.t.push(setTimeout(tick, 450));
     })();
   }
-  /** out of the welcome at once (owner, 28 Dec 2026: "it hangs when I press on it"). A TV stands still for a moment while it stops or closes a film:
-   *  so Home comes in front of it first, and the film is closed behind it once Home is on the screen */
+  /** out of the welcome at once. What the owner filmed on the TV (28 Dec 2026): the film went, the name stood alone on black for a third
+   *  of a second, then Home came, because the TV needs most of a second to draw Home. Home is drawn while the welcome is
+   *  still on now ("pre": it lies over it, all but invisible), so OK only uncovers it; the film stays as it is behind it and
+   *  is closed when no key was pressed for a while, or when a channel or a film needs the player */
   function welcomeOff() {
-    WL.t.forEach(clearTimeout); WL.t = []; WL.on = 0; clearInterval(WL.i);
-    if (!WL.f) { S.wel.className = "on s2 bye"; setTimeout(function () { if (!WL.on) S.wel.className = ""; }, 460); return; }
-    if (!WL.v) { S.wel.className = ""; return; } on(S.wel, "under", true); on(S.wo, "on", false);
-    afterPaint(function () { if (WL.on) return; Stall.tag = "film"; filmOff(); S.wel.className = ""; setTimeout(function () { Stall.tag = ""; }, 400); });
+    WL.t.forEach(clearTimeout); WL.t = []; WL.on = 0; clearInterval(WL.i); on(S["s-home"], "pre", false); on(S.wel, "under", true);
+    if (!WL.v) { WL.c = setTimeout(function () { if (!WL.on) S.wel.className = ""; }, 1500); return; }
+    if (!WL.v.paused) setTimeout(function () { if (!WL.on && WL.v) try { WL.v.muted = true; } catch (e) { } }, 60); WL.c = setTimeout(filmGone, 1600);
   }
-  function afterPaint(f) { var n = 0, over = 0; function go() { if (over) return; over = 1; setTimeout(f, 60); } setTimeout(go, 400); (function fr() { if (++n > 3) go(); else (W.requestAnimationFrame || setTimeout)(fr); })(); }
+  function filmGone() {
+    if (WL.on) return; if (WL.v && Date.now() - keyAt < 1200) { WL.c = setTimeout(filmGone, 400); return; }
+    Stall.tag = "film"; filmOff(); S.wel.className = ""; setTimeout(function () { Stall.tag = ""; }, 400);
+  }
   function keyWelcome() { if (Date.now() - WL.at > 250) welcomeOff(); }
 
   // ------------------------------------------------------------------ Home
@@ -1196,6 +1205,7 @@
       ["The remote", "What each key does", help],
       ["Sync with your other devices", Sync.note() + "   \u00B7   OK to do it now", function () { Sync.again(); setTimeout(drawSet, 3500); }],
       ["Clear the cache", "Guides, lists and temporary files  \u00B7  also done by itself every day", function () { tidyUp(true); toast("Cache cleared"); }],
+      ["Welcome", LS.get("set_wkind") === "pic" ? "Picture" : "Film", function () { LS.set("set_wkind", LS.get("set_wkind") === "pic" ? "film" : "pic"); drawSet(); toast(LS.get("set_wkind") === "pic" ? "Picture, from the next time the app opens" : "Film, from the next time the app opens"); }],
       ["Sound of the welcome", "The film when the app opens", function () { turn("wsnd"); }, sw("wsnd")],
       ["Time zone", zone() + "   \u00B7   " + hma(Date.now() / 1000) + "   \u00B7   the TV's own clock"],
       ["Longest stops", Stall.text(), null],
