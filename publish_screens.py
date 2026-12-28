@@ -175,6 +175,10 @@ SHARED_FILES = (
                 # the boards because a ledger that does not survive the
                 # run that wrote it remembers nothing at all.
                 "known_channels.json",
+                # The match screens as rows with world times, drawn by the
+                # televisions that print them in their own clock
+                # (sports_boards.py).
+                "sports_boards.json",
                 "ai_sports_dashboard.m3u",
                 "ai_sports_dashboard_dubai.m3u")
 

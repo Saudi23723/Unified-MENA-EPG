@@ -379,6 +379,12 @@ def main() -> int:
                 print(f"::error::{name} is missing and could not be written")
                 return 1
 
+    # The same matches as rows with world times, for the televisions that
+    # draw the page themselves in their own clock (sports_boards.py). A
+    # failure here costs nothing: they show the reel, as before.
+    if run("sports_boards.py") != 0:
+        print("::warning::the matches were not written as data on this pass")
+
     return run("publish_screens.py")
 
 
