@@ -6,7 +6,7 @@
   "use strict";
   if (window.SAUDI_ON) return;
   window.SAUDI_ON = 1;
-  var VER = "1.6", W = window, D = document, T = W.SAUDI_TEST || {};
+  var VER = "1.6.1", W = window, D = document, T = W.SAUDI_TEST || {};
   var SITE = T.site || "https://saudi1.1saifsaudi.workers.dev";
   var RAW = T.raw || "https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/main/";
   var DATA = T.data || "https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/xtream-data/";
@@ -1247,14 +1247,23 @@
     S.lhead.textContent = "Loading channels\u2026"; S.lcount.textContent = ""; L.mode = "chans"; L.list.set([], 0); S.rname.textContent = ""; S.rprog.innerHTML = ""; S.pmsg.innerHTML = "";
     load(function () {
       if (cur !== "live") return;
-      var last = Number(LS.get("last_" + pn())), gid = which || LS.get("group_" + pn()), gs = groupsNow(), g = null;
-      gs.forEach(function (x) { if (x.id === gid && x.ch) g = x; });
+      // (owner, 28 Dec 2026: "the choice must stay on the channel that plays"): the channel that was on, in the group it was
+      // put on from; the group looked at last counts only when it has that channel, or when there is none
+      var last = Number(LS.get("last_" + pn())), gs = groupsNow(), g = null, was = byAny(last); if (was && was.id < 0) was = null;
+      if (which) gs.forEach(function (x) { if (x.id === which && x.ch) g = x; }); else g = was ? homeOf(was, LS.get("pgroup_" + pn())) || homeOf(was, LS.get("group_" + pn())) : null;
+      if (!g && !which) gs.forEach(function (x) { if (x.id === LS.get("group_" + pn()) && x.ch) g = x; });
       if (which !== "fav" && (!g || !g.ch.length)) g = gs[EXTRA + (st.sports ? 1 : 0)] || gs[1];
       group(g, last);
       var c = L.list.at(); if (c && which !== "fav") { L.pg = g; playLive(c); } else if (c) detail(c);
       if (L.auto) { L.auto = 0; if (L.playing) full(true); }
       if (which === "fav" && !g.ch.length) S.rname.textContent = "No favorites yet \u2014 hold OK on a channel";
     }, function (e) { if (cur === "live") { S.lhead.textContent = "Could not load the channels"; S.lcount.textContent = ""; S.rname.textContent = e + "  \u2014  press Back, then Reload"; } });
+  }
+  /** the group a channel is in: the one asked for when it is there, else the first that has it (never "All channels" first) */
+  function homeOf(c, id) {
+    var gs = groupsNow(), g = null; function has(x) { return x.ch && x.ch.some(function (y) { return y.id === c.id; }); }
+    if (id) { gs.forEach(function (x) { if (!g && x.id === id && has(x)) g = x; }); return g; }
+    gs.forEach(function (x) { if (!g && x.id !== "all" && x.id !== "fav" && has(x)) g = x; }); gs.forEach(function (x) { if (!g && has(x)) g = x; }); return g;
   }
   function group(g, want) {
     var k = 0; L.g = g; L.mode = "chans"; L.fav = {}; favs().forEach(function (i) { L.fav[i] = 1; });
@@ -1342,7 +1351,8 @@
   function pmsg(t) { S.pmsg.innerHTML = t && !L.full ? "<span>" + esc(t) + "</span>" : ""; S.fmsg.innerHTML = t && L.full ? "<span>" + esc(t) + "</span>" : ""; L.note = t; }
   function playLive(c, again) {
     L.playing = c; L.tries = liveUrls(c); L.ti = 0; if (!again) L.again = 0; L.ok = false;
-    if (c.id > 0) { LS.set("last_" + pn(), String(c.id)); LS.set("last_" + pn() + "_n", c.name); } if (!again) seen(c);
+    if (!L.pg || L.pg.id === "found" || !L.pg.ch.some(function (y) { return y.id === c.id; })) L.pg = homeOf(c);   // found by a search: its own group is the one to come back to
+    if (c.id > 0) { LS.set("last_" + pn(), String(c.id)); LS.set("last_" + pn() + "_n", c.name); if (L.pg) LS.set("pgroup_" + pn(), L.pg.id); } if (!again) seen(c);
     pmsg("Loading\u2026"); Player.open(L.tries[0], 0, true); cover(c); Now.say("live", c.name); if (cur === "live") L.list.draw(); if (L.full) band(c);
   }
   function liveEvent(e, d) {
@@ -1359,15 +1369,18 @@
   function full(yes) {
     egpOff(); L.full = yes; on(S["s-live"], "full", yes); on(S["s-live"], "list", false);
     corner(); setTimeout(place, 0);
+    toPlaying();   // both ways: the arrows go on from the channel that plays, and the list comes back on it
     if (yes) { Player.rect(0, 0, 1920, 1080); band(L.playing); } else { Player.rect(852, 124, 1032, 580); osdOff(); L.list.draw(); settle(); }
     pmsg(L.note);
   }
   function hop(d) { if (!L.g || !L.g.ch.length) return; var a = L.g.ch, k = -1; a.forEach(function (c, i) { if (L.playing && c.id === L.playing.id) k = i; }); k = (k + d + a.length) % a.length; L.list.sel = k; L.list.fit(true); playLive(a[k]); }
-  /** Back in the list: first to the channel that is playing, wherever the search had stopped (as on Android) */
+  /** the choice back on the channel that plays, in the group it was put on from, wherever the search had stopped (as on
+   *  Android); false when it is there already */
   function toPlaying() {
-    var c = L.playing, s = L.list.at(); if (!c || c.id < 0 && !st.sports || L.mode === "chans" && s && s.id === c.id) return false;
-    var g = L.pg && L.pg.ch.indexOf(c) >= 0 ? L.pg : null; if (!g) groupsNow().forEach(function (x) { if (!g && x.id !== "all" && x.ch && x.ch.indexOf(c) >= 0) g = x; });
-    if (!g) return false; group(g, c.id); return true;
+    var c = L.playing, s = L.list.at(), g; if (!c || !st.groups) return false;
+    g = L.pg && L.pg.id !== "found" && homeOf(c, L.pg.id) || homeOf(c) || (st.sports && st.sports.ch.indexOf(c) >= 0 ? st.sports : null);
+    if (!g || L.mode === "chans" && L.g && L.g.id === g.id && s && s.id === c.id) return false;
+    group(g, c.id); return true;
   }
   function keyLive(k, n) {
     if (n != null) { digit(n); return; }
@@ -1411,10 +1424,10 @@
     var listOn = S["s-live"].classList.contains("list"), c = L.list.at();
     if (listOn) {
       if (k === "up") { L.list.move(-1); settle(); } else if (k === "down") { L.list.move(1); settle(); } else if (k === "chdown") { L.list.move(8); settle(); } else if (k === "chup") { L.list.move(-8); settle(); }
-      else if (k === "left") { if (L.mode === "chans") showGroups(); else ends(); } else if (k === "right") { if (L.mode === "groups") openGroup(c); else on(S["s-live"], "list", false); }
+      else if (k === "left") { if (L.mode === "chans") showGroups(); else ends(); } else if (k === "right") { if (L.mode === "groups") openGroup(c); else { on(S["s-live"], "list", false); toPlaying(); } }
       else if (k === "ok") { if (L.mode === "groups") openGroup(c); else if (c) { on(S["s-live"], "list", false); if (!L.playing || c.id !== L.playing.id) { L.pg = L.g; playLive(c); } } }
       else if (k === "hold" && c && L.mode === "chans") { L.fav[c.id] = flip(c) ? 1 : 0; L.list.draw(); }
-      else if (k === "back") on(S["s-live"], "list", false);
+      else if (k === "back") { on(S["s-live"], "list", false); toPlaying(); }
       return;
     }
     if (k === "up" || k === "down") hop((k === "up") === sw("zap_invert") ? -1 : 1); else if (k === "chup" || k === "chdown") hop(k === "chup" ? 1 : -1);
