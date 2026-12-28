@@ -1322,7 +1322,7 @@
   "stream_id": 585119,
   "name": "VIP Amman TV",
   "group": "🇸🇦 | STC ᴇxᴄʟᴜѕɪᴠᴇ",
-  "epg": "a:Playlist.AE1AmmanTVHDae"
+  "epg": "u:AmmanTV.jo"
  },
  {
   "stream_id": 585120,
@@ -2245,7 +2245,7 @@
   "stream_id": 585283,
   "name": "VIP France 24 Arabic",
   "group": "🇦🇪 | STARZPLAY ꜱᴘᴏʀᴛꜱ",
-  "epg": "a:Playlist.AE1enFrance24Arabicae"
+  "epg": "l:combined/france24arabic.ae"
  },
  {
   "stream_id": 585284,
@@ -7601,7 +7601,7 @@
   "stream_id": 14296,
   "name": "France 24 arabic",
   "group": "📰 | قنوات الأخبار ",
-  "epg": "a:Playlist.AE1enFrance24Arabicae"
+  "epg": "l:combined/france24arabic.ae"
  },
  {
   "stream_id": 5170,
@@ -8250,7 +8250,7 @@
   "stream_id": 295313,
   "name": "AMMAN HD",
   "group": "🇯🇴 | JORDAN",
-  "epg": "a:Playlist.AE1AmmanTVHDae"
+  "epg": "u:AmmanTV.jo"
  },
  {
   "stream_id": 9884,
@@ -8267,7 +8267,7 @@
   "stream_id": 43007,
   "name": "Amman TV SD",
   "group": "🇯🇴 | JORDAN",
-  "epg": "a:Playlist.AE1AmmanTVHDae"
+  "epg": "u:AmmanTV.jo"
  },
  {
   "stream_id": 295315,
@@ -9824,13 +9824,13 @@
   "stream_id": 417391,
   "name": "NTV FHD",
   "group": "🇹🇷 | TURKEY",
-  "epg": "l:turkey/NTV.tr"
+  "epg": "l:turkey/ntv.tr"
  },
  {
   "stream_id": 417392,
   "name": "NTV HD",
   "group": "🇹🇷 | TURKEY",
-  "epg": "l:turkey/NTV.tr"
+  "epg": "l:turkey/ntv.tr"
  },
  {
   "stream_id": 417393,
@@ -9848,19 +9848,19 @@
   "stream_id": 417395,
   "name": "Haber Turk HD",
   "group": "🇹🇷 | TURKEY",
-  "epg": "a:Playlist.AL1HaberTurkal"
+  "epg": "a:Playlist.TR1HABERTRKHDtr"
  },
  {
   "stream_id": 417396,
   "name": "Haber Turk FHD",
   "group": "🇹🇷 | TURKEY",
-  "epg": "a:Playlist.AL1HaberTurkal"
+  "epg": "a:Playlist.TR1HABERTRKHDtr"
  },
  {
   "stream_id": 417397,
   "name": "TRT Haber FHD",
   "group": "🇹🇷 | TURKEY",
-  "epg": "l:turkey/TRTHaber.tr"
+  "epg": "a:trthaber.tr"
  },
  {
   "stream_id": 417398,
@@ -9883,7 +9883,7 @@
   "stream_id": 417401,
   "name": "TGRT Haber HD",
   "group": "🇹🇷 | TURKEY",
-  "epg": "l:turkey/TGRTHaber.tr"
+  "epg": "l:turkey/tgrthaber.tr"
  },
  {
   "stream_id": 417402,
@@ -9943,7 +9943,7 @@
   "stream_id": 417411,
   "name": "Haber Global FHD",
   "group": "🇹🇷 | TURKEY",
-  "epg": "l:turkey/HABERGLOBAL.tr"
+  "epg": "a:HaberGlobal.tr"
  },
  {
   "stream_id": 417412,
@@ -10008,19 +10008,19 @@
   "stream_id": 417422,
   "name": "BeIN Sports 1 HD",
   "group": "🇹🇷 | TURKEY",
-  "epg": "a:beinsports1.tr"
+  "epg": "r:bein_sports_turkey_epg/beINSPORTS1.tr"
  },
  {
   "stream_id": 417423,
   "name": "BeIN Sports 1 HD Backup",
   "group": "🇹🇷 | TURKEY",
-  "epg": "a:beinsports1.tr"
+  "epg": "r:bein_sports_turkey_epg/beINSPORTS1.tr"
  },
  {
   "stream_id": 417424,
   "name": "BeIN Sports 1 4K",
   "group": "🇹🇷 | TURKEY",
-  "epg": "a:beinsports1.tr"
+  "epg": "r:bein_sports_turkey_epg/beINSPORTS1.tr"
  },
  {
   "stream_id": 417425,
@@ -10151,13 +10151,13 @@
   "stream_id": 417446,
   "name": "EuroSport 1 HD",
   "group": "🇹🇷 | TURKEY",
-  "epg": "l:turkey/Eurosport1.tr"
+  "epg": "a:Playlist.TR1EUROSPORT1HDtr"
  },
  {
   "stream_id": 417447,
   "name": "EuroSport 2 HD",
   "group": "🇹🇷 | TURKEY",
-  "epg": "l:turkey/Eurosport2.tr"
+  "epg": "a:Playlist.TR3EUROSPORT2HDtr"
  },
  {
   "stream_id": 417448,
@@ -10370,7 +10370,7 @@
   "stream_id": 417484,
   "name": "Nat Geo Wild HD",
   "group": "🇹🇷 | TURKEY",
-  "epg": "a:Playlist.iptvepgNatGeoWildtr"
+  "epg": "l:turkey/natgeowild.tr"
  },
  {
   "stream_id": 417485,
@@ -10387,7 +10387,8 @@
  {
   "stream_id": 417487,
   "name": "Discovery Science HD",
-  "group": "🇹🇷 | TURKEY"
+  "group": "🇹🇷 | TURKEY",
+  "epg": "l:turkey/discoveryscience.tr"
  },
  {
   "stream_id": 417488,
@@ -10476,7 +10477,7 @@
   "stream_id": 417502,
   "name": "Nick Jr. HD",
   "group": "🇹🇷 | TURKEY",
-  "epg": "l:turkey/NickJr.tr"
+  "epg": "l:turkey/nickjr.tr"
  },
  {
   "stream_id": 417503,
@@ -11154,7 +11155,7 @@
   "stream_id": 437999,
   "name": "CSTAR HEVC",
   "group": "🇫🇷 | FRANCE",
-  "epg": "l:combined/CStar.fr"
+  "epg": "l:combined/cstar.fr"
  },
  {
   "stream_id": 438000,
@@ -11269,7 +11270,7 @@
   "stream_id": 438020,
   "name": "RMC SPORT 2 HEVC",
   "group": "🇫🇷 | RMC",
-  "epg": "l:combined/RMCSport2.fr"
+  "epg": "a:rmcsportlive2.fr"
  },
  {
   "stream_id": 438021,
@@ -11281,25 +11282,25 @@
   "stream_id": 438022,
   "name": "EUROSPORT 1 HEVC",
   "group": "🇫🇷 | FRANCE",
-  "epg": "l:combined/EUROSPORT1.fr"
+  "epg": "l:combined/eurosport1.fr"
  },
  {
   "stream_id": 438023,
   "name": "EUROSPORT 2 HEVC",
   "group": "🇫🇷 | FRANCE",
-  "epg": "l:combined/EUROSPORT2.fr"
+  "epg": "l:combined/eurosport2.fr"
  },
  {
   "stream_id": 438024,
   "name": "EUROSPORT 360 1 HEVC",
   "group": "🇫🇷 | FRANCE",
-  "epg": "l:combined/Eurosport360_1.fr"
+  "epg": "l:combined/eurosport3601.fr"
  },
  {
   "stream_id": 438025,
   "name": "EUROSPORT 360 2 HEVC",
   "group": "🇫🇷 | FRANCE",
-  "epg": "l:combined/Eurosport360_2.fr"
+  "epg": "l:combined/eurosport3602.fr"
  },
  {
   "stream_id": 438026,
@@ -11329,7 +11330,7 @@
   "stream_id": 438030,
   "name": "EQUIDIA LIVE HEVC",
   "group": "🇫🇷 | FRANCE",
-  "epg": "l:combined/Equidia.fr"
+  "epg": "l:combined/equidia.fr"
  },
  {
   "stream_id": 438031,
@@ -11503,7 +11504,7 @@
   "stream_id": 438059,
   "name": "LCP HD",
   "group": "🇫🇷 | FRANCE",
-  "epg": "a:Playlist.iptvepgLCPfr"
+  "epg": "l:combined/lcp.fr"
  },
  {
   "stream_id": 438060,
@@ -11527,7 +11528,7 @@
   "stream_id": 438063,
   "name": "GAME ONE HD",
   "group": "🇫🇷 | FRANCE",
-  "epg": "l:combined/GameOne.fr"
+  "epg": "a:gameone.fr"
  },
  {
   "stream_id": 438064,
@@ -11605,7 +11606,7 @@
   "stream_id": 438076,
   "name": "PIWI+ HD",
   "group": "🇫🇷 | FRANCE",
-  "epg": "l:combined/PIWI+.fr"
+  "epg": "l:combined/piwiplus.fr"
  },
  {
   "stream_id": 438077,
@@ -11647,13 +11648,13 @@
   "stream_id": 438083,
   "name": "EQUIDIA LIVE HD",
   "group": "🇫🇷 | FRANCE",
-  "epg": "l:combined/Equidia.fr"
+  "epg": "l:combined/equidia.fr"
  },
  {
   "stream_id": 438084,
   "name": "RMC STORY HD",
   "group": "🇫🇷 | RMC",
-  "epg": "l:combined/RMCSTORY.fr"
+  "epg": "l:combined/rmcstory.fr"
  },
  {
   "stream_id": 438085,
@@ -11752,7 +11753,7 @@
   "stream_id": 438101,
   "name": "COMEDIE+ HD",
   "group": "🇫🇷 | FRANCE",
-  "epg": "a:Playlist.iptvepgCOMEDIEfr"
+  "epg": "l:combined/comedieplus.fr"
  },
  {
   "stream_id": 438102,
@@ -11769,7 +11770,7 @@
   "stream_id": 438104,
   "name": "13 EME RUE HD",
   "group": "🇫🇷 | FRANCE",
-  "epg": "l:combined/13emerue.fr"
+  "epg": "a:13emerue.fr"
  },
  {
   "stream_id": 438105,
@@ -11829,7 +11830,7 @@
   "stream_id": 438114,
   "name": "CSTAR HD",
   "group": "🇫🇷 | FRANCE",
-  "epg": "l:combined/CStar.fr"
+  "epg": "l:combined/cstar.fr"
  },
  {
   "stream_id": 438115,
@@ -12502,7 +12503,7 @@
   "stream_id": 438229,
   "name": "RMC SPORT 2 4K",
   "group": "🇫🇷 | RMC",
-  "epg": "l:combined/RMCSport2.fr"
+  "epg": "a:rmcsportlive2.fr"
  },
  {
   "stream_id": 438230,
@@ -12520,19 +12521,19 @@
   "stream_id": 438232,
   "name": "RMC SPORT 2 HD",
   "group": "🇫🇷 | RMC",
-  "epg": "l:combined/RMCSport2.fr"
+  "epg": "a:rmcsportlive2.fr"
  },
  {
   "stream_id": 438233,
   "name": "RMC SPORT 2 SD",
   "group": "🇫🇷 | RMC",
-  "epg": "l:combined/RMCSport2.fr"
+  "epg": "a:rmcsportlive2.fr"
  },
  {
   "stream_id": 438234,
   "name": "RMC SPORT 2 FHD",
   "group": "🇫🇷 | RMC",
-  "epg": "l:combined/RMCSport2.fr"
+  "epg": "a:rmcsportlive2.fr"
  },
  {
   "stream_id": 438235,
@@ -15494,7 +15495,7 @@
   "stream_id": 282935,
   "name": "AMC",
   "group": "🇨🇦 | CANADA",
-  "epg": "l:combined/AMC.ca"
+  "epg": "l:combined/amc.ca"
  },
  {
   "stream_id": 282936,
@@ -15523,7 +15524,7 @@
   "stream_id": 282940,
   "name": "CARTOON NETWORK",
   "group": "🇨🇦 | CANADA",
-  "epg": "l:combined/CartoonNetwork.ca"
+  "epg": "l:combined/cartoonnetwork.ca"
  },
  {
   "stream_id": 282941,
@@ -15546,7 +15547,8 @@
  {
   "stream_id": 282944,
   "name": "CBC MONTREAL",
-  "group": "🇨🇦 | CANADA"
+  "group": "🇨🇦 | CANADA",
+  "epg": "l:combined/cbcmontreal.ca"
  },
  {
   "stream_id": 282945,
@@ -15603,7 +15605,7 @@
   "stream_id": 282954,
   "name": "CHCH",
   "group": "🇨🇦 | CANADA",
-  "epg": "l:combined/CHCH.ca"
+  "epg": "l:combined/chch.ca"
  },
  {
   "stream_id": 282955,
@@ -15625,7 +15627,7 @@
   "stream_id": 282958,
   "name": "CMT",
   "group": "🇨🇦 | CANADA",
-  "epg": "l:combined/CMT.ca"
+  "epg": "l:combined/cmt.ca"
  },
  {
   "stream_id": 282959,
@@ -15661,7 +15663,7 @@
   "stream_id": 282964,
   "name": "CP24",
   "group": "🇨🇦 | CANADA",
-  "epg": "l:combined/CP24.ca"
+  "epg": "l:combined/cp24.ca"
  },
  {
   "stream_id": 282965,
@@ -15678,7 +15680,8 @@
  {
   "stream_id": 282967,
   "name": "CTV MONTREAL",
-  "group": "🇨🇦 | CANADA"
+  "group": "🇨🇦 | CANADA",
+  "epg": "l:combined/ctvmontreal.ca"
  },
  {
   "stream_id": 282968,
@@ -15696,13 +15699,13 @@
   "stream_id": 282970,
   "name": "CTV 2 Atlantic",
   "group": "🇨🇦 | CANADA",
-  "epg": "a:Playlist.Logo.CTV2Atlantic.ca"
+  "epg": "l:combined/ctv2atlantic.ca"
  },
  {
   "stream_id": 282971,
   "name": "DEJAVIEW",
   "group": "🇨🇦 | CANADA",
-  "epg": "l:combined/DejaView.ca"
+  "epg": "l:combined/dejaview.ca"
  },
  {
   "stream_id": 282972,
@@ -15792,7 +15795,8 @@
  {
   "stream_id": 282987,
   "name": "GLOBAL HALIFAX",
-  "group": "🇨🇦 | CANADA"
+  "group": "🇨🇦 | CANADA",
+  "epg": "l:combined/globalhalifax.ca"
  },
  {
   "stream_id": 282988,
@@ -15815,7 +15819,7 @@
   "stream_id": 282991,
   "name": "HBO 2",
   "group": "🇨🇦 | CANADA",
-  "epg": "l:combined/HBO2.ca"
+  "epg": "l:combined/hbo2.ca"
  },
  {
   "stream_id": 282992,
@@ -15868,7 +15872,7 @@
   "stream_id": 283000,
   "name": "NAT GEO",
   "group": "🇨🇦 | CANADA",
-  "epg": "a:Playlist.Logo.NationalGeographic.ca"
+  "epg": "l:combined/natgeo.ca"
  },
  {
   "stream_id": 283001,
@@ -15921,31 +15925,31 @@
   "stream_id": 283009,
   "name": "SPORTSNET 360",
   "group": "🇨🇦 | CANADA",
-  "epg": "l:combined/Sportsnet360.ca"
+  "epg": "o:Sportsnet360.ca"
  },
  {
   "stream_id": 283010,
   "name": "SPORTSNET EAST",
   "group": "🇨🇦 | CANADA",
-  "epg": "l:combined/SportsnetEast.ca"
+  "epg": "o:SportsnetEast.ca"
  },
  {
   "stream_id": 283011,
   "name": "SPORTSNET ONE",
   "group": "🇨🇦 | CANADA",
-  "epg": "l:combined/SportsnetOne.ca"
+  "epg": "o:SportsnetOne.ca"
  },
  {
   "stream_id": 283012,
   "name": "SPORTSNET ONTARIO",
   "group": "🇨🇦 | CANADA",
-  "epg": "l:combined/SportsnetOntario.ca"
+  "epg": "o:SportsnetOntario.ca"
  },
  {
   "stream_id": 283013,
   "name": "SPORTSNET WEST",
   "group": "🇨🇦 | CANADA",
-  "epg": "l:combined/SportsnetWest.ca"
+  "epg": "o:SportsnetWest.ca"
  },
  {
   "stream_id": 283014,
@@ -15987,7 +15991,7 @@
   "stream_id": 283022,
   "name": "WEATHER NETWORK",
   "group": "🇨🇦 | CANADA",
-  "epg": "l:combined/WeatherNetwork.ca"
+  "epg": "l:combined/weathernetwork.ca"
  },
  {
   "stream_id": 283023,
@@ -16143,13 +16147,13 @@
   "stream_id": 283051,
   "name": "CP24 HD",
   "group": "🇨🇦 | CANADA",
-  "epg": "l:combined/CP24.ca"
+  "epg": "l:combined/cp24.ca"
  },
  {
   "stream_id": 283052,
   "name": "CP 24 HD",
   "group": "🇨🇦 | CANADA",
-  "epg": "l:combined/CP24.ca"
+  "epg": "l:combined/cp24.ca"
  },
  {
   "stream_id": 283053,
@@ -16166,7 +16170,7 @@
   "stream_id": 283055,
   "name": "AMC HD",
   "group": "🇨🇦 | CANADA",
-  "epg": "l:combined/AMC.ca"
+  "epg": "l:combined/amc.ca"
  },
  {
   "stream_id": 283056,
@@ -16189,7 +16193,7 @@
   "stream_id": 283059,
   "name": "CARTOON NETWORK HD",
   "group": "🇨🇦 | CANADA",
-  "epg": "l:combined/CartoonNetwork.ca"
+  "epg": "l:combined/cartoonnetwork.ca"
  },
  {
   "stream_id": 283060,
@@ -16205,7 +16209,7 @@
   "stream_id": 283062,
   "name": "CHCH HD",
   "group": "🇨🇦 | CANADA",
-  "epg": "l:combined/CHCH.ca"
+  "epg": "l:combined/chch.ca"
  },
  {
   "stream_id": 283063,
@@ -16252,7 +16256,7 @@
   "stream_id": 283070,
   "name": "DEJAVIEW SD",
   "group": "🇨🇦 | CANADA",
-  "epg": "l:combined/DejaView.ca"
+  "epg": "l:combined/dejaview.ca"
  },
  {
   "stream_id": 283071,
@@ -16264,7 +16268,7 @@
   "stream_id": 283072,
   "name": "HBO 2 HD",
   "group": "🇨🇦 | CANADA",
-  "epg": "l:combined/HBO2.ca"
+  "epg": "l:combined/hbo2.ca"
  },
  {
   "stream_id": 283073,
@@ -16382,7 +16386,7 @@
   "stream_id": 283092,
   "name": "CMT HD",
   "group": "🇨🇦 | CANADA",
-  "epg": "l:combined/CMT.ca"
+  "epg": "l:combined/cmt.ca"
  },
  {
   "stream_id": 283093,
@@ -16441,7 +16445,7 @@
   "stream_id": 283102,
   "name": "NAT GEO HD",
   "group": "🇨🇦 | CANADA",
-  "epg": "a:Playlist.Logo.NationalGeographic.ca"
+  "epg": "l:combined/natgeo.ca"
  },
  {
   "stream_id": 283103,
@@ -16465,13 +16469,13 @@
   "stream_id": 283106,
   "name": "WEATHER NETWORK SD",
   "group": "🇨🇦 | CANADA",
-  "epg": "l:combined/WeatherNetwork.ca"
+  "epg": "l:combined/weathernetwork.ca"
  },
  {
   "stream_id": 283107,
   "name": "CP24 SD",
   "group": "🇨🇦 | CANADA",
-  "epg": "l:combined/CP24.ca"
+  "epg": "l:combined/cp24.ca"
  },
  {
   "stream_id": 283108,
@@ -16579,12 +16583,14 @@
  {
   "stream_id": 283126,
   "name": "CTV MONTREAL SD",
-  "group": "🇨🇦 | CANADA"
+  "group": "🇨🇦 | CANADA",
+  "epg": "l:combined/ctvmontreal.ca"
  },
  {
   "stream_id": 283127,
   "name": "CBC MONTREAL SD",
-  "group": "🇨🇦 | CANADA"
+  "group": "🇨🇦 | CANADA",
+  "epg": "l:combined/cbcmontreal.ca"
  },
  {
   "stream_id": 283128,
@@ -16623,7 +16629,7 @@
   "stream_id": 283134,
   "name": "BBC EARTH SD",
   "group": "🇨🇦 | CANADA",
-  "epg": "l:combined/BBCEarth.ca"
+  "epg": "l:combined/bbcearth.ca"
  },
  {
   "stream_id": 283135,
@@ -16653,25 +16659,25 @@
   "stream_id": 283140,
   "name": "SPORTSNET ONTARIO SD",
   "group": "🇨🇦 | CANADA",
-  "epg": "l:combined/SportsnetOntario.ca"
+  "epg": "o:SportsnetOntario.ca"
  },
  {
   "stream_id": 283141,
   "name": "SPORTSNET WORLD HD",
   "group": "🇨🇦 | CANADA",
-  "epg": "l:combined/SportsnetWorld.ca"
+  "epg": "o:SportsnetWorld.ca"
  },
  {
   "stream_id": 283142,
   "name": "SPORTSNET 360 SD",
   "group": "🇨🇦 | CANADA",
-  "epg": "l:combined/Sportsnet360.ca"
+  "epg": "o:Sportsnet360.ca"
  },
  {
   "stream_id": 283143,
   "name": "SPORTSNET WEST HD",
   "group": "🇨🇦 | CANADA",
-  "epg": "l:combined/SportsnetWest.ca"
+  "epg": "o:SportsnetWest.ca"
  },
  {
   "stream_id": 283144,
@@ -16704,19 +16710,19 @@
   "stream_id": 282736,
   "name": "CP 24",
   "group": "🇨🇦 | CANADA",
-  "epg": "l:combined/CP24.ca"
+  "epg": "l:combined/cp24.ca"
  },
  {
   "stream_id": 278355,
   "name": "CP24",
   "group": "🇨🇦 | CANADA",
-  "epg": "l:combined/CP24.ca"
+  "epg": "l:combined/cp24.ca"
  },
  {
   "stream_id": 278356,
   "name": "CP24 (Backup)",
   "group": "🇨🇦 | CANADA",
-  "epg": "l:combined/CP24.ca"
+  "epg": "l:combined/cp24.ca"
  },
  {
   "stream_id": 105836,
@@ -19341,13 +19347,13 @@
   "stream_id": 342106,
   "name": "TVI Reality",
   "group": "🇵🇹 | PORTUGAL",
-  "epg": "l:portugal/TVIReality.pt"
+  "epg": "l:portugal/tvireality.pt"
  },
  {
   "stream_id": 342107,
   "name": "TVI Reality 4K",
   "group": "🇵🇹 | PORTUGAL",
-  "epg": "l:portugal/TVIReality.pt"
+  "epg": "l:portugal/tvireality.pt"
  },
  {
   "stream_id": 342108,
@@ -19692,13 +19698,13 @@
   "stream_id": 342166,
   "name": "Discovery Channel HD",
   "group": "🇵🇹 | PORTUGAL",
-  "epg": "l:portugal/DiscoveryChannel.pt"
+  "epg": "l:portugal/discovery.pt"
  },
  {
   "stream_id": 342167,
   "name": "Discovery Channel 4K",
   "group": "🇵🇹 | PORTUGAL",
-  "epg": "l:portugal/DiscoveryChannel.pt"
+  "epg": "l:portugal/discovery.pt"
  },
  {
   "stream_id": 342168,
@@ -22076,13 +22082,13 @@
   "stream_id": 541077,
   "name": "ABC SAN Francisco HD",
   "group": "🇺🇸 | US REGIONAL",
-  "epg": "l:combined/abcsanfrancisco.us"
+  "epg": "a:Playlist.fertequekgous"
  },
  {
   "stream_id": 541078,
   "name": "ABC ST Louis MO KDNL HD",
   "group": "🇺🇸 | US REGIONAL",
-  "epg": "l:combined/abc30kdnlstlouis.us"
+  "epg": "a:Playlist.fertequekdnlus"
  },
  {
   "stream_id": 541079,
@@ -22130,13 +22136,13 @@
   "stream_id": 541086,
   "name": "CBS Boston HD",
   "group": "🇺🇸 | US REGIONAL",
-  "epg": "l:combined/cbsboston.us"
+  "epg": "a:Playlist.fertequewbzus"
  },
  {
   "stream_id": 541087,
   "name": "CBS Chicago HD",
   "group": "🇺🇸 | US REGIONAL",
-  "epg": "a:cbs2wbbm.us"
+  "epg": "a:Playlist.fertequewbbmus"
  },
  {
   "stream_id": 541088,
@@ -22160,7 +22166,7 @@
   "stream_id": 541091,
   "name": "CBS FORT Myers HD",
   "group": "🇺🇸 | US REGIONAL",
-  "epg": "l:combined/cbsfortmyers.us"
+  "epg": "a:Playlist.fertequewinkdtus"
  },
  {
   "stream_id": 541092,
@@ -22202,7 +22208,7 @@
   "stream_id": 541098,
   "name": "CBS Orlando HD",
   "group": "🇺🇸 | US REGIONAL",
-  "epg": "l:combined/cbsorlando.us"
+  "epg": "a:Playlist.fertequewkmgus"
  },
  {
   "stream_id": 541099,
@@ -22363,7 +22369,7 @@
   "stream_id": 541125,
   "name": "FOX NEW YORK HD",
   "group": "🇺🇸 | US REGIONAL",
-  "epg": "l:combined/foxyork.us"
+  "epg": "a:Playlist.fertequewnywus"
  },
  {
   "stream_id": 541126,
@@ -22375,7 +22381,7 @@
   "stream_id": 541127,
   "name": "FOX Orlando HD",
   "group": "🇺🇸 | US REGIONAL",
-  "epg": "l:combined/foxorlando.us"
+  "epg": "a:Playlist.fertequewoflus"
  },
  {
   "stream_id": 541128,
@@ -22552,7 +22558,7 @@
   "stream_id": 541157,
   "name": "NBC FORT Myers HD",
   "group": "🇺🇸 | US REGIONAL",
-  "epg": "l:combined/nbcfortmyers.us"
+  "epg": "a:Playlist.fertequewbbhus"
  },
  {
   "stream_id": 541158,
@@ -23989,7 +23995,7 @@
   "stream_id": 541389,
   "name": "CBS Waco, TX KWTX HD",
   "group": "🇺🇸 | CBS ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "l:combined/cbswaco.us"
+  "epg": "a:KWTX.us"
  },
  {
   "stream_id": 541390,

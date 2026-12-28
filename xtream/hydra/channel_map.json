@@ -4929,7 +4929,7 @@
   "stream_id": 226310,
   "name": "Amman",
   "group": "🇯🇴 | JORDAN",
-  "epg": "a:Playlist.AE1AmmanTVHDae"
+  "epg": "u:AmmanTV.jo"
  },
  {
   "stream_id": 531586,
@@ -6846,7 +6846,7 @@
   "stream_id": 242430,
   "name": "AMC",
   "group": "🇨🇦 | ᴄᴀɴᴀᴅᴀ - ᴛꜱɴ - ꜱɴ 🍁",
-  "epg": "l:combined/AMC.ca"
+  "epg": "l:combined/amc.ca"
  },
  {
   "stream_id": 242429,
@@ -7068,7 +7068,7 @@
   "stream_id": 242374,
   "name": "CBC Montreal",
   "group": "🇨🇦 | ᴄᴀɴᴀᴅᴀ - ᴛꜱɴ - ꜱɴ 🍁",
-  "epg": ""
+  "epg": "l:combined/cbcmontreal.ca"
  },
  {
   "stream_id": 242425,
@@ -7146,7 +7146,7 @@
   "stream_id": 242422,
   "name": "Chch",
   "group": "🇨🇦 | ᴄᴀɴᴀᴅᴀ - ᴛꜱɴ - ꜱɴ 🍁",
-  "epg": "l:combined/CHCH.ca"
+  "epg": "l:combined/chch.ca"
  },
  {
   "stream_id": 242421,
@@ -7176,7 +7176,7 @@
   "stream_id": 242417,
   "name": "CP24",
   "group": "🇨🇦 | ᴄᴀɴᴀᴅᴀ - ᴛꜱɴ - ꜱɴ 🍁",
-  "epg": "l:combined/CP24.ca"
+  "epg": "l:combined/cp24.ca"
  },
  {
   "stream_id": 242416,
@@ -7218,13 +7218,13 @@
   "stream_id": 242410,
   "name": "Ctv Kitchener",
   "group": "🇨🇦 | ᴄᴀɴᴀᴅᴀ - ᴛꜱɴ - ꜱɴ 🍁",
-  "epg": ""
+  "epg": "l:combined/ctvkitchener.ca"
  },
  {
   "stream_id": 242363,
   "name": "Ctv Montreal",
   "group": "🇨🇦 | ᴄᴀɴᴀᴅᴀ - ᴛꜱɴ - ꜱɴ 🍁",
-  "epg": ""
+  "epg": "l:combined/ctvmontreal.ca"
  },
  {
   "stream_id": 242378,
@@ -7236,7 +7236,7 @@
   "stream_id": 242409,
   "name": "Ctv Ottawa",
   "group": "🇨🇦 | ᴄᴀɴᴀᴅᴀ - ᴛꜱɴ - ꜱɴ 🍁",
-  "epg": ""
+  "epg": "l:combined/ctvottawa.ca"
  },
  {
   "stream_id": 242408,
@@ -7308,7 +7308,7 @@
   "stream_id": 242340,
   "name": "Fight Network",
   "group": "🇨🇦 | ᴄᴀɴᴀᴅᴀ - ᴛꜱɴ - ꜱɴ 🍁",
-  "epg": "a:Playlist.Logo.FightNetwork.ca"
+  "epg": "l:combined/fightnetwork.ca"
  },
  {
   "stream_id": 242398,
@@ -7326,7 +7326,7 @@
   "stream_id": 674864,
   "name": "Fr: Cinepop",
   "group": "🇨🇦 | ᴄᴀɴᴀᴅᴀ - ᴛꜱɴ - ꜱɴ 🍁",
-  "epg": "l:combined/CinePop.ca"
+  "epg": "a:Playlist.CA2CinPopHDca2"
  },
  {
   "stream_id": 674863,
@@ -7416,7 +7416,7 @@
   "stream_id": 674849,
   "name": "Fr: Tfo",
   "group": "🇨🇦 | ᴄᴀɴᴀᴅᴀ - ᴛꜱɴ - ꜱɴ 🍁",
-  "epg": "l:combined/TFO.ca"
+  "epg": "l:combined/tfo.ca"
  },
  {
   "stream_id": 674848,
@@ -7464,7 +7464,7 @@
   "stream_id": 242396,
   "name": "Fxx",
   "group": "🇨🇦 | ᴄᴀɴᴀᴅᴀ - ᴛꜱɴ - ꜱɴ 🍁",
-  "epg": "l:combined/FXX.ca"
+  "epg": "l:combined/fxx.ca"
  },
  {
   "stream_id": 242379,
@@ -7476,7 +7476,7 @@
   "stream_id": 242395,
   "name": "Gametv",
   "group": "🇨🇦 | ᴄᴀɴᴀᴅᴀ - ᴛꜱɴ - ꜱɴ 🍁",
-  "epg": ""
+  "epg": "l:combined/gametv.ca"
  },
  {
   "stream_id": 242360,
@@ -7506,7 +7506,7 @@
   "stream_id": 242392,
   "name": "HBO 2",
   "group": "🇨🇦 | ᴄᴀɴᴀᴅᴀ - ᴛꜱɴ - ꜱɴ 🍁",
-  "epg": "l:combined/HBO2.ca"
+  "epg": "l:combined/hbo2.ca"
  },
  {
   "stream_id": 242391,
@@ -7602,25 +7602,25 @@
   "stream_id": 242346,
   "name": "Sportsnet 360",
   "group": "🇨🇦 | ᴄᴀɴᴀᴅᴀ - ᴛꜱɴ - ꜱɴ 🍁",
-  "epg": "l:combined/Sportsnet360.ca"
+  "epg": "o:Sportsnet360.ca"
  },
  {
   "stream_id": 242345,
   "name": "Sportsnet East",
   "group": "🇨🇦 | ᴄᴀɴᴀᴅᴀ - ᴛꜱɴ - ꜱɴ 🍁",
-  "epg": "l:combined/SportsnetEast.ca"
+  "epg": "o:SportsnetEast.ca"
  },
  {
   "stream_id": 242351,
   "name": "Sportsnet One",
   "group": "🇨🇦 | ᴄᴀɴᴀᴅᴀ - ᴛꜱɴ - ꜱɴ 🍁",
-  "epg": "l:combined/SportsnetOne.ca"
+  "epg": "o:SportsnetOne.ca"
  },
  {
   "stream_id": 242343,
   "name": "Sportsnet Pacific",
   "group": "🇨🇦 | ᴄᴀɴᴀᴅᴀ - ᴛꜱɴ - ꜱɴ 🍁",
-  "epg": "l:combined/SportsnetPacific.ca"
+  "epg": "o:SportsnetPacific.ca"
  },
  {
   "stream_id": 242342,
@@ -7632,7 +7632,7 @@
   "stream_id": 242341,
   "name": "Sportsnet West",
   "group": "🇨🇦 | ᴄᴀɴᴀᴅᴀ - ᴛꜱɴ - ꜱɴ 🍁",
-  "epg": "l:combined/SportsnetWest.ca"
+  "epg": "o:SportsnetWest.ca"
  },
  {
   "stream_id": 242382,
@@ -7656,7 +7656,7 @@
   "stream_id": 242381,
   "name": "TLC",
   "group": "🇨🇦 | ᴄᴀɴᴀᴅᴀ - ᴛꜱɴ - ꜱɴ 🍁",
-  "epg": "l:combined/TLC.ca"
+  "epg": "l:combined/tlc.ca"
  },
  {
   "stream_id": 242380,

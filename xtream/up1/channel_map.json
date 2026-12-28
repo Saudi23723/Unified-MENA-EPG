@@ -650,14 +650,14 @@
   "stream_id": 194179,
   "name": "TRT Spor FHD",
   "group": "TR | SPOR",
-  "epg": "l:turkey/TRTSPOR.tr",
+  "epg": "l:turkey/trtspor.tr",
   "sort": 1
  },
  {
   "stream_id": 194180,
   "name": "TRT Spor HD",
   "group": "TR | SPOR",
-  "epg": "l:turkey/TRTSPOR.tr",
+  "epg": "l:turkey/trtspor.tr",
   "sort": 1
  },
  {
@@ -692,28 +692,28 @@
   "stream_id": 194168,
   "name": "Eurosport 1 FHD",
   "group": "TR | SPOR",
-  "epg": "l:turkey/Eurosport1.tr",
+  "epg": "a:Playlist.TR1EUROSPORT1HDtr",
   "sort": 6
  },
  {
   "stream_id": 194169,
   "name": "Eurosport 1 HD",
   "group": "TR | SPOR",
-  "epg": "l:turkey/Eurosport1.tr",
+  "epg": "a:Playlist.TR1EUROSPORT1HDtr",
   "sort": 6
  },
  {
   "stream_id": 194170,
   "name": "Eurosport 2 FHD",
   "group": "TR | SPOR",
-  "epg": "l:turkey/Eurosport2.tr",
+  "epg": "a:Playlist.TR3EUROSPORT2HDtr",
   "sort": 7
  },
  {
   "stream_id": 194171,
   "name": "Eurosport 2 HD",
   "group": "TR | SPOR",
-  "epg": "l:turkey/Eurosport2.tr",
+  "epg": "a:Playlist.TR3EUROSPORT2HDtr",
   "sort": 7
  },
  {
@@ -776,14 +776,14 @@
   "stream_id": 287074,
   "name": "TRT Spor 4K",
   "group": "TR | SPOR",
-  "epg": "l:turkey/TRTSPOR.tr",
+  "epg": "l:turkey/trtspor.tr",
   "sort": 1
  },
  {
   "stream_id": 315678,
   "name": "TRT Spor RAW",
   "group": "TR | SPOR",
-  "epg": "l:turkey/TRTSPOR.tr",
+  "epg": "l:turkey/trtspor.tr",
   "sort": 1
  },
  {
@@ -1413,21 +1413,21 @@
   "stream_id": 189605,
   "name": "Haberturk HD",
   "group": "TR | HABER",
-  "epg": "a:Playlist.AL1HaberTurkal",
+  "epg": "a:Playlist.TR1HABERTRKHDtr",
   "sort": 4
  },
  {
   "stream_id": 189604,
   "name": "Haberturk FHD",
   "group": "TR | HABER",
-  "epg": "a:Playlist.AL1HaberTurkal",
+  "epg": "a:Playlist.TR1HABERTRKHDtr",
   "sort": 4
  },
  {
   "stream_id": 189611,
   "name": "NTV HD",
   "group": "TR | HABER",
-  "epg": "l:turkey/NTV.tr",
+  "epg": "l:turkey/ntv.tr",
   "sort": 3
  },
  {
@@ -1462,14 +1462,14 @@
   "stream_id": 189598,
   "name": "TRT Haber FHD",
   "group": "TR | HABER",
-  "epg": "l:turkey/TRTHaber.tr",
+  "epg": "a:trthaber.tr",
   "sort": 1
  },
  {
   "stream_id": 189599,
   "name": "TRT Haber HD",
   "group": "TR | HABER",
-  "epg": "l:turkey/TRTHaber.tr",
+  "epg": "a:trthaber.tr",
   "sort": 1
  },
  {
@@ -1490,28 +1490,28 @@
   "stream_id": 189606,
   "name": "Haber Global FHD",
   "group": "TR | HABER",
-  "epg": "l:turkey/HABERGLOBAL.tr",
+  "epg": "a:HaberGlobal.tr",
   "sort": 6
  },
  {
   "stream_id": 189607,
   "name": "Haber Global HD",
   "group": "TR | HABER",
-  "epg": "l:turkey/HABERGLOBAL.tr",
+  "epg": "a:HaberGlobal.tr",
   "sort": 6
  },
  {
   "stream_id": 189608,
   "name": "TGRT Haber FHD",
   "group": "TR | HABER",
-  "epg": "l:turkey/TGRTHaber.tr",
+  "epg": "l:turkey/tgrthaber.tr",
   "sort": 9
  },
  {
   "stream_id": 189609,
   "name": "TGRT Haber HD",
   "group": "TR | HABER",
-  "epg": "l:turkey/TGRTHaber.tr",
+  "epg": "l:turkey/tgrthaber.tr",
   "sort": 9
  },
  {
@@ -1573,20 +1573,20 @@
   "stream_id": 168666,
   "name": "Flash Haber",
   "group": "TR | HABER",
-  "epg": "a:Playlist.iptvepgFlashHaberTVtr"
+  "epg": "l:turkey/flashhaber.tr"
  },
  {
   "stream_id": 168667,
   "name": "Haberturk",
   "group": "TR | HABER",
-  "epg": "a:Playlist.AL1HaberTurkal",
+  "epg": "a:Playlist.TR1HABERTRKHDtr",
   "sort": 4
  },
  {
   "stream_id": 168668,
   "name": "Haber Global",
   "group": "TR | HABER",
-  "epg": "l:turkey/HABERGLOBAL.tr",
+  "epg": "a:HaberGlobal.tr",
   "sort": 6
  },
  {
@@ -1599,7 +1599,7 @@
   "stream_id": 168671,
   "name": "NTV",
   "group": "TR | HABER",
-  "epg": "l:turkey/NTV.tr",
+  "epg": "l:turkey/ntv.tr",
   "sort": 3
  },
  {
@@ -1613,14 +1613,14 @@
   "stream_id": 168673,
   "name": "TGRT Haber",
   "group": "TR | HABER",
-  "epg": "l:turkey/TGRTHaber.tr",
+  "epg": "l:turkey/tgrthaber.tr",
   "sort": 9
  },
  {
   "stream_id": 168675,
   "name": "TRT Haber",
   "group": "TR | HABER",
-  "epg": "l:turkey/TRTHaber.tr",
+  "epg": "a:trthaber.tr",
   "sort": 1
  },
  {
@@ -5511,7 +5511,7 @@
   "stream_id": 179516,
   "name": "LOL Network",
   "group": "US | ENTERTAINMENT",
-  "epg": "a:Playlist.fertequeLOLNetworkus"
+  "epg": "l:combined/LOLNetwork.us"
  },
  {
   "stream_id": 179517,

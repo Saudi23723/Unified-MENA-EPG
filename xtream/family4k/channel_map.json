@@ -153,13 +153,13 @@
   "stream_id": 2748,
   "name": "France 24 Arabic HD",
   "group": "📰 | قنوات الأخبار ",
-  "epg": "a:Playlist.AE1enFrance24Arabicae"
+  "epg": "l:combined/france24arabic.ae"
  },
  {
   "stream_id": 265143,
   "name": "France 24 Arabic SD",
   "group": "📰 | قنوات الأخبار ",
-  "epg": "a:Playlist.AE1enFrance24Arabicae"
+  "epg": "l:combined/france24arabic.ae"
  },
  {
   "stream_id": 297789,
@@ -360,7 +360,7 @@
   "stream_id": 393267,
   "name": "ABC 24 (KVUE) Austin",
   "group": "🇺🇲 | USA",
-  "epg": "a:Playlist.iptvepgABCKVUEus"
+  "epg": "l:combined/ABCKVUE.us"
  },
  {
   "stream_id": 393274,
@@ -378,7 +378,7 @@
   "stream_id": 393239,
   "name": "ABC 16 (WAPT) Jackson",
   "group": "🇺🇲 | USA",
-  "epg": "a:Playlist.iptvepgABCWAPTus"
+  "epg": "l:combined/ABCWAPT.us"
  },
  {
   "stream_id": 393251,
@@ -631,13 +631,13 @@
   "stream_id": 393222,
   "name": "PBS Boston",
   "group": "🇺🇲 | USA",
-  "epg": "l:combined/pbsboston.us"
+  "epg": "a:Playlist.fertequewgbhus"
  },
  {
   "stream_id": 392988,
   "name": "PBS (WNED) Buffalo",
   "group": "🇺🇲 | USA",
-  "epg": "a:Playlist.iptvepgPBSWNEDus"
+  "epg": "l:combined/PBS.us"
  },
  {
   "stream_id": 393277,
@@ -1083,7 +1083,7 @@
   "stream_id": 393313,
   "name": "Cinemax East",
   "group": "🇺🇲 | USA",
-  "epg": "a:Playlist.fertequeCineMAXus"
+  "epg": "a:Playlist.fertequecinemaxus"
  },
  {
   "stream_id": 393312,
@@ -1245,7 +1245,7 @@
   "stream_id": 756454,
   "name": "ABC 25 (WOLO) Columbia",
   "group": "🇺🇲 | USA",
-  "epg": "a:Playlist.iptvepgABCWOLOus"
+  "epg": "l:combined/ABCWOLO.us"
  },
  {
   "stream_id": 756469,
@@ -1263,7 +1263,7 @@
   "stream_id": 756448,
   "name": "ABC 4 (KXLY) Spokane",
   "group": "🇺🇲 | USA",
-  "epg": "a:Playlist.iptvepgABCKXLYus"
+  "epg": "l:combined/ABCKXLY.us"
  },
  {
   "stream_id": 756470,
@@ -1434,7 +1434,7 @@
   "stream_id": 31010,
   "name": "Amman TV",
   "group": "🇯🇴 | JORDAN",
-  "epg": "a:Playlist.AE1AmmanTVHDae"
+  "epg": "u:AmmanTV.jo"
  },
  {
   "stream_id": 99417,
@@ -5505,7 +5505,7 @@
   "stream_id": 179044,
   "name": "ABC 7 (WWSB) Sarasota",
   "group": "🇺🇸 | US ʟᴏᴄᴀʟ ABC",
-  "epg": "a:Playlist.iptvepgABCWWSBus"
+  "epg": "l:combined/ABCWWSB.us"
  },
  {
   "stream_id": 154020,
@@ -5517,7 +5517,7 @@
   "stream_id": 179079,
   "name": "ABC 30 (KDNL) St. louis",
   "group": "🇺🇸 | US ʟᴏᴄᴀʟ ABC",
-  "epg": "l:combined/abc30kdnlstlouis.us"
+  "epg": "a:Playlist.fertequekdnlus"
  },
  {
   "stream_id": 122090,
@@ -5642,7 +5642,7 @@
   "stream_id": 287494,
   "name": "CBS 2 (WBBM) Chicago",
   "group": "🇺🇸 | US ʟᴏᴄᴀʟ CBS",
-  "epg": "a:cbs2wbbm.us"
+  "epg": "a:Playlist.fertequewbbmus"
  },
  {
   "stream_id": 108643,
@@ -5774,7 +5774,7 @@
   "stream_id": 313538,
   "name": "CBS Orlando",
   "group": "🇺🇸 | US ʟᴏᴄᴀʟ CBS",
-  "epg": "l:combined/cbsorlando.us"
+  "epg": "a:Playlist.fertequewkmgus"
  },
  {
   "stream_id": 313465,
@@ -5885,13 +5885,13 @@
   "stream_id": 313475,
   "name": "NBC",
   "group": "🇺🇸 | US ʟᴏᴄᴀʟ NBC",
-  "epg": "l:combined/nbc.us"
+  "epg": "a:Playlist.iptvepgNBC4Kus"
  },
  {
   "stream_id": 179454,
   "name": "NBC HD",
   "group": "🇺🇸 | US ʟᴏᴄᴀʟ NBC",
-  "epg": "l:combined/nbc.us"
+  "epg": "a:Playlist.iptvepgNBC4Kus"
  },
  {
   "stream_id": 219781,
@@ -5963,7 +5963,7 @@
   "stream_id": 122093,
   "name": "NBC 8 (WBTS) Boston",
   "group": "🇺🇸 | US ʟᴏᴄᴀʟ NBC",
-  "epg": "a:Playlist.iptvepgNBCWBTSus"
+  "epg": "l:combined/NBCWBTS.us"
  },
  {
   "stream_id": 154018,
@@ -6155,7 +6155,7 @@
   "stream_id": 179290,
   "name": "FOX 9 (KMSP) Minneapolis",
   "group": "🇺🇸 | US ʟᴏᴄᴀʟ FOX",
-  "epg": "l:combined/fox9kmspminneapolis.us"
+  "epg": "a:Playlist.fertequekmspus"
  },
  {
   "stream_id": 313587,
@@ -6173,7 +6173,7 @@
   "stream_id": 313602,
   "name": "FOX Belmont",
   "group": "🇺🇸 | US ʟᴏᴄᴀʟ FOX",
-  "epg": "l:combined/foxbelmont.us"
+  "epg": "a:Playlist.fertequewjzyus"
  },
  {
   "stream_id": 313453,
@@ -6269,7 +6269,7 @@
   "stream_id": 313581,
   "name": "FOX Sacramento",
   "group": "🇺🇸 | US ʟᴏᴄᴀʟ FOX",
-  "epg": "l:combined/foxsacramento.us"
+  "epg": "a:Playlist.fertequektxlus"
  },
  {
   "stream_id": 313441,
@@ -6341,7 +6341,7 @@
   "stream_id": 313469,
   "name": "Telemundo Dallas",
   "group": "🇺🇸 | US ʟᴏᴄᴀʟ TELEMUNDO",
-  "epg": "l:combined/telemundodallas.us"
+  "epg": "a:Playlist.fertequekxtxus"
  },
  {
   "stream_id": 314160,
@@ -6443,7 +6443,7 @@
   "stream_id": 70408,
   "name": "FanDuel TV",
   "group": "🇺🇸 | US ʟᴏᴄᴀʟ",
-  "epg": "a:Playlist.fertequefandueltvus"
+  "epg": "a:Playlist.fertequeFanDuelTVus"
  },
  {
   "stream_id": 70398,
@@ -6587,13 +6587,13 @@
   "stream_id": 862301,
   "name": "ABC 12 (WJRT) Flint MI",
   "group": "🇺🇸 | US ʟᴏᴄᴀʟ ABC",
-  "epg": "a:Playlist.iptvepgABCWJRTus"
+  "epg": "l:combined/ABCWJRT.us"
  },
  {
   "stream_id": 862280,
   "name": "ABC 13 (KSFY) Sioux Falls SD",
   "group": "🇺🇸 | US ʟᴏᴄᴀʟ ABC",
-  "epg": "a:Playlist.iptvepgABCKSFYus"
+  "epg": "l:combined/ABCKSFY.us"
  },
  {
   "stream_id": 862330,
@@ -6611,7 +6611,7 @@
   "stream_id": 862355,
   "name": "ABC 17 (KMIZ) Columbia MO",
   "group": "🇺🇸 | US ʟᴏᴄᴀʟ ABC",
-  "epg": "a:Playlist.iptvepgABCKMIZus"
+  "epg": "l:combined/ABCKMIZ.us"
  },
  {
   "stream_id": 862337,
@@ -6647,7 +6647,7 @@
   "stream_id": 862289,
   "name": "ABC 25 (KXXV) Waco TX",
   "group": "🇺🇸 | US ʟᴏᴄᴀʟ ABC",
-  "epg": "a:Playlist.iptvepgABCKXXVus"
+  "epg": "l:combined/ABCKXXV.us"
  },
  {
   "stream_id": 862303,
@@ -6659,13 +6659,13 @@
   "stream_id": 862331,
   "name": "ABC 28 (KAMC) Lubbock TX",
   "group": "🇺🇸 | US ʟᴏᴄᴀʟ ABC",
-  "epg": "a:Playlist.iptvepgABCKAMCus"
+  "epg": "l:combined/ABCKAMC.us"
  },
  {
   "stream_id": 862348,
   "name": "ABC 3 (KEYT) Santa Barbara CA",
   "group": "🇺🇸 | US ʟᴏᴄᴀʟ ABC",
-  "epg": "a:Playlist.iptvepgABCKEYTus"
+  "epg": "l:combined/ABCKEYT.us"
  },
  {
   "stream_id": 862326,
@@ -6707,7 +6707,7 @@
   "stream_id": 862274,
   "name": "ABC 33 (KSPR) Springfield MO",
   "group": "🇺🇸 | US ʟᴏᴄᴀʟ ABC",
-  "epg": "a:Playlist.iptvepgABCKSPRus"
+  "epg": "l:combined/ABCKSPR.us"
  },
  {
   "stream_id": 862317,
@@ -6719,13 +6719,13 @@
   "stream_id": 862345,
   "name": "ABC 42 (KESQ) Palm Springs CA",
   "group": "🇺🇸 | US ʟᴏᴄᴀʟ ABC",
-  "epg": "a:Playlist.iptvepgABCKESQus"
+  "epg": "l:combined/ABCKESQ.us"
  },
  {
   "stream_id": 862347,
   "name": "ABC 5 (KFBB) Great Falls MT",
   "group": "🇺🇸 | US ʟᴏᴄᴀʟ ABC",
-  "epg": "a:Playlist.iptvepgABCKFBBus"
+  "epg": "l:combined/ABCKFBB.us"
  },
  {
   "stream_id": 862343,
@@ -6749,7 +6749,7 @@
   "stream_id": 862304,
   "name": "ABC 53 (WLAJ) Lansing",
   "group": "🇺🇸 | US ʟᴏᴄᴀʟ ABC",
-  "epg": "a:Playlist.iptvepgABCWLAJus"
+  "epg": "l:combined/ABCWLAJ.us"
  },
  {
   "stream_id": 862338,
@@ -6761,7 +6761,7 @@
   "stream_id": 862354,
   "name": "ABC 7 (KLTV) Tyler TX",
   "group": "🇺🇸 | US ʟᴏᴄᴀʟ ABC",
-  "epg": "a:Playlist.iptvepgABCKLTVus"
+  "epg": "l:combined/ABCKLTV.us"
  },
  {
   "stream_id": 862356,
@@ -6773,19 +6773,19 @@
   "stream_id": 862277,
   "name": "ABC 7 (KRCR) Redding CA",
   "group": "🇺🇸 | US ʟᴏᴄᴀʟ ABC",
-  "epg": "a:Playlist.iptvepgABCKRCRus"
+  "epg": "l:combined/ABCKRCR.us"
  },
  {
   "stream_id": 862286,
   "name": "ABC 7 (KVIA) El Paso TX",
   "group": "🇺🇸 | US ʟᴏᴄᴀʟ ABC",
-  "epg": "a:Playlist.iptvepgABCKVIAus"
+  "epg": "l:combined/ABCKVIA.us"
  },
  {
   "stream_id": 862287,
   "name": "ABC 7 (KVII) Amarillo TX",
   "group": "🇺🇸 | US ʟᴏᴄᴀʟ ABC",
-  "epg": "a:Playlist.iptvepgABCKVIIus"
+  "epg": "l:combined/ABCKVII.us"
  },
  {
   "stream_id": 862322,
@@ -6797,25 +6797,25 @@
   "stream_id": 862350,
   "name": "ABC 8 (KIFI) Idaho Falls ID",
   "group": "🇺🇸 | US ʟᴏᴄᴀʟ ABC",
-  "epg": "a:Playlist.iptvepgABCKIFIus"
+  "epg": "l:combined/ABCKIFI.us"
  },
  {
   "stream_id": 862352,
   "name": "ABC 8 (KJCT) Grand Junction CO",
   "group": "🇺🇸 | US ʟᴏᴄᴀʟ ABC",
-  "epg": "a:Playlist.iptvepgABCKJCTus"
+  "epg": "l:combined/ABCKJCT.us"
  },
  {
   "stream_id": 862358,
   "name": "ABC 8 (KOLO) Reno NV",
   "group": "🇺🇸 | US ʟᴏᴄᴀʟ ABC",
-  "epg": "a:Playlist.iptvepgABCKOLOus"
+  "epg": "l:combined/ABCKOLO.us"
  },
  {
   "stream_id": 862283,
   "name": "ABC 8 (KTUL) Tulsa OK",
   "group": "🇺🇸 | US ʟᴏᴄᴀʟ ABC",
-  "epg": "a:Playlist.iptvepgABCKTULus"
+  "epg": "l:combined/ABCKTUL.us"
  },
  {
   "stream_id": 862327,
@@ -9702,7 +9702,8 @@
  {
   "stream_id": 116075,
   "name": "Sky Sport 1 HD",
-  "group": "🌍 | INTERNATIONAL ꜱᴘᴏʀᴛꜱ"
+  "group": "🌍 | INTERNATIONAL ꜱᴘᴏʀᴛꜱ",
+  "epg": "l:iptvx/sky-sport-hd1"
  },
  {
   "stream_id": 116076,
@@ -10702,7 +10703,7 @@
   "stream_id": 219772,
   "name": "HSN HD",
   "group": "🇺🇲 | US ᴇɴᴛᴇʀᴛᴀɪɴᴍᴇɴᴛ",
-  "epg": "a:Playlist.fertequeHSNus"
+  "epg": "l:combined/HSN.us"
  },
  {
   "stream_id": 219777,
@@ -11942,7 +11943,7 @@
   "stream_id": 293455,
   "name": "Flash Haber TV FHD",
   "group": "🇹🇷 | ULUSAL",
-  "epg": "a:Playlist.iptvepgFlashHaberTVtr"
+  "epg": "l:turkey/flashhaber.tr"
  },
  {
   "stream_id": 293453,
@@ -12304,13 +12305,13 @@
   "stream_id": 293458,
   "name": "NTV HD",
   "group": "🇹🇷 | HABER",
-  "epg": "l:turkey/NTV.tr"
+  "epg": "l:turkey/ntv.tr"
  },
  {
   "stream_id": 121943,
   "name": "NTV FHD",
   "group": "🇹🇷 | HABER",
-  "epg": "l:turkey/NTV.tr"
+  "epg": "l:turkey/ntv.tr"
  },
  {
   "stream_id": 20968,
@@ -12322,7 +12323,7 @@
   "stream_id": 293465,
   "name": "Halk TV FHD",
   "group": "🇹🇷 | HABER",
-  "epg": "l:turkey/HalkTV.tr"
+  "epg": "l:turkey/halk.tr"
  },
  {
   "stream_id": 581384,
@@ -12412,7 +12413,7 @@
   "stream_id": 15889,
   "name": "TGRT Haber HD",
   "group": "🇹🇷 | HABER",
-  "epg": "l:turkey/TGRTHaber.tr"
+  "epg": "l:turkey/tgrthaber.tr"
  },
  {
   "stream_id": 293461,
@@ -13041,7 +13042,7 @@
   "stream_id": 13092,
   "name": "Nat Geo Wild HD",
   "group": "🇹🇷 | BELGESEL",
-  "epg": "a:Playlist.iptvepgNatGeoWildtr"
+  "epg": "l:turkey/natgeowild.tr"
  },
  {
   "stream_id": 58632,
@@ -13105,7 +13106,8 @@
  {
   "stream_id": 13138,
   "name": "Discovery Science HD",
-  "group": "🇹🇷 | BELGESEL"
+  "group": "🇹🇷 | BELGESEL",
+  "epg": "l:turkey/discoveryscience.tr"
  },
  {
   "stream_id": 2563,
@@ -13570,7 +13572,7 @@
   "stream_id": 70715,
   "name": "Toute L Histoire",
   "group": "🇫🇷 | FRANCE",
-  "epg": "l:combined/ToutelHistoire.fr"
+  "epg": "l:combined/toutelhistoire.fr"
  },
  {
   "stream_id": 654031,
@@ -13784,13 +13786,13 @@
   "stream_id": 70746,
   "name": "LCP HD",
   "group": "🇫🇷 | FRANCE",
-  "epg": "a:Playlist.iptvepgLCPfr"
+  "epg": "l:combined/lcp.fr"
  },
  {
   "stream_id": 70623,
   "name": "13eme Rue HD",
   "group": "🇫🇷 | FRANCE",
-  "epg": "l:combined/13emerue.fr"
+  "epg": "a:13emerue.fr"
  },
  {
   "stream_id": 654120,
@@ -13837,7 +13839,7 @@
   "stream_id": 70628,
   "name": "RMC Story HD",
   "group": "🇫🇷 | RMC",
-  "epg": "l:combined/RMCSTORY.fr"
+  "epg": "l:combined/rmcstory.fr"
  },
  {
   "stream_id": 70733,
@@ -13854,7 +13856,7 @@
   "stream_id": 654072,
   "name": "Equidia Live FHD",
   "group": "🇫🇷 | FRANCE",
-  "epg": "l:combined/Equidia.fr"
+  "epg": "l:combined/equidia.fr"
  },
  {
   "stream_id": 936135,
@@ -13931,13 +13933,13 @@
   "stream_id": 70578,
   "name": "CStar HD",
   "group": "🇫🇷 | FRANCE",
-  "epg": "l:combined/CStar.fr"
+  "epg": "l:combined/cstar.fr"
  },
  {
   "stream_id": 300628,
   "name": "CStar FHD",
   "group": "🇫🇷 | FRANCE",
-  "epg": "l:combined/CStar.fr"
+  "epg": "l:combined/cstar.fr"
  },
  {
   "stream_id": 300658,
@@ -14202,61 +14204,61 @@
   "stream_id": 1058911,
   "name": "Ligue 1+",
   "group": "🇫🇷 | FRANCE ꜱᴘᴏʀᴛ",
-  "epg": "a:Playlist.iptvepgLigue1fr"
+  "epg": "l:combined/ligue1plus.fr"
  },
  {
   "stream_id": 1058912,
   "name": "Ligue 1+ 2",
   "group": "🇫🇷 | FRANCE ꜱᴘᴏʀᴛ",
-  "epg": "l:combined/Ligue1+2.fr"
+  "epg": "l:combined/ligue1plus2.fr"
  },
  {
   "stream_id": 1058913,
   "name": "Ligue 1+ 3",
   "group": "🇫🇷 | FRANCE ꜱᴘᴏʀᴛ",
-  "epg": "l:combined/Ligue1+3.fr"
+  "epg": "l:combined/ligue1plus3.fr"
  },
  {
   "stream_id": 1058914,
   "name": "Ligue 1+ 4",
   "group": "🇫🇷 | FRANCE ꜱᴘᴏʀᴛ",
-  "epg": "l:combined/Ligue1+4.fr"
+  "epg": "l:combined/ligue1plus4.fr"
  },
  {
   "stream_id": 1058915,
   "name": "Ligue 1+ 5",
   "group": "🇫🇷 | FRANCE ꜱᴘᴏʀᴛ",
-  "epg": "l:combined/Ligue1+5.fr"
+  "epg": "l:combined/ligue1plus5.fr"
  },
  {
   "stream_id": 1058916,
   "name": "Ligue 1+ 6",
   "group": "🇫🇷 | FRANCE ꜱᴘᴏʀᴛ",
-  "epg": "l:combined/Ligue1+6.fr"
+  "epg": "l:combined/ligue1plus6.fr"
  },
  {
   "stream_id": 1058917,
   "name": "Ligue 1+ 7",
   "group": "🇫🇷 | FRANCE ꜱᴘᴏʀᴛ",
-  "epg": "l:combined/Ligue1+7.fr"
+  "epg": "l:combined/ligue1plus7.fr"
  },
  {
   "stream_id": 1058918,
   "name": "Ligue 1+ 8",
   "group": "🇫🇷 | FRANCE ꜱᴘᴏʀᴛ",
-  "epg": "l:combined/Ligue1+8.fr"
+  "epg": "l:combined/ligue1plus8.fr"
  },
  {
   "stream_id": 1058920,
   "name": "Ligue 1+ 9",
   "group": "🇫🇷 | FRANCE ꜱᴘᴏʀᴛ",
-  "epg": "l:combined/Ligue1+9.fr"
+  "epg": "l:combined/ligue1plus9.fr"
  },
  {
   "stream_id": 1058919,
   "name": "Ligue 1+ 10",
   "group": "🇫🇷 | FRANCE ꜱᴘᴏʀᴛ",
-  "epg": "l:combined/Ligue1+10.fr"
+  "epg": "l:combined/ligue1plus10.fr"
  },
  {
   "stream_id": 70708,
@@ -14448,7 +14450,7 @@
   "stream_id": 70687,
   "name": "RMC Sport 2 HD [Match Time]",
   "group": "🇫🇷 | RMC",
-  "epg": "a:Playlist.iptvepgRMCSport2fr"
+  "epg": "a:rmcsport2.fr"
  },
  {
   "stream_id": 70688,
@@ -14489,7 +14491,7 @@
   "stream_id": 70709,
   "name": "Equidia Live HD",
   "group": "🇫🇷 | FRANCE ꜱᴘᴏʀᴛ",
-  "epg": "l:combined/Equidia.fr"
+  "epg": "l:combined/equidia.fr"
  },
  {
   "stream_id": 293169,
@@ -14518,13 +14520,13 @@
   "stream_id": 70683,
   "name": "EuroSport 1 HD",
   "group": "🇫🇷 | FRANCE ꜱᴘᴏʀᴛ",
-  "epg": "l:combined/EUROSPORT1.fr"
+  "epg": "l:combined/eurosport1.fr"
  },
  {
   "stream_id": 70684,
   "name": "EuroSport 2 HD",
   "group": "🇫🇷 | FRANCE ꜱᴘᴏʀᴛ",
-  "epg": "l:combined/EUROSPORT2.fr"
+  "epg": "l:combined/eurosport2.fr"
  },
  {
   "stream_id": 922088,
@@ -15405,13 +15407,13 @@
   "stream_id": 298637,
   "name": "TVI Reality",
   "group": "🇵🇹 | PORTUGAL",
-  "epg": "l:portugal/TVIReality.pt"
+  "epg": "l:portugal/tvireality.pt"
  },
  {
   "stream_id": 72039,
   "name": "TVI Reality 4K",
   "group": "🇵🇹 | PORTUGAL",
-  "epg": "l:portugal/TVIReality.pt"
+  "epg": "l:portugal/tvireality.pt"
  },
  {
   "stream_id": 121928,
@@ -15475,13 +15477,13 @@
   "stream_id": 70865,
   "name": "Discovery Channel HD",
   "group": "🇵🇹 | PORTUGAL",
-  "epg": "l:portugal/DiscoveryChannel.pt"
+  "epg": "l:portugal/discovery.pt"
  },
  {
   "stream_id": 71979,
   "name": "Discovery Channel 4K",
   "group": "🇵🇹 | PORTUGAL",
-  "epg": "l:portugal/DiscoveryChannel.pt"
+  "epg": "l:portugal/discovery.pt"
  },
  {
   "stream_id": 71935,
@@ -15953,7 +15955,7 @@
   "stream_id": 873636,
   "name": "GameToon",
   "group": "🇵🇹 | PORTUGAL",
-  "epg": "l:portugal/Gametoon.pt"
+  "epg": "l:portugal/gametoon.pt"
  },
  {
   "stream_id": 70841,
@@ -16167,13 +16169,13 @@
   "stream_id": 70852,
   "name": "EuroSport 1",
   "group": "🇵🇹 | PORTUGAL ꜱᴘᴏʀᴛ",
-  "epg": "l:portugal/Eurosport1.pt"
+  "epg": "a:eurosport1.pt"
  },
  {
   "stream_id": 71989,
   "name": "EuroSport 1 4K",
   "group": "🇵🇹 | PORTUGAL ꜱᴘᴏʀᴛ",
-  "epg": "l:portugal/Eurosport1.pt"
+  "epg": "a:eurosport1.pt"
  },
  {
   "stream_id": 70853,
