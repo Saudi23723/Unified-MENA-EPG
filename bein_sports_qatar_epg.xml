@@ -2399,14 +2399,6 @@ Arsenal are the defending Champions.</desc>
     <category lang="ar">ألعاب القوى</category>
     <category lang="en">Athletics</category>
   </programme>
-  <programme start="20261228180000 +0000" stop="20261228183000 +0000" channel="beINSports1.qa">
-    <title lang="en">EPL Stories  2026/2027 EP.24</title>
-    <desc lang="en">All 380 fixtures from the English premier league are live and exclusive only on beIN SPORTS with a choice of Arabic or English commentary.
-The 2026–27 season consists of 33 weekend and five midweek rounds of matches.
-Arsenal are the defending Champions.</desc>
-    <category lang="ar">الدوري الإنجليزي الممتاز</category>
-    <category lang="en">English Premier League</category>
-  </programme>
   <programme start="20261228183000 +0000" stop="20261228193000 +0000" channel="beINSports1.qa">
     <title lang="en">EPL Weekly Review - 2026/2027 - EP 17</title>
     <desc lang="en">Each EPL Match week is condensed into a 52-minute highlights show. Every game, goal, penalty, red card and everything in between is squeezed into an action-packed hour to ensure no football fan misses a kick across the game season.</desc>
@@ -3419,6 +3411,12 @@ Arsenal are the defending Champions.</desc>
   <programme start="20270104154500 +0000" stop="20270104181500 +0000" channel="beINSports1.qa">
     <title lang="en">Lens vs PSG</title>
     <desc lang="en">All 306 matches from the Ligue 1 2026 – 2027 season are live and exclusive only on beIN SPORTS. Paris Saint-Germain are the defending Champions having secured their historic 14th top-flight title last season.</desc>
+    <category lang="ar">الدوري الفرنسي</category>
+    <category lang="en">French League - Ligue 1</category>
+  </programme>
+  <programme start="20270104181500 +0000" stop="20270104184500 +0000" channel="beINSports1.qa">
+    <title lang="en">Ligue 1 Weekly Review - 2026/2027</title>
+    <desc lang="en">Every game, goal, penalty, red card and everything in between is squeezed into this Ligue 1 weekly show to ensure no football fan misses a kick across the game season.</desc>
     <category lang="ar">الدوري الفرنسي</category>
     <category lang="en">French League - Ligue 1</category>
   </programme>
@@ -7193,6 +7191,12 @@ Barcelona are the two-time defending champions, having won their 29th title last
     <category lang="ar">كرة قدم</category>
     <category lang="en">Football</category>
   </programme>
+  <programme start="20270104183000 +0000" stop="20270104202000 +0000" channel="beINSports6.qa">
+    <title lang="en">Zamalek vs Young Africans - CAF Champions League 2026/27 MD3</title>
+    <desc lang="en">Live and exclusive on beIN, the 2026–27 CAF Champions League is Africa's premier football club tournament. Mamelodi Sundowns, from South Africa, are the defending champions.</desc>
+    <category lang="ar">دوري أبطال أفريقيا</category>
+    <category lang="en">CAF Champions league</category>
+  </programme>
   <programme start="20261228170000 +0000" stop="20261228211500 +0000" channel="beINSports7.qa">
     <title lang="en">Jannik Sinner (ITA) vs Alexander Zverev (GER) - Gentlemen’s Singles Final - Centre Court - Wimbledon</title>
     <desc lang="en">Wimbledon 2026, the 139th edition of The Championships, takes place at the All-England Lawn Tennis Club in London from 29 June to 12 July. With a total prize fund of £64.2 million, £3.6 million awarded to each singles champion, and 2,000 ranking points on offer for the winners, the world’s best players compete on grass for one of tennis’ most prest</desc>
@@ -7543,12 +7547,6 @@ The world’s best players return to the clay courts of Paris for the 125th edit
     <category lang="ar">تنس</category>
     <category lang="en">Live</category>
     <category lang="en">Tennis</category>
-  </programme>
-  <programme start="20261228170300 +0000" stop="20261228183000 +0000" channel="beINSports8.qa">
-    <title lang="en">Main Race Qualifying -F1 Barcelona - Catalunya Grand Prix - 2026</title>
-    <desc lang="en">Formula 1 is the pinnacle of international single-seater motorsport, bringing together the world’s leading drivers and constructors in a championship defined by speed, technology, strategy and precision. Across a global calendar, teams compete through a combination of practice sessions, qualifying and Grand Prix races, with every point contributing</desc>
-    <category lang="ar">بطولة العالم للفورمولا وان</category>
-    <category lang="en">Formula One World Championship</category>
   </programme>
   <programme start="20261228183000 +0000" stop="20261228203500 +0000" channel="beINSports8.qa">
     <title lang="en">Main Race - F1 Barcelona - Catalunya Grand Prix - 2026</title>
@@ -9699,11 +9697,13 @@ Barcelona are the two-time defending champions, having won their 29th title last
     <category lang="ar">الدوري الإسباني لكرة القدم</category>
     <category lang="en">Spanish League - Primera División</category>
   </programme>
-  <programme start="20261228173000 +0000" stop="20261228183000 +0000" channel="beINSportsEn2.qa">
-    <title lang="en">US OPEN TENNIS CHAMPIONSHIPS 2026 REVIEW</title>
-    <desc lang="en">All the stories from the 146th edition of the US Open, the fourth and final tennis major of 2026.</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Sports General</category>
+  <programme start="20270104183000 +0000" stop="20270104190000 +0000" channel="beINSportsEn1.qa">
+    <title lang="en">Manchester City vs Tottenham Hotspur - English Premier League 2026/2027 - Week 19</title>
+    <desc lang="en">All 380 fixtures from the English premier league are live and exclusive only on beIN SPORTS with a choice of Arabic or English commentary.
+The 2026–27 season consists of 33 weekend and five midweek rounds of matches.
+Arsenal are the defending Champions.</desc>
+    <category lang="ar">الدوري الإنجليزي الممتاز</category>
+    <category lang="en">English Premier League</category>
   </programme>
   <programme start="20261228183000 +0000" stop="20261228190000 +0000" channel="beINSportsEn2.qa">
     <title lang="en">EN NBA Action 26/27 Ep.9</title>
@@ -10381,6 +10381,12 @@ Covering everything from prototypes to endurance racing, karting to airplanes an
     <title lang="en">EN Fast Zone 2026</title>
     <desc lang="en">Your weekly motor/racing update - distilled into one half-hour programme.
 Covering everything from prototypes to endurance racing, karting to airplanes and even some real oddities… With both tradition and a fresh take on motorsport, Fast/Zone is the ultimate resource for everything that's fast and fascinating!</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
+  <programme start="20270104183000 +0000" stop="20270104190000 +0000" channel="beINSportsEn2.qa">
+    <title lang="en">EN NBA Action 26/27 Ep.10</title>
+    <desc lang="en">NBA ACTION is the weekly destination for the latest highlights, news, and information surrounding the most exciting game in the world.</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
