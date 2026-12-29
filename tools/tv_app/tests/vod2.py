@@ -25,11 +25,17 @@ def out():
 # nothing is learnt from the viewer's jumps
 for k in (0,1,2):
     ep(k); goto(21000); jump(1); w.wait(300); T("E%d: a jump teaches nothing, no button"%(k+1),w.js("SX.F.card")=="" and "Skip" not in txt(w,"fcard") and not w.js("Object.keys(localStorage).some(k=>k.indexOf('skip_')===0)")); out() if k<2 else None
-# the last two minutes
-d=w.js("SX.Player.dur()"); goto(d-100000); w.until("SX.F.card==='next'",3000); w.wait(600); w.shot("x3_next"); T("the next episode is offered","NEXT EPISODE" in txt(w,"fcard") and "S1 E4" in txt(w,"fcard"),txt(w,"fcard")); w.key("back"); w.wait(700); T("Back takes it away, the film goes on",not vis(w,"fcard") and w.js("SX.cur()")=="film"); w.wait(700); T("and it stays away",not vis(w,"fcard"))
+# the last half minute
+d=w.js("SX.Player.dur()"); goto(d-100000); w.wait(900); T("two minutes before the end: nothing yet",w.js("SX.F.card")=="" and not vis(w,"fcard"))
+goto(d-28000); w.until("SX.F.card==='next'",3000); w.wait(600); w.shot("x3_next"); T("the next episode is offered","Next episode" in txt(w,"fcard") and "S1 E4" in txt(w,"fcard"),txt(w,"fcard"))
+def box(): return w.js("(function(){var r=document.getElementById('fcard').getBoundingClientRect();return [r.left,r.top,r.right,r.bottom]})()")
+b=box(); T("small, in the top corner, far from the subtitles",b[2]-b[0]<460 and b[3]-b[1]<90 and b[3]<160 and b[2]<1880,b)
+w.key("down"); w.wait(60); T("the list is open: the offer is gone",w.js("document.getElementById('menu').classList.contains('on')") and not vis(w,"fcard")); w.shot("x3_menu"); w.key("back"); w.until("SX.F.card==='next'",3000); T("and back after it",vis(w,"fcard"))
+w.key("up"); w.wait(60); T("the line is held: the offer is gone",w.js("!!SX.F.scrub") and not vis(w,"fcard")); w.key("back"); w.until("SX.F.card==='next'",3000); w.wait(100); T("and back after it",vis(w,"fcard") and w.js("SX.cur()")=="film")
+b=box(); T("the bar does not move it",b[3]<160,b); w.key("back"); w.wait(700); T("Back takes it away, the film goes on",not vis(w,"fcard") and w.js("SX.cur()")=="film"); w.wait(700); T("and it stays away",not vis(w,"fcard"))
 goto(d-1500); w.until("SX.F.card==='auto'",8000); w.wait(500); w.shot("x4_auto"); T("the end: it counts ten seconds",vis(w,"fcard")); T("E3 is watched",w.js("SX.done('e90102')")); w.until("SX.F.x.ep.num===4&&SX.F.ok",15000); T("and the next one plays by itself",True); w.wait(300); T("Continue watching has the next one",w.js("SX.places()[0].k")=="e90103",w.js("SX.places()[0].k"))
-d=w.js("SX.Player.dur()"); goto(d-60000); w.until("SX.F.card==='next'",3000); w.key("ok"); w.until("SX.F.x.ep.num===5&&SX.F.ok",9000); T("OK on the card: the next one",True)
-goto(d-62000); w.until("SX.F.card==='next'",3000); w.key("ok"); w.until("SX.F.x.ep.num===6&&SX.F.ok",9000); goto(d-61000); w.wait(900); T("no episode is cut short: the card waits, it plays on",w.js("SX.F.card")=="next" and w.js("SX.Player.state()")=="playing"); w.key("back"); w.wait(300)
+d=w.js("SX.Player.dur()"); goto(d-24000); w.until("SX.F.card==='next'",3000); w.key("ok"); w.until("SX.F.x.ep.num===5&&SX.F.ok",9000); T("OK on the card: the next one",True)
+goto(d-24000); w.until("SX.F.card==='next'",3000); w.key("ok"); w.until("SX.F.x.ep.num===6&&SX.F.ok",9000); goto(d-23000); w.wait(900); T("no episode is cut short: the card waits, it plays on",w.js("SX.F.card")=="next" and w.js("SX.Player.state()")=="playing"); w.key("back"); w.wait(300)
 # the options, the subtitles
 w.hold(); w.wait(200); w.shot("x5_options"); a=w.js("SX.M.list.items.map(x=>x.t)"); print(a); T("the options",any("Sleep timer" in x for x in a) and any("Next episode" in x for x in a)); i=[k for k,x in enumerate(a) if x.startswith("Subtitles")][0]
 for _ in range(i-w.js("SX.M.list.sel")): w.key("down")
