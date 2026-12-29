@@ -636,28 +636,28 @@
   "stream_id": 194177,
   "name": "A Spor FHD",
   "group": "TR | SPOR",
-  "epg": "a:Playlist.TR3ASPORtr",
+  "epg": "a:aspor.tr",
   "sort": 4
  },
  {
   "stream_id": 194178,
   "name": "A Spor HD",
   "group": "TR | SPOR",
-  "epg": "a:Playlist.TR3ASPORtr",
+  "epg": "a:aspor.tr",
   "sort": 4
  },
  {
   "stream_id": 194179,
   "name": "TRT Spor FHD",
   "group": "TR | SPOR",
-  "epg": "l:turkey/trtspor.tr",
+  "epg": "l:turkey/TRTSPOR.tr",
   "sort": 1
  },
  {
   "stream_id": 194180,
   "name": "TRT Spor HD",
   "group": "TR | SPOR",
-  "epg": "l:turkey/trtspor.tr",
+  "epg": "l:turkey/TRTSPOR.tr",
   "sort": 1
  },
  {
@@ -769,21 +769,21 @@
   "stream_id": 287071,
   "name": "A Spor 4K",
   "group": "TR | SPOR",
-  "epg": "a:Playlist.TR3ASPORtr",
+  "epg": "a:aspor.tr",
   "sort": 4
  },
  {
   "stream_id": 287074,
   "name": "TRT Spor 4K",
   "group": "TR | SPOR",
-  "epg": "l:turkey/trtspor.tr",
+  "epg": "l:turkey/TRTSPOR.tr",
   "sort": 1
  },
  {
   "stream_id": 315678,
   "name": "TRT Spor RAW",
   "group": "TR | SPOR",
-  "epg": "l:turkey/trtspor.tr",
+  "epg": "l:turkey/TRTSPOR.tr",
   "sort": 1
  },
  {
@@ -1427,7 +1427,7 @@
   "stream_id": 189611,
   "name": "NTV HD",
   "group": "TR | HABER",
-  "epg": "l:turkey/ntv.tr",
+  "epg": "l:turkey/NTV.tr",
   "sort": 3
  },
  {
@@ -1504,14 +1504,14 @@
   "stream_id": 189608,
   "name": "TGRT Haber FHD",
   "group": "TR | HABER",
-  "epg": "l:turkey/tgrthaber.tr",
+  "epg": "l:turkey/TGRTHaber.tr",
   "sort": 9
  },
  {
   "stream_id": 189609,
   "name": "TGRT Haber HD",
   "group": "TR | HABER",
-  "epg": "l:turkey/tgrthaber.tr",
+  "epg": "l:turkey/TGRTHaber.tr",
   "sort": 9
  },
  {
@@ -1566,14 +1566,14 @@
   "stream_id": 168665,
   "name": "EkoTurk",
   "group": "TR | HABER",
-  "epg": "l:turkey/ekoturk.tr",
+  "epg": "a:ekoturk.tr",
   "sort": 17
  },
  {
   "stream_id": 168666,
   "name": "Flash Haber",
   "group": "TR | HABER",
-  "epg": "l:turkey/flashhaber.tr"
+  "epg": "a:flashhaber.tr"
  },
  {
   "stream_id": 168667,
@@ -1599,7 +1599,7 @@
   "stream_id": 168671,
   "name": "NTV",
   "group": "TR | HABER",
-  "epg": "l:turkey/ntv.tr",
+  "epg": "l:turkey/NTV.tr",
   "sort": 3
  },
  {
@@ -1613,7 +1613,7 @@
   "stream_id": 168673,
   "name": "TGRT Haber",
   "group": "TR | HABER",
-  "epg": "l:turkey/tgrthaber.tr",
+  "epg": "l:turkey/TGRTHaber.tr",
   "sort": 9
  },
  {
@@ -3352,7 +3352,7 @@
   "stream_id": 181580,
   "name": "BBC One Yorkshire FHD",
   "group": "UK | GENERAL",
-  "epg": "l:combined/BBCOneYorkshire.uk"
+  "epg": "a:Playlist.fertequebbconeyorkshireuk"
  },
  {
   "stream_id": 181570,
@@ -4228,19 +4228,19 @@
   "stream_id": 181436,
   "name": "TRT World FHD",
   "group": "UK | NEWS",
-  "epg": "l:combined/TRTWorld.uk"
+  "epg": "a:trtworld.uk"
  },
  {
   "stream_id": 181464,
   "name": "TRT World HD",
   "group": "UK | NEWS",
-  "epg": "l:combined/TRTWorld.uk"
+  "epg": "a:trtworld.uk"
  },
  {
   "stream_id": 181557,
   "name": "TRT World SD",
   "group": "UK | NEWS",
-  "epg": "l:combined/TRTWorld.uk"
+  "epg": "a:trtworld.uk"
  },
  {
   "stream_id": 361622,
