@@ -4,10 +4,10 @@ B="http://127.0.0.1:8098"; OUT="/tmp/msx/shots"; os.makedirs(OUT,exist_ok=True)
 def ctl(**k): urllib.request.urlopen(B+"/ctl?"+"&".join(f"{a}={b}" for a,b in k.items())).read()
 def log(): return json.loads(urllib.request.urlopen(B+"/log").read())
 class TV:
-    def __init__(s,noav=False,fresh=True,store=None,like=None,tz="America/Chicago",wel=False):
+    def __init__(s,noav=False,fresh=True,store=None,like=None,tz="America/Chicago",wel=False,ua=None):
         if like: s.p,s.b=like.p,like.b
         else: s.p=sync_playwright().start(); s.b=s.p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--autoplay-policy=no-user-gesture-required","--no-sandbox"])
-        s.c=s.b.new_context(viewport={"width":1920,"height":1080},timezone_id=tz,storage_state=store); s.g=s.c.new_page(); s.err=[]
+        s.c=s.b.new_context(viewport={"width":1920,"height":1080},timezone_id=tz,storage_state=store,**({"user_agent":ua} if ua else {})); s.g=s.c.new_page(); s.err=[]
         s.g.on("pageerror",lambda e:s.err.append(str(e))); s.g.on("console",lambda m:s.err.append("console "+m.text) if m.type=="error" and "404" not in m.text and "502" not in m.text and "ERR_" not in m.text else None)
         if noav: s.g.add_init_script("window.NO_AV=1")
         s.g.add_init_script(open("/tmp/msx/node_modules/hls.js/dist/hls.min.js").read()); s.g.add_init_script(open("/tmp/msx/mock.js").read())

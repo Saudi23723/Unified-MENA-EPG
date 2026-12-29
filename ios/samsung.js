@@ -6,7 +6,7 @@
   "use strict";
   if (window.SAUDI_ON) return;
   window.SAUDI_ON = 1;
-  var VER = "1.14", W = window, D = document, T = W.SAUDI_TEST || {};
+  var VER = "1.15", W = window, D = document, T = W.SAUDI_TEST || {};
   var SITE = T.site || "https://saudi1.1saifsaudi.workers.dev";
   var RAW = T.raw || "https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/main/";
   var DATA = T.data || "https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/xtream-data/";
@@ -280,6 +280,8 @@
     "#ftray{position:absolute;right:64px;top:40px;width:640px;padding:16px 18px;border-radius:34px;background:rgba(10,16,29,.9);border:2px solid rgba(255,255,255,.13);visibility:hidden}#ftray .hd{margin:4px 160px 14px 14px;height:52px;line-height:52px;font-size:34px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#ftray .ss{position:absolute;right:24px;top:20px;height:52px;line-height:52px;padding:0 24px;border-radius:26px;background:rgba(255,255,255,.12);font-size:26px;font-weight:700;white-space:nowrap}#ftray .ss em{font-style:normal;margin:0 6px;opacity:.75}#ftray .ss em:first-child{margin-left:-6px;margin-right:12px}#ftray .ss em:last-child{margin-right:-6px;margin-left:12px}#ftray .ss .no{opacity:.2}#ftray .in{position:relative;overflow:hidden}",
     "#ftray .row{height:112px;border-radius:20px;background:transparent}#ftray .row.sel{background:#F4F6FB;color:#0D1A30}#ftray .ep{position:absolute;left:8px;top:8px;width:171px;height:96px;border-radius:12px;background:#1B2130;overflow:hidden}#ftray .ep img{width:171px;height:96px;object-fit:cover}#ftray .seen .ep img{opacity:.55}#ftray .el{position:absolute;left:0;bottom:0;height:7px;width:0;background:#34D399}#ftray .eb{position:absolute;left:8px;top:8px;height:26px;line-height:26px;padding:0 9px;border-radius:7px;background:#fff;color:#0B0E14;font-size:16px;font-weight:700}#ftray .row .nm{left:200px;right:16px;top:15px;height:42px;line-height:42px;font-size:29px;text-align:left}#ftray .sx{position:absolute;left:200px;right:16px;top:58px;height:36px;line-height:36px;font-size:25px;color:#9AA6BC;white-space:nowrap}#ftray .sx.dn{color:#4ADE80}#ftray .sx.go{color:#FFC83D}#ftray .sel .sx{color:#4A5670}#ftray .sel .sx.go{color:#9A6A00}#ftray .sel .sx.dn{color:#0B7A3B}",
     "#ftray.more .ep{left:58px;width:70px;height:96px}#ftray.more .ep img{width:70px;height:96px}#ftray.more .row .nm,#ftray.more .sx{left:152px}#ftray.story{padding:26px 34px 34px}#ftray.story .hd{margin:0 0 6px}#ftray .sl{font-size:26px;line-height:38px;color:#F2C230;margin-bottom:16px}#ftray .sp{font-size:28px;line-height:42px;max-height:504px;overflow:hidden;color:#E6EAF3;unicode-bidi:plaintext;text-align:start}#ftray .sc2{margin-top:18px;font-size:25px;line-height:36px;max-height:108px;overflow:hidden;color:#9AA6BC}#ftray .sc2 b{color:#E6EAF3}",
+    ".eye{position:absolute;box-sizing:border-box;border:5px solid transparent;overflow:hidden}.eye.off{background:#0B1120}.lit .eye.sel{border-color:#F2C230}.yb{position:absolute;left:0;right:0;bottom:0;height:112px;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.92));visibility:hidden}.lit .yb{visibility:inherit}.eye.off .yb{visibility:hidden}.eye .lg{left:16px;top:30px}.yn{position:absolute;left:158px;right:78px;top:28px;height:42px;line-height:42px;font-size:31px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.yp{position:absolute;left:158px;right:78px;top:70px;height:30px;line-height:30px;font-size:22px;color:#C3C8D0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ys{position:absolute;right:16px;bottom:24px;width:50px;height:50px;border-radius:25px;background:rgba(255,255,255,.16);visibility:hidden}.ys svg{fill:#fff;margin:8px}.lit .eye.snd .ys{visibility:inherit}.eye.small .lg{display:none}.eye.small .yn,.eye.small .yp{left:18px}.eye.small .yn{font-size:26px}",
+    ".yc{position:absolute;left:0;right:0;top:0;bottom:0;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff}.yc .why{padding:18px 30px;border-radius:18px;background:rgba(12,16,24,.82);max-width:86%}.yc .why b{font-size:29px}.yc .why i{font-size:22px;margin-top:6px}.yc .why u{font-size:17px;margin-top:8px}.eye.small .why b{font-size:23px}.eye.small .why i{font-size:19px}#ehint{position:absolute;left:0;right:0;bottom:40px;text-align:center;font-size:27px;color:#9AA3B5;visibility:hidden}.lit #ehint{visibility:inherit}",
     "#menu.flo{right:64px;top:60px;width:540px;height:auto;padding:18px;border-radius:34px;background:rgba(10,16,29,.9);border:2px solid rgba(255,255,255,.13)}#menu.flo h2{position:static;margin:4px 12px 12px;height:52px;line-height:52px;font-size:33px}#menu.flo h2 em{font-style:normal;margin-right:18px;opacity:.6}#menu.flo .in{position:relative;left:0;top:0;width:100%}#menu.flo .row{height:74px;border-radius:20px}#menu.flo .row .nm{left:22px;right:22px;top:0;height:74px;line-height:74px;font-weight:600}#menu.flo.ics .row .nm{left:88px;right:180px}#menu.flo .row.nov .nm,#menu.flo.ics .row.nov .nm{right:22px}#menu.flo .ic{position:absolute;left:14px;top:11px;width:52px;height:52px;border-radius:26px;background:rgba(255,255,255,.09);display:flex;align-items:center;justify-content:center}#menu.flo .ic svg{fill:#fff}#menu.flo .vl{position:absolute;right:20px;top:0;height:74px;line-height:74px;max-width:210px;font-size:26px;color:#9AA6BC;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#menu.flo .row.act .nm:after{content:''}#menu.flo .row.act .vl{color:#34D399}#menu.flo .row.sel{background:#F4F6FB}#menu.flo .row.sel .ic{background:#0D1A30}#menu.flo .row.sel .vl{color:#4A5670}",
     "#fsub{position:absolute;left:160px;right:160px;bottom:84px;text-align:center;font-size:48px;line-height:64px;font-weight:700;pointer-events:none}#fsub.up{bottom:250px}#fsub.side{right:760px}#fsub.side span{max-width:1040px}#fsub span{display:inline-block;padding:2px 22px;border-radius:10px;background:rgba(0,0,0,.52);text-shadow:0 0 6px #000,0 2px 4px #000;max-width:1560px}",
     // the last channels under the band, and the guide of the channel that is on
@@ -320,7 +322,7 @@
       '<div id="left"><div id="lhead"></div><div id="lcount"></div><div id="lbox"></div></div><div id="num"></div></div>';
     h += '<div class="scr navy" id="s-vod"><div id="vhead"></div><div id="vname"></div><div id="vtools"><span id="vcount"></span><span id="vsort" class="pill"></span></div><div id="vhint"></div><div id="vclock"></div><div id="cbox"></div><div id="gbox"></div><div id="vmsg"></div></div>';
     h += '<div class="scr navy" id="s-gd"><div id="gdname"></div><div id="gdinfo"></div><div id="gdruler"></div><div id="gdrows"></div><div id="gdnow"></div><div id="gdhint">OK  watch, or a reminder for later &nbsp;&nbsp;\u00B7&nbsp;&nbsp; \u23EA \u23E9  a day &nbsp;&nbsp;\u00B7&nbsp;&nbsp; Hold OK  the group</div></div><div class="scr night" id="s-sp"><div id="sphead">\u26BD&nbsp; Sports today</div><div id="spinfo"></div><div id="spbox"></div></div><div class="scr night" id="s-find"><div id="fdq"></div><div id="fdinfo"></div><div id="fdbox"><div id="fdrows"></div></div></div><div class="scr" id="s-info"><div id="ipic"><img id="iart" alt=""><div class="a"></div><div class="b"></div></div><div id="itext"><div id="ititle"></div><div id="imeta"><span id="irate"></span><span id="iline"></span></div><div id="icast"></div><div id="iplot" dir="auto"></div></div><div id="ibtn"></div><div id="irows"><div id="itrack"></div></div></div>';
-    h += '<div class="scr" id="s-film"></div>';
+    h += '<div class="scr" id="s-film"></div><div class="scr" id="s-two"><div class="eye" id="e0"></div><div class="eye" id="e1"></div><div id="ehint">\u25C4 \u25BA  the other screen &nbsp;&nbsp;\u00B7&nbsp;&nbsp; \u25B2 \u25BC  channel &nbsp;&nbsp;\u00B7&nbsp;&nbsp; OK  big / same size &nbsp;&nbsp;\u00B7&nbsp;&nbsp; Hold OK  options</div></div>';
     h += '<div class="scr night" id="s-set"><div id="zhead">Settings</div><div id="zsub"></div><div id="nbox"></div><div id="ztitle"></div><div id="zbox"></div></div><div id="pclock"></div>';
     h += '<div class="scr night" id="s-arr"><div id="xhead">Arrange</div><div id="xtabs"></div><div id="xhint">OK on a group: its channels &nbsp;\u00B7&nbsp; OK on a channel: hide / show &nbsp;\u00B7&nbsp; Hold OK: move, hide, rename &nbsp;\u00B7&nbsp; \u25C4 first group, again: the last</div><div id="xg"></div><div id="xt"></div><div id="xc"></div></div>';
     h += '<div id="osd"><div class="lg"></div><div class="n1"></div><div class="n2"></div><div class="bar"><i></i></div><div class="n3"></div><div class="ck"></div><div class="qk"></div><div class="lc"></div><div class="tl"></div><div class="op">\u25C4 \u25BA OK to open &nbsp;&nbsp;\u00B7&nbsp;&nbsp; \u25BC Options</div></div><div id="egp"><div id="eh"></div><div id="ebox"></div><div id="ed"></div></div><div id="fblk"></div><div id="fsub"></div><div id="fb"><div class="fd"><div id="fname"></div><div id="fpos"></div><div id="fck"></div><div id="fleft"></div><div id="fbar"><div id="fline"></div><div id="fknob"></div></div></div></div><div id="fcard"></div><div id="ftray"></div><div id="fseek"></div><div id="fask"></div><div id="fmsg"></div>';
@@ -902,7 +904,7 @@
       rect: function (x, y, w, h) { rect = [x, y, w, h]; place(); },
       mode: function (m) { if (m == null) return mode; mode = m; LS.set("resize", String(m)); form(); },
       state: function () { return state; },
-      stop: function () { shut(); saver(false); },
+      stop: function () { shut(); saver(false); }, awake: function (y) { saver(y); },
       /** a film held at its place goes on (or from its beginning) */
       release: function (zero) { held = 0; if (zero) wantAt = 0; var g = goOn; goOn = null; if (!g) return; if (zero && av) { try { av.seekTo(0, g, g); } catch (e) { g(); } } else { if (zero && v) try { v.currentTime = 0; } catch (e) { } g(); } },
       /** what the picture and the sound are: {v: {Width, Height, fourCC}, a: {fourCC, channels, language}} */
@@ -975,11 +977,11 @@
   function plain(s) { return s.replace(/^https:/, "http:"); }
   var RADIO = [[/\/ain_fm\.m3u8/, T.radio || "https://radio.ainfm.site/ainfm"]];
   function radio(c) { for (var i = 0; i < RADIO.length; i++) if (RADIO[i][0].test(c.url || "")) return RADIO[i][1]; return ""; }
-  function liveUrls(c) {
+  function liveUrls(c, of) {
     var r = radio(c); if (r) return ["sound:" + r, r, "sound:" + plain(r)];
     if (c.url) return [c.url];
-    var p = st.pl, b = "/live/" + encodeURIComponent(p.user) + "/" + encodeURIComponent(p.pass) + "/" + c.id, s = p.server;
-    var a = [s + b + ".m3u8", plain(s) + b + ".m3u8", s + b + ".ts", plain(s) + b + ".ts"], w = Number(LS.get("way_" + pn())) || 0;
+    var p = of || st.pl, b = "/live/" + encodeURIComponent(p.user) + "/" + encodeURIComponent(p.pass) + "/" + c.id, s = p.server;
+    var a = [s + b + ".m3u8", plain(s) + b + ".m3u8", s + b + ".ts", plain(s) + b + ".ts"], w = Number(LS.get("way_" + (p.name || "x"))) || 0;
     if (w) a.unshift(a.splice(w, 1)[0]);
     return a;
   }
@@ -1337,7 +1339,7 @@
    *  same with pictures), i an icon, v what it is set to, on the chosen one. "root" draws the first list again: Back in the lists
    *  that were opened from it goes there */
   function menu(title, items, cb, sel, root) {
-    var flo = cur === "film" || cur === "live" && L.full, k = sel || 0, n = Math.min(10, items.length), b = S.menu.querySelector(".in"), ics = items.some(function (it) { return it.i; });
+    var flo = cur === "film" || cur === "two" || cur === "live" && L.full, k = sel || 0, n = Math.min(10, items.length), b = S.menu.querySelector(".in"), ics = items.some(function (it) { return it.i; });
     if (!M.list || M.flo !== flo) {
       M.flo = flo; b.style.height = "";
       M.list = new List(b, flo ? 74 : 92, flo ? 10 : 9, mkRow, function (e, it) {
@@ -1497,7 +1499,7 @@
   // later (a provider that is asked too often shuts the door). OK tries at once
   var Why = {
     o: null, n: 0, t: 0, x: null, WAIT: [10, 20, 40],
-    halt: function () { var x = this.x; clearInterval(this.t); this.o = this.x = null; if (x) try { x.abort(); } catch (e) { } },
+    halt: function () { var x = this.x; clearInterval(this.t); if (this.o) this.o.dead = 1; this.o = this.x = null; if (x) try { x.abort(); } catch (e) { } },
     /** a picture came, or something else was chosen: nothing is counted any more */
     clear: function () { this.halt(); this.n = 0; },
     go: function () { var o = this.o; if (!o) return false; this.halt(); o.go(); return true; },
@@ -1510,14 +1512,14 @@
     },
     /** what a server says about an address: 200, 404, ...; 0 = nothing came in time */
     knock: function (o, u, ms, cb) {
-      var me = this, x = me.x = new XMLHttpRequest(), over = 0, t; function end(n) { if (over) return; over = 1; clearTimeout(t); try { x.abort(); } catch (e) { } if (me.o === o) cb(n); }
+      var me = this, x = me.x = new XMLHttpRequest(), over = 0, t; function end(n) { if (over) return; over = 1; clearTimeout(t); try { x.abort(); } catch (e) { } if (!o.dead) cb(n); }
       try { x.open("GET", u, true); if (!/m3u8|\/api\//.test(u)) x.setRequestHeader("Range", "bytes=0-1"); x.onreadystatechange = function () { if (x.readyState >= 2) end(x.status); }; x.onerror = function () { end(0); }; t = setTimeout(function () { end(0); }, ms); x.send(); } catch (e) { end(0); }
     },
     /** the account as the provider itself has it (the relay only tells where the provider is); null = no answer */
-    account: function (o, cb) {
-      var me = this, p = st.pl, q = "/player_api.php?username=" + encodeURIComponent(p.user) + "&password=" + encodeURIComponent(p.pass), k = LS.obj("ng_origin_" + p.name, null), x, t, over = 0;
-      function read(b, bad) { me.x = get(b + q, function (r) { if (me.o !== o) return; if (r && r.user_info) cb(r.user_info); else bad(); }, function () { if (me.o === o) bad(); }, 9000); }
-      function end(u) { if (over) return; over = 1; clearTimeout(t); try { x.abort(); } catch (e) { } if (me.o !== o) return; var m = /^(https?:\/\/[^\/]+)\/player_api\.php/.exec(u || ""); if (m && m[1] !== p.server) read(m[1], function () { cb(null); }); else cb(null); }
+    account: function (o, cb, of) {
+      var me = this, p = of || st.pl, q = "/player_api.php?username=" + encodeURIComponent(p.user) + "&password=" + encodeURIComponent(p.pass), k = LS.obj("ng_origin_" + p.name, null), x, t, over = 0;
+      function read(b, bad) { me.x = get(b + q, function (r) { if (o.dead) return; if (r && r.user_info) cb(r.user_info); else bad(); }, function () { if (!o.dead) bad(); }, 9000); }
+      function end(u) { if (over) return; over = 1; clearTimeout(t); try { x.abort(); } catch (e) { } if (o.dead) return; var m = /^(https?:\/\/[^\/]+)\/player_api\.php/.exec(u || ""); if (m && m[1] !== p.server) read(m[1], function () { cb(null); }); else cb(null); }
       function where() { try { x = me.x = new XMLHttpRequest(); x.open("GET", p.server + q + "&action=where", true); x.onreadystatechange = function () { if (x.readyState >= 2 && x.status) end(x.responseURL); }; x.onerror = function () { end(""); }; t = setTimeout(function () { end(""); }, 9000); x.send(); } catch (e) { end(""); } }
       if (k && k.o && k.f === p.server) read(k.o, where); else where();
     },
@@ -1636,12 +1638,12 @@
   }
   function options(again) {
     osdOff(); var c = L.playing, q = c.id > 0 ? qualities(c).length : 0;
-    var a = [{ i: isFav(c.id) ? "star" : "star0", t: isFav(c.id) ? "In Favorites" : "Add to Favorites", v: isFav(c.id) ? "\u2713" : "", d: "fav" }, { i: "clock", t: "Last channels", d: "last" }, { i: "search", t: "Search", d: "find" }, { i: "frame", t: "Picture", v: PIC[Player.mode()], d: "mode" }, { i: "sound", t: "Audio", v: trackNow("AUDIO"), d: "AUDIO" }, { i: "subs", t: "Subtitles", v: trackNow("TEXT"), d: "TEXT" }];
+    var a = [{ i: isFav(c.id) ? "star" : "star0", t: isFav(c.id) ? "In Favorites" : "Add to Favorites", v: isFav(c.id) ? "\u2713" : "", d: "fav" }, { i: "clock", t: "Last channels", d: "last" }, { i: "search", t: "Search", d: "find" }].concat(MV.can() ? [{ i: "two", t: "Multiview", d: "two" }] : [], [{ i: "frame", t: "Picture", v: PIC[Player.mode()], d: "mode" }, { i: "sound", t: "Audio", v: trackNow("AUDIO"), d: "AUDIO" }, { i: "subs", t: "Subtitles", v: trackNow("TEXT"), d: "TEXT" }]);
     if (q > 1) a.push({ i: "hq", t: "Quality", v: String(q), d: "q" });
     a.push({ i: "moon", t: "Sleep timer", v: sleepLeft(), d: "sleep" }, { i: "eye", t: "Night mode", d: "night" }, { i: "guide", t: "Guide of this channel", d: "egp" }, { i: "guide", t: "TV Guide", d: "gd" }, { i: "list", t: "Channels", d: "list" }, { i: "info", t: "Info", d: "info" }, { i: "reload", t: "Try this channel again", d: "again" });
     menu(c.name, a, function (m) {
       M.rk = M.list.sel;
-      if (m.d === "AUDIO" || m.d === "TEXT") trackMenu(m.d); else if (m.d === "mode") modeMenu(); else if (m.d === "q") qualityMenu(); else if (m.d === "night") nightMenu(); else if (m.d === "sleep") sleepMenu(); else if (m.d === "info") infoMenu("Info");
+      if (m.d === "AUDIO" || m.d === "TEXT") trackMenu(m.d); else if (m.d === "mode") modeMenu(); else if (m.d === "q") qualityMenu(); else if (m.d === "night") nightMenu(); else if (m.d === "sleep") sleepMenu(); else if (m.d === "info") infoMenu("Info"); else if (m.d === "two") MV.open(L.playing);
       else { menuOff(); if (m.d === "fav") flip(L.playing); else if (m.d === "last") { if (!L.full) full(true); strip(); } else if (m.d === "egp") { if (!L.full) full(true); openEgp(); } else if (m.d === "gd") openGuide(); else if (m.d === "find") { full(false); search(); } else if (m.d === "list") keyFull("left"); else playLive(L.playing); }
     }, again === 1 ? clamp(M.rk || 0, 0, a.length - 1) : 0, options);
   }
@@ -2332,7 +2334,7 @@
   function sleepMenu() {
     menu("Stop playing after", [0, 15, 30, 45, 60, 90, 120].map(function (m) { return { t: m ? m + " minutes" : "Off", m: m, on: !m && !Sleep.at }; }), function (q) {
       menuOff(); clearTimeout(Sleep.t); Sleep.at = q.m ? Date.now() + q.m * 60000 : 0; if (!q.m) { toast("Sleep timer off"); return; } toast("Stops in " + q.m + " minutes");
-      Sleep.t = setTimeout(function () { Sleep.at = 0; menuOff(); if (cur === "film") endFilm(); if (cur === "live") { L.playing = null; cover(null); } home(); }, q.m * 60000);
+      Sleep.t = setTimeout(function () { Sleep.at = 0; menuOff(); if (cur === "film") endFilm(); if (cur === "two") MV.halt(); if (cur === "live") { L.playing = null; cover(null); } home(); }, q.m * 60000);
     });
   }
   function nightMenu() {
@@ -2392,8 +2394,148 @@
     else if (k === "up") grab(1); else if (k === "down" || k === "hold" || k === "tools" || k === "info" || k === "list") filmMenu(); else if (k === "back" || k === "stop" || k === "exit") endFilm();
   }
 
+  // ------------------------------------------------------------------ Multiview (owner, 29 Dec 2026): two channels at the same time, as on Android. Samsung opened
+  // this to apps with Tizen 7 (the TVs of 2023): a second player that is told to use the TV's second picture path. Each
+  // screen has a playlist of its own when the TV has two, so that no provider cuts one of them off
+  IC.two = "M3,5h8.2v14H3zM12.8,5H21v14h-8.2z"; IC.grow = "M7,14H5v5h5v-2H7v-3zM5,10h2V7h3V5H5v5zM17,17h-3v2h5v-5h-2v3zM14,5v2h3v3h2V5h-5z"; IC.shut = "M19,6.4L17.6,5 12,10.6 6.4,5 5,6.4 10.6,12 5,17.6 6.4,19 12,13.4 17.6,19 19,17.6 13.4,12z";
+  function Eye(k, e) {
+    var b = el("div", "yb"), l = el("div", "lg", b); this.k = k; this.e = e; this.run = 0; this.c = this.p = this.av = null; this.st = ""; this.r = [0, 0, 960, 540]; e.innerHTML = "";
+    e.appendChild(b); l.img = el("img", "", l); l.tx = el("span", "", l); l.img.onerror = function () { l.img.style.display = "none"; l.tx.style.display = ""; }; this.lg = l;
+    this.n = el("div", "yn", b); this.n.setAttribute("dir", "auto"); this.o = el("div", "yp", b); this.o.setAttribute("dir", "auto"); this.x = el("div", "yc", e); el("div", "ys", e).innerHTML = icon("sound", 34);
+  }
+  Eye.prototype = {
+    put: function (r) { var s = this.e.style; this.r = r; s.left = r[0] + "px"; s.top = r[1] + "px"; s.width = r[2] + "px"; s.height = r[3] + "px"; on(this.e, "small", r[2] < 700); if (this.st) try { this.av.setDisplayRect(r[0], r[1], r[2], r[3]); } catch (e) { } },
+    note: function (a, b, c) { this.x.innerHTML = a ? '<span class="why"><b>' + esc(a) + "</b>" + (b ? "<i>" + esc(b) + "</i>" : "") + (c ? "<u>" + esc(c) + "</u>" : "") + "</span>" : ""; },
+    stop: function () { this.run++; clearTimeout(this.t); if (this.st) { try { this.av.stop(); } catch (e) { } try { this.av.close(); } catch (e) { } } this.st = ""; this.ok = 0; },
+    /** a channel of a playlist, or none: then the screen waits for one */
+    set: function (c, p) {
+      var me = this; me.stop(); me.c = c; if (p) me.p = p; me.tries = me.bad = 0; on(me.e, "off", !c); me.n.innerHTML = c ? nice(c.name) : ""; me.o.textContent = me.p === st.pl ? "" : me.p.name;
+      if (!c) { me.note("\uFF0B  Add a channel", me.p.name + "  \u00B7  OK"); return; }
+      me.lg._c = 0; logo(me.lg, c); me.u = MV.urls(MV.light(c, me.p), me.p); me.i = 0; me.start();
+      if (me.p === st.pl) guide(c, function (l) { var i = nowOf(l); if (me.c === c && i >= 0) me.o.textContent = text(l[i], "a"); });
+    },
+    mute: function (q) { if (this.st) try { if (q) this.av.disableAudioStream(); else this.av.enableAudioStream(); } catch (e) { } },
+    start: function () {
+      var me = this, run, av, at = "player", other = MV.eye[1 - me.k], quiet = MV.eye[MV.sel] !== me && !!other.c; me.stop(); run = me.run; me.last = me.t0 = Date.now(); me.bad = 0; me.note(me.tries ? "Reconnecting\u2026" : "Loading\u2026");
+      try {
+        av = me.av = MV.player(me.k); at = "open"; av.open(me.u[me.i]); me.st = "wait";
+        av.setListener({
+          onbufferingstart: function () { }, onbufferingcomplete: function () { }, onbufferingprogress: function () { if (run === me.run) me.last = Date.now(); }, onevent: function () { }, ondrmevent: function () { }, onsubtitlechange: function () { },
+          oncurrentplaytime: function (t) { if (run !== me.run || t === me.at) return; me.at = t; me.last = Date.now(); if (!me.ok) { me.ok = 1; me.tries = 0; me.note(""); } },
+          onstreamcompleted: function () { if (run === me.run) me.fail("the stream ended"); }, onerror: function (e) { if (run === me.run) me.fail(word(e)); }
+        });
+        av.setDisplayRect(me.r[0], me.r[1], me.r[2], me.r[3]); try { av.setDisplayMethod("PLAYER_DISPLAY_MODE_LETTER_BOX"); } catch (e) { }
+        if (quiet) try { av.disableAudioStream(); } catch (e) { }
+        if (me.k) { at = "second"; av.setStreamingProperty("IN_APP_MULTIVIEW", "VIDEO_VIEW_RESOURCE_SUB"); }
+        at = "prepare"; try { av.setStreamingProperty("USER_AGENT", UA); } catch (e) { } try { av.setTimeoutForBuffering(10); } catch (e) { }
+        av.prepareAsync(function () { if (run !== me.run) return; try { av.play(); me.st = "on"; me.last = me.t0 = Date.now(); MV.sound(); } catch (e) { me.fail("play " + word(e)); } }, function (e) { if (run === me.run) me.fail(word(e)); });
+      } catch (e) { if (at === "second") MV.cannot(word(e)); else me.t = setTimeout(function () { if (run === me.run) me.fail(at + " " + word(e)); }, 0); }
+    },
+    /** two more tries only: a provider that allows one screen would cut the other one off again and again */
+    fail: function (why) {
+      var me = this, run, both = MV.eye[1 - me.k], one; me.stop(); run = me.run; if (!me.c) return;
+      if (me.tries++ < 2) { me.i = (me.i + 1) % me.u.length; me.note("Reconnecting\u2026"); me.t = setTimeout(function () { if (run === me.run) me.start(); }, 1500); return; }
+      me.bad = 1; me.note("This channel is not available right now", "OK = try again", why); if (me.c.url) return; one = both.c && both.p === me.p;
+      Why.account({}, function (i) {
+        if (run !== me.run || !i) return; var m = Number(i.max_connections) || 0, a = Number(i.active_cons) || 0;
+        if (one && m === 1) me.note("This login allows one screen at a time", st.lists.length > 1 ? "Hold OK  \u2014  Change playlist" : "A second playlist is needed for the other screen", why); else if (m && a >= m) me.note("This login is in use on another device  (" + a + " of " + m + ")", "OK = try again", why);
+      }, me.p);
+    }
+  };
+  function word(e) { return String(e && (e.name || e.message) || e || "error").replace("PLAYER_ERROR_", "").replace(/_/g, " ").toLowerCase(); }
+  var MV = {
+    av: [], eye: [], sel: 0, big: -1, lists: {}, t: 0, lt: 0,
+    can: function () { try { return !!W.webapis.avplaystore.getPlayer && parseFloat(tv.v) >= 7; } catch (e) { return false; } },
+    /** the two players, made once: the store gives out four at the most */
+    player: function (k) { if (!this.av[k]) { var q = W.webapis.avplaystore.getPlayer(); this.av[k] = q.open ? q : q.avplay; } return this.av[k]; },
+    urls: function (c, p) { return liveUrls(c, p).filter(function (u) { return u.indexOf("sound:"); }).filter(function (u, i, a) { return /^https?:/.test(u) && a.indexOf(u) === i; }).slice(0, 3); },
+    same: function (c, p) { if (p === st.pl) return qualities(c); var g = this.home(c, p), b = baseName(c.name); return g ? g.ch.filter(function (x) { return baseName(x.name) === b; }) : [c]; },
+    /** two pictures at once are for the TV's chip only when they are light: a 4K channel plays in its HD copy */
+    light: function (c, p) { function heavy(x) { return tier(x.name) > 3 || /hevc|h\.?265/i.test(x.name); } if (!heavy(c)) return c; var a = this.same(c, p).filter(function (x) { return !heavy(x) && x.id > 0; }).sort(function (x, y) { return tier(y.name) - tier(x.name); }); return a[0] || c; },
+    home: function (c, p) { if (p === st.pl) return homeOf(c); var l = this.lists[p.name] || [], i; for (i = 0; i < l.length; i++) if (l[i].ch.indexOf(c) >= 0) return l[i]; return null; },
+    open: function (c) {
+      var me = this, b = st.lists.filter(function (p) { return p.name !== pn(); })[0] || st.pl; menuOff(); osdOff(); egpOff(); subOff(); Why.clear(); clearInterval(B.t); Player.stop(); me.from = c.id; me.sel = 0; me.big = -1;
+      Player.rect(0, 0, 1920, 1080); show("two"); corner(); Player.awake(true); if (!me.eye.length) me.eye = [new Eye(0, S.e0), new Eye(1, S.e1)];
+      me.eye[1].set(null, b); me.eye[0].c = null; me.lay(); me.eye[0].set(c, st.pl); clearInterval(me.t); me.t = setInterval(function () { me.watch(); }, 1000); me.go(1); me.pick();
+    },
+    lay: function () { var r = this.big < 0 ? [[0, 270, 960, 540], [960, 270, 960, 540]] : this.big ? [[0, 378, 576, 324], [576, 162, 1344, 756]] : [[0, 162, 1344, 756], [1344, 378, 576, 324]]; this.eye[0].put(r[0]); this.eye[1].put(r[1]); },
+    /** the frame, the names and the keys show for six seconds after a key: then only the two pictures */
+    lit: function () { var me = this; on(S["s-two"], "lit", true); clearTimeout(me.lt); me.lt = setTimeout(function () { on(S["s-two"], "lit", false); }, 6000); },
+    go: function (k) { var me = this; me.sel = k; me.eye.forEach(function (y, i) { on(y.e, "sel", i === k); }); me.sound(); me.lit(); },
+    /** the chosen screen is the one that is heard; an empty one leaves the sound to the other */
+    sound: function () {
+      var me = this, k = me.eye[me.sel].c ? me.sel : 1 - me.sel, y = me.eye[k]; me.eye[1 - k].mute(true); y.mute(false); me.eye.forEach(function (z, i) { on(z.e, "snd", i === k && !!z.c); }); if (y.c && Now.n !== flat(y.c.name)) Now.say("live", y.c.name);
+    },
+    /** one picture path only: the second picture stopped the first, or the TV refused it */
+    cannot: function (w) {
+      var a = this.eye[0], b = this.eye[1], s = ""; b.stop(); b.bad = 2; b.note("This TV shows one channel at a time", "Back = full screen", w); this.go(0); if (!a.c) return; try { s = a.av.getState(); } catch (e) { }
+      if (s === "PAUSED") try { a.av.play(); return; } catch (e) { } if (s !== "PLAYING") { a.tries = 0; a.start(); }
+    },
+    watch: function () {
+      var me = this, now = Date.now(); if (cur !== "two" || D.hidden) return;
+      me.eye.forEach(function (y, i) {
+        var o = me.eye[1 - i], s = ""; if (!y.c || !y.st) return; try { s = y.av.getState(); } catch (e) { }
+        if (y.st === "on" && s === "PAUSED") { if (o.st === "on" && now - o.t0 < 12000) { me.cannot("paused"); return; } try { y.av.play(); } catch (e) { } }
+        if (now - y.last > 15000) y.fail("no picture");
+      });
+    },
+    halt: function () { clearInterval(this.t); clearTimeout(this.lt); this.eye.forEach(function (y) { y.stop(); }); Player.awake(false); Now.stop(); },
+    wake: function () { var me = this; Player.awake(true); clearInterval(me.t); me.t = setInterval(function () { me.watch(); }, 1000); me.eye.forEach(function (y) { if (y.c && y.bad < 2) { y.tries = 0; y.start(); } }); me.lit(); },
+    /** back to one channel, full screen: this one, or the one Multiview was opened from */
+    leave: function (y) {
+      var me = this, c = y && y.c, p = y && y.p, a; me.halt(); menuOff(); if (!c) { tune(me.from); return; } if (p === st.pl) { tune(c.id); return; }
+      // a channel of the other playlist: the same one in the playlist in use, else from there itself
+      a = (function () { var b = baseName(c.name), l = st.all.filter(function (x) { return x.id > 0 && baseName(x.name) === b && homeOf(x) && !Pin.locked(homeOf(x)); }); return l.sort(function (u, v) { return tier(v.name) - tier(u.name); })[0]; })(); if (a) tune(a.id); else tune(c.id, p.name);
+    },
+    /** the next channel of the group this one was chosen from */
+    hop: function (d) { var y = this.eye[this.sel], g = y.c && (y.g && y.g.ch.indexOf(y.c) >= 0 ? y.g : this.home(y.c, y.p)), n; if (!g || g.ch.length < 2) return; n = g.ch.length; y.g = g; y.set(g.ch[(g.ch.indexOf(y.c) + d + n) % n]); this.sound(); this.lit(); },
+    /** another playlist's groups and channels, as its relay gives them */
+    load: function (p, ok, bad) {
+      var me = this, left = 2, R = {}, q = p.server + "/player_api.php?username=" + encodeURIComponent(p.user) + "&password=" + encodeURIComponent(p.pass) + "&action=", dir = RAW + "xtream/" + encodeURIComponent(p.name) + "/";
+      if (p === st.pl) { ok(st.groups); return; } if (me.lists[p.name]) { ok(me.lists[p.name]); return; }
+      function got() {
+        if (--left) return; var map = {}, out = [], n = 0; if (!R.c || !R.s) { bad(); return; }
+        pieces([[R.c, function (v) { var k = String(v.category_id); if (!map[k]) out.push(map[k] = { id: k, name: String(v.category_name || ""), ch: [] }); }],
+          [R.s, function (x) { var k = Number(x.stream_id), g = map[x.category_id]; n++; if (k && g) g.ch.push({ id: k, num: Number(x.num) || n, name: noAR(tidy(x.name)), logo: x.stream_icon || "", g: g.id, url: "" }); }]],
+        function (e) { out = out.filter(function (g) { return g.ch.length; }); if (e || !out.length) { bad(); return; } me.lists[p.name] = out; ok(out); });
+      }
+      function ask(a, f, k) { function raw() { getBig(dir + f, function (v) { R[k] = v; got(); }, got, 40000); } getBig(q + a, function (v) { if (v && v.length) { R[k] = v; got(); } else raw(); }, raw, 40000); }
+      ask("get_live_categories", "live_categories.json", "c"); ask("get_live_streams", "live_streams.json", "s");
+    },
+    /** which channel for the chosen screen: the last ones and the groups, then the group's channels */
+    pick: function () {
+      var me = this, y = me.eye[me.sel], p = y.p; if (p !== st.pl && !me.lists[p.name]) y.c || y.note("Loading the channels\u2026", p.name);
+      me.load(p, function (gs) {
+        if (cur !== "two" || me.eye[me.sel] !== y || y.p !== p) return; if (!y.c) y.note("\uFF0B  Add a channel", p.name + "  \u00B7  OK");
+        var mine = p === st.pl, lock = function (g) { return mine ? Pin.locked(g) : Pin.on() && Pin.adult(g.name); }, cell = function (c) { return { t: c.name, h: c.num + "&nbsp;&nbsp; " + nice(c.name), c: c }; }, last = mine ? hist().map(byAny).filter(function (c) { return c && c.id > 0 && !lock(homeOf(c)); }).slice(0, 5) : [], fv = mine ? favs().map(byAny).filter(function (c) { return c && c.id > 0; }) : [], at = -1;
+        gs = gs.filter(function (g) { return !lock(g); }); if (fv.length) gs = [{ id: "fav", name: "\u2B50 Favorites", ch: fv }].concat(gs);
+        if (y.g) gs.forEach(function (g, i) { if (g.id === y.g.id) at = i + last.length; });
+        menu(p.name + "  \u00B7  choose a channel", last.map(cell).concat(gs.map(function (g) { return { t: g.name, h: nice(g.name), v: "\u203A", g: g }; })), function (m) {
+          if (m.c) { menuOff(); y.g = null; y.set(m.c, p); me.sound(); me.lit(); return; }
+          menu(m.g.name, m.g.ch.map(cell), function (z) { menuOff(); y.g = m.g; y.set(z.c, p); me.sound(); me.lit(); }, y.c ? Math.max(0, m.g.ch.indexOf(y.c)) : 0);
+        }, Math.max(0, at), function () { me.pick(); });
+      }, function () { if (cur === "two" && y.p === p && !y.c) y.note("Could not load the channels", p.name + "  \u00B7  OK = try again"); });
+    },
+    /** the options of the chosen screen, in Android's words */
+    menu: function () {
+      var me = this, y = me.eye[me.sel], big = me.big === me.sel, a = [{ i: "list", t: "Change channel", d: "ch" }, { i: "frame", t: "Full screen", d: "full" }, { i: "grow", t: big ? "All the same size" : "Make this screen big", d: "big" }];
+      if (st.lists.length > 1) a.push({ i: "guide", t: "Change playlist", v: y.p.name, d: "pl" }); a.push({ i: "shut", t: "Remove channel", d: "off" }, { i: "zero", t: "Close Multiview", d: "out" });
+      menu(y.c.name, a, function (m) {
+        if (m.d === "ch") me.pick(); else if (m.d === "full") me.leave(y); else if (m.d === "out") me.leave(); else if (m.d === "big") { menuOff(); me.grow(); } else if (m.d === "off") { menuOff(); y.set(null); me.sound(); me.lit(); }
+        else menu("Playlist of this screen", st.lists.map(function (p) { return { t: p.name, on: p === y.p, p: p }; }), function (z) { if (z.p === y.p) { menuOff(); return; } y.g = null; y.set(null, z.p); me.sound(); menuOff(); me.pick(); });
+      }, 0, function () { me.menu(); });
+    },
+    grow: function () { this.big = this.big === this.sel ? -1 : this.sel; this.lay(); this.lit(); }
+  };
+  function keyTwo(k) {
+    var y = MV.eye[MV.sel]; if (k === "back" || k === "exit" || k === "stop") { MV.leave(); return; } MV.lit();
+    if (k === "left" || k === "right") MV.go(k === "left" ? 0 : 1); else if (k === "up" || k === "down") MV.hop((k === "up") === sw("zap_invert") ? -1 : 1); else if (k === "chup" || k === "chdown") MV.hop(k === "chup" ? 1 : -1);
+    else if (k === "ok" || k === "play" || k === "playpause") { if (!y.c) MV.pick(); else if (y.bad) { if (y.bad < 2) { y.tries = 0; y.start(); } } else MV.grow(); } else if (k === "hold" || k === "tools" || k === "info" || k === "list" || k === "red") { if (y.c) MV.menu(); else MV.pick(); }
+  }
+
   // ------------------------------------------------------------------ to a channel from any screen (a reminder, the guide, the search): full screen
   function tune(id, pl) {
+    if (cur === "two") MV.halt();
     if (pl && pl !== pn()) { var p = st.lists.filter(function (x) { return x.name === pl; })[0]; if (!p) return; Player.stop(); LS.set("pl", pl); st.pl = p; st.groups = null; V.cats = {}; V.items = {}; }
     if (!st.groups) toast("Loading channels\u2026", 20000);
     load(function () {
@@ -2688,7 +2830,7 @@
     keyAt = Date.now(); if (WL.on) { keyWelcome(); return; }
     if (Rem.on) { if (k) Rem.key(k); return; } if (Pin.up) { Pin.key(k, n); return; }
     if (menuOn()) { if (k) keyMenu(k); return; }
-    if (cur === "home") keyHome(k); else if (cur === "live") keyLive(k, n); else if (cur === "vod") keyVod(k); else if (cur === "info") keyInfo(k); else if (cur === "film") keyFilm(k); else if (cur === "set") keySet(k); else if (cur === "arr") keyArr(k); else if (cur === "gd") keyGuide(k); else if (cur === "find") keyFind(k); else if (cur === "sp") keyMatches(k);
+    if (cur === "home") keyHome(k); else if (cur === "live") keyLive(k, n); else if (cur === "vod") keyVod(k); else if (cur === "info") keyInfo(k); else if (cur === "film") keyFilm(k); else if (cur === "set") keySet(k); else if (cur === "arr") keyArr(k); else if (cur === "gd") keyGuide(k); else if (cur === "find") keyFind(k); else if (cur === "sp") keyMatches(k); else if (cur === "two") keyTwo(k);
     else if (cur === "setup" && (k === "back" || k === "exit")) bye(k === "exit"); else if (cur === "setup" && k === "ok") activate();
   }
   var okAt = 0, okT = 0;
@@ -2707,13 +2849,13 @@
     D.addEventListener("keyup", function (e) { var u = KEYS[e.keyCode]; if (cur === "film" && (u === "left" || u === "right")) let_go(); if (e.keyCode !== 13) return; var w = okT; clearTimeout(okT); okT = 0; if (okAt && w) { okAt = 0; go("ok"); } okAt = 0; });
     // the TV went to another app or to standby: the picture stops, and comes back with the app
     D.addEventListener("visibilitychange", function () {
-      if (D.hidden) { L.hid = Date.now(); if (WL.v) { WL.p = 0; filmOff(); still(); } L.was = cur === "live" && L.playing && Player.state() !== "none"; if (cur === "film" && F.ok) save(); Player.stop(); post("/api/ping", { code: code(), off: true }); }
+      if (D.hidden) { L.hid = Date.now(); if (WL.v) { WL.p = 0; filmOff(); still(); } L.was = cur === "live" && L.playing && Player.state() !== "none"; if (cur === "film" && F.ok) save(); if (cur === "two") MV.halt(); Player.stop(); post("/api/ping", { code: code(), off: true }); }
       else {
         activate();
         // (owner, 28 Dec 2026: "always show the welcome when he leaves and opens it again"): back in the app is like opening
         // it. Only a moment's absence (the TV's own menu passing over it) goes on where it was
         if (cur === "setup" || !st.lists.length) return; Pin.open = false; Pin.off();
-        if (Date.now() - L.hid < 1500) { if (cur === "live" && L.was && L.playing) playLive(L.playing); else if (cur === "film" && F.x) film(F.x, F.last || at(F.x.k), true); return; }
+        if (Date.now() - L.hid < 1500) { if (cur === "live" && L.was && L.playing) playLive(L.playing); else if (cur === "film" && F.x) film(F.x, F.last || at(F.x.k), true); else if (cur === "two") MV.wake(); return; }
         menuOff(); askOff(false); clearTimeout(jumpT); F.to = null; fnote(""); if (Arr.dirty) again(); L.playing = null; home();
         if (sw("open_last") && LS.get("last_" + pn())) { L.auto = 1; openLive(); } else welcome();
       }
@@ -2748,6 +2890,6 @@
     activate(); if (st.lists.length) post("/api/ping", { code: code(), off: false });
     W.SAUDI_OK = 1;   // the app keeps this copy (samsung/boot.js takes its own one when this did not come)
   }
-  if (T.expose) T.expose({ Why: Why, GD: GD, FD: FD, Rem: Rem, Pin: Pin, Slow: Slow, Keep: Keep, Days: Days, Sleep: Sleep, qualities: qualities, tune: tune, gdAt: gdAt, openFind: openFind, openSet: openSet, Stall: Stall, Lib: Lib, filmMenu: filmMenu, SP: SP, spChannels: spChannels, baseIndex: baseIndex, matchesOf: matchesOf, pacific: pacific, drawGrid: drawGrid, relist: relist, grab: function () { return F.scrub; }, Pix: Pix, M: M, Y: Y, done: done, at: at, rowsDraw: rowsDraw, openVod: openVod, home: home, tidyUp: tidyUp, WL: WL, O: O, E: E, hist: hist, Arr: Arr, X: X, Fresh: Fresh, DB: DB, Sync: Sync, B: B, Z: Z, places: places, favs: favs, st: st, L: L, V: V, I: I, F: F, G: G, Player: Player, nice: nice, flat: flat, sha: sha, cur: function () { return cur; } });
+  if (T.expose) T.expose({ MV: MV, Why: Why, GD: GD, FD: FD, Rem: Rem, Pin: Pin, Slow: Slow, Keep: Keep, Days: Days, Sleep: Sleep, qualities: qualities, tune: tune, gdAt: gdAt, openFind: openFind, openSet: openSet, Stall: Stall, Lib: Lib, filmMenu: filmMenu, SP: SP, spChannels: spChannels, baseIndex: baseIndex, matchesOf: matchesOf, pacific: pacific, drawGrid: drawGrid, relist: relist, grab: function () { return F.scrub; }, Pix: Pix, M: M, Y: Y, done: done, at: at, rowsDraw: rowsDraw, openVod: openVod, home: home, tidyUp: tidyUp, WL: WL, O: O, E: E, hist: hist, Arr: Arr, X: X, Fresh: Fresh, DB: DB, Sync: Sync, B: B, Z: Z, places: places, favs: favs, st: st, L: L, V: V, I: I, F: F, G: G, Player: Player, nice: nice, flat: flat, sha: sha, cur: function () { return cur; } });
   if (D.body) start(); else D.addEventListener("DOMContentLoaded", start);
 })();
