@@ -24,11 +24,6 @@
     <display-name lang="en">Hub Premier 6</display-name>
     <icon src="https://poster.starhubgo.com/Linear_Channels2/226_1920x1080_HTV.png?w=272" />
   </channel>
-  <programme start="20261228050000 +0000" stop="20261228053000 +0000" channel="HubPremier1.sg">
-    <title lang="en">MATCH HIGHLIGHTS 26/27 MW17 Newcastle United v Manchester City</title>
-    <desc lang="en">Each Premier League game from the 2026/27 season condensed into an individual 26-minute highlights show.</desc>
-    <category lang="en">Sport</category>
-  </programme>
   <programme start="20261228053000 +0000" stop="20261228060000 +0000" channel="HubPremier1.sg">
     <title lang="en">MATCH HIGHLIGHTS 26/27 MW17 Everton v Sunderland</title>
     <desc lang="en">Each Premier League game from the 2026/27 season condensed into an individual 26-minute highlights show.</desc>
@@ -759,6 +754,11 @@
     <desc lang="en">A fast-paced music and commentary driven ISO angle highlights show featuring every game and every goal from each match round.</desc>
     <category lang="en">Sport</category>
   </programme>
+  <programme start="20270101053000 +0000" stop="20270101060000 +0000" channel="HubPremier1.sg">
+    <title lang="en">THE BIG INTERVIEW</title>
+    <desc lang="en">Extended sit-downs and more informal ‘out and about' interview with the Premier League's biggest stars, providing players with a platform to tell their story in their own words.</desc>
+    <category lang="en">Sport</category>
+  </programme>
   <programme start="20261228050000 +0000" stop="20261228070000 +0000" channel="HubPremier2.sg">
     <title lang="en">Aston Villa vs Leeds United (MW17)</title>
     <desc lang="en">Premier League 2026/27 · Aston Villa are unbeaten in their last seven Premier League games against Leeds (W4 D3) since a 3-0 home loss in October 2020.</desc>
@@ -989,7 +989,7 @@
     <category lang="en">Sport</category>
   </programme>
   <programme start="20261229200500 +0000" stop="20261229221500 +0000" channel="HubPremier3.sg">
-    <title lang="en">Everton vs Manchester City (MW18)</title>
+    <title lang="en">Everton vs Manchester City (MW18) (301226)</title>
     <desc lang="en">Premier League 2026/27 · Everton have won just one of their last 26 Premier League games against Man City (D7 L18) and are winless in 18 since a 4-0 home win in January 2017 (D4 L14).</desc>
     <category lang="en">Sport</category>
   </programme>
