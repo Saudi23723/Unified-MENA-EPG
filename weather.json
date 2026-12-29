@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-29T03:23:54.857Z",
+  "updated_at": "2026-12-29T03:29:01.060Z",
   "source": "Open-Meteo",
   "cities": [
     {
@@ -10,7 +10,7 @@
       "temperature_c": 9.3,
       "humidity": 93,
       "wind_speed": 12.0,
-      "rain_chance": 33,
+      "rain_chance": 35,
       "condition": "رذاذ كثيف",
       "weather_code": 55,
       "observed_at": "2026-12-29T06:15",
@@ -22,14 +22,14 @@
           "code": 61,
           "max": 9.8,
           "min": 8.7,
-          "rain": 80
+          "rain": 88
         },
         {
           "date": "2026-12-30",
           "code": 61,
           "max": 11.8,
           "min": 8.1,
-          "rain": 68
+          "rain": 80
         },
         {
           "date": "2026-12-31",
@@ -242,28 +242,28 @@
           "code": 0,
           "max": 24.3,
           "min": 17.7,
-          "rain": 0
+          "rain": 3
         },
         {
           "date": "2026-12-31",
           "code": 0,
           "max": 24.9,
           "min": 19.6,
-          "rain": 13
+          "rain": 10
         },
         {
           "date": "2027-01-01",
           "code": 0,
           "max": 21.1,
           "min": 19.6,
-          "rain": 77
+          "rain": 66
         },
         {
           "date": "2027-01-02",
           "code": 1,
           "max": 21.2,
           "min": 18.1,
-          "rain": 71
+          "rain": 60
         },
         {
           "date": "2027-01-03",
