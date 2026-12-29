@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-29T21:21:41.433Z",
+  "updated_at": "2026-12-29T21:27:41.065Z",
   "source": "Open-Meteo",
   "cities": [
     {
@@ -10,7 +10,7 @@
       "temperature_c": 8.5,
       "humidity": 93,
       "wind_speed": 10.0,
-      "rain_chance": 18,
+      "rain_chance": 0,
       "condition": "غائم",
       "weather_code": 3,
       "observed_at": "2026-12-30T00:15",
@@ -22,7 +22,7 @@
           "code": 80,
           "max": 12.0,
           "min": 6.8,
-          "rain": 83
+          "rain": 85
         },
         {
           "date": "2026-12-31",
@@ -242,21 +242,21 @@
           "code": 0,
           "max": 24.2,
           "min": 19.1,
-          "rain": 9
+          "rain": 13
         },
         {
           "date": "2027-01-01",
           "code": 0,
           "max": 22.1,
           "min": 19.2,
-          "rain": 78
+          "rain": 90
         },
         {
           "date": "2027-01-02",
           "code": 0,
           "max": 20.8,
           "min": 19.2,
-          "rain": 40
+          "rain": 31
         },
         {
           "date": "2027-01-03",
