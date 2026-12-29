@@ -13,7 +13,8 @@ A Samsung TV does not run Android apps, so this is a separate app (HTML + JavaSc
 The same as on Android: the device code and the admin site, the playlists, the owner's order of the groups
 (`xtream/<playlist>/owner_arrange.json` + `hidden_live.json`), the guide (branch `xtream-data`), favorites, movies, series,
 resume, Sports today, Arrange, favorites and places shared between the devices of one customer. Multiview (two channels) on
-TVs with Tizen 7 or newer (2023 on). Not in it: the VPN, recording, home cameras.
+TVs with Tizen 7 or newer (2023 on): the channel that plays keeps its player on the way in and out (`Player.give` / `take`),
+so the listeners of a player are set once, before the start, as Samsung wants. Not in it: the VPN, recording, home cameras.
 
 ## The package
 `.github/workflows/samsung.yml` packs and signs it into the release `samsung` (`SAUDITV.wgt`). The TV takes only a package
