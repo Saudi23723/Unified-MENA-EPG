@@ -25,9 +25,9 @@ def out():
 # nothing is learnt from the viewer's jumps
 for k in (0,1,2):
     ep(k); goto(21000); jump(1); w.wait(300); T("E%d: a jump teaches nothing, no button"%(k+1),w.js("SX.F.card")=="" and "Skip" not in txt(w,"fcard") and not w.js("Object.keys(localStorage).some(k=>k.indexOf('skip_')===0)")); out() if k<2 else None
-# the last half minute
-d=w.js("SX.Player.dur()"); goto(d-100000); w.wait(900); T("two minutes before the end: nothing yet",w.js("SX.F.card")=="" and not vis(w,"fcard"))
-goto(d-28000); w.until("SX.F.card==='next'",3000); w.wait(600); w.shot("x3_next"); T("the next episode is offered","Next episode" in txt(w,"fcard") and "S1 E4" in txt(w,"fcard"),txt(w,"fcard"))
+# the last minute
+d=w.js("SX.Player.dur()"); goto(d-64500); w.wait(900); T("more than a minute before the end: nothing yet",w.js("SX.F.card")=="" and not vis(w,"fcard"))
+goto(d-59500); w.until("SX.F.card==='next'",3000); w.wait(600); T("it counts from a minute",55<=int(w.js("document.querySelector('#fcard text').textContent"))<=59,w.js("document.querySelector('#fcard text').textContent")); w.shot("x3_next"); T("the next episode is offered","Next episode" in txt(w,"fcard") and "S1 E4" in txt(w,"fcard"),txt(w,"fcard"))
 def box(): return w.js("(function(){var r=document.getElementById('fcard').getBoundingClientRect();return [r.left,r.top,r.right,r.bottom]})()")
 b=box(); T("small, in the top corner, far from the subtitles",b[2]-b[0]<460 and b[3]-b[1]<90 and b[3]<160 and b[2]<1880,b)
 w.key("down"); w.wait(60); T("the list is open: the offer is gone",w.js("document.getElementById('menu').classList.contains('on')") and not vis(w,"fcard")); w.shot("x3_menu"); w.key("back"); w.until("SX.F.card==='next'",3000); T("and back after it",vis(w,"fcard"))

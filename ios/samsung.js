@@ -6,7 +6,7 @@
   "use strict";
   if (window.SAUDI_ON) return;
   window.SAUDI_ON = 1;
-  var VER = "1.12", W = window, D = document, T = W.SAUDI_TEST || {};
+  var VER = "1.13", W = window, D = document, T = W.SAUDI_TEST || {};
   var SITE = T.site || "https://saudi1.1saifsaudi.workers.dev";
   var RAW = T.raw || "https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/main/";
   var DATA = T.data || "https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/xtream-data/";
@@ -2205,10 +2205,10 @@
   function commit() { var t = F.to; clearTimeout(jumpT); if (t == null) return; F.to = null; F.last = t; Player.seek(t); setTimeout(function () { if (F.to == null && !F.scrub) S.fseek.style.visibility = "hidden"; }, 700); }
   function grab(yes) { F.scrub = yes ? 1 : 0; if (yes) offerOff(); if (!yes && F.to == null) S.fseek.style.visibility = "hidden"; barOn(); }
 
-  // ---- the last half minute: the next episode is offered (owner, 29 Dec 2026: two minutes were far too long, and the card was
+  // ---- the last minute: the next episode is offered (owner, 29 Dec 2026: two minutes were too long, "make it a minute"; and the card was
   // big and lay over the subtitles; now one small line in the top corner). (Skip intro is not here: owner, 28 Dec 2026, "it must not learn from
   // me; as on Android or not at all". Android finds the intro by its sound, and a Samsung TV gives an app no sound to listen to.)
-  var OFFER = 30000;
+  var OFFER = 60000;
   function skipTick() {
     if (!F.x.sid || F.ask || F.card === "auto") return; if (menuOn() || F.tray || F.scrub) { offerOff(); return; } var p = Player.pos(), d = Player.dur(), nx = nextOf(F.x.ep); if (!p) return;
     if (d && nx && !F.nextOff && p >= d - OFFER && p < d - 1500) { if (F.card !== "next") nextCard(false); ring((d - p) / OFFER, Math.floor((d - p) / 1000)); } else if (F.card) cardOff();
@@ -2216,7 +2216,7 @@
   function cardOff() { F.card = ""; clearInterval(F.cardT); S.fcard.style.visibility = "hidden"; S.fcard.innerHTML = ""; }
   /** the list or the episodes open in the same corner, or the line is held (OK is theirs then): the offer goes, and comes back after them */
   function offerOff() { if (F.card === "next") cardOff(); }
-  /** auto: the episode ended and the next one starts after ten seconds; else the last half minute:
+  /** auto: the episode ended and the next one starts after ten seconds; else the last minute:
    *  a small line waits, OK goes on, Back takes it away */
   function nextCard(auto) {
     var q = nextOf(F.x.ep), left = 10, rg; if (!q) { if (auto) endFilm(); return; } cardOff(); F.card = auto ? "auto" : "next"; S.fcard.className = auto ? "" : "mini";
