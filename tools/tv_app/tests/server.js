@@ -2,12 +2,12 @@
 const http=require("http"),fs=require("fs"),path=require("path"),url=require("url");
 const R="/tmp/m2/",P=8098,B=`http://127.0.0.1:${P}`; const J=(r,o,s=200)=>{r.writeHead(s,{"Content-Type":"application/json","Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"*"});r.end(typeof o==="string"?o:JSON.stringify(o));};
 const F=(r,f,t)=>{if(!fs.existsSync(f)){r.writeHead(404,{"Access-Control-Allow-Origin":"*"});return r.end("no");}r.writeHead(200,{"Content-Type":t||"application/octet-stream","Access-Control-Allow-Origin":"*","Cache-Control":"no-store"});fs.createReadStream(f).pipe(r);};
-const b=s=>Buffer.from(s).toString("base64"); const log=[]; const KV={},BK={};let syncOff=false;let REAL=false,LAG=0;let status="active",deadM3u8=false,deadAll=false,emptyLists=false;
+const b=s=>Buffer.from(s).toString("base64"); const log=[]; const KV={},BK={};let syncOff=false;let REAL=false,LAG=0;let VOD="",HUNG=[];let status="active",deadM3u8=false,deadAll=false,emptyLists=false;
 const TT=["نشرة الأخبار","Match of the Day","Liverpool - Manchester City","صباح الخير يا عرب","The Late Show","مسلسل الاختيار","World News Tonight","Premier League Review"];
 http.createServer((q,r)=>{const u=url.parse(q.url,true),p=u.pathname,a=u.query;
  if(q.method==="OPTIONS"){r.writeHead(204,{"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"*"});return r.end();}
  if(p==="/real"){REAL=a.on==="1";LAG=Number(a.lag)||0;return J(r,{REAL,LAG});}
- if(p==="/ctl"){status=a.status||status;deadM3u8=a.m3u8==="1";deadAll=a.all==="1";emptyLists=a.empty==="1";return J(r,{ok:1});}
+ if(p==="/ctl"){status=a.status||status;deadM3u8=a.m3u8==="1";deadAll=a.all==="1";emptyLists=a.empty==="1";VOD=a.vod||"";for(const h of HUNG.splice(0))h.destroy();return J(r,{ok:1});}
  if(p==="/log")return J(r,log.splice(0));
  if(p==="/api/sync2"&&q.method==="POST"){let s="";q.on("data",d=>s+=d);q.on("end",()=>{log.push([p,s]);if(syncOff)return J(r,{error:"no group"},404);const b=JSON.parse(s),now=Date.now();for(const it of b.items||[]){const o=KV[it.k];if(!o||it.t>o.t)KV[it.k]={k:it.k,t:it.t,v:it.v==null?null:String(it.v),at:now};}J(r,{now,rows:Object.values(KV).filter(o=>o.at>=(b.since||0)).map(o=>({k:o.k,t:o.t,v:o.v}))});});return;}
  if(p==="/kv"){if(a.clear)for(const k in KV)delete KV[k];if(a.off!=null)syncOff=a.off==="1";return J(r,KV);}
@@ -21,6 +21,7 @@ http.createServer((q,r)=>{const u=url.parse(q.url,true),p=u.pathname,a=u.query;
  if(p==="/hls.js")return F(r,"/tmp/msx/node_modules/hls.js/dist/hls.min.js","text/javascript");
  if(p.startsWith("/emo/"))return F(r,"/tmp/msx/emo/package/dist/svg/"+path.basename(p),"image/svg+xml");
  if(p==="/api/device"){if(status!=="active")return J(r,{status});return J(r,{status:"active",expires:1830000000000,name:"Guest",welcome:"",playlists:["strong","argon","aroma","dream4k","family4k"].map(n=>({name:n,server:B+"/r/"+n,user:"u",pass:"p"}))});}
+ if(p==="/api/epg-ask")return J(r,{check:0});
  if(p.startsWith("/raw/"))return F(r,R+p.slice(5),"application/json");
  if(p.startsWith("/data/map/")){const n=Number(path.basename(p,".json")),o={};for(let k=0;k<2000;k++){const id=n+256*k;if(id%11)o[id]="g"+id%8;}return J(r,o);}
  if(p.startsWith("/data/epg/")){const g=Number(path.basename(p,".json").slice(1));const t=Math.floor(Date.now()/1800000)*1800-3600,l=[];for(let i=0;i<20;i++)l.push({title:b(TT[(g+i)%8]),description:b("Description of the programme number "+i),start_timestamp:String(t+i*2700),stop_timestamp:String(t+(i+1)*2700)});return J(r,{epg_listings:l});}
@@ -38,6 +39,7 @@ http.createServer((q,r)=>{const u=url.parse(q.url,true),p=u.pathname,a=u.query;
    if(c==="get_series_info"){const e={};for(let s=1;s<=3;s++)e[s]=[...Array(s===3?4:12)].map((_,i)=>({id:String(90000+s*100+i),episode_num:i+1,title:i%3===2?`AR - ضيعة ضايعة - S0${s}E${i+1}`:`Episode ${i+1}`,container_extension:"mp4",info:i===4?[]:{duration:"00:42:00",duration_secs:2520,plot:"الحلقة "+(i+1)+": يصل زائر غريب إلى الضيعة فتنقلب حياة أهلها رأسًا على عقب.",movie_image:i%4===3?"":B+"/wide/"+(s*100+i)+".svg"}}));return J(r,{info:{plot:"قصة قرية صغيرة على الساحل السوري، يعيش أهلها مواقف يومية طريفة بعيدًا عن ضجيج المدينة. ".repeat(4),releaseDate:"2008-09-01",rating:"9.1",genre:"Comedy",cast:"نضال سيجري، باسم ياخور",backdrop_path:[B+"/wide/7.svg"]},episodes:e});}
    if(c==="where"){r.writeHead(302,{Location:"http://127.0.0.1:8099/player_api.php"+(u.search||""),"Access-Control-Allow-Origin":"*"});return r.end();}
    return J(r,{user_info:{auth:1}});}
+  if(/^(movie|series|live)\//.test(x)&&VOD){if(VOD==="hang"){HUNG.push(r);return;}r.writeHead(Number(VOD),{"Access-Control-Allow-Origin":"*"});return r.end();}
   if(deadAll){r.writeHead(502,{"Access-Control-Allow-Origin":"*"});return r.end();}
   if(/^live\/.*\.m3u8$/.test(x)){if(deadM3u8){r.writeHead(502,{"Access-Control-Allow-Origin":"*"});return r.end();}r.writeHead(302,{Location:B+"/t/live.m3u8","Access-Control-Allow-Origin":"*"});return r.end();}
   if(/^live\/.*\.ts$/.test(x)){r.writeHead(302,{Location:B+"/t/film.mp4","Access-Control-Allow-Origin":"*"});return r.end();}
