@@ -2431,12 +2431,6 @@ For the first time 11 Teams and 22 Drivers will compete to win the World Formula
     <category lang="ar">ألعاب القوى</category>
     <category lang="en">Athletics</category>
   </programme>
-  <programme start="20261228053000 +0000" stop="20261228060000 +0000" channel="beINSports1.qa">
-    <title lang="en">Hull City vs Liverpool - English Premier League 2026/2027 - Week 17</title>
-    <desc lang="en">Hull have won their last three Premier League home games against Liverpool – the last team to win four in a row against the Reds were Manchester United between 2010 and 2013. Liverpool have scored just four goals in their five Premier League away games against Hull, with three of those coming in their first visit in April 2009. Only at Wimbledon  d</desc>
-    <category lang="ar">الدوري الإنجليزي الممتاز</category>
-    <category lang="en">English Premier League</category>
-  </programme>
   <programme start="20261228060000 +0000" stop="20261228063000 +0000" channel="beINSports1.qa">
     <title lang="en">Newcastle United vs Manchester City - English Premier League 2026/2027 - Week 17</title>
     <desc lang="en">Newcastle have won just one of their last 14 Premier League games against Man City, though it was in this exact fixture last season. Man City lost this exact fixture 2-1 last season but haven’t lost consecutive away league games against Newcastle since a run of four in between 2002-03 and 2005-06.</desc>
@@ -3446,6 +3440,12 @@ Barcelona are the two-time defending champions, having won their 29th title last
     <category lang="ar">الدوري الإسباني لكرة القدم</category>
     <category lang="en">Spanish League - Primera División</category>
   </programme>
+  <programme start="20270104060000 +0000" stop="20270104063000 +0000" channel="beINSports1.qa">
+    <title lang="en">Lens vs PSG</title>
+    <desc lang="en">All 306 matches from the Ligue 1 2026 – 2027 season are live and exclusive only on beIN SPORTS. Paris Saint-Germain are the defending Champions having secured their historic 14th top-flight title last season.</desc>
+    <category lang="ar">الدوري الفرنسي</category>
+    <category lang="en">French League - Ligue 1</category>
+  </programme>
   <programme start="20261228051500 +0000" stop="20261228070000 +0000" channel="beINSports2.qa">
     <title lang="en">Blackburn Rovers vs Birmingham City - EFL - English Football League  SkyBet - Championship 2026/2027</title>
     <desc lang="en">The English Football League Championship is the highest division of the English Football League (EFL) and second-highest overall in the English football league system after the Premier League. The best of the week’s matches are live and exclusive only on beIN.</desc>
@@ -3621,7 +3621,7 @@ Arsenal are the defending Champions.</desc>
     <category lang="ar">دوري كرة القدم الأمريكية</category>
     <category lang="en">NFL- National Football League</category>
   </programme>
-  <programme start="20261230033500 +0000" stop="20261230052000 +0000" channel="beINSports2.qa">
+  <programme start="20261230033500 +0000" stop="20261230052400 +0000" channel="beINSports2.qa">
     <title lang="en">Tottenham Hotspur vs Brighton &amp; Hove Albion - English Premier League 2026/2027 - Week 18</title>
     <desc lang="en">All 380 fixtures from the English premier league are live and exclusive only on beIN SPORTS with a choice of Arabic or English commentary.
 The 2026–27 season consists of 33 weekend and five midweek rounds of matches.
@@ -3629,7 +3629,7 @@ Arsenal are the defending Champions.</desc>
     <category lang="ar">الدوري الإنجليزي الممتاز</category>
     <category lang="en">English Premier League</category>
   </programme>
-  <programme start="20261230052000 +0000" stop="20261230071500 +0000" channel="beINSports2.qa">
+  <programme start="20261230052400 +0000" stop="20261230070700 +0000" channel="beINSports2.qa">
     <title lang="en">Hull City vs Leeds United - English Premier League 2026/2027 - Week 18</title>
     <desc lang="en">All 380 fixtures from the English premier league are live and exclusive only on beIN SPORTS with a choice of Arabic or English commentary.
 The 2026–27 season consists of 33 weekend and five midweek rounds of matches.
@@ -3637,7 +3637,7 @@ Arsenal are the defending Champions.</desc>
     <category lang="ar">الدوري الإنجليزي الممتاز</category>
     <category lang="en">English Premier League</category>
   </programme>
-  <programme start="20261230071500 +0000" stop="20261230090000 +0000" channel="beINSports2.qa">
+  <programme start="20261230070700 +0000" stop="20261230090000 +0000" channel="beINSports2.qa">
     <title lang="en">Everton vs Manchester City - English Premier League 2026/2027 - Week 18</title>
     <desc lang="en">All 380 fixtures from the English premier league are live and exclusive only on beIN SPORTS with a choice of Arabic or English commentary.
 The 2026–27 season consists of 33 weekend and five midweek rounds of matches.
@@ -3691,13 +3691,13 @@ Arsenal are the defending Champions.</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20261230182900 +0000" stop="20261230200500 +0000" channel="beINSports2.qa">
+  <programme start="20261230182900 +0000" stop="20261230200900 +0000" channel="beINSports2.qa">
     <title lang="en">Review FIFA World Cup 2026</title>
     <desc lang="en">All the best moments if the FIFA World Cup 2026</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20261230200500 +0000" stop="20261230223000 +0000" channel="beINSports2.qa">
+  <programme start="20261230200900 +0000" stop="20261230223000 +0000" channel="beINSports2.qa">
     <title lang="en">Aston Villa vs Liverpool - English Premier League 2026/2027 - Week 18 ‎• Live 🔵‎</title>
     <desc lang="en">All 380 fixtures from the English premier league are live and exclusive only on beIN SPORTS with a choice of Arabic or English commentary.
 The 2026–27 season consists of 33 weekend and five midweek rounds of matches.
@@ -4252,6 +4252,14 @@ Barcelona are the two-time defending champions, having won their 29th title last
     <category lang="ar">دوري البطولة الإنجليزية - الدرجة الأولى</category>
     <category lang="en">English League - Championship</category>
   </programme>
+  <programme start="20270104054500 +0000" stop="20270104073000 +0000" channel="beINSports2.qa">
+    <title lang="en">Brentford vs Crystal Palace - English Premier League 2026/2027 - Week 19</title>
+    <desc lang="en">All 380 fixtures from the English premier league are live and exclusive only on beIN SPORTS with a choice of Arabic or English commentary.
+The 2026–27 season consists of 33 weekend and five midweek rounds of matches.
+Arsenal are the defending Champions.</desc>
+    <category lang="ar">الدوري الإنجليزي الممتاز</category>
+    <category lang="en">English Premier League</category>
+  </programme>
   <programme start="20261228045000 +0000" stop="20261228064000 +0000" channel="beINSports3.qa">
     <title lang="en">Real Betis vs Barcelona - Spanish LaLiga 2026/2027 - Week 9</title>
     <desc lang="en">The Spanish 2026–27 La Liga season is live and exclusive only on beIN SPORTS. All 380 matches across 38 matchdays are available with a choice of Arabic and English commentary.
@@ -4409,20 +4417,20 @@ Arsenal are the defending Champions.</desc>
     <category lang="en">Live</category>
     <category lang="en">English Premier League</category>
   </programme>
-  <programme start="20261229213000 +0000" stop="20261229231500 +0000" channel="beINSports3.qa">
+  <programme start="20261229213000 +0000" stop="20261229231600 +0000" channel="beINSports3.qa">
     <title lang="en">Real Sociedad vs Sevilla - Spanish LaLiga 2026/2027 - Week 14</title>
     <desc lang="en">Sevilla manager Luis García has won his last two LaLiga matches against Real Sociedad, after failing to win any of his previous six in the competition, achieving two consecutive league victories against them for the first time. Real Sociedad's Mikel Oyarzábal has scored six goals in 19 LaLiga appearances against Sevilla, including three goals in hi</desc>
     <category lang="ar">الدوري الإسباني لكرة القدم</category>
     <category lang="en">Spanish League - Primera División</category>
   </programme>
-  <programme start="20261229231500 +0000" stop="20261230010000 +0000" channel="beINSports3.qa">
+  <programme start="20261229231600 +0000" stop="20261230010400 +0000" channel="beINSports3.qa">
     <title lang="en">Barcelona vs Real Madrid - Spanish LaLiga 2026/2027</title>
     <desc lang="en">The Spanish 2026–27 La Liga season is live and exclusive only on beIN SPORTS. All 380 matches across 38 matchdays are available with a choice of Arabic and English commentary.
 Barcelona are the two-time defending champions, having won their 29th title last season.</desc>
     <category lang="ar">الدوري الإسباني لكرة القدم</category>
     <category lang="en">Spanish League - Primera División</category>
   </programme>
-  <programme start="20261230010000 +0000" stop="20261230030000 +0000" channel="beINSports3.qa">
+  <programme start="20261230010400 +0000" stop="20261230030000 +0000" channel="beINSports3.qa">
     <title lang="en">Hull City vs Leeds United - English Premier League 2026/2027 - Week 18</title>
     <desc lang="en">All 380 fixtures from the English premier league are live and exclusive only on beIN SPORTS with a choice of Arabic or English commentary.
 The 2026–27 season consists of 33 weekend and five midweek rounds of matches.
@@ -4456,13 +4464,13 @@ Arsenal are the defending Champions.</desc>
     <category lang="ar">الدوري الإنجليزي الممتاز</category>
     <category lang="en">English Premier League</category>
   </programme>
-  <programme start="20261230094500 +0000" stop="20261230113000 +0000" channel="beINSports3.qa">
+  <programme start="20261230094500 +0000" stop="20261230113300 +0000" channel="beINSports3.qa">
     <title lang="en">Málaga vs Athletic Bilbao - Spanish LaLiga 2026/2027 - Week 14</title>
     <desc lang="en">Athletic Club have won two of their last five away LaLiga games against Málaga CF, as many victories as they managed in their previous 12 visits to the Estadio La Rosaleda in the competition. Málaga CF have won nine of their 17 home games against Athletic Club in LaLiga, their highest number of home wins against a single opponent in their top-fligh</desc>
     <category lang="ar">الدوري الإسباني لكرة القدم</category>
     <category lang="en">Spanish League - Primera División</category>
   </programme>
-  <programme start="20261230113000 +0000" stop="20261230133000 +0000" channel="beINSports3.qa">
+  <programme start="20261230113300 +0000" stop="20261230133000 +0000" channel="beINSports3.qa">
     <title lang="en">Real Betis vs Barcelona - Spanish LaLiga 2026/2027 - Week 9</title>
     <desc lang="en">The Spanish 2026–27 La Liga season is live and exclusive only on beIN SPORTS. All 380 matches across 38 matchdays are available with a choice of Arabic and English commentary.
 Barcelona are the two-time defending champions, having won their 29th title last season.</desc>
@@ -7559,13 +7567,13 @@ The world’s best players return to the clay courts of Paris for the 125th edit
     <category lang="ar">بطولة العالم للفورمولا وان</category>
     <category lang="en">Formula One World Championship</category>
   </programme>
-  <programme start="20261229223000 +0000" stop="20261229234500 +0000" channel="beINSports8.qa">
+  <programme start="20261229223000 +0000" stop="20261229234400 +0000" channel="beINSports8.qa">
     <title lang="en">Practice 3 - F1 Austria Grand Prix - 2026</title>
     <desc lang="en">Formula 1 is the pinnacle of international single-seater motorsport, bringing together the world’s leading drivers and constructors in a championship defined by speed, technology, strategy and precision. Across a global calendar, teams compete through a combination of practice sessions, qualifying and Grand Prix races, with every point contributing</desc>
     <category lang="ar">بطولة العالم للفورمولا وان</category>
     <category lang="en">Formula One World Championship</category>
   </programme>
-  <programme start="20261229234500 +0000" stop="20261230010000 +0000" channel="beINSports8.qa">
+  <programme start="20261229234400 +0000" stop="20261230010000 +0000" channel="beINSports8.qa">
     <title lang="en">Main Race Qualifying - F1 Austria Grand Prix - 2026</title>
     <desc lang="en">Formula 1 is the pinnacle of international single-seater motorsport, bringing together the world’s leading drivers and constructors in a championship defined by speed, technology, strategy and precision. Across a global calendar, teams compete through a combination of practice sessions, qualifying and Grand Prix races, with every point contributing</desc>
     <category lang="ar">بطولة العالم للفورمولا وان</category>
@@ -9615,6 +9623,14 @@ Arsenal are the defending Champions.</desc>
 Barcelona are the two-time defending champions, having won their 29th title last season.</desc>
     <category lang="ar">الدوري الإسباني لكرة القدم</category>
     <category lang="en">Spanish League - Primera División</category>
+  </programme>
+  <programme start="20270104060000 +0000" stop="20270104063000 +0000" channel="beINSportsEn1.qa">
+    <title lang="en">Manchester City vs Tottenham Hotspur - English Premier League 2026/2027 - Week 19</title>
+    <desc lang="en">All 380 fixtures from the English premier league are live and exclusive only on beIN SPORTS with a choice of Arabic or English commentary.
+The 2026–27 season consists of 33 weekend and five midweek rounds of matches.
+Arsenal are the defending Champions.</desc>
+    <category lang="ar">الدوري الإنجليزي الممتاز</category>
+    <category lang="en">English Premier League</category>
   </programme>
   <programme start="20261228051000 +0000" stop="20261228064500 +0000" channel="beINSportsEn2.qa">
     <title lang="en">Oklahoma City vs Minnesota - NBA Season - 2026</title>
@@ -12362,12 +12378,6 @@ Barcelona are the two-time defending champions, having won their 29th title last
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20261228053000 +0000" stop="20261228060000 +0000" channel="beINSportsNews.qa">
-    <title lang="en">Al Hassila   - 28/12/26</title>
-    <desc lang="en">"Al Hassila" provides a concise recap of the latest sports matches, highlighting key goals and noteworthy moments from around the world of sports.</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Sports General</category>
-  </programme>
   <programme start="20261228060000 +0000" stop="20261228063000 +0000" channel="beINSportsNews.qa">
     <title lang="en">News Bulletin</title>
     <desc lang="en">Latest news from the beIn SPORTS News room, previewing and reviewing developments and scores with contribution from around the world from beIN's reporters.</desc>
@@ -14368,9 +14378,9 @@ Barcelona are the two-time defending champions, having won their 29th title last
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20261228050000 +0000" stop="20261228060000 +0000" channel="beINSportsXtra1.qa">
-    <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - December - 2026</title>
-    <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
+  <programme start="20270104060000 +0000" stop="20270104070000 +0000" channel="beINSportsNews.qa">
+    <title lang="en">News Bulletin - Live Studio @02:00</title>
+    <desc lang="en">Latest news from the beIn SPORTS News room, previewing and reviewing developments and scores with contribution from around the world from beIN's reporters.</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
@@ -15382,8 +15392,8 @@ Barcelona are the two-time defending champions, having won their 29th title last
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20261228050000 +0000" stop="20261228060000 +0000" channel="beINSportsXtra2.qa">
-    <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - December - 2026</title>
+  <programme start="20270104060000 +0000" stop="20270104070000 +0000" channel="beINSportsXtra1.qa">
+    <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - January - 2027</title>
     <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
@@ -16396,8 +16406,8 @@ Barcelona are the two-time defending champions, having won their 29th title last
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20261228050000 +0000" stop="20261228060000 +0000" channel="beINSportsXtra3.qa">
-    <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - December - 2026</title>
+  <programme start="20270104060000 +0000" stop="20270104070000 +0000" channel="beINSportsXtra2.qa">
+    <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - January - 2027</title>
     <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
@@ -17410,8 +17420,8 @@ Barcelona are the two-time defending champions, having won their 29th title last
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20261228050000 +0000" stop="20261228060000 +0000" channel="beINSportsXtra4.qa">
-    <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - December - 2026</title>
+  <programme start="20270104060000 +0000" stop="20270104070000 +0000" channel="beINSportsXtra3.qa">
+    <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - January - 2027</title>
     <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
@@ -18424,8 +18434,8 @@ Barcelona are the two-time defending champions, having won their 29th title last
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20261228050000 +0000" stop="20261228060000 +0000" channel="beINSportsXtra5.qa">
-    <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - December - 2026</title>
+  <programme start="20270104060000 +0000" stop="20270104070000 +0000" channel="beINSportsXtra4.qa">
+    <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - January - 2027</title>
     <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
@@ -19438,8 +19448,8 @@ Barcelona are the two-time defending champions, having won their 29th title last
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20261228050000 +0000" stop="20261228060000 +0000" channel="beINSportsXtra6.qa">
-    <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - December - 2026</title>
+  <programme start="20270104060000 +0000" stop="20270104070000 +0000" channel="beINSportsXtra5.qa">
+    <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - January - 2027</title>
     <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
@@ -20452,8 +20462,8 @@ Barcelona are the two-time defending champions, having won their 29th title last
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20261228050000 +0000" stop="20261228060000 +0000" channel="beINSportsXtra7.qa">
-    <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - December - 2026</title>
+  <programme start="20270104060000 +0000" stop="20270104070000 +0000" channel="beINSportsXtra6.qa">
+    <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - January - 2027</title>
     <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
@@ -21466,8 +21476,8 @@ Barcelona are the two-time defending champions, having won their 29th title last
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20261228050000 +0000" stop="20261228060000 +0000" channel="beINSportsXtra8.qa">
-    <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - December - 2026</title>
+  <programme start="20270104060000 +0000" stop="20270104070000 +0000" channel="beINSportsXtra7.qa">
+    <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - January - 2027</title>
     <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
@@ -22480,8 +22490,8 @@ Barcelona are the two-time defending champions, having won their 29th title last
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20261228050000 +0000" stop="20261228060000 +0000" channel="beINSportsXtra9.qa">
-    <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - December - 2026</title>
+  <programme start="20270104060000 +0000" stop="20270104070000 +0000" channel="beINSportsXtra8.qa">
+    <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - January - 2027</title>
     <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
@@ -23489,6 +23499,12 @@ Barcelona are the two-time defending champions, having won their 29th title last
     <category lang="en">Sports General</category>
   </programme>
   <programme start="20270104050000 +0000" stop="20270104060000 +0000" channel="beINSportsXtra9.qa">
+    <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - January - 2027</title>
+    <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
+  <programme start="20270104060000 +0000" stop="20270104070000 +0000" channel="beINSportsXtra9.qa">
     <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - January - 2027</title>
     <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
     <category lang="ar">الرياضة العام</category>
@@ -71288,4 +71304,4 @@ When a diamond comes hurtling through the atmosphere and lands in the ocean,</de
     <title lang="en">24/7 Program</title>
     <desc lang="ar">IQ| Al Rabiaa Quran — الرابعة قرآن</desc>
   </programme>
-<programme start="20261228191500 +0000" stop="20261228223000 +0000" channel="beINSports.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261230143500 +0000" stop="20261230170000 +0000" channel="beINSports.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20270102141000 +0000" stop="20270102210000 +0000" channel="beINSports.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20270103101000 +0000" stop="20270104023000 +0000" channel="beINSports.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20270102051000 +0000" stop="20270102103000 +0000" channel="beINSports3.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20270103055500 +0000" stop="20270103125000 +0000" channel="beINSports3.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20270101232500 +0000" stop="20270102145000 +0000" channel="beINSports6.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20270103015500 +0000" stop="20270103172000 +0000" channel="beINSports6.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20270101133000 +0000" stop="20270101230000 +0000" channel="beINSports7.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20270102133000 +0000" stop="20270102175500 +0000" channel="beINSports7.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20270103133000 +0000" stop="20270103172000 +0000" channel="beINSports7.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20270101195500 +0000" stop="20270102155000 +0000" channel="beINSports8.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20270103024000 +0000" stop="20270103180000 +0000" channel="beINSports8.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20270103195500 +0000" stop="20270104012000 +0000" channel="beINSports8.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20270101233000 +0000" stop="20270102213000 +0000" channel="beINSports9.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261231051500 +0000" stop="20261231053811 +0000" channel="beINSportsFr1.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261231051500 +0000" stop="20261231053811 +0000" channel="beINSportsFr2.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme></tv>
+<programme start="20261228191500 +0000" stop="20261228223000 +0000" channel="beINSports.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261230143500 +0000" stop="20261230170000 +0000" channel="beINSports.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20270102141000 +0000" stop="20270102210000 +0000" channel="beINSports.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20270103101000 +0000" stop="20270104023000 +0000" channel="beINSports.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20270102051000 +0000" stop="20270102103000 +0000" channel="beINSports3.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20270103055500 +0000" stop="20270103125000 +0000" channel="beINSports3.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20270101232500 +0000" stop="20270102145000 +0000" channel="beINSports6.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20270103015500 +0000" stop="20270103172000 +0000" channel="beINSports6.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20270101133000 +0000" stop="20270101230000 +0000" channel="beINSports7.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20270102133000 +0000" stop="20270102175500 +0000" channel="beINSports7.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20270103133000 +0000" stop="20270103172000 +0000" channel="beINSports7.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20270101195500 +0000" stop="20270102155000 +0000" channel="beINSports8.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20270103024000 +0000" stop="20270103180000 +0000" channel="beINSports8.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20270103195500 +0000" stop="20270104012000 +0000" channel="beINSports8.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20270101233000 +0000" stop="20270102213000 +0000" channel="beINSports9.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261231051500 +0000" stop="20261231060812 +0000" channel="beINSportsFr1.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme><programme start="20261231051500 +0000" stop="20261231060812 +0000" channel="beINSportsFr2.qa"><title lang="ar">لم يُعلن البث — No listing published</title></programme></tv>

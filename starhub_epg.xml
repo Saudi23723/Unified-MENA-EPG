@@ -24,11 +24,6 @@
     <display-name lang="en">Hub Premier 6</display-name>
     <icon src="https://poster.starhubgo.com/Linear_Channels2/226_1920x1080_HTV.png?w=272" />
   </channel>
-  <programme start="20261228053000 +0000" stop="20261228060000 +0000" channel="HubPremier1.sg">
-    <title lang="en">MATCH HIGHLIGHTS 26/27 MW17 Everton v Sunderland</title>
-    <desc lang="en">Each Premier League game from the 2026/27 season condensed into an individual 26-minute highlights show.</desc>
-    <category lang="en">Sport</category>
-  </programme>
   <programme start="20261228060000 +0000" stop="20261228063000 +0000" channel="HubPremier1.sg">
     <title lang="en">MATCH HIGHLIGHTS 26/27 MW17 Coventry City v Chelsea</title>
     <desc lang="en">Each Premier League game from the 2026/27 season condensed into an individual 26-minute highlights show.</desc>
@@ -759,6 +754,11 @@
     <desc lang="en">Extended sit-downs and more informal ‘out and about' interview with the Premier League's biggest stars, providing players with a platform to tell their story in their own words.</desc>
     <category lang="en">Sport</category>
   </programme>
+  <programme start="20270101060000 +0000" stop="20270101070000 +0000" channel="HubPremier1.sg">
+    <title lang="en">THE CATCH-UP SHOW</title>
+    <desc lang="en">The Catch-Up Show is your chance to relive the 'best bits'  from across the Premier League week with a compilation of all PLP content and programming.</desc>
+    <category lang="en">Sport</category>
+  </programme>
   <programme start="20261228050000 +0000" stop="20261228070000 +0000" channel="HubPremier2.sg">
     <title lang="en">Aston Villa vs Leeds United (MW17)</title>
     <desc lang="en">Premier League 2026/27 · Aston Villa are unbeaten in their last seven Premier League games against Leeds (W4 D3) since a 3-0 home loss in October 2020.</desc>
@@ -960,6 +960,11 @@
     <desc lang="en">Premier League 2026/27 · The 35th season of the Premier League sees Arsenal defend its title against a host of teams keen for glory themselves. 20 teams are in the mix but only 1 champion will emerge ultimately.</desc>
     <category lang="en">Sport</category>
   </programme>
+  <programme start="20270101060000 +0000" stop="20270101080000 +0000" channel="HubPremier2.sg">
+    <title lang="en">Ipswich Town vs Chelsea (MW18)</title>
+    <desc lang="en">Premier League 2026/27 · The 35th season of the Premier League sees Arsenal defend its title against a host of teams keen for glory themselves. 20 teams are in the mix but only 1 champion will emerge ultimately.</desc>
+    <category lang="en">Sport</category>
+  </programme>
   <programme start="20261228040000 +0000" stop="20261228100000 +0000" channel="HubPremier3.sg">
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
@@ -1067,7 +1072,7 @@
     <category lang="en">Sport</category>
   </programme>
   <programme start="20261229192000 +0000" stop="20261229213000 +0000" channel="HubPremier4.sg">
-    <title lang="en">Tottenham Hotspur vs Brighton and Hove Albion (MW18)</title>
+    <title lang="en">Tottenham Hotspur vs Brighton and Hove Albion (MW18) (301226)</title>
     <desc lang="en">Premier League 2026/27 · Tottenham are winless in their last four Premier League games against Brighton (D2 L2), their longest ever league run without victory against the Seagulls.</desc>
     <category lang="en">Sport</category>
   </programme>
