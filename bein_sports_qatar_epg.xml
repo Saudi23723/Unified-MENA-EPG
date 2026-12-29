@@ -1412,14 +1412,6 @@
     <display-name lang="ar">الرابعة قرآن</display-name>
     <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/main/logos/alrabiaa_quran.png" />
   </channel>
-  <programme start="20261228013000 +0000" stop="20261228032500 +0000" channel="beIN4K.qa">
-    <title lang="en">Hull City vs Liverpool - English Premier League 2026/2027</title>
-    <desc lang="en">All 380 fixtures from the English premier league are live and exclusive only on beIN SPORTS with a choice of Arabic or English commentary.
-The 2026–27 season consists of 33 weekend and five midweek rounds of matches.
-Arsenal are the defending Champions.</desc>
-    <category lang="ar">الدوري الإنجليزي الممتاز</category>
-    <category lang="en">English Premier League</category>
-  </programme>
   <programme start="20261228032500 +0000" stop="20261228051500 +0000" channel="beIN4K.qa">
     <title lang="en">Manchester United vs Nottingham Forest - English Premier League 2026/2027</title>
     <desc lang="en">All 380 fixtures from the English premier league are live and exclusive only on beIN SPORTS with a choice of Arabic or English commentary.
@@ -2114,11 +2106,13 @@ Arsenal are the defending Champions.</desc>
     <category lang="ar">الدوري الإنجليزي الممتاز</category>
     <category lang="en">English Premier League</category>
   </programme>
-  <programme start="20261228030300 +0000" stop="20261228033000 +0000" channel="beINSports.qa">
-    <title lang="en">NBA Action 2026/2027</title>
-    <desc lang="en">NBA ACTION keeps pace with the competition on the court while offering viewers an inside look at teams and players from around the League, including several popular weekly segments</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Sports General</category>
+  <programme start="20270104033000 +0000" stop="20270104053000 +0000" channel="beIN4K.qa">
+    <title lang="en">Everton vs Manchester City - English Premier League 2026/2027</title>
+    <desc lang="en">All 380 fixtures from the English premier league are live and exclusive only on beIN SPORTS with a choice of Arabic or English commentary.
+The 2026–27 season consists of 33 weekend and five midweek rounds of matches.
+Arsenal are the defending Champions.</desc>
+    <category lang="ar">الدوري الإنجليزي الممتاز</category>
+    <category lang="en">English Premier League</category>
   </programme>
   <programme start="20261228033000 +0000" stop="20261228071500 +0000" channel="beINSports.qa">
     <title lang="en">T100 Triathlon World Tour 2026 - Spain</title>
@@ -3433,9 +3427,11 @@ Arsenal are the defending Champions.</desc>
     <category lang="ar">الدوري الإنجليزي الممتاز</category>
     <category lang="en">English Premier League</category>
   </programme>
-  <programme start="20261228013000 +0000" stop="20261228033000 +0000" channel="beINSports2.qa">
-    <title lang="en">Ipswich Town vs Brentford - English Premier League 2026/2027 - Week 17</title>
-    <desc lang="en">Ipswich have won just one of their last 11 league games against Brentford, a 2-0 home win in August 2017. Brentford have won six of their last nine league games against Ipswich, winning the last three in a row including both Premier League meetings in 2024-25.</desc>
+  <programme start="20270104033000 +0000" stop="20270104040000 +0000" channel="beINSports1.qa">
+    <title lang="en">Chelsea vs Newcastle United - English Premier League 2026/2027 - Week 19</title>
+    <desc lang="en">All 380 fixtures from the English premier league are live and exclusive only on beIN SPORTS with a choice of Arabic or English commentary.
+The 2026–27 season consists of 33 weekend and five midweek rounds of matches.
+Arsenal are the defending Champions.</desc>
     <category lang="ar">الدوري الإنجليزي الممتاز</category>
     <category lang="en">English Premier League</category>
   </programme>
@@ -6466,12 +6462,6 @@ Mong Kok Stadium</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20261228025500 +0000" stop="20261228032500 +0000" channel="beINSports6.qa">
-    <title lang="en">All Goals Of Kylian Mbappe During The World Cups</title>
-    <desc lang="en">all the 22 goals scored by Kylian Mbappe during the World Cups from 2018 to 2026</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Sports General</category>
-  </programme>
   <programme start="20261228032500 +0000" stop="20261228051500 +0000" channel="beINSports6.qa">
     <title lang="en">RSB (MAR) vs Colombe Sportive (CMR) - CAF Champions League 2026/27 MD1</title>
     <desc lang="en">Live and exclusive on beIN, the 2026–27 CAF Champions League is Africa's premier football club tournament. Mamelodi Sundowns, from South Africa, are the defending champions.</desc>
@@ -8344,12 +8334,6 @@ The world’s best players return to the clay courts of Paris for the 125th edit
     <category lang="ar">الفروسية</category>
     <category lang="en">Equestrian</category>
   </programme>
-  <programme start="20261228023000 +0000" stop="20261228033000 +0000" channel="beINSportsEn1.qa">
-    <title lang="en">UEL &amp; UECL Magazine 2026/27 | E8</title>
-    <desc lang="en">All the very best action from the UEFA Europa League and UEFA Europa Conference League</desc>
-    <category lang="ar">مسلسلات</category>
-    <category lang="en">Series</category>
-  </programme>
   <programme start="20261228033000 +0000" stop="20261228040000 +0000" channel="beINSportsEn1.qa">
     <title lang="en">Manchester United vs Nottingham Forest - English Premier League 2026/2027 - Week 17</title>
     <desc lang="en">Manchester United have won seven of nine Premier League home games against Nottingham Forest, scoring at least twice in eight of these games. Nottingham Forest have won three of their last five Premier League games against Manchester United, though failed to win either meeting last season. They had lost eight in a row against the Red Devils before</desc>
@@ -9629,6 +9613,12 @@ Arsenal are the defending Champions.</desc>
 Barcelona are the two-time defending champions, having won their 29th title last season.</desc>
     <category lang="ar">الدوري الإسباني لكرة القدم</category>
     <category lang="en">Spanish League - Primera División</category>
+  </programme>
+  <programme start="20270104032800 +0000" stop="20270104043000 +0000" channel="beINSportsEn1.qa">
+    <title lang="en">UEFA Women's Champions League Highlights 26/27 | League Phase Review</title>
+    <desc lang="en">Highlights of the latest round from the UEFA Women's Champions League.</desc>
+    <category lang="ar">مسلسلات</category>
+    <category lang="en">Series</category>
   </programme>
   <programme start="20261228012000 +0000" stop="20261228044000 +0000" channel="beINSportsEn2.qa">
     <title lang="en">Jacksonville Jaguars @ Dallas Cowboys - NFL -National Football League  - 2026/27 ‎• Live 🔵‎</title>
