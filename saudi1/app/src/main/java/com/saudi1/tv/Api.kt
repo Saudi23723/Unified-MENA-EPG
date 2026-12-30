@@ -97,6 +97,27 @@ object Api {
     /** can a programme that began then still be seen from its start? */
     fun keeps(c: Channel, startSec: Long): Boolean { val now = System.currentTimeMillis() / 1000; return c.archive > 0 && c.url.isEmpty() && startSec < now - 30 && startSec > now - c.archive * 86400L }
 
+    /** what a channel showed in the days the provider keeps it: from the provider's own guide of it (ours begins a few hours ago); where
+     *  it has none, one line for each hour. Oldest first. Never on the main thread */
+    fun past(c: Channel): List<Program> {
+        if (c.archive <= 0 || c.url.isNotEmpty()) return emptyList()
+        val k = "past/" + Prefs.playlist + "/" + Prefs.server.hashCode() + "/" + c.id; val at = System.currentTimeMillis(); val now = at / 1000
+        epg[k]?.let { if (at - it.first < 10 * 60_000) return it.second }
+        val from = now - c.archive * 86400L
+        val ours = guide(c).filter { it.stop <= now && keeps(c, it.start) }; val first = ours.firstOrNull()?.start ?: now
+        var l = try {
+            NewGroups.origin()?.let { o ->
+                get("$o/player_api.php?username=${enc(Prefs.user)}&password=${enc(Prefs.pass)}&action=get_simple_data_table&stream_id=${c.id}").use { r -> parse(r.body!!.byteStream(), c.archive * 86400L) }
+            } ?: emptyList()
+        } catch (e: Exception) { emptyList() }.filter { it.stop <= first + 60 && it.stop > it.start && keeps(c, it.start) }.distinctBy { it.start }
+        if (l.isEmpty()) {
+            val f = Hours.f("h:mm a"); val b = ArrayList<Program>(); var h = (from + 3599) / 3600 * 3600 + 3600
+            while (h + 3600 <= first + 60) { b.add(Program(h, h + 3600, f.format(java.util.Date(h * 1000)) + " – " + f.format(java.util.Date((h + 3600) * 1000)), "")); h += 3600 }
+            l = b
+        }
+        return (l + ours).also { epg[k] = at to it }
+    }
+
     /** "From the start" (catch-up): the programme from its beginning, from the provider's archive of the channel.
      *  Only for channels the provider keeps (archive > 0) and a programme inside those days. */
     fun archiveUrl(c: Channel, startSec: Long, stopSec: Long): String? {
@@ -104,7 +125,8 @@ object Api {
         val now = System.currentTimeMillis() / 1000
         if (startSec < now - c.archive * 86400L || startSec > now) return null
         val f = java.text.SimpleDateFormat("yyyy-MM-dd:HH-mm", java.util.Locale.ENGLISH).apply { timeZone = serverZone() }
-        val mins = ((maxOf(stopSec, now) - startSec) / 60 + 5).coerceIn(5, 600)
+        // one that has ended: to its end and ten minutes more (matches run late); the one that is on: until now
+        val mins = (((if (stopSec <= now) stopSec + 600 else now + 300) - startSec + 59) / 60).coerceIn(5, 600)
         val base = direct?.takeIf { directFor == Prefs.server } ?: NewGroups.origin() ?: Prefs.server
         return "$base/timeshift/${enc(Prefs.user)}/${enc(Prefs.pass)}/$mins/${f.format(java.util.Date(startSec * 1000))}/${c.id}.ts"
     }
@@ -585,7 +607,7 @@ object Api {
     private fun fromServer(c: Channel): List<Program> =
         get(url("get_simple_data_table", "&stream_id=${c.id}")).use { r -> parse(r.body!!.byteStream()) }
 
-    private fun parse(ins: InputStream): List<Program> {
+    private fun parse(ins: InputStream, back: Long = 6 * 3600L): List<Program> {
         val out = ArrayList<Program>()
         val t = System.currentTimeMillis() / 1000
         JsonReader(InputStreamReader(ins, Charsets.UTF_8)).use { j ->
@@ -604,7 +626,7 @@ object Api {
                         else -> j.skipValue()
                     }
                     j.endObject()
-                    if (e > t - 6 * 3600 && s > 0) out.add(Program(s, e, title, desc))
+                    if (e > t - back && s > 0) out.add(Program(s, e, title, desc))
                 }
                 j.endArray()
             }

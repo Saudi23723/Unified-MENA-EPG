@@ -936,8 +936,17 @@ class LiveActivity : BaseActivity() {
             val t = System.currentTimeMillis() / 1000
             guideAdapter.items = list.filter { it.stop > t }
             guideAdapter.notifyDataSetChanged()
-            if (list.isEmpty()) toast("No guide for this channel")
+            if (list.isEmpty() && c.archive <= 0) toast("No guide for this channel")
             epgList.jump(0)
+            // a channel the provider keeps: the days before stand above what is on (▲), OK plays one from its start
+            if (c.archive > 0) {
+                val old = withContext(Dispatchers.IO) { try { Api.past(c) } catch (e: Exception) { emptyList() } }
+                if (old.isEmpty() || guideAdapter.channel !== c || epgPanel.visibility != View.VISIBLE) return@launch
+                val was = epgList.lit.coerceAtLeast(0)
+                guideAdapter.items = old + guideAdapter.items
+                guideAdapter.notifyDataSetChanged()
+                epgList.jump((old.size + was).coerceAtMost(guideAdapter.items.size - 1))
+            }
         }
         applyDim()
     }
@@ -1052,7 +1061,8 @@ class LiveActivity : BaseActivity() {
             tiles += TvUi.Tile("↺", "From the start", "") {
                 val t = System.currentTimeMillis() / 1000
                 val cur = Api.guideHeld(c).firstOrNull { it.now(t) }
-                if (cur == null) toast("No guide for this programme") else fromStart(c, cur)
+                // no guide of it: the days before, hour by hour
+                if (cur == null) { menus.close(); optBar = null; showEpgPanel() } else fromStart(c, cur)
             }
         }
         tiles += TvUi.Tile(if (player.volume == 0f) "×" else "♪", if (player.volume == 0f) "Unmute" else "Mute", "", id = "Mute") {
@@ -1857,6 +1867,7 @@ class LiveActivity : BaseActivity() {
                 val pr = items.getOrNull(h.bindingAdapterPosition) ?: return@setOnClickListener
                 val c = channel ?: return@setOnClickListener
                 if (pr.now()) { epgPanel.visibility = View.GONE; return@setOnClickListener }
+                if (Api.keeps(c, pr.start)) { openFromStart(c, pr) { epgPanel.visibility = View.GONE }; return@setOnClickListener }
                 val pos = h.bindingAdapterPosition
                 planDialog(c, pr.start, pr.stop, pr.title) { notifyItemChanged(pos) }
             }
@@ -1874,6 +1885,7 @@ class LiveActivity : BaseActivity() {
             val c = channel
             h.mark.text = when {
                 p.now() -> "LIVE"
+                c != null && p.stop <= System.currentTimeMillis() / 1000 -> "↺"
                 c != null && Reminders.has(c.id, p.start) -> "⏰"
                 else -> ""
             }

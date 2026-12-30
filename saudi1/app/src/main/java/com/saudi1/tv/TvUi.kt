@@ -39,14 +39,15 @@ object TvUi {
 
     /** the app's own order (owner, 16 Dec 2026); on phones and tablets "Small window" first */
     private val DEF_ORDER = mapOf(
-        "live" to listOf("Search", "Multiview", "Display", "Night mode", "Settings", "TV Guide", "Record", "Audio", "Subtitles",
+        // "From the start" is there only on a channel the provider keeps (owner, 30 Dec 2026)
+        "live" to listOf("Search", "From the start", "Multiview", "Display", "Night mode", "Settings", "TV Guide", "Record", "Audio", "Subtitles",
             "Quality", "Mute", "Sleep timer", "Decoder", "Audio sync"),
         "vod" to listOf("Next episode", "Episodes", "Display", "From start", "Story", "Audio", "Subtitles", "Audio sync", "Speed",
             "Mute", "My list", "Sleep timer", "Night mode", "Info", "Decoder"))
     /** hidden until the viewer shows them */
     private val DEF_HIDE = mapOf("live" to setOf("Quality", "Mute", "Audio sync"))
     /** taken off the bar (owner, 16 Dec 2026) */
-    private val GONE = mapOf("live" to setOf("From the start", "Report problem", "Lock remote"), "vod" to setOf("Report problem", "Lock remote"))
+    private val GONE = mapOf("live" to setOf("Report problem", "Lock remote"), "vod" to setOf("Report problem", "Lock remote"))
     private fun defaults(a: Activity, screen: String, tiles: List<Tile>): List<Tile> {
         val def = DEF_ORDER[screen] ?: emptyList()
         val kept = tiles.filter { it.key !in (GONE[screen] ?: emptySet()) }

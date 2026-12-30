@@ -80,7 +80,7 @@ class Provider:
         t0 = int(time.time()) // 1800 * 1800 - 3600
         e = lambda x: base64.b64encode(x.encode()).decode()
         return {"epg_listings": [{"start_timestamp": str(t0 + i * 1800), "stop_timestamp": str(t0 + (i + 1) * 1800),
-                                  "title": e("C%s program %d" % (num, i)), "description": e("Test program")} for i in range(40)]}
+                                  "title": e("C%s program %d" % (num, i) if i >= 0 else "C%s old %d" % (num, -i)), "description": e("Test program")} for i in range(-94 if self.keeps else 0, 40)]}
 
 
 provider = Provider(); provider.keeps = set(); provider.told = 0; provider.typing = False; provider.typed = {}; provider.kv = None
@@ -1185,22 +1185,33 @@ def from_the_start():
         now = time.time(); e = [x for x in provider.guide(sid)["epg_listings"] if int(x["start_timestamp"]) <= now][-1 - back]
         return time.strftime("%Y-%m-%d:%H-%M", time.gmtime(int(e["start_timestamp"]) + 10800))
     def bar():
-        """the buttons under the picture (OK, then down), and the light on the first one: what it is"""
-        full_screen(); press(OK, wait=1.4); press(DOWN, wait=1.0); press(LEFT, wait=0.3, times=4, gap=0.25)
-        sh("rm -f /sdcard/w.xml; uiautomator dump /sdcard/w.xml"); x = re.search(r'<node [^>]*?content-desc="([^"]*)"[^>]*?focused="true"', sh("cat /sdcard/w.xml"))
-        return x.group(1) if x else "NOTHING"
+        """the options over the picture (OK, then down), the light moved to "From the start" when it is among the first three"""
+        full_screen(); press(OK, wait=1.4); press(DOWN, wait=1.0); out = []
+        for _ in range(3):
+            x = lit_now(); out.append(x[0] if x else "NOTHING")
+            if "From the start" in out[-1]:
+                return "From the start"
+            press(RIGHT, wait=0.5)
+        return " · ".join(out)
     try:
         t0 = time.time(); fresh('<int name="last_channel" value="%d" /><string name="last_group">%s</string>' % (a["stream_id"], gid)); screen("LiveActivity", wait=16)
         check("the provider's own list was asked which channels it keeps", provider.told >= 2, "%d lists" % provider.told)
         if TOUCH:
             screen("GuideActivity", wait=8); shot("start_guide"); check("nothing played by itself", not shifts(t0), "nothing asked for"); return
-        light_up(); o = bar(); shot("start_0_bar"); check("a channel it keeps: From the start is the first button under the picture", o == "From the start", o)
+        light_up(); o = bar(); shot("start_0_bar"); check("a channel it keeps: From the start stands after Search", o == "From the start", o)
         t0 = time.time(); want = start_of(a["stream_id"]); press(OK); time.sleep(7); t = top(); q = shifts(t0); shot("start_1_plays"); p = q[0].split("/") if q else [""] * 7
         check("it plays from the programme's start, in the provider's own clock (three hours ahead)", t == "PlayerActivity" and p[5:7] == [want, "%d.ts" % a["stream_id"]], "%s · %s · wanted %s" % (t, q[:2], want))
         sh("input keyevent 4"); time.sleep(1.0)
         if top() == "PlayerActivity":
             sh("input keyevent 4"); time.sleep(1.5)
         check("Back: the channel", top() == "LiveActivity", top())
+        # the days before: the channel's own guide (the right arrow), above what is on
+        light_up(); full_screen(); press(RIGHT, wait=4.0); x0 = lit_now(); shot("start_6_guide"); press(UP, wait=1.0, times=16, gap=0.4); x = lit_now(); shot("start_7_days"); m = re.search(r"C%d old (\d+)" % a["num"], x[0] if x else "")
+        want = time.strftime("%Y-%m-%d:%H-%M", time.gmtime(int(time.time()) // 1800 * 1800 - 3600 - 1800 * int(m.group(1)) + 10800)) if m else "?"; t0 = time.time(); press(OK); time.sleep(7); q = shifts(t0); p = q[0].split("/") if q else [""] * 7
+        check("the days before stand above what is on, and OK plays one from its start to its end", x0 and "program" in x0[0] and m and int(m.group(1)) > 12 and top() == "PlayerActivity" and p[4:6] == ["40", want], "%s · %s · %s · wanted %s" % (x0[0] if x0 else "", x[0] if x else "", q[:2], want))
+        sh("input keyevent 4"); time.sleep(1.0)
+        if top() == "PlayerActivity":
+            sh("input keyevent 4"); time.sleep(1.5)
         # the provider gives its copy only as HLS
         provider.sick["timeshift"] = 404; time.sleep(6); light_up(); o = bar(); t0 = time.time(); press(OK); time.sleep(8); q = shifts(t0); shot("start_2_hls"); check("refused as TS: asked for as HLS, and it plays", len(q) >= 2 and q[0].endswith(".ts") and q[1].endswith(".m3u8") and any(x[0] >= t0 and x[1] == "/live/a/b/1.ts" for x in provider.asked), str([x[-24:] for x in q[:4]]))
         provider.sick.pop("timeshift")
@@ -1209,7 +1220,7 @@ def from_the_start():
         check("an ended programme asks: from the start, or the channel", "Watch it from the start" in w and "Watch the channel now" in w, "%s · %s" % (x[0] if x else "", w[-200:]))
         t0 = time.time(); press(OK); time.sleep(7); q = shifts(t0); p = q[0].split("/") if q else [""] * 7; check("and plays from its start", top() == "PlayerActivity" and p[5] == want, "%s · %s · wanted %s" % (top(), q[:2], want))
         # a channel it does not keep
-        sh("am force-stop " + PKG); fresh('<int name="last_channel" value="%d" /><string name="last_group">%s</string>' % (b["stream_id"], gid)); provider.told = 0; screen("LiveActivity", wait=16); light_up(); o = bar(); shot("start_5_other"); check("a channel it does not keep: nothing new", o not in ("From the start", "NOTHING"), o)
+        sh("am force-stop " + PKG); fresh('<int name="last_channel" value="%d" /><string name="last_group">%s</string>' % (b["stream_id"], gid)); provider.told = 0; screen("LiveActivity", wait=16); light_up(); o = bar(); shot("start_5_other"); check("a channel it does not keep: nothing new", o != "From the start" and "Search" in o and "Multiview" in o, o)
     finally:
         provider.keeps = set(); provider.sick.pop("timeshift", None)
 
@@ -1243,9 +1254,9 @@ def shared_with_others():
             press(RIGHT, wait=0.3); press(OK)
         time.sleep(3.0); w = words(); shot("sync_1_omar"); check("Omar goes on with his film here", "The Long Road" in w, w[:300])
         # a favorite of Omar's, put here: it goes out under his name only
-        screen("LiveActivity", "--es group %s" % gid, 9); light_up(); x = lit_now()
+        screen("LiveActivity", "--es group %s" % gid, 9); light_up(); press(DOWN, wait=0.5, times=3, gap=0.4) if not TOUCH else None; x = lit_now()
         if TOUCH:
-            p = at(re.escape(l[7]["name"].strip()[:14])); sh("input swipe %d %d %d %d 900" % (p + p)) if p else None
+            p = at(re.escape(l[3]["name"].strip()[:12])); sh("input swipe %d %d %d %d 900" % (p + p)) if p else None
         else:
             press(OK, held=1.0)
         time.sleep(9.0); h = held(); shot("sync_2_fav"); new = h["omar"] - {str(ids[5])}
