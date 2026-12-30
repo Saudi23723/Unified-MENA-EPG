@@ -90,6 +90,10 @@ class SearchActivity : BaseActivity() {
         box.requestFocus()
     }
 
+    private val phone by lazy { PhoneType(this, box) { hideKeyboard(); toResults() } }
+    override fun onResume() { super.onResume(); phone.watch() }
+    override fun onPause() { phone.stop(); super.onPause() }
+
     private fun hideKeyboard() = (getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager).hideSoftInputFromWindow(box.windowToken, 0)
 
     /** to the first row that found something, on the one that was lit there last */

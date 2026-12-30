@@ -102,6 +102,76 @@ async function schema(db) {
   }
 }
 
+// ---- typing from the phone (owner, 30 Dec 2026) ----
+// The TV shows a code of six letters, as a QR too; the phone opens saudi1tv.uk/t/<code>, and what is written there stands in the
+// TV's box at once. It lives ten minutes, and only the TV that asked for it can read it (its own secret). For searching and for
+// names: the page itself says that no password belongs here.
+const TYPE_MS = 600000, TYPE_ABC = "23456789abcdefghjkmnpqrstuvwxyz";
+let typeDone = false;
+async function typing(req, env, url, p) {
+  const db = env.DB, now = Date.now(), rnd = (n) => [...crypto.getRandomValues(new Uint8Array(n))].map((x) => TYPE_ABC[x % TYPE_ABC.length]).join("");
+  if (!typeDone) { await db.prepare("CREATE TABLE IF NOT EXISTS typing (k TEXT PRIMARY KEY, s TEXT, code TEXT, v TEXT, n INTEGER, e INTEGER, t INTEGER)").run(); typeDone = true; }
+  if (p === "/api/type" && req.method === "POST") {   // the TV asks for a code
+    const b = await req.json().catch(() => ({})), code = String(b.code || "").replace(/\D/g, "");
+    const d = code.length === 8 ? await db.prepare("SELECT code FROM devices WHERE code=?").bind(code).first() : null;
+    if (!d) return json({ error: "no device" }, 404);
+    const k = rnd(6), s = rnd(20), u = "https://saudi1tv.uk/t/" + k;
+    await db.batch([db.prepare("DELETE FROM typing WHERE t<? OR code=?").bind(now - TYPE_MS, code), db.prepare("INSERT INTO typing (k, s, code, v, n, e, t) VALUES (?,?,?,?,0,0,?)").bind(k, s, code, String(b.v || "").slice(0, 200), now)]);
+    return json({ k, s, u, qr: qr(u) });
+  }
+  if (p === "/api/type") {   // the TV reads what is written; "off": its box is closed, the code ends
+    const k = url.searchParams.get("k") || "", s = url.searchParams.get("s") || "";
+    if (url.searchParams.get("off")) { await db.prepare("DELETE FROM typing WHERE k=? AND s=?").bind(k, s).run(); return json({ ok: true }); }
+    const r = await db.prepare("SELECT v, n, e FROM typing WHERE k=? AND s=? AND t>?").bind(k, s, now - TYPE_MS).first();
+    return r ? json({ v: r.v, n: r.n, e: r.e }) : json({ error: "ended" }, 404);
+  }
+  const k = p.slice(3).replace(/\/$/, "").toLowerCase(), good = /^[2-9a-z]{6}$/.test(k), r = good ? await db.prepare("SELECT v FROM typing WHERE k=? AND t>?").bind(k, now - TYPE_MS).first() : null;
+  if (req.method === "POST") {   // the phone writes
+    if (!r) return json({ error: "ended" }, 404);
+    const b = await req.json().catch(() => ({}));
+    await db.prepare("UPDATE typing SET v=?, e=?, n=n+1 WHERE k=?").bind(String(b.v || "").replace(/[\u0000-\u001f]/g, " ").slice(0, 200), b.e ? 1 : 0, k).run();
+    return json({ ok: true });
+  }
+  return new Response(TYPE_PAGE.replace("/*LIVE*/", r ? "1" : "0").replace("/*WAS*/", r ? JSON.stringify(r.v || "").replace(/</g, "\\u003c") : '""'), { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow", "Referrer-Policy": "no-referrer" } });
+}
+const TYPE_PAGE = `<!doctype html><html lang="ar"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>SAUDI.TV</title><style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#0B1222;color:#fff;font-family:-apple-system,"Segoe UI",Roboto,"Noto Sans Arabic",sans-serif;padding:28px 20px calc(28px + env(safe-area-inset-bottom))}main{max-width:520px;margin:0 auto}h1{font-size:26px;letter-spacing:.06em;margin:0 0 22px}h1 b{color:#00D68F}p{font-size:17px;line-height:1.55;color:#AEB8CA;margin:0 0 16px}
+input{width:100%;font-size:22px;padding:17px 18px;border-radius:16px;border:2px solid rgba(255,255,255,.16);background:#16284A;color:#fff;outline:none}input:focus{border-color:#00D68F}button{width:100%;margin-top:14px;font-size:19px;font-weight:700;padding:17px;border:0;border-radius:16px;background:#00D68F;color:#06131F}button.no{background:rgba(255,255,255,.1);color:#fff}small{display:block;margin-top:20px;font-size:14px;line-height:1.55;color:#5E6880}#off{display:none}
+.ended #on{display:none}.ended #off{display:block}</style></head><body><main dir="rtl"><h1 dir="ltr">SAUDI<b>.TV</b></h1><div id="on"><p id="a"></p><input id="i" dir="auto" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button id="go"></button><button id="no" class="no"></button><small id="n"></small></div><div id="off"><p id="z"></p></div></main><script>
+var L=/*LIVE*/,W=/*WAS*/,ar=/^ar/i.test(navigator.language||"ar"),$=function(i){return document.getElementById(i)},T=ar?["اكتب هنا، ويظهر على التلفزيون مباشرة.","تم، ابحث على التلفزيون","مسح","للبحث والأسماء فقط. لا تكتب كلمة سر هنا. تنتهي الصفحة بعد 10 دقائق.","انتهى هذا الرمز. افتح مربع الكتابة على التلفزيون مرة ثانية وامسح الرمز الجديد.","تم ✓"]:["Type here, it shows on the TV at once.","Done, search on the TV","Clear","Only for searching and names. Never type a password here. This page ends after 10 minutes.","This code has ended. Open the box on the TV again and scan the new code.","Done ✓"];
+if(!ar){document.querySelector("main").dir="ltr";document.documentElement.lang="en"}$("a").textContent=T[0];$("go").textContent=T[1];$("no").textContent=T[2];$("n").textContent=T[3];$("z").textContent=T[4];
+var i=$("i"),t=0,busy=0,more=0;i.value=W;function end(){document.body.className="ended"}if(!L)end();
+function send(e){clearTimeout(t);if(busy){more=e?2:Math.max(more,1);return}busy=1;fetch(location.pathname,{method:"POST",body:JSON.stringify({v:i.value,e:e?1:0})}).then(function(r){if(r.status===404)end();busy=0;if(more){var q=more===2;more=0;send(q)}else if(e){$("go").textContent=T[5];setTimeout(function(){$("go").textContent=T[1]},1600)}}).catch(function(){busy=0;setTimeout(function(){send(e)},1500)})}
+i.oninput=function(){clearTimeout(t);t=setTimeout(function(){send(0)},180)};i.onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();i.blur();send(1)}};$("go").onclick=function(){i.blur();send(1)};$("no").onclick=function(){i.value="";i.focus();send(0)};if(L)setTimeout(function(){i.focus()},300);
+</script></body></html>`;
+/** a QR code (version 3, level M: up to 42 letters) as 29 lines of 0 and 1, for the TV to draw */
+function qr(text) {
+  const N = 29, D = 44, E = 26, by = [...new TextEncoder().encode(text)]; if (by.length > 42) throw new Error("too long");
+  let bits = "0100" + by.length.toString(2).padStart(8, "0") + by.map((b) => b.toString(2).padStart(8, "0")).join(""); bits += "0".repeat(Math.min(4, D * 8 - bits.length)); while (bits.length % 8) bits += "0";
+  const data = bits.match(/.{8}/g).map((b) => parseInt(b, 2)); for (let i = 0; data.length < D; i++) data.push(i % 2 ? 17 : 236);
+  const ex = [], lg = []; for (let i = 0, x = 1; i < 255; i++) { ex[i] = x; lg[x] = i; x <<= 1; if (x > 255) x ^= 285; } const mul = (a, b) => (a && b ? ex[(lg[a] + lg[b]) % 255] : 0);
+  let g = [1]; for (let i = 0; i < E; i++) { const n = Array(g.length + 1).fill(0); g.forEach((c, j) => { n[j] ^= c; n[j + 1] ^= mul(c, ex[i]); }); g = n; }
+  const r = data.concat(Array(E).fill(0)); for (let i = 0; i < D; i++) { const c = r[i]; if (c) g.forEach((q, j) => { r[i + j] ^= mul(q, c); }); }
+  const all = data.concat(r.slice(D)).map((b) => b.toString(2).padStart(8, "0")).join("") + "0000000";
+  const m = Array.from({ length: N }, () => Array(N).fill(0)), f = Array.from({ length: N }, () => Array(N).fill(false)), set = (y, x, v) => { if (y >= 0 && x >= 0 && y < N && x < N) { m[y][x] = v ? 1 : 0; f[y][x] = true; } };
+  for (const [y, x] of [[0, 0], [0, N - 7], [N - 7, 0]]) for (let i = -1; i < 8; i++) for (let j = -1; j < 8; j++) set(y + i, x + j, i >= 0 && i < 7 && j >= 0 && j < 7 && (i === 0 || i === 6 || j === 0 || j === 6 || (i > 1 && i < 5 && j > 1 && j < 5)));
+  for (let i = -2; i < 3; i++) for (let j = -2; j < 3; j++) set(22 + i, 22 + j, Math.max(Math.abs(i), Math.abs(j)) !== 1);
+  for (let i = 8; i < N - 8; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+  for (let i = 0; i < 9; i++) { if (!f[8][i]) set(8, i, 0); if (!f[i][8]) set(i, 8, 0); if (i < 8) { set(8, N - 1 - i, 0); set(N - 1 - i, 8, 0); } } set(N - 8, 8, 1);
+  let k = 0; for (let x = N - 1, up = true; x > 0; x -= 2, up = !up) { if (x === 6) x--; for (let i = 0; i < N; i++) { const y = up ? N - 1 - i : i; for (const c of [x, x - 1]) if (!f[y][c]) m[y][c] = Number(all[k++] || 0); } }
+  const MASK = [(y, x) => (y + x) % 2, (y) => y % 2, (y, x) => x % 3, (y, x) => (y + x) % 3, (y, x) => (Math.floor(y / 2) + Math.floor(x / 3)) % 2, (y, x) => ((y * x) % 2) + ((y * x) % 3), (y, x) => (((y * x) % 2) + ((y * x) % 3)) % 2, (y, x) => (((y + x) % 2) + ((y * x) % 3)) % 2];
+  let best = null, low = 1e9;
+  MASK.forEach((fn, id) => {
+    const q = m.map((l, y) => l.map((v, x) => (f[y][x] ? v : v ^ (fn(y, x) === 0 ? 1 : 0))));
+    let c = id << 10; for (let i = 4; i >= 0; i--) if (c & (1 << (i + 10))) c ^= 1335 << i; const w = ((id << 10) | c) ^ 21522, bit = (i) => (w >> i) & 1;
+    for (let i = 0; i < 15; i++) { if (i < 6) q[i][8] = bit(i); else if (i < 8) q[i + 1][8] = bit(i); else q[N - 15 + i][8] = bit(i); if (i < 8) q[8][N - 1 - i] = bit(i); else if (i < 9) q[8][7] = bit(i); else q[8][14 - i] = bit(i); } q[N - 8][8] = 1;
+    let p = 0, dark = 0; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { dark += q[y][x]; if (x && y && q[y][x] === q[y - 1][x] && q[y][x] === q[y][x - 1] && q[y][x] === q[y - 1][x - 1]) p += 3; }
+    for (const get of [(a, b) => q[a][b], (a, b) => q[b][a]]) for (let a = 0; a < N; a++) { let run = 1; for (let b = 1; b <= N; b++) { if (b < N && get(a, b) === get(a, b - 1)) run++; else { if (run > 4) p += run - 2; run = 1; } } }
+    p += Math.floor(Math.abs(dark / (N * N) - 0.5) * 20) * 10; if (p < low) { low = p; best = q; }
+  });
+  return best.map((l) => l.join(""));
+}
+
 async function key(env) {
   return crypto.subtle.importKey("raw", ub64(env.ENC_KEY), "AES-GCM", false, ["encrypt", "decrypt"]);
 }
@@ -141,6 +211,7 @@ const app = {
   async fetch(req, env) {
     const url = new URL(req.url), p = url.pathname;
     if (req.method === "OPTIONS") return new Response(null, { headers: J });
+    if (p === "/api/type" || p.startsWith("/t/")) return typing(req, env, url, p);   // asked every second: before the rest
     await schema(env.DB);
 
     // ---- the app ----

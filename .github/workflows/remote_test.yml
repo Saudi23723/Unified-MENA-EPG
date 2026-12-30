@@ -59,6 +59,7 @@ jobs:
           - { p: e, only: "home,people" }
           - { p: f, only: "extras" }
           - { p: g, only: "arabic" }
+          - { p: h, only: "type,start" }
         include:
           - { dev: { d: tv, api: 28, target: android-tv, arch: x86, profile: tv_1080p }, part: { p: lists, only: "live,end,changed,finger,groups,swapped,favorites,over,one,guide,hours,arrange,movies,episodes,search --again" } }
           - { dev: { d: tv, api: 28, target: android-tv, arch: x86, profile: tv_1080p }, part: { p: screens, only: "watch,back,inside,listing,program,saves,saved,movie,tap,rest,hears --again" } }

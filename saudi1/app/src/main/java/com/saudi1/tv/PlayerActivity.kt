@@ -140,6 +140,8 @@ class PlayerActivity : BaseActivity() {
                 // the connection dropped (provider or internet): carry on from the same second by itself, up to 6 times,
                 // instead of stopping the film (owner, 21 Nov 2026)
                 val net = error.errorCode in 2000..2999
+                // "From the start": the provider gives its copy as TS or as HLS
+                intent.getStringExtra("url2")?.takeIf { !began && url != it }?.let { url = it; load(it, 0); return }
                 val cur = player.currentMediaItem?.localConfiguration?.uri?.toString() ?: ""
                 if (origUrl.isNotEmpty() && cur != origUrl && reconnects == 0) {
                     val at = player.currentPosition; reconnects++

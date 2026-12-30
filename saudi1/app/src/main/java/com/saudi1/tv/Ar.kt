@@ -70,7 +70,8 @@ object Ar {
     }
 
     private fun walk(v: View): Boolean {
-        if (v.visibility != View.VISIBLE || v.getTag(R.id.raw) != null || v.tag == "raw") return false
+        if (v.visibility != View.VISIBLE) return false
+        if (v.getTag(R.id.raw) != null || v.tag == "raw") { if (v is TextView && v.getTag(R.id.ar_dir) != null) back(v); return false }
         if (v is TextView) return text(v)
         if (v !is ViewGroup) return false
         var any = false
@@ -89,18 +90,25 @@ object Ar {
         if (t is android.text.Spanned && t.getSpans(0, t.length, Any::class.java).any { it is android.text.style.CharacterStyle }) { v.setTag(R.id.ar_seen, t); return false }
         val s = t.toString(); val q = tr(s)
         if (q == s) { back(v); v.setTag(R.id.ar_seen, v.text); return false }
-        // an Arabic line runs from the right, and stands where the English one stood
-        if (v.getTag(R.id.ar_dir) == null) v.setTag(R.id.ar_dir, intArrayOf(v.textDirection, v.textAlignment))
-        v.textDirection = View.TEXT_DIRECTION_RTL
-        if (v.textAlignment == View.TEXT_ALIGNMENT_GRAVITY && (v.gravity and Gravity.RELATIVE_HORIZONTAL_GRAVITY_MASK) == Gravity.START) v.textAlignment = View.TEXT_ALIGNMENT_VIEW_START
-        v.text = q; v.setTag(R.id.ar_seen, v.text)
+        // an Arabic line runs from the right, and stands on the side where the English one stood. The app does not turn its
+        // screens round (supportsRtl is off, or a device in Arabic would mirror them), and Android then takes no direction
+        // from us: a mark in front of each line says it, and the side is a fixed one. Rows of a list ([side]) stay on the right,
+        // as the provider's own Arabic groups under them do
+        if (v.getTag(R.id.ar_dir) == null) v.setTag(R.id.ar_dir, v.gravity)
+        val g = v.gravity; val m = Gravity.RELATIVE_HORIZONTAL_GRAVITY_MASK
+        if (v.getTag(R.id.ar_side) == null) { if (g and m == Gravity.START) v.gravity = (g and m.inv()) or Gravity.LEFT else if (g and m == Gravity.END) v.gravity = (g and m.inv()) or Gravity.RIGHT }
+        v.text = RLM + q.replace("\n", "\n" + RLM); v.setTag(R.id.ar_seen, v.text)
         return true
     }
-    private fun back(v: TextView) { (v.getTag(R.id.ar_dir) as? IntArray)?.let { v.textDirection = it[0]; v.textAlignment = it[1]; v.setTag(R.id.ar_dir, null) } }
+    private fun back(v: TextView) { (v.getTag(R.id.ar_dir) as? Int)?.let { v.gravity = it; v.setTag(R.id.ar_dir, null) } }
+    private const val RLM = "\u200F"
 }
 
 /** a name (a channel, a film, a programme, a person): never put in Arabic */
 fun <T : View> T.raw(on: Boolean = true): T { setTag(R.id.raw, if (on) true else null); return this }
+
+/** a row of a list: an Arabic line stands on the right there, as Arabic names do */
+fun <T : View> T.side(): T { setTag(R.id.ar_side, true); return this }
 
 /** the short messages at the bottom, in the viewer's language */
 object Toasts {

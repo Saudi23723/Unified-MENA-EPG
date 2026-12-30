@@ -47,8 +47,11 @@ open class SettingsActivity : BaseActivity() {
         if (savedInstanceState == null && intent.getBooleanExtra("update_now", false)) window.decorView.post { update() }
         rootV = android.widget.FrameLayout(this)
         setContentView(rootV)
+        // drawn again for the other language: at the same place
+        savedInstanceState?.let { cur = it.getInt("cur"); inSection = it.getBoolean("in"); focusRow = it.getInt("row", -1) }
         build()
     }
+    override fun onSaveInstanceState(o: Bundle) { super.onSaveInstanceState(o); o.putInt("cur", cur); o.putBoolean("in", inSection); o.putInt("row", focusRow) }
 
     override fun onResume() { super.onResume(); build() }
 

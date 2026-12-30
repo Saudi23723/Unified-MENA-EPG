@@ -690,7 +690,7 @@ class VodActivity : BaseActivity() {
     }
 
     inner class CatAdapter : RecyclerView.Adapter<CatAdapter.H>() {
-        inner class H(v: View) : RecyclerView.ViewHolder(v) { val name: TextView = v.findViewById(R.id.name); val count: TextView = v.findViewById(R.id.count) }
+        inner class H(v: View) : RecyclerView.ViewHolder(v) { val name: TextView = v.findViewById<TextView>(R.id.name).side(); val count: TextView = v.findViewById(R.id.count) }
         override fun getItemCount() = cats.size
         override fun onCreateViewHolder(p: ViewGroup, t: Int) = H(LayoutInflater.from(p.context).inflate(R.layout.item_group, p, false))
         override fun onBindViewHolder(h: H, i: Int) {

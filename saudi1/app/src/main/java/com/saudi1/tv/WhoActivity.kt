@@ -50,7 +50,7 @@ class WhoActivity : BaseActivity() {
             text = "+"; textSize = 44f; setTextColor(0xFFFFFFFF.toInt()); setTypeface(typeface, Typeface.BOLD); gravity = Gravity.CENTER; includeFontPadding = false
             background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0x1AFFFFFF) }; layoutParams = LinearLayout.LayoutParams(dp(96f), dp(96f)) },
             "Add", false, l.size, { People.grown(this) { Faces.add(this) { n -> at = n; draw() } } }, { }))
-        at = at.coerceIn(0, row.childCount - 1); row.post { row.getChildAt(at)?.requestFocus() }
+        at = at.coerceIn(0, row.childCount - 1); val k = at; row.post { row.getChildAt(k)?.requestFocus() }
     }
 
     private fun one(face: View, name: String, own: Boolean, i: Int, go: () -> Unit, hold: () -> Unit): View {

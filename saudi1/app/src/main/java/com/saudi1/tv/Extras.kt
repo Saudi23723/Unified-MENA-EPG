@@ -2,9 +2,13 @@ package com.saudi1.tv
 
 import android.content.Context
 import android.graphics.Color
+import androidx.lifecycle.lifecycleScope
 import androidx.media3.ui.CaptionStyleCompat
 import androidx.media3.ui.PlayerView
 import androidx.media3.ui.SubtitleView
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.Locale
 
@@ -99,4 +103,15 @@ object NetTest {
     fun say(net: Double, pro: Double): List<String> { val low = minOf(net, pro); return listOf("Internet of this device:  " + if (net > 0) mb(net) else "none", "From the provider:  " + if (pro > 0) mb(pro) else "not answering",
         if (net <= 0) "Check the internet of this device" else if (pro <= 0) "The internet works, the provider does not answer" else if (low >= 25) "Good for 4K" else if (low >= 10) "Good for Full HD"
         else if (net >= 20 && pro < net / 2) "The internet is good, the provider is slow now" else if (net < 10) "The internet is slow: choose HD or SD channels" else "Good for HD") }
+}
+
+/** "From the start": a programme from its beginning, from the provider's copy of the channel */
+fun androidx.appcompat.app.AppCompatActivity.openFromStart(c: Channel, p: Program, before: () -> Unit = {}) {
+    lifecycleScope.launch {
+        val u = withContext(Dispatchers.IO) { try { Api.archiveUrl(c, p.start, p.stop) } catch (e: Exception) { null } }
+        if (u == null) { Toasts.makeText(this@openFromStart, "The provider keeps no copy of this programme", android.widget.Toast.LENGTH_LONG).show(); return@launch }
+        before()
+        startActivity(android.content.Intent(this@openFromStart, PlayerActivity::class.java).putExtra("url", u).putExtra("url2", u.removeSuffix(".ts") + ".m3u8")
+            .putExtra("title", "${c.name} · ${p.title}").putExtra("key", "a${c.id}").putExtra("noSave", true))
+    }
 }

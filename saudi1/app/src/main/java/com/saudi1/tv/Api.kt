@@ -78,13 +78,24 @@ object Api {
     fun serverZone(): java.util.TimeZone {
         val key = Prefs.server + "|" + Prefs.user
         tz?.takeIf { tzFor == key }?.let { return it }
+        // the provider itself is asked (the relay answers this question alone, with its own clock); what its clock shows
+        // against the world's says more than the name it gives it
         val z = try {
-            val j = get(url("")).use { r -> org.json.JSONObject(r.body!!.string()) }
-            j.optJSONObject("server_info")?.optString("timezone")?.takeIf { it.isNotBlank() }?.let { java.util.TimeZone.getTimeZone(it) }
-        } catch (e: Exception) { null } ?: java.util.TimeZone.getTimeZone("UTC")
+            val o = NewGroups.origin() ?: Prefs.server
+            val j = get("$o/player_api.php?username=${enc(Prefs.user)}&password=${enc(Prefs.pass)}").use { r -> org.json.JSONObject(r.body!!.string()) }
+            j.optJSONObject("server_info")?.let { i ->
+                val at = i.optString("timestamp_now").toLongOrNull() ?: 0
+                val shows = try { java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.ENGLISH).apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }.parse(i.optString("time_now"))!!.time / 1000 } catch (e: Exception) { 0L }
+                if (at > 0 && shows > 0) java.util.SimpleTimeZone(Math.round((shows - at) / 900.0).toInt() * 900_000, "provider")
+                else i.optString("timezone").takeIf { it.isNotBlank() }?.let { java.util.TimeZone.getTimeZone(it) }
+            }
+        } catch (e: Exception) { null } ?: return java.util.TimeZone.getTimeZone("UTC")
         tz = z; tzFor = key
         return z
     }
+
+    /** can a programme that began then still be seen from its start? */
+    fun keeps(c: Channel, startSec: Long): Boolean { val now = System.currentTimeMillis() / 1000; return c.archive > 0 && c.url.isEmpty() && startSec < now - 30 && startSec > now - c.archive * 86400L }
 
     /** "From the start" (catch-up): the programme from its beginning, from the provider's archive of the channel.
      *  Only for channels the provider keeps (archive > 0) and a programme inside those days. */
@@ -94,7 +105,7 @@ object Api {
         if (startSec < now - c.archive * 86400L || startSec > now) return null
         val f = java.text.SimpleDateFormat("yyyy-MM-dd:HH-mm", java.util.Locale.ENGLISH).apply { timeZone = serverZone() }
         val mins = ((maxOf(stopSec, now) - startSec) / 60 + 5).coerceIn(5, 600)
-        val base = direct?.takeIf { directFor == Prefs.server } ?: Prefs.server
+        val base = direct?.takeIf { directFor == Prefs.server } ?: NewGroups.origin() ?: Prefs.server
         return "$base/timeshift/${enc(Prefs.user)}/${enc(Prefs.pass)}/$mins/${f.format(java.util.Date(startSec * 1000))}/${c.id}.ts"
     }
 
@@ -299,6 +310,7 @@ object Api {
         }
         val all = ArrayList<Channel>(8000); val ids = HashMap<Int, Channel>(8000)
         val today = NewGroups.overrides(); val evn = HashMap<Int, String>()
+        val keeps = NewGroups.kept()
         JsonReader(InputStreamReader(streams, Charsets.UTF_8)).use { j ->
             j.beginArray()
             while (j.hasNext()) {
@@ -321,7 +333,7 @@ object Api {
                 if (id == 0 || ids.containsKey(id)) continue
                 val g = map[cat] ?: map.getOrPut(cat) { Group(cat, unlisted(cat, catName)).also { order.add(it) } }
                 if (NewGroups.OUR_EVENT.containsMatchIn(g.name)) evn[id] = name.trim()
-                val ch = Channel(id, if (num > 0) num else all.size + 1, clean(today[id] ?: name), logo, epg, g.id, "", if (arch == 1) archDays.coerceAtLeast(1) else 0)
+                val ch = Channel(id, if (num > 0) num else all.size + 1, clean(today[id] ?: name), logo, epg, g.id, "", if (arch == 1) archDays.coerceAtLeast(1) else keeps[id] ?: 0)
                 ids[id] = ch; all.add(ch); g.channels.add(ch)
             }
             j.endArray()
@@ -366,7 +378,7 @@ object Api {
                         val g = map[cat] ?: continue
                         // one of the repo's own listing screens in a playlist's group (COUPANG PPV LISTING, owner, 26 Dec 2026)
                         if (screen.isNotEmpty() && eastern()) screen = screen.replace("/stream/", "/stream/dubai_")
-                        val ch = Channel(id, all.size + ++more, name.trim(), logo, epg, g.id, screen); ids[id] = ch; g.channels.add(ch)
+                        val ch = Channel(id, all.size + ++more, name.trim(), logo, epg, g.id, screen, if (screen.isEmpty()) keeps[id] ?: 0 else 0); ids[id] = ch; g.channels.add(ch)
                     }; j.endArray() }
                     // a channel shown in a second group too, at a set place (owner, 17 Nov 2026: FOX WEATHER 4th in USA)
                     "copies" -> { j.beginArray(); while (j.hasNext()) {

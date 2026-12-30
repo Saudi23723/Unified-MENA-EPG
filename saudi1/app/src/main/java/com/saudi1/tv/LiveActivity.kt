@@ -812,13 +812,7 @@ class LiveActivity : BaseActivity() {
 
     /** "From the start" (catch-up): the programme from its beginning from the provider's archive of the channel */
     private fun fromStart(c: Channel, p: Program) {
-        lifecycleScope.launch {
-            val u = withContext(Dispatchers.IO) { try { Api.archiveUrl(c, p.start, p.stop) } catch (e: Exception) { null } }
-            if (u == null) { toast("The provider keeps no copy of this programme"); return@launch }
-            closeStrip(); menus.close(); optBar = null
-            startActivity(Intent(this@LiveActivity, PlayerActivity::class.java).putExtra("url", u).putExtra("title", "${c.name} · ${p.title}")
-                .putExtra("key", "a${c.id}").putExtra("noSave", true))
-        }
+        openFromStart(c, p) { closeStrip(); menus.close(); optBar = null }
     }
 
     // ---------------- full screen ----------------
@@ -1451,6 +1445,7 @@ class LiveActivity : BaseActivity() {
     }
     /** the channel that was lit when Search opened: Back out of Search lights it again */
     private var litBefore: Channel? = null
+    private val phone by lazy { PhoneType(this, searchBox) { toResults() } }
     private fun openSearch() {
         groupsPanel.visibility = View.GONE
         if (searchQ == null) litBefore = focused
@@ -1459,7 +1454,7 @@ class LiveActivity : BaseActivity() {
         searchBox.visibility = View.VISIBLE; searchBox.setText("")
         channelAdapter.show(emptyList())
         findViewById<TextView>(R.id.groupCount).text = ""
-        searchBox.requestFocus()
+        searchBox.requestFocus(); phone.watch()
         searchBox.post { (getSystemService(INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager).showSoftInput(searchBox, 0) }        // the guides of the channels he uses (the group he was in, favorites, last watched) are read behind the search,
         // so their programs can be found by name
         val want = (group?.channels.orEmpty() + Api.groups.firstOrNull { it.id == Api.FAV }?.channels.orEmpty() +
@@ -1498,7 +1493,7 @@ class LiveActivity : BaseActivity() {
         if (channelAdapter.items.isNotEmpty()) channelsRv.jump(0)
     }
     private fun endSearchBox() {
-        searchQ = null
+        searchQ = null; phone.stop()
         (getSystemService(INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager).hideSoftInputFromWindow(searchBox.windowToken, 0)
         searchBox.visibility = View.GONE; findViewById<View>(R.id.groupName).visibility = View.VISIBLE
     }
@@ -1585,7 +1580,7 @@ class LiveActivity : BaseActivity() {
     }) }
     private fun pullOn() { pulling = true; puller.attachToRecyclerView(channelsRv); channelAdapter.notifyDataSetChanged(); toast("Hold a channel and pull it to its place  ·  Back when you are done") }
     private fun pullOff() { if (!pulling) return; pulling = false; puller.attachToRecyclerView(null); Api.favOrder(channelAdapter.items); channelAdapter.notifyDataSetChanged(); toast("✓ Saved") }
-    override fun onPause() { if (carry >= 0) favSave(); pullOff(); super.onPause() }
+    override fun onPause() { if (carry >= 0) favSave(); pullOff(); if (searchQ != null) phone.stop(); super.onPause() }
 
     /** the finger counts like the remote (owner, 25 Dec 2026): the list over the picture, and the buttons, went away while
      *  they were being moved by hand */
@@ -1708,7 +1703,7 @@ class LiveActivity : BaseActivity() {
 
     inner class GroupAdapter : RecyclerView.Adapter<GroupAdapter.H>() {
         inner class H(v: View) : RecyclerView.ViewHolder(v) {
-            val name: TextView = v.findViewById(R.id.name); val count: TextView = v.findViewById(R.id.count)
+            val name: TextView = v.findViewById<TextView>(R.id.name).side(); val count: TextView = v.findViewById<TextView>(R.id.count).side()
         }
         /** this screen's own copy: the app builds the lists again behind the screens, and a list that became shorter
          *  under the remote closed the app ("Inconsistency detected", owner, 25 Dec 2026) */

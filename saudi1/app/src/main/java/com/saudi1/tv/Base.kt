@@ -183,7 +183,8 @@ open class BaseActivity : AppCompatActivity() {
         if (started == 0) { Presence.on(); Updater.back() }
         if (started++ == 0 && wasHidden) cameBack = true; wasHidden = false
     }
-    override fun onStop() { super.onStop(); if (--started == 0) { wasHidden = true; watching = false; Presence.off(); Updater.left() } }
+    // (a screen that only draws itself again, for the other language, has not left the app)
+    override fun onStop() { super.onStop(); if (--started == 0 && !isChangingConfigurations) { wasHidden = true; watching = false; Presence.off(); Updater.left() } }
 
     private var dimView: View? = null
     private var box: View? = null

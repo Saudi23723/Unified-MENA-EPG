@@ -212,6 +212,10 @@ class GuideActivity : BaseActivity() {
         if (p.now() || p.title == NONE || p.title == WAIT || p.title.isEmpty()) {
             Prefs.lastGroup = group?.id ?: Prefs.lastGroup
             startActivity(Intent(this, LiveActivity::class.java).putExtra("channel", c.id))
+        } else if (Api.keeps(c, p.start)) {       // it has ended, and the provider keeps it
+            Dlg(this).setTitle("${p.title}   ·   ${c.name}").setItems(arrayOf("Watch it from the start", "Watch the channel now")) { _, w ->
+                if (w == 0) openFromStart(c, p) else { Prefs.lastGroup = group?.id ?: Prefs.lastGroup; startActivity(Intent(this, LiveActivity::class.java).putExtra("channel", c.id)) }
+            }.show()
         } else if (p.start > System.currentTimeMillis() / 1000) {
             planDialog(c, p.start, p.stop, p.title) { if (x.p === p) x.text = Reminders.mark(c.id, p.start) + p.title }
         }
