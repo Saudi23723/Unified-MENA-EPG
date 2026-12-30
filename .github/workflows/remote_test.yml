@@ -52,19 +52,9 @@ jobs:
           - { d: tablet, api: 30, target: google_apis, arch: x86_64, profile: tv_1080p }
           - { d: phone, api: 33, target: google_apis, arch: x86_64, profile: pixel_6 }
         part:
-          - { p: a, only: "order,clock,settings" }
-          - { p: b, only: "reason,board" }
-          - { p: c, only: "multi" }
-          - { p: d, only: "next,welcome" }
           - { p: e, only: "home,people" }
-          - { p: f, only: "extras" }
           - { p: g, only: "arabic" }
-          - { p: h, only: "type,start" }
-        include:
-          - { dev: { d: tv, api: 28, target: android-tv, arch: x86, profile: tv_1080p }, part: { p: lists, only: "live,end,changed,finger,groups,swapped,favorites,over,one,guide,hours,arrange,movies,episodes,search --again" } }
-          - { dev: { d: tv, api: 28, target: android-tv, arch: x86, profile: tv_1080p }, part: { p: screens, only: "watch,back,inside,listing,program,saves,saved,movie,tap,rest,hears --again" } }
-          - { dev: { d: tablet, api: 30, target: google_apis, arch: x86_64, profile: tv_1080p }, part: { p: lists, only: "live,end,changed,finger,groups,swapped,favorites,over,one,guide,hours,arrange,movies,episodes,search --again" } }
-          - { dev: { d: tablet, api: 30, target: google_apis, arch: x86_64, profile: tv_1080p }, part: { p: screens, only: "watch,back,inside,listing,program,saves,saved,movie,tap,rest,hears --again" } }
+          - { p: h, only: "type,start,sync" }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4

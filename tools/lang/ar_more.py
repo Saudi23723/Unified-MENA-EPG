@@ -150,8 +150,10 @@ MAP.update({
 D = "(Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sun|Mon|Tue|Wed|Thu|Fri|Sat)"
 M = "(January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Oct|Nov|Dec)"
 PAT = [
+    # the head of the TV Guide on Android: a narrow place, the month as a number
+] + [["^" + D + " (\\d+) " + m + "  ([\\d:]+(?: [AP]M)?)$", "$~1 $2/%d  $~3" % (i + 1)] for i, m in enumerate("Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split())] + [
     # the clock and the calendar
-    ["^([\\d:]+) AM$", "$1 ص"], ["^([\\d:]+) PM$", "$1 م"], ["^([\\d:]+(?: [AP]M)?) – ([\\d:]+(?: [AP]M)?)$", "$~1 – $~2"], ["^" + D + " ([\\d:]+(?: [AP]M)?)$", "$~1 $~2"], ["^" + D + " (\\d+) " + M + "$", "$~1 $2 $~3"], ["^" + D + " (\\d+) " + M + "  ([\\d:]+(?: [AP]M)?)$", "$~1 $2 $~3  $~4"], ["^" + D + " (\\d+)$", "$~1 $2"],
+    ["^([\\d:]+) AM$", "$1 ص"], ["^([\\d:]+) PM$", "$1 م"], ["^([\\d:]+(?: [AP]M)?) – ([\\d:]+(?: [AP]M)?)$", "$~1 – $~2"], ["^" + D + " ([\\d:]+(?: [AP]M)?)$", "$~1 $~2"], ["^" + D + " (\\d+) " + M + "$", "$~1 $2 $~3"], ["^" + D + " (\\d+)$", "$~1 $2"],
     ["^(\\d+) " + M + " (\\d{4})$", "$1 $~2 $3"], ["^" + M + " (\\d+)$", "$2 $~1"], ["^Every day  (.+)$", "كل يوم  $~1"], ["^last (.+) " + M + " (\\d+)$", "آخر مرة $~1 $3 $~2"], ["^last (.+)$", "آخر مرة $~1"],
     # how long
     ["^(\\d+)h (\\d+)m left$", "باقي $1 س $2 د"], ["^(\\d+)(?: min|m) left$", "باقي $1 د"], ["^(\\d+)h (\\d+)m watched$", "شوهد $1 س $2 د"], ["^(\\d+)(?: min|m) watched$", "شوهد $1 د"], ["^(\\d+)h (\\d+)m$", "$1 س $2 د"], ["^(\\d+) min$", "$1 د"], ["^(\\d+) minutes$", "$1 دقيقة"], ["^(\\d+) seconds$", "$1 ثوانٍ"], ["^(\\d+) s$", "$1 ث"],

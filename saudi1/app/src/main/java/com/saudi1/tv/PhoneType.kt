@@ -22,7 +22,7 @@ import org.json.JSONObject
  *  the corner; what is written on the phone's page stands in the box at once, and "Done" there is Done here. The site gives the
  *  code to this device only, for ten minutes. No connection to the site: no code, and the box is as it always was. */
 class PhoneType(private val a: Activity, private val box: EditText, private val done: () -> Unit) {
-    private val site = (App.raw.getString("type_site", "") ?: "").ifEmpty { Device.SITE }      // another one only in the tests
+    private val site = Device.site
     private val main = Handler(Looper.getMainLooper())
     private var view: LinearLayout? = null
     @Volatile private var on = false
@@ -52,7 +52,7 @@ class PhoneType(private val a: Activity, private val box: EditText, private val 
         col.addView(ImageView(a).apply { setImageDrawable(big); clipToOutline = true; background = GradientDrawable().apply { cornerRadius = 8 * d; setColor(0xFFFFFFFF.toInt()) } }, LinearLayout.LayoutParams(size * k, size * k))
         col.addView(TextView(a).apply { text = "Or type on your phone"; textSize = 12.5f; setTextColor(0xFFFFFFFF.toInt()); setTypeface(typeface, Typeface.BOLD); gravity = Gravity.CENTER }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(8f) })
         col.addView(TextView(a).apply { text = r.optString("u").removePrefix("https://"); textSize = 11f; setTextColor(0xFFAEB8CA.toInt()); gravity = Gravity.CENTER }.raw())
-        (a.window.decorView as ViewGroup).addView(col, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.END).apply { setMargins(0, dp(84f), dp(24f), 0) })
+        (a.window.decorView as ViewGroup).addView(col, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.END).apply { setMargins(0, dp(98f), dp(24f), 0) })
         col.alpha = 0f; col.animate().alpha(1f).setDuration(ms(180)).start(); view = col
     }
 

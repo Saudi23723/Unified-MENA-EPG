@@ -183,7 +183,7 @@ object Sync {
             for (part in chunks) {
                 val body = JSONObject().put("code", Device.code).put("since", if (since > 0) since - 120_000 else 0)
                     .put("items", JSONArray(part.map { it.third })).toString()
-                val res = App.http.newCall(Request.Builder().url(Device.SITE + "/api/sync2").post(body.toRequestBody("application/json".toMediaType())).build())
+                val res = App.http.newCall(Request.Builder().url(Device.site + "/api/sync2").post(body.toRequestBody("application/json".toMediaType())).build())
                     .execute().use { r ->
                         if (!r.isSuccessful) { note(if (r.code == 404) "this device has no customer group on the admin site" else "server answered ${r.code}"); return }
                         JSONObject(r.body!!.string()) }

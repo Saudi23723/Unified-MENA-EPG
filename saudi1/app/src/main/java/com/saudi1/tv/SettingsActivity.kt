@@ -184,7 +184,7 @@ open class SettingsActivity : BaseActivity() {
 
         section("General")
         row("Test the connection", "Is it the internet or the provider: the speed of both") { netTest() }
-        row("Language  /  اللغة", if (Ar.on) "العربية   ·   OK: English" else "English   ·   OK: العربية") { Ar.flip(); rootV.removeAllViews(); recreate() }
+        row("Language  /  اللغة", if (Ar.on) "OK: English   ·   العربية" else "English   ·   OK: العربية") { Ar.flip(); rootV.removeAllViews(); recreate() }
         row("Clock", if (Hours.full) "24 hours" else "12 hours") { Hours.full = !Hours.full; build() }
         val zm = App.zoneMode
         row("Time zone", when (zm) { "manual" -> "Chosen: " + App.zoneManual; "net" -> "Where the internet is · " + java.util.TimeZone.getDefault().id; else -> "This device's own · " + java.util.TimeZone.getDefault().id } +

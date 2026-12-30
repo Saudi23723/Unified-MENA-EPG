@@ -738,7 +738,8 @@ class LiveActivity : BaseActivity() {
         /** a round button: a drawn icon, and the seconds inside it for the jumps (⟲ 30 / 30 ⟳) */
         fun btn(icon: Int, big: Boolean, secs: String = "", mirror: Boolean = false, go: () -> Unit): View {
             val size = px(if (big) 64f else 50f)
-            val b = FrameLayout(this).apply { isFocusable = true; isClickable = true }
+            val b = FrameLayout(this).apply { isFocusable = true; isClickable = true; contentDescription = when (icon) {
+                R.drawable.ic_tv_prev -> "From the start"; R.drawable.ic_tv_replay -> if (mirror) "30 seconds on" else "30 seconds back"; else -> "Pause / Play" } }
             val ic = ImageView(this).apply { setImageResource(icon); scaleType = ImageView.ScaleType.FIT_CENTER; if (mirror) scaleX = -1f }
             val pad = px(if (big) 18f else 12f)
             b.addView(ic, FrameLayout.LayoutParams(-1, -1).apply { setMargins(pad, pad, pad, pad) })

@@ -52,9 +52,15 @@ def until(f, seconds):
 
 
 sh("settings put secure immersive_mode_confirmations confirmed")
+sh("settings put global hide_error_dialogs 1")      # "Pixel Launcher isn't responding" lay over the app and took the tap
 adb("wait-for-device"); print(adb("root").strip()); time.sleep(6); adb("wait-for-device"); until(lambda: "1 received" in sh("ping -c 1 -W 2 8.8.8.8") or "github" in sh("ping -c 1 -W 2 github.com"), 60)
 print("Android", sh("getprop ro.build.version.release").strip())
-fresh(); a = version(); sh("am start -W -n %s/.HomeActivity" % PKG); time.sleep(6); shot("0_welcome"); sh("input tap 900 500; input keyevent 23"); time.sleep(3); shot("1_home")
+fresh(); a = version(); sh("am start -W -n %s/.HomeActivity" % PKG); time.sleep(6); shot("0_welcome"); sh("input tap 900 500; input keyevent 23"); time.sleep(3)
+for _ in range(6):      # past the welcome, however slow this machine is
+    if "Live TV" in sh("rm -f /sdcard/w.xml; uiautomator dump /sdcard/w.xml >/dev/null; cat /sdcard/w.xml"):
+        break
+    sh("input tap 900 500"); time.sleep(3)
+shot("1_home")
 ready = until(lambda: "is ready, put in when" in log(), 300); time.sleep(8); b = version(); shot("2_ready")
 check("the new version comes down while the app is open, and nothing is asked", ready and "New version" not in sh("uiautomator dump /sdcard/w.xml >/dev/null; cat /sdcard/w.xml"), (re.findall(r"update by itself.*", log()) or ["NOTHING"])[-1])
 check("  … and it is not put in while he is in the app", b == a and bool(sh("pidof " + PKG).strip()), "%d → %d" % (a, b))
