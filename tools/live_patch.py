@@ -145,7 +145,9 @@ def main(playlist, out):
     # catalog of the provider's list (ids, names, groups, logos, guide ids; no login): out/<playlist>.catalog.json
     cat = {"t": patch["t"], "cats": [[str(c.get("category_id")), c.get("category_name")] for c in pcats if isinstance(c, dict)],
            "live": [[x.get("stream_id"), x.get("name"), str(x.get("category_id")), x.get("stream_icon") or "", x.get("epg_channel_id") or ""]
-                    for x in live]}
+                    for x in live],
+           # the channels the provider keeps a copy of, and for how many days
+           "kept": {str(x.get("stream_id")): int(str(x.get("tv_archive_duration") or 1) or 1) for x in live if str(x.get("tv_archive") or "0") == "1"}}
     json.dump(cat, open(os.path.splitext(out)[0] + ".catalog.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print(f"{playlist}: {len(n)} event names, {len(i)} logos, {sum(len(v) for v in add.values())} new, {len(patch['gone'])} removed · "
           + "{} of {} channels kept by the provider, up to {} days".format(*kept(live)))
