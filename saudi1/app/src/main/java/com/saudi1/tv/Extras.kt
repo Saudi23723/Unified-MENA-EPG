@@ -110,7 +110,7 @@ fun androidx.appcompat.app.AppCompatActivity.openFromStart(c: Channel, p: Progra
     lifecycleScope.launch {
         val u = withContext(Dispatchers.IO) { try { Api.archiveUrl(c, p.start, p.stop) } catch (e: Exception) { null } }
         if (u == null) { Toasts.makeText(this@openFromStart, "The provider keeps no copy of this programme", android.widget.Toast.LENGTH_LONG).show(); return@launch }
-        before()
+        before(); LiveActivity.letGo()
         startActivity(android.content.Intent(this@openFromStart, PlayerActivity::class.java).putExtra("url", u).putExtra("url2", u.removeSuffix(".ts") + ".m3u8")
             .putExtra("title", "${c.name} · ${p.title}").putExtra("key", "a${c.id}").putExtra("noSave", true))
     }

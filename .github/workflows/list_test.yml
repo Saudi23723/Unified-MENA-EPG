@@ -54,7 +54,12 @@ jobs:
         if: inputs.app == ''
         run: curl -sSL -o SAUDI1_test.apk "https://github.com/${{ github.repository }}/releases/download/saudi1/SAUDI1.apk"; ls -la SAUDI1_test.apk
       - name: A channel to play (its picture is made here)
-        run: (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg) >/dev/null 2>&1; which ffmpeg
+        # the package server took half an hour once (30 December 2026) and the whole release waited for it: a few minutes for it at the most,
+        # then the same program comes from PyPI
+        run: |
+          (sudo timeout 90 apt-get update -qq && sudo timeout 150 apt-get install -y -qq ffmpeg) >/dev/null 2>&1 || true
+          command -v ffmpeg || { pip install -q --break-system-packages imageio-ffmpeg || pip install -q imageio-ffmpeg; sudo ln -sf "$(python3 -c 'import imageio_ffmpeg as f; print(f.get_ffmpeg_exe())')" /usr/local/bin/ffmpeg; }
+          ffmpeg -version | head -1
       - name: Let the emulator use the machine's own processor
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
