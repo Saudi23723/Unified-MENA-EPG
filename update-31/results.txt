@@ -1,0 +1,6 @@
+PASS  the new version comes down while the app is open, and nothing is asked   ->   update by itself: 1.0.300 is ready, put in when the app is left
+PASS    … and it is not put in while he is in the app   ->   290 → 290
+PASS  he leaves the app: it is put in by itself   ->   290 → 300 · in front: le.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} · update by itself: 1.0.300 is ready, put in when the app is left
+PASS    … and it opens   ->   running
+PASS  switched off: the question on Home, as before   ->   asked
+PASS  a device that has not allowed it yet: the question, as before   ->   asked
