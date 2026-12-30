@@ -24,11 +24,6 @@
     <display-name lang="en">Hub Premier 6</display-name>
     <icon src="https://poster.starhubgo.com/Linear_Channels2/226_1920x1080_HTV.png?w=272" />
   </channel>
-  <programme start="20261229183000 +0000" stop="20261229192000 +0000" channel="HubPremier1.sg">
-    <title lang="en">PREMIER LEAGUE LIVE</title>
-    <desc lang="en">Matchweek 18 kicks off with a three-game Goal Rush, showing the full 90 minutes of Tottenham Hotspur against Brighton followed by the second half of Everton versus Manchester City.</desc>
-    <category lang="en">Sport</category>
-  </programme>
   <programme start="20261229192000 +0000" stop="20261229213000 +0000" channel="HubPremier1.sg">
     <title lang="en">Tottenham Hotspur v Brighton &amp; Hove Albion (MW18) (Goal Rush)</title>
     <desc lang="en">Tottenham are winless in their last four Premier League games against Brighton (D2 L2), their longest ever league run without victory against the Seagulls.</desc>
@@ -734,8 +729,9 @@
     <desc lang="en">Live match action from the latest match round of the Premier League, with insight, analysis, and reaction from our expert panel of studio guests.</desc>
     <category lang="en">Sport</category>
   </programme>
-  <programme start="20261229160000 +0000" stop="20261229192000 +0000" channel="HubPremier2.sg">
-    <title lang="en">End of Transmission</title>
+  <programme start="20270102193000 +0000" stop="20270102200000 +0000" channel="HubPremier1.sg">
+    <title lang="en">PREMIER LEAGUE LIVE</title>
+    <desc lang="en">Highlight match action from the Premier League's 2026/27 season.</desc>
     <category lang="en">Sport</category>
   </programme>
   <programme start="20261229192000 +0000" stop="20261229213000 +0000" channel="HubPremier2.sg">
@@ -1087,10 +1083,6 @@
     <category lang="en">Sport</category>
   </programme>
   <programme start="20270102170000 +0000" stop="20270102220000 +0000" channel="HubPremier3.sg">
-    <title lang="en">End of Transmission</title>
-    <category lang="en">Sport</category>
-  </programme>
-  <programme start="20261229160000 +0000" stop="20261229192000 +0000" channel="HubPremier4.sg">
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
