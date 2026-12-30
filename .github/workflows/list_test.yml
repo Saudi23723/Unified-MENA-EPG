@@ -36,6 +36,14 @@ jobs:
           - { name: "box or tablet, the reasons", key: reasons, api: 30, target: google_apis, arch: x86_64, only: "reason,board" }
           - { name: "phone, the additions", key: more, api: 33, target: google_apis, arch: x86_64, profile: pixel_6, only: "order,clock,settings,next,welcome,multi" }
           - { name: "phone, the reasons", key: reasons, api: 33, target: google_apis, arch: x86_64, profile: pixel_6, only: "reason,board" }
+          # what came on 30 December 2026: what waits behind Home's tiles, who is watching and children, the new settings; the
+          # whole app in Arabic, typing from the phone, a programme from its start, the people on a customer's other devices
+          - { name: "Android TV, the people", key: people, api: 28, target: android-tv, arch: x86, only: "home,people,extras" }
+          - { name: "Android TV, in Arabic", key: arabic, api: 28, target: android-tv, arch: x86, only: "arabic,type,start,sync" }
+          - { name: "box or tablet, the people", key: people, api: 30, target: google_apis, arch: x86_64, only: "home,people,extras" }
+          - { name: "box or tablet, in Arabic", key: arabic, api: 30, target: google_apis, arch: x86_64, only: "arabic,type,start,sync" }
+          - { name: "phone, the people", key: people, api: 33, target: google_apis, arch: x86_64, profile: pixel_6, only: "home,people,extras" }
+          - { name: "phone, in Arabic", key: arabic, api: 33, target: google_apis, arch: x86_64, profile: pixel_6, only: "arabic,type,start,sync" }
     steps:
       - uses: actions/checkout@v4
       - name: The new version

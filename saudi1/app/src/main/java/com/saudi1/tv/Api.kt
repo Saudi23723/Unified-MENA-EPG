@@ -105,17 +105,19 @@ object Api {
         epg[k]?.let { if (at - it.first < 10 * 60_000) return it.second }
         val from = now - c.archive * 86400L
         val ours = guide(c).filter { it.stop <= now && keeps(c, it.start) }; val first = ours.firstOrNull()?.start ?: now
-        var l = try {
-            NewGroups.origin()?.let { o ->
-                get("$o/player_api.php?username=${enc(Prefs.user)}&password=${enc(Prefs.pass)}&action=get_simple_data_table&stream_id=${c.id}").use { r -> parse(r.body!!.byteStream(), c.archive * 86400L) }
-            } ?: emptyList()
-        } catch (e: Exception) { emptyList() }.filter { it.stop <= first + 60 && it.stop > it.start && keeps(c, it.start) }.distinctBy { it.start }
+        var l: List<Program> = try {
+            val o = NewGroups.origin()
+            if (o == null) emptyList() else get("$o/player_api.php?username=${enc(Prefs.user)}&password=${enc(Prefs.pass)}&action=get_simple_data_table&stream_id=${c.id}").use { r -> parse(r.body!!.byteStream(), c.archive * 86400L) }
+        } catch (e: Exception) { emptyList() }
+        l = l.filter { it.stop <= first + 60 && it.stop > it.start && keeps(c, it.start) }.distinctBy { it.start }
         if (l.isEmpty()) {
             val f = Hours.f("h:mm a"); val b = ArrayList<Program>(); var h = (from + 3599) / 3600 * 3600 + 3600
             while (h + 3600 <= first + 60) { b.add(Program(h, h + 3600, f.format(java.util.Date(h * 1000)) + " – " + f.format(java.util.Date((h + 3600) * 1000)), "")); h += 3600 }
             l = b
         }
-        return (l + ours).also { epg[k] = at to it }
+        val all: List<Program> = l + ours
+        epg[k] = at to all
+        return all
     }
 
     /** "From the start" (catch-up): the programme from its beginning, from the provider's archive of the channel.
