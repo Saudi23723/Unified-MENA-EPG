@@ -81,8 +81,7 @@ object NewGroups {
             byCat.keys.take(40).joinToString(", ") { names[it] ?: it })
         if (byCat.isEmpty() && knownCats.isEmpty()) return false        // an empty answer is trouble, not "nothing new"
         val kf = keptFile(); val kt = JSONObject().also { o -> for ((id, n) in keeps) o.put(id.toString(), n) }.toString()
-        val had = if (kf.isFile) kf.readText() else "{}"; val moved = had != kt
-        if (moved || !kf.isFile) { kf.writeText(kt); keptOf = "" }
+        if (!kf.isFile || kf.readText() != kt) { kf.writeText(kt); keptOf = "" }       // known at once (Channel.archive): no list has to be built again
         // the provider's groups that hold our event / PPV channels: their names are asked again every 10 minutes
         App.prefs.edit().putString("ng_ev_" + pl(), JSONArray(evCats.toList()).toString()).apply()
         // every provider group with channels the app does not have comes in hidden, with those channels (owner, 2 Dec
@@ -102,7 +101,7 @@ object NewGroups {
         }
         val out = JSONObject().put("cats", cats).put("streams", streams).toString()
         val f = file()
-        if (f.isFile && f.readText() == out) { tell("same as before: ${order.size} hidden groups"); return moved }
+        if (f.isFile && f.readText() == out) { tell("same as before: ${order.size} hidden groups"); return false }
         tell("written: ${order.size} hidden groups")
         f.writeText(out)
         return true

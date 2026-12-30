@@ -929,7 +929,7 @@ class LiveActivity : BaseActivity() {
         epgPanel.visibility = View.VISIBLE
         epgPanel.bringToFront(); toastV.bringToFront()
         clockShow()
-        findViewById<TextView>(R.id.epgTitle).text = "${c.num}   ${c.name}"
+        findViewById<TextView>(R.id.epgTitle).raw().text = "${c.num}   ${c.name}" + if (c.archive > 0) "   ·   ↺ " + Ar.tr(if (c.archive == 1) "1 day back" else "${c.archive} days back") else ""
         guideAdapter.channel = c; guideAdapter.items = emptyList(); guideAdapter.notifyDataSetChanged()
         lifecycleScope.launch {
             val list = withContext(Dispatchers.IO) { Api.guide(c) }

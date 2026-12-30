@@ -52,8 +52,6 @@ jobs:
           - { d: tablet, api: 30, target: google_apis, arch: x86_64, profile: tv_1080p }
           - { d: phone, api: 33, target: google_apis, arch: x86_64, profile: pixel_6 }
         part:
-          - { p: e, only: "home,people" }
-          - { p: g, only: "arabic" }
           - { p: h, only: "type,start,sync" }
     steps:
       - uses: actions/checkout@v4

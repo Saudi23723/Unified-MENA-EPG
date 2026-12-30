@@ -17,8 +17,12 @@ class Group(val id: String, val name: String, val channels: MutableList<Channel>
 class Channel(
     val id: Int, val num: Int, val name: String, val logo: String, val epgId: String, val group: String,
     val url: String = "",  // own streams (Dashboard): played as they are
-    val archive: Int = 0,  // days the provider keeps of this channel (tv_archive): "From the start" plays from it
-)
+    private val listed: Int = 0,  // tv_archive of the playlist's own list
+) {
+    /** days the provider keeps of this channel: "From the start" plays from it. The playlist's own list says it, or the provider's, which
+     *  is read a moment after the lists: a channel that is on already learns it too */
+    val archive: Int get() = if (url.isNotEmpty() || id <= 0) 0 else if (listed > 0) listed else NewGroups.kept()[id] ?: 0
+}
 
 class Program(val start: Long, val stop: Long, val title: String, val desc: String) {
     fun now(t: Long = System.currentTimeMillis() / 1000) = t in start until stop
@@ -334,7 +338,6 @@ object Api {
         }
         val all = ArrayList<Channel>(8000); val ids = HashMap<Int, Channel>(8000)
         val today = NewGroups.overrides(); val evn = HashMap<Int, String>()
-        val keeps = NewGroups.kept()
         JsonReader(InputStreamReader(streams, Charsets.UTF_8)).use { j ->
             j.beginArray()
             while (j.hasNext()) {
@@ -357,7 +360,7 @@ object Api {
                 if (id == 0 || ids.containsKey(id)) continue
                 val g = map[cat] ?: map.getOrPut(cat) { Group(cat, unlisted(cat, catName)).also { order.add(it) } }
                 if (NewGroups.OUR_EVENT.containsMatchIn(g.name)) evn[id] = name.trim()
-                val ch = Channel(id, if (num > 0) num else all.size + 1, clean(today[id] ?: name), logo, epg, g.id, "", if (arch == 1) archDays.coerceAtLeast(1) else keeps[id] ?: 0)
+                val ch = Channel(id, if (num > 0) num else all.size + 1, clean(today[id] ?: name), logo, epg, g.id, "", if (arch == 1) archDays.coerceAtLeast(1) else 0)
                 ids[id] = ch; all.add(ch); g.channels.add(ch)
             }
             j.endArray()
@@ -402,7 +405,7 @@ object Api {
                         val g = map[cat] ?: continue
                         // one of the repo's own listing screens in a playlist's group (COUPANG PPV LISTING, owner, 26 Dec 2026)
                         if (screen.isNotEmpty() && eastern()) screen = screen.replace("/stream/", "/stream/dubai_")
-                        val ch = Channel(id, all.size + ++more, name.trim(), logo, epg, g.id, screen, if (screen.isEmpty()) keeps[id] ?: 0 else 0); ids[id] = ch; g.channels.add(ch)
+                        val ch = Channel(id, all.size + ++more, name.trim(), logo, epg, g.id, screen); ids[id] = ch; g.channels.add(ch)
                     }; j.endArray() }
                     // a channel shown in a second group too, at a set place (owner, 17 Nov 2026: FOX WEATHER 4th in USA)
                     "copies" -> { j.beginArray(); while (j.hasNext()) {

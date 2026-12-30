@@ -78,6 +78,7 @@ MAP = {
     "Groups of Live TV, Movies and Series": "مجموعات البث المباشر والأفلام والمسلسلات", "Could not load the groups": "تعذّر تحميل المجموعات",
     "Nothing for children here yet. Parents choose more:  Settings  ›  Profiles": "لا يوجد شيء للأطفال هنا بعد. يختار الأهل المزيد من:  الإعدادات  ›  الملفات الشخصية",
     "Or type on your phone": "أو اكتب من هاتفك",
+    "1 day back": "آخر يوم", "2 days back": "آخر يومين",
     "4K → FHD → HD by itself after repeated waits": "4K → FHD → HD تلقائياً عند تكرار التوقف", "Eye comfort Off": "راحة العين متوقفة", "Long press": "ضغطة طويلة", "ON": "مفعّل", "OFF": "متوقف",
     "episodes and movies can be kept on this device": "يمكن حفظ الحلقات والأفلام على هذا الجهاز", "resume or start over": "متابعة أو من البداية", "ten seconds after an episode ends": "بعد عشر ثوانٍ من انتهاء الحلقة",
     "the channel goes on without a stop, and the pictures glide to their size": "القناة تستمر دون توقف، والصورتان تنزلقان إلى حجمهما",
@@ -153,6 +154,7 @@ PAT = [
     # the head of the TV Guide on Android: a narrow place, the month as a number
 ] + [["^" + D + " (\\d+) " + m + "  ([\\d:]+(?: [AP]M)?)$", "$~1 $2/%d  $~3" % (i + 1)] for i, m in enumerate("Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split())] + [
     # the clock and the calendar
+    ["^(\\d+) days back$", "آخر $1 أيام"],
     ["^([\\d:]+) AM$", "$1 ص"], ["^([\\d:]+) PM$", "$1 م"], ["^([\\d:]+(?: [AP]M)?) – ([\\d:]+(?: [AP]M)?)$", "$~1 – $~2"], ["^" + D + " ([\\d:]+(?: [AP]M)?)$", "$~1 $~2"], ["^" + D + " (\\d+) " + M + "$", "$~1 $2 $~3"], ["^" + D + " (\\d+)$", "$~1 $2"],
     ["^(\\d+) " + M + " (\\d{4})$", "$1 $~2 $3"], ["^" + M + " (\\d+)$", "$2 $~1"], ["^Every day  (.+)$", "كل يوم  $~1"], ["^last (.+) " + M + " (\\d+)$", "آخر مرة $~1 $3 $~2"], ["^last (.+)$", "آخر مرة $~1"],
     # how long

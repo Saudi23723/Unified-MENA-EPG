@@ -47,7 +47,7 @@ class SearchActivity : BaseActivity() {
             hint = "Search channels, movies and series…"; setSingleLine(); textSize = 22f
             setBackgroundResource(R.drawable.edit_bg); setPadding((20 * d).toInt(), 0, (20 * d).toInt(), 0)
             imeOptions = EditorInfo.IME_ACTION_SEARCH
-            setOnEditorActionListener { _, _, _ -> hideKeyboard(); toResults(); true }
+            setOnEditorActionListener { _, _, _ -> written(); true }
         }
         col.addView(box, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (60 * d).toInt()))
         info = TextView(this).apply { textSize = 15f; setTextColor(getColor(R.color.text2)); setPadding((6 * d).toInt(), (10 * d).toInt(), 0, 0); text = "Type 3 letters or more" }
@@ -61,10 +61,16 @@ class SearchActivity : BaseActivity() {
         box.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
             override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
-            override fun afterTextChanged(s: Editable?) { query(s.toString()) }
+            override fun afterTextChanged(s: Editable?) { onward = false; query(s.toString()) }
         })
         lifecycleScope.launch(Dispatchers.IO) {
             if (Api.groups.isEmpty()) try { Api.load(cached = true) } catch (_: Exception) { }
+            // the app has only just been opened and its lists are still on the way: what is written is looked up again when they are here
+            if (Api.groups.isEmpty()) launch {
+                for (n in 0 until 20) { if (Api.groups.isNotEmpty()) break; delay(500) }
+                if (Api.groups.isEmpty()) try { Api.load(cached = false) } catch (_: Exception) { }
+                withContext(Dispatchers.Main) { if (box.text.length >= 3) query(box.text.toString()) }
+            }
             // the copy on the device at once; a fresher one replaces it when the provider answers
             val again = { lifecycleScope.launch(Dispatchers.Default) { allMovies = Vod.quick(false) ?: allMovies; allSeries = Vod.quick(true) ?: allSeries
                 index(); withContext(Dispatchers.Main) { if (box.text.length >= 3) query(box.text.toString()) } }; Unit }
@@ -90,7 +96,10 @@ class SearchActivity : BaseActivity() {
         box.requestFocus()
     }
 
-    private val phone by lazy { PhoneType(this, box) { hideKeyboard(); toResults() } }
+    private val phone by lazy { PhoneType(this, box) { written() } }
+    /** Done, on the remote's keyboard or on the phone: to the first result, as soon as there is one */
+    private var onward = false
+    private fun written() { hideKeyboard(); onward = !toResults() }
     override fun onResume() { super.onResume(); phone.watch() }
     override fun onPause() { phone.stop(); super.onPause() }
 
@@ -145,6 +154,7 @@ class SearchActivity : BaseActivity() {
             live.set(l); progs.set(pr); movies.set(m); series.set(s)
             val loading = if (allMovies == null) "   ·   movies & series still loading…" else ""
             info.text = "${l.size} channels   ·   ${pr.size} programs   ·   ${m.size} movies   ·   ${s.size} series$loading"
+            if (onward && box.hasFocus() && toResults()) onward = false
         }
     }
 

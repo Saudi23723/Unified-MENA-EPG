@@ -1185,14 +1185,16 @@ def from_the_start():
         now = time.time(); e = [x for x in provider.guide(sid)["epg_listings"] if int(x["start_timestamp"]) <= now][-1 - back]
         return time.strftime("%Y-%m-%d:%H-%M", time.gmtime(int(e["start_timestamp"]) + 10800))
     def bar():
-        """the options over the picture (OK, then down), the light moved to "From the start" when it is among the first three"""
-        full_screen(); press(OK, wait=1.4); press(DOWN, wait=1.0); out = []
-        for _ in range(3):
-            x = lit_now(); out.append(x[0] if x else "NOTHING")
-            if "From the start" in out[-1]:
+        """the options over the picture (OK, then down), the light on "From the start" when it is there"""
+        full_screen(); press(OK, wait=1.4); press(DOWN, wait=1.2); w = words()
+        if "From the start" not in w:
+            return w[:160]
+        for _ in range(14):
+            x = lit_now(); x = x[0] if x else ""
+            if "From the start" in x:
                 return "From the start"
-            press(RIGHT, wait=0.5)
-        return " · ".join(out)
+            press(RIGHT if "Search" in x or not x else LEFT, wait=0.6)
+        return "NOT REACHED: " + w[:160]
     try:
         t0 = time.time(); fresh('<int name="last_channel" value="%d" /><string name="last_group">%s</string>' % (a["stream_id"], gid)); screen("LiveActivity", wait=16)
         check("the provider's own list was asked which channels it keeps", provider.told >= 2, "%d lists" % provider.told)
@@ -1772,7 +1774,7 @@ def episodes():
 adb("wait-for-device"); print("root:", adb("root").strip()); time.sleep(6); adb("wait-for-device")
 if "uid=0" not in sh("id"):
     sys.exit("no root on this emulator image")
-sh("settings put global stay_on_while_plugged_in 7; settings put secure immersive_mode_confirmations confirmed; input keyevent 224")
+sh("settings put global stay_on_while_plugged_in 7; settings put global hide_error_dialogs 1; settings put secure immersive_mode_confirmations confirmed; input keyevent 224")
 online = lambda: any("bytes from" in sh("ping -c 1 -W 2 " + ip) for ip in ("1.1.1.1", "8.8.8.8"))
 # nothing leaves the emulator except to this machine (adb reverse, on its own loopback); Android still says there is a
 # network, so the app reads its pictures as it does at a viewer's
