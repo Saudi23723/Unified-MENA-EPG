@@ -6,7 +6,7 @@
   "use strict";
   if (window.SAUDI_ON) return;
   window.SAUDI_ON = 1;
-  var VER = "1.19", W = window, D = document, T = W.SAUDI_TEST || {};
+  var VER = "1.20", W = window, D = document, T = W.SAUDI_TEST || {};
   var SITE = T.site || "https://saudi1.1saifsaudi.workers.dev";
   var RAW = T.raw || "https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/main/";
   var DATA = T.data || "https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/xtream-data/";
@@ -344,7 +344,7 @@
     // the last channels under the band, and the guide of the channel that is on
     "#osd .lc,#osd .tl,#osd .op{display:none}#osd.strip{height:606px;background:linear-gradient(rgba(4,8,16,0),rgba(4,8,16,.9) 34%,rgba(4,8,16,.97))}#osd.strip .lc,#osd.strip .tl,#osd.strip .op{display:block}#osd .lc{position:absolute;left:96px;top:314px;font-size:25px;color:#9FB0CC}#osd .tl{position:absolute;left:96px;top:358px;width:1740px;height:180px}#osd .op{position:absolute;left:0;top:552px;width:1920px;text-align:center;font-size:23px;color:rgba(255,255,255,.62)}",
     "#osd .rt{position:absolute;top:0;width:232px;height:174px;border-radius:18px;background:rgba(255,255,255,.13);text-align:center}#osd .rt .lg{left:46px;top:14px;width:140px;height:76px}#osd .rt .lg img{max-width:140px;max-height:76px}#osd .rt .lg span{width:140px;height:76px;font-size:23px;line-height:26px}#osd .rt .a{position:absolute;left:12px;right:12px;top:98px;height:32px;line-height:32px;font-size:24px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#osd .rt .b{position:absolute;left:12px;right:12px;top:132px;height:28px;line-height:28px;font-size:20px;color:#B9C6DC;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#osd .rt.sel{background:#F4F6FB;color:#0D1A30}#osd .rt.sel .b{color:#46546E}",
-    "#egp{position:absolute;right:0;top:0;width:820px;height:1080px;background:rgba(8,14,26,.95);visibility:hidden}#egp.on{visibility:visible}#eh{position:absolute;left:40px;right:40px;top:44px;height:56px;line-height:56px;font-size:38px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#ebox{position:absolute;left:32px;top:124px;width:756px;height:712px;overflow:hidden}#ebox .row{height:80px;border-radius:14px}#ebox .tm{position:absolute;left:22px;top:0;line-height:80px;font-size:25px;color:#9FB0CC}#ebox .nm{left:212px;right:18px;top:18px;font-size:29px;font-weight:400}#ebox .row.act{background:#21406E;box-shadow:none}#ebox .row.act .nm{font-weight:700}#ebox .row.sel{background:#F2C230}#ebox .row.sel .tm{color:#4C4630}#ed{position:absolute;left:40px;right:40px;top:862px;height:180px;line-height:36px;font-size:26px;color:#C9D2E3;overflow:hidden}.eo{color:#fff;font-weight:700;margin-bottom:6px}",
+    "#egp{position:absolute;right:0;top:0;width:820px;height:1080px;background:rgba(8,14,26,.95);visibility:hidden}#egp.on{visibility:visible}#eh{position:absolute;left:40px;right:40px;top:44px;height:56px;line-height:56px;font-size:38px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#ebox{position:absolute;left:32px;top:124px;width:756px;height:712px;overflow:hidden}#ebox .row{height:80px;border-radius:14px}#ebox .tm{position:absolute;left:22px;top:0;line-height:80px;font-size:25px;color:#9FB0CC}#ebox .nm{left:212px;right:18px;top:18px;font-size:29px;font-weight:400}#ebox .row.act{background:#21406E;box-shadow:none}#ebox .row.act .nm{font-weight:700}#ebox .row.sel{background:#F2C230}#ebox .row.sel .tm{color:#4C4630}#ed{position:absolute;left:40px;right:40px;top:862px;height:180px;line-height:36px;font-size:26px;color:#C9D2E3;overflow:hidden}.eo{color:#fff;font-weight:700;margin-bottom:6px}.cu{margin-left:22px;font-size:24px;font-weight:400;color:#9FB0CC}.cu svg{vertical-align:-6px;margin-right:8px;fill:#9FB0CC}",
     // the welcome
     "@keyframes wIn{from{opacity:0}to{opacity:1}}@keyframes wUp{from{opacity:0;transform:translateY(46px)}to{opacity:1;transform:translateY(0)}}@keyframes wOut{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(1.05)}}@keyframes wBr{from{transform:scale(1)}to{transform:scale(1.13)}}@keyframes wPen{from{width:0}to{width:1420px}}@keyframes wLs{from{opacity:0;letter-spacing:44px}to{opacity:1;letter-spacing:9px}}@keyframes wPu{from{opacity:1}to{opacity:.45}}",
     "#s-home{will-change:opacity,transform}#s-home.pre{visibility:visible;opacity:.003;z-index:70;pointer-events:none}#wel{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#04060B;visibility:hidden;text-align:center}#wel.on{visibility:visible}#wel.under{z-index:-1}#wel.bye{animation:wOut .45s ease-in both}#wel .gl{position:absolute;border-radius:50%}#wg1{left:-230px;top:-345px;width:1440px;height:1440px;background:radial-gradient(circle,rgba(16,185,129,.40),rgba(16,185,129,0) 68%)}#wg2{left:864px;top:96px;width:1248px;height:1248px;background:radial-gradient(circle,rgba(59,130,246,.34),rgba(59,130,246,0) 68%)}#wel.on #wg1{animation:wBr 3.4s ease-in-out infinite alternate}#wel.on #wg2{animation:wBr 4s ease-in-out infinite alternate}",
@@ -587,8 +587,8 @@
     var now = Date.now(), mine = {}, kill = [], m; if (!force && now - (Number(LS.get("tidy_t")) || 0) < 86400000 || !st.lists.length) return; LS.set("tidy_t", String(now));
     st.lists.forEach(function (p) { mine[p.name] = 1; });
     RS.keys().forEach(function (k) { m = /^(?:ng_t|ng_o|ng_origin|hist|way|zap|group|vcat|vt|vc|vat|wide|wnew)_([a-z0-9]+)(?:_[ms])?$/.exec(k.replace(UID, "")); if (/^err_/.test(k) || m && !mine[m[1]]) kill.push(k); });
-    kill.forEach(RS.del); DB.keys(function (a) { a.forEach(function (q) { var w = /^(?:fresh|vl)_([a-z0-9]+)/.exec(q); if (w && !mine[w[1]]) DB.del(q); }); });
-    if (cur !== "live") { G.got = {}; G.n = 0; } if (cur !== "vod" && cur !== "info") V.items = {}; if (force) { Lib.old(); G.map = {}; kept = {}; keptN = 0; }
+    kill.forEach(RS.del); DB.keys(function (a) { a.forEach(function (q) { var w = /^(?:fresh|vl|kept)_([a-z0-9]+)/.exec(q); if (w && !mine[w[1]]) DB.del(q); }); });
+    if (cur !== "live" && cur !== "gd" && cur !== "find" && cur !== "film") { G.got = {}; G.n = 0; } if (cur !== "vod" && cur !== "info") V.items = {}; if (force) { Lib.old(); G.map = {}; kept = {}; keptN = 0; }
   }
 
   // ------------------------------------------------------------------ the provider's groups the playlist does not have
@@ -923,9 +923,9 @@
       if (G.map[mk]) file(G.map[mk]); else get(DATA + "map/" + pl + "/" + b + ".json", function (m) { G.map[mk] = m; file(m); }, function () { file(null); }, 15000);
     })(G.q.shift());
   }
-  function parse(v, c) {
+  function parse(v, c, back) {
     var a = (v && v.epg_listings) || [], t = Date.now() / 1000, out = [];
-    for (var i = 0; i < a.length; i++) { var s = Number(a[i].start_timestamp), e = Number(a[i].stop_timestamp); if (s && e > t - (Old.days(c) ? 10800 : 3600) && s < t + 36 * 3600) out.push({ s: s, e: e, a: a[i].title, b: a[i].description }); }
+    for (var i = 0; i < a.length; i++) { var s = Number(a[i].start_timestamp), e = Number(a[i].stop_timestamp); if (s && e > t - (back || (Old.days(c) ? 10800 : 3600)) && s < t + 36 * 3600) out.push({ s: s, e: e, a: a[i].title, b: a[i].description }); }
     out.sort(function (x, y) { return x.s - y.s; });
     // a round-the-clock channel under another channel's name takes its own
     if (out.length && out.every(function (p) { return /^\s*(program\s*)?24\s*\/\s*7\s*$/i.test(text(p, "b")); })) {
@@ -1847,7 +1847,7 @@
     osdOff(); MV.ready(); var c = L.playing, q = c.id > 0 ? qualities(c).length : 0;
     var a = [{ i: isFav(c.id) ? "star" : "star0", t: isFav(c.id) ? "In Favorites" : "Add to Favorites", v: isFav(c.id) ? "\u2713" : "", d: "fav" }, { i: "clock", t: "Last channels", d: "last" }, { i: "search", t: "Search", d: "find" }].concat(Old.now(c) ? [{ i: "back2", t: "From the start", d: "old" }] : [], MV.can() ? [{ i: "two", t: "Multiview", d: "two" }] : [], [{ i: "frame", t: "Picture", v: PIC[Player.mode()], d: "mode" }, { i: "sound", t: "Audio", v: trackNow("AUDIO"), d: "AUDIO" }, { i: "subs", t: "Subtitles", v: trackNow("TEXT"), d: "TEXT" }]);
     if (q > 1) a.push({ i: "hq", t: "Quality", v: String(q), d: "q" });
-    a.push({ i: "moon", t: "Sleep timer", v: sleepLeft(), d: "sleep" }, { i: "eye", t: "Night mode", d: "night" }, { i: "guide", t: "Guide of this channel", d: "egp" }, { i: "guide", t: "TV Guide", d: "gd" }, { i: "list", t: "Channels", d: "list" }, { i: "info", t: "Info", d: "info" }, { i: "reload", t: "Try this channel again", d: "again" });
+    a.push({ i: "moon", t: "Sleep timer", v: sleepLeft(), d: "sleep" }, { i: "eye", t: "Night mode", d: "night" }, { i: "guide", t: "Guide of this channel", v: Old.days(c) ? Old.said(c) : "", d: "egp" }, { i: "guide", t: "TV Guide", d: "gd" }, { i: "list", t: "Channels", d: "list" }, { i: "info", t: "Info", d: "info" }, { i: "reload", t: "Try this channel again", d: "again" });
     menu(c.name, a, function (m) {
       M.rk = M.list.sel;
       if (m.d === "AUDIO" || m.d === "TEXT") trackMenu(m.d); else if (m.d === "mode") modeMenu(); else if (m.d === "q") qualityMenu(); else if (m.d === "night") nightMenu(); else if (m.d === "sleep") sleepMenu(); else if (m.d === "info") infoMenu("Info"); else if (m.d === "two") MV.open(L.playing);
@@ -1928,12 +1928,17 @@
   // the guide of the channel that is on (as on Android: the right arrow over the picture)
   var E = { l: null };
   function openEgp() {
-    var c = L.playing; if (!c) return; osdOff(); on(S.egp, "on", true); S.eh.innerHTML = c.num + "&nbsp;&nbsp;&nbsp;" + nice(c.name); S.ed.textContent = tr("Loading\u2026");
+    var c = L.playing; if (!c) return; osdOff(); on(S.egp, "on", true); S.eh.innerHTML = c.num + "&nbsp;&nbsp;&nbsp;" + nice(c.name) + (Old.days(c) ? '<span class="cu">' + icon("back2", 30) + "<bdi>" + tr(Old.said(c)) + "</bdi></span>" : ""); S.ed.textContent = tr("Loading\u2026");
     if (!E.l) E.l = new List(S.ebox, 88, 8, function (e) { e.tm = el("div", "tm", e); e.nm = el("div", "nm", e); e.nm.setAttribute("data-raw", "1"); }, function (e, p, k, sel) { on(e, "act", k === E.now); e.tm.textContent = p.w; e.nm.textContent = p.t; e.nm.setAttribute("dir", way(p.t)); if (sel) S.ed.innerHTML = (p.p ? '<div class="eo" dir="auto">' + esc(tr("OK: watch it from the start")) + "</div>" : "") + esc(p.d); }, 1);
     E.l.set([], 0); guide(c, function (a) {
       if (L.playing !== c || !S.egp.classList.contains("on")) return; var t = Date.now() / 1000, day = new Date().getDate(), D3 = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-      var k = 0, l = a.filter(function (p) { return p.e > t || Old.can(c, p); }).map(function (p) { var d = new Date(p.s * 1000), old = Old.can(c, p); return { w: (d.getDate() !== day ? D3[d.getDay()] + "  " : "") + hma(p.s), t: text(p, "a"), d: text(p, "b"), s: p.s, p: old ? p : null, e: p.e }; });
+      function line(p) { var d = new Date(p.s * 1000), old = Old.can(c, p); return { w: (d.getDate() !== day ? D3[d.getDay()] + "  " : "") + hma(p.s), t: text(p, "a"), d: text(p, "b"), s: p.s, p: old ? p : null, e: p.e }; }
+      var k = 0, l = a.filter(function (p) { return p.e > t || Old.can(c, p); }).map(line);
       E.now = -1; l.forEach(function (p, i) { if (p.s <= t && p.e > t) E.now = k = i; else if (p.e <= t) k = Math.min(i + 1, l.length - 1); }); E.l.set(l, k); if (!l.length) S.ed.textContent = tr("No guide for this channel");
+      if (Old.days(c)) Old.past(c, function (o) {
+        if (L.playing !== c || !S.egp.classList.contains("on") || !o.length) return; var was = E.l.at(), on = l.filter(function (p) { return p.e > t; }), n = o.length, s = n;
+        l = o.map(line).concat(on); E.now = on.length && on[0].s <= t ? n : -1; if (was) l.forEach(function (p, i) { if (p.s === was.s) s = i; }); E.l.set(l, clamp(s, 0, l.length - 1));
+      });
     });
   }
   function egpOff() { on(S.egp, "on", false); }
@@ -2883,6 +2888,7 @@
   var Old = {
     z: null,
     days: function (c) { return c && c.id > 0 && !c.url && st.kept && st.kept.pl === pn() ? Number(st.kept.d[c.id]) || 0 : 0; },
+    said: function (c) { var d = this.days(c); return d + (d === 1 ? " day back" : " days back"); },
     can: function (c, p) { var d = this.days(c), t = Date.now() / 1000; return !!(d && p && !p.none && p.s < t - 30 && p.s > t - d * 86400); },
     /** the programme that is on now, when it can be seen from its start */
     now: function (c) { var l = this.days(c) ? gdList(c) : null, i = l ? nowOf(l) : -1; return i >= 0 && this.can(c, l[i]) ? l[i] : null; },
@@ -2894,13 +2900,24 @@
         me.z = { k: k, v: z }; cb(z);
       }, function () { cb(0); }, 12000);
     },
+    /** what the channel showed in the days the provider keeps: from the provider's own guide of it (ours begins a few hours ago);
+     *  where it has none, one line for each hour. Oldest first */
+    past: function (c, cb) {
+      var me = this, k = pn() + "/" + c.id, d = me.days(c), pl = st.pl; if (!d) { cb([]); return; } if (me.pk === k && Date.now() - me.pt < 600000) { cb(me.pl); return; }
+      function end(l) {
+        var t = Date.now() / 1000, ours = (gdList(c) || []).filter(function (p) { return p.e <= t && me.can(c, p); }), first = ours.length ? ours[0].s : t, h; l = l.filter(function (p) { return p.e <= first + 60 && me.can(c, p); });
+        if (!l.length) for (h = Math.ceil((t - d * 86400) / 3600) * 3600 + 3600; h + 3600 <= first + 60; h += 3600) l.push({ s: h, e: h + 3600, at: tr(hma(h) + " \u2013 " + hma(h + 3600)), bt: "" });
+        l = l.concat(ours); me.pk = k; me.pt = Date.now(); me.pl = l; cb(l);
+      }
+      Fresh.origin(function (o) { if (!o || pl !== st.pl) { if (pl === st.pl) end([]); return; } get(o + "/player_api.php?username=" + encodeURIComponent(pl.user) + "&password=" + encodeURIComponent(pl.pass) + "&action=get_simple_data_table&stream_id=" + c.id, function (v) { var l = []; try { l = parse(v, c, d * 86400); } catch (e) { } end(l); }, function () { end([]); }, 15000); });
+    },
     play: function (c, p, back) {
       var me = this, pl = st.pl, from = cur; toast("Loading\u2026", 15000);
       Fresh.origin(function (o) {
         if (!o) { toast("The provider keeps no copy of this programme"); return; }
         me.zone(o, function (z) {
           if (pl !== st.pl || cur !== from) return; S.toast.style.visibility = "hidden"; egpOff(); osdOff(); menuOff();
-          var m = Math.ceil((Math.max(p.e, Date.now() / 1000) - p.s) / 60) + 5, w = new Date((Math.floor(p.s / 60) * 60 + z) * 1000).toISOString(), t = text(p, "a"),
+          var t1 = Date.now() / 1000, m = Math.ceil(((p.e <= t1 ? p.e + 600 : t1 + 300) - p.s) / 60), w = new Date((Math.floor(p.s / 60) * 60 + z) * 1000).toISOString(), t = text(p, "a"),
             b = o + "/timeshift/" + encodeURIComponent(pl.user) + "/" + encodeURIComponent(pl.pass) + "/" + clamp(m, 5, 600) + "/" + w.slice(0, 10) + ":" + w.slice(11, 13) + "-" + w.slice(14, 16) + "/" + c.id;
           Player.stop(); if (from === "live") L.playing = null;
           film({ k: "a" + c.id, id: c.id, t: c.name + " \u00B7 " + t, n: c.name + " \u00B7 " + t, nm: t, se: short(c.name), p: "", kind: "live", old: { c: c, back: back }, u: [b + ".m3u8", b + ".ts"] }, 0, true);
@@ -3320,6 +3337,6 @@
     activate(); if (st.lists.length) post("/api/ping", { code: code(), off: false });
     W.SAUDI_OK = 1;   // the app keeps this copy (samsung/boot.js takes its own one when this did not come)
   }
-  if (T.expose) T.expose({ Old: Old, openEgp: openEgp, openGuide: openGuide, Phone: Phone, ask: ask, AR: AR, tr: tr, Who: Who, kidGroup: kidGroup, kidChan: kidChan, openWho: openWho, LS: LS, RS: RS, groupsNow: groupsNow, openGroups: openGroups, MV: MV, Why: Why, GD: GD, FD: FD, Rem: Rem, Pin: Pin, Slow: Slow, Keep: Keep, Days: Days, Sleep: Sleep, qualities: qualities, tune: tune, gdAt: gdAt, openFind: openFind, openSet: openSet, Stall: Stall, Lib: Lib, filmMenu: filmMenu, SP: SP, spChannels: spChannels, baseIndex: baseIndex, matchesOf: matchesOf, pacific: pacific, drawGrid: drawGrid, relist: relist, grab: function () { return F.scrub; }, Pix: Pix, M: M, Y: Y, done: done, at: at, rowsDraw: rowsDraw, openVod: openVod, home: home, tidyUp: tidyUp, WL: WL, O: O, E: E, hist: hist, Arr: Arr, X: X, Fresh: Fresh, DB: DB, Sync: Sync, B: B, Z: Z, places: places, favs: favs, st: st, Zap: Zap, H: H, liveUrls: liveUrls, L: L, V: V, I: I, F: F, G: G, Player: Player, nice: nice, flat: flat, sha: sha, cur: function () { return cur; } });
+  if (T.expose) T.expose({ Old: Old, flip: flip, openEgp: openEgp, openGuide: openGuide, Phone: Phone, ask: ask, AR: AR, tr: tr, Who: Who, kidGroup: kidGroup, kidChan: kidChan, openWho: openWho, LS: LS, RS: RS, groupsNow: groupsNow, openGroups: openGroups, MV: MV, Why: Why, GD: GD, FD: FD, Rem: Rem, Pin: Pin, Slow: Slow, Keep: Keep, Days: Days, Sleep: Sleep, qualities: qualities, tune: tune, gdAt: gdAt, openFind: openFind, openSet: openSet, Stall: Stall, Lib: Lib, filmMenu: filmMenu, SP: SP, spChannels: spChannels, baseIndex: baseIndex, matchesOf: matchesOf, pacific: pacific, drawGrid: drawGrid, relist: relist, grab: function () { return F.scrub; }, Pix: Pix, M: M, Y: Y, done: done, at: at, rowsDraw: rowsDraw, openVod: openVod, home: home, tidyUp: tidyUp, WL: WL, O: O, E: E, hist: hist, Arr: Arr, X: X, Fresh: Fresh, DB: DB, Sync: Sync, B: B, Z: Z, places: places, favs: favs, st: st, Zap: Zap, H: H, liveUrls: liveUrls, L: L, V: V, I: I, F: F, G: G, Player: Player, nice: nice, flat: flat, sha: sha, cur: function () { return cur; } });
   if (D.body) start(); else D.addEventListener("DOMContentLoaded", start);
 })();
