@@ -2424,13 +2424,20 @@ def publish_all(events: list[dict], everything: list[dict],
         if day in by_day:
             by_day[day].append(event)
 
+    from match_board import without_repeats
+
     # A day with more matches than a screen holds is drawn over as many
     # boards as it takes, numbered straight through, so the slideshow runs
     # them in order without knowing anything about days.
     board_no = 0
     per_day: list[int] = []
     for day in days:
-        events_today = by_day[day]
+        # one match once, BEFORE the day is cut into pages: a page only ever
+        # compared its own rows, and Newcastle - Nottingham closed one page
+        # while Newcastle United - Nottingham Forest opened the next
+        events_today = without_repeats(
+            [dict(event, channels=list(event.get("channels") or []))
+             for event in by_day[day]])
         chunks = [events_today[at:at + MAX_ON_BOARD]
                   for at in range(0, len(events_today), MAX_ON_BOARD)] or [[]]
         first_board = None
