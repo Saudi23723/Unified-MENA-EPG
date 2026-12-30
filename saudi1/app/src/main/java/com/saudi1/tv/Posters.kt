@@ -18,10 +18,13 @@ object Posters : Interceptor {
         val w = SIZES.firstOrNull { it >= px } ?: return null
         return if (w >= has) null else u.replaceRange(m.range, "/t/p/w$w/")
     }
+    /** six smaller ones that did not come while the list's own did, and not one that came: they are not asked for again */
+    @Volatile private var good = 0; @Volatile private var bad = 0
     override suspend fun intercept(chain: Interceptor.Chain): ImageResult {
         val r = chain.request; val u = r.data as? String; val px = (chain.size.width as? Dimension.Pixels)?.px ?: 0
-        val s = (if (u != null && px > 0) small(u, px) else null) ?: return chain.proceed(r)
+        val s = (if (u != null && px > 0 && (good > 0 || bad < 6)) small(u, px) else null) ?: return chain.proceed(r)
         val x = chain.proceed(r.newBuilder().data(s).build())
-        return if (x is ErrorResult) chain.proceed(r) else x
+        if (x !is ErrorResult) { good++; return x }
+        return chain.proceed(r).also { if (it !is ErrorResult) bad++ }
     }
 }
