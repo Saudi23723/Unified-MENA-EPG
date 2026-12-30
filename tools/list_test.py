@@ -1227,6 +1227,18 @@ def typed_on_the_phone():
         provider.typing = False
 
 
+def two_at_once():
+    """Search opened while Live TV is still loading for the first time: the lists are asked for once, and what is written is found"""
+    lists = lambda since: [x[0] for x in provider.asked if x[0] >= since and x[1] == "/player_api.php?get_live_streams"]
+    provider.wait = 20.0
+    try:
+        t0 = time.time(); fresh(); screen("LiveActivity", wait=1.5); screen("SearchActivity", wait=3.0); sh("input text nbc"); w = wait_words(r"[1-9]\d* channels", 70); shot("twice"); q = lists(t0); n = sum(x < q[0] + 19 for x in q) if q else 0
+        check("Search beside a Live TV that is still loading: found, and the lists were asked for once", w and n == 1, "asked %d times · %s" % (n, (w or words())[:160]))
+        left = sh("ls /data/data/%s/files | grep -c '^live_streams.*tmp$'" % PKG).strip(); check("  … and nothing half loaded is left behind", left == "0", left)
+    finally:
+        provider.wait = 0.0
+
+
 def start_bar():
     """the options over the picture (OK, then down), the light on "From the start" when it is there"""
     if visible("browse") == "V":
@@ -1268,6 +1280,13 @@ def the_whole_programme():
                 return q[0] if q else ""
             time.sleep(1.0)
         return ""
+    def right(old):
+        """▶ once, and the address asked for because of it (a phone's own Android keeps the first key for itself)"""
+        for _ in range(3):
+            t = time.time(); sh("input keyevent 22"); x = next_one(t, old, 5)
+            if x:
+                return x
+        return ""
     try:
         provider.behind = 5; now = int(time.time()) // 60 * 60; provider.grid = (now - 720) % 1800
         fresh('<int name="last_channel" value="%d" /><string name="last_group">%s</string>' % (sid, gid)); screen("LiveActivity", wait=16)
@@ -1293,12 +1312,9 @@ def the_whole_programme():
         if top() == "PlayerActivity":
             sh("input keyevent 4"); time.sleep(1.5)
         # a copy that cannot be jumped in: asked for from there, never from the beginning again
-        provider.sick.pop("timeshift"); provider.ranges = False; s0, t0 = late(12); q = shifts(t0); t1 = time.time(); sh("input keyevent 22"); x = next_one(t1, q, 6)
-        if not x:       # (a phone's own Android keeps the first key for itself)
-            sh("input keyevent 22"); x = next_one(t1, q, 9)
-        time.sleep(6); mv = moving(); shot("whole_5_jump")
+        provider.sick.pop("timeshift"); provider.ranges = False; s0, t0 = late(12); q = shifts(t0); x = right(q); time.sleep(6); mv = moving(); shot("whole_5_jump")
         check("a copy without parts: a jump asks for it from the next minute", x and began(x) == s0 + 60 and mv > 0.002 and top() == "PlayerActivity", "%s · %.4f · %s" % (x, mv, top()))
-        screen("LiveActivity", wait=3); s0, t0 = late(12); t1 = time.time(); q = shifts(t0); sh("input keyevent 22"); x = next_one(t1, q, 9); time.sleep(3); t2 = time.time(); sh("input keyevent 21"); time.sleep(7); q = shifts(t2); mv = moving(); shot("whole_6_back")
+        screen("LiveActivity", wait=3); s0, t0 = late(12); q = shifts(t0); x = right(q); time.sleep(3); t2 = time.time(); sh("input keyevent 21"); time.sleep(7); q = shifts(t2); mv = moving(); shot("whole_6_back")
         check("  … and back over the edge of that piece: the minute before it", x and began(x) == s0 + 60 and q and began(q[-1]) == s0 and mv > 0.002, "%s · %s · %.4f" % (x, q[:2], mv))
     finally:
         provider.keeps = set(); provider.sick.pop("timeshift", None); provider.behind = None; provider.ranges = True; provider.grid = 0
@@ -1995,7 +2011,7 @@ LISTS = (("live", live_list), ("end", live_end), ("changed", changed_behind), ("
          # what came on 29 December 2026
          ("order", order_of_favorites), ("clock", place_of_the_clock), ("reason", reason), ("board", own_time), ("multi", two_at_once), ("next", next_line), ("welcome", the_welcome), ("settings", the_switches),
          # what came on 30 December 2026
-         ("home", home_lines), ("people", who_is_watching), ("extras", the_extras), ("arabic", in_arabic), ("type", typed_on_the_phone), ("start", from_the_start), ("sync", shared_with_others), ("posters", smaller_posters), ("whole", the_whole_programme))
+         ("home", home_lines), ("people", who_is_watching), ("extras", the_extras), ("arabic", in_arabic), ("type", typed_on_the_phone), ("start", from_the_start), ("sync", shared_with_others), ("posters", smaller_posters), ("whole", the_whole_programme), ("twice", two_at_once))
 
 
 def run(key, f):
@@ -2011,7 +2027,7 @@ def run(key, f):
     c = crashed()
     if c and key not in ("swapped", "favorites"):
         check(key + ": no crash", False, " ".join(c.split())[:500])
-    (OUT / ("log_%s.txt" % key)).write_text(sh("logcat -d -t 400 SAUDI:V AndroidRuntime:E '*:S'"), "utf-8", errors="replace")
+    (OUT / ("log_%s.txt" % key)).write_text(sh("logcat -d SAUDI:V AndroidRuntime:E '*:S' | tail -400"), "utf-8", errors="replace")
     mine = results[before:]; del results[before:]
     return mine
 

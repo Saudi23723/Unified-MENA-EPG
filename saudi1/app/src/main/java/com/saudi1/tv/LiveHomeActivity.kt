@@ -316,7 +316,7 @@ class LiveHomeActivity : BaseActivity() {
         if (!quranOn() || quranJob?.isActive == true) return
         quranJob = lifecycleScope.launch {
             val ch = withContext(Dispatchers.IO) {
-                if (Api.byId.isEmpty()) try { Api.load(true) || Api.load(false) } catch (e: Exception) { }
+                if (Api.byId.isEmpty()) Api.ready()
                 findQuran()
             } ?: return@launch
             var stuck = 0

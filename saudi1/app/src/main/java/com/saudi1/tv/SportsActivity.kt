@@ -103,7 +103,7 @@ class SportsActivity : BaseActivity() {
 
     private fun load() = lifecycleScope.launch {
         val found = withContext(Dispatchers.IO) {
-            if (Api.groups.isEmpty()) try { Api.load(cached = true) } catch (_: Exception) { }
+            if (Api.groups.isEmpty()) Api.ready()
             val rows = try { sportsListings() } catch (e: Exception) { emptyList() }
             val all = (Api.groups.firstOrNull { it.id == Api.ALL }?.channels ?: emptyList()).filter { it.id > 0 }.groupBy { key(it.name) }
             val now = System.currentTimeMillis() / 1000

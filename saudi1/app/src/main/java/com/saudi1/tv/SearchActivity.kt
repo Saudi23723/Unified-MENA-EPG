@@ -64,13 +64,8 @@ class SearchActivity : BaseActivity() {
             override fun afterTextChanged(s: Editable?) { onward = false; query(s.toString()) }
         })
         lifecycleScope.launch(Dispatchers.IO) {
-            if (Api.groups.isEmpty()) try { Api.load(cached = true) } catch (_: Exception) { }
             // the app has only just been opened and its lists are still on the way: what is written is looked up again when they are here
-            if (Api.groups.isEmpty()) launch {
-                for (n in 0 until 20) { if (Api.groups.isNotEmpty()) break; delay(500) }
-                if (Api.groups.isEmpty()) try { Api.load(cached = false) } catch (_: Exception) { }
-                withContext(Dispatchers.Main) { if (box.text.length >= 3) query(box.text.toString()) }
-            }
+            if (Api.groups.isEmpty()) launch { Api.ready(); withContext(Dispatchers.Main) { if (box.text.length >= 3) query(box.text.toString()) } }
             // the copy on the device at once; a fresher one replaces it when the provider answers
             val again = { lifecycleScope.launch(Dispatchers.Default) { allMovies = Vod.quick(false) ?: allMovies; allSeries = Vod.quick(true) ?: allSeries
                 index(); withContext(Dispatchers.Main) { if (box.text.length >= 3) query(box.text.toString()) } }; Unit }

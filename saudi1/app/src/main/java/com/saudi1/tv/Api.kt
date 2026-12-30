@@ -186,6 +186,8 @@ object Api {
     }
 
     private fun cache(name: String) = File(App.app.filesDir, name)
+    /** a file replaced in one go: whoever is reading it goes on reading the one of before */
+    private fun File.put(b: ByteArray) { val t = File("$path.${Thread.currentThread().id}.new"); t.writeBytes(b); if (!t.renameTo(this)) { writeBytes(b); t.delete() } }
 
     /** the owner's arrangement and hidden groups of this playlist (from the repo), saved on the device */
     private fun ownerFiles() {
@@ -194,7 +196,7 @@ object Api {
             val pl = Prefs.playlist
             if (pl.isNotEmpty()) get("https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/main/xtream/$pl/owner_arrange.json").use { r ->
                 val b = r.body?.bytes()
-                if (r.isSuccessful && b != null && b.size > 20) { val f = Arrange.defFile(pl); if (!(f.isFile && f.readBytes().contentEquals(b))) f.writeBytes(b) }
+                if (r.isSuccessful && b != null && b.size > 20) { val f = Arrange.defFile(pl); if (!(f.isFile && f.readBytes().contentEquals(b))) f.put(b) }
                 else if (r.code == 404) Arrange.defFile(pl).delete()
                 Unit
             }
@@ -208,7 +210,7 @@ object Api {
                 // a list that comes short (26 Dec 2026: 268 of 429 groups for a few minutes) does not take the place of the
                 // full one the device has, for three days
                 val short = b != null && f.isFile && b.size < f.length() * 3 / 4 && System.currentTimeMillis() - f.lastModified() < 3 * 86_400_000L
-                if (b != null && b.size > 20 && !short) f.writeBytes(b)
+                if (b != null && b.size > 20 && !short) f.put(b)
                 Unit
             }
         } catch (e: Exception) { }
@@ -233,25 +235,45 @@ object Api {
         else get("https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/main/xtream/$pl/$file").use { it.body!!.bytes() }
     } catch (e: Exception) { null }
 
+    private val coming = java.util.concurrent.atomic.AtomicInteger()        // loads from the server that are under way
+    private fun login1() = Prefs.server + "|" + Prefs.user
+    /** The lists are there: from the copy on the device, from the load that another screen has under way, or from the server.
+     *  (30 Dec 2026: Search opened while Live TV was still loading for the first time asked a second time, both wrote into one file, and
+     *  nothing was found.) Not on the main thread. */
+    fun ready(): Boolean {
+        if (built.isEmpty()) try { load(cached = true) } catch (_: Exception) { }
+        var n = 0; while (built.isEmpty() && coming.get() > 0 && n++ < 240) Thread.sleep(250)
+        if (built.isEmpty()) try { load(cached = false) } catch (_: Exception) { }
+        return built.isNotEmpty()
+    }
+
     /** Load the lists: from the copy on the TV when [cached] (instant start), else from the server (and save it). */
     fun load(cached: Boolean): Boolean {
         val cf = cache("live_categories.json"); val sf = cache("live_streams.json")
-        if (cached) {
+        if (cached) synchronized(this) {
             if (!cf.exists() || !sf.exists()) return false
             // a copy saved while the groups came empty (every group "Other") is put right before it shows
-            if (!hasGroups(cf.readBytes())) (packed() ?: ownList("live_categories.json")?.takeIf { hasGroups(it) })?.let { cf.writeBytes(it) }
+            if (!hasGroups(cf.readBytes())) (packed() ?: ownList("live_categories.json")?.takeIf { hasGroups(it) })?.let { cf.put(it) }
             build(cf.inputStream(), sf.inputStream())
             return true
         }
+        // each load has a file of its own; what a stopped app left behind goes
+        App.app.filesDir.listFiles { f -> f.name.startsWith("live_streams") && f.name.endsWith(".tmp") && System.currentTimeMillis() - f.lastModified() > 600_000 }?.forEach { it.delete() }
+        val tmp = cache("live_streams_${System.nanoTime()}.tmp"); coming.incrementAndGet()
+        try { return fetch(cf, sf, tmp) } finally { coming.decrementAndGet(); tmp.delete() }
+    }
+    private fun fetch(cf: File, sf: File, tmp: File): Boolean {
+        val who = login1()
         // the groups and the owner's arrangement are asked at the same time as the channels, not one after another
         var cats: ByteArray? = null; var catsErr: Exception? = null
         val catsT = Thread { try { cats = get(url("get_live_categories")).use { it.body!!.bytes() } } catch (e: Exception) { catsErr = e } }.apply { start() }
+        // (the owner's files: a device that has them already does not wait for GitHub when it is slow, they count at the next load)
+        val has = Arrange.defFile(Prefs.playlist).isFile || cache("hidden_live_${Prefs.playlist}.json").isFile
         val extrasT = Thread { ownerFiles() }.apply { start() }
-        val tmp = cache("live_streams.tmp")
         var strErr: Exception? = null
         try { get(url("get_live_streams")).use { r -> tmp.outputStream().use { o -> r.body!!.byteStream().copyTo(o) } } }
         catch (e: Exception) { strErr = e; tmp.delete() }
-        finally { catsT.join(); extrasT.join() }
+        finally { catsT.join(); extrasT.join(if (has) 4_000 else 12_000) }
         // the relay answers "fine" with an empty list when GitHub refuses it for a while (Argon, owner, 24 Dec 2026:
         // every group became "Other" and Reload failed): the list is then read from GitHub by the device itself, and an
         // empty list of groups is never kept over a good one
@@ -265,11 +287,15 @@ object Api {
         // a server that answers with no channels (relay / provider trouble) must not wipe the lists already on the TV
         if (tmp.length() < 50) {
             tmp.delete()
-            if (cf.exists() && sf.exists()) { if (!hasGroups(cf.readBytes())) cf.writeBytes(c); build(cf.inputStream(), sf.inputStream()) }
+            if (cf.exists() && sf.exists()) synchronized(this) { if (!hasGroups(cf.readBytes())) cf.put(c); build(cf.inputStream(), sf.inputStream()) }
             return false
         }
-        build(c.inputStream(), tmp.inputStream())
-        cf.writeBytes(c); tmp.renameTo(sf)
+        synchronized(this) {
+            if (who != login1()) return false       // another playlist was picked while this one was on its way
+            build(c.inputStream(), tmp.inputStream())
+            if (who != login1()) { groups = emptyList(); byId = emptyMap(); return false }
+            cf.put(c); tmp.renameTo(sf)
+        }
         // the provider's own list, asked now and then like TiviMate: groups the app does not have come in hidden, at the end
         val probe = built.firstOrNull { it.id == ALL }?.channels?.firstOrNull { it.id > 0 }?.id
         // what the playlist itself carries: the new groups' own channels are not "known" (else they would count as
