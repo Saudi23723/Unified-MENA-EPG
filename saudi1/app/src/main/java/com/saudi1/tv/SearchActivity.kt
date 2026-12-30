@@ -64,13 +64,8 @@ class SearchActivity : BaseActivity() {
             override fun afterTextChanged(s: Editable?) { onward = false; query(s.toString()) }
         })
         lifecycleScope.launch(Dispatchers.IO) {
-            if (Api.groups.isEmpty()) try { Api.load(cached = true) } catch (_: Exception) { }
             // the app has only just been opened and its lists are still on the way: what is written is looked up again when they are here
-            if (Api.groups.isEmpty()) launch {
-                for (n in 0 until 20) { if (Api.groups.isNotEmpty()) break; delay(500) }
-                if (Api.groups.isEmpty()) try { Api.load(cached = false) } catch (_: Exception) { }
-                withContext(Dispatchers.Main) { if (box.text.length >= 3) query(box.text.toString()) }
-            }
+            if (Api.groups.isEmpty()) launch { Api.ready(); withContext(Dispatchers.Main) { if (box.text.length >= 3) query(box.text.toString()) } }
             // the copy on the device at once; a fresher one replaces it when the provider answers
             val again = { lifecycleScope.launch(Dispatchers.Default) { allMovies = Vod.quick(false) ?: allMovies; allSeries = Vod.quick(true) ?: allSeries
                 index(); withContext(Dispatchers.Main) { if (box.text.length >= 3) query(box.text.toString()) } }; Unit }
@@ -97,9 +92,10 @@ class SearchActivity : BaseActivity() {
     }
 
     private val phone by lazy { PhoneType(this, box) { written() } }
-    /** Done, on the remote's keyboard or on the phone: to the first result, as soon as there is one */
+    /** Done, on the remote's keyboard or on the phone: to the first result, as soon as there is one; what is on the screen while the
+     *  last letters are still being looked up belongs to the words of before */
     private var onward = false
-    private fun written() { hideKeyboard(); onward = !toResults() }
+    private fun written() { hideKeyboard(); onward = job?.isActive == true || !toResults() }
     override fun onResume() { super.onResume(); phone.watch() }
     override fun onPause() { phone.stop(); super.onPause() }
 

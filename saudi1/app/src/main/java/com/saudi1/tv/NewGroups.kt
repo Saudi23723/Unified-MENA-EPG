@@ -220,5 +220,7 @@ object NewGroups {
 
     /** a channel's name without the provider's marks ("ⓧ", "[1080p]") */
     private fun chan(n: String) = n.replace(Regex("[\\u24e7\\u00a7]"), "").replace(Regex("\\s*\\[(\\d{3,4}p|4K|UHD|FHD|HD|SD)]\\s*$", RegexOption.IGNORE_CASE), "")
-        .replace(Regex("\\s+"), " ").trim()
+        .replace(Regex("\\s+"), " ").trim().let { t -> t.replace(AR, "").takeIf { it.length > 1 } ?: t }
+    /** "AR: AL ARABY" -> "AL ARABY" (owner, 28 Dec 2026: "without AR:, all of them") */
+    private val AR = Regex("^\\|?\\s*AR\\s*(?:[|:▎]|-(?=\\s))\\s*\\|?\\s*")
 }

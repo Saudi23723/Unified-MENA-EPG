@@ -296,10 +296,7 @@ class LiveActivity : BaseActivity() {
 
     private suspend fun start() {
         Handover.coming = false
-        if (Api.groups.isEmpty()) withContext(Dispatchers.IO) {
-            try { Api.load(cached = true) } catch (_: Exception) { }
-            if (Api.groups.isEmpty()) try { Api.load(cached = false) } catch (_: Exception) { }
-        }
+        if (Api.groups.isEmpty()) withContext(Dispatchers.IO) { Api.ready() }
         if (Api.groups.isEmpty()) { toast("Could not load the channels"); return }
         started = true; seen = Api.groups
         groupAdapter.show(Api.groups)
@@ -333,7 +330,7 @@ class LiveActivity : BaseActivity() {
     override fun onResume() {
         super.onResume()
         if (started && (Api.groups.isEmpty() || Api.groups !== seen)) lifecycleScope.launch {
-            if (Api.groups.isEmpty()) withContext(Dispatchers.IO) { try { if (!Api.load(cached = true)) Api.load(cached = false) } catch (e: Exception) { } }
+            if (Api.groups.isEmpty()) withContext(Dispatchers.IO) { Api.ready() }
             if (Api.groups.isNotEmpty()) refreshLists()
         }
     }

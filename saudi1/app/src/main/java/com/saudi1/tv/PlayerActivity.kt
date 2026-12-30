@@ -57,6 +57,8 @@ class PlayerActivity : BaseActivity() {
         Pip.closeOther(this)
         url = intent.getStringExtra("url") ?: run { finish(); return }
         title = intent.getStringExtra("title") ?: ""; key = intent.getStringExtra("key") ?: url; poster = intent.getStringExtra("poster") ?: ""
+        url2 = intent.getStringExtra("url2") ?: ""
+        Api.byId[intent.getIntExtra("oldc", 0)]?.let { c -> old = OldCopy(c, intent.getLongExtra("olds", 0), intent.getLongExtra("olde", 0)) }
         intent.getStringArrayListExtra("nextUrls")?.let { nextUrls.addAll(it) }
         intent.getStringArrayListExtra("nextTitles")?.let { nextTitles.addAll(it) }
         intent.getStringArrayListExtra("nextKeys")?.let { nextKeys.addAll(it) }
@@ -123,7 +125,7 @@ class PlayerActivity : BaseActivity() {
         view.controllerAutoShow = false; view.useController = true; view.controllerShowTimeoutMs = 2000
         // the ⚙ on the player's bar opens this app's options (picture, audio, subtitles, speed...), not the small built-in menu
         view.findViewById<View>(androidx.media3.ui.R.id.exo_settings)?.setOnClickListener { options() }
-        view.findViewById<View>(R.id.tm_prev)?.setOnClickListener { player.seekTo(0); player.play() }
+        view.findViewById<View>(R.id.tm_prev)?.setOnClickListener { fromStart() }
         view.findViewById<View>(R.id.tm_next)?.apply { alpha = 1f; setOnClickListener { if (nextUrls.isNotEmpty()) playNext() else toastS(if (sid != 0) "This is the last episode for now" else "No next episode") } }
         setupBar()
         // the picture: TiviMate's display modes (owner, 15 Nov 2026), for this title or for all movies and shows
@@ -141,7 +143,8 @@ class PlayerActivity : BaseActivity() {
                 // instead of stopping the film (owner, 21 Nov 2026)
                 val net = error.errorCode in 2000..2999
                 // "From the start": the provider gives its copy as TS or as HLS
-                intent.getStringExtra("url2")?.takeIf { !began && url != it }?.let { url = it; load(it, 0); return }
+                val off = error.errorCode == PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED || error.errorCode == PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT
+                if (!began && !off && url2.isNotEmpty() && url != url2) { url = url2; old?.list = url.endsWith(".m3u8"); load(url, startAt); return }
                 val cur = player.currentMediaItem?.localConfiguration?.uri?.toString() ?: ""
                 if (origUrl.isNotEmpty() && cur != origUrl && reconnects == 0) {
                     val at = player.currentPosition; reconnects++
@@ -155,13 +158,14 @@ class PlayerActivity : BaseActivity() {
                     reconnects++
                     val at = player.currentPosition
                     android.util.Log.w("SAUDI", "vod reconnect $reconnects at ${at / 1000}s: ${error.errorCodeName}")
-                    lifecycleScope.launch { delay(1500L * reconnects); if (!isFinishing) { player.prepare(); if (at > 0) player.seekTo(at); player.playWhenReady = true } }
+                    val o = old?.takeIf { began && !player.isCurrentMediaItemSeekable }     // a copy that cannot jump would begin again: from this minute on
+                    lifecycleScope.launch { delay(1500L * reconnects); if (!isFinishing) { if (o != null) piece(o.from + at / 1000) else { player.prepare(); if (at > 0) player.seekTo(at); player.playWhenReady = true } } }
                     return
                 }
                 if (!url.startsWith("http")) { Toasts.makeText(this@PlayerActivity, "Could not play this (${error.errorCodeName})", android.widget.Toast.LENGTH_LONG).show(); return }
                 // the reason on the picture, and again by itself after a while (owner, 29 Dec 2026)
                 val at = player.currentPosition.takeIf { it > 0 } ?: startAt
-                why.start(error, live = false, own = false) { load(url, at) }
+                why.start(error, live = false, own = false) { old?.let { piece(it.from, at) } ?: load(url, at) }
             }
             override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
                 playIcon(); view.post { playIcon() }
@@ -175,7 +179,7 @@ class PlayerActivity : BaseActivity() {
             }
             override fun onVideoSizeChanged(videoSize: androidx.media3.common.VideoSize) { applyMode() }
             override fun onPlaybackStateChanged(state: Int) {
-                if (state == Player.STATE_ENDED) { save(); if (nextUrls.isNotEmpty()) nextCard(true) else finish() }
+                if (state == Player.STATE_ENDED) { save(); if (nextUrls.isNotEmpty()) nextCard(true) else if (!goesOn()) finish() }
             }
         })
         lifecycleScope.launch { while (isActive) { tellNow(); delay(15_000); save() } }
@@ -205,10 +209,31 @@ class PlayerActivity : BaseActivity() {
     /** Hardware ↔ Software picture decoding, at once, from the same second (for a film the TV's chip shows badly) */
     private fun switchDecoder() {
         Players.softwareVideo = !Players.softwareVideo
-        val at = player.currentPosition
-        player.stop(); player.prepare(); if (at > 0) player.seekTo(at); player.playWhenReady = true
+        val at = player.currentPosition; val o = old?.takeIf { began && !player.isCurrentMediaItemSeekable }
+        if (o != null) piece(o.from + at / 1000) else { player.stop(); player.prepare(); if (at > 0) player.seekTo(at); player.playWhenReady = true }
         Toasts.makeText(this, "Decoder: " + if (Players.softwareVideo) "Software" else "Hardware", android.widget.Toast.LENGTH_SHORT).show()
     }
+
+    // ---- the provider's copy of a programme (Extras.OldCopy), piece by piece
+    private var old: OldCopy? = null; private var url2 = ""
+    /** the piece from the second [at] on, [ms] into it */
+    private fun piece(at: Long, ms: Long = 0) {
+        val o = old ?: return
+        lifecycleScope.launch {
+            val p = withContext(Dispatchers.IO) { try { o.piece(at) } catch (e: Exception) { null } }
+            if (isFinishing) return@launch
+            if (p == null) finish() else { url = p.first; url2 = p.second; load(url, ms) }
+        }
+    }
+    /** the copy has ended: the rest of the programme, when there is more of it by now */
+    private fun goesOn(): Boolean { val n = old?.next(player.currentPosition) ?: return false; piece(n.first, n.second); return true }
+    /** a jump; in a copy that cannot jump by itself (the player would begin it again) the copy is asked for from there */
+    private fun jump(to: Long) {
+        val o = old; val pos = player.currentPosition
+        if (o != null && began && to <= 0 && pos < 12_000 && o.from > o.start) piece(o.from - 60)       // back over the edge of a later piece: the minute before it
+        else if (o == null || !began || player.isCurrentMediaItemSeekable) player.seekTo(to) else piece(o.at(pos, to))
+    }
+    private fun fromStart() { val o = old; if (o != null && o.from > o.start) piece(o.start) else jump(0); player.play() }
 
     private var origUrl = ""
     private fun load(u: String, from: Long) {
@@ -418,7 +443,7 @@ class PlayerActivity : BaseActivity() {
         val t = pendingSeek ?: return
         pendingSeek = null
         learnIntro(player.currentPosition, t)
-        player.seekTo(t)
+        jump(t)
         seekJob?.cancel(); seekJob = lifecycleScope.launch { delay(900); seekLabel.visibility = View.GONE }
     }
 
@@ -550,8 +575,8 @@ class PlayerActivity : BaseActivity() {
             val down = e.action == KeyEvent.ACTION_DOWN
             when (e.keyCode) {
                 KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT -> { seekKey(e); return true }
-                KeyEvent.KEYCODE_MEDIA_FAST_FORWARD -> { if (down) { player.seekTo(player.currentPosition + 60_000); view.showController() }; return true }
-                KeyEvent.KEYCODE_MEDIA_REWIND -> { if (down) { player.seekTo((player.currentPosition - 60_000).coerceAtLeast(0)); view.showController() }; return true }
+                KeyEvent.KEYCODE_MEDIA_FAST_FORWARD -> { if (down) { jump(player.currentPosition + 60_000); view.showController() }; return true }
+                KeyEvent.KEYCODE_MEDIA_REWIND -> { if (down) { jump((player.currentPosition - 60_000).coerceAtLeast(0)); view.showController() }; return true }
                 KeyEvent.KEYCODE_MEDIA_NEXT -> { if (down && nextUrls.isNotEmpty()) playNext(); return true }
                 KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE -> {
                     // short press: the first shows the bar (where it is, the time, the title) and keeps playing;
@@ -653,7 +678,7 @@ class PlayerActivity : BaseActivity() {
             }
         }
         if (nextUrls.isNotEmpty()) tiles += TvUi.Tile("⇥", "Next episode", "") { closeMenus(); playNext() }
-        tiles += TvUi.Tile("↺", "From start", "") { closeMenus(); player.seekTo(0); player.play() }
+        tiles += TvUi.Tile("↺", "From start", "") { closeMenus(); fromStart() }
         tiles += TvUi.Tile("◷", "Sleep timer", if (sleepAt > 0) "${((sleepAt - System.currentTimeMillis()) / 60000 + 1)} min" else "Off") {
             val mins = intArrayOf(0, 15, 30, 45, 60, 90, 120)
             val now = if (sleepAt > 0) -1 else 0
@@ -931,7 +956,7 @@ class PlayerActivity : BaseActivity() {
                 if (dir == 0) { if (player.isPlaying) player.pause() else player.play(); view.showController(); return true }
                 val max = if (player.duration > 0) player.duration - 1000 else Long.MAX_VALUE
                 val to = (player.currentPosition + dir * 10_000L).coerceIn(0, max)
-                showSeek(to); player.seekTo(to)
+                showSeek(to); jump(to)
                 seekJob = lifecycleScope.launch { delay(700); seekLabel.visibility = View.GONE }
                 return true
             }
@@ -1026,7 +1051,7 @@ class PlayerActivity : BaseActivity() {
             steps.indexOf((Players.syncMs / 100) * 100).coerceAtLeast(0), { k ->
                 Players.syncMs = steps[k]
                 // the sound's clock moves at once: a tiny seek lets the picture catch up with it
-                player.seekTo(player.currentPosition)
+                if (old == null || player.isCurrentMediaItemSeekable) player.seekTo(player.currentPosition)
                 closeMenus(); toastS("Audio sync: " + syncText())
             }))
     }

@@ -112,6 +112,34 @@ fun androidx.appcompat.app.AppCompatActivity.openFromStart(c: Channel, p: Progra
         if (u == null) { Toasts.makeText(this@openFromStart, "The provider keeps no copy of this programme", android.widget.Toast.LENGTH_LONG).show(); return@launch }
         before(); LiveActivity.letGo()
         startActivity(android.content.Intent(this@openFromStart, PlayerActivity::class.java).putExtra("url", u).putExtra("url2", u.removeSuffix(".ts") + ".m3u8")
-            .putExtra("title", "${c.name} · ${p.title}").putExtra("key", "a${c.id}").putExtra("noSave", true))
+            .putExtra("title", "${c.name} · ${p.title}").putExtra("key", "a${c.id}").putExtra("noSave", true)
+            .putExtra("oldc", c.id).putExtra("olds", p.start).putExtra("olde", p.stop))
     }
+}
+
+/** The provider's copy of a programme, as it is played (PlayerActivity). The copy of one that is still on goes only as far as the minute
+ *  it was asked for: where it ends the rest is asked for, so the viewer misses nothing until the programme is over, or until he is
+ *  less than two minutes behind the channel itself (as on the Samsung). All in seconds, but for the place in the piece: in ms. */
+class OldCopy(private val c: Channel, start: Long, private val stop: Long) {
+    private val end = stop + 600                       // matches run late: ten minutes more
+    val start = start / 60 * 60
+    var from = this.start; private set                 // where the piece on the screen begins
+    private var asked = System.currentTimeMillis() / 1000; private var last = 0L
+    /** this provider gives it as a list (HLS), not as a file: a list can be asked for longer, and goes on at the same second */
+    var list = false
+
+    /** the two addresses of the piece from [at] on, the likelier one first; null = the provider keeps no more of it */
+    fun piece(at: Long): Pair<String, String>? {
+        val a = at / 60 * 60; val file = Api.archiveUrl(c, a, stop) ?: return null; val l = file.removeSuffix(".ts") + ".m3u8"
+        from = a; asked = System.currentTimeMillis() / 1000; return if (list) l to file else file to l
+    }
+    /** this piece has ended after [pos] ms: where the next one begins, and the place in it; null = over, or caught up with */
+    fun next(pos: Long): Pair<Long, Long>? {
+        val now = System.currentTimeMillis() / 1000; if (asked >= end) return null
+        var r = from + pos / 1000; if (r < asked - 900 || r > asked + 330) r = asked - 90      // the copy has a hole: the minute it was asked for counts
+        if (r >= end - 60 || now - r < 120 || last > 0 && r < last + 30) return null
+        last = r; return if (list) from to pos else (r + 20) / 60 * 60 to 0L
+    }
+    /** a jump from [pos] to [to] in a piece that cannot jump by itself: the minute to ask for */
+    fun at(pos: Long, to: Long): Long { val s = from + to / 1000; return (if (to > pos) (s + 59) / 60 * 60 else s / 60 * 60).coerceIn(start, maxOf(from, System.currentTimeMillis() / 1000 - 120)) }
 }

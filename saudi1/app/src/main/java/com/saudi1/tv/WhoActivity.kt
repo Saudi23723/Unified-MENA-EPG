@@ -157,7 +157,7 @@ object Faces {
             Toasts.makeText(a, "Loading…", android.widget.Toast.LENGTH_SHORT).show()
             Thread {
                 val l: List<Pair<String, String>> = try {
-                    if (w == 0) { if (Api.shown().isEmpty()) Api.load(true) || Api.load(false); Api.shown().filter { it.id != Api.FAV && it.id != Api.ALL && it.id != Api.SEARCH && it.id != Api.DASH }.map { it.id to it.name } }
+                    if (w == 0) { if (Api.shown().isEmpty()) Api.ready(); Api.shown().filter { it.id != Api.FAV && it.id != Api.ALL && it.id != Api.SEARCH && it.id != Api.DASH }.map { it.id to it.name } }
                     else Arrange.vod(w == 2, Vod.cats(w == 2)).map { it.id to it.name }
                 } catch (e: Exception) { emptyList() }
                 h.post {

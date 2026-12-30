@@ -31,7 +31,26 @@ Tests: `film` (the welcome), `player`, `vod`, `vod2` (films and series), `lib`, 
 - The TV's player gives an app no sound samples (no finding of the intro), no audio offset, no smooth speed, no recording. A second picture only from Tizen 7 (2023) on: two players of `webapis.avplaystore`, the second one with `setStreamingProperty("IN_APP_MULTIVIEW", "VIDEO_VIEW_RESOURCE_SUB")` before it is prepared, as in Samsung's AVPlay page; whether a cheap 2023 set has the second path shows only on the set itself. Holding Back closes any app.
 - Nothing is learnt from what the viewer does (the owner, 28 December 2026: "as on Android or not at all").
 
+## What came on 29 and 30 December 2026 (Samsung 1.15 to 1.21, Android 298 to 301)
+
+| What | Samsung (`ios/samsung.js`) | Android (`saudi1/`) | Shared |
+| --- | --- | --- | --- |
+| Who is watching, children | `Who` | `People.kt`, `Kids.kt`, `WhoActivity.kt` | items `profiles#<id>` over `/api/sync2`; each person's own things are `u<id>.<key>`; what children may see and the PIN stay on the device |
+| The whole app in Arabic | `tr()`, `ios/ar.json` | `Ar.kt`, `Words.kt`, `res/raw/ar.json` | made by `python3 tools/lang/build_ar.py` from `ar_base.json` and `ar_more.py`: a new English text on a screen needs its line there |
+| Typing from the phone | `Phone` | `PhoneType.kt` (TVs only) | `/api/type` and the page `/t/<code>` in `cloudflare/saudi1_api.js` |
+| A programme from its start | `Old` | `Extras.kt` (`openFromStart`, `OldCopy`), `PlayerActivity.kt` | which channels are kept: `kept` in `catalog/<playlist>.json` (branch `live-patch`, made by `tools/live_patch.py`) and the provider's own `tv_archive` |
+| Subtitle look, connection test, clock 12/24, opens on, motion | `Settings` | `Extras.kt`, `SettingsActivity.kt` | |
+
+A programme from its start is the provider's `timeshift/<user>/<password>/<minutes>/<YYYY-MM-DD:HH-MM>/<channel>`, the hour in the provider's own
+clock (`server_info`). The copy of a programme that is still on goes only as far as the minute it was asked for, so it is asked for again where it
+ends, until the programme is over or the viewer is less than two minutes behind the channel. Samsung asks for the list (`.m3u8`) first, Android
+for the file (`.ts`) first; each takes the other when the first is refused.
+
+Android's own tests: `tools/list_test.py` on emulators. Every release waits for the 16 jobs of `.github/workflows/list_test.yml`; an app that
+fails one is not released.
+
 ## Going back
 
 - One version back: `git show <commit>:ios/samsung.js > ios/samsung.js`, commit, push. The TVs take it when they are opened again.
 - Everything as it was on 28 December 2026: the branch `backup-2026-12-28` (nothing writes to it).
+- As it was on 30 December 2026, before and after the additions above: `backup-2026-12-30` and `backup-2026-12-30-b`.

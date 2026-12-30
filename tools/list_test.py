@@ -11,7 +11,7 @@ the viewers have included.
 
   python3 tools/list_test.py APK NAME        # pictures and results.txt go to shots/NAME
 """
-import base64, html, http.server, json, pathlib, re, shutil, struct, subprocess, sys, threading, time, urllib.parse, zlib
+import base64, calendar, html, http.server, json, pathlib, re, shutil, struct, subprocess, sys, threading, time, urllib.parse, zlib
 
 PKG = "com.saudi1.tv"
 APK, NAME = sys.argv[1], sys.argv[2]
@@ -32,6 +32,8 @@ MOVIE_GROUPS, MOVIES, EPISODES = 130, 300, 150
 # ------------------------------------------------------------------ the pretend provider
 class Provider:
     """Strong's lists as its relay gives them; what the app asks for is kept in [asked]"""
+    grid = 0        # the second of the half hour at which the guide's programmes begin
+    gave = {}       # how many minutes of a programme's copy were there when it was asked for last
     def __init__(self):
         self.cats = json.loads((REPO / "xtream/strong/live_categories.json").read_text("utf-8"))
         self.streams = json.loads((REPO / "xtream/strong/live_streams.json").read_text("utf-8"))
@@ -77,13 +79,13 @@ class Provider:
     def guide(self, sid):
         """a program every half hour, its title says whose it is: "C<number> <n>" """
         num = next((s["num"] for s in self.streams if s["stream_id"] == sid), 0)
-        t0 = int(time.time()) // 1800 * 1800 - 3600
+        t0 = (int(time.time()) - self.grid) // 1800 * 1800 + self.grid - 3600
         e = lambda x: base64.b64encode(x.encode()).decode()
         return {"epg_listings": [{"start_timestamp": str(t0 + i * 1800), "stop_timestamp": str(t0 + (i + 1) * 1800),
                                   "title": e("C%s program %d" % (num, i) if i >= 0 else "C%s old %d" % (num, -i)), "description": e("Test program")} for i in range(-94 if self.keeps else 0, 40)]}
 
 
-provider = Provider(); provider.keeps = set(); provider.told = 0; provider.typing = False; provider.typed = {}; provider.kv = None; provider.lines = 0      # lines: channels being sent right now
+provider = Provider(); provider.keeps = set(); provider.told = 0; provider.typing = False; provider.typed = {}; provider.kv = None; provider.tmdb = False; provider.behind = None; provider.ranges = True; provider.lines = 0      # lines: channels being sent right now
 
 
 def live_picture():
@@ -116,8 +118,41 @@ def short_film():
 FILM = short_film() if ONLY is None or ONLY & {"next", "reason", "multi", "home", "people", "arabic", "start"} else None
 
 
+def kept_minutes(n=40):
+    """a channel as a provider keeps it: a small file for each minute, their own clock going on from one to the next"""
+    if not shutil.which("ffmpeg"):
+        return None
+    d = OUT / "copy"; d.mkdir(exist_ok=True)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc=size=320x180:rate=10", "-f", "lavfi", "-i", "sine=frequency=550", "-t", str(n * 60), "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p",
+                    "-crf", "36", "-g", "20", "-force_key_frames", "expr:gte(t,n_forced*60)", "-c:a", "aac", "-b:a", "32k", "-f", "segment", "-segment_time", "60", "-segment_format", "mpegts", str(d / "m%03d.ts")], check=False)
+    l = [f.read_bytes() for f in sorted(d.glob("m*.ts"))]; shutil.rmtree(d, ignore_errors=True)
+    return l[:n] or None
+
+
+COPY = kept_minutes() if ONLY is None or "whole" in ONLY else None
+
+
 class Handler(http.server.BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
+
+    def piece(self, body):
+        """a file in parts, as far as the app wants it; without [provider.ranges] as some providers send their copy: no size, no parts"""
+        if not provider.ranges:
+            self.close_connection = True; self.send_response(200); self.send_header("Content-Type", "video/mp2t"); self.send_header("Connection", "close"); self.end_headers(); a, b = 0, len(body) - 1
+        else:
+            a, b = 0, len(body) - 1; m = re.match(r"bytes=(\d+)-(\d*)", self.headers.get("Range") or "")
+            if m:
+                a = int(m.group(1)); b = min(b, int(m.group(2) or b))
+            if a > b:
+                return self.send(b"", "text/plain", 416)
+            self.send_response(206 if m else 200); self.send_header("Content-Type", "video/mp2t"); self.send_header("Accept-Ranges", "bytes"); self.send_header("Content-Length", str(b - a + 1))
+            if m:
+                self.send_header("Content-Range", "bytes %d-%d/%d" % (a, b, len(body)))
+            self.end_headers()
+        try:
+            self.wfile.write(body[a:b + 1])
+        except OSError:
+            pass
 
     def log_message(self, *a):
         pass
@@ -155,7 +190,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             if a in ("get_vod_streams", "get_series"):
                 g = [int(q["category_id"]) - 9000] if q.get("category_id") else range(MOVIE_GROUPS)
                 k = "series_id" if a == "get_series" else "stream_id"; pic = "cover" if a == "get_series" else "stream_icon"
-                return self.send(json.dumps([{k: 100000 + i * 1000 + n, "num": n, "name": "Film %03d-%04d" % (i, n), pic: "http://127.0.0.1:%d/logo/%d.png" % (PORT, n % 40),
+                return self.send(json.dumps([{k: 100000 + i * 1000 + n, "num": n, "name": "Film %03d-%04d" % (i, n), pic: "http://127.0.0.1:%d/t/p/w600_and_h900_bestv2/%d.jpg" % (PORT, n) if provider.tmdb else "http://127.0.0.1:%d/logo/%d.png" % (PORT, n % 40),
                                               "rating": "7.1", "added": str(1700000000 - n), "container_extension": "mp4", "category_id": str(9000 + i)} for i in g for n in range(MOVIES)]).encode())
             if a == "get_series_info":
                 return self.send(json.dumps({"seasons": [], "info": {"name": "Test series", "cover": "", "plot": "", "last_modified": "1700000000"},
@@ -175,9 +210,20 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 provider.typed = {"v": "", "n": 0, "e": 0}
                 return self.send(json.dumps({"k": "abc234", "s": "secret", "u": "https://saudi1tv.uk/t/abc234", "qr": [format(int(x, 16), "029b") for x in QR]}).encode())
             return self.send(json.dumps(provider.typed).encode())
+        if u.path.startswith("/t/p/"):       # posters as TMDB has them; the smaller one of every fifth film is missing
+            n = int(re.sub(r"\D", "", u.path.rsplit("/", 1)[1]) or 0)
+            return self.send(b"", "text/plain", 404) if n % 5 == 0 and "w600" not in u.path else self.send(provider.logo(n), "image/png")
         if u.path == "/boards.json":
             return self.send(json.dumps(provider.boards, ensure_ascii=False).encode())
         kind = u.path.split("/")[1]; ill = provider.sick.get(kind)
+        if u.path.startswith("/copy/") and COPY:
+            return self.send(COPY[int(re.sub(r"\D", "", u.path))], "video/mp2t")
+        if kind == "timeshift" and COPY and provider.behind is not None:       # as much of the programme as there is by now, less [behind] minutes
+            p = u.path.split("/"); t0 = calendar.timegm(time.strptime(p[5], "%Y-%m-%d:%H-%M")) - 10800; n = max(0, min(int(p[4]), (int(time.time()) - t0) // 60 - provider.behind, len(COPY))); provider.gave[u.path] = n
+            if u.path.endswith(".m3u8"):
+                return self.send(("#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:61\n#EXT-X-MEDIA-SEQUENCE:0\n" + "".join("#EXTINF:60.0,\n/copy/%d.ts\n" % i for i in range(n)) + "#EXT-X-ENDLIST\n").encode(), "application/vnd.apple.mpegurl")
+            if not ill:
+                return self.piece(b"".join(COPY[:n]))
         if kind == "timeshift":
             if u.path.endswith(".m3u8") and LIVE:
                 return self.send(("#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:%d\n#EXT-X-MEDIA-SEQUENCE:0\n#EXTINF:%d,\n/live/a/b/1.ts\n#EXT-X-ENDLIST\n" % (LIVE_SECONDS, LIVE_SECONDS)).encode(), "application/vnd.apple.mpegurl")
@@ -1165,13 +1211,21 @@ def typed_on_the_phone():
     provider.typing = True; more = kept("test_site", "http://127.0.0.1:%d" % PORT)
     asked = lambda since: [x[1] for x in provider.asked if x[0] >= since and x[1].startswith("/api/type")]
     try:
-        fresh(more); screen("LiveActivity", wait=14); t0 = time.time(); screen("SearchActivity", wait=6); w = words(); shot("type_0")
+        fresh(more); screen("LiveActivity", wait=14)
+        if not TOUCH:
+            press(DOWN, wait=0.6)       # a finger of the test before: a TV's remote knows no finger, and nothing is lit under one
+        t0 = time.time(); screen("SearchActivity", wait=6); w = words(); shot("type_0")
         if TOUCH:
             check("a phone or a tablet has its own keyboard: no code", "Or type on your phone" not in w and not asked(t0), w[:160]); return
         check("a code to scan stands beside the search box", "Or type on your phone" in w and "saudi1tv.uk/t/abc234" in w, w[:200])
         provider.typed = {"v": "jordan", "n": 1, "e": 0}; time.sleep(3.0); w = words(); shot("type_1"); check("what is written on the phone stands in the box", "jordan" in w and "Or type on your phone" in w, w[:200])
-        provider.typed = {"v": "nbc", "n": 2, "e": 0}; time.sleep(3.0); provider.typed = {"v": "nbc", "n": 3, "e": 1}; time.sleep(3.0); w = words(); shot("type_2"); n = len(asked(0)); time.sleep(3.0); x = lit_now()
+        provider.typed = {"v": "nbc", "n": 2, "e": 0}; time.sleep(3.0); provider.typed = {"v": "nbc", "n": 3, "e": 1}; w = wait_words(r"[1-9]\d* channels", 25) or words(); time.sleep(1.0); w = words(); shot("type_2"); n = len(asked(0)); time.sleep(3.0); x = lit_now()
         check("Done on the phone: the light is on the first result, and the code has gone", "NBC" in w and "Or type on your phone" not in w and x and "NBC" in x[0] and "EditText" not in x[2] and len(asked(0)) == n, "%s · %s" % (x, w[:200]))
+        # written and Done in one go: never to the results of the words before
+        sh("input keyevent 4"); time.sleep(1.0); screen("LiveActivity", wait=2.0); press(DOWN, wait=0.6); screen("SearchActivity", wait=6); provider.typed = {"v": "jordan", "n": 1, "e": 0}; time.sleep(4.0); provider.typed = {"v": "nbc", "n": 2, "e": 1}; seen = []
+        for _ in range(12):
+            x = look(); seen.append(x[0] if x else "-"); time.sleep(0.3)
+        shot("type_2b"); check("written and Done in one go: straight to the new results", "NBC" in seen[-1] and not any("Jordan" in y for y in seen), " · ".join(dict.fromkeys(seen))[:200])
         screen("LiveActivity", wait=8); light_up(); press(LEFT, wait=1.0); go = next((x for x in nodes() if "Search channels" in x[0]), None)
         if go:
             sh("input tap %d %d" % go[1]); time.sleep(3.0); w = words(); shot("type_3"); seen = "Or type on your phone" in w; provider.typed = {"v": "cnbc", "n": 1, "e": 1}; time.sleep(4.0); w = words(); shot("type_4")
@@ -1181,6 +1235,99 @@ def typed_on_the_phone():
         provider.typing = False
 
 
+def two_at_once():
+    """Search opened while Live TV is still loading for the first time: the lists are asked for once, and what is written is found"""
+    lists = lambda since: [x[0] for x in provider.asked if x[0] >= since and x[1] == "/player_api.php?get_live_streams"]
+    provider.wait = 20.0
+    try:
+        t0 = time.time(); fresh(); screen("LiveActivity", wait=1.5); screen("SearchActivity", wait=3.0); sh("input text nbc"); w = wait_words(r"[1-9]\d* channels", 70); shot("twice"); q = lists(t0); n = sum(x < q[0] + 19 for x in q) if q else 0
+        check("Search beside a Live TV that is still loading: found, and the lists were asked for once", w and n == 1, "asked %d times · %s" % (n, (w or words())[:160]))
+        left = sh("ls /data/data/%s/files | grep -c '^live_streams.*tmp$'" % PKG).strip(); check("  … and nothing half loaded is left behind", left == "0", left)
+    finally:
+        provider.wait = 0.0
+
+
+def start_bar():
+    """the options over the picture (OK, then down), the light on "From the start" when it is there"""
+    if visible("browse") == "V":
+        light_up()
+    full_screen(); press(OK, wait=1.4); press(DOWN, wait=1.2); w = words()
+    if "From the start" not in w:
+        return w
+    for _ in range(14):
+        x = lit_now(); x = x[0] if x else ""
+        if "From the start" in x:
+            return "From the start"
+        press(RIGHT if "Search" in x or not x else LEFT, wait=0.6)
+    return "NOT REACHED: " + w[:160]
+
+
+def the_whole_programme():
+    """a programme opened late from its start: where its copy ends the rest goes on, until the channel itself is caught up with"""
+    gid, l, order = group(LONG); a = l[4]; sid = a["stream_id"]; provider.keeps = {sid}; provider.told = 0
+    if not COPY:
+        check("no ffmpeg here: nothing to play", True); return
+    shifts = lambda since: [x[1] for x in provider.asked if x[0] >= since and x[1].startswith("/timeshift")]
+    began = lambda p: calendar.timegm(time.strptime(p.split("/")[5], "%Y-%m-%d:%H-%M")) - 10800
+    def late(mins):
+        """the player as "From the start" opens it, on a programme that began [mins] minutes ago and goes on for an hour"""
+        s0 = int(time.time()) // 60 * 60 - mins * 60; u = "http://127.0.0.1:%d/timeshift/test/test/%d/%s/%d" % (PORT, mins + 5, time.strftime("%Y-%m-%d:%H-%M", time.gmtime(s0 + 10800)), sid); t0 = time.time()
+        screen("PlayerActivity", "--es url %s.ts --es url2 %s.m3u8 --es key a%d --es title Match --ez noSave true --ei oldc %d --el olds %d --el olde %d" % (u, u, sid, sid, s0, s0 + (mins + 60) * 60), wait=7); return s0, t0
+    def to_end(mins):
+        """to the last seconds of a piece of [mins] minutes: a minute at a time, then ten seconds at a time"""
+        for _ in range(mins - 1):
+            sh("input keyevent 90"); time.sleep(0.9)
+        for _ in range(4):
+            sh("input keyevent 22"); time.sleep(0.9)
+    def next_one(t0, old, secs=75):
+        """the first address asked for after [t0] that is not one of [old]"""
+        end = time.time() + secs
+        while time.time() < end:
+            q = [x for x in shifts(t0) if x not in old]
+            if q or top() != "PlayerActivity":
+                return q[0] if q else ""
+            time.sleep(1.0)
+        return ""
+    def right(old):
+        """▶ once, and the address asked for because of it (a phone's own Android keeps the first key for itself)"""
+        for _ in range(3):
+            t = time.time(); sh("input keyevent 22"); x = next_one(t, old, 5)
+            if x:
+                return x
+        return ""
+    try:
+        provider.behind = 5; now = int(time.time()) // 60 * 60; provider.grid = (now - 720) % 1800
+        fresh('<int name="last_channel" value="%d" /><string name="last_group">%s</string>' % (sid, gid)); screen("LiveActivity", wait=16)
+        if TOUCH:
+            s0, t0 = late(12)
+        else:           # through the button itself
+            o = start_bar(); t0 = time.time(); press(OK); time.sleep(8); s0 = now - 720; check("From the start is there", o == "From the start", o[:160])
+        q = shifts(t0); mv = moving(); shot("whole_0"); check("12 minutes late: the copy plays from the programme's start", top() == "PlayerActivity" and q and began(q[0]) == s0 and mv > 0.002, "%s · %s · %.4f" % (top(), q[:2], mv))
+        to_end(provider.gave.get(q[0], 7) if q else 7); n = provider.gave.get(q[0], 0) if q else 0; provider.behind = 0; t1 = time.time(); shot("whole_1_end"); x = next_one(t1, q); time.sleep(6); mv = moving(); shot("whole_2_next")
+        check("  … where it ends the rest is asked for, from the minute it had reached", x and began(x) == s0 + n * 60, "%s · %d minutes on, wanted %d" % (x, (began(x) - s0) // 60 if x else -1, n))
+        check("  … and it goes on by itself", top() == "PlayerActivity" and mv > 0.002, "%s · %.4f" % (top(), mv))
+        t2 = time.time(); to_end(provider.gave.get(x, 5))
+        for _ in range(70):
+            if top() != "PlayerActivity":
+                break
+            time.sleep(1.0)
+        q = [y for y in shifts(t2) if y != x]; shot("whole_3_live"); check("caught up with the channel: the channel itself, live", top() == "LiveActivity" and not q, "%s · %s" % (top(), q[:2]))
+        # only as a list: asked for longer, and on at the same second
+        provider.sick["timeshift"] = 404; provider.behind = 5; s0, t0 = late(12); q = shifts(t0); n = provider.gave.get(q[-1], 0) if q else 0; mv = moving(); check("refused as a file: as a list, and it plays", len(q) >= 2 and q[-1].endswith(".m3u8") and mv > 0.002, "%s · %.4f" % ([y[-30:] for y in q[:3]], mv))
+        to_end(n); provider.behind = 0; t1 = time.time(); x = next_one(t1, q); time.sleep(6); mv = moving(); shot("whole_4_list"); g = [y[1] for y in provider.asked if y[0] >= t1 and y[1].startswith("/copy/")]
+        check("  … the longer list, on at the same second", x.endswith(".m3u8") and began(x) == s0 and "/copy/0.ts" not in g and "/copy/%d.ts" % n in g and mv > 0.002 and top() == "PlayerActivity", "%s · %s · %.4f" % (x, g[:4], mv))
+        sh("input keyevent 4"); time.sleep(1.0)
+        if top() == "PlayerActivity":
+            sh("input keyevent 4"); time.sleep(1.5)
+        # a copy that cannot be jumped in: asked for from there, never from the beginning again
+        provider.sick.pop("timeshift"); provider.ranges = False; s0, t0 = late(12); q = shifts(t0); x = right(q); time.sleep(6); mv = moving(); shot("whole_5_jump")
+        check("a copy without parts: a jump asks for it from the next minute", x and began(x) == s0 + 60 and mv > 0.002 and top() == "PlayerActivity", "%s · %.4f · %s" % (x, mv, top()))
+        screen("LiveActivity", wait=3); s0, t0 = late(12); q = shifts(t0); x = right(q); time.sleep(3); t2 = time.time(); sh("input keyevent 21"); time.sleep(7); q = shifts(t2); mv = moving(); shot("whole_6_back")
+        check("  … and back over the edge of that piece: the minute before it", x and began(x) == s0 + 60 and q and began(q[-1]) == s0 and mv > 0.002, "%s · %s · %.4f" % (x, q[:2], mv))
+    finally:
+        provider.keeps = set(); provider.sick.pop("timeshift", None); provider.behind = None; provider.ranges = True; provider.grid = 0
+
+
 def from_the_start():
     """a programme from its start, only on a channel the provider keeps"""
     gid, l, order = group(LONG); a, b = l[4], l[6]; provider.keeps = {a["stream_id"]}; provider.told = 0
@@ -1188,19 +1335,7 @@ def from_the_start():
     def start_of(sid, back=0):
         now = time.time(); e = [x for x in provider.guide(sid)["epg_listings"] if int(x["start_timestamp"]) <= now][-1 - back]
         return time.strftime("%Y-%m-%d:%H-%M", time.gmtime(int(e["start_timestamp"]) + 10800))
-    def bar():
-        """the options over the picture (OK, then down), the light on "From the start" when it is there"""
-        if visible("browse") == "V":
-            light_up()
-        full_screen(); press(OK, wait=1.4); press(DOWN, wait=1.2); w = words()
-        if "From the start" not in w:
-            return w
-        for _ in range(14):
-            x = lit_now(); x = x[0] if x else ""
-            if "From the start" in x:
-                return "From the start"
-            press(RIGHT if "Search" in x or not x else LEFT, wait=0.6)
-        return "NOT REACHED: " + w[:160]
+    bar = start_bar
     try:
         t0 = time.time(); fresh('<int name="last_channel" value="%d" /><string name="last_group">%s</string>' % (a["stream_id"], gid)); screen("LiveActivity", wait=16)
         check("the provider's own list was asked which channels it keeps", provider.told >= 2, "%d lists" % provider.told)
@@ -1278,6 +1413,19 @@ def shared_with_others():
         check("Omar taken away on the other device: here it is the first one again", "Omar" not in h["profiles"] and h["favorites"] == {str(ids[0]), str(ids[2])} and "Omar" not in w, "%s · %s" % (h, w[:160]))
     finally:
         provider.kv = None
+
+
+def smaller_posters():
+    """a shelf's posters come in the size they are drawn in, the list's own when there is none"""
+    provider.tmdb = True
+    try:
+        fresh(); sh("rm -rf /data/data/%s/cache/img" % PKG); t0 = time.time(); screen("VodActivity", wait=9); shot("posters"); got = [x[1] for x in provider.asked if x[0] >= t0 and x[1].startswith("/t/p/")]
+        big = [x for x in got if "w600" in x]; small = [x for x in got if "w600" not in x]; miss = {x.rsplit("/", 1)[1] for x in small if int(re.sub(r"\D", "", x.rsplit("/", 1)[1])) % 5 == 0}
+        check("the posters come in the size they are drawn in", len(small) >= 6 and all("/w185/" in x or "/w342/" in x or "/w500/" in x for x in small), ", ".join(sorted(set(x.split("/")[3] for x in got))) + " · %d small, %d as listed" % (len(small), len(big)))
+        own = {x.rsplit("/", 1)[1] for x in big}       # (the row under the screen's edge may still be on its way)
+        check("  … where that one is missing, the list's own", {"0.jpg", "5.jpg"} <= own <= miss, "%s / %s" % (sorted(miss)[:5], sorted(own)[:5]))
+    finally:
+        provider.tmdb = False
 
 
 def in_arabic():
@@ -1871,7 +2019,7 @@ LISTS = (("live", live_list), ("end", live_end), ("changed", changed_behind), ("
          # what came on 29 December 2026
          ("order", order_of_favorites), ("clock", place_of_the_clock), ("reason", reason), ("board", own_time), ("multi", two_at_once), ("next", next_line), ("welcome", the_welcome), ("settings", the_switches),
          # what came on 30 December 2026
-         ("home", home_lines), ("people", who_is_watching), ("extras", the_extras), ("arabic", in_arabic), ("type", typed_on_the_phone), ("start", from_the_start), ("sync", shared_with_others))
+         ("home", home_lines), ("people", who_is_watching), ("extras", the_extras), ("arabic", in_arabic), ("type", typed_on_the_phone), ("start", from_the_start), ("sync", shared_with_others), ("posters", smaller_posters), ("whole", the_whole_programme), ("twice", two_at_once))
 
 
 def run(key, f):
@@ -1887,7 +2035,7 @@ def run(key, f):
     c = crashed()
     if c and key not in ("swapped", "favorites"):
         check(key + ": no crash", False, " ".join(c.split())[:500])
-    (OUT / ("log_%s.txt" % key)).write_text(sh("logcat -d -t 400 SAUDI:V AndroidRuntime:E '*:S'"), "utf-8", errors="replace")
+    (OUT / ("log_%s.txt" % key)).write_text(sh("logcat -d SAUDI:V AndroidRuntime:E '*:S' | tail -400"), "utf-8", errors="replace")
     mine = results[before:]; del results[before:]
     return mine
 

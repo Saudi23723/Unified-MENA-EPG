@@ -152,6 +152,7 @@ class App : Application(), ImageLoaderFactory {
         .diskCache { DiskCache.Builder().directory(cacheDir.resolve("img")).maxSizeBytes(250L * 1024 * 1024).build() }
         .crossfade(false)
         .respectCacheHeaders(false)
+        .components { add(Posters) }
         .build()
 
     companion object {
