@@ -853,6 +853,8 @@ def own_time():
         clock = bounds("fullClock"); check("  … the clock is not there twice", clock is None, str(clock))
         time.sleep(11); shot("board_2_next"); s = Raw(); check("  … the next page after 12 seconds", s.at(x0 + 60 * k, y0 + 90 * k) != row, "changed" if s.at(x0 + 60 * k, y0 + 90 * k) != row else "THE SAME"); bar = s.at(x0 + 4 * k, y0 + 692 * k); check("  … with its line under them", near(bar, (126, 232, 122)), str(bar))
         tap_key(19, 5.0); tap_key(19, 9.0); shot("board_3_other"); t = Raw(); check("  … a screen without matches (news) is not drawn", not near(t.at(x0 + 4 * k, y0 + 692 * k), (126, 232, 122)), "its own picture (board_3_other)")
+        gid, l, order = group(LONG); fresh('<set name="favorites"><string>-1</string><string>%d</string></set>' % l[2]["stream_id"]); dash_files(); screen("LiveActivity", "--es group __fav", 10); w = words(); shot("board_4_fav")
+        check("a listing screen put in Favorites is still there when the app opens again", "Football Guide" in w and l[2]["name"].strip()[:14] in w, w[:200])
     finally:
         sh("setprop persist.sys.timezone '%s'" % zone)
 
@@ -1186,9 +1188,11 @@ def from_the_start():
         return time.strftime("%Y-%m-%d:%H-%M", time.gmtime(int(e["start_timestamp"]) + 10800))
     def bar():
         """the options over the picture (OK, then down), the light on "From the start" when it is there"""
+        if visible("browse") == "V":
+            light_up()
         full_screen(); press(OK, wait=1.4); press(DOWN, wait=1.2); w = words()
         if "From the start" not in w:
-            return w[:160]
+            return w
         for _ in range(14):
             x = lit_now(); x = x[0] if x else ""
             if "From the start" in x:
@@ -1200,7 +1204,7 @@ def from_the_start():
         check("the provider's own list was asked which channels it keeps", provider.told >= 2, "%d lists" % provider.told)
         if TOUCH:
             screen("GuideActivity", wait=8); shot("start_guide"); check("nothing played by itself", not shifts(t0), "nothing asked for"); return
-        light_up(); o = bar(); shot("start_0_bar"); check("a channel it keeps: From the start stands after Search", o == "From the start", o)
+        o = bar(); shot("start_0_bar"); check("a channel it keeps: From the start stands after Search", o == "From the start", o[:200])
         t0 = time.time(); want = start_of(a["stream_id"]); press(OK); time.sleep(7); t = top(); q = shifts(t0); shot("start_1_plays"); p = q[0].split("/") if q else [""] * 7
         check("it plays from the programme's start, in the provider's own clock (three hours ahead)", t == "PlayerActivity" and p[5:7] == [want, "%d.ts" % a["stream_id"]], "%s · %s · wanted %s" % (t, q[:2], want))
         sh("input keyevent 4"); time.sleep(1.0)
@@ -1208,21 +1212,23 @@ def from_the_start():
             sh("input keyevent 4"); time.sleep(1.5)
         check("Back: the channel", top() == "LiveActivity", top())
         # the days before: the channel's own guide (the right arrow), above what is on
-        light_up(); full_screen(); press(RIGHT, wait=4.0); x0 = lit_now(); shot("start_6_guide"); press(UP, wait=1.0, times=16, gap=0.4); x = lit_now(); shot("start_7_days"); m = re.search(r"C%d old (\d+)" % a["num"], x[0] if x else "")
+        if visible("browse") == "V":
+            light_up()
+        full_screen(); press(RIGHT, wait=4.0); x0 = lit_now(); shot("start_6_guide"); press(UP, wait=1.0, times=16, gap=0.4); x = lit_now(); shot("start_7_days"); m = re.search(r"C%d old (\d+)" % a["num"], x[0] if x else "")
         want = time.strftime("%Y-%m-%d:%H-%M", time.gmtime(int(time.time()) // 1800 * 1800 - 3600 - 1800 * int(m.group(1)) + 10800)) if m else "?"; t0 = time.time(); press(OK); time.sleep(7); q = shifts(t0); p = q[0].split("/") if q else [""] * 7
         check("the days before stand above what is on, and OK plays one from its start to its end", x0 and "program" in x0[0] and m and int(m.group(1)) > 12 and top() == "PlayerActivity" and p[4:6] == ["40", want], "%s · %s · %s · wanted %s" % (x0[0] if x0 else "", x[0] if x else "", q[:2], want))
         sh("input keyevent 4"); time.sleep(1.0)
         if top() == "PlayerActivity":
             sh("input keyevent 4"); time.sleep(1.5)
         # the provider gives its copy only as HLS
-        provider.sick["timeshift"] = 404; time.sleep(6); light_up(); o = bar(); t0 = time.time(); press(OK); time.sleep(8); q = shifts(t0); shot("start_2_hls"); check("refused as TS: asked for as HLS, and it plays", len(q) >= 2 and q[0].endswith(".ts") and q[1].endswith(".m3u8") and any(x[0] >= t0 and x[1] == "/live/a/b/1.ts" for x in provider.asked), str([x[-24:] for x in q[:4]]))
+        provider.sick["timeshift"] = 404; time.sleep(6); o = bar(); t0 = time.time(); press(OK); time.sleep(8); q = shifts(t0); shot("start_2_hls"); check("refused as TS: asked for as HLS, and it plays", len(q) >= 2 and q[0].endswith(".ts") and q[1].endswith(".m3u8") and any(x[0] >= t0 and x[1] == "/live/a/b/1.ts" for x in provider.asked), str([x[-24:] for x in q[:4]]))
         provider.sick.pop("timeshift")
         # a programme that has ended, in the TV Guide
         provider.told = 0; fresh('<int name="last_channel" value="%d" /><string name="last_group">%s</string>' % (a["stream_id"], gid)); screen("LiveActivity", wait=16); screen("GuideActivity", wait=8); light_up(); press(LEFT, wait=1.2); x = lit_now(); shot("start_3_guide"); want = start_of(a["stream_id"], 1); press(OK, wait=1.5); w = words(); shot("start_4_asks")
         check("an ended programme asks: from the start, or the channel", "Watch it from the start" in w and "Watch the channel now" in w, "%s · %s" % (x[0] if x else "", w[-200:]))
         t0 = time.time(); press(OK); time.sleep(7); q = shifts(t0); p = q[0].split("/") if q else [""] * 7; check("and plays from its start", top() == "PlayerActivity" and p[5] == want, "%s · %s · wanted %s" % (top(), q[:2], want))
         # a channel it does not keep
-        sh("am force-stop " + PKG); fresh('<int name="last_channel" value="%d" /><string name="last_group">%s</string>' % (b["stream_id"], gid)); provider.told = 0; screen("LiveActivity", wait=16); light_up(); o = bar(); shot("start_5_other"); check("a channel it does not keep: nothing new", o != "From the start" and "Search" in o and "Multiview" in o, o)
+        sh("am force-stop " + PKG); fresh('<int name="last_channel" value="%d" /><string name="last_group">%s</string>' % (b["stream_id"], gid)); provider.told = 0; screen("LiveActivity", wait=16); o = bar(); shot("start_5_other"); check("a channel it does not keep: nothing new", o != "From the start" and "Search" in o and "Multiview" in o, o[:300])
     finally:
         provider.keeps = set(); provider.sick.pop("timeshift", None)
 

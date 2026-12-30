@@ -48,9 +48,13 @@ object Api {
     /** the favorites read again: another person is watching, or another device changed them */
     fun refav() {
         People.again()
-        val all = built.firstOrNull { it.id == ALL }?.channels ?: return; val fav = Prefs.favorites
-        built.firstOrNull { it.id == FAV }?.let { g -> val l = favSorted(all.filter { it.id.toString() in fav }); g.channels.clear(); g.channels.addAll(l) }
+        val all = built.firstOrNull { it.id == ALL }?.channels ?: return
+        built.firstOrNull { it.id == FAV }?.let { g -> val l = favSorted(liked(all, dash)); g.channels.clear(); g.channels.addAll(l) }
     }
+
+    /** the favorites among the channels, and among the match screens, prayer times and Ain FM: those too stay in Favorites after the app is
+     *  opened again, whatever playlist is on (owner, 27 Dec 2026, on the Samsung since then) */
+    private fun liked(all: List<Channel>, d: Group?): List<Channel> { val fav = Prefs.favorites; return (all + d?.channels.orEmpty()).filter { it.id.toString() in fav }.distinctBy { it.id } }
 
     private fun url(action: String, extra: String = "") =
         "${Prefs.server}/player_api.php?username=${enc(Prefs.user)}&password=${enc(Prefs.pass)}" +
@@ -430,9 +434,8 @@ object Api {
             if (g.channels.any { it.id == id }) continue
             g.channels.add((pos - 1).coerceIn(0, g.channels.size), ch)
         }
-        val fav = Prefs.favorites
         val out = ArrayList<Group>()
-        out.add(Group(FAV, "★ Favorites", favSorted(all.filter { it.id.toString() in fav }).toMutableList()))
+        out.add(Group(FAV, "★ Favorites"))
         out.add(Group(ALL, "All channels", all))
         // the provider's groups as they came (for the arranging screen), then the viewer's own order / hidden ones
         rawGroups = order.filter { it.channels.isNotEmpty() }.map { Group(it.id, it.name, ArrayList(it.channels)) }
@@ -452,6 +455,7 @@ object Api {
         // the dashboard screens open from "Sports today" on the home screen (not a group in the list);
         // Ain FM is the first channel of All channels
         val d = dashboard()
+        out[0].channels.addAll(favSorted(liked(all, d)))
         d?.channels?.forEach { ids[it.id] = it }
         d?.channels?.firstOrNull { it.name.contains("Ain FM", true) }?.let { all.add(0, it) }
         out.add(2, Group(SEARCH, "🔍  Search channels & guide"))
