@@ -96,7 +96,10 @@ class SportsActivity : BaseActivity() {
         }
     }
 
-    private fun key(n: String) = Api.baseName(n).replace("SPORT", "").replace("ENGLISH", "EN").replace("الكأس", "ALKASS").replace("ALKAS", "ALKASS")
+    // the listings write "الأردن الرياضية" and "ON Sport", the playlists "Jordan Sport" and "On Time Sport 1": one name for both (as on the Samsung)
+    private val jordan = Regex("JORDANSPORT|ال[أا]ردنالرياضي[ةه]"); private val onTime1 = Regex("^ON(?:TIME)?SPORT1?$"); private val onTime = Regex("^ON(?:TIME)?SPORT(?=\\d|MAX|PLUS)")
+    private fun key(n: String) = Api.baseName(n).replace(jordan, "JORDANSPRT").replace(onTime1, "ONTIME1").replace(onTime, "ONTIME")
+        .replace("SPORT", "").replace("ENGLISH", "EN").replace("الكأس", "ALKASS").replace("ALKAS", "ALKASS")
 
     private fun load() = lifecycleScope.launch {
         val found = withContext(Dispatchers.IO) {

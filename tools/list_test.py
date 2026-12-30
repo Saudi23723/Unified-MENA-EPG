@@ -83,7 +83,7 @@ class Provider:
                                   "title": e("C%s program %d" % (num, i) if i >= 0 else "C%s old %d" % (num, -i)), "description": e("Test program")} for i in range(-94 if self.keeps else 0, 40)]}
 
 
-provider = Provider(); provider.keeps = set(); provider.told = 0; provider.typing = False; provider.typed = {}; provider.kv = None; provider.lines = 0      # lines: channels being sent right now
+provider = Provider(); provider.keeps = set(); provider.told = 0; provider.typing = False; provider.typed = {}; provider.kv = None; provider.tmdb = False; provider.lines = 0      # lines: channels being sent right now
 
 
 def live_picture():
@@ -155,7 +155,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             if a in ("get_vod_streams", "get_series"):
                 g = [int(q["category_id"]) - 9000] if q.get("category_id") else range(MOVIE_GROUPS)
                 k = "series_id" if a == "get_series" else "stream_id"; pic = "cover" if a == "get_series" else "stream_icon"
-                return self.send(json.dumps([{k: 100000 + i * 1000 + n, "num": n, "name": "Film %03d-%04d" % (i, n), pic: "http://127.0.0.1:%d/logo/%d.png" % (PORT, n % 40),
+                return self.send(json.dumps([{k: 100000 + i * 1000 + n, "num": n, "name": "Film %03d-%04d" % (i, n), pic: "http://127.0.0.1:%d/t/p/w600_and_h900_bestv2/%d.jpg" % (PORT, n) if provider.tmdb else "http://127.0.0.1:%d/logo/%d.png" % (PORT, n % 40),
                                               "rating": "7.1", "added": str(1700000000 - n), "container_extension": "mp4", "category_id": str(9000 + i)} for i in g for n in range(MOVIES)]).encode())
             if a == "get_series_info":
                 return self.send(json.dumps({"seasons": [], "info": {"name": "Test series", "cover": "", "plot": "", "last_modified": "1700000000"},
@@ -175,6 +175,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 provider.typed = {"v": "", "n": 0, "e": 0}
                 return self.send(json.dumps({"k": "abc234", "s": "secret", "u": "https://saudi1tv.uk/t/abc234", "qr": [format(int(x, 16), "029b") for x in QR]}).encode())
             return self.send(json.dumps(provider.typed).encode())
+        if u.path.startswith("/t/p/"):       # posters as TMDB has them; the smaller one of every fifth film is missing
+            n = int(re.sub(r"\D", "", u.path.rsplit("/", 1)[1]) or 0)
+            return self.send(b"", "text/plain", 404) if n % 5 == 0 and "w600" not in u.path else self.send(provider.logo(n), "image/png")
         if u.path == "/boards.json":
             return self.send(json.dumps(provider.boards, ensure_ascii=False).encode())
         kind = u.path.split("/")[1]; ill = provider.sick.get(kind)
@@ -1280,6 +1283,18 @@ def shared_with_others():
         provider.kv = None
 
 
+def smaller_posters():
+    """a shelf's posters come in the size they are drawn in, the list's own when there is none"""
+    provider.tmdb = True
+    try:
+        fresh(); sh("rm -rf /data/data/%s/cache/img" % PKG); t0 = time.time(); screen("VodActivity", wait=9); shot("posters"); got = [x[1] for x in provider.asked if x[0] >= t0 and x[1].startswith("/t/p/")]
+        big = [x for x in got if "w600" in x]; small = [x for x in got if "w600" not in x]; miss = {x.rsplit("/", 1)[1] for x in small if int(re.sub(r"\D", "", x.rsplit("/", 1)[1])) % 5 == 0}
+        check("the posters come in the size they are drawn in", len(small) >= 6 and all("/w185/" in x or "/w342/" in x or "/w500/" in x for x in small), ", ".join(sorted(set(x.split("/")[3] for x in got))) + " · %d small, %d as listed" % (len(small), len(big)))
+        check("  … where that one is missing, the list's own", miss and {x.rsplit("/", 1)[1] for x in big} == miss, "%s / %s" % (sorted(miss)[:5], sorted({x.rsplit("/", 1)[1] for x in big})[:5]))
+    finally:
+        provider.tmdb = False
+
+
 def in_arabic():
     """the whole app in Arabic: every screen, and what is still in English on it"""
     gid, l, order = group(LONG); a, b = l[3], l[8]; provider.kids = True
@@ -1871,7 +1886,7 @@ LISTS = (("live", live_list), ("end", live_end), ("changed", changed_behind), ("
          # what came on 29 December 2026
          ("order", order_of_favorites), ("clock", place_of_the_clock), ("reason", reason), ("board", own_time), ("multi", two_at_once), ("next", next_line), ("welcome", the_welcome), ("settings", the_switches),
          # what came on 30 December 2026
-         ("home", home_lines), ("people", who_is_watching), ("extras", the_extras), ("arabic", in_arabic), ("type", typed_on_the_phone), ("start", from_the_start), ("sync", shared_with_others))
+         ("home", home_lines), ("people", who_is_watching), ("extras", the_extras), ("arabic", in_arabic), ("type", typed_on_the_phone), ("start", from_the_start), ("sync", shared_with_others), ("posters", smaller_posters))
 
 
 def run(key, f):

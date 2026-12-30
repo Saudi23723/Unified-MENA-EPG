@@ -48,9 +48,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { dev: { d: tv, api: 28, target: android-tv, arch: x86, profile: tv_1080p }, part: { p: h, only: "type,start,sync" } }
-          - { dev: { d: tv, api: 28, target: android-tv, arch: x86, profile: tv_1080p }, part: { p: b, only: "reason,board" } }
-          - { dev: { d: tablet, api: 30, target: google_apis, arch: x86_64, profile: tv_1080p }, part: { p: b, only: "reason,board" } }
+          - { dev: { d: tv, api: 28, target: android-tv, arch: x86, profile: tv_1080p }, part: { p: p, only: "posters,movies,search" } }
+          - { dev: { d: tablet, api: 30, target: google_apis, arch: x86_64, profile: tv_1080p }, part: { p: p, only: "posters,movies" } }
+          - { dev: { d: phone, api: 33, target: google_apis, arch: x86_64, profile: pixel_6 }, part: { p: p, only: "posters" } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
