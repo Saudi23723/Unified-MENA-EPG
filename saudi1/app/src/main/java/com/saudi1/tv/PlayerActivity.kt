@@ -228,7 +228,11 @@ class PlayerActivity : BaseActivity() {
     /** the copy has ended: the rest of the programme, when there is more of it by now */
     private fun goesOn(): Boolean { val n = old?.next(player.currentPosition) ?: return false; piece(n.first, n.second); return true }
     /** a jump; in a copy that cannot jump by itself (the player would begin it again) the copy is asked for from there */
-    private fun jump(to: Long) { val o = old; if (o == null || !began || player.isCurrentMediaItemSeekable) player.seekTo(to) else piece(o.at(player.currentPosition, to)) }
+    private fun jump(to: Long) {
+        val o = old; val pos = player.currentPosition
+        if (o != null && began && to <= 0 && pos < 12_000 && o.from > o.start) piece(o.from - 60)       // back over the edge of a later piece: the minute before it
+        else if (o == null || !began || player.isCurrentMediaItemSeekable) player.seekTo(to) else piece(o.at(pos, to))
+    }
     private fun fromStart() { val o = old; if (o != null && o.from > o.start) piece(o.start) else jump(0); player.play() }
 
     private var origUrl = ""

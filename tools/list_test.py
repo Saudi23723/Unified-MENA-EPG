@@ -1293,8 +1293,13 @@ def the_whole_programme():
         if top() == "PlayerActivity":
             sh("input keyevent 4"); time.sleep(1.5)
         # a copy that cannot be jumped in: asked for from there, never from the beginning again
-        provider.sick.pop("timeshift"); provider.ranges = False; s0, t0 = late(12); q = shifts(t0); t1 = time.time(); sh("input keyevent 22"); x = next_one(t1, q, 12); time.sleep(6); mv = moving(); shot("whole_5_jump")
+        provider.sick.pop("timeshift"); provider.ranges = False; s0, t0 = late(12); q = shifts(t0); t1 = time.time(); sh("input keyevent 22"); x = next_one(t1, q, 6)
+        if not x:       # (a phone's own Android keeps the first key for itself)
+            sh("input keyevent 22"); x = next_one(t1, q, 9)
+        time.sleep(6); mv = moving(); shot("whole_5_jump")
         check("a copy without parts: a jump asks for it from the next minute", x and began(x) == s0 + 60 and mv > 0.002 and top() == "PlayerActivity", "%s · %.4f · %s" % (x, mv, top()))
+        screen("LiveActivity", wait=3); s0, t0 = late(12); t1 = time.time(); q = shifts(t0); sh("input keyevent 22"); x = next_one(t1, q, 9); time.sleep(3); t2 = time.time(); sh("input keyevent 21"); time.sleep(7); q = shifts(t2); mv = moving(); shot("whole_6_back")
+        check("  … and back over the edge of that piece: the minute before it", x and began(x) == s0 + 60 and q and began(q[-1]) == s0 and mv > 0.002, "%s · %s · %.4f" % (x, q[:2], mv))
     finally:
         provider.keeps = set(); provider.sick.pop("timeshift", None); provider.behind = None; provider.ranges = True; provider.grid = 0
 
