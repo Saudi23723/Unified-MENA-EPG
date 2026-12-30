@@ -739,6 +739,24 @@ def without_repeats(events: list[dict]) -> list[dict]:
             return True
         left, right = bones(one), bones(two)
         return len(left) >= 3 and left == right
+
+    def short_for(one: str, two: str) -> bool:
+        # "Nottingham" and "Nottingham Forest": every word of the shorter
+        # name is in the longer one. Alone that proves nothing ("Manchester"
+        # is two clubs), so it is only asked of two rows that start together
+        # ON ONE CHANNEL, where a second match cannot be: Newcastle -
+        # Nottingham stood under Newcastle United - Nottingham Forest, both
+        # on beIN 5, on the board of 30 December 2026.
+        left, right = (
+            {word for word in re.findall(r"\w+", name.casefold())
+             if word not in ("fc", "sc", "cf", "afc", "club", "al")}
+            for name in (one, two))
+        return bool(left and right and (left <= right or right <= left))
+
+    def one_channel(first: dict, second: dict) -> bool:
+        return (abs(first["start"] - second["start"]) <= timedelta(minutes=10)
+                and any(channel in second.get("channels", [])
+                        for channel in first.get("channels", [])))
     window = timedelta(minutes=90)
     kept: list[dict] = []
     for event in events:
@@ -757,6 +775,13 @@ def without_repeats(events: list[dict]) -> list[dict]:
                                                               other[0])
                 if straight or reversed_:
                     twin = already
+                    break
+                if (one_channel(already, event)
+                        and short_for(sides[0], other[0])
+                        and short_for(sides[1], other[1])):
+                    twin = already
+                    if len(event["title"]) > len(already["title"]):
+                        already["title"] = event["title"]   # the full names
                     break
         if twin is None:
             kept.append(event)
