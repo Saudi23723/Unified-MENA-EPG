@@ -6,7 +6,7 @@
   "use strict";
   if (window.SAUDI_ON) return;
   window.SAUDI_ON = 1;
-  var VER = "1.18", W = window, D = document, T = W.SAUDI_TEST || {};
+  var VER = "1.19", W = window, D = document, T = W.SAUDI_TEST || {};
   var SITE = T.site || "https://saudi1.1saifsaudi.workers.dev";
   var RAW = T.raw || "https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/main/";
   var DATA = T.data || "https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/xtream-data/";
@@ -314,6 +314,7 @@
     // side panel, question, short notes
     "#menu{position:absolute;right:0;top:0;width:640px;height:1080px;background:rgba(10,15,26,.97);visibility:hidden}#menu.on{visibility:visible}#menu h2{position:absolute;left:48px;right:48px;top:56px;margin:0;font-size:40px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#menu .in{position:absolute;left:32px;top:150px;width:576px;height:880px;overflow:hidden}#menu .row{height:84px;background:transparent}#menu .row.act{box-shadow:none}#menu .row.sel{background:#F2F4F8}#menu .row .nm{left:28px;right:80px;top:20px;font-size:30px;font-weight:400}#menu .row .pg{display:none}#menu .row .no{display:none}#menu .row.act .nm:after{content:'  \\2713';color:#00D68F}",
     "#ask{position:absolute;left:0;top:0;width:1920px;height:1080px;background:rgba(4,8,16,.86);visibility:hidden}#ask.on{visibility:visible}#ask p{position:absolute;left:360px;top:180px;width:1200px;margin:0;font-size:40px;font-weight:700}#ask input{position:absolute;left:360px;top:250px;width:1200px;height:96px;border:0;border-radius:16px;background:#F2F4F8;color:#0B0E14;font-size:42px;padding:0 32px}",
+    "#askqr{position:absolute;left:1500px;top:84px;width:330px;text-align:center;visibility:hidden}#ask.on.qr #askqr{visibility:visible}#askqr canvas{display:block;width:245px;height:245px;margin:0 auto;border-radius:18px}#askqr b,#askqr i{display:block;font-style:normal;font-size:25px;line-height:32px;margin-top:14px;font-weight:600}#askqr i{margin-top:2px;font-size:22px;color:#AEB8CA;font-weight:400}#ask.qr p{left:150px}#ask.qr input{left:150px}",
     // settings: the sections on the left, the section's rows on the right (as on Android)
     "#zhead{position:absolute;left:84px;top:70px;font-size:54px;font-weight:700}#zsub{position:absolute;left:84px;top:142px;font-size:25px;color:#8B95A9}#nbox{position:absolute;left:60px;top:214px;width:480px;height:780px;overflow:hidden}",
     "#nbox .row{height:84px;background:transparent;border-radius:24px}#nbox .row .nm{left:30px;right:20px;top:20px;font-weight:400;font-size:32px}#nbox .row .pg,#nbox .row .no{display:none}#nbox .row.act{background:rgba(16,185,129,.15);box-shadow:none;color:#34D399}#nbox .row.sel{background:#F4F6FB;color:#0D1A30}",
@@ -343,7 +344,7 @@
     // the last channels under the band, and the guide of the channel that is on
     "#osd .lc,#osd .tl,#osd .op{display:none}#osd.strip{height:606px;background:linear-gradient(rgba(4,8,16,0),rgba(4,8,16,.9) 34%,rgba(4,8,16,.97))}#osd.strip .lc,#osd.strip .tl,#osd.strip .op{display:block}#osd .lc{position:absolute;left:96px;top:314px;font-size:25px;color:#9FB0CC}#osd .tl{position:absolute;left:96px;top:358px;width:1740px;height:180px}#osd .op{position:absolute;left:0;top:552px;width:1920px;text-align:center;font-size:23px;color:rgba(255,255,255,.62)}",
     "#osd .rt{position:absolute;top:0;width:232px;height:174px;border-radius:18px;background:rgba(255,255,255,.13);text-align:center}#osd .rt .lg{left:46px;top:14px;width:140px;height:76px}#osd .rt .lg img{max-width:140px;max-height:76px}#osd .rt .lg span{width:140px;height:76px;font-size:23px;line-height:26px}#osd .rt .a{position:absolute;left:12px;right:12px;top:98px;height:32px;line-height:32px;font-size:24px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#osd .rt .b{position:absolute;left:12px;right:12px;top:132px;height:28px;line-height:28px;font-size:20px;color:#B9C6DC;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#osd .rt.sel{background:#F4F6FB;color:#0D1A30}#osd .rt.sel .b{color:#46546E}",
-    "#egp{position:absolute;right:0;top:0;width:820px;height:1080px;background:rgba(8,14,26,.95);visibility:hidden}#egp.on{visibility:visible}#eh{position:absolute;left:40px;right:40px;top:44px;height:56px;line-height:56px;font-size:38px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#ebox{position:absolute;left:32px;top:124px;width:756px;height:712px;overflow:hidden}#ebox .row{height:80px;border-radius:14px}#ebox .tm{position:absolute;left:22px;top:0;line-height:80px;font-size:25px;color:#9FB0CC}#ebox .nm{left:212px;right:18px;top:18px;font-size:29px;font-weight:400}#ebox .row.act{background:#21406E;box-shadow:none}#ebox .row.act .nm{font-weight:700}#ebox .row.sel{background:#F2C230}#ebox .row.sel .tm{color:#4C4630}#ed{position:absolute;left:40px;right:40px;top:862px;height:180px;line-height:36px;font-size:26px;color:#C9D2E3;overflow:hidden}",
+    "#egp{position:absolute;right:0;top:0;width:820px;height:1080px;background:rgba(8,14,26,.95);visibility:hidden}#egp.on{visibility:visible}#eh{position:absolute;left:40px;right:40px;top:44px;height:56px;line-height:56px;font-size:38px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#ebox{position:absolute;left:32px;top:124px;width:756px;height:712px;overflow:hidden}#ebox .row{height:80px;border-radius:14px}#ebox .tm{position:absolute;left:22px;top:0;line-height:80px;font-size:25px;color:#9FB0CC}#ebox .nm{left:212px;right:18px;top:18px;font-size:29px;font-weight:400}#ebox .row.act{background:#21406E;box-shadow:none}#ebox .row.act .nm{font-weight:700}#ebox .row.sel{background:#F2C230}#ebox .row.sel .tm{color:#4C4630}#ed{position:absolute;left:40px;right:40px;top:862px;height:180px;line-height:36px;font-size:26px;color:#C9D2E3;overflow:hidden}.eo{color:#fff;font-weight:700;margin-bottom:6px}",
     // the welcome
     "@keyframes wIn{from{opacity:0}to{opacity:1}}@keyframes wUp{from{opacity:0;transform:translateY(46px)}to{opacity:1;transform:translateY(0)}}@keyframes wOut{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(1.05)}}@keyframes wBr{from{transform:scale(1)}to{transform:scale(1.13)}}@keyframes wPen{from{width:0}to{width:1420px}}@keyframes wLs{from{opacity:0;letter-spacing:44px}to{opacity:1;letter-spacing:9px}}@keyframes wPu{from{opacity:1}to{opacity:.45}}",
     "#s-home{will-change:opacity,transform}#s-home.pre{visibility:visible;opacity:.003;z-index:70;pointer-events:none}#wel{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#04060B;visibility:hidden;text-align:center}#wel.on{visibility:visible}#wel.under{z-index:-1}#wel.bye{animation:wOut .45s ease-in both}#wel .gl{position:absolute;border-radius:50%}#wg1{left:-230px;top:-345px;width:1440px;height:1440px;background:radial-gradient(circle,rgba(16,185,129,.40),rgba(16,185,129,0) 68%)}#wg2{left:864px;top:96px;width:1248px;height:1248px;background:radial-gradient(circle,rgba(59,130,246,.34),rgba(59,130,246,0) 68%)}#wel.on #wg1{animation:wBr 3.4s ease-in-out infinite alternate}#wel.on #wg2{animation:wBr 4s ease-in-out infinite alternate}",
@@ -383,11 +384,11 @@
     h += '<div class="scr night" id="s-who"><div id="whh">Who is watching?</div><div id="whb"></div><div id="whk">Hold OK &nbsp;\u00B7&nbsp; name, color, remove</div></div>';
     h += '<div class="scr night" id="s-arr"><div id="xhead">Arrange</div><div id="xtabs"></div><div id="xhint">OK on a group: its channels &nbsp;\u00B7&nbsp; OK on a channel: hide / show &nbsp;\u00B7&nbsp; Hold OK: move, hide, rename &nbsp;\u00B7&nbsp; \u25C4 first group, again: the last</div><div id="xg"></div><div id="xt"></div><div id="xc"></div></div>';
     h += '<img id="fly" alt=""><div id="osd"><div class="lg"></div><div class="n1" data-raw="1"></div><div class="n2" data-raw="1"></div><div class="bar"><i></i></div><div class="n3" data-raw="1"></div><div class="ck"></div><div class="qk"></div><div class="lc"></div><div class="tl" data-raw="1"></div><div class="op">\u25C4 \u25BA OK to open &nbsp;&nbsp;\u00B7&nbsp;&nbsp; \u25BC Options</div></div><div id="egp"><div id="eh" data-raw="1"></div><div id="ebox"></div><div id="ed" data-raw="1"></div></div><div id="fblk"></div><div id="fsub" data-raw="1"></div><div id="fb"><div class="fd"><div id="fname" data-raw="1"></div><div id="fpos"></div><div id="fck"></div><div id="fleft"></div><div id="fbar"><div id="fline"></div><div id="fknob"></div></div></div></div><div id="fcard"></div><div id="ftray"></div><div id="fseek"></div><div id="fask"></div><div id="fmsg"></div>';
-    h += '<div id="menu"><h2></h2><div class="in"></div></div><div id="ask"><p></p><input type="text" autocomplete="off" spellcheck="false"></div><div id="wel"><div id="wf"><img id="wp" alt=""><div id="wn"></div><div id="wo"></div></div><div class="gl" id="wg1"></div><div class="gl" id="wg2"></div><div id="w2"><div class="brand">SAUDI<b>.TV</b></div><div id="w3"></div><div id="w4"></div><div id="w5"></div><div id="w6"></div><div id="w7" class="ok"><span>Press OK to start</span></div><div id="w8">Created by &nbsp;<b>SAIF SAUDI</b></div></div></div><div id="pin"></div><div id="rem"></div><div id="toast"></div><div id="warm"></div><div id="dim"></div>';
+    h += '<div id="menu"><h2></h2><div class="in"></div></div><div id="ask"><p></p><input type="text" autocomplete="off" spellcheck="false"><div id="askqr"><canvas></canvas><b>Or type on your phone</b><i data-raw="1"></i></div></div><div id="wel"><div id="wf"><img id="wp" alt=""><div id="wn"></div><div id="wo"></div></div><div class="gl" id="wg1"></div><div class="gl" id="wg2"></div><div id="w2"><div class="brand">SAUDI<b>.TV</b></div><div id="w3"></div><div id="w4"></div><div id="w5"></div><div id="w6"></div><div id="w7" class="ok"><span>Press OK to start</span></div><div id="w8">Created by &nbsp;<b>SAIF SAUDI</b></div></div></div><div id="pin"></div><div id="rem"></div><div id="toast"></div><div id="warm"></div><div id="dim"></div>';
     root.innerHTML = h;
     var a = root.querySelectorAll("[id]"); for (var i = 0; i < a.length; i++) S[a[i].id] = a[i];
   }
-  function show(n) { cur = n; var a = root.querySelectorAll(".scr"); for (var i = 0; i < a.length; i++) on(a[i], "on", a[i].id === "s-" + n); if (n === "info") Fly.again(); else Fly.off(); }
+  function show(n) { cur = n; var a = root.querySelectorAll(".scr"); for (var i = 0; i < a.length; i++) on(a[i], "on", a[i].id === "s-" + n); if (n === "info") Fly.again(); else Fly.off(); if (S.pclock && L) corner(); }
   var toastT = 0;
   function toast(t, ms) { S.toast.innerHTML = "<span>" + esc(t) + "</span>"; S.toast.style.visibility = "visible"; clearTimeout(toastT); toastT = setTimeout(function () { S.toast.style.visibility = "hidden"; }, ms || 3200); }
 
@@ -613,7 +614,7 @@
       });
     },
     take: function (cats, live, told) {
-      var R = st.raw, known = {}, names = {}, by = {}, order = [], hit = 0, n, was = LS.obj("ng_o_" + pn(), []), w = setOf(was), out = { cats: [], streams: [] }, sh = Arr.part("gs", Arr.def.shown), sn = LS.obj("gsn_" + pn(), []), pl = pn();
+      var R = st.raw, known = {}, names = {}, by = {}, order = [], hit = 0, n, kp = {}, was = LS.obj("ng_o_" + pn(), []), w = setOf(was), out = { cats: [], streams: [] }, sh = Arr.part("gs", Arr.def.shown), sn = LS.obj("gsn_" + pn(), []), pl = pn();
       function mark(v) { known[v.stream_id] = 1; }
       pieces([
         [R.s, mark], [(R.h || {}).streams || [], mark],
@@ -623,13 +624,14 @@
           sh.forEach(function (v) { if (v.indexOf("pv") === 0 && names[v.slice(2)]) { var q = nkey(groupName(names[v.slice(2)])); if (q.length >= 3 && sn.indexOf(q) < 0) sn.push(q); } }); if (sn.length) LS.set("gsn_" + pl, JSON.stringify(sn));
         },
         [live, function (x) {
-          var id = Number(x.stream_id), n, c; if (!id) return; if (known[id]) { hit++; return; }
+          var id = Number(x.stream_id), n, c; if (!id) return; if (String(x.tv_archive) === "1") kp[id] = Number(x.tv_archive_duration) || 1; if (known[id]) { hit++; return; }
           n = String(x.name || ""); if (!n.replace(/\s/g, "") || /\u2736|\u22C6|^\s*#{3,}|#{3,}\s*$|^\s*[-=_]{4,}/.test(n)) return;
           c = String(x.category_id); if (/XXX|ADULT|\+18|18\+/i.test(names[c] || "")) return;
           if (!by[c]) { by[c] = []; order.push(c); } by[c].push([id, chan(n), x.stream_icon || ""]);
         }]
       ], function (e) {
         if (e || pn() !== pl || !hit && !order.length) return;   // an empty answer is trouble, not "nothing new"
+        st.kept = { pl: pl, d: kp }; DB.set("kept_" + pl, kp);
         // the groups keep the places they had; one the provider adds goes to the end
         n = order.filter(function (v) { return !w[v]; }); order = was.filter(function (v) { return by[v]; }).concat(n); LS.set("ng_o_" + pl, JSON.stringify(was.concat(n)));
         order.forEach(function (v) { out.cats.push({ category_id: "pv" + v, category_name: groupName(names[v] || "Other") }); by[v].forEach(function (q) { out.streams.push({ stream_id: q[0], name: q[1], stream_icon: q[2], category_id: "pv" + v }); }); });
@@ -699,7 +701,7 @@
       function raw(why) { if (!p.name) { R.e = why; done(); return; } getBig(dir + file, function (v) { R[k] = v; done(); }, function (e) { R.e = why || e; done(); }, 40000); }
       getBig(api(action), function (v) { if (v && v.length) { R[k] = v; done(); } else raw("empty list"); }, raw, 40000);
     }
-    DB.get("fresh_" + pn(), function (v) { R.f = v; done(); });
+    DB.get("fresh_" + pn(), function (v) { R.f = v; done(); }); (function (n) { DB.get("kept_" + n, function (v) { if (v && pn() === n) st.kept = { pl: n, d: v }; else if (!v) LS.del("ng_t_" + n); }); })(pn());
     req("GET", screensUrl(), null, function (t) { screens(t); done(); }, done, 15000, true);
     if (st.qr) done(); else get(RAW + "logos/quran/table.json", function (v) { try { st.qr = v.map(function (x) { return [x[0], new RegExp(x[1])]; }); } catch (e) { } done(); }, done, 12000);
     own("get_live_categories", "live_categories.json", "c"); own("get_live_streams", "live_streams.json", "s");
@@ -923,7 +925,7 @@
   }
   function parse(v, c) {
     var a = (v && v.epg_listings) || [], t = Date.now() / 1000, out = [];
-    for (var i = 0; i < a.length; i++) { var s = Number(a[i].start_timestamp), e = Number(a[i].stop_timestamp); if (s && e > t - 3600 && s < t + 36 * 3600) out.push({ s: s, e: e, a: a[i].title, b: a[i].description }); }
+    for (var i = 0; i < a.length; i++) { var s = Number(a[i].start_timestamp), e = Number(a[i].stop_timestamp); if (s && e > t - (Old.days(c) ? 10800 : 3600) && s < t + 36 * 3600) out.push({ s: s, e: e, a: a[i].title, b: a[i].description }); }
     out.sort(function (x, y) { return x.s - y.s; });
     // a round-the-clock channel under another channel's name takes its own
     if (out.length && out.every(function (p) { return /^\s*(program\s*)?24\s*\/\s*7\s*$/i.test(text(p, "b")); })) {
@@ -1536,8 +1538,34 @@
     else if (M.flo && cur === "film" && (k === "playpause" || k === "play" || k === "pause")) flipPlay();
   }
   var A = { cb: null };
-  function ask(title, was, cb) { S.ask.querySelector("p").textContent = title; var i = S.ask.querySelector("input"); i.value = was || ""; A.cb = cb; on(S.ask, "on", true); setTimeout(function () { i.focus(); }, 60); }
-  function askOff(ok) { if (!S.ask.classList.contains("on")) return; var i = S.ask.querySelector("input"), v = i.value.replace(/^\s+|\s+$/g, ""); i.blur(); on(S.ask, "on", false); W.focus(); if (ok && A.cb) A.cb(v); }
+  /** typing from the phone (owner, 30 Dec 2026): beside the box a code to scan; what is written on the phone's page stands in the box
+   *  at once, and "Done" there is Done here. The site gives the code to this TV only, for ten minutes; no site, no code: the box is
+   *  as it always was */
+  var Phone = {
+    my: null, t: 0, k: "", s: "",
+    start: function (was) {
+      var me = this, my; me.stop(); my = me.my = {}; if (!st.lists.length) return;
+      req("POST", SITE + "/api/type", JSON.stringify({ code: code(), v: was }), function (r) {
+        if (me.my !== my || !r || !r.qr) return; me.k = r.k; me.s = r.s; my.n = 0; my.at = Date.now(); me.draw(r); me.tick(my);
+      }, function () { }, 12000);
+    },
+    draw: function (r) {
+      var c = S.askqr.querySelector("canvas"), n = r.qr.length, z = 7, x = c.getContext("2d"), i, j; c.width = c.height = (n + 6) * z; x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.fillStyle = "#0B1222";
+      for (i = 0; i < n; i++) for (j = 0; j < n; j++) if (r.qr[i].charAt(j) === "1") x.fillRect((j + 3) * z, (i + 3) * z, z, z);
+      S.askqr.querySelector("i").textContent = r.u.replace(/^https?:\/\//, ""); on(S.ask, "qr", true);
+    },
+    tick: function (my) {
+      var me = this, age = Date.now() - my.at; clearTimeout(me.t); if (me.my !== my) return; if (age > 595000) { me.stop(); return; }
+      me.t = setTimeout(function () {
+        get(SITE + "/api/type?k=" + me.k + "&s=" + me.s + "&t=" + Date.now(), function (r) {
+          if (me.my !== my) return; if (r && r.n > my.n) { my.n = r.n; my.at = Date.now(); S.ask.querySelector("input").value = r.v || ""; if (r.e) { askOff(true); return; } } me.tick(my);
+        }, function (e) { if (me.my !== my) return; if (e === "HTTP 404") me.stop(); else me.tick(my); }, 8000);
+      }, age > 90000 ? 2500 : 900);
+    },
+    stop: function () { clearTimeout(this.t); if (this.k) req("GET", SITE + "/api/type?off=1&k=" + this.k + "&s=" + this.s, null, function () { }, function () { }, 8000); this.k = this.s = ""; this.my = null; if (S.ask) on(S.ask, "qr", false); }
+  };
+  function ask(title, was, cb) { S.ask.querySelector("p").textContent = title; var i = S.ask.querySelector("input"); i.value = was || ""; A.cb = cb; on(S.ask, "on", true); setTimeout(function () { i.focus(); }, 60); Phone.start(i.value); }
+  function askOff(ok) { if (!S.ask.classList.contains("on")) return; Phone.stop(); var i = S.ask.querySelector("input"), v = i.value.replace(/^\s+|\s+$/g, ""); i.blur(); on(S.ask, "on", false); W.focus(); if (ok && A.cb) A.cb(v); }
 
   // ------------------------------------------------------------------ Live TV
   // L.first: when a channel was put on from the list. The first OK plays it beside the list, only a second press of its
@@ -1817,13 +1845,13 @@
   }
   function options(again) {
     osdOff(); MV.ready(); var c = L.playing, q = c.id > 0 ? qualities(c).length : 0;
-    var a = [{ i: isFav(c.id) ? "star" : "star0", t: isFav(c.id) ? "In Favorites" : "Add to Favorites", v: isFav(c.id) ? "\u2713" : "", d: "fav" }, { i: "clock", t: "Last channels", d: "last" }, { i: "search", t: "Search", d: "find" }].concat(MV.can() ? [{ i: "two", t: "Multiview", d: "two" }] : [], [{ i: "frame", t: "Picture", v: PIC[Player.mode()], d: "mode" }, { i: "sound", t: "Audio", v: trackNow("AUDIO"), d: "AUDIO" }, { i: "subs", t: "Subtitles", v: trackNow("TEXT"), d: "TEXT" }]);
+    var a = [{ i: isFav(c.id) ? "star" : "star0", t: isFav(c.id) ? "In Favorites" : "Add to Favorites", v: isFav(c.id) ? "\u2713" : "", d: "fav" }, { i: "clock", t: "Last channels", d: "last" }, { i: "search", t: "Search", d: "find" }].concat(Old.now(c) ? [{ i: "back2", t: "From the start", d: "old" }] : [], MV.can() ? [{ i: "two", t: "Multiview", d: "two" }] : [], [{ i: "frame", t: "Picture", v: PIC[Player.mode()], d: "mode" }, { i: "sound", t: "Audio", v: trackNow("AUDIO"), d: "AUDIO" }, { i: "subs", t: "Subtitles", v: trackNow("TEXT"), d: "TEXT" }]);
     if (q > 1) a.push({ i: "hq", t: "Quality", v: String(q), d: "q" });
     a.push({ i: "moon", t: "Sleep timer", v: sleepLeft(), d: "sleep" }, { i: "eye", t: "Night mode", d: "night" }, { i: "guide", t: "Guide of this channel", d: "egp" }, { i: "guide", t: "TV Guide", d: "gd" }, { i: "list", t: "Channels", d: "list" }, { i: "info", t: "Info", d: "info" }, { i: "reload", t: "Try this channel again", d: "again" });
     menu(c.name, a, function (m) {
       M.rk = M.list.sel;
       if (m.d === "AUDIO" || m.d === "TEXT") trackMenu(m.d); else if (m.d === "mode") modeMenu(); else if (m.d === "q") qualityMenu(); else if (m.d === "night") nightMenu(); else if (m.d === "sleep") sleepMenu(); else if (m.d === "info") infoMenu("Info"); else if (m.d === "two") MV.open(L.playing);
-      else { menuOff(); if (m.d === "fav") flip(L.playing); else if (m.d === "last") { if (!L.full) full(true); strip(); } else if (m.d === "egp") { if (!L.full) full(true); openEgp(); } else if (m.d === "gd") openGuide(); else if (m.d === "find") { full(false); search(); } else if (m.d === "list") keyFull("left"); else playLive(L.playing); }
+      else { menuOff(); if (m.d === "fav") flip(L.playing); else if (m.d === "old") { q = Old.now(L.playing); if (q) Old.play(L.playing, q, "live"); } else if (m.d === "last") { if (!L.full) full(true); strip(); } else if (m.d === "egp") { if (!L.full) full(true); openEgp(); } else if (m.d === "gd") openGuide(); else if (m.d === "find") { full(false); search(); } else if (m.d === "list") keyFull("left"); else playLive(L.playing); }
     }, again === 1 ? clamp(M.rk || 0, 0, a.length - 1) : 0, options);
   }
   function trackNow(type) { if (type === "TEXT") return F.sub || "Off"; var a = Player.tracks(type), i; for (i = 0; i < a.length; i++) if (a[i].on) return a[i].label; return a.length ? a[0].label : "\u2014"; }
@@ -1901,15 +1929,15 @@
   var E = { l: null };
   function openEgp() {
     var c = L.playing; if (!c) return; osdOff(); on(S.egp, "on", true); S.eh.innerHTML = c.num + "&nbsp;&nbsp;&nbsp;" + nice(c.name); S.ed.textContent = tr("Loading\u2026");
-    if (!E.l) E.l = new List(S.ebox, 88, 8, function (e) { e.tm = el("div", "tm", e); e.nm = el("div", "nm", e); e.nm.setAttribute("data-raw", "1"); }, function (e, p, k, sel) { on(e, "act", k === E.now); e.tm.textContent = p.w; e.nm.textContent = p.t; e.nm.setAttribute("dir", way(p.t)); if (sel) S.ed.textContent = p.d; }, 1);
+    if (!E.l) E.l = new List(S.ebox, 88, 8, function (e) { e.tm = el("div", "tm", e); e.nm = el("div", "nm", e); e.nm.setAttribute("data-raw", "1"); }, function (e, p, k, sel) { on(e, "act", k === E.now); e.tm.textContent = p.w; e.nm.textContent = p.t; e.nm.setAttribute("dir", way(p.t)); if (sel) S.ed.innerHTML = (p.p ? '<div class="eo" dir="auto">' + esc(tr("OK: watch it from the start")) + "</div>" : "") + esc(p.d); }, 1);
     E.l.set([], 0); guide(c, function (a) {
       if (L.playing !== c || !S.egp.classList.contains("on")) return; var t = Date.now() / 1000, day = new Date().getDate(), D3 = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-      var l = a.filter(function (p) { return p.e > t; }).map(function (p) { var d = new Date(p.s * 1000); return { w: (d.getDate() !== day ? D3[d.getDay()] + "  " : "") + hma(p.s), t: text(p, "a"), d: text(p, "b"), s: p.s }; });
-      E.now = l.length && l[0].s <= t ? 0 : -1; E.l.set(l, 0); if (!l.length) S.ed.textContent = tr("No guide for this channel");
+      var k = 0, l = a.filter(function (p) { return p.e > t || Old.can(c, p); }).map(function (p) { var d = new Date(p.s * 1000), old = Old.can(c, p); return { w: (d.getDate() !== day ? D3[d.getDay()] + "  " : "") + hma(p.s), t: text(p, "a"), d: text(p, "b"), s: p.s, p: old ? p : null, e: p.e }; });
+      E.now = -1; l.forEach(function (p, i) { if (p.s <= t && p.e > t) E.now = k = i; else if (p.e <= t) k = Math.min(i + 1, l.length - 1); }); E.l.set(l, k); if (!l.length) S.ed.textContent = tr("No guide for this channel");
     });
   }
   function egpOff() { on(S.egp, "on", false); }
-  function keyEgp(k) { if (k === "up" || k === "down") E.l.move(k === "up" ? -1 : 1); else if (k === "chup" || k === "chdown") E.l.move(k === "chup" ? -7 : 7); else if (k !== "right") { egpOff(); if (k === "exit") full(false); } }
+  function keyEgp(k) { if (k === "up" || k === "down") E.l.move(k === "up" ? -1 : 1); else if (k === "chup" || k === "chdown") E.l.move(k === "chup" ? -7 : 7); else if (k === "ok" && E.l.at() && E.l.at().p) Old.play(L.playing, E.l.at().p, "live"); else if (k !== "right") { egpOff(); if (k === "exit") full(false); } }
   function band(c) {
     if (!c) return; O.on = 0; on(S.osd, "strip", false); on(S.osd, "vod", false); on(S.osd, "on", true); clearTimeout(osdT); osdT = setTimeout(function () { on(S.osd, "on", false); corner(); }, 5000); corner();
     var l = q$(".lg"); if (!l.img) { l.big = 1; l.img = el("img", "", l); l.tx = el("span", "", l); l.img.onerror = function () { l.img.style.display = "none"; l.tx.style.display = ""; }; }
@@ -2404,6 +2432,7 @@
   }
   /** the addresses of a film, the best first: the provider itself, then through the relay */
   function ways(x) {
+    if (x.old) { F.u = x.u.slice(); F.dir = null; return; }
     var p = st.pl, b = (x.kind === "movie" ? "/movie/" : "/series/") + encodeURIComponent(p.user) + "/" + encodeURIComponent(p.pass) + "/" + x.id;
     F.u = [p.server + b + "." + x.ext, plain(p.server) + b + "." + x.ext, p.server + b + ".m3u8"]; F.dir = Lib.direct(); if (F.dir) F.u.unshift(F.dir + b + "." + x.ext);
   }
@@ -2424,7 +2453,7 @@
     }
   }
   function save(ended) {
-    var x = F.x; if (!x) return; var p = Player.pos(), d = Player.dur(), ser = x.kind === "series", l, n, now = Date.now(); F.savedAt = now; if (p > 0) F.last = p; I.du = null;
+    var x = F.x; if (!x) return; var p = Player.pos(), d = Player.dur(), ser = x.kind === "series", l, n, now = Date.now(); F.savedAt = now; if (p > 0) F.last = p; if (x.old) return; I.du = null;
     function rest() { return places().filter(function (y) { return y.k !== x.k && !(ser && x.sid && String(y.k).charAt(0) === "e" && Number(y.s) === x.sid); }); }
     if (ended || d && p > d - 120000) {   // the last two minutes count as watched; the next episode takes its place
       if (F.fin) return; F.fin = true; mark(x.k, true); l = rest();
@@ -2440,8 +2469,10 @@
     l.unshift(n); setPlaces(l); Sync.soon(15000);
   }
   function endFilm() {
+    var n;
     Why.halt();
     if (F.ok && Player.state() !== "none") save(); clearInterval(F.tk); clearTimeout(jumpT); F.to = null; F.ask = 0; S.fask.style.visibility = S.fseek.style.visibility = S.fblk.style.visibility = "hidden"; cardOff(); trayOff(); subOff(); barOff(); Player.stop(); Now.stop(); osdOff(); fnote(""); Sync.soon(1000); I.du = null;
+    if (F.x && F.x.old) { n = F.x.old; F.x = null; if (n.back === "gd") { show("gd"); gdDraw(); } else if (n.back) { liveScreen(); tune(n.c.id); } return; }
     if (F.x && F.x.back) { if (F.x.back === "home") { home(); return; } show(F.x.back); relist(); return; } show("info"); I.b = 0; I.zone = I.x.s && I.zone === "eps" ? "eps" : "btn"; if (I.x.s) { var q = nextUp(); if (q) onto(q); else rowsDraw(); } buttons();
   }
 
@@ -2574,15 +2605,17 @@
   }
   /** the first list: "again" comes back to the row it was left on */
   function filmMenu(again) {
-    offerOff(); var x = F.x, a = [], ser = !!x.sid, fav = ser ? { id: x.sid, n: I.x && I.x.n || x.nm, p: x.p } : { id: x.id, n: x.t, p: x.p, ext: x.ext }, liked = isVfav(ser, fav.id), nx = nextOf(x.ep), l = x.ep && I.x && I.x.id === x.sid ? I.eps[x.ep.s] || [] : [], k = 0, mine = I.x && !I.x.s && I.x.id === x.id;
+    offerOff(); var x = F.x, a = [], old = x.old, ser = !!x.sid, fav = ser ? { id: x.sid, n: I.x && I.x.n || x.nm, p: x.p } : { id: x.id, n: x.t, p: x.p, ext: x.ext }, liked = isVfav(ser, fav.id), nx = nextOf(x.ep), l = x.ep && I.x && I.x.id === x.sid ? I.eps[x.ep.s] || [] : [], k = 0, mine = !old && I.x && !I.x.s && I.x.id === x.id;
+    if (old) a.push({ i: "live", t: "Watch live", d: "now" });
     if (nx) a.push({ i: "next", t: "Next episode", d: "next", v: (nx.s !== x.ep.s ? "S" + nx.s + " " : "") + "E" + nx.num });
     if (ser) { k = a.length; a.push({ i: "list", t: "Episodes", d: "eps", v: l.length ? l.indexOf(l.filter(function (p) { return p.id === x.ep.id; })[0]) + 1 + " / " + l.length : "" }); } else if (mine) { a.push({ i: "text", t: "Story", d: "story" }); if (catOf()) a.push({ i: "movies", t: "More like this", d: "more" }); }
     a.push({ i: "sound", t: "Audio", d: "AUDIO", v: trackNow("AUDIO") }, { i: "subs", t: "Subtitles", d: "TEXT", v: trackNow("TEXT") }, { i: "frame", t: "Picture", d: "pic", v: PIC[Player.mode()] }, { i: "moon", t: "Sleep timer", d: "sleep", v: sleepLeft() }, { i: liked ? "star" : "star0", t: liked ? "In Favorites" : "Add to Favorites", d: "fav", v: liked ? "\u2713" : "" }, { i: "zero", t: "From the start", d: "zero" }, { i: "eye", t: "Night mode", d: "night" }, { i: "info", t: "Info", d: "info" });
+    if (old) a = a.filter(function (m) { return m.d !== "fav"; });
     if (again) k = clamp(M.rk || 0, 0, a.length - 1);
     menu("", a, function (m) {
       M.rk = M.list.sel;
       if (m.d === "AUDIO" || m.d === "TEXT") trackMenu(m.d); else if (m.d === "pic") modeMenu(); else if (m.d === "sleep") sleepMenu(); else if (m.d === "night") nightMenu(); else if (m.d === "info") infoMenu("Info");
-      else if (m.d === "eps") tray(1); else if (m.d === "story") story(1); else if (m.d === "more") alike(1); else { menuOff(); if (m.d === "next") playNext(); else if (m.d === "zero") { F.to = null; Player.seek(0); Player.resume(); barOn(); } else if (m.d === "fav") { flipV(ser, fav); filmMenu(1); } }
+      else if (m.d === "eps") tray(1); else if (m.d === "story") story(1); else if (m.d === "more") alike(1); else { menuOff(); if (m.d === "next") playNext(); else if (m.d === "now") tune(old.c.id); else if (m.d === "zero") { F.to = null; Player.seek(0); Player.resume(); barOn(); } else if (m.d === "fav") { flipV(ser, fav); filmMenu(1); } }
     }, k, filmMenu);
   }
 
@@ -2814,7 +2847,7 @@
     if (pl && pl !== pn()) { var p = st.lists.filter(function (x) { return x.name === pl; })[0]; if (!p) return; Player.stop(); LS.set("pl", pl); st.pl = p; st.groups = null; V.cats = {}; V.items = {}; }
     if (!st.groups) toast("Loading channels\u2026", 20000);
     load(function () {
-      S.toast.style.visibility = "hidden"; var c = byAny(id), g = c && homeOf(c); if (!c) { toast("This channel is not in this playlist"); return; } if (cur === "film") endFilm(); menuOff();
+      S.toast.style.visibility = "hidden"; var c = byAny(id), g = c && homeOf(c); if (!c) { toast("This channel is not in this playlist"); return; } if (cur === "film") { if (F.x && F.x.old) F.x.old = { c: F.x.old.c }; endFilm(); } menuOff();
       if (cur !== "live") liveScreen(); if (g) { group(g, c.id); L.pg = g; } if (!L.playing || L.playing.id !== c.id || Player.state() === "none") playLive(c); full(true);
     }, function (e) { toast("Could not load the channels: " + e); });
   }
@@ -2843,13 +2876,46 @@
   /** a coming programme: remind me, or take the reminder off */
   function planMenu(c, s, t, after) { menu(t + "   \u00B7   " + c.name, [{ t: Rem.has(c.id, s) ? "\u2715  Remove the reminder" : "\u23F0  Remind me", d: 1 }, { t: "Watch the channel now", d: 2 }], function (m) { menuOff(); if (m.d === 1) { Rem.flip(c.id, s, t, c.name); if (after) after(); } else tune(c.id); }, 0); }
 
+  // ------------------------------------------------------------------ a programme from its start (owner, 30 Dec 2026, as on Android): only on
+  // a channel the provider keeps a copy of, and only as far back as it keeps it (its own list says so). The start is
+  // written in the provider's own clock
+  IC.back2 = "M12,5V1L7,6l5,5V7c3.31,0 6,2.69 6,6s-2.69,6 -6,6 -6,-2.69 -6,-6H4c0,4.42 3.58,8 8,8s8,-3.58 8,-8 -3.58,-8 -8,-8z";
+  var Old = {
+    z: null,
+    days: function (c) { return c && c.id > 0 && !c.url && st.kept && st.kept.pl === pn() ? Number(st.kept.d[c.id]) || 0 : 0; },
+    can: function (c, p) { var d = this.days(c), t = Date.now() / 1000; return !!(d && p && !p.none && p.s < t - 30 && p.s > t - d * 86400); },
+    /** the programme that is on now, when it can be seen from its start */
+    now: function (c) { var l = this.days(c) ? gdList(c) : null, i = l ? nowOf(l) : -1; return i >= 0 && this.can(c, l[i]) ? l[i] : null; },
+    /** how many seconds the provider's clock is ahead of the world's */
+    zone: function (o, cb) {
+      var me = this, k = pn(), p = st.pl; if (me.z && me.z.k === k) { cb(me.z.v); return; }
+      get(o + "/player_api.php?username=" + encodeURIComponent(p.user) + "&password=" + encodeURIComponent(p.pass), function (v) {
+        var i = v && v.server_info || {}, m = /(\d+)-(\d+)-(\d+)[ T](\d+):(\d+):(\d+)/.exec(i.time_now || ""), n = Number(i.timestamp_now), z = m && n ? Math.round((Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5], +m[6]) / 1000 - n) / 900) * 900 : 0;
+        me.z = { k: k, v: z }; cb(z);
+      }, function () { cb(0); }, 12000);
+    },
+    play: function (c, p, back) {
+      var me = this, pl = st.pl, from = cur; toast("Loading\u2026", 15000);
+      Fresh.origin(function (o) {
+        if (!o) { toast("The provider keeps no copy of this programme"); return; }
+        me.zone(o, function (z) {
+          if (pl !== st.pl || cur !== from) return; S.toast.style.visibility = "hidden"; egpOff(); osdOff(); menuOff();
+          var m = Math.ceil((Math.max(p.e, Date.now() / 1000) - p.s) / 60) + 5, w = new Date((Math.floor(p.s / 60) * 60 + z) * 1000).toISOString(), t = text(p, "a"),
+            b = o + "/timeshift/" + encodeURIComponent(pl.user) + "/" + encodeURIComponent(pl.pass) + "/" + clamp(m, 5, 600) + "/" + w.slice(0, 10) + ":" + w.slice(11, 13) + "-" + w.slice(14, 16) + "/" + c.id;
+          Player.stop(); if (from === "live") L.playing = null;
+          film({ k: "a" + c.id, id: c.id, t: c.name + " \u00B7 " + t, n: c.name + " \u00B7 " + t, nm: t, se: short(c.name), p: "", kind: "live", old: { c: c, back: back }, u: [b + ".m3u8", b + ".ts"] }, 0, true);
+        });
+      });
+    }
+  };
+
   // ------------------------------------------------------------------ the TV Guide (as on Android): channels down, four hours across. Up and
   // down stay in the same hour, right past the end goes two hours on, the fast keys a day; OK watches, or reminds
   var GD = { g: null, r: 0, top: 0, from: 0, aim: 0, z: "row", rows: [], back: "home" }, SPAN = 14400, GPX = 1424 / 14400, GROWS = 8;
   function openGuide() {
     var b = cur; toast("Loading\u2026", 15000);
     load(function () {
-      S.toast.style.visibility = "hidden"; GD.back = b === "live" ? "live" : "home"; Player.stop(); Now.stop(); subOff(); show("gd"); GD.aim = Math.floor(Date.now() / 1000); GD.from = Math.floor(GD.aim / 1800) * 1800; GD.z = "row";
+      S.toast.style.visibility = "hidden"; GD.back = b === "live" ? "live" : "home"; Player.stop(); Now.stop(); subOff(); osdOff(); show("gd"); GD.aim = Math.floor(Date.now() / 1000); GD.from = Math.floor(GD.aim / 1800) * 1800; GD.z = "row";
       var c = byAny(Number(LS.get("last_" + pn()))), g = c && c.id > 0 ? homeOf(c, LS.get("pgroup_" + pn())) || homeOf(c) : null; if (!g || !g.ch.length || g.id === "sports") g = Who.groups().filter(function (x) { return x.ch.length; })[0] || groupsNow()[1];
       if (!GD.rows.length) for (var i = 0; i < GROWS; i++) { var e = el("div", "gr", S.gdrows); e.style.top = i * 104 + "px"; e.hd = el("div", "gh", e); mkRow(e.hd); e.cs = el("div", "gc", e); GD.rows.push(e); }
       gdGroup(g, c ? c.id : 0);
@@ -2885,7 +2951,7 @@
     if (!c) return; p = gdAt(c); l = gdCells(c); i = l.indexOf(p);
     if (k === "right") { if (p.none) { GD.aim = GD.from + SPAN - 1; gdShift(7200); } else if (i < l.length - 1) { p = l[i + 1]; GD.aim = Math.max(p.s, GD.from); if (p.e > GD.from + SPAN && p.s > GD.from + SPAN - 3600) gdShift(7200); else gdDraw(); } else { GD.aim = p.e; gdShift(7200); } }
     else if (k === "left") { if (p.none) { gdShift(-7200); } else if (i > 0) { GD.aim = Math.max(l[i - 1].s, GD.from); gdDraw(); } else { GD.aim = Math.max(p.s, GD.from) - 1; gdShift(-7200); } }
-    else if (k === "ok" || k === "play") { if (p.none || p.s <= Date.now() / 1000) tune(c.id); else planMenu(c, p.s, text(p, "a"), gdDraw); }
+    else if (k === "ok" || k === "play") { if (!p.none && p.e <= Date.now() / 1000 && Old.can(c, p)) menu(text(p, "a") + "   \u00B7   " + c.name, [{ t: "Watch it from the start", d: 1 }, { t: "Watch the channel now", d: 2 }], function (m) { menuOff(); if (m.d === 1) Old.play(c, p, "gd"); else tune(c.id); }, 0); else if (p.none || p.s <= Date.now() / 1000) tune(c.id); else planMenu(c, p.s, text(p, "a"), gdDraw); }
     else if (k === "search") openFind();
   }
 
@@ -3005,8 +3071,12 @@
   IC.kid = "M11.99,2C6.47,2 2,6.48 2,12s4.47,10 9.99,10C17.52,22 22,17.52 22,12S17.52,2 11.99,2zM12,20c-4.42,0 -8,-3.58 -8,-8s3.58,-8 8,-8 8,3.58 8,8 -3.58,8 -8,8zM15.5,11c0.83,0 1.5,-0.67 1.5,-1.5S16.33,8 15.5,8 14,8.67 14,9.5s0.67,1.5 1.5,1.5zM8.5,11c0.83,0 1.5,-0.67 1.5,-1.5S9.33,8 8.5,8 7,8.67 7,9.5 7.67,11 8.5,11zM12,17.5c2.33,0 4.31,-1.46 5.11,-3.5H6.89c0.8,2.04 2.78,3.5 5.11,3.5z";
   var NOKID = "Nothing for children here yet. Parents choose more:  Settings  \u203A  Profiles";
   // a group for children, and a channel for children in any group (the playlists have them spread over OSN, STC, beIN and the countries)
-  var KG = /(?:^|[^a-z])(?:kids?|kidz|child(?:ren)?|cartoons?|animations?|animasyon|toddlers?|disney(?!\s*\+)|nick(?:elodeon)?(?:\s?jr)?|cbeebies|toons?|boomerang|\u00E7ocuk|cocuk|\u00E7izgi|cizgi|enfants?|jeunesse|infantil|ni\u00F1os|kinder|bambini)(?![a-z])|\u0623\u0637\u0641\u0627\u0644|\u0627\u0637\u0641\u0627\u0644|\u0644\u0644\u0623\u0637\u0641\u0627\u0644|\u0643\u0631\u062A\u0648\u0646|\u0643\u0627\u0631\u062A\u0648\u0646|\u0633\u0628\u064A\u0633\u062A\u0648\u0646/i;
-  var KC = /(?:^|[^a-z0-9])(?:kids?|kidz|children|cartoon(?:ito|s)?|cn(?=\s*(?:arabic|english|ar|en|hd|fhd|4k|uhd|sd|$))|nick(?:elodeon|toons?)?(?:\s*jr\.?|\s*junior)?(?!\s*(?:music|news))|disney(?!\s*\+)|space\s*toon|baraem|jeem|mbc\s*3|boomerang|cbeebies|cbbc|karameesh|toyor|baby\s*tv|baby\s*first|duck\s*tv|moonbug|tiny\s*pop|pop\s*max|gulli|tiji|canal\s*j|minika|trt\s*(?:cocuk|\u00E7ocuk)|treehouse|teletoon|family\s*jr|(?:rte|dea|sky)\s*junior|peppa|cocomelon|masha|blippi|looney\s*tunes|tom\s*(?:and|&)\s*jerry)(?![a-z])|^(?:vip\s+)?majid(?!\s*al)(?![a-z])|^(?:\u0642\u0646\u0627\u0629\s+|\u0623\u0641\u0644\u0627\u0645\s+|\u0627\u0641\u0644\u0627\u0645\s+|\u0645\u0633\u0644\u0633\u0644\u0627\u062A\s+)?(?:\u0627\u0644)?(?:\u0623\u0637\u0641\u0627\u0644|\u0627\u0637\u0641\u0627\u0644|\u0643\u0631\u062A\u0648\u0646|\u0628\u0631\u0627\u0639\u0645|\u0633\u0628\u064A\u0633\s*\u062A\u0648\u0646|\u0643\u0631\u0627\u0645\u064A\u0634|\u0637\u064A\u0648\u0631 \u0627\u0644\u062C\u0646)/i;
+  var KG = /(?:^|[^a-z])(?:kids?|kidz|child(?:ren)?|cartoons?|animations?|animasyon|toddlers?|disney(?!\s*(?:\+|plus))|nick(?:elodeon)?(?:\s?jr)?|cbeebies|toons?|boomerang|\u00E7ocuk|cocuk|\u00E7izgi|cizgi|enfants?|jeunesse|infantil|ni\u00F1os|kinder|bambini)(?![a-z])|\u0623\u0637\u0641\u0627\u0644|\u0627\u0637\u0641\u0627\u0644|\u0644\u0644\u0623\u0637\u0641\u0627\u0644|\u0643\u0631\u062A\u0648\u0646|\u0643\u0627\u0631\u062A\u0648\u0646|\u0633\u0628\u064A\u0633\u062A\u0648\u0646/i;
+  var KC = /(?:^|[^a-z0-9])(?:kids?|kidz|children|cartoon(?:ito|s)?|cn(?=\s*(?:arabic|english|ar|en|hd|fhd|4k|uhd|sd|$))|nick(?:elodeon|toons?)?(?:\s*jr\.?|\s*junior)?(?!\s*(?:music|news))|disney(?!\s*(?:\+|plus))|space\s*toon|baraem|jeem|mbc\s*3|boomerang|cbeebies|cbbc|karameesh|toyor|baby\s*tv|baby\s*first|duck\s*tv|moonbug|tiny\s*pop|pop\s*max|gulli|tiji|canal\s*j|minika|trt\s*(?:cocuk|\u00E7ocuk)|treehouse|teletoon|family\s*jr|(?:rte|dea|sky)\s*junior|peppa|cocomelon|masha|blippi|looney\s*tunes|tom\s*(?:and|&)\s*jerry)(?![a-z])|^(?:vip\s+)?majid(?!\s*al)(?![a-z])|^(?:\u0642\u0646\u0627\u0629\s+|\u0623\u0641\u0644\u0627\u0645\s+|\u0627\u0641\u0644\u0627\u0645\s+|\u0645\u0633\u0644\u0633\u0644\u0627\u062A\s+)?(?:\u0627\u0644)?(?:\u0623\u0637\u0641\u0627\u0644|\u0627\u0637\u0641\u0627\u0644|\u0643\u0631\u062A\u0648\u0646|\u0628\u0631\u0627\u0639\u0645|\u0633\u0628\u064A\u0633\s*\u062A\u0648\u0646|\u0643\u0631\u0627\u0645\u064A\u0634|\u0637\u064A\u0648\u0631 \u0627\u0644\u062C\u0646)/i;
+  // the word is there, and yet it is not for them (a series for grown-ups, a channel that changes in the evening, a match)
+  var KX = /married|with children|wife and kids|cartoon president|cool kids|kids are al+ ?right|kids in the hall|darndest|adult\s*swim|comedy\s*central|\bvs\b/i;
+  function kidGroup(n) { n = flat(n); return KG.test(n) && !KX.test(n) && !(EVENT.test(n) && !/kid|toon/i.test(n)); }
+  function kidChan(n) { n = flat(n); return KC.test(n) && !KX.test(n); }
   var Who = {
     COL: [["#6EE7B7", "#10B981"], ["#93C5FD", "#3B82F6"], ["#C4B5FD", "#8B5CF6"], ["#FDBA74", "#F97316"], ["#FDA4AF", "#F43F5E"], ["#FDE68A", "#EAB308"]], MAX: 6, has: {}, every: [], of: null, list: [], k: 0, then: null, back: "",
     /** everybody: the first one is there always ("0", whose things have the names of before) */
@@ -3026,7 +3096,7 @@
     },
     // ---- children
     pick: function (kind) { return RS.obj("kids_" + pn() + "_" + kind, {}); },
-    ok: function (g, kind) { if (Pin.adult(g.name || "")) return false; var v = this.pick(kind)[g.id]; return v != null ? !!v : KG.test(flat(g.name)); },
+    ok: function (g, kind) { if (Pin.adult(g.name || "")) return false; var v = this.pick(kind)[g.id]; return v != null ? !!v : kidGroup(g.name); },
     vod: function (c, ser) { return !this.kid() || this.ok(c, ser ? "s" : "m"); },
     groups: function () { return this.kid() ? this.fresh().list : st.groups; },
     /** a channel this person may open */
@@ -3035,7 +3105,7 @@
     /** the channels of a child: his groups, and before them one with every channel for children of the whole playlist */
     ready: function (cb) {
       var me = this, a = [], all = st.all; if (!me.kid() || me.of === all) { if (cb) cb(); return; }
-      pieces([[st.groups.filter(function (g) { return !Pin.adult(g.name) && !EVENT.test(flat(g.name)) || /kid|toon/i.test(flat(g.name)); }), function (g) { g.ch.forEach(function (c) { if (c.kd == null) c.kd = KC.test(flat(c.name)) ? 1 : 0; if (c.kd) a.push(c); }); }], function () {
+      pieces([[st.groups.filter(function (g) { return !Pin.adult(g.name) && !EVENT.test(flat(g.name)) || /kid|toon/i.test(flat(g.name)); }), function (g) { g.ch.forEach(function (c) { if (c.kd == null) c.kd = kidChan(c.name) ? 1 : 0; if (c.kd) a.push(c); }); }], function () {
         me.of = all; me.has = {}; me.every = []; me.list = [{ id: "kids", name: "\uD83E\uDDF8 | " + (AR.on ? "\u0623\u0637\u0641\u0627\u0644" : "KIDS"), ch: a }].concat(st.groups.filter(function (g) { return me.ok(g, "l"); }));
         me.list.forEach(function (g) { g.ch.forEach(function (c) { if (!me.has[c.id]) { me.has[c.id] = 1; me.every.push(c); } }); });
       }], cb || true);
@@ -3250,6 +3320,6 @@
     activate(); if (st.lists.length) post("/api/ping", { code: code(), off: false });
     W.SAUDI_OK = 1;   // the app keeps this copy (samsung/boot.js takes its own one when this did not come)
   }
-  if (T.expose) T.expose({ AR: AR, tr: tr, Who: Who, kidGroup: function (n) { return KG.test(flat(n)); }, kidChan: function (n) { return KC.test(flat(n)); }, openWho: openWho, LS: LS, RS: RS, groupsNow: groupsNow, openGroups: openGroups, MV: MV, Why: Why, GD: GD, FD: FD, Rem: Rem, Pin: Pin, Slow: Slow, Keep: Keep, Days: Days, Sleep: Sleep, qualities: qualities, tune: tune, gdAt: gdAt, openFind: openFind, openSet: openSet, Stall: Stall, Lib: Lib, filmMenu: filmMenu, SP: SP, spChannels: spChannels, baseIndex: baseIndex, matchesOf: matchesOf, pacific: pacific, drawGrid: drawGrid, relist: relist, grab: function () { return F.scrub; }, Pix: Pix, M: M, Y: Y, done: done, at: at, rowsDraw: rowsDraw, openVod: openVod, home: home, tidyUp: tidyUp, WL: WL, O: O, E: E, hist: hist, Arr: Arr, X: X, Fresh: Fresh, DB: DB, Sync: Sync, B: B, Z: Z, places: places, favs: favs, st: st, Zap: Zap, H: H, liveUrls: liveUrls, L: L, V: V, I: I, F: F, G: G, Player: Player, nice: nice, flat: flat, sha: sha, cur: function () { return cur; } });
+  if (T.expose) T.expose({ Old: Old, openEgp: openEgp, openGuide: openGuide, Phone: Phone, ask: ask, AR: AR, tr: tr, Who: Who, kidGroup: kidGroup, kidChan: kidChan, openWho: openWho, LS: LS, RS: RS, groupsNow: groupsNow, openGroups: openGroups, MV: MV, Why: Why, GD: GD, FD: FD, Rem: Rem, Pin: Pin, Slow: Slow, Keep: Keep, Days: Days, Sleep: Sleep, qualities: qualities, tune: tune, gdAt: gdAt, openFind: openFind, openSet: openSet, Stall: Stall, Lib: Lib, filmMenu: filmMenu, SP: SP, spChannels: spChannels, baseIndex: baseIndex, matchesOf: matchesOf, pacific: pacific, drawGrid: drawGrid, relist: relist, grab: function () { return F.scrub; }, Pix: Pix, M: M, Y: Y, done: done, at: at, rowsDraw: rowsDraw, openVod: openVod, home: home, tidyUp: tidyUp, WL: WL, O: O, E: E, hist: hist, Arr: Arr, X: X, Fresh: Fresh, DB: DB, Sync: Sync, B: B, Z: Z, places: places, favs: favs, st: st, Zap: Zap, H: H, liveUrls: liveUrls, L: L, V: V, I: I, F: F, G: G, Player: Player, nice: nice, flat: flat, sha: sha, cur: function () { return cur; } });
   if (D.body) start(); else D.addEventListener("DOMContentLoaded", start);
 })();

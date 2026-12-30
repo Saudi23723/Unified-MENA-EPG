@@ -9,6 +9,7 @@ http.createServer((q,r)=>{const u=url.parse(q.url,true),p=u.pathname,a=u.query;
  if(p==="/real"){REAL=a.on==="1";LAG=Number(a.lag)||0;return J(r,{REAL,LAG});}
  if(p==="/ctl"){status=a.status||status;deadM3u8=a.m3u8==="1";deadAll=a.all==="1";emptyLists=a.empty==="1";VOD=a.vod||"";for(const h of HUNG.splice(0))h.destroy();return J(r,{ok:1});}
  if(p==="/log")return J(r,log.splice(0));
+ if(p==="/api/type"){if(global.noType)return J(r,{error:"x"},500);const o=require("http").request({host:"127.0.0.1",port:8107,path:q.url,method:q.method},x=>{r.writeHead(x.statusCode,x.headers);x.pipe(r);});o.on("error",()=>J(r,{error:"off"},502));q.pipe(o);return;}
  if(p==="/api/sync2"&&q.method==="POST"){let s="";q.on("data",d=>s+=d);q.on("end",()=>{log.push([p,s]);if(syncOff)return J(r,{error:"no group"},404);const b=JSON.parse(s),now=Date.now();for(const it of b.items||[]){const o=KV[it.k];if(!o||it.t>o.t)KV[it.k]={k:it.k,t:it.t,v:it.v==null?null:String(it.v),at:now};}J(r,{now,rows:Object.values(KV).filter(o=>o.at>=(b.since||0)).map(o=>({k:o.k,t:o.t,v:o.v}))});});return;}
  if(p==="/kv"){if(a.clear)for(const k in KV)delete KV[k];if(a.off!=null)syncOff=a.off==="1";return J(r,KV);}
  if(p==="/raw/sports_boards.json")return F(r,"/tmp/msx/sports_boards.json","application/json");
@@ -18,6 +19,7 @@ http.createServer((q,r)=>{const u=url.parse(q.url,true),p=u.pathname,a=u.query;
  if(p==="/"||p==="/index.html")return F(r,R+"samsung/index.html","text/html; charset=utf-8");
  if(p==="/boot.js"||p==="/config.xml")return F(r,R+"samsung"+p,"text/javascript");
  if(p==="/app.js"||p==="/samsung.js")return F(r,R+"ios/samsung.js","text/javascript");
+ if(p==="/ar.json")return F(r,R+"ios/ar.json","application/json");
  if(p==="/hls.js")return F(r,"/tmp/msx/node_modules/hls.js/dist/hls.min.js","text/javascript");
  if(p.startsWith("/emo/"))return F(r,"/tmp/msx/emo/package/dist/svg/"+path.basename(p),"image/svg+xml");
  if(p==="/api/device"){if(status!=="active")return J(r,{status});return J(r,{status:"active",expires:1830000000000,name:"Beckham",welcome:"",playlists:["strong","argon","aroma","dream4k","family4k"].map(n=>({name:n,server:B+"/r/"+n,user:"u",pass:"p"}))});}
