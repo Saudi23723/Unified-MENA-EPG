@@ -47,7 +47,7 @@ class SearchActivity : BaseActivity() {
             hint = "Search channels, movies and series…"; setSingleLine(); textSize = 22f
             setBackgroundResource(R.drawable.edit_bg); setPadding((20 * d).toInt(), 0, (20 * d).toInt(), 0)
             imeOptions = EditorInfo.IME_ACTION_SEARCH
-            setOnEditorActionListener { _, _, _ -> hideKeyboard(); toResults(); true }
+            setOnEditorActionListener { _, _, _ -> written(); true }
         }
         col.addView(box, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (60 * d).toInt()))
         info = TextView(this).apply { textSize = 15f; setTextColor(getColor(R.color.text2)); setPadding((6 * d).toInt(), (10 * d).toInt(), 0, 0); text = "Type 3 letters or more" }
@@ -61,15 +61,24 @@ class SearchActivity : BaseActivity() {
         box.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
             override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
-            override fun afterTextChanged(s: Editable?) { query(s.toString()) }
+            override fun afterTextChanged(s: Editable?) { onward = false; query(s.toString()) }
         })
         lifecycleScope.launch(Dispatchers.IO) {
             if (Api.groups.isEmpty()) try { Api.load(cached = true) } catch (_: Exception) { }
+            // the app has only just been opened and its lists are still on the way: what is written is looked up again when they are here
+            if (Api.groups.isEmpty()) launch {
+                for (n in 0 until 20) { if (Api.groups.isNotEmpty()) break; delay(500) }
+                if (Api.groups.isEmpty()) try { Api.load(cached = false) } catch (_: Exception) { }
+                withContext(Dispatchers.Main) { if (box.text.length >= 3) query(box.text.toString()) }
+            }
             // the copy on the device at once; a fresher one replaces it when the provider answers
             val again = { lifecycleScope.launch(Dispatchers.Default) { allMovies = Vod.quick(false) ?: allMovies; allSeries = Vod.quick(true) ?: allSeries
                 index(); withContext(Dispatchers.Main) { if (box.text.length >= 3) query(box.text.toString()) } }; Unit }
+            // a child finds only what is in his groups
+            if (People.kid) { allMovies = People.titles(false); allSeries = People.titles(true) } else {
             allMovies = Vod.quick(false, again) ?: try { Vod.all(false) } catch (e: Exception) { emptyList() }
             allSeries = Vod.quick(true, again) ?: try { Vod.all(true) } catch (e: Exception) { emptyList() }
+            }
             index()
             withContext(Dispatchers.Main) { if (box.text.length >= 3) query(box.text.toString()) }
             // the guide of the channels the viewer uses (favorites, last watched, the group open last): searched by program name
@@ -86,6 +95,13 @@ class SearchActivity : BaseActivity() {
         }
         box.requestFocus()
     }
+
+    private val phone by lazy { PhoneType(this, box) { written() } }
+    /** Done, on the remote's keyboard or on the phone: to the first result, as soon as there is one */
+    private var onward = false
+    private fun written() { hideKeyboard(); onward = !toResults() }
+    override fun onResume() { super.onResume(); phone.watch() }
+    override fun onPause() { phone.stop(); super.onPause() }
 
     private fun hideKeyboard() = (getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager).hideSoftInputFromWindow(box.windowToken, 0)
 
@@ -129,7 +145,7 @@ class SearchActivity : BaseActivity() {
                 val se = idxSeries.asSequence().filter { has(it.first) }.map { it.second }.take(200).toList()
                 Triple(ch.map { Item(it.name, it.logo, it, null, false) }, mv.map { Item(it.name, it.poster, null, it, false) }, se.map { Item(it.name, it.poster, null, it, true) })
             }
-            val tf = java.text.SimpleDateFormat("EEE h:mm a", java.util.Locale.ENGLISH)
+            val tf = Hours.f("EEE h:mm a")
             val now = System.currentTimeMillis() / 1000
             val pr = withContext(Dispatchers.Default) {
                 guides.flatMap { (c, list) -> list.filter { it.stop > now && hit(it.title) }.map { c to it } }.sortedBy { it.second.start }.take(150)
@@ -138,6 +154,7 @@ class SearchActivity : BaseActivity() {
             live.set(l); progs.set(pr); movies.set(m); series.set(s)
             val loading = if (allMovies == null) "   ·   movies & series still loading…" else ""
             info.text = "${l.size} channels   ·   ${pr.size} programs   ·   ${m.size} movies   ·   ${s.size} series$loading"
+            if (onward && box.hasFocus() && toResults()) onward = false
         }
     }
 

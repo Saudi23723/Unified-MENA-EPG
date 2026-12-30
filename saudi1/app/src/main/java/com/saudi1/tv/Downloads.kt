@@ -58,7 +58,7 @@ object Downloads {
     }
 
     fun add(ctx: Context, key: String, title: String, poster: String, url: String) {
-        if (!enabled) { android.widget.Toast.makeText(ctx, "Downloads are off on this device (Settings › Downloads)", android.widget.Toast.LENGTH_SHORT).show(); return }
+        if (!enabled) { Toasts.makeText(ctx, "Downloads are off on this device (Settings › Downloads)", android.widget.Toast.LENGTH_SHORT).show(); return }
         val l = read()
         if (l.any { it.key == key }) return
         val ext = url.substringAfterLast('.', "mp4").take(5)

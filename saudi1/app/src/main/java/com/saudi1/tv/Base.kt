@@ -99,7 +99,7 @@ object Dim {
         val a = from; val b = to
         return if (a == b) false else if (a < b) m in a until b else m >= a || m < b
     }
-    fun clock(m: Int): String { val h = m / 60; return "%d:%02d %s".format(if (h % 12 == 0) 12 else h % 12, m % 60, if (h < 12) "AM" else "PM") }
+    fun clock(m: Int): String = Hours.of(m)
     /** Eye comfort (warm screen, like Samsung's Eye Comfort Shield): 0 off, 1 low, 2 medium, 3 high */
     val warmNames = arrayOf("Off", "10 %", "15 %", "20 %", "25 %", "30 %", "35 %", "40 %", "45 %", "50 %", "55 %")
     val warmAlpha = floatArrayOf(0f, 0.06f, 0.09f, 0.12f, 0.15f, 0.18f, 0.21f, 0.24f, 0.27f, 0.30f, 0.33f)
@@ -131,18 +131,19 @@ object Parental {
     fun isLocked(groupId: String, groupName: String) = on && !unlocked && (groupId in locked || adult.containsMatchIn(groupName))
 
     /** asks for the PIN, then runs ok() */
-    fun ask(a: android.app.Activity, ok: () -> Unit) {
-        if (!on || unlocked) { ok(); return }
+    fun ask(a: android.app.Activity, ok: () -> Unit) { if (!on || unlocked) ok() else ask(a, "🔒  Locked — enter the PIN", false, ok) }
+    /** [once]: only this one step is allowed, the locked groups stay locked */
+    fun ask(a: android.app.Activity, title: String, once: Boolean, ok: () -> Unit) {
         val e = android.widget.EditText(a).apply {
             inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_VARIATION_PASSWORD
             filters = arrayOf(android.text.InputFilter.LengthFilter(4)); hint = "PIN"; gravity = Gravity.CENTER; textSize = 26f
         }
-        val d = androidx.appcompat.app.AlertDialog.Builder(a).setTitle("🔒  Locked — enter the PIN").setView(e)
+        val d = Dlg(a).setTitle(title).setView(e)
             .setPositiveButton("OK") { _, _ ->
-                if (e.text.toString() == pin) { unlocked = true; ok() }
-                else android.widget.Toast.makeText(a, "Wrong PIN", android.widget.Toast.LENGTH_SHORT).show()
+                if (e.text.toString() == pin) { if (!once) unlocked = true; ok() }
+                else Toasts.makeText(a, "Wrong PIN", android.widget.Toast.LENGTH_SHORT).show()
             }.setNegativeButton("Cancel", null).create()
-        d.show(); e.requestFocus()
+        d.show(); Ar.watch(d.window); e.requestFocus()
     }
 }
 
@@ -174,12 +175,16 @@ open class BaseActivity : AppCompatActivity() {
         if (isTouch && this !is SettingsPanelActivity) requestedOrientation = if (resources.configuration.smallestScreenWidthDp < 600)
             android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE else android.content.pm.ActivityInfo.SCREEN_ORIENTATION_USER_LANDSCAPE
     }
+    private val arWas = Ar.on
     override fun onStart() {
-        super.onStart()
+        super.onStart(); Ar.watch(window)
+        // the language was changed while this screen waited behind Settings (Home sees to it itself)
+        if (arWas != Ar.on && this !is HomeActivity && !isFinishing) recreate()
         if (started == 0) { Presence.on(); Updater.back() }
         if (started++ == 0 && wasHidden) cameBack = true; wasHidden = false
     }
-    override fun onStop() { super.onStop(); if (--started == 0) { wasHidden = true; watching = false; Presence.off(); Updater.left() } }
+    // (a screen that only draws itself again, for the other language, has not left the app)
+    override fun onStop() { super.onStop(); if (--started == 0 && !isChangingConfigurations) { wasHidden = true; watching = false; Presence.off(); Updater.left() } }
 
     private var dimView: View? = null
     private var box: View? = null
@@ -195,7 +200,7 @@ open class BaseActivity : AppCompatActivity() {
         // unless "Start on the last channel" is on in Settings
         if (cameBack && this !is HomeActivity) {
             cameBack = false
-            if (!App.prefs.getBoolean("open_last", false)) {
+            if (App.startOn != "last") {
                 startActivity(Intent(this, HomeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP))
             }
         }
@@ -206,7 +211,8 @@ open class BaseActivity : AppCompatActivity() {
         watch = lifecycleScope.launch {
             var night = Dim.nightNow()
             while (isActive) {
-                if (box == null) Reminders.due()?.let { r ->
+                // a child is not taken to a channel that is not for him
+                if (box == null) Reminders.due()?.takeIf { it.rec > 0 || !People.kid || Api.byId.containsKey(it.channel) }?.let { r ->
                     if (r.rec <= 0) show(r)
                     else {
                         // a planned recording: it starts by itself, the viewer keeps watching what is on
@@ -215,7 +221,7 @@ open class BaseActivity : AppCompatActivity() {
                         val t = when { Recorder.channelId == r.channel -> "⏺ Recording ${r.title}"
                             c == null -> "Could not record ${r.title}: the channel is not in this playlist"; Recorder.current != null -> "Could not record ${r.title}: another recording is running"
                             else -> { Recorder.start(this@BaseActivity, c, r.rec * 1000 + 120_000); "⏺ Recording ${r.title}" } }
-                        android.widget.Toast.makeText(this@BaseActivity, t, android.widget.Toast.LENGTH_LONG).show()
+                        Toasts.makeText(this@BaseActivity, t, android.widget.Toast.LENGTH_LONG).show()
                     }
                 }
                 // the night schedule starts / ends while a screen is open
@@ -242,15 +248,15 @@ open class BaseActivity : AppCompatActivity() {
 
     /** night dimming + eye comfort, from any screen */
     fun nightDialog() {
-        androidx.appcompat.app.AlertDialog.Builder(this).setTitle("Night mode")
+        Dlg(this).setTitle("Night mode")
             .setItems(arrayOf("Dimming: " + (if (Dim.level == 0) "Off" else "${Dim.level} %"), "Eye comfort: " + Dim.warmNames[Dim.warm],
                 "At a set time: " + if (Dim.scheduled) Dim.clock(Dim.from) + " – " + Dim.clock(Dim.to) else "Off")) { _, w ->
                 if (w == 2) { nightSchedule(); return@setItems }
-                if (w == 0) androidx.appcompat.app.AlertDialog.Builder(this).setTitle("Dimming")
+                if (w == 0) Dlg(this).setTitle("Dimming")
                     .setSingleChoiceItems(Dim.levels.map { if (it == 0) "Off" else "$it %" }.toTypedArray(), Dim.levels.indexOf(Dim.level).coerceAtLeast(0)) { d, k ->
                         Dim.level = Dim.levels[k]; applyDim(); d.dismiss()
                     }.show()
-                else androidx.appcompat.app.AlertDialog.Builder(this).setTitle("Eye comfort (warm screen)")
+                else Dlg(this).setTitle("Eye comfort (warm screen)")
                     .setSingleChoiceItems(Dim.warmNames, Dim.warm) { d, k -> Dim.warm = k; applyDim(); d.dismiss() }.show()
             }.show()
     }
@@ -258,19 +264,19 @@ open class BaseActivity : AppCompatActivity() {
     /** night mode by the clock: on / off, from, until; the dimming and eye comfort chosen during those hours are the night's */
     fun nightSchedule() {
         val times = (0 until 48).map { it * 30 }
-        fun pick(title: String, now: Int, done: (Int) -> Unit) = androidx.appcompat.app.AlertDialog.Builder(this).setTitle(title)
+        fun pick(title: String, now: Int, done: (Int) -> Unit) = Dlg(this).setTitle(title)
             .setSingleChoiceItems(times.map { Dim.clock(it) }.toTypedArray(), times.indexOf(now).coerceAtLeast(0)) { d, k -> done(times[k]); d.dismiss(); applyDim(); nightSchedule() }.show()
-        androidx.appcompat.app.AlertDialog.Builder(this).setTitle("Night mode at a set time")
+        Dlg(this).setTitle("Night mode at a set time")
             .setItems(arrayOf(if (Dim.scheduled) "On  (turn off)" else "Off  (turn on)", "From: " + Dim.clock(Dim.from), "Until: " + Dim.clock(Dim.to),
                 "Night dimming: " + App.prefs.getInt("night_dim", 50) + " %", "Night eye comfort: " + Dim.warmNames[App.prefs.getInt("night_warm", 4).coerceIn(0, Dim.warmNames.size - 1)])) { _, w ->
                 when (w) {
                     0 -> { Dim.scheduled = !Dim.scheduled; applyDim(); nightSchedule() }
                     1 -> pick("From", Dim.from) { Dim.from = it }
                     2 -> pick("Until", Dim.to) { Dim.to = it }
-                    3 -> androidx.appcompat.app.AlertDialog.Builder(this).setTitle("Night dimming")
+                    3 -> Dlg(this).setTitle("Night dimming")
                         .setSingleChoiceItems(Dim.levels.map { if (it == 0) "Off" else "$it %" }.toTypedArray(), Dim.levels.indexOf(App.prefs.getInt("night_dim", 50)).coerceAtLeast(0)) { d, k ->
                             App.prefs.edit().putInt("night_dim", Dim.levels[k]).apply(); d.dismiss(); applyDim(); nightSchedule() }.show()
-                    4 -> androidx.appcompat.app.AlertDialog.Builder(this).setTitle("Night eye comfort")
+                    4 -> Dlg(this).setTitle("Night eye comfort")
                         .setSingleChoiceItems(Dim.warmNames, App.prefs.getInt("night_warm", 4).coerceIn(0, Dim.warmNames.size - 1)) { d, k ->
                             App.prefs.edit().putInt("night_warm", k).apply(); d.dismiss(); applyDim(); nightSchedule() }.show()
                 }
@@ -300,14 +306,14 @@ open class BaseActivity : AppCompatActivity() {
     /** a coming programme: remind me / record it by itself / take the plan off */
     fun planDialog(c: Channel, start: Long, stop: Long, title: String, after: () -> Unit) {
         val had = Reminders.all().firstOrNull { it.channel == c.id && it.start == start }
-        val f = java.text.SimpleDateFormat("h:mm a", java.util.Locale.ENGLISH)
+        val f = Hours.f("h:mm a")
         val items = if (had != null) arrayOf(if (had.rec > 0) "✕  Do not record it" else "✕  Remove the reminder")
             else arrayOf("⏰  Remind me (the TV changes to it a minute before)", "⏺  Record it by itself (${f.format(java.util.Date(start * 1000))} – ${f.format(java.util.Date(stop * 1000))})")
-        androidx.appcompat.app.AlertDialog.Builder(this).setTitle(title + "   ·   " + c.name).setItems(items) { _, w ->
-            if (had != null) { Reminders.remove(had); android.widget.Toast.makeText(this, "Removed", android.widget.Toast.LENGTH_SHORT).show() }
+        Dlg(this).setTitle(title + "   ·   " + c.name).setItems(items) { _, w ->
+            if (had != null) { Reminders.remove(had); Toasts.makeText(this, "Removed", android.widget.Toast.LENGTH_SHORT).show() }
             else {
                 Reminders.toggle(Reminder(c.id, start, title, c.name, if (w == 1) stop else 0))
-                android.widget.Toast.makeText(this, if (w == 1) "⏺ It will be recorded — keep SAUDI.TV open (Settings › Recordings)" else "⏰ Reminder set", android.widget.Toast.LENGTH_LONG).show()
+                Toasts.makeText(this, if (w == 1) "⏺ It will be recorded — keep SAUDI.TV open (Settings › Recordings)" else "⏰ Reminder set", android.widget.Toast.LENGTH_LONG).show()
             }
             after()
         }.show()
@@ -367,11 +373,11 @@ open class BaseActivity : AppCompatActivity() {
         val ok = e.keyCode == KeyEvent.KEYCODE_DPAD_CENTER || e.keyCode == KeyEvent.KEYCODE_ENTER
         if (ok && e.action == KeyEvent.ACTION_DOWN && e.eventTime - e.downTime >= 3000) {
             RemoteLock.on = false
-            android.widget.Toast.makeText(this, "Remote unlocked", android.widget.Toast.LENGTH_SHORT).show()
+            Toasts.makeText(this, "Remote unlocked", android.widget.Toast.LENGTH_SHORT).show()
             return true
         }
         if (e.action == KeyEvent.ACTION_DOWN && e.repeatCount == 0)
-            android.widget.Toast.makeText(this, "Remote locked · hold OK for 3 seconds to unlock", android.widget.Toast.LENGTH_SHORT).show()
+            Toasts.makeText(this, "Remote locked · hold OK for 3 seconds to unlock", android.widget.Toast.LENGTH_SHORT).show()
         return true
     }
 

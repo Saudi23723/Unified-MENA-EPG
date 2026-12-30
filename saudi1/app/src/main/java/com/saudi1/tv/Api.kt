@@ -17,8 +17,12 @@ class Group(val id: String, val name: String, val channels: MutableList<Channel>
 class Channel(
     val id: Int, val num: Int, val name: String, val logo: String, val epgId: String, val group: String,
     val url: String = "",  // own streams (Dashboard): played as they are
-    val archive: Int = 0,  // days the provider keeps of this channel (tv_archive): "From the start" plays from it
-)
+    private val listed: Int = 0,  // tv_archive of the playlist's own list
+) {
+    /** days the provider keeps of this channel: "From the start" plays from it. The playlist's own list says it, or the provider's, which
+     *  is read a moment after the lists: a channel that is on already learns it too */
+    val archive: Int get() = if (url.isNotEmpty() || id <= 0) 0 else if (listed > 0) listed else NewGroups.kept()[id] ?: 0
+}
 
 class Program(val start: Long, val stop: Long, val title: String, val desc: String) {
     fun now(t: Long = System.currentTimeMillis() / 1000) = t in start until stop
@@ -30,8 +34,27 @@ object Api {
     const val ALL = "__all"
     private const val DATA = "https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/xtream-data/"
 
-    @Volatile var groups: List<Group> = emptyList()
-    @Volatile var byId: Map<Int, Channel> = emptyMap()
+    @Volatile private var built: List<Group> = emptyList()
+    @Volatile private var builtIds: Map<Int, Channel> = emptyMap()
+    /** the groups and the channels as the one who is watching may see them (a child: only what is for children, People.kt) */
+    var groups: List<Group>
+        get() = People.groups(built)
+        set(v) { built = v }
+    var byId: Map<Int, Channel>
+        get() = People.channels(built, builtIds)
+        set(v) { builtIds = v }
+    /** every group of the playlist as a grown-up sees them (for choosing what children may see) */
+    fun shown(): List<Group> = built
+    /** the favorites read again: another person is watching, or another device changed them */
+    fun refav() {
+        People.again()
+        val all = built.firstOrNull { it.id == ALL }?.channels ?: return
+        built.firstOrNull { it.id == FAV }?.let { g -> val l = favSorted(liked(all, dash)); g.channels.clear(); g.channels.addAll(l) }
+    }
+
+    /** the favorites among the channels, and among the match screens, prayer times and Ain FM: those too stay in Favorites after the app is
+     *  opened again, whatever playlist is on (owner, 27 Dec 2026, on the Samsung since then) */
+    private fun liked(all: List<Channel>, d: Group?): List<Channel> { val fav = Prefs.favorites; return (all + d?.channels.orEmpty()).filter { it.id.toString() in fav }.distinctBy { it.id } }
 
     private fun url(action: String, extra: String = "") =
         "${Prefs.server}/player_api.php?username=${enc(Prefs.user)}&password=${enc(Prefs.pass)}" +
@@ -63,12 +86,46 @@ object Api {
     fun serverZone(): java.util.TimeZone {
         val key = Prefs.server + "|" + Prefs.user
         tz?.takeIf { tzFor == key }?.let { return it }
+        // the provider itself is asked (the relay answers this question alone, with its own clock); what its clock shows
+        // against the world's says more than the name it gives it
         val z = try {
-            val j = get(url("")).use { r -> org.json.JSONObject(r.body!!.string()) }
-            j.optJSONObject("server_info")?.optString("timezone")?.takeIf { it.isNotBlank() }?.let { java.util.TimeZone.getTimeZone(it) }
-        } catch (e: Exception) { null } ?: java.util.TimeZone.getTimeZone("UTC")
+            val o = NewGroups.origin() ?: Prefs.server
+            val j = get("$o/player_api.php?username=${enc(Prefs.user)}&password=${enc(Prefs.pass)}").use { r -> org.json.JSONObject(r.body!!.string()) }
+            j.optJSONObject("server_info")?.let { i ->
+                val at = i.optString("timestamp_now").toLongOrNull() ?: 0
+                val shows = try { java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.ENGLISH).apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }.parse(i.optString("time_now"))!!.time / 1000 } catch (e: Exception) { 0L }
+                if (at > 0 && shows > 0) java.util.SimpleTimeZone(Math.round((shows - at) / 900.0).toInt() * 900_000, "provider")
+                else i.optString("timezone").takeIf { it.isNotBlank() }?.let { java.util.TimeZone.getTimeZone(it) }
+            }
+        } catch (e: Exception) { null } ?: return java.util.TimeZone.getTimeZone("UTC")
         tz = z; tzFor = key
         return z
+    }
+
+    /** can a programme that began then still be seen from its start? */
+    fun keeps(c: Channel, startSec: Long): Boolean { val now = System.currentTimeMillis() / 1000; return c.archive > 0 && c.url.isEmpty() && startSec < now - 30 && startSec > now - c.archive * 86400L }
+
+    /** what a channel showed in the days the provider keeps it: from the provider's own guide of it (ours begins a few hours ago); where
+     *  it has none, one line for each hour. Oldest first. Never on the main thread */
+    fun past(c: Channel): List<Program> {
+        if (c.archive <= 0 || c.url.isNotEmpty()) return emptyList()
+        val k = "past/" + Prefs.playlist + "/" + Prefs.server.hashCode() + "/" + c.id; val at = System.currentTimeMillis(); val now = at / 1000
+        epg[k]?.let { if (at - it.first < 10 * 60_000) return it.second }
+        val from = now - c.archive * 86400L
+        val ours = guide(c).filter { it.stop <= now && keeps(c, it.start) }; val first = ours.firstOrNull()?.start ?: now
+        var l: List<Program> = try {
+            val o = NewGroups.origin()
+            if (o == null) emptyList() else get("$o/player_api.php?username=${enc(Prefs.user)}&password=${enc(Prefs.pass)}&action=get_simple_data_table&stream_id=${c.id}").use { r -> parse(r.body!!.byteStream(), c.archive * 86400L) }
+        } catch (e: Exception) { emptyList() }
+        l = l.filter { it.stop <= first + 60 && it.stop > it.start && keeps(c, it.start) }.distinctBy { it.start }
+        if (l.isEmpty()) {
+            val f = Hours.f("h:mm a"); val b = ArrayList<Program>(); var h = (from + 3599) / 3600 * 3600 + 3600
+            while (h + 3600 <= first + 60) { b.add(Program(h, h + 3600, f.format(java.util.Date(h * 1000)) + " – " + f.format(java.util.Date((h + 3600) * 1000)), "")); h += 3600 }
+            l = b
+        }
+        val all: List<Program> = l + ours
+        epg[k] = at to all
+        return all
     }
 
     /** "From the start" (catch-up): the programme from its beginning, from the provider's archive of the channel.
@@ -78,8 +135,9 @@ object Api {
         val now = System.currentTimeMillis() / 1000
         if (startSec < now - c.archive * 86400L || startSec > now) return null
         val f = java.text.SimpleDateFormat("yyyy-MM-dd:HH-mm", java.util.Locale.ENGLISH).apply { timeZone = serverZone() }
-        val mins = ((maxOf(stopSec, now) - startSec) / 60 + 5).coerceIn(5, 600)
-        val base = direct?.takeIf { directFor == Prefs.server } ?: Prefs.server
+        // one that has ended: to its end and ten minutes more (matches run late); the one that is on: until now
+        val mins = (((if (stopSec <= now) stopSec + 600 else now + 300) - startSec + 59) / 60).coerceIn(5, 600)
+        val base = direct?.takeIf { directFor == Prefs.server } ?: NewGroups.origin() ?: Prefs.server
         return "$base/timeshift/${enc(Prefs.user)}/${enc(Prefs.pass)}/$mins/${f.format(java.util.Date(startSec * 1000))}/${c.id}.ts"
     }
 
@@ -88,7 +146,7 @@ object Api {
     @Volatile var dash: Group? = null
 
     /** a group by id, the Sports today (dashboard) one included */
-    fun group(id: String?): Group? = groups.firstOrNull { it.id == id } ?: dash?.takeIf { it.id == id }
+    fun group(id: String?): Group? = groups.firstOrNull { it.id == id } ?: dash?.takeIf { it.id == id && !People.kid }
 
     /** a device on Asian time (Jordan, Gulf) or Egypt's: the listing screens drawn for the Middle East */
     private fun eastern() = java.util.TimeZone.getDefault().id.let { it.startsWith("Asia/") || it.startsWith("Africa/Cairo") }
@@ -213,10 +271,10 @@ object Api {
         build(c.inputStream(), tmp.inputStream())
         cf.writeBytes(c); tmp.renameTo(sf)
         // the provider's own list, asked now and then like TiviMate: groups the app does not have come in hidden, at the end
-        val probe = groups.firstOrNull { it.id == ALL }?.channels?.firstOrNull { it.id > 0 }?.id
+        val probe = built.firstOrNull { it.id == ALL }?.channels?.firstOrNull { it.id > 0 }?.id
         // what the playlist itself carries: the new groups' own channels are not "known" (else they would count as
         // already shown at the next check and drop out, then come back the check after)
-        val known = byId.values.filter { it.id > 0 && !it.group.startsWith("pv") }.map { it.id }.toSet(); val pl = Prefs.playlist
+        val known = builtIds.values.filter { it.id > 0 && !it.group.startsWith("pv") }.map { it.id }.toSet(); val pl = Prefs.playlist
         val events = HashMap(eventNames)
         // Reload (owner, 30 Nov 2026: "instantly, as soon as the customer reloads, the new ones show in hidden"): the
         // provider is asked right now, and Reload waits for it, instead of the every-6-hours check behind the screen
@@ -376,9 +434,8 @@ object Api {
             if (g.channels.any { it.id == id }) continue
             g.channels.add((pos - 1).coerceIn(0, g.channels.size), ch)
         }
-        val fav = Prefs.favorites
         val out = ArrayList<Group>()
-        out.add(Group(FAV, "★ Favorites", favSorted(all.filter { it.id.toString() in fav }).toMutableList()))
+        out.add(Group(FAV, "★ Favorites"))
         out.add(Group(ALL, "All channels", all))
         // the provider's groups as they came (for the arranging screen), then the viewer's own order / hidden ones
         rawGroups = order.filter { it.channels.isNotEmpty() }.map { Group(it.id, it.name, ArrayList(it.channels)) }
@@ -398,6 +455,7 @@ object Api {
         // the dashboard screens open from "Sports today" on the home screen (not a group in the list);
         // Ain FM is the first channel of All channels
         val d = dashboard()
+        out[0].channels.addAll(favSorted(liked(all, d)))
         d?.channels?.forEach { ids[it.id] = it }
         d?.channels?.firstOrNull { it.name.contains("Ain FM", true) }?.let { all.add(0, it) }
         out.add(2, Group(SEARCH, "🔍  Search channels & guide"))
@@ -417,7 +475,7 @@ object Api {
 
     /** the same channel in all its qualities, from the whole list (built once per list load, in the background) */
     fun qualities(c: Channel): List<Channel> {
-        val m = baseCache ?: (groups.firstOrNull { it.id == ALL }?.channels ?: emptyList()).groupBy { baseName(it.name) }.also { baseCache = it }
+        val m = baseCache ?: (built.firstOrNull { it.id == ALL }?.channels ?: emptyList()).groupBy { baseName(it.name) }.also { baseCache = it }
         return m[baseName(c.name)] ?: listOf(c)
     }
 
@@ -447,7 +505,7 @@ object Api {
     }
 
     /** the favorites in the viewer's own order; one he never moved comes after them, in the list's order */
-    private fun favSorted(l: List<Channel>): List<Channel> {
+    fun favSorted(l: List<Channel>): List<Channel> {
         val o = Prefs.favOrder; if (o.isEmpty()) return l
         val at = HashMap<String, Int>(); o.forEachIndexed { i, id -> at[id] = i }
         return l.sortedBy { at[it.id.toString()] ?: Int.MAX_VALUE }        // a stable sort: the others keep their order
@@ -558,7 +616,7 @@ object Api {
     private fun fromServer(c: Channel): List<Program> =
         get(url("get_simple_data_table", "&stream_id=${c.id}")).use { r -> parse(r.body!!.byteStream()) }
 
-    private fun parse(ins: InputStream): List<Program> {
+    private fun parse(ins: InputStream, back: Long = 6 * 3600L): List<Program> {
         val out = ArrayList<Program>()
         val t = System.currentTimeMillis() / 1000
         JsonReader(InputStreamReader(ins, Charsets.UTF_8)).use { j ->
@@ -577,7 +635,7 @@ object Api {
                         else -> j.skipValue()
                     }
                     j.endObject()
-                    if (e > t - 6 * 3600 && s > 0) out.add(Program(s, e, title, desc))
+                    if (e > t - back && s > 0) out.add(Program(s, e, title, desc))
                 }
                 j.endArray()
             }

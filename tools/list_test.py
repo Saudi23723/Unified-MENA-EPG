@@ -54,6 +54,7 @@ class Provider:
         self.sick = {}              # what the provider does with a video: {"live": 502}, {"movie": 404}, {"live": "shut"} (no answer)
         self.account = {}           # the login as the provider has it: {"status": "Expired"}, {"active_cons": "1", "max_connections": "1"}
         self.boards = {}            # the matches of the listing screens (sports_boards.json)
+        self.kids = False           # two of the groups of films are for children
 
     def logo(self, n):
         """a real picture of its own (512 x 320, see-through round it), so the app reads and draws one for every row"""
@@ -79,10 +80,10 @@ class Provider:
         t0 = int(time.time()) // 1800 * 1800 - 3600
         e = lambda x: base64.b64encode(x.encode()).decode()
         return {"epg_listings": [{"start_timestamp": str(t0 + i * 1800), "stop_timestamp": str(t0 + (i + 1) * 1800),
-                                  "title": e("C%s program %d" % (num, i)), "description": e("Test program")} for i in range(40)]}
+                                  "title": e("C%s program %d" % (num, i) if i >= 0 else "C%s old %d" % (num, -i)), "description": e("Test program")} for i in range(-94 if self.keeps else 0, 40)]}
 
 
-provider = Provider()
+provider = Provider(); provider.keeps = set(); provider.told = 0; provider.typing = False; provider.typed = {}; provider.kv = None
 
 
 def live_picture():
@@ -112,7 +113,7 @@ def short_film():
     return b or None
 
 
-FILM = short_film() if ONLY is None or ONLY & {"next", "reason", "multi"} else None
+FILM = short_film() if ONLY is None or ONLY & {"next", "reason", "multi", "home", "people", "arabic", "start"} else None
 
 
 class Handler(http.server.BaseHTTPRequestHandler):
@@ -138,13 +139,19 @@ class Handler(http.server.BaseHTTPRequestHandler):
             if a == "get_live_categories":
                 return self.send(json.dumps(provider.lists()[0]).encode())
             if a == "get_live_streams":
-                body = json.dumps(provider.lists()[1]).encode(); time.sleep(provider.wait)
+                l = provider.lists()[1]
+                if provider.keeps:      # as in life: our relay's list says nothing of it, the provider's own (asked after it) does
+                    provider.told += 1
+                    if provider.told > 1:
+                        l = [dict(x, tv_archive=1, tv_archive_duration="2") if x["stream_id"] in provider.keeps else x for x in l]
+                body = json.dumps(l).encode(); time.sleep(provider.wait)
                 return self.send(body)
             if a == "get_simple_data_table":
                 time.sleep(0.08)
                 return self.send(json.dumps(provider.guide(int(q.get("stream_id", 0)))).encode())
             if a in ("get_vod_categories", "get_series_categories"):
-                return self.send(json.dumps([{"category_id": str(9000 + i), "category_name": "Shelf %03d" % i, "parent_id": 0} for i in range(MOVIE_GROUPS)]).encode())
+                kids = {4: "KIDS MOVIES", 9: "أفلام أطفال"} if provider.kids else {}
+                return self.send(json.dumps([{"category_id": str(9000 + i), "category_name": kids.get(i, "Shelf %03d" % i), "parent_id": 0} for i in range(MOVIE_GROUPS)]).encode())
             if a in ("get_vod_streams", "get_series"):
                 g = [int(q["category_id"]) - 9000] if q.get("category_id") else range(MOVIE_GROUPS)
                 k = "series_id" if a == "get_series" else "stream_id"; pic = "cover" if a == "get_series" else "stream_icon"
@@ -155,10 +162,26 @@ class Handler(http.server.BaseHTTPRequestHandler):
                     "episodes": {"1": [{"id": str(500000 + n), "episode_num": n, "title": "Episode %03d" % n, "container_extension": "mp4", "info": {}} for n in range(1, EPISODES + 1)]}}).encode())
             if a:
                 return self.send(b"[]")
-            return self.send(json.dumps({"user_info": dict({"auth": 1, "status": "Active", "exp_date": None}, **provider.account), "server_info": {"timezone": "UTC"}}).encode())
+            return self.send(json.dumps({"user_info": dict({"auth": 1, "status": "Active", "exp_date": None}, **provider.account), "server_info": dict({"timezone": "UTC"}, **({"timezone": "Asia/Amman", "timestamp_now": int(time.time()), "time_now": time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime(time.time() + 10800))} if provider.keeps else {}))}).encode())
+        if u.path == "/api/sync2" and provider.kv is not None:       # the site's exchange between a customer's devices
+            b = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or b"{}"); now = int(time.time() * 1000)
+            for it in b.get("items") or []:
+                o = provider.kv.get(it["k"])
+                if not o or it["t"] > o["t"]:
+                    provider.kv[it["k"]] = {"k": it["k"], "t": it["t"], "v": it.get("v"), "at": now}
+            return self.send(json.dumps({"now": now, "rows": [{"k": o["k"], "t": o["t"], "v": o["v"]} for o in provider.kv.values() if o["at"] >= (b.get("since") or 0)]}).encode())
+        if u.path == "/api/type" and provider.typing:
+            if self.command == "POST":
+                provider.typed = {"v": "", "n": 0, "e": 0}
+                return self.send(json.dumps({"k": "abc234", "s": "secret", "u": "https://saudi1tv.uk/t/abc234", "qr": [format(int(x, 16), "029b") for x in QR]}).encode())
+            return self.send(json.dumps(provider.typed).encode())
         if u.path == "/boards.json":
             return self.send(json.dumps(provider.boards, ensure_ascii=False).encode())
         kind = u.path.split("/")[1]; ill = provider.sick.get(kind)
+        if kind == "timeshift":
+            if u.path.endswith(".m3u8") and LIVE:
+                return self.send(("#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:%d\n#EXT-X-MEDIA-SEQUENCE:0\n#EXTINF:%d,\n/live/a/b/1.ts\n#EXT-X-ENDLIST\n" % (LIVE_SECONDS, LIVE_SECONDS)).encode(), "application/vnd.apple.mpegurl")
+            kind = "movie" if not ill else kind
         if ill == "shut":
             self.close_connection = True; self.connection.close(); return
         if ill:
@@ -202,6 +225,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
     do_POST = do_GET
 
 
+QR = "1fc6e77f 104ff541 175da35d 17526a5d 1756365d 105e0c41 1fd5557f 135500 17ce197c 161ae7f1 97ffdd0 71ba33a 1bd26e8c 1dac3271 194b0dbc 12b15632 1a5d1e2c 13aae375 10f9fd34 1692a192 12c96df7 12331f 1fc5035c 10585712 175715f5 17596d0c 17533b7e 10406d2a 1fd120dc".split()      # https://saudi1tv.uk/t/abc234
 AIR = {}
 
 
@@ -829,6 +853,8 @@ def own_time():
         clock = bounds("fullClock"); check("  … the clock is not there twice", clock is None, str(clock))
         time.sleep(11); shot("board_2_next"); s = Raw(); check("  … the next page after 12 seconds", s.at(x0 + 60 * k, y0 + 90 * k) != row, "changed" if s.at(x0 + 60 * k, y0 + 90 * k) != row else "THE SAME"); bar = s.at(x0 + 4 * k, y0 + 692 * k); check("  … with its line under them", near(bar, (126, 232, 122)), str(bar))
         tap_key(19, 5.0); tap_key(19, 9.0); shot("board_3_other"); t = Raw(); check("  … a screen without matches (news) is not drawn", not near(t.at(x0 + 4 * k, y0 + 692 * k), (126, 232, 122)), "its own picture (board_3_other)")
+        gid, l, order = group(LONG); fresh('<set name="favorites"><string>-1</string><string>%d</string></set>' % l[2]["stream_id"]); dash_files(); screen("LiveActivity", "--es group __fav", 10); w = words(); shot("board_4_fav")
+        check("a listing screen put in Favorites is still there when the app opens again", "Football Guide" in w and l[2]["name"].strip()[:14] in w, w[:200])
     finally:
         sh("setprop persist.sys.timezone '%s'" % zone)
 
@@ -945,15 +971,334 @@ def the_welcome():
 def the_switches():
     """Settings: every new line is there, and changes"""
     fresh(); screen("SettingsActivity", wait=5); light_up(); found = {}
-    for k in range(7):
-        w = words(); found.update({x: 1 for x in ("Where the clock stands", "Smooth Multiview", "Next episode", "Welcome", "Sound of the welcome") if x in w}); shot("settings_%d" % k)
-        if TOUCH:
-            n = next((x for x in nodes() if x[0].strip().endswith(("Live TV", "Movies and Series", "Picture", "General", "App")[min(k, 4)]) and x[1][0] < 700), None)
-            sh("input tap %d %d" % n[1]) if n else None
-        else:
-            press(DOWN)
-        time.sleep(1.0)
+    for k, sec in enumerate(("Live TV", "Movies and Series", "Picture", "General", "App")):
+        w = settings_words(sec); found.update({x: 1 for x in ("Where the clock stands", "Smooth Multiview", "Next episode", "Welcome", "Sound of the welcome") if x in w}); shot("settings_%d" % k)
     check("Settings: the new lines are there", len(found) == 5, ", ".join(found))
+
+
+# ------------------------------------------------------------------ what came on 30 December 2026 (as on the Samsung)
+def java_hash(t):
+    h = 0
+    for c in t:
+        h = (31 * h + ord(c)) & 0xFFFFFFFF
+    return "%x" % h
+
+
+PL = java_hash("http://127.0.0.1:%d" % PORT)       # the name this pretend playlist's things are kept under
+
+
+def kept(name, value):
+    return '<string name="%s">%s</string>' % (name, html.escape(value if isinstance(value, str) else json.dumps(value, ensure_ascii=False)))
+
+
+def left_off(who=""):
+    """a film and an episode left in the middle"""
+    now = int(time.time() * 1000); u = "http://127.0.0.1:%d/" % PORT
+    l = [{"k": "m100005", "t": "The Long Road", "p": "", "u": u + "movie/test/test/100005.mp4", "pos": 61000, "dur": 5400000, "s": 0, "at": now},
+         {"k": "e500003", "t": "Lost Village · S1 E3", "p": "", "u": u + "series/test/test/500003.mp4", "pos": 62000, "dur": 2700000, "s": 100001, "at": now - 5000}]
+    return kept(who + "resume_" + PL, l) + '<long name="%spos_%s_m100005" value="61000" /><long name="%spos_%s_e500003" value="62000" />' % (who, PL, who, PL)
+
+
+WELCOME = "Tap to start|Press OK to start|المس للبدء|اضغط OK للبدء"
+
+
+def home(extra="", then="Live TV"):
+    """the app opens as the viewer opens it, past the welcome; the texts of what comes after it"""
+    fresh(extra); screen("HomeActivity", wait=5); w = wait_words(WELCOME, 14)
+    if w:
+        time.sleep(1.0); sh("input tap 900 500") if TOUCH else press(OK)
+    time.sleep(3.0); w = wait_words(then, 12); time.sleep(0.8); light_up()
+    return w or ""
+
+
+def at(pattern):
+    """the middle of a text on the screen"""
+    return next((n[1] for n in nodes() if re.search(pattern, n[0])), None)
+
+
+def go_to(pattern, keys, hold=False):
+    """OK on a tile of Home: the finger on it, or the remote's keys from Live TV"""
+    if TOUCH:
+        p = at(pattern)
+        if not p:
+            return False
+        sh("input touchscreen swipe %d %d %d %d %d" % (*p, *p, 900 if hold else 60))
+    else:
+        for k in keys:
+            press(k, wait=0.25)
+        press(OK, held=1.1 if hold else 0.06)
+    return True
+
+
+def tap_on(pattern):
+    p = at(pattern)
+    if p:
+        sh("input tap %d %d" % p); time.sleep(0.8)
+    return bool(p)
+
+
+def home_lines():
+    """Home: what waits behind each tile, and OK kept pressed goes on at once"""
+    gid, l, order = group(LONG); a, b = l[3], l[8]
+    more = left_off() + '<string name="history">%d,%d</string><int name="last_channel" value="%d" />' % (a["stream_id"], b["stream_id"], a["stream_id"])
+    w = home(more); time.sleep(4); w = words(); shot("home_lines_0")
+    check("the tiles say what waits: the film, the episode, the channel", "The Long Road" in w and "1h 28m left" in w and "S1 E3" in w and "43 min left" in w and (TOUCH or "Hold OK" in w), w[:420])
+    go_to("^Movies$", [RIGHT], hold=True); time.sleep(6); t = top(); w = words(); shot("home_lines_1_film")
+    check("OK kept pressed on Movies: the film goes on, nothing is asked", t == "PlayerActivity" and "Start over" not in w and provider.asked[-1][1].startswith("/movie/") or t == "PlayerActivity" and any(x[1].startswith("/movie/") for x in provider.asked[-40:]), "%s · %s" % (t, w[:120]))
+    sh("input keyevent 4"); time.sleep(1.2)
+    if top() == "PlayerActivity":
+        sh("input keyevent 4"); time.sleep(1.2)
+    light_up(); check("Back: Home again", top() == "HomeActivity", top())
+    screen("HomeActivity", wait=2); light_up()
+    if not TOUCH:
+        press(LEFT, wait=0.2, times=3, gap=0.2)
+    go_to("^Live TV$", [], hold=True); time.sleep(1.8); w = words(); shot("home_lines_2_last")
+    check("OK kept pressed on Live TV: the last channels", "Last channels" in w, w[:200]); sh("input keyevent 4"); time.sleep(0.8)
+
+
+PEOPLE = [{"id": "o1", "n": "Omar", "c": 1, "kid": 0, "t": 1}, {"id": "k1", "n": "Layla", "c": 2, "kid": 1, "t": 2}]
+
+
+def pin(v):
+    time.sleep(1.0); sh("input text " + v); time.sleep(0.6); tap_on("^OK$"); time.sleep(1.5)
+
+
+def who_is_watching():
+    """who is watching: each with his own things, and children"""
+    gid, l, order = group(LONG); fav = "".join("<string>%d</string>" % s["stream_id"] for s in l[:3]); provider.kids = True
+    try:
+        more = kept("profiles", PEOPLE) + kept("pin", "1234") + left_off() + '<set name="favorites">%s</set><set name="uo1.favorites"><string>%d</string></set>' % (fav, l[5]["stream_id"])
+        w = home(more, "Who is watching"); shot("people_0_who")
+        check("the app asks who is watching", all(x in w for x in ("Who is watching?", "Family", "Omar", "Layla", "Add")) and top() == "WhoActivity", w[:200])
+        if TOUCH:
+            tap_on("^Omar$")
+        else:
+            press(RIGHT, wait=0.3); press(OK)
+        time.sleep(3.0); w = words(); shot("people_1_omar")
+        check("Omar's Home: his name, and nothing of the others", top() == "HomeActivity" and ("Omar" in w or TOUCH and "O" in w.split("  |  ")) and "The Long Road" not in w, w[:200])
+        screen("LiveActivity", "--es group __fav", 8); w = words(); shot("people_2_fav")
+        check("his own favorites", l[5]["name"].strip() in w or str(l[5]["num"]) in w.split("  |  "), w[:200])
+        sh("am start -W -n %s/.WhoActivity" % PKG); time.sleep(2.5); light_up()
+        if TOUCH:
+            tap_on("^Layla$")
+        else:
+            press(RIGHT, wait=0.3); press(OK)
+        time.sleep(1.0); screen("HomeActivity", wait=3); w = words(); shot("people_3_child")
+        check("a child's Home", ("Layla" in w or TOUCH) and "Who is watching?" in w and "Sports today" not in w and "Playlists" not in w and "Search" in w, w[:240])
+        screen("LiveActivity", wait=9); w = words(); shot("people_4_child_live"); names = [x for x in w.split("  |  ") if re.search("KIDS|MBC 3|SPACETOON|CARTOON|DISNEY|NICK|BOOMERANG|BLIPPI|MAJID", x, re.I)]
+        check("a child's channels", len(names) >= 4, w[:300])
+        if TOUCH:
+            tap_on("KIDS")
+        else:
+            press(LEFT, wait=1.0)
+        time.sleep(1.2); w = words(); shot("people_5_child_groups"); check("and no other group", "Favorites" in w and "KIDS" in w and chosen(LONG)["category_name"].strip() not in w, w[:300])
+        screen("VodActivity", wait=8); w = words(); shot("people_6_child_films"); check("films: only what is for children", "KIDS MOVIES" in w.upper() and "أفلام أطفال" in w and "Shelf 0" not in w and "Downloads" not in w, w[:300])
+        screen("HomeActivity", wait=3); light_up()
+        if TOUCH:
+            tap_on("^Settings$")
+        else:
+            press(DOWN, wait=0.3, times=3, gap=0.3); press(RIGHT, wait=0.3, times=4, gap=0.3); press(OK)
+        time.sleep(1.5); w = words(); shot("people_7_pin"); check("Settings ask a child for the PIN", "enter the PIN" in w, w[:200])
+        pin("9999"); a = top(); w1 = words()
+        if "enter the PIN" not in w1:
+            screen("HomeActivity", wait=2); light_up()
+            if TOUCH:
+                tap_on("^Settings$")
+            else:
+                press(DOWN, wait=0.3, times=3, gap=0.3); press(RIGHT, wait=0.3, times=4, gap=0.3); press(OK)
+            time.sleep(1.2)
+        pin("1234"); b = top(); shot("people_8_settings"); check("a wrong one does not open them, the right one does", a == "HomeActivity" and b == "SettingsActivity", "%s → %s" % (a, b))
+        w = settings_words("Profiles"); shot("people_9_profiles"); check("Settings: the people", all(x in w for x in ("Omar", "Layla", "Add a profile", "Change who is watching", "What children may see")), w[:400])
+    finally:
+        provider.kids = False
+
+
+def settings_words(section, rows=12):
+    """the rows of one section of Settings, scrolled to the end"""
+    if top() != "SettingsActivity":
+        screen("SettingsActivity", wait=4)
+    light_up(); seen = []
+    if TOUCH:
+        for _ in range(4):
+            n = next((x for x in nodes() if x[0].strip().endswith(section) and x[1][0] < 700), None)
+            if n:
+                sh("input tap %d %d" % n[1]); break
+            sh("input touchscreen swipe 200 850 200 350 300"); time.sleep(0.5)
+        time.sleep(1.0)
+        for _ in range(4):
+            seen += [n[0] for n in nodes()]; sh("input touchscreen swipe 1300 850 1300 350 300"); time.sleep(0.7)
+        for _ in range(4):      # and back to its top
+            sh("input touchscreen swipe 1300 350 1300 900 200"); time.sleep(0.3)
+    else:
+        for _ in range(14):
+            now = lit_now()
+            if now and section in now[0]:
+                break
+            press(DOWN, wait=0.35)
+        press(RIGHT, wait=0.5)
+        for k in range(rows):
+            if k % 4 == 0:
+                seen += [n[0] for n in nodes()]
+            press(DOWN, wait=0.2)
+        seen += [n[0] for n in nodes()]; press(LEFT, wait=0.4)
+    return "  |  ".join(dict.fromkeys(" ".join(x.split()) for x in seen))
+
+
+def the_extras():
+    """the settings of 30 December: they are there, and they do what they say"""
+    want = {"Live TV": ("The app opens on", "Loaded before it starts"), "Movies and Series": ("Play the next episode by itself", "Ask before resuming"), "Picture": ("Subtitle size", "Subtitle color", "Subtitle background", "Motion"), "General": ("Test the connection", "Language", "Clock"), "Profiles": ("Family", "Add a profile")}
+    fresh(); screen("SettingsActivity", wait=5)
+    for sec, rows in want.items():
+        w = settings_words(sec); shot("extras_" + sec.split()[0].lower()); check("Settings, %s: the new lines" % sec, all(x in w for x in rows), ", ".join(x for x in rows if x not in w) + " missing in: " + w[:260] if any(x not in w for x in rows) else "all there")
+    gid, l, order = group(LONG); one = '<int name="last_channel" value="%d" />' % l[3]["stream_id"]
+    w = home(one + kept("start_on", "live"), "."); time.sleep(4); shot("extras_opens_live"); check("the app opens on Live TV", top() == "LiveActivity", top())
+    fresh(one + kept("start_on", "last")); screen("HomeActivity", wait=9); shot("extras_opens_last"); check("the app opens on the last channel, without the welcome", top() == "LiveActivity", top())
+    w = home('<boolean name="h24" value="true" />' + kept("motion", "light")); shot("extras_h24"); check("the clock in 24 hours", re.search(r"(^|\|  )\d\d:\d\d(  \||$)", w) and not re.search(r"\d:\d\d [AP]M", w), w[:160])
+    fresh(kept("sub_size", "l") + kept("sub_color", "yellow")); screen("SettingsActivity", wait=4); w = settings_words("Picture"); check("the subtitles as chosen", "Large" in w and "Yellow" in w, w[:300])
+    w = settings_words("General"); t = tap_on("^Test the connection$"); w = wait_words("Check the internet|Good for|provider does not|provider is slow", 40); shot("extras_test"); check("the test of the connection says something", w, (w or "NOTHING: " + words())[:200])
+
+
+def typed_on_the_phone():
+    """typing from the phone: a code beside the search box, and what is written there stands in the box"""
+    provider.typing = True; more = kept("test_site", "http://127.0.0.1:%d" % PORT)
+    asked = lambda since: [x[1] for x in provider.asked if x[0] >= since and x[1].startswith("/api/type")]
+    try:
+        fresh(more); screen("LiveActivity", wait=14); t0 = time.time(); screen("SearchActivity", wait=6); w = words(); shot("type_0")
+        if TOUCH:
+            check("a phone or a tablet has its own keyboard: no code", "Or type on your phone" not in w and not asked(t0), w[:160]); return
+        check("a code to scan stands beside the search box", "Or type on your phone" in w and "saudi1tv.uk/t/abc234" in w, w[:200])
+        provider.typed = {"v": "jordan", "n": 1, "e": 0}; time.sleep(3.0); w = words(); shot("type_1"); check("what is written on the phone stands in the box", "jordan" in w and "Or type on your phone" in w, w[:200])
+        provider.typed = {"v": "nbc", "n": 2, "e": 0}; time.sleep(3.0); provider.typed = {"v": "nbc", "n": 3, "e": 1}; time.sleep(3.0); w = words(); shot("type_2"); n = len(asked(0)); time.sleep(3.0); x = lit_now()
+        check("Done on the phone: the light is on the first result, and the code has gone", "NBC" in w and "Or type on your phone" not in w and x and "NBC" in x[0] and "EditText" not in x[2] and len(asked(0)) == n, "%s · %s" % (x, w[:200]))
+        screen("LiveActivity", wait=8); light_up(); press(LEFT, wait=1.0); go = next((x for x in nodes() if "Search channels" in x[0]), None)
+        if go:
+            sh("input tap %d %d" % go[1]); time.sleep(3.0); w = words(); shot("type_3"); seen = "Or type on your phone" in w; provider.typed = {"v": "cnbc", "n": 1, "e": 1}; time.sleep(4.0); w = words(); shot("type_4")
+            check("the search inside Live TV too", seen and "CNBC" in w and "Or type on your phone" not in w, w[:260])
+        provider.typing = False; t0 = time.time(); fresh(more); screen("SearchActivity", wait=6); w = words(); shot("type_5"); check("the site does not answer: no code, and the box as it always was", "Or type on your phone" not in w and "Search channels" in w and asked(t0), w[:160])
+    finally:
+        provider.typing = False
+
+
+def from_the_start():
+    """a programme from its start, only on a channel the provider keeps"""
+    gid, l, order = group(LONG); a, b = l[4], l[6]; provider.keeps = {a["stream_id"]}; provider.told = 0
+    shifts = lambda since: [x[1] for x in provider.asked if x[0] >= since and x[1].startswith("/timeshift")]
+    def start_of(sid, back=0):
+        now = time.time(); e = [x for x in provider.guide(sid)["epg_listings"] if int(x["start_timestamp"]) <= now][-1 - back]
+        return time.strftime("%Y-%m-%d:%H-%M", time.gmtime(int(e["start_timestamp"]) + 10800))
+    def bar():
+        """the options over the picture (OK, then down), the light on "From the start" when it is there"""
+        if visible("browse") == "V":
+            light_up()
+        full_screen(); press(OK, wait=1.4); press(DOWN, wait=1.2); w = words()
+        if "From the start" not in w:
+            return w
+        for _ in range(14):
+            x = lit_now(); x = x[0] if x else ""
+            if "From the start" in x:
+                return "From the start"
+            press(RIGHT if "Search" in x or not x else LEFT, wait=0.6)
+        return "NOT REACHED: " + w[:160]
+    try:
+        t0 = time.time(); fresh('<int name="last_channel" value="%d" /><string name="last_group">%s</string>' % (a["stream_id"], gid)); screen("LiveActivity", wait=16)
+        check("the provider's own list was asked which channels it keeps", provider.told >= 2, "%d lists" % provider.told)
+        if TOUCH:
+            screen("GuideActivity", wait=8); shot("start_guide"); check("nothing played by itself", not shifts(t0), "nothing asked for"); return
+        o = bar(); shot("start_0_bar"); check("a channel it keeps: From the start stands after Search", o == "From the start", o[:200])
+        t0 = time.time(); want = start_of(a["stream_id"]); press(OK); time.sleep(7); t = top(); q = shifts(t0); shot("start_1_plays"); p = q[0].split("/") if q else [""] * 7
+        check("it plays from the programme's start, in the provider's own clock (three hours ahead)", t == "PlayerActivity" and p[5:7] == [want, "%d.ts" % a["stream_id"]], "%s · %s · wanted %s" % (t, q[:2], want))
+        sh("input keyevent 4"); time.sleep(1.0)
+        if top() == "PlayerActivity":
+            sh("input keyevent 4"); time.sleep(1.5)
+        check("Back: the channel", top() == "LiveActivity", top())
+        # the days before: the channel's own guide (the right arrow), above what is on
+        if visible("browse") == "V":
+            light_up()
+        full_screen(); press(RIGHT, wait=4.0); x0 = lit_now(); shot("start_6_guide"); press(UP, wait=1.0, times=16, gap=0.4); x = lit_now(); shot("start_7_days"); m = re.search(r"C%d old (\d+)" % a["num"], x[0] if x else "")
+        want = time.strftime("%Y-%m-%d:%H-%M", time.gmtime(int(time.time()) // 1800 * 1800 - 3600 - 1800 * int(m.group(1)) + 10800)) if m else "?"; t0 = time.time(); press(OK); time.sleep(7); q = shifts(t0); p = q[0].split("/") if q else [""] * 7
+        check("the days before stand above what is on, and OK plays one from its start to its end", x0 and "program" in x0[0] and m and int(m.group(1)) > 12 and top() == "PlayerActivity" and p[4:6] == ["40", want], "%s · %s · %s · wanted %s" % (x0[0] if x0 else "", x[0] if x else "", q[:2], want))
+        sh("input keyevent 4"); time.sleep(1.0)
+        if top() == "PlayerActivity":
+            sh("input keyevent 4"); time.sleep(1.5)
+        # the provider gives its copy only as HLS
+        provider.sick["timeshift"] = 404; time.sleep(6); o = bar(); t0 = time.time(); press(OK); time.sleep(8); q = shifts(t0); shot("start_2_hls"); check("refused as TS: asked for as HLS, and it plays", len(q) >= 2 and q[0].endswith(".ts") and q[1].endswith(".m3u8") and any(x[0] >= t0 and x[1] == "/live/a/b/1.ts" for x in provider.asked), str([x[-24:] for x in q[:4]]))
+        provider.sick.pop("timeshift")
+        # a programme that has ended, in the TV Guide
+        provider.told = 0; fresh('<int name="last_channel" value="%d" /><string name="last_group">%s</string>' % (a["stream_id"], gid)); screen("LiveActivity", wait=16); screen("GuideActivity", wait=8); light_up(); press(LEFT, wait=1.2); x = lit_now(); shot("start_3_guide"); want = start_of(a["stream_id"], 1); press(OK, wait=1.5); w = words(); shot("start_4_asks")
+        check("an ended programme asks: from the start, or the channel", "Watch it from the start" in w and "Watch the channel now" in w, "%s · %s" % (x[0] if x else "", w[-200:]))
+        t0 = time.time(); press(OK); time.sleep(7); q = shifts(t0); p = q[0].split("/") if q else [""] * 7; check("and plays from its start", top() == "PlayerActivity" and p[5] == want, "%s · %s · wanted %s" % (top(), q[:2], want))
+        # a channel it does not keep
+        sh("am force-stop " + PKG); fresh('<int name="last_channel" value="%d" /><string name="last_group">%s</string>' % (b["stream_id"], gid)); provider.told = 0; screen("LiveActivity", wait=16); o = bar(); shot("start_5_other"); check("a channel it does not keep: nothing new", o != "From the start" and "Search" in o and "Multiview" in o, o[:300])
+    finally:
+        provider.keeps = set(); provider.sick.pop("timeshift", None)
+
+
+def shared_with_others():
+    """the people and their things go between the customer's devices, each to its own person"""
+    gid, l, order = group(LONG); ids = [s["stream_id"] for s in l]; now = int(time.time() * 1000)
+    def put(k, v, t=0):
+        provider.kv[k] = {"k": k, "t": now - 60000 + t if v is not None else int(time.time() * 1000), "v": v, "at": int(time.time() * 1000)}
+    def held():
+        x = sh("cat /data/data/%s/shared_prefs/saudi1.xml" % PKG); one = lambda k: re.search(r'<set name="%s">(.*?)</set>' % re.escape(k), x, re.S); txt = re.search(r'<string name="profiles">(.*?)</string>', x, re.S)
+        return {"favorites": set(re.findall(r"<string>(-?\d+)</string>", (one("favorites") or [0, ""])[1])), "omar": set(re.findall(r"<string>(-?\d+)</string>", (one("ua1b2c3.favorites") or [0, ""])[1])),
+                "profiles": html.unescape(txt.group(1)) if txt else "", "resume": 'name="ua1b2c3.resume_' in x}
+    try:
+        provider.kv = {}
+        # as the Samsung writes them (its own exchange, tried on its bench)
+        put("profiles#a1b2c3", '{"id":"a1b2c3","n":"Omar","c":1,"kid":0,"t":%d}' % (now - 90000)); put("profiles#d4e5f6", '{"id":"d4e5f6","n":"\u0644\u064a\u0644\u0649","c":2,"kid":1,"t":%d}' % (now - 80000), 5)
+        put("ua1b2c3.favorites#%d" % ids[5], "1"); put("favorites#%d" % ids[2], "1")
+        put("ua1b2c3.resume_%s#m100005" % PL, '{"k":"m100005","t":"The Long Road","p":"","u":"http:\\/\\/127.0.0.1:%d\\/movie\\/test\\/test\\/100005.mp4","pos":61000,"dur":5400000,"s":0,"at":%d}' % (PORT, now - 60000)); put("ua1b2c3.pos_%s_m100005" % PL, '{"t":"l","v":61000}')
+        site = kept("test_site", "http://127.0.0.1:%d" % PORT); home(site + "<set name=\"favorites\"><string>%d</string></set>" % ids[0]); time.sleep(12); h = held()
+        check("the people came from the other device", "Omar" in h["profiles"] and "\u0644\u064a\u0644\u0649" in h["profiles"] and h["resume"], h["profiles"][:260])
+        check("each one's favorites in their own place", h["favorites"] == {str(ids[0]), str(ids[2])} and h["omar"] == {str(ids[5])}, "%s · Omar %s" % (h["favorites"], h["omar"]))
+        check("this device's favorite went to the others", (provider.kv.get("favorites#%d" % ids[0]) or {}).get("v") == "1" and not any(k.startswith("ua1b2c3.favorites#%d" % ids[0]) for k in provider.kv), ", ".join(k for k in provider.kv if "favorites" in k))
+        sh("am force-stop " + PKG); screen("HomeActivity", wait=5); w = wait_words(WELCOME, 14)
+        if w:
+            time.sleep(1.0); sh("input tap 900 500") if TOUCH else press(OK)
+        w = wait_words("Who is watching", 14) or words(); shot("sync_0_who"); check("the app opened again asks who is watching", "Omar" in w and "\u0644\u064a\u0644\u0649" in w, w[:200])
+        if TOUCH:
+            tap_on("^Omar$")
+        else:
+            press(RIGHT, wait=0.3); press(OK)
+        time.sleep(3.0); w = words(); shot("sync_1_omar"); check("Omar goes on with his film here", "The Long Road" in w, w[:300])
+        # a favorite of Omar's, put here: it goes out under his name only
+        screen("LiveActivity", "--es group %s" % gid, 9); light_up(); press(DOWN, wait=0.5, times=3, gap=0.4) if not TOUCH else None; x = lit_now()
+        if TOUCH:
+            p = at(re.escape(l[3]["name"].strip()[:12])); sh("input swipe %d %d %d %d 900" % (p + p)) if p else None
+        else:
+            press(OK, held=1.0)
+        time.sleep(9.0); h = held(); shot("sync_2_fav"); new = h["omar"] - {str(ids[5])}
+        check("a favorite put here goes out under his name, and to nobody else", len(new) == 1 and (provider.kv.get("ua1b2c3.favorites#" + "".join(new)) or {}).get("v") == "1" and "favorites#" + "".join(new) not in provider.kv and h["favorites"] == {str(ids[0]), str(ids[2])}, "%s · %s · %s" % (x[0] if x else "", new, h))
+        (OUT / "sync_kv.json").write_text(json.dumps(provider.kv, ensure_ascii=False, indent=0), "utf-8")
+        # taken away on the other device: here it is the first one again, and his things are not given to anybody
+        put("profiles#a1b2c3", None); screen("HomeActivity", wait=12); screen("HomeActivity", wait=4); w = words(); h = held(); shot("sync_3_gone")
+        check("Omar taken away on the other device: here it is the first one again", "Omar" not in h["profiles"] and h["favorites"] == {str(ids[0]), str(ids[2])} and "Omar" not in w, "%s · %s" % (h, w[:160]))
+    finally:
+        provider.kv = None
+
+
+def in_arabic():
+    """the whole app in Arabic: every screen, and what is still in English on it"""
+    gid, l, order = group(LONG); a, b = l[3], l[8]; provider.kids = True
+    try:
+        more = kept("ui_lang", "ar") + '<boolean name="ar_miss" value="true" />' + left_off() + '<string name="history">%d,%d</string><int name="last_channel" value="%d" /><set name="favorites"><string>%d</string></set>' % (a["stream_id"], b["stream_id"], a["stream_id"], b["stream_id"])
+        w = home(more, "البث المباشر"); time.sleep(3); w = words(); shot("ar_0_home")
+        check("Home in Arabic", all(x in w for x in ("البث المباشر", "أفلام", "مسلسلات", "دليل البرامج", "الإعدادات")) and "Live TV" not in w and "The Long Road" in w, w[:420])
+        for name, cls, extra, wait, must in (("live", "LiveActivity", "", 9, "تشغيل"), ("films", "VodActivity", "", 8, "متابعة المشاهدة"), ("series", "VodActivity", "--ez series true", 7, "مسلسلات"), ("guide", "GuideActivity", "", 7, None), ("matches", "SportsActivity", "", 6, "مباريات اليوم"), ("search", "SearchActivity", "", 5, "3 أحرف"), ("arrange", "ArrangeActivity", "", 5, "الترتيب"), ("who", "WhoActivity", "", 3, "من يشاهد؟")):
+            screen(cls, extra, wait); w = words(); shot("ar_" + name)
+            if must:
+                check("in Arabic: " + name, must in w, w[:260])
+        screen("LiveActivity", wait=8)
+        if not TOUCH:
+            light_up(); press(OK); time.sleep(1.5); press(OK); time.sleep(1.2); shot("ar_live_now"); press(DOWN); time.sleep(1.2); shot("ar_live_options"); w = words(); check("in Arabic: the options over the picture", "الوضع الليلي" in w, w[:260])
+        screen("SettingsActivity", wait=4)
+        for sec in ("الحساب", "البث المباشر", "الأفلام والمسلسلات", "الصورة", "عام", "الملفات الشخصية", "التطبيق"):
+            w = settings_words(sec); shot("ar_set_%d" % len(w))
+        out = sh("logcat -d SAUDI:W '*:S'"); miss = sorted(set(re.findall(r"ar miss: (.*)", out))); results.append((None, "still in English (names stay as they are)", " ¦ ".join(miss)[:6000]))
+        print("      still in English: " + " ¦ ".join(miss)[:6000], flush=True)
+        fresh(kept("ui_lang", "ar")); screen("SettingsActivity", wait=4); settings_words("عام"); t = tap_on("العربية"); time.sleep(3); w = words(); shot("ar_back"); check("and back to English, at the same place in Settings", top() == "SettingsActivity" and "Settings" in w and "Time zone" in w, "%s · %s" % (top(), w[:200]))
+    finally:
+        provider.kids = False
 
 
 def over_the_picture():
@@ -1435,7 +1780,7 @@ def episodes():
 adb("wait-for-device"); print("root:", adb("root").strip()); time.sleep(6); adb("wait-for-device")
 if "uid=0" not in sh("id"):
     sys.exit("no root on this emulator image")
-sh("settings put global stay_on_while_plugged_in 7; settings put secure immersive_mode_confirmations confirmed; input keyevent 224")
+sh("settings put global stay_on_while_plugged_in 7; settings put global hide_error_dialogs 1; settings put secure immersive_mode_confirmations confirmed; input keyevent 224")
 online = lambda: any("bytes from" in sh("ping -c 1 -W 2 " + ip) for ip in ("1.1.1.1", "8.8.8.8"))
 # nothing leaves the emulator except to this machine (adb reverse, on its own loopback); Android still says there is a
 # network, so the app reads its pictures as it does at a viewer's
@@ -1521,7 +1866,9 @@ LISTS = (("live", live_list), ("end", live_end), ("changed", changed_behind), ("
          ("watch", watching), ("back", back_to_it), ("listing", listing_channel), ("inside", search_in_live), ("program", guide_ok), ("saves", arrange_saves), ("saved", saved_order), ("movie", a_movie),
          ("tap", by_finger), ("rest", the_rest), ("hears", hears),
          # what came on 29 December 2026
-         ("order", order_of_favorites), ("clock", place_of_the_clock), ("reason", reason), ("board", own_time), ("multi", two_at_once), ("next", next_line), ("welcome", the_welcome), ("settings", the_switches))
+         ("order", order_of_favorites), ("clock", place_of_the_clock), ("reason", reason), ("board", own_time), ("multi", two_at_once), ("next", next_line), ("welcome", the_welcome), ("settings", the_switches),
+         # what came on 30 December 2026
+         ("home", home_lines), ("people", who_is_watching), ("extras", the_extras), ("arabic", in_arabic), ("type", typed_on_the_phone), ("start", from_the_start), ("sync", shared_with_others))
 
 
 def run(key, f):

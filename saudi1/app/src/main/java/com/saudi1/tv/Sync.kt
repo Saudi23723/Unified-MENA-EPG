@@ -15,10 +15,14 @@ import java.util.concurrent.TimeUnit
  *  included. Two devices changing different items at the same time both keep their change: nothing is overwritten
  *  as a whole any more. Only those items travel, nothing else of the device. */
 object Sync {
-    fun shared(k: String) = k == "favorites" || k.startsWith("vfav_") || k.startsWith("resume_") || k.startsWith("pos_") ||
-        k.startsWith("done_") || k.startsWith("skip_")
-    private fun isList(k: String) = k.startsWith("resume_") || k.startsWith("vfav_")
-    private fun isSet(k: String) = k == "favorites"
+    // (30 Dec 2026) each person's things travel under his name, "u<id>.favorites" (People.kt), and "profiles" says who there is
+    fun shared(k0: String): Boolean { val k = People.bare(k0); return k0 == "profiles" || k == "favorites" || k.startsWith("vfav_") || k.startsWith("resume_") || k.startsWith("pos_") ||
+        k.startsWith("done_") || k0.startsWith("skip_") }
+    private fun isResume(k: String) = People.bare(k).startsWith("resume_")
+    private fun isList(k: String) = k == "profiles" || isResume(k) || People.bare(k).startsWith("vfav_")
+    private fun isSet(k: String) = People.bare(k) == "favorites"
+    /** what the viewer put there by hand: it goes first, and soon */
+    private fun first(vk: String) = vk.startsWith("profiles") || People.bare(vk).let { it.startsWith("vfav_") || it.startsWith("favorites") }
     private fun baseOf(vk: String) = vk.substringBefore('#')
 
     /** what is known of each item: "time|fingerprint|1 when not sent yet" (an empty fingerprint = removed) */
@@ -45,7 +49,7 @@ object Sync {
             val a = try { JSONArray(v as? String ?: "[]") } catch (e: Exception) { return out }
             for (i in 0 until a.length()) {
                 val o = a.optJSONObject(i) ?: continue
-                val id = if (k.startsWith("resume_")) o.optString("k") else o.opt("id")?.toString().orEmpty()
+                val id = if (isResume(k)) o.optString("k") else o.opt("id")?.toString().orEmpty()
                 if (id.isNotEmpty() && !out.containsKey("$k#$id")) out["$k#$id"] = o.toString()
             }
             return out
@@ -56,17 +60,17 @@ object Sync {
     private fun metaKeys(k: String): List<String> = if (isList(k) || isSet(k)) meta.all.keys.filter { it.startsWith("$k#") } else listOfNotNull(k.takeIf { meta.contains(it) })
 
     /** a setting changed on this device: what changed in it gets this moment as its time */
-    fun stamp(k: String, now: Long = System.currentTimeMillis(), value: Any? = App.prefs.all[k]) = synchronized(this) {
+    fun stamp(k: String, now: Long = System.currentTimeMillis(), value: Any? = App.raw.all[k]) = synchronized(this) {
         val cur = items(k, value); val e = meta.edit(); var any = false
         for ((vk, v) in cur) { val m = read(vk); val h = fp(v); if (m == null || m.h != h) { e.putString(vk, "$now|$h|1"); any = true } }
         for (vk in metaKeys(k)) if (vk !in cur) { val m = read(vk); if (m != null && m.h.isNotEmpty()) { e.putString(vk, "$now||1"); any = true } }
-        if (any) { e.apply(); soon(if (k.startsWith("vfav_") || k == "favorites") 2_000 else 15_000) }
+        if (any) { e.apply(); soon(if (first(k)) 2_000 else 15_000) }
     }
 
     /** everything checked again (a change the watcher missed); the very first time all counts as old (time 1) */
     private fun rescan() = synchronized(this) {
         val first = !meta.contains("~init")
-        val all = App.prefs.all
+        val all = App.raw.all
         for (k in all.keys) if (shared(k)) stamp(k, if (first) 1 else System.currentTimeMillis(), all[k])
         // settings gone as a whole
         val bases = meta.all.keys.filter { !it.startsWith("~") }.map { baseOf(it) }.toSet()
@@ -80,7 +84,7 @@ object Sync {
         val now = System.currentTimeMillis()
         if (now - meta.getLong("~full", 0) in 0 until 24 * 3600_000L) return@synchronized
         val e = meta.edit()
-        for ((k, v) in meta.all) if ((k.startsWith("vfav_") || k.startsWith("favorites")) && v is String && v.endsWith("|0")) e.putString(k, v.dropLast(1) + "1")
+        for ((k, v) in meta.all) if (first(k) && v is String && v.endsWith("|0")) e.putString(k, v.dropLast(1) + "1")
         e.putLong("~cursor", 0).putLong("~full", now).commit()
     }
 
@@ -102,7 +106,7 @@ object Sync {
         }
         me.commit()
         if (got.isEmpty()) return false
-        val pe = App.prefs.edit()
+        val pe = App.raw.edit()
         for ((b, ch) in got) {
             if (!isList(b) && !isSet(b)) {
                 val v = ch[b]
@@ -115,7 +119,7 @@ object Sync {
                 } catch (e: Exception) { }
                 continue
             }
-            val cur = items(b, App.prefs.all[b])
+            val cur = items(b, App.raw.all[b])
             for ((vk, v) in ch) if (v == null) cur.remove(vk) else cur[vk] = v
             // newest first (the order of each list), the same time keeps the order it had
             val order = cur.keys.toList()
@@ -124,6 +128,8 @@ object Sync {
             else pe.putString(b, JSONArray(sorted.mapNotNull { try { JSONObject(cur[it]!!) } catch (e: Exception) { null } }).toString())
         }
         pe.commit()
+        // the favorites of the one who is watching, changed on another device: Live TV shows them at once
+        if (People.key("favorites") in got.keys) android.os.Handler(android.os.Looper.getMainLooper()).post { Api.refav() }
         true
     }
 
@@ -167,9 +173,9 @@ object Sync {
                 val cache = HashMap<String, Map<String, String>>()
                 meta.all.entries.filter { (k, v) -> !k.startsWith("~") && v is String && v.endsWith("|1") }.map { (vk, raw) ->
                     val m = read(vk)!!
-                    val v = if (m.h.isEmpty()) null else cache.getOrPut(baseOf(vk)) { items(baseOf(vk), App.prefs.all[baseOf(vk)]) }[vk]
+                    val v = if (m.h.isEmpty()) null else cache.getOrPut(baseOf(vk)) { items(baseOf(vk), App.raw.all[baseOf(vk)]) }[vk]
                     Triple(vk, raw as String, JSONObject().put("k", vk).put("t", m.t).put("v", v ?: JSONObject.NULL))
-                }.sortedBy { if (it.first.startsWith("vfav_") || it.first.startsWith("favorites")) 0 else 1 }   // favorites go first
+                }.sortedBy { if (first(it.first)) 0 else 1 }   // favorites go first
             }
             var since = meta.getLong("~cursor", 0)
             var changed = false
@@ -177,7 +183,7 @@ object Sync {
             for (part in chunks) {
                 val body = JSONObject().put("code", Device.code).put("since", if (since > 0) since - 120_000 else 0)
                     .put("items", JSONArray(part.map { it.third })).toString()
-                val res = App.http.newCall(Request.Builder().url(Device.SITE + "/api/sync2").post(body.toRequestBody("application/json".toMediaType())).build())
+                val res = App.http.newCall(Request.Builder().url(Device.site + "/api/sync2").post(body.toRequestBody("application/json".toMediaType())).build())
                     .execute().use { r ->
                         if (!r.isSuccessful) { note(if (r.code == 404) "this device has no customer group on the admin site" else "server answered ${r.code}"); return }
                         JSONObject(r.body!!.string()) }

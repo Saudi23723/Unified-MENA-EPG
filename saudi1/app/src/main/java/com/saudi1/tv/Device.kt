@@ -10,6 +10,8 @@ import org.json.JSONObject
  *  Reload picks it up. A login typed by hand on the TV (Settings) is kept as it is. */
 object Device {
     const val SITE = "https://saudi1.1saifsaudi.workers.dev"
+    /** the same; only the tests put another one in its place (the exchange between the devices, typing from the phone) */
+    val site: String get() = (App.raw.getString("test_site", "") ?: "").ifEmpty { SITE }
     private const val API = "$SITE/api/device"
 
     val code: String

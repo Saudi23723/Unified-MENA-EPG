@@ -102,7 +102,7 @@ class LiveHomeActivity : BaseActivity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         val c = HomeCams.conf()
         if (c == null) {
-            android.widget.Toast.makeText(this, "لم يتم إعداد الكاميرات لهذا الجهاز", android.widget.Toast.LENGTH_LONG).show()
+            Toasts.makeText(this, "لم يتم إعداد الكاميرات لهذا الجهاز", android.widget.Toast.LENGTH_LONG).show()
             finish()
             return
         }
@@ -301,7 +301,7 @@ class LiveHomeActivity : BaseActivity() {
     private fun layouts() {
         val opts = listOf(1, 4, 9).filter { it == 1 || count > 1 }
         val items = opts.map { if (it == 1) "1 camera" else "$it cameras" } + ("Quran sound: " + if (quranOn()) "ON" else "OFF")
-        AlertDialog.Builder(this).setTitle("Live Home")
+        Dlg(this).setTitle("Live Home")
             .setItems(items.toTypedArray()) { _, w ->
                 if (w == opts.size) { App.prefs.edit().putBoolean("home_quran", !quranOn()).apply(); if (quranOn()) startQuran() else stopQuran(); return@setItems }
                 per = opts[w]; App.prefs.edit().putInt("home_per", per).apply(); page = 0

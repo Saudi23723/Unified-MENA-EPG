@@ -102,7 +102,7 @@ object Welcome {
             typeface = Typeface.create("sans-serif-light", Typeface.NORMAL)
         }
         val date = TextView(a).apply {
-            text = SimpleDateFormat("EEEE d MMMM  ·  h:mm a", Locale.ENGLISH).format(now) + (if (last != null) "   ·   Last watched: $last" else "")
+            text = Hours.f("EEEE d MMMM  ·  h:mm a").format(now) + (if (last != null) "   ·   Last watched: $last" else "")
             textSize = 15f * k.coerceAtLeast(0.8f); setTextColor(0x80FFFFFF.toInt()); alpha = 0f; gravity = Gravity.CENTER
         }
         col.addView(logo)

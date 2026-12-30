@@ -90,8 +90,8 @@ class LiveActivity : BaseActivity() {
     }
     private var usingHls = false
     private var playedId = 0
-    private val time = SimpleDateFormat("h:mm", Locale.ENGLISH)
-    private val clockF = SimpleDateFormat("h:mm a", Locale.ENGLISH)
+    private val time = Hours.f("h:mm")
+    private val clockF get() = Hours.f("h:mm a")
     private val dayF = SimpleDateFormat("EEEE d MMMM", Locale.ENGLISH)
 
     private val groupAdapter = GroupAdapter()
@@ -738,7 +738,8 @@ class LiveActivity : BaseActivity() {
         /** a round button: a drawn icon, and the seconds inside it for the jumps (⟲ 30 / 30 ⟳) */
         fun btn(icon: Int, big: Boolean, secs: String = "", mirror: Boolean = false, go: () -> Unit): View {
             val size = px(if (big) 64f else 50f)
-            val b = FrameLayout(this).apply { isFocusable = true; isClickable = true }
+            val b = FrameLayout(this).apply { isFocusable = true; isClickable = true; contentDescription = when (icon) {
+                R.drawable.ic_tv_prev -> "From the start"; R.drawable.ic_tv_replay -> if (mirror) "30 seconds on" else "30 seconds back"; else -> "Pause / Play" } }
             val ic = ImageView(this).apply { setImageResource(icon); scaleType = ImageView.ScaleType.FIT_CENTER; if (mirror) scaleX = -1f }
             val pad = px(if (big) 18f else 12f)
             b.addView(ic, FrameLayout.LayoutParams(-1, -1).apply { setMargins(pad, pad, pad, pad) })
@@ -748,7 +749,7 @@ class LiveActivity : BaseActivity() {
                 b.background = android.graphics.drawable.GradientDrawable().apply { shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(if (f) TvUi.FOCUS else if (big) white else 0x2EFFFFFF) }
                 val fg = if (f || big) 0xFF0B0E14.toInt() else white
                 ic.imageTintList = android.content.res.ColorStateList.valueOf(fg); num.setTextColor(fg)
-                b.animate().scaleX(if (f) 1.14f else 1f).scaleY(if (f) 1.14f else 1f).setDuration(110).start()
+                b.animate().scaleX(if (f) 1.14f else 1f).scaleY(if (f) 1.14f else 1f).setDuration(ms(110)).start()
             }
             paint(false); b.setOnFocusChangeListener { _, f -> paint(f) }
             b.setOnClickListener { stayTs(); go() }
@@ -773,7 +774,7 @@ class LiveActivity : BaseActivity() {
             fun paintL(f: Boolean) {
                 live.background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = px(30f).toFloat(); setColor(if (f) TvUi.FOCUS else 0x2EFFFFFF) }
                 live.setTextColor(if (f) 0xFF0B0E14.toInt() else white)
-                live.animate().scaleX(if (f) 1.08f else 1f).scaleY(if (f) 1.08f else 1f).setDuration(110).start()
+                live.animate().scaleX(if (f) 1.08f else 1f).scaleY(if (f) 1.08f else 1f).setDuration(ms(110)).start()
             }
             paintL(false); live.setOnFocusChangeListener { _, f -> paintL(f) }
             live.setOnClickListener { stayTs(); goLive() }
@@ -790,7 +791,7 @@ class LiveActivity : BaseActivity() {
         box.addView(TextView(this).apply { text = "▲  Options"; textSize = 12f; setTextColor(0x80FFFFFF.toInt()); gravity = android.view.Gravity.CENTER },
             android.widget.LinearLayout.LayoutParams(-1, -2).apply { topMargin = px(12f) })
         root.addView(box, FrameLayout.LayoutParams(-1, -2, android.view.Gravity.BOTTOM))
-        root.alpha = 0f; root.animate().alpha(1f).setDuration(160).start()
+        root.alpha = 0f; root.animate().alpha(1f).setDuration(ms(160)).start()
         tsView = root
         menus.push(root)
         val first: View? = (play?.parent as? View) ?: focusables.firstOrNull()
@@ -812,13 +813,7 @@ class LiveActivity : BaseActivity() {
 
     /** "From the start" (catch-up): the programme from its beginning from the provider's archive of the channel */
     private fun fromStart(c: Channel, p: Program) {
-        lifecycleScope.launch {
-            val u = withContext(Dispatchers.IO) { try { Api.archiveUrl(c, p.start, p.stop) } catch (e: Exception) { null } }
-            if (u == null) { toast("The provider keeps no copy of this programme"); return@launch }
-            closeStrip(); menus.close(); optBar = null
-            startActivity(Intent(this@LiveActivity, PlayerActivity::class.java).putExtra("url", u).putExtra("title", "${c.name} · ${p.title}")
-                .putExtra("key", "a${c.id}").putExtra("noSave", true))
-        }
+        openFromStart(c, p) { closeStrip(); menus.close(); optBar = null }
     }
 
     // ---------------- full screen ----------------
@@ -856,7 +851,7 @@ class LiveActivity : BaseActivity() {
             // after this. Taking the list away at 50 ms was too early: the TV then kept the small picture on black
             // for 230 ms. Holding 350 ms was too long: the picture showed cut in the window. So the list holds 70 ms,
             // then fades over the full picture for 90 ms, and only then goes
-            browse.animate().alpha(0f).setStartDelay(70).setDuration(90).withLayer().start()
+            browse.animate().alpha(0f).setStartDelay(70).setDuration(ms(90)).withLayer().start()
             fullStep = Runnable { setFull(true, now = true) }
             handler.postDelayed(fullStep!!, 170)
             return
@@ -934,15 +929,24 @@ class LiveActivity : BaseActivity() {
         epgPanel.visibility = View.VISIBLE
         epgPanel.bringToFront(); toastV.bringToFront()
         clockShow()
-        findViewById<TextView>(R.id.epgTitle).text = "${c.num}   ${c.name}"
+        findViewById<TextView>(R.id.epgTitle).raw().text = "${c.num}   ${c.name}" + if (c.archive > 0) "   ·   ↺ " + Ar.tr(if (c.archive == 1) "1 day back" else "${c.archive} days back") else ""
         guideAdapter.channel = c; guideAdapter.items = emptyList(); guideAdapter.notifyDataSetChanged()
         lifecycleScope.launch {
             val list = withContext(Dispatchers.IO) { Api.guide(c) }
             val t = System.currentTimeMillis() / 1000
             guideAdapter.items = list.filter { it.stop > t }
             guideAdapter.notifyDataSetChanged()
-            if (list.isEmpty()) toast("No guide for this channel")
+            if (list.isEmpty() && c.archive <= 0) toast("No guide for this channel")
             epgList.jump(0)
+            // a channel the provider keeps: the days before stand above what is on (▲), OK plays one from its start
+            if (c.archive > 0) {
+                val old = withContext(Dispatchers.IO) { try { Api.past(c) } catch (e: Exception) { emptyList() } }
+                if (old.isEmpty() || guideAdapter.channel !== c || epgPanel.visibility != View.VISIBLE) return@launch
+                val was = epgList.lit.coerceAtLeast(0)
+                guideAdapter.items = old + guideAdapter.items
+                guideAdapter.notifyDataSetChanged()
+                epgList.jump((old.size + was).coerceAtMost(guideAdapter.items.size - 1))
+            }
         }
         applyDim()
     }
@@ -1033,11 +1037,11 @@ class LiveActivity : BaseActivity() {
         // in while typing, the picture keeps playing in the corner (owner, 1 Dec 2026)
         tiles += TvUi.Tile("⌕", "Search", "") { menus.close(); optBar = null; if (full) setFull(false); channelsRv.post { openSearch() } }
         // the settings over the picture, the channel playing on behind them (like TiviMate)
-        tiles += TvUi.Tile("⚙", "Settings", "") { menus.close(); optBar = null; startActivity(Intent(this, SettingsPanelActivity::class.java)) }
+        tiles += TvUi.Tile("⚙", "Settings", "") { menus.close(); optBar = null; People.grown(this) { startActivity(Intent(this, SettingsPanelActivity::class.java)) } }
         tiles += TvUi.Tile("▭", "Display", TvUi.MODES[mode()]) {
             side("Display mode", TvUi.MODES.toList(), mode()) { k -> App.prefs.edit().putInt("dm_live", k).apply(); applyMode() }
         }
-        tiles += TvUi.Tile("▦", "Multiview", "") { menus.close(); optBar = null; toMultiview() }
+        if (!People.kid) tiles += TvUi.Tile("▦", "Multiview", "") { menus.close(); optBar = null; toMultiview() }
         tiles += TvUi.Tile(if (recording) "■" else "●", if (recording) "Stop rec." else "Record", if (recording) "On" else "", id = "Record") {
             menus.close(); optBar = null; if (recording) { Recorder.stop(this); toast("Recording stopped") } else record()
         }
@@ -1057,7 +1061,8 @@ class LiveActivity : BaseActivity() {
             tiles += TvUi.Tile("↺", "From the start", "") {
                 val t = System.currentTimeMillis() / 1000
                 val cur = Api.guideHeld(c).firstOrNull { it.now(t) }
-                if (cur == null) toast("No guide for this programme") else fromStart(c, cur)
+                // no guide of it: the days before, hour by hour
+                if (cur == null) { menus.close(); optBar = null; showEpgPanel() } else fromStart(c, cur)
             }
         }
         tiles += TvUi.Tile(if (player.volume == 0f) "×" else "♪", if (player.volume == 0f) "Unmute" else "Mute", "", id = "Mute") {
@@ -1206,7 +1211,7 @@ class LiveActivity : BaseActivity() {
             fun paint(f: Boolean) {
                 tile.background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = px(12f).toFloat(); setColor(if (f) TvUi.FOCUS else 0x26FFFFFF) }
                 name.setTextColor(if (f) 0xFF0B0E14.toInt() else white); now.setTextColor(if (f) 0xCC0B0E14.toInt() else soft)
-                tile.animate().scaleX(if (f) 1.06f else 1f).scaleY(if (f) 1.06f else 1f).setDuration(120).start()
+                tile.animate().scaleX(if (f) 1.06f else 1f).scaleY(if (f) 1.06f else 1f).setDuration(ms(120)).start()
                 // the chosen one: its whole name (and what is on) runs along (owner, 16 Dec 2026)
                 for (t in listOf(name, now)) {
                     t.ellipsize = if (f) android.text.TextUtils.TruncateAt.MARQUEE else android.text.TextUtils.TruncateAt.END
@@ -1225,7 +1230,7 @@ class LiveActivity : BaseActivity() {
         box.addView(TextView(this).apply { text = "▼  Options"; textSize = 12f; setTextColor(0x80FFFFFF.toInt()); gravity = android.view.Gravity.CENTER },
             android.widget.LinearLayout.LayoutParams(-1, -2).apply { topMargin = px(6f) })
         root.addView(box, FrameLayout.LayoutParams(-1, -2, android.view.Gravity.BOTTOM))
-        root.alpha = 0f; root.animate().alpha(1f).setDuration(160).start()
+        root.alpha = 0f; root.animate().alpha(1f).setDuration(ms(160)).start()
         strip = root
         menus.push(root)
         if (first == null) root.isFocusable = true
@@ -1451,6 +1456,7 @@ class LiveActivity : BaseActivity() {
     }
     /** the channel that was lit when Search opened: Back out of Search lights it again */
     private var litBefore: Channel? = null
+    private val phone by lazy { PhoneType(this, searchBox) { toResults() } }
     private fun openSearch() {
         groupsPanel.visibility = View.GONE
         if (searchQ == null) litBefore = focused
@@ -1459,7 +1465,7 @@ class LiveActivity : BaseActivity() {
         searchBox.visibility = View.VISIBLE; searchBox.setText("")
         channelAdapter.show(emptyList())
         findViewById<TextView>(R.id.groupCount).text = ""
-        searchBox.requestFocus()
+        searchBox.requestFocus(); phone.watch()
         searchBox.post { (getSystemService(INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager).showSoftInput(searchBox, 0) }        // the guides of the channels he uses (the group he was in, favorites, last watched) are read behind the search,
         // so their programs can be found by name
         val want = (group?.channels.orEmpty() + Api.groups.firstOrNull { it.id == Api.FAV }?.channels.orEmpty() +
@@ -1498,7 +1504,7 @@ class LiveActivity : BaseActivity() {
         if (channelAdapter.items.isNotEmpty()) channelsRv.jump(0)
     }
     private fun endSearchBox() {
-        searchQ = null
+        searchQ = null; phone.stop()
         (getSystemService(INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager).hideSoftInputFromWindow(searchBox.windowToken, 0)
         searchBox.visibility = View.GONE; findViewById<View>(R.id.groupName).visibility = View.VISIBLE
     }
@@ -1515,7 +1521,7 @@ class LiveActivity : BaseActivity() {
         if (overlay) groupsPanel.setBackgroundResource(R.drawable.panel_bg) else groupsPanel.setBackgroundColor(getColor(R.color.bg))
         // a short slide in, over the channel list: nothing else on the screen moves or resizes
         groupsPanel.alpha = 0f; groupsPanel.translationX = -30 * resources.displayMetrics.density
-        groupsPanel.animate().alpha(1f).translationX(0f).setDuration(140).start()
+        groupsPanel.animate().alpha(1f).translationX(0f).setDuration(ms(140)).start()
         groupsRv.jump(groupAdapter.items.indexOfFirst { it.id == group?.id }.coerceAtLeast(0))
     }
 
@@ -1544,7 +1550,7 @@ class LiveActivity : BaseActivity() {
     private var pulling = false         // the finger: a row that is held can be pulled to its place
     private fun favMenu(i: Int) {
         val c = channelAdapter.items.getOrNull(i) ?: return
-        androidx.appcompat.app.AlertDialog.Builder(this).setTitle(c.name).setItems(arrayOf(
+        Dlg(this).setTitle(c.name).setItems(arrayOf(
             if (isTouch) "✥  Move  (hold a channel and pull it)" else "✥  Move  (pick it up, ▲▼ to carry, OK to drop)", "⤒  Move to the top", "⤓  Move to the end", "★  Remove from Favorites")) { _, w ->
             when (w) {
                 0 -> if (isTouch) pullOn() else { carry = i; channelAdapter.notifyItemChanged(i); channelsRv.jump(i); toast("✥ Picked up — ▲▼ one place · ◀▶ ten places · OK to drop") }
@@ -1585,7 +1591,7 @@ class LiveActivity : BaseActivity() {
     }) }
     private fun pullOn() { pulling = true; puller.attachToRecyclerView(channelsRv); channelAdapter.notifyDataSetChanged(); toast("Hold a channel and pull it to its place  ·  Back when you are done") }
     private fun pullOff() { if (!pulling) return; pulling = false; puller.attachToRecyclerView(null); Api.favOrder(channelAdapter.items); channelAdapter.notifyDataSetChanged(); toast("✓ Saved") }
-    override fun onPause() { if (carry >= 0) favSave(); pullOff(); super.onPause() }
+    override fun onPause() { if (carry >= 0) favSave(); pullOff(); if (searchQ != null) phone.stop(); super.onPause() }
 
     /** the finger counts like the remote (owner, 25 Dec 2026): the list over the picture, and the buttons, went away while
      *  they were being moved by hand */
@@ -1617,6 +1623,7 @@ class LiveActivity : BaseActivity() {
     override fun onStart() {
         super.onStart()
         applyMode()
+        SubLook.apply(playerView)
         Recorder.onChange = { runOnUiThread { recordingChanged() } }
         clockPlace(); clockShow()
         if (started && takeBack()) return
@@ -1707,7 +1714,7 @@ class LiveActivity : BaseActivity() {
 
     inner class GroupAdapter : RecyclerView.Adapter<GroupAdapter.H>() {
         inner class H(v: View) : RecyclerView.ViewHolder(v) {
-            val name: TextView = v.findViewById(R.id.name); val count: TextView = v.findViewById(R.id.count)
+            val name: TextView = v.findViewById<TextView>(R.id.name).side(); val count: TextView = v.findViewById<TextView>(R.id.count).side()
         }
         /** this screen's own copy: the app builds the lists again behind the screens, and a list that became shorter
          *  under the remote closed the app ("Inconsistency detected", owner, 25 Dec 2026) */
@@ -1718,7 +1725,7 @@ class LiveActivity : BaseActivity() {
         override fun onCreateViewHolder(p: ViewGroup, t: Int) = H(LayoutInflater.from(p.context).inflate(R.layout.item_group_hp, p, false))
         override fun onBindViewHolder(h: H, i: Int) {
             val g = items[i]
-            h.name.text = g.name; h.count.text = if (g.id == Api.SEARCH) "" else "Total : " + g.channels.size
+            h.name.raw(g.id != Api.FAV && g.id != Api.ALL && g.id != Api.SEARCH); h.name.text = g.name; h.count.text = if (g.id == Api.SEARCH) "" else "Total : " + g.channels.size
             h.itemView.isActivated = g.id == group?.id
             h.name.text = (if (Parental.isLocked(g.id, g.name)) "🔒 " else "") + g.name
             h.itemView.setOnClickListener {
@@ -1860,6 +1867,7 @@ class LiveActivity : BaseActivity() {
                 val pr = items.getOrNull(h.bindingAdapterPosition) ?: return@setOnClickListener
                 val c = channel ?: return@setOnClickListener
                 if (pr.now()) { epgPanel.visibility = View.GONE; return@setOnClickListener }
+                if (Api.keeps(c, pr.start)) { openFromStart(c, pr) { epgPanel.visibility = View.GONE }; return@setOnClickListener }
                 val pos = h.bindingAdapterPosition
                 planDialog(c, pr.start, pr.stop, pr.title) { notifyItemChanged(pos) }
             }
@@ -1877,6 +1885,7 @@ class LiveActivity : BaseActivity() {
             val c = channel
             h.mark.text = when {
                 p.now() -> "LIVE"
+                c != null && p.stop <= System.currentTimeMillis() / 1000 -> "↺"
                 c != null && Reminders.has(c.id, p.start) -> "⏰"
                 else -> ""
             }

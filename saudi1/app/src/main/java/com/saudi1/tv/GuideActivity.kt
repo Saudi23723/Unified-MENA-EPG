@@ -39,7 +39,7 @@ class GuideActivity : BaseActivity() {
     private lateinit var ruler: LinearLayout
     private lateinit var info: TextView
     private lateinit var titleV: TextView
-    private val time = SimpleDateFormat("h:mm", Locale.ENGLISH)
+    private val time = Hours.f("h:mm")
     private val day = SimpleDateFormat("EEE d MMM", Locale.ENGLISH)
     private var pxPerSec = 0f
     private val adapter = RowAdapter()
@@ -96,7 +96,7 @@ class GuideActivity : BaseActivity() {
 
     private fun pickGroup() {
         val gs = Api.groups.filter { it.channels.isNotEmpty() }
-        AlertDialog.Builder(this).setTitle("Group").setItems(gs.map { it.name }.toTypedArray()) { _, w -> open(gs[w], 0) }.show()
+        Dlg(this).setTitle("Group").setItems(gs.map { it.name }.toTypedArray()) { _, w -> open(gs[w], 0) }.show()
     }
 
     private fun drawRuler() {
@@ -212,6 +212,10 @@ class GuideActivity : BaseActivity() {
         if (p.now() || p.title == NONE || p.title == WAIT || p.title.isEmpty()) {
             Prefs.lastGroup = group?.id ?: Prefs.lastGroup
             startActivity(Intent(this, LiveActivity::class.java).putExtra("channel", c.id))
+        } else if (Api.keeps(c, p.start)) {       // it has ended, and the provider keeps it
+            Dlg(this).setTitle("${p.title}   ·   ${c.name}").setItems(arrayOf("Watch it from the start", "Watch the channel now")) { _, w ->
+                if (w == 0) openFromStart(c, p) else { Prefs.lastGroup = group?.id ?: Prefs.lastGroup; startActivity(Intent(this, LiveActivity::class.java).putExtra("channel", c.id)) }
+            }.show()
         } else if (p.start > System.currentTimeMillis() / 1000) {
             planDialog(c, p.start, p.stop, p.title) { if (x.p === p) x.text = Reminders.mark(c.id, p.start) + p.title }
         }

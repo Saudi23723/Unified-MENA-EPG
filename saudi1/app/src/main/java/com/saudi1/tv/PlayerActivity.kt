@@ -98,10 +98,10 @@ class PlayerActivity : BaseActivity() {
             if (v == View.VISIBLE) {
                 topClock.text = hourF().format(java.util.Date())
                 topSe.text = seOf(title); topSe.visibility = if (topSe.text.isEmpty()) View.GONE else View.VISIBLE
-                topTitle.text = nameOf(title)
+                topTitle.raw().text = nameOf(title)
                 fillChips(); showPlot(); drawMarks(); tickLeft(); playIcon()
             } else { seekBar = false; if (rowMode) leaveRow(); if (scrubMode) leaveScrub() }
-            topBar.animate().alpha(if (v == View.VISIBLE) 1f else 0f).setDuration(180).start()
+            topBar.animate().alpha(if (v == View.VISIBLE) 1f else 0f).setDuration(ms(180)).start()
         })
         // a series: its sound is listened to for the intro (IntroPrint); a film: the player as always
         player = if (sid != 0) Players.make(this, live = false, listen = object : androidx.media3.exoplayer.audio.TeeAudioProcessor.AudioBufferSink {
@@ -114,7 +114,7 @@ class PlayerActivity : BaseActivity() {
             }
             override fun handleBuffer(buffer: java.nio.ByteBuffer) { try { introPrint.feed(buffer) } catch (e: Throwable) {} }
         }, early = { !began }) else Players.make(this, live = false, early = { !began })
-        view.player = player
+        view.player = player; SubLook.apply(view)
         view.setShowNextButton(nextUrls.isNotEmpty()); view.setShowPreviousButton(false)
         // the Pause bar shows Pause and the options arrow only; it appears and goes without sliding (the sliding moved
         // the time line down over the buttons, owner 1 Dec 2026)
@@ -132,13 +132,16 @@ class PlayerActivity : BaseActivity() {
         val from = intent.getLongExtra("from", Resume.get(key))
         load(url, from)
         // a film / an episode left in the middle: Resume or Start over, before it plays (owner, 16 Dec 2026)
-        if (from > 60_000 && (key.startsWith("m") || key.startsWith("e")) && !intent.getBooleanExtra("noSave", false)) resumeAsk(from)
+        // (not when OK was held on Home, nor with "Ask before resuming" off: it goes on at once)
+        if (from > 60_000 && (key.startsWith("m") || key.startsWith("e")) && !intent.getBooleanExtra("noSave", false) && !intent.getBooleanExtra("now", false) && App.raw.getBoolean("askgo", true)) resumeAsk(from)
         loadInfo()
         player.addListener(object : Player.Listener {
             override fun onPlayerError(error: PlaybackException) {
                 // the connection dropped (provider or internet): carry on from the same second by itself, up to 6 times,
                 // instead of stopping the film (owner, 21 Nov 2026)
                 val net = error.errorCode in 2000..2999
+                // "From the start": the provider gives its copy as TS or as HLS
+                intent.getStringExtra("url2")?.takeIf { !began && url != it }?.let { url = it; load(it, 0); return }
                 val cur = player.currentMediaItem?.localConfiguration?.uri?.toString() ?: ""
                 if (origUrl.isNotEmpty() && cur != origUrl && reconnects == 0) {
                     val at = player.currentPosition; reconnects++
@@ -155,7 +158,7 @@ class PlayerActivity : BaseActivity() {
                     lifecycleScope.launch { delay(1500L * reconnects); if (!isFinishing) { player.prepare(); if (at > 0) player.seekTo(at); player.playWhenReady = true } }
                     return
                 }
-                if (!url.startsWith("http")) { android.widget.Toast.makeText(this@PlayerActivity, "Could not play this (${error.errorCodeName})", android.widget.Toast.LENGTH_LONG).show(); return }
+                if (!url.startsWith("http")) { Toasts.makeText(this@PlayerActivity, "Could not play this (${error.errorCodeName})", android.widget.Toast.LENGTH_LONG).show(); return }
                 // the reason on the picture, and again by itself after a while (owner, 29 Dec 2026)
                 val at = player.currentPosition.takeIf { it > 0 } ?: startAt
                 why.start(error, live = false, own = false) { load(url, at) }
@@ -204,7 +207,7 @@ class PlayerActivity : BaseActivity() {
         Players.softwareVideo = !Players.softwareVideo
         val at = player.currentPosition
         player.stop(); player.prepare(); if (at > 0) player.seekTo(at); player.playWhenReady = true
-        android.widget.Toast.makeText(this, "Decoder: " + if (Players.softwareVideo) "Software" else "Hardware", android.widget.Toast.LENGTH_SHORT).show()
+        Toasts.makeText(this, "Decoder: " + if (Players.softwareVideo) "Software" else "Hardware", android.widget.Toast.LENGTH_SHORT).show()
     }
 
     private var origUrl = ""
@@ -238,7 +241,7 @@ class PlayerActivity : BaseActivity() {
         view.setShowNextButton(nextUrls.isNotEmpty()); view.findViewById<View>(R.id.tm_next)?.alpha = 1f
         load(url, Resume.get(key))
         creditsAsked = false; nextOff = false; hideSkip()
-        android.widget.Toast.makeText(this, title, android.widget.Toast.LENGTH_SHORT).show()
+        Toasts.makeText(this, title, android.widget.Toast.LENGTH_SHORT).show()
         showPlot()
     }
 
@@ -335,7 +338,7 @@ class PlayerActivity : BaseActivity() {
                 setStroke((1.5f * d).toInt(), if (f) TvUi.FOCUS else 0x59FFFFFF)
             }
             setTextColor(if (f) 0xFF0B0E14.toInt() else 0xFFFFFFFF.toInt())
-            animate().scaleX(if (f) 1.05f else 1f).scaleY(if (f) 1.05f else 1f).setDuration(120).start()
+            animate().scaleX(if (f) 1.05f else 1f).scaleY(if (f) 1.05f else 1f).setDuration(ms(120)).start()
         }
         paint(false); setOnFocusChangeListener { _, f -> paint(f); compoundDrawableTintList = android.content.res.ColorStateList.valueOf(currentTextColor) }
         if (icon != 0) {
@@ -364,7 +367,7 @@ class PlayerActivity : BaseActivity() {
         (window.decorView as ViewGroup).addView(box, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.END).apply {
             setMargins(0, 0, (48 * d).toInt(), (64 * d).toInt())
         })
-        box.animate().alpha(1f).translationY(0f).setDuration(200).start()
+        box.animate().alpha(1f).translationY(0f).setDuration(ms(200)).start()
         skipBtn = box; skipMain = main; skipIsNext = to < 0
         main.requestFocus()
     }
@@ -710,7 +713,7 @@ class PlayerActivity : BaseActivity() {
             }
         }
         if (names.size < 2 && type == C.TRACK_TYPE_AUDIO || names.isEmpty()) {
-            android.widget.Toast.makeText(this, if (type == C.TRACK_TYPE_AUDIO) "One audio only" else "No subtitles", android.widget.Toast.LENGTH_SHORT).show(); return
+            Toasts.makeText(this, if (type == C.TRACK_TYPE_AUDIO) "One audio only" else "No subtitles", android.widget.Toast.LENGTH_SHORT).show(); return
         }
         val now = picks.indexOfFirst { (gi, t) -> if (gi < 0) player.currentTracks.groups.none { it.type == type && it.isSelected } else groups[gi].isTrackSelected(t) }
         pushMenu(TvUi.side(this, if (type == C.TRACK_TYPE_AUDIO) "Audio" else "Subtitles", names, now, { w ->
@@ -725,9 +728,9 @@ class PlayerActivity : BaseActivity() {
 
     // ======================= the full bar (owner, 16 Dec 2026) =======================
 
-    private fun toastS(t: String) = android.widget.Toast.makeText(this, t, android.widget.Toast.LENGTH_SHORT).show()
-    private fun clockF() = java.text.SimpleDateFormat(if (android.text.format.DateFormat.is24HourFormat(this)) "EEE, MMM d, HH:mm" else "EEE, MMM d, h:mm a", Locale.ENGLISH)
-    private fun hourF() = java.text.SimpleDateFormat(if (android.text.format.DateFormat.is24HourFormat(this)) "HH:mm" else "h:mm a", Locale.ENGLISH)
+    private fun toastS(t: String) = Toasts.makeText(this, t, android.widget.Toast.LENGTH_SHORT).show()
+    private fun clockF() = Hours.f("EEE, MMM d, h:mm a", this)
+    private fun hourF() = Hours.f("h:mm a", this)
     /** "AR-SUBS - Tulsa King (2022) · S4 E8" -> "AR-SUBS - Tulsa King (2022)" */
     private fun nameOf(t: String) = Vod.shown(t.substringBefore(" · S")).trim()
     /** -> "S4 · E8" (a film: "") */
@@ -772,7 +775,7 @@ class PlayerActivity : BaseActivity() {
     /** paused with the bar up: the story under the name (owner, 16 Dec 2026) */
     private fun showPlot() {
         val p = if (!player.isPlaying) plotNow() else ""
-        topSub.text = p; topSub.visibility = if (p.isEmpty()) View.GONE else View.VISIBLE
+        topSub.raw().text = p; topSub.visibility = if (p.isEmpty()) View.GONE else View.VISIBLE
     }
 
     private var lastKeyAt = 0L
@@ -782,7 +785,7 @@ class PlayerActivity : BaseActivity() {
         if (!barShown && (topBarV?.alpha ?: 0f) <= 0f) return
         if (!player.isPlaying || rowMode || scrubMode || askBox != null || menus.isNotEmpty()) return
         if (android.os.SystemClock.uptimeMillis() - lastKeyAt < 4000) return
-        view.hideController(); topBarV?.animate()?.alpha(0f)?.setDuration(180)?.start()
+        view.hideController(); topBarV?.animate()?.alpha(0f)?.setDuration(ms(180))?.start()
     }
 
     /** "−29:31 · Ends 06:47" */
@@ -850,7 +853,7 @@ class PlayerActivity : BaseActivity() {
             }
             t.setTextColor(if (f) 0xFF0B0E14.toInt() else 0xFFFFFFFF.toInt())
             t.compoundDrawableTintList = android.content.res.ColorStateList.valueOf(t.currentTextColor)
-            t.animate().scaleX(if (f) 1.06f else 1f).scaleY(if (f) 1.06f else 1f).setDuration(110).start()
+            t.animate().scaleX(if (f) 1.06f else 1f).scaleY(if (f) 1.06f else 1f).setDuration(ms(110)).start()
         }
         paint(false); t.setOnFocusChangeListener { _, f -> paint(f) }
     }
@@ -874,7 +877,7 @@ class PlayerActivity : BaseActivity() {
             b.setOnFocusChangeListener { v, f ->
                 b.background = if (f) green else plain
                 if (!play) { if (f) b.setColorFilter(0xFF0B0E14.toInt()) else b.clearColorFilter() }
-                v.animate().scaleX(if (f) 1.16f else 1f).scaleY(if (f) 1.16f else 1f).setDuration(110).start()
+                v.animate().scaleX(if (f) 1.16f else 1f).scaleY(if (f) 1.16f else 1f).setDuration(ms(110)).start()
             }
         }
         // ◀ ▶ go along the bar in its order, and stop at its ends
@@ -1114,7 +1117,7 @@ class PlayerActivity : BaseActivity() {
     private fun focusFrame(item: View, pic: View) {
         item.setOnFocusChangeListener { _, fo ->
             pic.foreground = if (fo) android.graphics.drawable.GradientDrawable().apply { cornerRadius = 12 * d; setColor(0); setStroke((3 * d).toInt(), TvUi.FOCUS) } else null
-            item.animate().scaleX(if (fo) 1.06f else 1f).scaleY(if (fo) 1.06f else 1f).setDuration(110).start()
+            item.animate().scaleX(if (fo) 1.06f else 1f).scaleY(if (fo) 1.06f else 1f).setDuration(ms(110)).start()
         }
     }
 
@@ -1225,6 +1228,7 @@ class PlayerActivity : BaseActivity() {
         pushMenu(root)
         root.post { root.requestFocus() }
         val cat = j?.optJSONObject("movie_data")?.optString("category_id")?.takeIf { it.isNotBlank() } ?: return
+        if (People.kid && People.vod(try { Vod.cats(false) } catch (e: Exception) { emptyList() }, false).none { it.id == cat }) return
         val me = key.drop(1).toIntOrNull() ?: 0
         lifecycleScope.launch {
             val items = withContext(Dispatchers.IO) { try { Vod.list(false, cat) } catch (e: Exception) { emptyList() } }.filter { it.id != me }.take(14)
@@ -1301,7 +1305,7 @@ class PlayerActivity : BaseActivity() {
         }, LinearLayout.LayoutParams(-2, -2).apply { marginStart = (10 * d).toInt() })
         row.alpha = 0f
         (window.decorView as ViewGroup).addView(row, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.END).apply { setMargins(0, (27 * d).toInt(), (32 * d).toInt(), 0) })
-        row.animate().alpha(1f).setDuration(220).start()
+        row.animate().alpha(1f).setDuration(ms(220)).start()
         ring = r; skipBtn = row; skipMain = row; skipIsNext = true; row.requestFocus(); applyDim()
     }
 
@@ -1337,14 +1341,15 @@ class PlayerActivity : BaseActivity() {
         card.addView(col)
         card.alpha = 0f; card.translationY = 18 * d
         (window.decorView as ViewGroup).addView(card, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.END).apply { setMargins(0, 0, (36 * d).toInt(), (44 * d).toInt()) })
-        card.animate().alpha(1f).translationY(0f).setDuration(220).start()
+        card.animate().alpha(1f).translationY(0f).setDuration(ms(220)).start()
         ring = r
         if (auto) {
             nextBox = card; applyDim(); play.requestFocus()
-            nextJob = lifecycleScope.launch {
+            // Settings › Movies and Series › Play the next episode by itself: off, the card waits for OK
+            if (App.raw.getBoolean("autonext", true)) nextJob = lifecycleScope.launch {
                 for (left in 10 downTo 1) { r.frac = left / 10f; r.label = "$left"; r.invalidate(); delay(1000) }
                 playNext()
-            }
+            } else { r.label = ""; r.frac = 1f }
         } else {
             skipBtn = card; skipMain = play; skipIsNext = true; play.requestFocus()
         }

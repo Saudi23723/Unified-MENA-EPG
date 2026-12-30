@@ -64,7 +64,7 @@ class SetupActivity : AppCompatActivity() {
             val e = EditText(this).apply { hint = "XXXX-XXXX"; gravity = android.view.Gravity.CENTER; textSize = 26f
                 inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS or android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
                 filters = arrayOf(android.text.InputFilter.LengthFilter(9)) }
-            androidx.appcompat.app.AlertDialog.Builder(this).setTitle(tr("Promo code", "كود الخصم")).setView(e)
+            Dlg(this).setTitle(tr("Promo code", "كود الخصم")).setView(e)
                 .setPositiveButton(tr("OK", "تم")) { _, _ ->
                     codeStatus.text = tr("Checking the promo code…", "جاري فحص الكود…")
                     lifecycleScope.launch {
@@ -92,7 +92,7 @@ class SetupActivity : AppCompatActivity() {
                 qr.load("https://api.qrserver.com/v1/create-qr-code/?size=440x440&margin=14&data=" + java.net.URLEncoder.encode(u, "UTF-8"))
                 box.addView(qr, android.widget.LinearLayout.LayoutParams((240 * d).toInt(), (240 * d).toInt()))
                 box.addView(TextView(this@SetupActivity).apply { text = tr("Scan with your phone, or open:\n", "امسح الكود بجوالك، أو افتح:\n") + u.removePrefix("https://") + tr("\n\nAfter the payment this screen opens by itself once your provider activates the device.", "\n\nبعد الدفع هالشاشة بتفتح لحالها أول ما ينفعّل الجهاز."); textSize = 15f; gravity = android.view.Gravity.CENTER; setPadding(0, (14 * d).toInt(), 0, 0) })
-                androidx.appcompat.app.AlertDialog.Builder(this@SetupActivity).setTitle(pay.text).setView(box).setPositiveButton(tr("Close", "إغلاق"), null).show()
+                Dlg(this@SetupActivity).setTitle(pay.text).setView(box).setPositiveButton(tr("Close", "إغلاق"), null).show()
             }
         }
         reload.requestFocus()

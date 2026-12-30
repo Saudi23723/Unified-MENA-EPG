@@ -39,14 +39,15 @@ object TvUi {
 
     /** the app's own order (owner, 16 Dec 2026); on phones and tablets "Small window" first */
     private val DEF_ORDER = mapOf(
-        "live" to listOf("Search", "Multiview", "Display", "Night mode", "Settings", "TV Guide", "Record", "Audio", "Subtitles",
+        // "From the start" is there only on a channel the provider keeps (owner, 30 Dec 2026)
+        "live" to listOf("Search", "From the start", "Multiview", "Display", "Night mode", "Settings", "TV Guide", "Record", "Audio", "Subtitles",
             "Quality", "Mute", "Sleep timer", "Decoder", "Audio sync"),
         "vod" to listOf("Next episode", "Episodes", "Display", "From start", "Story", "Audio", "Subtitles", "Audio sync", "Speed",
             "Mute", "My list", "Sleep timer", "Night mode", "Info", "Decoder"))
     /** hidden until the viewer shows them */
     private val DEF_HIDE = mapOf("live" to setOf("Quality", "Mute", "Audio sync"))
     /** taken off the bar (owner, 16 Dec 2026) */
-    private val GONE = mapOf("live" to setOf("From the start", "Report problem", "Lock remote"), "vod" to setOf("Report problem", "Lock remote"))
+    private val GONE = mapOf("live" to setOf("Report problem", "Lock remote"), "vod" to setOf("Report problem", "Lock remote"))
     private fun defaults(a: Activity, screen: String, tiles: List<Tile>): List<Tile> {
         val def = DEF_ORDER[screen] ?: emptyList()
         val kept = tiles.filter { it.key !in (GONE[screen] ?: emptySet()) }
@@ -196,7 +197,7 @@ object TvUi {
                 (ic.background as GradientDrawable).setColor(if (f) 0xFFFFFFFF.toInt() else 0x26FFFFFF)
                 ic.setTextColor(if (f) 0xFF111111.toInt() else 0xFFFFFFFF.toInt())
                 vl.setTextColor(if (f) 0xFFFFFFFF.toInt() else 0x99FFFFFF.toInt())
-                v.animate().scaleX(if (f) 1.08f else 1f).scaleY(if (f) 1.08f else 1f).setDuration(120).start()
+                v.animate().scaleX(if (f) 1.08f else 1f).scaleY(if (f) 1.08f else 1f).setDuration(ms(120)).start()
             }
             v.setOnClickListener { t.action() }
             // a tile is never narrower than its label (12 tiles on a TV): the row then slides along with the focus
@@ -208,7 +209,7 @@ object TvUi {
         slide.addView(row, FrameLayout.LayoutParams(-2, -2))
         box.addView(slide, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(a, 18f) })
         root.addView(box, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM))
-        root.alpha = 0f; root.animate().alpha(1f).setDuration(160).start()
+        root.alpha = 0f; root.animate().alpha(1f).setDuration(ms(160)).start()
         root.post { views.getOrNull(start.coerceIn(0, (views.size - 1).coerceAtLeast(0)))?.requestFocus() }
         return root
     }
@@ -287,7 +288,7 @@ object TvUi {
             setMargins(0, dp(a, 28f), dp(a, 28f), dp(a, 28f))
         })
         card.translationX = dp(a, 60f).toFloat(); card.alpha = 0f
-        card.animate().translationX(0f).alpha(1f).setDuration(180).start()
+        card.animate().translationX(0f).alpha(1f).setDuration(ms(180)).start()
         root.post { first?.requestFocus() }
         return root
     }

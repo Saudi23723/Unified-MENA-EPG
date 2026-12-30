@@ -53,7 +53,7 @@ class VodActivity : BaseActivity() {
     }
 
     private fun sortDialog() {
-        AlertDialog.Builder(this).setTitle("Sort").setSingleChoiceItems(sortNames, sort) { d, w ->
+        Dlg(this).setTitle("Sort").setSingleChoiceItems(sortNames, sort) { d, w ->
             sort = w; d.dismiss(); findViewById<TextView>(R.id.vodSort).text = "⇅  " + sortNames[w]
             if (current != RESUME && current != SEARCH) cats.firstOrNull { it.id == current }?.let { open(it) }
         }.show()
@@ -87,7 +87,7 @@ class VodActivity : BaseActivity() {
         else l.removeAll { f -> f.optInt("id") == it.id }
         App.prefs.edit().putString(favKey(), org.json.JSONArray(l).toString()).apply()
         refreshMarks()
-        android.widget.Toast.makeText(this, if (on) "★ Added to Favorites" else "Removed from Favorites", android.widget.Toast.LENGTH_SHORT).show()
+        Toasts.makeText(this, if (on) "★ Added to Favorites" else "Removed from Favorites", android.widget.Toast.LENGTH_SHORT).show()
         if (current == FAV) open(cats.first { c -> c.id == FAV }) else gridAdapter.notifyItemChanged(items.indexOf(it))
     }
 
@@ -143,7 +143,8 @@ class VodActivity : BaseActivity() {
         // posters that leave the screen are kept ready (not built again) while the rows move
         grid.recycledViewPool.setMaxRecycledViews(0, COLS * 8); grid.setHasFixedSize(true)
         refreshMarks()
-        val fixed = listOf(VodCat(SEARCH, "🔍  Search"), VodCat(RESUME, "▶  Continue watching"), VodCat(FAV, "★  Favorites"), VodCat(DL, "⬇  Downloads"))
+        // a child: what is his, and the groups for children (what the family downloaded is not among them)
+        val fixed = listOf(VodCat(SEARCH, "🔍  Search"), VodCat(RESUME, "▶  Continue watching"), VodCat(FAV, "★  Favorites")) + if (People.kid) emptyList() else listOf(VodCat(DL, "⬇  Downloads"))
         // the screen is there at once: Continue watching first, the groups from the device, the provider asked behind it
         cats = fixed; catAdapter.notifyDataSetChanged()
         // where the screen opens (owner, 27 Nov 2026): Favorites when there are any, else Continue watching when there
@@ -155,12 +156,13 @@ class VodActivity : BaseActivity() {
         catsRv.jump(startAt)
         lifecycleScope.launch {
             val c = withContext(Dispatchers.IO) { try { Vod.cats(series) } catch (e: Exception) { null } }
-            if (c == null) { android.widget.Toast.makeText(this@VodActivity, "Could not load the groups", android.widget.Toast.LENGTH_LONG).show(); return@launch }
-            cats = fixed + Arrange.vod(series, c)
-            catAdapter.notifyItemRangeInserted(4, cats.size - 4)
+            if (c == null) { Toasts.makeText(this@VodActivity, "Could not load the groups", android.widget.Toast.LENGTH_LONG).show(); return@launch }
+            cats = fixed + People.vod(Arrange.vod(series, c), series)
+            catAdapter.notifyItemRangeInserted(fixed.size, cats.size - fixed.size)
+            if (People.kid && cats.size == fixed.size) Toasts.makeText(this@VodActivity, "Nothing for children here yet. Parents choose more:  Settings  ›  Profiles", android.widget.Toast.LENGTH_LONG).show()
             // no favorites and nothing to continue: the first group
-            if (items.isEmpty() && current == RESUME && c.isNotEmpty()) {
-                val first = 4
+            if (items.isEmpty() && current == RESUME && cats.size > fixed.size) {
+                val first = fixed.size
                 open(cats[first])
                 catsRv.jump(first)
             }
@@ -170,7 +172,7 @@ class VodActivity : BaseActivity() {
                 val n = withContext(Dispatchers.IO) { try { Vod.cats(series, true) } catch (e: Exception) { null } }
                 if (n != null && n.isNotEmpty() && (n.size != c.size || n.indices.any { n[it].id != c[it].id || n[it].name != c[it].name })) {
                     val lit = cats.getOrNull(catsRv.lit)?.id
-                    val fresh = fixed + withContext(Dispatchers.IO) { Arrange.vod(series, n) }
+                    val fresh = fixed + withContext(Dispatchers.IO) { People.vod(Arrange.vod(series, n), series) }
                     catsRv.keep({ cats.indexOfFirst { it.id == lit } }) { cats = fresh; catAdapter.notifyDataSetChanged() }
                 }
             }
@@ -418,7 +420,7 @@ class VodActivity : BaseActivity() {
             if (had != null && had.first < 5 * 60_000L) return@launch   // was 30 min (owner, 8 Dec 2026: "they don't update fast")
             val l = withContext(Dispatchers.IO) { try { sorted(Vod.list(series, c.id)) } catch (e: Exception) { null } }
             if (current != c.id) return@launch
-            if (l == null) { if (had == null) android.widget.Toast.makeText(this@VodActivity, "Could not load this group", android.widget.Toast.LENGTH_SHORT).show(); return@launch }
+            if (l == null) { if (had == null) Toasts.makeText(this@VodActivity, "Could not load this group", android.widget.Toast.LENGTH_SHORT).show(); return@launch }
             val same = had != null && had.second.size == l.size && l.indices.all { l[it].id == had.second[it].id && l[it].name == had.second[it].name }
             // never under the hand: the new list waits for the next visit when the posters are being browsed
             if (!same && (had == null || grid.focusedChild == null)) { items = l; show() }
@@ -525,7 +527,7 @@ class VodActivity : BaseActivity() {
         if (current == DL) {
             val d = Downloads.get(it.ext) ?: return
             val f = Downloads.localFile(d.key)
-            if (f == null) { android.widget.Toast.makeText(this, "Still downloading", android.widget.Toast.LENGTH_SHORT).show(); return }
+            if (f == null) { Toasts.makeText(this, "Still downloading", android.widget.Toast.LENGTH_SHORT).show(); return }
             startActivity(Intent(this, PlayerActivity::class.java).putExtra("url", android.net.Uri.fromFile(f).toString()).putExtra("title", d.title)
                 .putExtra("key", d.key).putExtra("poster", d.poster))
             return
@@ -688,13 +690,13 @@ class VodActivity : BaseActivity() {
     }
 
     inner class CatAdapter : RecyclerView.Adapter<CatAdapter.H>() {
-        inner class H(v: View) : RecyclerView.ViewHolder(v) { val name: TextView = v.findViewById(R.id.name); val count: TextView = v.findViewById(R.id.count) }
+        inner class H(v: View) : RecyclerView.ViewHolder(v) { val name: TextView = v.findViewById<TextView>(R.id.name).side(); val count: TextView = v.findViewById(R.id.count) }
         override fun getItemCount() = cats.size
         override fun onCreateViewHolder(p: ViewGroup, t: Int) = H(LayoutInflater.from(p.context).inflate(R.layout.item_group, p, false))
         override fun onBindViewHolder(h: H, i: Int) {
             val c = cats[i]
             h.itemView.setBackgroundResource(R.drawable.item_bg_vod)
-            h.name.text = c.name; h.count.text = ""
+            h.name.raw(!c.id.startsWith("__")); h.name.text = c.name; h.count.text = ""
             h.itemView.isActivated = c.id == current
             h.itemView.setOnClickListener { open(c) }
             h.itemView.setOnKeyListener { _, k, e ->
@@ -722,7 +724,7 @@ class VodActivity : BaseActivity() {
             // hold OK: add to / remove from Favorites
             h.itemView.setOnLongClickListener {
                 items.getOrNull(h.bindingAdapterPosition)?.let {
-                    if (current == DL) AlertDialog.Builder(this@VodActivity).setTitle(it.name).setItems(arrayOf("🗑  Delete the download")) { _, _ ->
+                    if (current == DL) Dlg(this@VodActivity).setTitle(it.name).setItems(arrayOf("🗑  Delete the download")) { _, _ ->
                         Downloads.remove(this@VodActivity, it.ext); open(cats.first { c -> c.id == DL })
                     }.show()
                     else if (current == RESUME) {
@@ -741,7 +743,7 @@ class VodActivity : BaseActivity() {
                                 .putExtra("id", sid).putExtra("name", it.name.substringBefore(" · S")).putExtra("poster", it.poster))
                         }
                         opts += "✕  Remove from Continue watching" to { Resume.remove(k); open(cats.first { c -> c.id == RESUME }) }
-                        AlertDialog.Builder(this@VodActivity).setTitle(Vod.shown(it.name)).setItems(opts.map { o -> o.first }.toTypedArray()) { _, w -> opts[w].second() }.show()
+                        Dlg(this@VodActivity).setTitle(Vod.shown(it.name)).setItems(opts.map { o -> o.first }.toTypedArray()) { _, w -> opts[w].second() }.show()
                     }
                     else toggleFav(it)
                 }; true

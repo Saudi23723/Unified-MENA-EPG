@@ -42,7 +42,7 @@ object Updater {
             orientation = android.widget.LinearLayout.VERTICAL; val p = (24 * a.resources.displayMetrics.density).toInt()
             setPadding(p, p / 2, p, 0); addView(msg); addView(bar)
         }
-        val dlg = AlertDialog.Builder(a).setTitle("Version 1.0.$build").setView(box).setCancelable(false).show()
+        val dlg = Dlg(a).setTitle("Version 1.0.$build").setView(box).setCancelable(false).show()
         a.lifecycleScope.launch {
             try {
                 // the file is checked before the installer sees it: a copy cut short on the way gave "There was a
@@ -60,7 +60,7 @@ object Updater {
                     res
                 }
                 try { dlg.dismiss() } catch (e: Exception) { }
-                if (!ok) { android.widget.Toast.makeText(a, "Download failed — check the internet and try again", android.widget.Toast.LENGTH_LONG).show(); return@launch }
+                if (!ok) { Toasts.makeText(a, "Download failed — check the internet and try again", android.widget.Toast.LENGTH_LONG).show(); return@launch }
                 // Android's own install session first: the app hands the bytes over itself, so an installer that
                 // cannot read the file from the app (a TCL TV gave "There was a problem parsing the package", owner,
                 // 1 Dec 2026) is never asked to; the old way stays as the fallback
@@ -209,7 +209,7 @@ object Updater {
         if (was > 0) {
             p.edit().remove("upd_was").apply()
             if (was < BuildConfig.VERSION_CODE) { p.edit().remove("upd_waits").remove("upd_session").apply()
-                android.widget.Toast.makeText(a, "SAUDI.TV is up to date  ·  1.0.${BuildConfig.VERSION_CODE}", android.widget.Toast.LENGTH_LONG).show() }
+                Toasts.makeText(a, "SAUDI.TV is up to date  ·  1.0.${BuildConfig.VERSION_CODE}", android.widget.Toast.LENGTH_LONG).show() }
         }
         // the question comes once each run of the app; the update by itself looks again every half hour the app is opened
         val quiet = askedThisRun
@@ -226,7 +226,7 @@ object Updater {
             if (a.isFinishing || a.isDestroyed || !a.lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) {
                 p.edit().putLong("upd_checked", 0).apply(); return@launch }
             askedThisRun = true
-            AlertDialog.Builder(a).setTitle("New version 1.0.$n")
+            Dlg(a).setTitle("New version 1.0.$n")
                 .setMessage("A new version of SAUDI.TV is ready.")
                 // the download and the installer run from Settings, in front (from Home, Android blocked the
                 // installer when Home had gone behind another screen: "Update now" did nothing, 26 Nov 2026)

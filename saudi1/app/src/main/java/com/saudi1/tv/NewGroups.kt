@@ -16,11 +16,23 @@ object NewGroups {
     private fun pl() = Prefs.playlist.ifEmpty { Integer.toHexString(Prefs.server.hashCode()) }
     fun file() = File(App.app.filesDir, "new_groups_" + pl() + ".json")
 
+    /** the channels the provider keeps a copy of ("From the start"), and for how many days: only its own list says so, the relay's
+     *  lists do not (owner, 30 Dec 2026) */
+    private fun keptFile() = File(App.app.filesDir, "kept_" + pl() + ".json")
+    @Volatile private var keptOf = ""; @Volatile private var keptMap: Map<Int, Int> = emptyMap()
+    fun kept(): Map<Int, Int> {
+        val p = pl(); if (keptOf == p) return keptMap
+        val m = HashMap<Int, Int>()
+        try { val f = keptFile(); if (f.isFile) { val o = JSONObject(f.readText()); for (k in o.keys()) m[k.toInt()] = o.optInt(k, 1) } } catch (e: Exception) { }
+        keptMap = m; keptOf = p; return m
+    }
+
     /** true when the provider was asked and something changed (the lists are then rebuilt) */
     fun check(known: Set<Int>, probe: Int, events: Set<Int> = emptySet(), force: Boolean = false): Boolean {
         val k = "ng_t_" + pl()
         val noEv = App.prefs.getString("ng_ev_" + pl(), null) == null && events.isNotEmpty()
-        if (!force && !noEv && System.currentTimeMillis() - App.prefs.getLong(k, 0) < EVERY) return false
+        // which channels it keeps was never read on this device: asked for soon, not within six hours
+        if (!force && !noEv && System.currentTimeMillis() - App.prefs.getLong(k, 0) < (if (keptFile().isFile) EVERY else 1800_000L)) return false
         if (known.size < 20) { if (force) Health.report("groups", "GROUPS: only ${known.size} channels known"); return false }
         App.prefs.edit().putLong(k, System.currentTimeMillis()).apply()
         // what the provider answered, sent once per Reload (owner, 2 Dec 2026: "reloaded and still no new groups")
@@ -40,20 +52,23 @@ object NewGroups {
             .filter { it.length >= 3 }.let { if (it.isNotEmpty()) Arrange.shownNames = Arrange.shownNames + it }
         // the channels the app does not have, by the provider's group (read as a stream: the list can be 30,000 long)
         val byCat = LinkedHashMap<String, MutableList<JSONObject>>(); val knownCats = HashMap<String, Int>(); val evCats = LinkedHashSet<String>()
+        val keeps = java.util.TreeMap<Int, Int>()
         App.http.newCall(Request.Builder().url(base + "get_live_streams").build()).execute().use { r ->
             if (!r.isSuccessful) { tell("channel list answered ${r.code}"); return false }
             JsonReader(InputStreamReader(r.body!!.byteStream(), Charsets.UTF_8)).use { j ->
                 j.beginArray()
                 while (j.hasNext()) {
-                    var id = 0; var name = ""; var logo = ""; var cat = ""
+                    var id = 0; var name = ""; var logo = ""; var cat = ""; var arch = ""; var days = 0
                     j.beginObject()
                     while (j.hasNext()) when (j.nextName()) {
                         "stream_id" -> id = s(j).toIntOrNull() ?: 0
+                        "tv_archive" -> arch = s(j); "tv_archive_duration" -> days = s(j).toIntOrNull() ?: 0
                         "name" -> name = s(j); "stream_icon" -> logo = s(j); "category_id" -> cat = s(j)
                         else -> j.skipValue()
                     }
                     j.endObject()
                     if (id == 0) continue
+                    if (arch == "1") keeps[id] = days.coerceAtLeast(1)
                     if (id in events) evCats.add(cat)
                     if (id in known) { knownCats[cat] = (knownCats[cat] ?: 0) + 1; continue }
                     if (name.isBlank() || SEPARATOR.containsMatchIn(name)) continue
@@ -65,6 +80,8 @@ object NewGroups {
         tell("provider groups ${ca.length()}, ours ${known.size}, groups with channels we lack ${byCat.size} (${byCat.values.sumOf { it.size }} channels), groups we show from ${knownCats.size}; " +
             byCat.keys.take(40).joinToString(", ") { names[it] ?: it })
         if (byCat.isEmpty() && knownCats.isEmpty()) return false        // an empty answer is trouble, not "nothing new"
+        val kf = keptFile(); val kt = JSONObject().also { o -> for ((id, n) in keeps) o.put(id.toString(), n) }.toString()
+        if (!kf.isFile || kf.readText() != kt) { kf.writeText(kt); keptOf = "" }       // known at once (Channel.archive): no list has to be built again
         // the provider's groups that hold our event / PPV channels: their names are asked again every 10 minutes
         App.prefs.edit().putString("ng_ev_" + pl(), JSONArray(evCats.toList()).toString()).apply()
         // every provider group with channels the app does not have comes in hidden, with those channels (owner, 2 Dec

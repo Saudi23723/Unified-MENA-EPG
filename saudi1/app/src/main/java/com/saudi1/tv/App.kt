@@ -15,7 +15,8 @@ class App : Application(), ImageLoaderFactory {
     override fun onCreate() {
         super.onCreate()
         app = this
-        prefs = getSharedPreferences("saudi1", Context.MODE_PRIVATE)
+        raw = getSharedPreferences("saudi1", Context.MODE_PRIVATE); prefs = OwnPrefs(raw)
+        People.start(); Ar.start()
         applyZone()
         // when the app stops by an error, what happened is kept (Settings › App › Last error) so it can be fixed
         val before = Thread.getDefaultUncaughtExceptionHandler()
@@ -36,7 +37,7 @@ class App : Application(), ImageLoaderFactory {
         h.postDelayed(object : Runnable { override fun run() { tidy(); h.postDelayed(this, 3600_000L) } }, 3600_000L)
         // favorites / continue watching: each change gets its time the moment it is made, for the devices of one customer
         ownTag()
-        prefs.registerOnSharedPreferenceChangeListener(syncWatch)
+        raw.registerOnSharedPreferenceChangeListener(syncWatch)
         Backup.auto(); Sync.soon()
         Health.start()
     }
@@ -47,9 +48,9 @@ class App : Application(), ImageLoaderFactory {
         try {
             val now = Prefs.playlist; if (now.isEmpty() || Prefs.server.isEmpty()) return
             val old = Integer.toHexString(Prefs.server.hashCode()); if (old == now) return
-            val done = "tag_moved_$old"; if (prefs.getBoolean(done, false)) return
+            val done = "tag_moved_$old"; if (raw.getBoolean(done, false)) return
             val re = Regex("(^|_)" + Regex.escape(old) + "(_|$)")
-            val all = prefs.all; val e = prefs.edit()
+            val all = raw.all; val e = raw.edit()
             for ((k, v) in all) {
                 if (!re.containsMatchIn(k)) continue
                 val nk = k.replace(re) { m -> m.groupValues[1] + now + m.groupValues[2] }
@@ -179,7 +180,9 @@ class App : Application(), ImageLoaderFactory {
             }
         }
         lateinit var app: App
+        /** the store as the one who is watching sees it (People.kt); [raw] is the store itself */
         lateinit var prefs: SharedPreferences
+        lateinit var raw: SharedPreferences
         const val DEFAULT_UA = "Lavf/60.3.100"
         var userAgent: String
             get() = (prefs.getString("user_agent", "") ?: "").ifBlank { DEFAULT_UA }
