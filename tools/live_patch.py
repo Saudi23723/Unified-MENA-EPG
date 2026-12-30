@@ -37,6 +37,12 @@ def clean(n):
     return re.sub(r"\s+", " ", n).strip()
 
 
+def kept(live):
+    """how many channels the provider keeps a copy of (tv_archive: "watch from the start"), and for how many days"""
+    days = [int(str(x.get("tv_archive_duration") or 0) or 0) for x in live if str(x.get("tv_archive") or "0") == "1"]
+    return len(days), len(live), max(days or [0])
+
+
 def main(playlist, out):
     host = os.environ.get("PROVIDER_HOST", "").rstrip("/")
     user, pw = os.environ.get("PROVIDER_USER", ""), os.environ.get("PROVIDER_PASS", "")
@@ -141,7 +147,8 @@ def main(playlist, out):
            "live": [[x.get("stream_id"), x.get("name"), str(x.get("category_id")), x.get("stream_icon") or "", x.get("epg_channel_id") or ""]
                     for x in live]}
     json.dump(cat, open(os.path.splitext(out)[0] + ".catalog.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
-    print(f"{playlist}: {len(n)} event names, {len(i)} logos, {sum(len(v) for v in add.values())} new, {len(patch['gone'])} removed")
+    print(f"{playlist}: {len(n)} event names, {len(i)} logos, {sum(len(v) for v in add.values())} new, {len(patch['gone'])} removed · "
+          + "{} of {} channels kept by the provider, up to {} days".format(*kept(live)))
     return 0
 
 
