@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-30T15:50:10.920Z",
+  "updated_at": "2026-12-30T15:55:09.767Z",
   "source": "Open-Meteo",
   "cities": [
     {
@@ -437,8 +437,8 @@
       "humidity": 80,
       "wind_speed": 20.2,
       "rain_chance": 0,
-      "condition": "غائم",
-      "weather_code": 3,
+      "condition": "غائم جزئياً",
+      "weather_code": 2,
       "observed_at": "2026-12-30T10:45",
       "feels_c": -1.4,
       "utc_offset": -18000,
@@ -576,13 +576,13 @@
       "latitude": 41.8781,
       "longitude": -87.6298,
       "temperature_c": 0.2,
-      "humidity": 99,
+      "humidity": 96,
       "wind_speed": 6.9,
       "rain_chance": 0,
       "condition": "غائم",
       "weather_code": 3,
       "observed_at": "2026-12-30T09:45",
-      "feels_c": -2.9,
+      "feels_c": -3.0,
       "utc_offset": -21600,
       "days": [
         {
@@ -647,11 +647,11 @@
       "latitude": 36.1699,
       "longitude": -115.1398,
       "temperature_c": 9.7,
-      "humidity": 61,
+      "humidity": 60,
       "wind_speed": 9.0,
       "rain_chance": 1,
-      "condition": "صافٍ",
-      "weather_code": 0,
+      "condition": "صافٍ غالباً",
+      "weather_code": 1,
       "observed_at": "2026-12-30T07:45",
       "feels_c": 6.7,
       "utc_offset": -28800,
@@ -718,13 +718,13 @@
       "latitude": 32.7767,
       "longitude": -96.797,
       "temperature_c": 9.0,
-      "humidity": 52,
+      "humidity": 54,
       "wind_speed": 11.2,
       "rain_chance": 0,
       "condition": "صافٍ",
       "weather_code": 0,
       "observed_at": "2026-12-30T09:45",
-      "feels_c": 5.1,
+      "feels_c": 5.2,
       "utc_offset": -21600,
       "days": [
         {
@@ -789,13 +789,13 @@
       "latitude": 37.7749,
       "longitude": -122.4194,
       "temperature_c": 13.2,
-      "humidity": 81,
+      "humidity": 79,
       "wind_speed": 27.3,
       "rain_chance": 35,
       "condition": "غائم",
       "weather_code": 3,
       "observed_at": "2026-12-30T07:45",
-      "feels_c": 9.2,
+      "feels_c": 9.1,
       "utc_offset": -28800,
       "days": [
         {
@@ -807,7 +807,7 @@
         },
         {
           "date": "2026-12-31",
-          "code": 63,
+          "code": 61,
           "max": 13.1,
           "min": 7.9,
           "rain": 79
