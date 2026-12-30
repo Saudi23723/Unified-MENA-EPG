@@ -6,7 +6,7 @@
   "use strict";
   if (window.SAUDI_ON) return;
   window.SAUDI_ON = 1;
-  var VER = "1.20", W = window, D = document, T = W.SAUDI_TEST || {};
+  var VER = "1.21", W = window, D = document, T = W.SAUDI_TEST || {};
   var SITE = T.site || "https://saudi1.1saifsaudi.workers.dev";
   var RAW = T.raw || "https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/main/";
   var DATA = T.data || "https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/xtream-data/";
@@ -2446,7 +2446,7 @@
     if (cur !== "film" || F.rw && (e === "error" || e === "end")) return;
     if (e === "time") { if (!F.ok) { F.ok = true; Why.clear(); } if (!F.ask) fnote(""); if (!F.trk) { F.trk = 1; pickTracks(true); } if (Date.now() - F.savedAt > 5000) save(); }
     else if (e === "sub") sub(d, t); else if (e === "go") { if (!F.ask) fnote(""); } else if (e === "wait") { if (!F.ask) fnote("Loading\u2026"); }
-    else if (e === "end") { save(true); Player.stop(); barOff(); fnote(""); if (nextOf(F.x.ep) && sw("autonext")) nextCard(true); else endFilm(); }
+    else if (e === "end") { if (F.x.old && Old.more(F.x)) return; save(true); Player.stop(); barOff(); fnote(""); if (nextOf(F.x.ep) && sw("autonext")) nextCard(true); else endFilm(); }
     else if (e === "error") {
       var x = F.x, go = function (ms) { F.rw = setTimeout(function () { F.rw = 0; if (F.x === x && cur === "film" && F.u[F.ti]) Player.open(F.u[F.ti], F.from, false, !!F.ask); }, ms); };
       if (F.ok && F.again++ < 6) { F.from = F.last || 0; F.trk = 0; fnote("Reconnecting\u2026"); go(1500); return; }
@@ -2917,12 +2917,26 @@
         if (!o) { toast("The provider keeps no copy of this programme"); return; }
         me.zone(o, function (z) {
           if (pl !== st.pl || cur !== from) return; S.toast.style.visibility = "hidden"; egpOff(); osdOff(); menuOff();
-          var t1 = Date.now() / 1000, m = Math.ceil(((p.e <= t1 ? p.e + 600 : t1 + 300) - p.s) / 60), w = new Date((Math.floor(p.s / 60) * 60 + z) * 1000).toISOString(), t = text(p, "a"),
-            b = o + "/timeshift/" + encodeURIComponent(pl.user) + "/" + encodeURIComponent(pl.pass) + "/" + clamp(m, 5, 600) + "/" + w.slice(0, 10) + ":" + w.slice(11, 13) + "-" + w.slice(14, 16) + "/" + c.id;
+          var t = text(p, "a"), d = { c: c, back: back, o: o, z: z, a: p.s, e: p.e + 600 };
           Player.stop(); if (from === "live") L.playing = null;
-          film({ k: "a" + c.id, id: c.id, t: c.name + " \u00B7 " + t, n: c.name + " \u00B7 " + t, nm: t, se: short(c.name), p: "", kind: "live", old: { c: c, back: back }, u: [b + ".m3u8", b + ".ts"] }, 0, true);
+          film({ k: "a" + c.id, id: c.id, t: c.name + " \u00B7 " + t, n: c.name + " \u00B7 " + t, nm: t, se: short(c.name), p: "", kind: "live", old: d, u: me.links(d, p.s) }, 0, true);
         });
       });
+    },
+    /** the addresses of the copy from the second s on: to the programme's end and ten minutes more, or as far as it goes now */
+    links: function (d, s) {
+      var pl = st.pl, t = Date.now() / 1000, m = Math.ceil(((d.e - 600 <= t ? d.e : t + 300) - s) / 60), w, b; d.s = Math.floor(s / 60) * 60; d.t = t; w = new Date((d.s + d.z) * 1000).toISOString();
+      b = d.o + "/timeshift/" + encodeURIComponent(pl.user) + "/" + encodeURIComponent(pl.pass) + "/" + clamp(m, 5, 600) + "/" + w.slice(0, 10) + ":" + w.slice(11, 13) + "-" + w.slice(14, 16) + "/" + d.c.id; return [b + ".m3u8", b + ".ts"];
+    },
+    /** The copy of a programme that is still on goes only as far as the minute it was asked for. Where it ends it is asked for again
+     *  and goes on from there: the viewer misses nothing until the programme is over, or until he is less than two minutes behind
+     *  the channel itself. True = it goes on */
+    more: function (x) {
+      var d = x.old, now = Date.now() / 1000, pos = Math.max(Player.pos(), Player.dur(), F.last), list = /m3u8$/.test(F.u[F.ti] || ""), r = d.s + pos / 1000; if (!F.ok || !d.o || d.t >= d.e) return false;
+      if (r > d.t + 330) pos = Math.max(Player.pos(), F.last); if (r < d.t - 900 || r > d.t + 330) r = d.t - 90;   // the copy has a hole (or the TV does not know its length): the minute it was asked for counts
+      if (r >= d.e - 60 || now - r < 120 || d.r && r < d.r + 30) return false; d.r = r;
+      if (list) x.u = this.links(d, d.s); else { x.u = this.links(d, Math.floor((r + 20) / 60) * 60).reverse(); pos = 0; }   // a list goes on at the same second, and can be wound back to the start; a file goes on as a new one
+      film(x, Math.max(0, pos - 1000), true); return true;
     }
   };
 
