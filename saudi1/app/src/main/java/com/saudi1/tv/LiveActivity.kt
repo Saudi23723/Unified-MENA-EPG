@@ -101,6 +101,7 @@ class LiveActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        here = java.lang.ref.WeakReference(this)
         Pip.closeOther(this)
         setContentView(R.layout.activity_live)
         playerView = findViewById(R.id.player)
@@ -277,6 +278,10 @@ class LiveActivity : BaseActivity() {
     companion object {
         /** a channel of another playlist of the device (from Multiview), played full screen as it is */
         @JvmStatic var external: Channel? = null
+        private var here: java.lang.ref.WeakReference<LiveActivity>? = null
+        /** many accounts may use one connection only: the channel gives up its own before the provider is asked for the copy of a
+         *  programme ("From the start", also out of the TV Guide). It comes back by itself when its screen does (onStart) */
+        fun letGo() { here?.get()?.takeIf { !it.isDestroyed }?.run { try { if (shift != null) stopShift(); if (!usingLocal) player.stop() } catch (e: Exception) { } } }
     }
 
     /** a reminder: straight to the channel, full screen */

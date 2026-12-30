@@ -83,7 +83,7 @@ class Provider:
                                   "title": e("C%s program %d" % (num, i) if i >= 0 else "C%s old %d" % (num, -i)), "description": e("Test program")} for i in range(-94 if self.keeps else 0, 40)]}
 
 
-provider = Provider(); provider.keeps = set(); provider.told = 0; provider.typing = False; provider.typed = {}; provider.kv = None
+provider = Provider(); provider.keeps = set(); provider.told = 0; provider.typing = False; provider.typed = {}; provider.kv = None; provider.lines = 0      # lines: channels being sent right now
 
 
 def live_picture():
@@ -209,7 +209,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             # as a provider sends a channel: no size, a few seconds at once, then at the channel's own pace
             self.close_connection = True
             self.send_response(200); self.send_header("Content-Type", "video/mp2t"); self.send_header("Connection", "close"); self.end_headers()
-            t0, sent, rate = time.time(), 0, len(LIVE) / LIVE_SECONDS
+            t0, sent, rate = time.time(), 0, len(LIVE) / LIVE_SECONDS; provider.lines += 1
             try:
                 while sent < len(LIVE):
                     due = min(len(LIVE), int((time.time() - t0 + 6) * rate))
@@ -219,6 +219,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
                         time.sleep(0.05)
             except OSError:
                 pass
+            finally:
+                provider.lines -= 1
             return
         self.send(b"not here", "text/plain", 404)
 
@@ -1207,6 +1209,7 @@ def from_the_start():
         o = bar(); shot("start_0_bar"); check("a channel it keeps: From the start stands after Search", o == "From the start", o[:200])
         t0 = time.time(); want = start_of(a["stream_id"]); press(OK); time.sleep(7); t = top(); q = shifts(t0); shot("start_1_plays"); p = q[0].split("/") if q else [""] * 7
         check("it plays from the programme's start, in the provider's own clock (three hours ahead)", t == "PlayerActivity" and p[5:7] == [want, "%d.ts" % a["stream_id"]], "%s · %s · wanted %s" % (t, q[:2], want))
+        check("  … and the channel has let go of its own connection (one is all many accounts have)", provider.lines == 0, "%d still open" % provider.lines)
         sh("input keyevent 4"); time.sleep(1.0)
         if top() == "PlayerActivity":
             sh("input keyevent 4"); time.sleep(1.5)
