@@ -12,7 +12,7 @@ class W(run.TV):
         else: s.p=sync_playwright().start(); s.b=s.p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--autoplay-policy=no-user-gesture-required","--no-sandbox","--no-proxy-server","--host-resolver-rules=MAP image.tmdb.org 127.0.0.1:8097,MAP * ~NOTFOUND,EXCLUDE 127.0.0.1","--ignore-certificate-errors"])
         s.c=s.b.new_context(viewport={"width":1920,"height":1080},timezone_id=tz); s.g=s.c.new_page(); s.err=[]; s.g.on("pageerror",lambda e:s.err.append(str(e)))
         s.g.add_init_script(open("/tmp/msx/node_modules/hls.js/dist/hls.min.js").read()); s.g.add_init_script(open("/tmp/msx/mock.js").read())
-        s.g.add_init_script(("" if wel else "window.SAUDI_TEST.nowel=1;")+"window.SAUDI_TEST.speed='http://127.0.0.1:8098/t/film.mp4';window.SAUDI_TEST.expose=function(o){window.SX=o};if(!localStorage.getItem('pl')){localStorage.setItem('pl','"+pl+"');var o="+json.dumps(ls or {})+";for(var k in o)localStorage.setItem(k,typeof o[k]==='string'?o[k]:JSON.stringify(o[k]));}"+init)
+        s.g.add_init_script(("" if wel else "window.SAUDI_TEST.nowel=1;")+"window.SAUDI_TEST.words='http://127.0.0.1:8098/ar.json';window.SAUDI_TEST.speed='http://127.0.0.1:8098/t/film.mp4';window.SAUDI_TEST.expose=function(o){window.SX=o};if(!localStorage.getItem('pl')){localStorage.setItem('pl','"+pl+"');var o="+json.dumps(ls or {})+";for(var k in o)localStorage.setItem(k,typeof o[k]==='string'?o[k]:JSON.stringify(o[k]));}"+init)
     def home(s): s.open(); s.until("window.SX&&SX.cur()==='home'&&SX.st.groups",40000); return s
 def done(*w):
     for x in w:
