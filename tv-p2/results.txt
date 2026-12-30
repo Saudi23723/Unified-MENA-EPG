@@ -1,0 +1,8 @@
+PASS  the list over the picture, DOWN held 15 s: it stays, always the next channel   ->   228 moves, one every 64 ms (the middle one), slowest 486 ms · the list is there
+PASS  a channel's own guide, DOWN held 3 s: always the next program   ->   36 moves, one every 63 ms (the middle one), slowest 502 ms · now lit: 4:00, C521 program 39, Test program
+PASS  Search, the channels found, ▶ held 6 s: always the next one, and it stays there   ->   106 moves, one every 50 ms (the middle one), slowest 501 ms · now lit: 618, US: NBC 4 (WDIV) DETROIT (H) ᴿᴬᵂ, 🇺🇸 | NBC ᴴᴰ
+PASS  a code to scan stands beside the search box   ->   Search channels, movies and series…  |  Type 3 letters or more  |  Or type on your phone  |  saudi1tv.uk/t/abc234
+PASS  what is written on the phone stands in the box   ->   jordan  |  2 channels · 0 programs · 0 movies · 0 series  |  Live TV 2  |  Jordan Sport 4K  |  Jordan Sport  |  124  |  125  |  🇯🇴 | JORDAN  |  🇯🇴 | JORDAN  |  Or type on your phone  |  saudi1tv.uk/t/
+PASS  Done on the phone: the light is on the first result, and the code has gone   ->   ('35, US: CNBC, 🇺🇲 | USA', (80, 342, 740, 470), 'android.widget.LinearLayout') · nbc  |  200 channels · 0 programs · 0 movies · 0 series  |  Live TV 200  |  US: CNBC  |  US: CNBC WORLD  |  US: MSNBC  |  35  |  43  |  48  |  🇺🇲 | USA  |  🇺🇲 | USA  |  🇺🇲 | USA
+PASS  written and Done in one go: straight to the new results   ->   35, US: CNBC, 🇺🇲 | USA
+PASS  the site does not answer: no code, and the box as it always was   ->   Search channels, movies and series…  |  Type 3 letters or more
