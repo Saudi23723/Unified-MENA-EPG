@@ -1,6 +1,6 @@
 // a stand-in for our site, a playlist's relay and its provider: real lists from the repository, made-up films and guide
 const http=require("http"),fs=require("fs"),path=require("path"),url=require("url");
-const R="/tmp/m2/",P=8098,B=`http://127.0.0.1:${P}`; const J=(r,o,s=200)=>{r.writeHead(s,{"Content-Type":"application/json","Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"*"});r.end(typeof o==="string"?o:JSON.stringify(o));};
+const R=process.env.ROOT||"/tmp/m2/",P=8098,B=`http://127.0.0.1:${P}`; const J=(r,o,s=200)=>{r.writeHead(s,{"Content-Type":"application/json","Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"*"});r.end(typeof o==="string"?o:JSON.stringify(o));};
 const F=(r,f,t)=>{if(!fs.existsSync(f)){r.writeHead(404,{"Access-Control-Allow-Origin":"*"});return r.end("no");}r.writeHead(200,{"Content-Type":t||"application/octet-stream","Access-Control-Allow-Origin":"*","Cache-Control":"no-store"});fs.createReadStream(f).pipe(r);};
 const b=s=>Buffer.from(s).toString("base64"); const log=[]; const KV={},BK={};let syncOff=false;let REAL=false,LAG=0;let VOD="",HUNG=[];let status="active",deadM3u8=false,deadAll=false,emptyLists=false;
 const TT=["نشرة الأخبار","Match of the Day","Liverpool - Manchester City","صباح الخير يا عرب","The Late Show","مسلسل الاختيار","World News Tonight","Premier League Review"];
@@ -20,7 +20,7 @@ http.createServer((q,r)=>{const u=url.parse(q.url,true),p=u.pathname,a=u.query;
  if(p==="/app.js"||p==="/samsung.js")return F(r,R+"ios/samsung.js","text/javascript");
  if(p==="/hls.js")return F(r,"/tmp/msx/node_modules/hls.js/dist/hls.min.js","text/javascript");
  if(p.startsWith("/emo/"))return F(r,"/tmp/msx/emo/package/dist/svg/"+path.basename(p),"image/svg+xml");
- if(p==="/api/device"){if(status!=="active")return J(r,{status});return J(r,{status:"active",expires:1830000000000,name:"Guest",welcome:"",playlists:["strong","argon","aroma","dream4k","family4k"].map(n=>({name:n,server:B+"/r/"+n,user:"u",pass:"p"}))});}
+ if(p==="/api/device"){if(status!=="active")return J(r,{status});return J(r,{status:"active",expires:1830000000000,name:"Beckham",welcome:"",playlists:["strong","argon","aroma","dream4k","family4k"].map(n=>({name:n,server:B+"/r/"+n,user:"u",pass:"p"}))});}
  if(p==="/api/epg-ask")return J(r,{check:0});
  if(p.startsWith("/raw/"))return F(r,R+p.slice(5),"application/json");
  if(p.startsWith("/data/map/")){const n=Number(path.basename(p,".json")),o={};for(let k=0;k<2000;k++){const id=n+256*k;if(id%11)o[id]="g"+id%8;}return J(r,o);}

@@ -6,7 +6,7 @@
   "use strict";
   if (window.SAUDI_ON) return;
   window.SAUDI_ON = 1;
-  var VER = "1.16", W = window, D = document, T = W.SAUDI_TEST || {};
+  var VER = "1.17", W = window, D = document, T = W.SAUDI_TEST || {};
   var SITE = T.site || "https://saudi1.1saifsaudi.workers.dev";
   var RAW = T.raw || "https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/main/";
   var DATA = T.data || "https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/xtream-data/";
@@ -43,8 +43,9 @@
   function post(p, o) { req("POST", SITE + p, JSON.stringify(o), null, null, 15000); }
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
   function two(n) { return (n < 10 ? "0" : "") + n; }
-  function hm(sec) { var d = new Date(sec * 1000), h = d.getHours(); return (h % 12 || 12) + ":" + two(d.getMinutes()); }
-  function hma(sec) { return hm(sec) + (new Date(sec * 1000).getHours() < 12 ? " AM" : " PM"); }
+  var H24 = false;   // Settings > General: the clock in 24 hours
+  function hm(sec) { var d = new Date(sec * 1000), h = d.getHours(); return (H24 ? two(h) : h % 12 || 12) + ":" + two(d.getMinutes()); }
+  function hma(sec) { return hm(sec) + (H24 ? "" : new Date(sec * 1000).getHours() < 12 ? " AM" : " PM"); }
   function clock(ms) { var s = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return (h ? h + ":" + two(m) : m) + ":" + two(s % 60); }
   function b64(s) { try { return decodeURIComponent(W.escape(atob(s))).replace(/^\s+|\s+$/g, ""); } catch (e) { return s || ""; } }
   // SHA-256, for the device's own mark (never the TV's id itself)
@@ -190,13 +191,17 @@
     "#s-setup .code{position:absolute;left:510px;top:440px;width:900px;height:210px;line-height:210px;text-align:center;font-size:130px;font-weight:700;letter-spacing:12px;background:#16284A;border-radius:28px}",
     "#s-setup .st{position:absolute;left:210px;top:700px;width:1500px;text-align:center;font-size:36px;color:#F2C230}",
     "#s-setup .foot{position:absolute;left:0;top:960px;width:1920px;text-align:center;font-size:26px;color:#5E6880}",
+    // a poster that opens into its page, and grey places while something loads
+    ".sk{position:absolute;display:block;border-radius:10px;background:rgba(255,255,255,.08)}.skb{visibility:hidden}.skb.on{visibility:inherit;animation:skP .9s ease-in-out infinite alternate}@keyframes skP{from{opacity:1}to{opacity:.5}}.lite .skb.on{animation:none}#gsk{position:absolute;left:548px;top:112px;width:1372px;height:968px;overflow:hidden}#csk{position:absolute;left:36px;top:124px;width:480px;height:920px;overflow:hidden}#iplot .sk{position:relative;height:24px;margin:9px 0 18px}",
+    "#fly{position:absolute;left:0;top:0;border-radius:16px;object-fit:cover;visibility:hidden;transform-origin:0 0;box-shadow:0 12px 34px rgba(0,0,0,.5)}#fly.go{transition:transform .32s cubic-bezier(.22,.75,.2,1)}#fly.go.back{transition-duration:.24s}#fly.fade{transition:opacity .28s linear}#s-info.in #itext,#s-info.in #ibtn,#s-info.in #irows{animation:itI .3s ease-out both}@keyframes itI{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}",
     // home
     "#s-home .brand{position:absolute;left:128px;top:56px;font-size:58px}#hello{position:absolute;left:128px;top:136px;font-size:30px;color:#8B95A9}",
     "#hclock{position:absolute;right:128px;top:44px;font-size:76px;font-weight:300}#hdate{position:absolute;right:128px;top:138px;font-size:28px;color:#8B95A9}",
     ".tile{position:absolute;background:#16284A;border:2px solid rgba(255,255,255,.12);border-radius:36px;text-align:center;overflow:hidden}",
     ".tile svg{fill:#fff;display:block;margin:0 auto}.tile .t{font-weight:700}.tile.sel{background:#F4F6FB;color:#0D1A30;border-color:#F4F6FB}.tile.sel svg{fill:#0D1A30}",
-    ".tile .sub{color:rgba(255,255,255,.7);font-size:24px;height:32px;padding:0 20px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.tile.sel .sub{color:#46546E}",
-    "#hfoot{position:absolute;left:128px;bottom:34px;font-size:24px;color:#5E6880}",
+    ".tile .sub{color:rgba(255,255,255,.7);font-size:24px;height:32px;line-height:32px;padding:0 20px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.tile.sel .sub{color:#46546E}.tile .sub:empty{display:none}",
+    ".tile .in2{display:flex;align-items:center;justify-content:center;height:124px}.tile .in2 svg{margin:0 22px 0 0}.tile .in2 .c2{text-align:left;max-width:268px}.tile .in2 .t{font-size:34px;line-height:44px;white-space:nowrap}.tile .in2 .sub{padding:0;font-size:22px;height:30px;line-height:30px}.tile .in2 .sub b{color:#34D399}.tile.sel .in2 .sub b{color:#0B9A66}",
+    "#hfoot,#htip{position:absolute;left:128px;bottom:34px;font-size:24px;color:#5E6880}#htip{left:auto;right:128px}",
     // lists
     ".row{position:absolute;left:0;width:100%;height:100px;background:#16284A;border-radius:8px;overflow:hidden}",
     ".row.act{background:#21406E;box-shadow:inset 0 0 0 4px #F2C230}.row.sel{background:#F2C230;color:#0D1A30;box-shadow:none}",
@@ -254,7 +259,7 @@
     ".fc{position:absolute;top:0;width:480px;height:104px;border-radius:12px;background:#16284A;overflow:hidden}.fc .lg{left:14px;top:16px}.fc .nm{position:absolute;left:156px;right:16px;top:16px;height:40px;line-height:40px;font-size:27px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fc .pg{position:absolute;left:156px;right:16px;top:56px;height:32px;line-height:32px;font-size:21px;color:#9FB0CC;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fc.sel{background:#F2C230;color:#0D1A30}.fc.sel .pg{color:#4C4630}",
     "#pin,#rem{position:absolute;left:0;top:0;width:1920px;height:1080px;background:rgba(4,8,16,.72);visibility:hidden}#pin .bx,#rem .bx{position:absolute;left:460px;top:330px;width:1000px;padding:46px 40px 40px;border-radius:36px;background:#101826;border:2px solid rgba(255,255,255,.14);text-align:center}#pin p,#rem p{margin:0;font-size:36px;font-weight:700}#pin .dt{margin:34px 0 30px}#pin .dt i{display:inline-block;width:30px;height:30px;margin:0 16px;border-radius:15px;border:3px solid #9AA3B5}#pin .dt i.on{background:#34D399;border-color:#34D399}#pin .bad .dt i{border-color:#E5484D}#pin .kp span{display:inline-block;width:72px;height:72px;line-height:70px;margin:0 5px;border-radius:16px;background:#1B2A46;font-size:34px;font-weight:700}#pin .kp span.sel{background:#F2C230;color:#0D1A30}#pin small{display:block;margin-top:26px;font-size:24px;color:#8B95A9}#pin .bad small{color:#FF8080}",
     "#rem p{font-size:27px;color:#34D399}#rem b{display:block;margin:16px 0 4px;font-size:42px;line-height:54px;max-height:108px;overflow:hidden}#rem i{font-style:normal;font-size:29px;color:#C9D2E3}#rem .ct{display:block;margin:20px 0 26px;font-size:28px;color:#9AA3B5}#rem .pill{margin:0 14px}",
-    ".tile .hb{position:absolute;left:78px;right:78px;bottom:26px;height:6px;border-radius:3px;background:rgba(255,255,255,.22)}.tile .hb i{position:absolute;left:0;top:0;height:6px;border-radius:3px;background:#34D399}.tile.sel .hb{background:rgba(13,26,48,.2)}",
+    ".tile .hb{position:absolute;left:78px;right:78px;bottom:32px;height:6px;border-radius:3px;background:rgba(255,255,255,.22)}.tile .hb i{position:absolute;left:0;top:0;height:6px;border-radius:3px;background:#34D399}.tile.sel .hb{background:rgba(13,26,48,.2)}",
     // side panel, question, short notes
     "#menu{position:absolute;right:0;top:0;width:640px;height:1080px;background:rgba(10,15,26,.97);visibility:hidden}#menu.on{visibility:visible}#menu h2{position:absolute;left:48px;right:48px;top:56px;margin:0;font-size:40px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#menu .in{position:absolute;left:32px;top:150px;width:576px;height:880px;overflow:hidden}#menu .row{height:84px;background:transparent}#menu .row.act{box-shadow:none}#menu .row.sel{background:#F2F4F8}#menu .row .nm{left:28px;right:80px;top:20px;font-size:30px;font-weight:400}#menu .row .pg{display:none}#menu .row .no{display:none}#menu .row.act .nm:after{content:'  \\2713';color:#00D68F}",
     "#ask{position:absolute;left:0;top:0;width:1920px;height:1080px;background:rgba(4,8,16,.86);visibility:hidden}#ask.on{visibility:visible}#ask p{position:absolute;left:360px;top:180px;width:1200px;margin:0;font-size:40px;font-weight:700}#ask input{position:absolute;left:360px;top:250px;width:1200px;height:96px;border:0;border-radius:16px;background:#F2F4F8;color:#0B0E14;font-size:42px;padding:0 32px}",
@@ -283,7 +288,7 @@
     ".eye{position:absolute;box-sizing:border-box;border:5px solid transparent;overflow:hidden;transition:border-color .3s}.eye.off{background:#0B1120}.lit .eye.sel{border-color:#F2C230}.yb{position:absolute;left:0;right:0;bottom:0;height:112px;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.92));opacity:0;transition:opacity .3s}.lit .yb{opacity:1}.eye.off .yb,.mv .yb,.mv .ys{opacity:0!important;transition:none}.eye .lg{left:16px;top:30px}.yn{position:absolute;left:158px;right:78px;top:28px;height:42px;line-height:42px;font-size:31px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.yp{position:absolute;left:158px;right:78px;top:70px;height:30px;line-height:30px;font-size:22px;color:#C3C8D0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ys{position:absolute;right:16px;bottom:24px;width:50px;height:50px;border-radius:25px;background:rgba(255,255,255,.16);opacity:0;transition:opacity .3s}.ys svg{fill:#fff;margin:8px}.lit .eye.snd .ys{opacity:1}.eye.small .lg{display:none}.eye.small .yn,.eye.small .yp{left:18px}.eye.small .yn{font-size:26px}",
     ".yc{position:absolute;left:0;right:0;top:0;bottom:0;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff}.yc .why{padding:18px 30px;border-radius:18px;background:rgba(12,16,24,.82);max-width:86%}.yc .why b{font-size:29px}.yc .why i{font-size:22px;margin-top:6px}.yc .why u{font-size:17px;margin-top:8px}.eye.small .why b{font-size:23px}.eye.small .why i{font-size:19px}#ehint{position:absolute;left:0;right:0;bottom:40px;text-align:center;font-size:27px;color:#9AA3B5;opacity:0;transition:opacity .3s}.lit #ehint{opacity:1}@keyframes ldP{0%,100%{opacity:.35}50%{opacity:1}}.ld{animation:ldP 1.6s ease-in-out infinite}.ld img{max-width:300px;max-height:150px}.ld b{font-size:40px;font-weight:700}.eye.small .ld img{max-width:190px;max-height:96px}.eye.small .ld b{font-size:28px}",
     "#menu.flo{right:64px;top:60px;width:540px;height:auto;padding:18px;border-radius:34px;background:rgba(10,16,29,.9);border:2px solid rgba(255,255,255,.13)}#menu.flo h2{position:static;margin:4px 12px 12px;height:52px;line-height:52px;font-size:33px}#menu.flo h2 em{font-style:normal;margin-right:18px;opacity:.6}#menu.flo .in{position:relative;left:0;top:0;width:100%}#menu.flo .row{height:74px;border-radius:20px}#menu.flo .row .nm{left:22px;right:22px;top:0;height:74px;line-height:74px;font-weight:600}#menu.flo.ics .row .nm{left:88px;right:180px}#menu.flo .row.nov .nm,#menu.flo.ics .row.nov .nm{right:22px}#menu.flo .ic{position:absolute;left:14px;top:11px;width:52px;height:52px;border-radius:26px;background:rgba(255,255,255,.09);display:flex;align-items:center;justify-content:center}#menu.flo .ic svg{fill:#fff}#menu.flo .vl{position:absolute;right:20px;top:0;height:74px;line-height:74px;max-width:210px;font-size:26px;color:#9AA6BC;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#menu.flo .row.act .nm:after{content:''}#menu.flo .row.act .vl{color:#34D399}#menu.flo .row.sel{background:#F4F6FB}#menu.flo .row.sel .ic{background:#0D1A30}#menu.flo .row.sel .vl{color:#4A5670}",
-    "#fsub{position:absolute;left:160px;right:160px;bottom:84px;text-align:center;font-size:48px;line-height:64px;font-weight:700;pointer-events:none}#fsub.up{bottom:250px}#fsub.side{right:760px}#fsub.side span{max-width:1040px}#fsub span{display:inline-block;padding:2px 22px;border-radius:10px;background:rgba(0,0,0,.52);text-shadow:0 0 6px #000,0 2px 4px #000;max-width:1560px}",
+    "#fsub{position:absolute;left:160px;right:160px;bottom:84px;text-align:center;font-size:48px;line-height:64px;font-weight:700;pointer-events:none}#fsub.up{bottom:250px}#fsub.side{right:760px}#fsub.side span{max-width:1040px}#fsub span{display:inline-block;padding:2px 22px;border-radius:10px;background:rgba(0,0,0,.52);text-shadow:0 0 6px #000,0 2px 4px #000;max-width:1560px}#fsub.yel span{color:#FFE14D}#fsub.blk span{background:#000;text-shadow:none}#fsub.bare span{background:transparent;text-shadow:0 0 4px #000,0 0 4px #000,0 2px 5px #000,0 0 10px #000}",
     // the last channels under the band, and the guide of the channel that is on
     "#osd .lc,#osd .tl,#osd .op{display:none}#osd.strip{height:606px;background:linear-gradient(rgba(4,8,16,0),rgba(4,8,16,.9) 34%,rgba(4,8,16,.97))}#osd.strip .lc,#osd.strip .tl,#osd.strip .op{display:block}#osd .lc{position:absolute;left:96px;top:314px;font-size:25px;color:#9FB0CC}#osd .tl{position:absolute;left:96px;top:358px;width:1740px;height:180px}#osd .op{position:absolute;left:0;top:552px;width:1920px;text-align:center;font-size:23px;color:rgba(255,255,255,.62)}",
     "#osd .rt{position:absolute;top:0;width:232px;height:174px;border-radius:18px;background:rgba(255,255,255,.13);text-align:center}#osd .rt .lg{left:46px;top:14px;width:140px;height:76px}#osd .rt .lg img{max-width:140px;max-height:76px}#osd .rt .lg span{width:140px;height:76px;font-size:23px;line-height:26px}#osd .rt .a{position:absolute;left:12px;right:12px;top:98px;height:32px;line-height:32px;font-size:24px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#osd .rt .b{position:absolute;left:12px;right:12px;top:132px;height:28px;line-height:28px;font-size:20px;color:#B9C6DC;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#osd .rt.sel{background:#F4F6FB;color:#0D1A30}#osd .rt.sel .b{color:#46546E}",
@@ -315,22 +320,22 @@
     root = D.getElementById("app") || el("div", "", D.body); root.innerHTML = "";
     var h = "";
     h += '<div class="scr night" id="s-setup"><div class="brand">SAUDI<b>.TV</b></div><div class="say">Give this code to your provider</div><div class="code" id="code"></div><div class="st" id="setst"></div><div class="foot" id="setfoot"></div></div>';
-    h += '<div class="scr night" id="s-home"><div class="brand">SAUDI<b>.TV</b></div><div id="hello"></div><div id="hclock"></div><div id="hdate"></div><div id="tiles"></div><div id="hfoot"></div></div>';
+    h += '<div class="scr night" id="s-home"><div class="brand">SAUDI<b>.TV</b></div><div id="hello"></div><div id="hclock"></div><div id="hdate"></div><div id="tiles"></div><div id="hfoot"></div><div id="htip"></div></div>';
     // the live screen has no background where the picture is: the TV shows its video under the page
     h += '<div class="scr" id="s-live"><div id="still"></div><div id="board"></div><div class="side"><div class="bgc" style="left:0;top:0;width:852px;height:1080px"></div><div class="bgc" style="left:852px;top:0;width:1068px;height:124px"></div><div class="bgc" style="left:1884px;top:124px;width:36px;height:580px"></div><div class="bgc" style="left:852px;top:704px;width:1068px;height:376px"></div>' +
       '<div id="rhint">\u25C4 Groups &nbsp;&nbsp; OK Play / Full screen &nbsp;&nbsp; <span id="hold">Hold OK \u2605 Favorite</span></div><div id="rclock"></div><div id="rname"></div><div id="rprog"></div><div id="pmsg"></div></div>' +
       '<div id="left"><div id="lhead"></div><div id="lcount"></div><div id="lbox"></div></div><div id="num"></div></div>';
-    h += '<div class="scr navy" id="s-vod"><div id="vhead"></div><div id="vname"></div><div id="vtools"><span id="vcount"></span><span id="vsort" class="pill"></span></div><div id="vhint"></div><div id="vclock"></div><div id="cbox"></div><div id="gbox"></div><div id="vmsg"></div></div>';
+    h += '<div class="scr navy" id="s-vod"><div id="vhead"></div><div id="vname"></div><div id="vtools"><span id="vcount"></span><span id="vsort" class="pill"></span></div><div id="vhint"></div><div id="vclock"></div><div id="csk" class="skb"></div><div id="gsk" class="skb"></div><div id="cbox"></div><div id="gbox"></div><div id="vmsg"></div></div>';
     h += '<div class="scr navy" id="s-gd"><div id="gdname"></div><div id="gdinfo"></div><div id="gdruler"></div><div id="gdrows"></div><div id="gdnow"></div><div id="gdhint">OK  watch, or a reminder for later &nbsp;&nbsp;\u00B7&nbsp;&nbsp; \u23EA \u23E9  a day &nbsp;&nbsp;\u00B7&nbsp;&nbsp; Hold OK  the group</div></div><div class="scr night" id="s-sp"><div id="sphead">\u26BD&nbsp; Sports today</div><div id="spinfo"></div><div id="spbox"></div></div><div class="scr night" id="s-find"><div id="fdq"></div><div id="fdinfo"></div><div id="fdbox"><div id="fdrows"></div></div></div><div class="scr" id="s-info"><div id="ipic"><img id="iart" alt=""><div class="a"></div><div class="b"></div></div><div id="itext"><div id="ititle"></div><div id="imeta"><span id="irate"></span><span id="iline"></span></div><div id="icast"></div><div id="iplot" dir="auto"></div></div><div id="ibtn"></div><div id="irows"><div id="itrack"></div></div></div>';
     h += '<div class="scr" id="s-film"></div><div class="scr" id="s-two"><div class="eye" id="e0"></div><div class="eye" id="e1"></div><div id="ehint">\u25C4 \u25BA  the other screen &nbsp;&nbsp;\u00B7&nbsp;&nbsp; \u25B2 \u25BC  channel &nbsp;&nbsp;\u00B7&nbsp;&nbsp; OK  big / same size &nbsp;&nbsp;\u00B7&nbsp;&nbsp; Hold OK  options</div></div>';
     h += '<div class="scr night" id="s-set"><div id="zhead">Settings</div><div id="zsub"></div><div id="nbox"></div><div id="ztitle"></div><div id="zbox"></div></div><div id="pclock"></div>';
     h += '<div class="scr night" id="s-arr"><div id="xhead">Arrange</div><div id="xtabs"></div><div id="xhint">OK on a group: its channels &nbsp;\u00B7&nbsp; OK on a channel: hide / show &nbsp;\u00B7&nbsp; Hold OK: move, hide, rename &nbsp;\u00B7&nbsp; \u25C4 first group, again: the last</div><div id="xg"></div><div id="xt"></div><div id="xc"></div></div>';
-    h += '<div id="osd"><div class="lg"></div><div class="n1"></div><div class="n2"></div><div class="bar"><i></i></div><div class="n3"></div><div class="ck"></div><div class="qk"></div><div class="lc"></div><div class="tl"></div><div class="op">\u25C4 \u25BA OK to open &nbsp;&nbsp;\u00B7&nbsp;&nbsp; \u25BC Options</div></div><div id="egp"><div id="eh"></div><div id="ebox"></div><div id="ed"></div></div><div id="fblk"></div><div id="fsub"></div><div id="fb"><div class="fd"><div id="fname"></div><div id="fpos"></div><div id="fck"></div><div id="fleft"></div><div id="fbar"><div id="fline"></div><div id="fknob"></div></div></div></div><div id="fcard"></div><div id="ftray"></div><div id="fseek"></div><div id="fask"></div><div id="fmsg"></div>';
+    h += '<img id="fly" alt=""><div id="osd"><div class="lg"></div><div class="n1"></div><div class="n2"></div><div class="bar"><i></i></div><div class="n3"></div><div class="ck"></div><div class="qk"></div><div class="lc"></div><div class="tl"></div><div class="op">\u25C4 \u25BA OK to open &nbsp;&nbsp;\u00B7&nbsp;&nbsp; \u25BC Options</div></div><div id="egp"><div id="eh"></div><div id="ebox"></div><div id="ed"></div></div><div id="fblk"></div><div id="fsub"></div><div id="fb"><div class="fd"><div id="fname"></div><div id="fpos"></div><div id="fck"></div><div id="fleft"></div><div id="fbar"><div id="fline"></div><div id="fknob"></div></div></div></div><div id="fcard"></div><div id="ftray"></div><div id="fseek"></div><div id="fask"></div><div id="fmsg"></div>';
     h += '<div id="menu"><h2></h2><div class="in"></div></div><div id="ask"><p></p><input type="text" autocomplete="off" spellcheck="false"></div><div id="wel"><div id="wf"><img id="wp" alt=""><div id="wn"></div><div id="wo"></div></div><div class="gl" id="wg1"></div><div class="gl" id="wg2"></div><div id="w2"><div class="brand">SAUDI<b>.TV</b></div><div id="w3"></div><div id="w4"></div><div id="w5"></div><div id="w6"></div><div id="w7" class="ok"><span>Press OK to start</span></div><div id="w8">Created by &nbsp;<b>SAIF SAUDI</b></div></div></div><div id="pin"></div><div id="rem"></div><div id="toast"></div><div id="warm"></div><div id="dim"></div>';
     root.innerHTML = h;
     var a = root.querySelectorAll("[id]"); for (var i = 0; i < a.length; i++) S[a[i].id] = a[i];
   }
-  function show(n) { cur = n; var a = root.querySelectorAll(".scr"); for (var i = 0; i < a.length; i++) on(a[i], "on", a[i].id === "s-" + n); }
+  function show(n) { cur = n; var a = root.querySelectorAll(".scr"); for (var i = 0; i < a.length; i++) on(a[i], "on", a[i].id === "s-" + n); if (n === "info") Fly.again(); else Fly.off(); }
   var toastT = 0;
   function toast(t, ms) { S.toast.innerHTML = "<span>" + esc(t) + "</span>"; S.toast.style.visibility = "visible"; clearTimeout(toastT); toastT = setTimeout(function () { S.toast.style.visibility = "hidden"; }, ms || 3200); }
 
@@ -885,7 +890,7 @@
 
   // ------------------------------------------------------------------ the player: the TV's own (AVPlay), else the browser's
   var Player = (function () {
-    var av = null, v = null, hls = null, held = 0, goOn = null, run = 0, rect = [0, 0, 1920, 1080], cb = null, state = "none", live = false, wantAt = 0, mode = 0, lastT = 0, dogT = 0, lastPos = -1, au = null, snd = false, base = null, wire = null, low = 0;
+    var patience = 0, av = null, v = null, hls = null, held = 0, goOn = null, run = 0, rect = [0, 0, 1920, 1080], cb = null, state = "none", live = false, wantAt = 0, mode = 0, lastT = 0, dogT = 0, lastPos = -1, au = null, snd = false, base = null, wire = null, low = 0;
     try { base = av = W.webapis && W.webapis.avplay ? W.webapis.avplay : null; } catch (e) { }
     function say(e, d, t) { if (cb) cb(e, d, t); }
     function place() {
@@ -898,8 +903,8 @@
       else if (v) v.style.objectFit = ["contain", "fill", "cover"][mode];
     }
     function saver(off) { try { var a = W.webapis.appcommon; a.setScreenSaver(off ? a.AppCommonScreenSaverState.SCREEN_SAVER_OFF : a.AppCommonScreenSaverState.SCREEN_SAVER_ON); } catch (e) { } }
-    function dog() { clearInterval(dogT); lastT = Date.now(); dogT = setInterval(function () { if (state === "paused" || state === "none" || goOn) { lastT = Date.now(); return; } if (Date.now() - lastT > (live ? 14000 : 30000)) { lastT = Date.now(); say("error", "no picture"); } }, 1000); }
-    function tick(p) { if (p !== lastPos) { lastPos = p; lastT = Date.now(); say("time", p); } }
+    function dog() { clearInterval(dogT); lastT = Date.now(); dogT = setInterval(function () { if (state === "paused" || state === "none" || goOn) { lastT = Date.now(); return; } if (Date.now() - lastT > (live ? patience || 14000 : 30000)) { lastT = Date.now(); say("error", "no picture"); } }, 1000); }
+    function tick(p) { if (p !== lastPos) { lastPos = p; patience = 0; lastT = Date.now(); say("time", p); } }
     function shut() {
       run++; clearInterval(dogT); lastPos = -1;
       if (av && state !== "none") { try { av.stop(); } catch (e) { } try { av.close(); } catch (e) { } }   // "none": it is closed, or Multiview has it
@@ -913,7 +918,7 @@
       kind: av ? "avplay" : "html",
       on: function (f) { cb = f; },
       rect: function (x, y, w, h) { rect = [x, y, w, h]; place(); },
-      raw: function () { return av; }, base: function () { return base; },
+      raw: function () { return av; }, base: function () { return base; }, hurry: function (ms) { patience = ms; },
       /** Multiview takes the channel that plays, player and all, and gives one back: nothing is started again */
       give: function () { var o = { av: av, wire: wire, low: low }; run++; clearInterval(dogT); lastPos = -1; state = "none"; held = 0; goOn = null; av = base; low = 0; return o; },
       take: function (o) { shut(); av = o.av; wire = o.wire; low = o.low; wire.f = hears(run); state = "playing"; live = true; held = 0; goOn = null; wantAt = 0; form(); dog(); saver(true); },
@@ -926,7 +931,7 @@
       info: function () { var o = {}; if (state !== "playing" && state !== "paused") return o; if (!av) { if (v && v.videoWidth) o.v = { Width: v.videoWidth, Height: v.videoHeight }; return o; } try { av.getCurrentStreamInfo().forEach(function (x) { var i = {}; try { i = JSON.parse(x.extra_info) || {}; } catch (e) { } if (x.type === "VIDEO") o.v = i; else if (x.type === "AUDIO") o.a = i; }); } catch (e) { } return o; },
       open: function (url, from, isLive, hold) {
         shut(); if (av !== base) { av = base; low = 0; } var me = run, self = this; if (WL.v) { filmOff(); if (!WL.on) S.wel.className = ""; state = "wait"; live = isLive; setTimeout(function () { if (me === run) self.open(url, from, isLive, hold); }, 300); return; }
-         live = isLive; held = hold ? 1 : 0; goOn = null; wantAt = from || 0; state = "wait"; dog(); saver(true);
+         live = isLive; held = hold ? 1 : 0; goOn = null; wantAt = from || 0; state = "wait"; patience = 0; dog(); saver(true);
         if (url.indexOf("sound:") === 0) {   // sound only: the page's own player (the TV's refuses an endless MP3 inside a playlist)
           snd = true; if (!au) au = D.createElement("audio");
           au.ontimeupdate = function () { if (me === run && au.currentTime > 0) { state = au.paused ? "paused" : "playing"; tick(au.currentTime * 1000); } };
@@ -941,6 +946,7 @@
             wire = { f: hears(me) }; av.setListener(wires(wire)); if (MV.eye.length) try { av.enableAudioStream(); } catch (e) { }   // Multiview may have left it without its sound
             place(); form();
             try { av.setTimeoutForBuffering(live ? 10 : 20); } catch (e) { }
+            var sec = live ? Zap.buf() : Number(LS.get("set_buf")) || 0; if (sec) { try { av.setBufferingParam("PLAYER_BUFFER_FOR_PLAY", "PLAYER_BUFFER_SIZE_IN_SECOND", sec); } catch (e) { } try { av.setBufferingParam("PLAYER_BUFFER_FOR_RESUME", "PLAYER_BUFFER_SIZE_IN_SECOND", Math.max(4, sec)); } catch (e) { } }
             av.prepareAsync(function () {
               if (me !== run) return;
               function go() { if (me !== run) return; if (held) { goOn = go; return; } try { av.play(); state = "playing"; lastT = Date.now(); say("go"); } catch (e) { say("error", e.name || "play"); } }
@@ -987,15 +993,46 @@
   function plain(s) { return s.replace(/^https:/, "http:"); }
   var RADIO = [[/\/ain_fm\.m3u8/, T.radio || "https://radio.ainfm.site/ainfm"]];
   function radio(c) { for (var i = 0; i < RADIO.length; i++) if (RADIO[i][0].test(c.url || "")) return RADIO[i][1]; return ""; }
-  function liveUrls(c, of) {
+  // ---- the quickest way to a channel (owner, 30 Dec 2026, learnt from his Chestnut player). A channel can be had from the provider itself
+  // or through our relay, as HLS (h) or as TS (t); which one gives a picture first is another one for every provider and every
+  // TV. So this TV measures: the way that is known to work is used, and now and then a channel is opened another way that was never
+  // tried. The quicker one is kept. A way that gave no picture where the next one did is left alone for a week.
+  // r = our relay, p = our relay without encryption, d = the provider itself
+  var WAYS = ["rh", "ph", "rt", "pt"], Zap = {
+    d: null, k: "", fine: 0, WAIT: 7000,
+    of: function (n) { var k = "zap_" + (n || pn()); if (this.k === k && this.d) return this.d; var o = LS.obj(k, null) || {}; if (!o.t) o.t = {}; if (!o.x) o.x = {}; if (n && n !== pn()) return o; this.k = k; return this.d = o; },
+    keep: function () { LS.set(this.k, JSON.stringify(this.d)); },
+    mid: function (a) { a = (a || []).slice().sort(function (x, y) { return x - y; }); return a.length ? a[Math.floor(a.length / 2)] : 0; },
+    /** the ways in the order they are tried: "look" = a channel on the live page, where a new way may be measured */
+    order: function (p, look) {
+      var me = this, o = me.of(p.name), f = LS.get("set_fmt"), base = WAYS.slice(), w = Number(LS.get("way_" + (p.name || "x"))) || 0, known, best, now = Date.now(), far = me.origin(p), extra = [], i;
+      if (w && base[w]) base.unshift(base.splice(w, 1)[0]);
+      if (f === "hls" || f === "ts") { f = f === "ts" ? "t" : "h"; return (far ? ["d" + f] : []).concat(base.filter(function (x) { return x.charAt(1) === f; }), base.filter(function (x) { return x.charAt(1) !== f; })); }
+      function bad(x) { return !!o.x[x] && now - o.x[x] < 7 * 86400000; }
+      known = (far ? ["dt", "dh"] : []).concat(WAYS).filter(function (x) { return o.t[x] && o.t[x].length && !bad(x); }).sort(function (x, y) { return me.mid(o.t[x]) - me.mid(o.t[y]); });
+      if (!look) known = known.filter(function (x) { return x.charAt(1) === "h"; });   // Multiview: two pictures at once were only ever tried with HLS
+      best = known[0] || base[0];   // a new way takes the place of the one in use only when it is clearly quicker
+      if (o.w && known.indexOf(o.w) >= 0 && me.mid(o.t[best]) > me.mid(o.t[o.w]) - 250) best = o.w; if (look && known.length) o.w = best;
+      if (look && me.fine > 0 && known.length) { (far ? ["dt", "dh"] : ["rt"]).forEach(function (x) { if (!extra.length && !bad(x) && (o.t[x] || []).length < 2) extra.push(x); }); if (extra[0] === best) extra = []; }
+      best = extra.concat([best], known, base); for (i = best.length - 1; i >= 0; i--) if (best.indexOf(best[i]) !== i) best.splice(i, 1); return best;
+    },
+    origin: function (p) { var o = LS.obj("ng_origin_" + (p.name || "x"), null); return o && o.o && o.f === p.server && !(p === st.pl && Date.now() - (Lib.no || 0) < 600000) ? o.o : ""; },
+    url: function (p, id, w) { var c = w.charAt(0), h = c === "d" ? this.origin(p) : c === "p" ? plain(p.server) : p.server; return h + "/live/" + encodeURIComponent(p.user) + "/" + encodeURIComponent(p.pass) + "/" + id + (w.charAt(1) === "t" ? ".ts" : ".m3u8"); },
+    /** way number i of the list gave a picture after ms; those before it did not (twice in a row: left alone for an hour) */
+    note: function (l, i, ms) { var o = this.of(), k, a; if (!l || !l[i]) return; this.fine = 2; if (!o.f) o.f = {}; for (k = 0; k < i; k++) { if (this.fresh(l[k])) o.x[l[k]] = Date.now(); else { a = o.t[l[k]] = o.t[l[k]] || []; a.push(15000); if (a.length > 5) a.shift(); o.f[l[k]] = (o.f[l[k]] || 0) + 1; if (o.f[l[k]] > 1) o.x[l[k]] = Date.now() - 7 * 86400000 + 3600000; } } delete o.x[l[i]]; delete o.f[l[i]]; a = o.t[l[i]] = o.t[l[i]] || []; a.push(Math.round(ms)); if (a.length > 5) a.shift(); this.keep(); },
+    /** a way that has not shown twice that it works: it gets seven seconds, not fourteen */
+    fresh: function (w) { return (this.of().t[w] || []).length < 2 && w !== this.of().w; },
+    /** how many seconds are loaded before the picture starts: two; every third stop makes it two more, up to eight. Set by hand it stays */
+    buf: function () { return Number(LS.get("set_buf")) || clamp(Number(this.of().b) || 2, 2, 8); },
+    stop: function () { var o = this.of(); o.s = (o.s || 0) + 1; if (o.s >= 3) { o.s = 0; o.b = Math.min(8, clamp(Number(o.b) || 2, 2, 8) + 2); } this.keep(); },
+    text: function () { var o = this.of(), me = this, a = [["dt", "TS"], ["dh", "HLS"], ["rt", "TS +"], ["rh", "HLS +"]].map(function (x) { var t = o.t[x[0]]; return t && t.length ? x[1] + "  " + (me.mid(t) / 1000).toFixed(1) + " s" + (o.w === x[0] ? " \u2713" : "") : ""; }).filter(Boolean); return a.length ? a.join("   \u00B7   ") : "Not measured yet"; }
+  };
+  /** the addresses of a channel, the best first; "look": opened on the live page, the ways they are made of come with it (urls.w) */
+  function liveUrls(c, of, look) {
     var r = radio(c); if (r) return ["sound:" + r, r, "sound:" + plain(r)];
     if (c.url) return [c.url];
-    var p = of || st.pl, b = "/live/" + encodeURIComponent(p.user) + "/" + encodeURIComponent(p.pass) + "/" + c.id, s = p.server;
-    var a = [s + b + ".m3u8", plain(s) + b + ".m3u8", s + b + ".ts", plain(s) + b + ".ts"], w = Number(LS.get("way_" + (p.name || "x"))) || 0;
-    if (w) a.unshift(a.splice(w, 1)[0]);
-    return a;
+    var p = of || st.pl, w = Zap.order(p, look && !of), a = w.map(function (x) { return Zap.url(p, c.id, x); }); a.w = w; return a;
   }
-  function wayWorked(c, i) { if (c.url || !i) return; var w = Number(LS.get("way_" + pn())) || 0, o = [0, 1, 2, 3]; if (w) o.unshift(o.splice(w, 1)[0]); LS.set("way_" + pn(), String(o[i])); }
 
   // ------------------------------------------------------------------ the welcome, every time the app opens
   // (owner, 28 Dec 2026): a film of six seconds. Two streams of light become SAUDI.TV, and "Created by Saif Saudi" is
@@ -1062,6 +1099,7 @@
    *  is closed when no key was pressed for a while, or when a channel or a film needs the player */
   function welcomeOff() {
     WL.t.forEach(clearTimeout); WL.t = []; WL.on = 0; clearInterval(WL.i); on(S["s-home"], "pre", false); on(S.wel, "under", true);
+    var then = WL.then; WL.then = null; if (then) { filmOff(); S.wel.className = ""; then(); return; }
     if (!WL.v) { WL.c = setTimeout(function () { if (!WL.on) S.wel.className = ""; }, 1500); return; }
     if (!WL.v.paused) setTimeout(function () { if (!WL.on && WL.v) try { WL.v.muted = true; } catch (e) { } }, 60); WL.c = setTimeout(filmGone, 1600);
   }
@@ -1093,37 +1131,68 @@
   IC.frame = "M19,12h-2v3h-3v2h5v-5zM7,9h3V7H5v5h2V9zM21,3H3c-1.1,0 -2,0.9 -2,2v14c0,1.1 0.9,2 2,2h18c1.1,0 2,-0.9 2,-2V5c0,-1.1 -0.9,-2 -2,-2zM21,19.01H3V4.99h18v14.02z"; IC.clock = "M13,3c-4.97,0 -9,4.03 -9,9H1l3.89,3.89 0.07,0.14L9,12H6c0,-3.87 3.13,-7 7,-7s7,3.13 7,7 -3.13,7 -7,7c-1.93,0 -3.68,-0.79 -4.94,-2.06l-1.42,1.42C8.27,19.99 10.51,21 13,21c4.97,0 9,-4.03 9,-9s-4.03,-9 -9,-9zM12,8v5l4.28,2.54 0.72,-1.21 -3.5,-2.08V8H12z"; IC.star0 = "M22,9.24l-7.19,-0.62L12,2 9.19,8.63 2,9.24l5.46,4.73L5.82,21 12,17.27 18.18,21l-1.63,-7.03L22,9.24zM12,15.4l-3.76,2.27 1,-4.28 -3.32,-2.88 4.38,-0.38L12,6.1l1.71,4.04 4.38,0.38 -3.32,2.88 1,4.28L12,15.4z"; IC.text = "M14,17H4v2h10v-2zM20,9H4v2h16V9zM4,15h16v-2H4v2zM4,5v2h16V5H4z"; IC.hq = "M19,4H5c-1.11,0 -2,0.9 -2,2v12c0,1.1 0.89,2 2,2h14c1.1,0 2,-0.9 2,-2V6c0,-1.1 -0.9,-2 -2,-2zM11,15H9.5v-2h-2v2H6V9h1.5v2.5h2V9H11v6zM18,14c0,0.55 -0.45,1 -1,1h-0.75v1.5h-1.5V15H14c-0.55,0 -1,-0.45 -1,-1v-4c0,-0.55 0.45,-1 1,-1h3c0.55,0 1,0.45 1,1v4zM14.5,13.5h2v-3h-2v3z";
   function icon(n, px) { return '<svg width="' + px + '" height="' + px + '" viewBox="0 0 24 24"><path d="' + IC[n] + '"/></svg>'; }
   var H = { r: 0, c: 0, rows: [] };
+  /** what waits to be gone on with on this side: the last film, or the last series and its episode; null when nothing does */
+  function onward(c) { var cut = Date.now() - (c === "e" ? 30 : 15) * 86400000; return places().filter(function (y) { return String(y.k).charAt(0) === c && !y.fin && !(Number(y.at) && Number(y.at) < cut); })[0] || null; }
+  /** (owner, 30 Dec 2026: "keep Home as it looks, but you can make it better"): the same tiles, each says what waits behind it */
   function drawHome() {
     var L = 324, big = 376, gap = 72, first = (flat(st.name) || "").split(" ")[0], h = new Date().getHours();
     S.hello.textContent = (h >= 5 && h < 12 ? "Good morning" : h >= 12 && h < 17 ? "Good afternoon" : h >= 17 && h < 22 ? "Good evening" : "Good night") + (first.length > 1 && first.length <= 20 ? ", " + first : "");
     S.hfoot.textContent = "Version " + VER + "   \u00B7   Playlist " + pn() + "   \u00B7   Device " + pretty(code());
-    var last = LS.get("last_" + pn() + "_n") || "";
+    var last = LS.get("last_" + pn() + "_n") || "", film = H.m = onward("m"), ser = H.s = onward("e"), low = last || film || ser ? 70 : 92;
+    /** the lines of a film or a series: [its name, how much is left, how far it is (0-1)] */
+    function lines(y) {
+      if (!y) return ["", "", 0]; var p = Number(y.pos) || 0, d = Number(y.dur) || 0, e = / \u00B7 S(\d+) E(\d+)\s*$/.exec(y.t || ""), l = p > 0 ? d > p ? mins(d - p) + " left" : mins(p) + " watched" : e ? "Next episode" : "";
+      return [esc(title(String(y.t).split(" \u00B7 S")[0])), (e ? "S" + e[1] + " E" + e[2] + (l ? "  \u00B7  " : "") : "") + l, p > 0 && d ? clamp(p / d, .03, 1) : 0];
+    }
     H.rows = [
-      [["live", "Live TV", last], ["movies", "Movies", ""], ["series", "Series", ""]],
+      [["live", "Live TV", last ? [nice(last), "", 0] : lines(null)], ["movies", "Movies", lines(film)], ["series", "Series", lines(ser)]],
       [["star", "Favorites", ""], ["guide", "TV Guide", ""], ["sports", "Sports today", ""]],
       [["search", "Search", ""], ["list", "Playlists", ""], ["reload", "Reload", ""], ["epg", "Update EPG", ""], ["gear", "Settings", ""]]
     ];
     var o = "", y = 216;
     H.rows.forEach(function (row, r) {
       row.forEach(function (t, c) {
-        var w, x, hh;
+        var w, x, hh, q = t[2];
         if (r === 0) { w = big; hh = big; x = L + c * (big + gap); }
         else if (r === 1) { w = big; hh = 128; x = L + c * (big + gap); }
         else { w = 234; hh = 136; x = L + c * (234 + 25.5); }
         o += '<div class="tile" data-r="' + r + '" data-c="' + c + '" style="left:' + x + "px;top:" + y + "px;width:" + w + "px;height:" + hh + "px;border-radius:" + (r ? 28 : 36) + 'px">';
-        if (r === 0) o += '<div style="height:92px"></div>' + icon(t[0], 120) + '<div class="t" style="font-size:38px;margin-top:22px">' + t[1] + '</div><div class="sub" dir="auto">' + (t[2] ? nice(t[2]) : "") + "</div>";
-        else if (r === 1) o += '<div style="display:flex;align-items:center;justify-content:center;height:124px">' + icon(t[0], 56).replace("<svg", '<svg style="margin:0 24px 0 0"') + '<div class="t" style="font-size:34px">' + t[1] + "</div></div>";
+        if (r === 0) o += '<div style="height:' + low + 'px"></div>' + icon(t[0], 120) + '<div class="t" style="font-size:38px;margin-top:' + (low === 92 ? 22 : 14) + 'px">' + t[1] + '</div><div class="sub" style="margin-top:6px" dir="auto">' + q[0] + '</div><div class="sub s2" dir="auto">' + esc(q[1]) + "</div>" + (q[2] ? '<div class="hb"><i style="width:' + q[2] * 100 + '%"></i></div>' : "");
+        else if (r === 1) o += '<div class="in2">' + icon(t[0], 56) + '<div class="c2"><div class="t">' + t[1] + '</div><div class="sub" dir="auto"></div></div></div>';
         else o += '<div style="height:22px"></div>' + icon(t[0], 44) + '<div class="t" style="font-size:27px;margin-top:10px">' + t[1] + "</div>";
         o += "</div>";
       });
       y += r === 0 ? big + 60 : 128 + 52;
     });
-    S.tiles.innerHTML = o; setTimeout(homeNow, 0); H.r = clamp(H.r, 0, 2); H.c = clamp(H.c, 0, H.rows[H.r].length - 1); litHome();
+    S.tiles.innerHTML = o; S.htip.textContent = film || ser ? "Hold OK on Movies or Series:  goes on where you stopped" : ""; homeRow(); setTimeout(homeNow, 0); H.r = clamp(H.r, 0, 2); H.c = clamp(H.c, 0, H.rows[H.r].length - 1); litHome();
   }
+  /** the second row: how many favorites, the next reminder, the match that is on or comes next */
+  function homeRow() {
+    var t = S.tiles.children, n, r, now = Date.now() / 1000; if (!t[5]) return; function say(k, h) { var e = t[k].querySelector(".sub"); if (e._h !== h) { e._h = h; e.innerHTML = h; } }
+    if (st.groups) { n = favs().filter(function (i) { return !!byAny(i); }).length; H.fav = n ? n + (n > 1 ? " channels" : " channel") : ""; H.favOf = pn(); }
+    say(3, H.favOf === pn() && H.fav || ""); r = Rem.all().filter(function (x) { return x.s > now; }).sort(function (a, b) { return a.s - b.s; })[0]; say(4, r ? "\u23F0  " + fdWhen(r.s) : ""); say(5, H.day ? matchLine(H.day, now) : "");
+  }
+  /** "\u25CF Fulham - Arsenal" while it is played, "1:30 PM  \u00B7  Fulham - Arsenal" before it; of several at once how many */
+  function matchLine(l, now) {
+    var on = l.filter(function (m) { return m.s <= now && now < m.s + 6600; }), m = l.filter(function (x) { return x.s > now && x.s < now + 86400; })[0];
+    return on.length > 1 ? "<b>\u25CF</b> " + on.length + " matches on now" : on.length ? "<b>\u25CF</b> <bdi>" + esc(on[0].t) + "</bdi>" : m ? fdWhen(m.s) + "  \u00B7  <bdi>" + esc(m.t) + "</bdi>" : "";
+  }
+  /** the day's matches for that line: read when Home rests, kept twenty minutes */
+  function homeDay() {
+    if (cur !== "home" || WL.on || D.hidden || !st.lists.length || H.busy || Date.now() - keyAt < 1500) return; if (H.day && Date.now() - H.at < 1200000) { homeRow(); return; } H.busy = 1; H.at = Date.now();
+    req("GET", RAW + "today_matches_epg.xml?t=" + Math.floor(Date.now() / 600000), null, function (x) { H.busy = 0; H.day = matchesOf(x); if (cur === "home") homeRow(); }, function () { H.busy = 0; H.day = H.day || []; H.at = Date.now() - 900000; }, 20000, true);
+  }
+  setInterval(homeDay, 4000);
   /** what is on now on the channel that was on, and how far it is (as on Android) */
   function homeNow() {
-    var c = st.groups && byAny(Number(LS.get("last_" + pn()))); if (!c || !(c.id > 0)) return;
-    guide(c, function (l) { var i = nowOf(l), t = S.tiles.children[0], e, now = Date.now() / 1000; if (i < 0 || !t || cur !== "home") return; e = t.querySelector(".hb"); if (!e) { e = el("div", "hb", t); el("i", "", e); } e.firstChild.style.width = clamp((now - l[i].s) / (l[i].e - l[i].s) * 100, 0, 100) + "%"; e = t.querySelector(".s2") || el("div", "sub s2", t); e.setAttribute("dir", "auto"); e.textContent = text(l[i], "a"); });
+    homeRow(); var c = st.groups && byAny(Number(LS.get("last_" + pn()))); if (!c || !(c.id > 0)) return;
+    guide(c, function (l) { var i = nowOf(l), t = S.tiles.children[0], e, now = Date.now() / 1000; if (i < 0 || !t || cur !== "home") return; e = t.querySelector(".hb"); if (!e) { e = el("div", "hb", t); el("i", "", e); } e.firstChild.style.width = clamp((now - l[i].s) / (l[i].e - l[i].s) * 100, 0, 100) + "%"; t.querySelector(".s2").textContent = text(l[i], "a"); });
+  }
+  /** hold OK on Home: the film or the series goes on at once, Live TV shows the last channels */
+  function homeHold(n) {
+    var a, y = n === "movies" ? H.m : n === "series" ? H.s : null; if (y) { resume(y, false, "home"); return true; } if (n !== "live" || !st.groups) return false;
+    a = hist().map(byAny).filter(function (c) { return !!c && !Pin.locked(homeOf(c)); }).slice(0, 9); if (!a.length) return false;
+    menu("Last channels", a.map(function (c) { return { t: c.name, h: nice(c.name), c: c }; }), function (m) { menuOff(); tune(m.c.id); }, 0); return true;
   }
   function updateEpg() { G.got = {}; G.map = {}; G.n = 0; var a = [], seen = {}, left, g = homeOf({ id: Number(LS.get("last_" + pn())) }); toast("Updating the guide\u2026", 30000); load(function () { favs().map(byAny).concat(g && g.id !== "all" ? g.ch : []).forEach(function (c) { if (c && c.id > 0 && !seen[c.id] && a.length < 150) { seen[c.id] = 1; a.push(c); } }); left = a.length; if (!left) { toast("The guide is read again as you open the channels"); return; } a.forEach(function (c) { guide(c, function () { left--; if (cur !== "home") return; if (left) { if (left % 10 === 0) toast("Updating the guide\u2026  " + (a.length - left) + " / " + a.length, 30000); } else { toast("The guide is updated  \u00B7  " + a.length + " channels"); homeNow(); } }); }); }, function (e) { toast("Could not load the channels: " + e); }); }
   function litHome() { var a = S.tiles.children; for (var i = 0; i < a.length; i++) on(a[i], "sel", Number(a[i].getAttribute("data-r")) === H.r && Number(a[i].getAttribute("data-c")) === H.c); }
@@ -1135,8 +1204,8 @@
       n = clamp(H.r + (k === "up" ? -1 : 1), 0, 2); if (n === H.r) return;
       H.c = clamp(Math.round((H.c + .5) / row.length * H.rows[n].length - .5), 0, H.rows[n].length - 1); H.r = n; litHome();
     }
-    else if (k === "ok") {
-      n = row[H.c][0];
+    else if (k === "ok" || k === "hold") {
+      n = row[H.c][0]; if (k === "hold" && homeHold(n)) return;
       if (n === "live") openLive(); else if (n === "movies") openVod(false); else if (n === "series") openVod(true);
       else if (n === "star") favorites(); else if (n === "guide") openGuide(); else if (n === "epg") updateEpg(); else if (n === "sports") openMatches(); else if (n === "search") openFind();
       else if (n === "list") playlists(); else if (n === "reload") reload(); else openSet();
@@ -1166,7 +1235,7 @@
   }
 
   // ------------------------------------------------------------------ Settings (owner, 27 Dec 2026: "why is there no settings at all?")
-  function sw(k) { var v = LS.get("set_" + k); return v === "1" || v == null && (k === "clock" || k === "wsnd" || k === "autoq" || k === "mvglide"); }   // the clock is on by itself, as on Android
+  function sw(k) { var v = LS.get("set_" + k); return v === "1" || v == null && (k === "clock" || k === "wsnd" || k === "autoq" || k === "mvglide" || k === "autonext" || k === "askgo"); }   // the clock is on by itself, as on Android
   var Z = { nav: null, list: null, s: 0, zone: "nav", last: {}, a: [] };
   function turn(k) { LS.set("set_" + k, sw(k) ? "0" : "1"); drawSet(); clocks(); }
   function count(c) { var n = 0, w = "done_" + pn() + "_" + c; for (var i = 0; i < localStorage.length; i++) if (localStorage.key(i).indexOf(w) === 0) n++; return n; }
@@ -1176,7 +1245,7 @@
   function clearDone(c, what) { wipe("done_" + pn() + "_" + c); setPlaces(places().filter(function (y) { return !(y.fin && String(y.k).charAt(0) === c); })); toast(what + " cleared"); }
   function clearGo(c) { places().forEach(function (y) { if (!c || String(y.k).charAt(0) === c) LS.del("pos_" + pn() + "_" + y.k); }); setPlaces(places().filter(function (y) { return c && String(y.k).charAt(0) !== c; })); toast("Continue watching cleared"); }
   function cap(t) { return t ? t.charAt(0).toUpperCase() + t.slice(1) : "\u2014"; }
-  function hour(m) { var h = Math.floor(m / 60); return (h % 12 || 12) + ":" + two(m % 60) + (h < 12 ? " AM" : " PM"); }
+  function hour(m) { var h = Math.floor(m / 60); return (H24 ? two(h) : h % 12 || 12) + ":" + two(m % 60) + (H24 ? "" : h < 12 ? " AM" : " PM"); }
   var DIMS = [0, 10, 20, 30, 40, 50, 60, 70, 80], WARM = [0, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55], PIC = ["Normal", "Full", "Auto"];
   function num(k, d) { var v = LS.get("set_" + k); return v == null ? d : Number(v); }
   function nightNow() { if (!sw("night")) return false; var d = new Date(), m = d.getHours() * 60 + d.getMinutes(), a = num("from", 1320), b = num("to", 360); return a === b ? false : a < b ? m >= a && m < b : m >= a || m < b; }
@@ -1184,6 +1253,11 @@
   function dim() { var n = nightNow(), d = n ? num("night_dim", 50) : num("dim", 0), w = n ? num("night_warm", 25) : num("warm", 0); S.dim.style.visibility = d ? "visible" : "hidden"; S.dim.style.opacity = d / 100; S.warm.style.visibility = w ? "visible" : "hidden"; S.warm.style.opacity = w * .006; }
   function choose(title, a, now, set) { menu(title, a.map(function (x) { return { t: x[1], v: x[0], on: x[0] === now }; }), function (m) { set(m.v); menuOff(); dim(); drawSet(); }); }
   function zone() { var z = ""; try { z = W.Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) { } if (z) return z; var o = -new Date().getTimezoneOffset(); return "UTC" + (o < 0 ? "-" : "+") + Math.floor(Math.abs(o) / 60) + (o % 60 ? ":" + two(Math.abs(o) % 60) : ""); }
+  /** what the app opens on: "home", "live", or "last" (the channel that was on, full screen; before 1.17 a switch of its own) */
+  function startOn() { return LS.get("set_start") || (sw("open_last") ? "last" : "home"); }
+  function opens(back) { var t = startOn(); if (t === "last" && LS.get("last_" + pn())) { L.auto = 1; openLive(); return true; } welcome(); if (t === "live" && WL.on) WL.then = openLive; else if (t === "live") openLive(); return false; }
+  function pickRow(title, k, a, d, then) { var v = LS.get("set_" + k) || d; return [title, (a.filter(function (x) { return x[0] === v; })[0] || a[0])[1], function () { choose(title, a, v, function (n) { LS.set("set_" + k, n); if (then) then(n); }); }]; }
+  var SIZES = [["38", "Small"], ["48", "Normal"], ["60", "Large"], ["74", "Very large"]], COLORS = [["white", "White"], ["yellow", "Yellow"]], BACKS = [["soft", "Soft"], ["black", "Black"], ["none", "None"]], BUFS = [["0", "Automatic"], ["3", "Short  \u00B7  channels open quicker"], ["8", "Long  \u00B7  for a slow connection"], ["15", "Very long"]], FORMS = [["auto", "Automatic"], ["hls", "HLS  (m3u8)"], ["ts", "MPEG-TS  (ts)"]], STARTS = [["home", "Home"], ["live", "Live TV"], ["last", "The last channel, full screen"]];
   function setRows() {
     var ends = st.ends ? new Date(st.ends) : null, mon = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], dm = count("m"), de = count("e"), gm = started("m"), ge = started("e"), n = nightNow(), pct = function (a) { return a.map(function (x) { return [x, x ? x + " %" : "Off"]; }); };
     return [["Account", [
@@ -1192,23 +1266,31 @@
       ["Subscription ends", ends ? ends.getDate() + " " + mon[ends.getMonth()] + " " + ends.getFullYear() : "\u2014"],
       ["Reload channels", "Get the newest lists now", reload]]],
     ["Live TV", [
-      ["Start on the last channel", "The app opens on the channel that was on, full screen", function () { turn("open_last"); }, sw("open_last")],
+      ["The app opens on", STARTS.filter(function (x) { return x[0] === startOn(); })[0][1], function () { choose("The app opens on", STARTS, startOn(), function (v) { LS.set("set_start", v); }); }],
       ["Channel change with \u25B2 / \u25BC", sw("zap_invert") ? "\u25B2 previous  \u00B7  \u25BC next" : "\u25B2 next  \u00B7  \u25BC previous", function () { turn("zap_invert"); }],
       ["Clock on the picture", "In the corner while a channel is full screen", function () { turn("clock"); }, sw("clock")],
       ["Where the clock stands", SPOT.filter(function (x) { return x[0] === spot(); })[0][1], function () { choose("Where the clock stands", SPOT, spot(), function (v) { LS.set("set_clock_at", v); LS.set("set_clock", "1"); corner(); }); }],
       ["Arrange groups and channels", Arr.any() ? "Your own order  \u00B7  hidden by you: groups " + Object.keys(Arr.hg || {}).length + ", channels " + Object.keys(Arr.hc || {}).length : "Live TV, Movies and Series: move or hide groups and channels; the provider's new ones are in Hidden", openArr],
-      ["Reminders", Rem.all().length ? Rem.all().length + " set" : "None  \u00B7  the TV Guide: OK on a coming programme", Rem.all().length ? remRows : null]].concat(MV.can() ? [["Smooth Multiview", "The channel goes on and the pictures glide to their size  \u00B7  Off: the channels start again", function () { MV.slow = 0; turn("mvglide"); }, sw("mvglide")]] : [])],
+      ["Reminders", Rem.all().length ? Rem.all().length + " set" : "None  \u00B7  the TV Guide: OK on a coming programme", Rem.all().length ? remRows : null],
+      ["How channels are opened", (LS.get("set_fmt") === "hls" ? "HLS" : LS.get("set_fmt") === "ts" ? "MPEG-TS" : "Automatic: the quickest way") + "   \u00B7   " + Zap.text(), function () { choose("How channels are opened", FORMS, LS.get("set_fmt") || "auto", function (v) { LS.set("set_fmt", v); }); }],
+      ["Loaded before it starts", Number(LS.get("set_buf")) ? LS.get("set_buf") + " seconds" : "Automatic  \u00B7  now " + Zap.buf() + " seconds, more when a channel stops often", function () { choose("Loaded before it starts", BUFS, LS.get("set_buf") || "0", function (v) { LS.set("set_buf", v); }); }]].concat(MV.can() ? [["Smooth Multiview", "The channel goes on and the pictures glide to their size  \u00B7  Off: the channels start again", function () { MV.slow = 0; turn("mvglide"); }, sw("mvglide")]] : [])],
     ["Movies and Series", [
+      ["Play the next episode by itself", "Ten seconds after an episode ends", function () { turn("autonext"); }, sw("autonext")],
+      ["Ask before resuming", "Resume or start over  \u00B7  Off: it goes on at once", function () { turn("askgo"); }, sw("askgo")],
       ["Clear Continue watching", gm + ge ? gm + " movies  \u00B7  " + ge + " series" : "Nothing started", gm + ge ? function () { menu("Clear Continue watching", [{ t: "Movies  (" + gm + ")", c: "m" }, { t: "Series  (" + ge + ")", c: "e" }, { t: "Both", c: "" }, { t: "Cancel" }], function (m) { menuOff(); if (m.c != null) { clearGo(m.c); Sync.soon(2000); drawSet(); } }, 3); } : null],
       ["Clear watched movies", dm ? dm + " watched to the end  \u00B7  their \u2713 goes" : "None watched to the end", dm ? function () { sure("Clear watched movies?", function () { clearDone("m", "Watched movies"); }); } : null],
       ["Clear watched episodes", de ? de + " watched to the end  \u00B7  their \u2713 goes" : "None watched to the end", de ? function () { sure("Clear watched episodes?", function () { clearDone("e", "Watched episodes"); }); } : null]]],
     ["Picture", [
       ["Picture size", PIC[Player.mode()], function () { choose("Picture size", [[0, "Normal"], [1, "Full"], [2, "Auto"]], Player.mode(), function (v) { Player.mode(v); }); }],
+      pickRow("Subtitle size", "subsize", SIZES, "48", function () { subLook(true); }), pickRow("Subtitle color", "subcolor", COLORS, "white", function () { subLook(true); }), pickRow("Subtitle background", "subbg", BACKS, "soft", function () { subLook(true); }),
+      ["Motion", (LS.get("set_motion") === "light" ? "Light" : LS.get("fly_off") === "1" ? "Light, by itself: this TV draws it slowly" : "Full") + (Fly.text() ? "   \u00B7   " + Fly.text() : ""), function () { choose("Motion", [["full", "Full"], ["light", "Light  \u00B7  for older TVs"]], Fly.lite() ? "light" : "full", function (v) { LS.set("set_motion", v); LS.del("fly_off"); Fly.fps = []; on(D.body, "lite", Fly.lite()); }); }],
       ["Night mode", (n ? num("night_dim", 50) : num("dim", 0)) ? "The picture " + (n ? num("night_dim", 50) : num("dim", 0)) + " % darker" + (n ? "  \u00B7  by the clock" : "") : "Off", function () { var k = n ? "night_dim" : "dim"; choose("Darker picture", pct(DIMS), num(k, n ? 50 : 0), function (v) { LS.set("set_" + k, v); }); }],
       ["Eye comfort", (n ? num("night_warm", 25) : num("warm", 0)) ? "Warmer picture  \u00B7  " + (n ? num("night_warm", 25) : num("warm", 0)) + " %" : "Off", function () { var k = n ? "night_warm" : "warm"; choose("Warmer picture", pct(WARM), num(k, n ? 25 : 0), function (v) { LS.set("set_" + k, v); }); }],
       ["Night mode at a set time", "Every day  " + hour(num("from", 1320)) + " \u2013 " + hour(num("to", 360)), function () { turn("night"); dim(); }, sw("night")]].concat(sw("night") ? [
       ["Night mode starts", hour(num("from", 1320)), function () { hours("Night mode starts", "from", 1320); }], ["Night mode ends", hour(num("to", 360)), function () { hours("Night mode ends", "to", 360); }]] : [])],
     ["General", [
+      ["Test the connection", "Is it the internet or the provider: the speed of both", netTest],
+      ["Clock", H24 ? "24 hours" : "12 hours", function () { LS.set("set_h24", H24 ? "0" : "1"); H24 = !H24; drawSet(); clocks(); }],
       ["PIN lock", Pin.on() ? "On  \u00B7  adult groups are locked" : "Off", pinRow]].concat(Pin.on() ? [["Lock or unlock groups", Pin.list().length + " chosen by you", lockRows]] : []).concat([
       ["Lower the quality when the connection is slow", sw("autoq") ? "4K \u2192 FHD \u2192 HD by itself after repeated waits, and back" : "Off", function () { turn("autoq"); }, sw("autoq")],
       ["Back up now", "Favorites, your order, reminders and settings  \u00B7  " + (Number(LS.get("kept_t")) ? "last " + hma(Number(LS.get("kept_t")) / 1000) + " " + new Date(Number(LS.get("kept_t"))).toDateString().slice(4, 10) : "not yet") + "  \u00B7  daily by itself", function () { toast("Saving\u2026", 20000); Keep.save(function (e) { toast(e ? "Could not save: " + e : "Saved"); drawSet(); }); }],
@@ -1224,10 +1306,29 @@
       ["Longest stops", Stall.text(), null],
       ["This TV", (tv.model || "Samsung") + "   \u00B7   Tizen " + (tv.v || "\u2014") + "   \u00B7   app " + ((W.SAUDI_APP || {}).v || "\u2014") + ((W.SAUDI_APP || {}).from === "app" ? "   \u00B7   the site was not reached, own copy" : "")]]]];
   }
+  /** how quickly a file comes: megabits a second (0 = nothing came), at most eight seconds and twenty-five megabytes */
+  function speed(u, cb) {
+    var x = new XMLHttpRequest(), t1 = 0, last = 0, n0 = 0, n = 0, over = 0, t; function end() { if (over) return; over = 1; clearTimeout(t); try { x.abort(); } catch (e) { } var s = (last - t1) / 1000; cb(n - n0 > 200000 && s > .02 ? (n - n0) * 8 / 1e6 / s : n > 0 && s <= .02 ? 100 : 0); }
+    try { x.open("GET", u, true); x.responseType = "arraybuffer"; x.onprogress = function (e) { last = Date.now(); n = e.loaded; if (!t1) { t1 = last; n0 = n; } if (n > 2.4e7) end(); }; x.onload = x.onerror = end; t = setTimeout(end, 8000); x.send(); } catch (e) { end(); }
+  }
+  /** (owner, 30 Dec 2026): when a channel stops, is it the internet or the provider? First the line of this TV, then a film of the provider */
+  function netTest() {
+    if (netTest.on) return; netTest.on = 1; var net = 0, tried = 0; toast("Testing the internet of this TV\u2026", 30000);
+    function mb(v) { return v ? (v < 10 ? v.toFixed(1) : Math.round(v)) + " Mbps" : ""; }
+    function say(pro) {
+      netTest.on = 0; S.toast.style.visibility = "hidden"; if (cur !== "set") return; var a = [{ t: "Internet of this TV:  " + (mb(net) || "none") }, { t: "From the provider:  " + (mb(pro) || "not answering") }], low = Math.min(net, pro);
+      a.push({ t: !net ? "Check the internet of this TV" : !pro ? "The internet works, the provider does not answer" : low >= 25 ? "Good for 4K" : low >= 10 ? "Good for Full HD" : net >= 20 && pro < net / 2 ? "The internet is good, the provider is slow now" : net < 10 ? "The internet is slow: choose HD or SD channels" : "Good for HD", on: 1 }); menu("Connection", a, menuOff, 2);
+    }
+    function film(l) { var x = l[tried]; if (!x || tried++ > 1) { say(0); return; } speed((Lib.direct() || st.pl.server) + "/movie/" + encodeURIComponent(st.pl.user) + "/" + encodeURIComponent(st.pl.pass) + "/" + x.id + "." + (x.ext || "mp4"), function (v) { if (v) say(v); else film(l); }); }
+    speed(T.speed || "https://speed.cloudflare.com/__down?bytes=25000000&t=" + Date.now(), function (v) {
+      net = v; if (cur !== "set") { netTest.on = 0; S.toast.style.visibility = "hidden"; return; } if (!net) { say(0); return; } toast("Testing the provider\u2026", 30000);
+      Lib.cats(false, function (a) { if (!a.length) { say(0); return; } Lib.list(false, a[0].id, function (l) { film(l); }, function () { say(0); }); }, function () { say(0); });
+    });
+  }
   function remRows() { menu("Reminders  \u00B7  OK takes one off", Rem.all().sort(function (a, b) { return a.s - b.s; }).map(function (r) { return { t: fdWhen(r.s) + "   " + r.t, r: r }; }), function (m) { Rem.drop(m.r); toast("Reminder removed"); drawSet(); if (Rem.all().length) remRows(); else menuOff(); }, 0); }
   function hours(title, k, d) { var a = [], i; for (i = 0; i < 24; i++) a.push([i * 60, hour(i * 60)]); choose(title, a, num(k, d), function (v) { LS.set("set_" + k, v); }); }
   function help() {
-    menu("The remote", [["OK", "play \u00B7 full screen"], ["OK again", "what is on, last channels"], ["Hold OK", "\u2605 favorite \u00B7 the options"], ["\u25B2 \u25BC", "next / previous channel"], ["\u25C4", "the channels"], ["\u25BA", "the channel's guide"], ["0 \u2013 9", "a channel by its number"], ["CH + / \u2013", "a page in the lists"], ["Back", "one step back"]].map(function (x) { return { h: "<b>" + x[0] + "</b>&nbsp;&nbsp; " + x[1] }; }), menuOff, 0);
+    menu("The remote", [["OK", "play \u00B7 full screen"], ["OK again", "what is on, last channels"], ["Hold OK", "\u2605 favorite \u00B7 the options"], ["Hold OK on Home", "goes on where you stopped"], ["\u25B2 \u25BC", "next / previous channel"], ["\u25C4", "the channels"], ["\u25BA", "the channel's guide"], ["0 \u2013 9", "a channel by its number"], ["CH + / \u2013", "a page in the lists"], ["Back", "one step back"]].map(function (x) { return { h: "<b>" + x[0] + "</b>&nbsp;&nbsp; " + x[1] }; }), menuOff, 0);
   }
   function openSet() {
     Player.stop(); Now.stop(); show("set"); Z.zone = "nav"; S.zsub.textContent = "Device " + pretty(code()) + "   \u00B7   " + VER;
@@ -1556,22 +1657,25 @@
   /** t: a text, or {h: html} for the reason why nothing plays */
   function pmsg(t) { var h = t ? t.h ? '<span class="why">' + t.h + "</span>" : "<span>" + esc(t) + "</span>" : ""; S.pmsg.innerHTML = L.full ? "" : h; S.fmsg.innerHTML = L.full ? h : ""; L.note = t; }
   function playLive(c, again) {
-    if (again) Why.halt(); else Why.clear(); subOff(); L.playing = c; L.tries = liveUrls(c); L.ti = 0; if (!again) L.again = 0; L.ok = false;
+    if (again) Why.halt(); else Why.clear(); subOff(); L.playing = c; clearTimeout(L.rw); L.rw = 0; L.tries = liveUrls(c, null, true); L.ti = 0; if (!again) L.again = 0; L.ok = false;
     if (!L.pg || L.pg.id === "found" || !L.pg.ch.some(function (y) { return y.id === c.id; })) L.pg = homeOf(c);   // found by a search: its own group is the one to come back to
     if (c.id > 0) { LS.set("last_" + pn(), String(c.id)); LS.set("last_" + pn() + "_n", c.name); if (L.pg) LS.set("pgroup_" + pn(), L.pg.id); } if (!again && !(Pin.on() && L.pg && (Pin.adult(L.pg.name) || Pin.list().indexOf(String(L.pg.id)) >= 0))) seen(c);
-    pmsg("Loading\u2026"); Player.open(L.tries[0], 0, true); cover(c); Now.say("live", c.name); if (cur === "live") L.list.draw(); if (L.full) band(c);
+    pmsg("Loading\u2026"); openWay(); cover(c); Now.say("live", c.name); if (cur === "live") L.list.draw(); if (L.full) band(c);
   }
+  /** the way the channel is tried now; one that was never tried must be quick */
+  function openWay() { var w = L.tries.w && L.tries.w[L.ti]; L.t0 = Date.now(); Player.open(L.tries[L.ti], 0, true); if (w && L.ti < L.tries.length - 1 && Zap.fine && Zap.fresh(w)) Player.hurry(Zap.WAIT); }
   function liveEvent(e, d, t) {
     if (cur !== "live" || !L.playing) return;
     if (e === "sub") { sub(d, t); return; }
-    if (e === "time" || e === "go") { if (e === "time" && !L.ok) { L.ok = true; Why.clear(); L.again = 0; L.heard = 0; clearTimeout(L.ht); L.ht = setTimeout(function () { L.heard = 1; }, 8000); wayWorked(L.playing, L.ti); pickTracks(false); } if (L.ok || e === "go") pmsg(""); }
-    else if (e === "wait") { if (L.ok) { pmsg("Loading\u2026"); if (L.heard) Slow.wait(); } }
+    if (e === "time" || e === "go") { if (e === "time" && !L.ok) { L.ok = true; Why.clear(); L.again = 0; L.heard = 0; clearTimeout(L.ht); L.ht = setTimeout(function () { L.heard = 1; }, 8000); if (L.tries.w && L.t0) { Zap.note(L.tries.w, L.ti, Date.now() - L.t0); L.t0 = 0; } pickTracks(false); } if (L.ok || e === "go") pmsg(""); }
+    else if (e === "wait") { if (L.ok) { pmsg("Loading\u2026"); if (L.heard) { if (L.tries.w) Zap.stop(); Slow.wait(); } } }
     else if (e === "error" || e === "end") {
-      L.why = d || "stopped"; var c = L.playing;
-      if (L.ok) { if (L.again++ < 5) { pmsg("Reconnecting\u2026"); L.ok = false; setTimeout(function () { if (L.playing === c && cur === "live") Player.open(L.tries[L.ti], 0, true); }, 1200); return; } }
-      else if (++L.ti < L.tries.length) { pmsg("Trying another way\u2026"); setTimeout(function () { if (L.playing === c && cur === "live") Player.open(L.tries[L.ti], 0, true); }, 300); return; }
+      // the TV says it twice (an error, and that the stream ended): the first word counts, and the channel is opened once
+      if (L.rw) return; L.why = d || "stopped"; var c = L.playing, once = function (ms) { L.rw = setTimeout(function () { L.rw = 0; if (L.playing === c && cur === "live" && L.tries[L.ti]) openWay(); }, ms); };
+      if (L.ok) { if (L.again++ < 5) { pmsg("Reconnecting\u2026"); L.ok = false; once(1200); return; } }
+      else if (++L.ti < L.tries.length) { pmsg("Trying another way\u2026"); once(300); return; }
       Player.stop(); Now.stop();
-      Why.start({ u: L.tries[0].replace(/^sound:/, ""), d: L.why, live: 1, own: !!c.url, still: function () { return cur === "live" && L.playing === c && Player.state() === "none"; }, put: function (h) { pmsg({ h: h }); }, go: function () { playLive(c, true); } });
+      Why.start({ u: L.tries.w ? Zap.url(st.pl, c.id, "rh") : L.tries[0].replace(/^sound:/, ""), d: L.why, live: 1, own: !!c.url, still: function () { return cur === "live" && L.playing === c && Player.state() === "none"; }, put: function (h) { pmsg({ h: h }); }, go: function () { playLive(c, true); } });
     }
   }
   function full(yes) {
@@ -1756,9 +1860,9 @@
   var V = { series: false, cl: null, cats: {}, items: {}, focus: "cats", grid: [], sel: 0, top: 0, cells: [] }, COLS = 6, GH = 392;
   function vkey() { return pn() + (V.series ? "_s" : "_m"); }
   function openVod(series) {
-    V.series = series; Player.stop(); Now.stop(); show("vod"); S.vhead.textContent = series ? "Series" : "Movies"; S.vname.textContent = ""; V.focus = "cats"; V.grid = []; V.cat = null; drawGrid(); vmsg("Loading\u2026"); hint();
+    V.series = series; Player.stop(); Now.stop(); show("vod"); S.vhead.textContent = series ? "Series" : "Movies"; S.vname.textContent = ""; V.focus = "cats"; V.grid = []; V.cat = null; drawGrid(); hint();
     if (!V.cl) V.cl = new List(S.cbox, 86, 10, mkRow, function (e, it) { on(e, "act", V.cat && it.id === V.cat.id); e.lg.style.display = "none"; if (e._n !== it.name) { e._n = it.name; e.nm.innerHTML = nice(it.name); e.nm.setAttribute("dir", way(it.name)); } }, 1);
-    V.cl.set([], 0); var k = vkey();
+    V.cl.set([], 0); vmsg("Loading\u2026"); var k = vkey();
     function row(a) { return [{ id: "find", name: "\uD83D\uDD0D  Search" }, { id: "go", name: "Continue watching" }, { id: "fav", name: "\u2605  Favorites" }].concat(Arr.vod(series, a)); }
     /** the provider changed its groups while they were being looked at: the same one stays lit */
     function changed(a) { if (cur !== "vod" || k !== vkey() || !V.cat) return; var l = row(a), s = -1, w = (V.cl.at() || {}).id; l.forEach(function (c, i) { if (c.id === w) s = i; }); if (s >= 0) V.cl.set(l, s); }
@@ -1796,7 +1900,14 @@
     vmsg(V.grid.length ? "" : V.cat.id === "go" ? "Nothing yet" : "No favorites yet  \u2014  hold OK on a poster");
     if (!V.grid.length && V.focus === "grid") toCats(); else drawGrid();
   }
-  function vmsg(t) { S.vmsg.textContent = t || ""; }
+  function vmsg(t) { var w = t === "Loading\u2026"; S.vmsg.textContent = w ? "" : t || ""; grey(S.gsk, w, skGrid); grey(S.csk, w && !(V.cl && V.cl.items.length), skList); }
+  /** the places of what is coming, grey, instead of a word */
+  function grey(box, yes, make) { if (yes && !box.firstChild) box.innerHTML = make(); on(box, "on", yes); }
+  function skAt(x, y, w, h) { return '<i class="sk" style="left:' + x + "px;top:" + y + "px;width:" + w + "px;height:" + h + 'px"></i>'; }
+  function skGrid() { var h = "", i, x, y; for (i = 0; i < COLS * 2; i++) { x = 12 + i % COLS * 224; y = 12 + Math.floor(i / COLS) * GH; h += skAt(x, y, 204, 306) + skAt(x + 20, y + 320, 164, 18); } return h; }
+  function skList() { var h = "", i; for (i = 0; i < 10; i++) h += skAt(0, 86 * i, 480, 76); return h; }
+  function skRow() { var h = skAt(88, 8, 210, 30), i; for (i = 0; i < 4; i++) h += skAt(88 + CW * i, 58, 400, 225); return '<div class="skb on">' + h + "</div>"; }
+  var SKP = '<div class="skb on"><i class="sk" style="width:100%"></i><i class="sk" style="width:92%"></i><i class="sk" style="width:58%"></i></div>';
   function movieRow(x) { return { id: Number(x.stream_id), n: x.name, p: x.stream_icon || "", at: Number(x.added) || 0, ext: x.container_extension || "mp4", r: x.rating || "", y: x.year || "" }; }
   function seriesRow(x) { return { id: Number(x.series_id), n: x.name, p: x.cover || "", at: Number(x.last_modified) || 0, y: x.releaseDate || x.release_date || "", r: x.rating || "", plot: x.plot || "", s: 1 }; }
   function pickCat(c) {
@@ -1897,17 +2008,17 @@
     else if (k === "hold" || k === "yellow" || k === "tools") { var x = V.grid[s]; if (x.k) placeMenu(x.y); else { flipV(V.series, x); relist(); } return; } else if (k === "exit") { home(); return; } else if (k === "search") { findVod(); return; }
     V.sel = s; drawGrid();
   }
-  /** Continue watching: goes on at once, on the page of its film or series */
-  function resume(y, fresh) {
-    var k = String(y.k), id = Number(k.slice(1)), from = fresh ? 0 : at(k) || Number(y.pos) || 0, s = Number(y.s) || 0;
-    if (k.charAt(0) === "m") { openInfo({ id: id, n: y.t, p: y.p, ext: extOf(y.u) }); play(from); return; }
-    if (!s) { film({ k: k, id: id, ext: extOf(y.u), t: y.t, n: title(y.t), p: y.p, kind: "series", back: "vod" }, from); return; }
-    openInfo({ id: s, n: String(y.t).split(" \u00B7 S")[0], p: y.p, s: 1 }, "vod", function () {
+  /** Continue watching: goes on at once, on the page of its film or series; "back": where that page leads back to */
+  function resume(y, fresh, back) {
+    var k = String(y.k), id = Number(k.slice(1)), from = fresh ? 0 : at(k) || Number(y.pos) || 0, s = Number(y.s) || 0, now = back === "home";
+    if (k.charAt(0) === "m") { openInfo({ id: id, n: y.t, p: y.p, ext: extOf(y.u) }, back); play(from, now); return; }
+    if (!s) { film({ k: k, id: id, ext: extOf(y.u), t: y.t, n: title(y.t), p: y.p, kind: "series", back: back || "vod" }, from, now); return; }
+    openInfo({ id: s, n: String(y.t).split(" \u00B7 S")[0], p: y.p, s: 1 }, back || "vod", function () {
       var a = [], i, q; I.seas.forEach(function (n) { a = a.concat(I.eps[n]); });
       for (i = 0; i < a.length && !q; i++) if (a[i].id === id) q = a[i];
       if (!q) { toast("This episode is not there any more"); return; }
       if (y.fin || done(k) && !from) { for (i = a.indexOf(q) + 1; i < a.length && done("e" + a[i].id); i++) { } if (!a[i]) { toast("That was the last episode"); return; } q = a[i]; from = at("e" + q.id); }
-      onto(q); episode(q, from);
+      onto(q); episode(q, from, now);
     });
   }
   function placeMenu(y) {
@@ -1953,6 +2064,40 @@
     put: function (im, u, size) { var s = this.at(u, size); im.style.visibility = "hidden"; im._o = s !== u ? u : ""; if (u) im.src = s; else im.removeAttribute("src"); },
     /** pictures that will be needed next, fetched before they are */
     ahead: function (a, size) { var me = this; a.forEach(function (u) { u = me.at(u, size); if (!u || me.asked[u]) return; if (++me.n > 400) { me.n = 0; me.asked = {}; } me.asked[u] = 1; var i = new Image(); i.src = u; me.next.push(i); if (me.next.length > 40) me.next.shift(); }); }
+  };
+  // ---- a poster opens into its page (owner, 30 Dec 2026, from his Chestnut player): it grows from its card to its place on the page, stands
+  // there until the wide picture has come, and Back lets it shrink into its card again. A TV that draws it slowly three
+  // times stops doing it by itself; Settings > Picture > Motion turns it off
+  var Fly = {
+    x: null, p: null, n: 0, t: 0, at: 0, stay: 0, land: 0, fps: [],
+    lite: function () { return LS.get("set_motion") === "light" || LS.get("fly_off") === "1"; },
+    /** the picture of the lit card and where it is; null when there is none to see */
+    card: function () {
+      var b = S["s-" + cur], im = b && b.querySelector(".po.sel .pi img,.mc.sel img"), q, r, z; if (!im || !im.naturalWidth || im.style.visibility === "hidden") return null;
+      q = root.getBoundingClientRect(); z = q.width / 1920 || 1; r = im.getBoundingClientRect(); return r.width ? { x: (r.left - q.left) / z, y: (r.top - q.top) / z, w: r.width / z, h: r.height / z, src: im.currentSrc || im.src } : null;
+    },
+    from: function (r) { var p = this.p; return "translate3d(" + (r.x - p.x) + "px," + (r.y - p.y) + "px,0) scale(" + r.w / p.w + "," + r.h / p.h + ")"; },
+    off: function () { var m = S.fly; if (!m) return; clearTimeout(this.t); this.land = 0; m.className = ""; m.style.visibility = "hidden"; },
+    /** how many pictures a second the TV made of it */
+    gauge: function () {
+      var me = this, n = 0, t0 = 0; if (!W.requestAnimationFrame) return;
+      W.requestAnimationFrame(function f(t) { if (!t0) t0 = t; else n++; if (t - t0 < 300) { W.requestAnimationFrame(f); return; } if (D.hidden) return; me.fps.push(Math.min(60, Math.round(n * 1000 / (t - t0)))); if (me.fps.length > 5) me.fps.shift(); if (me.fps.filter(function (v) { return v < 24; }).length > 2) LS.set("fly_off", "1"); });
+    },
+    text: function () { var a = this.fps.slice().sort(function (x, y) { return x - y; }); return a.length ? a[Math.floor(a.length / 2)] + " pictures a second" : ""; },
+    open: function (x, card) {
+      var me = this, m = S.fly, p = me.p = x.s ? { x: 1500, y: 84, w: 290, h: 435 } : { x: 1340, y: 96, w: 430, h: 645 }, n = ++me.n, big, i; me.off(); me.x = x; me.stay = 1; me.at = 0; m.onload = null; if (!x.p) { m.removeAttribute("src"); return; }
+      m.style.left = p.x + "px"; m.style.top = p.y + "px"; m.style.width = p.w + "px"; m.style.height = p.h + "px"; big = Pix.at(x.p, "w500");
+      if (!card || me.lite()) { m.style.transform = "none"; m.style.opacity = 0; m.style.visibility = "inherit"; m.onload = function () { if (me.n === n && me.stay) { m.className = "fade"; m.style.opacity = 1; } }; m.src = card ? card.src : Pix.at(x.p, POSTER); }
+      else { me.gauge(); m.src = card.src; m.style.transform = me.from(card); m.style.opacity = 1; m.style.visibility = "inherit"; m.offsetWidth; m.className = "go"; m.style.transform = "none"; me.at = Date.now() + 330; }
+      if (card && card.src === big) return; i = new Image(); i.onload = function () { setTimeout(function () { if (me.n === n && me.stay && !me.land) m.src = big; }, Math.max(0, me.at - Date.now()) + 30); }; i.src = big;
+    },
+    /** the wide picture has come: the poster makes room for it */
+    gone: function () { var me = this, n = me.n, m = S.fly; me.stay = 0; setTimeout(function () { if (me.n !== n || me.land || cur !== "info") return; m.className = "fade"; m.style.opacity = 0; }, Math.max(0, me.at - Date.now())); },
+    again: function () { var m = S.fly; if (this.stay && this.x && this.x === I.x && m.getAttribute("src")) { m.style.visibility = "inherit"; m.style.transform = "none"; m.style.opacity = 1; } },
+    back: function () {
+      var me = this, m = S.fly, c = !me.lite() && me.x && me.x.p && me.x === I.x && m.getAttribute("src") && m.naturalWidth ? me.card() : null; me.n++; me.stay = 0; me.off(); if (!c) return;
+      m.style.transform = "none"; m.style.opacity = 1; m.style.visibility = "inherit"; m.offsetWidth; me.land = 1; m.className = "go back"; m.style.transform = me.from(c); me.t = setTimeout(function () { me.off(); }, 270);
+    }
   };
   // as on Android: a group opens at once from the TV's own copy and is checked with the provider behind it; the other groups
   // are read one by one while no key is pressed and nothing plays, so the next one is there before it is asked for
@@ -2060,25 +2205,26 @@
   // story, and a row of pictures for every season with how far each episode is and how much of it is left
   var I = { x: null, btns: [], b: 0, zone: "btn", seas: [], s: 0, k: {}, eps: {}, rows: [], o: null, du: null }, CW = 440, ROWH = 388, CARDS = 6;
   function openInfo(x, back, then) {
-    if (!x) return;
+    if (!x) return; var card = then || back === "home" ? null : Fly.card(); Fly.stay = 0;
     I.x = x; I.back = back || "vod"; I.b = 0; I.zone = "btn"; I.eps = {}; I.seas = []; I.s = 0; I.k = {}; I.o = null; I.rows = []; I.du = null; show("info"); on(S["s-info"], "ser", !!x.s);
-    S.ititle.textContent = title(x.n); S.ititle.setAttribute("dir", "auto"); S.icast.textContent = ""; S.iline.textContent = String(x.y || "").slice(0, 4); rate(x.r); S.iplot.textContent = x.plot || ""; S.ibtn.innerHTML = ""; S.itrack.innerHTML = ""; art(x.p, POSTER); buttons();
+    S.ititle.textContent = title(x.n); S.ititle.setAttribute("dir", "auto"); S.icast.textContent = ""; S.iline.textContent = String(x.y || "").slice(0, 4); rate(x.r); if (x.plot) S.iplot.textContent = x.plot; else S.iplot.innerHTML = SKP; S.ibtn.innerHTML = ""; S.itrack.innerHTML = x.s ? skRow() : ""; art("", POSTER); Fly.open(x, card); buttons();
+    on(S["s-info"], "in", false); if (!Fly.lite()) { S["s-info"].offsetWidth; on(S["s-info"], "in", true); }
     infoOf(!!x.s, x.id, function (o) {
-      if (I.x !== x) return; I.o = o; var f = o.info || {}, d = o.movie_data || {}, m, y, want, q = null; if (!x.p) x.p = pic(f.cover || f.movie_image);
-      rate(f.rating || x.r); S.iline.textContent = lineOf(o, x.s, x.y); m = castOf(o); S.icast.innerHTML = m ? "<b>Cast:</b>  " + esc(m) : ""; S.iplot.textContent = plotOf(o) || x.plot || ""; art(wideOf(o, x.p), WIDE);
+      if (I.x !== x) return; I.o = o; var f = o.info || {}, d = o.movie_data || {}, m, y, want, q = null; S.itrack.innerHTML = ""; I.rows = []; if (!x.p) { x.p = pic(f.cover || f.movie_image); if (x.p && cur === "info") Fly.open(x, null); }
+      rate(f.rating || x.r); S.iline.textContent = lineOf(o, x.s, x.y); m = castOf(o); S.icast.innerHTML = m ? "<b>Cast:</b>  " + esc(m) : ""; S.iplot.textContent = plotOf(o) || x.plot || ""; m = wideOf(o, ""); if (m && m !== x.p) art(m, WIDE);
       if (!x.s) { if (d.container_extension) x.ext = d.container_extension; buttons(); if (then && cur === "info") then(); return; }
       m = episodesOf(o); I.seas = m.seas; I.eps = m.eps; if (!m.seas.length) { S.iplot.textContent = "No episodes here"; buttons(); return; }
       y = ofSeries(x.id); want = y ? Number(String(y.k).slice(1)) : Number(LS.get("ep_" + pn() + "_" + x.id)); flatEps().forEach(function (p) { if (p.id === want) q = p; }); q = nextUp() || q; if (q) onto(q); else rowsDraw();
       buttons(); if (then && cur === "info") then();
-    }, function (e) { if (I.x === x) S.iplot.textContent = x.s ? "Could not load the episodes  (" + e + ")" : x.plot || ""; });
+    }, function (e) { if (I.x === x) S.itrack.innerHTML = ""; if (I.x === x) S.iplot.textContent = x.s ? "Could not load the episodes  (" + e + ")" : x.plot || ""; });
   }
   function rate(r) { var v = Number(r) || 0; S.irate.textContent = v ? v.toFixed(1) : ""; S.irate.style.display = v ? "" : "none"; }
-  /** the wide picture; the poster, already on the TV, stands there until it has come */
+  /** the wide picture; the poster stands on the page until it has come, and stays when there is none (a tall picture is none) */
   function art(u, size) {
     var m = S.iart, s = Pix.at(u, size), n; if (m._u === s) return; m._u = s; if (!s) { m.className = ""; m.removeAttribute("src"); return; }
-    function show(v) { if (m._u !== s) return; if (size === POSTER) m.className = ""; m.onload = function () { m.className = "on"; }; m.onerror = function () { m.className = ""; }; m.src = v; }
+    function show(v) { if (m._u !== s) return; if (size === POSTER) m.className = ""; m.onload = function () { m.className = "on"; Fly.gone(); }; m.onerror = function () { m.className = ""; }; m.src = v; }
     if (size === POSTER) { show(s); return; }
-    n = new Image(); n.onload = function () { show(s); }; n.onerror = function () { if (s !== u && m._u === s) { n.onload = function () { show(u); }; n.onerror = null; n.src = u; } }; n.src = s;
+    n = new Image(); n.onload = function () { if (n.naturalHeight <= n.naturalWidth) show(s); }; n.onerror = function () { if (s !== u && m._u === s) { n.onload = function () { if (n.naturalHeight <= n.naturalWidth) show(u); }; n.onerror = null; n.src = u; } }; n.src = s;
   }
   function flatEps() { var a = []; I.seas.forEach(function (n) { a = a.concat(I.eps[n]); }); return a; }
   function epNow() { var l = I.eps[I.seas[I.s]] || []; return l[I.k[I.seas[I.s]] || 0]; }
@@ -2152,7 +2298,7 @@
   }
   function keyInfo(k) {
     var i, best, b = I.btns[I.b], s = I.seas[I.s], l = I.eps[s] || [], p = epNow();
-    if (k === "back" || k === "exit") { if (I.zone === "eps" && k === "back") { I.zone = "btn"; I.b = 0; buttons(); rowsDraw(); return; } show(I.back); if (I.back === "vod") relist(); return; }
+    if (k === "back" || k === "exit") { if (I.zone === "eps" && k === "back") { I.zone = "btn"; I.b = 0; buttons(); rowsDraw(); return; } if (I.back === "home") { home(); return; } show(I.back); if (I.back === "vod") relist(); Fly.back(); return; }
     if (I.zone === "btn") {
       if (k === "left" || k === "right") { I.b = clamp(I.b + (k === "left" ? -1 : 1), 0, I.btns.length - 1); buttons(); }
       else if (k === "up" || k === "down") {
@@ -2179,8 +2325,8 @@
   IC.more = "M6,10c-1.1,0 -2,0.9 -2,2s0.9,2 2,2 2,-0.9 2,-2 -0.9,-2 -2,-2zM18,10c-1.1,0 -2,0.9 -2,2s0.9,2 2,2 2,-0.9 2,-2 -0.9,-2 -2,-2zM12,10c-1.1,0 -2,0.9 -2,2s0.9,2 2,2 2,-0.9 2,-2 -0.9,-2 -2,-2z";
   IC.subs = "M20,4H4c-1.1,0 -2,0.9 -2,2v12c0,1.1 0.9,2 2,2h16c1.1,0 2,-0.9 2,-2V6c0,-1.1 -0.9,-2 -2,-2zM4,12h4v2H4v-2zM14,18H4v-2h10v2zM20,18h-4v-2h4v2zM20,14H10v-2h10v2z";
   function film(x, from, asked) {
-    S.fblk.style.visibility = "hidden"; cardOff(); trayOff(); subOff(); clearTimeout(jumpT); from = from || 0; var hold = !asked && from > 60000;
-    Why.clear(); F.dur = 0; F.x = x; F.ok = false; F.fin = false; F.last = 0; F.ti = 0; F.from = from; F.again = 0; F.savedAt = 0; F.to = null; F.nextOff = 0; F.trk = 0; F.ask = 0; F.scrub = 0; F.at = Date.now(); S.fseek.style.visibility = "hidden";
+    S.fblk.style.visibility = "hidden"; cardOff(); trayOff(); subOff(); clearTimeout(jumpT); from = from || 0; var hold = !asked && from > 60000 && sw("askgo");
+    Why.clear(); clearTimeout(F.rw); F.rw = 0; F.dur = 0; F.x = x; F.ok = false; F.fin = false; F.last = 0; F.ti = 0; F.from = from; F.again = 0; F.savedAt = 0; F.to = null; F.nextOff = 0; F.trk = 0; F.ask = 0; F.scrub = 0; F.at = Date.now(); S.fseek.style.visibility = "hidden";
     if (!x.se) { var m = / \u00B7 S(\d+) E(\d+)\s*$/.exec(x.t || ""); x.se = m ? "S" + m[1] + " \u00B7 E" + m[2] : ""; } if (!x.nm) x.nm = title(String(x.t || x.n).split(" \u00B7 S")[0]);
     Player.on(filmEvent); Player.rect(0, 0, 1920, 1080); show("film"); shape();
     ways(x);
@@ -2194,12 +2340,12 @@
   }
   function fnote(t) { S.fmsg.innerHTML = t ? "<span>" + esc(t) + "</span>" : ""; }
   function filmEvent(e, d, t) {
-    if (cur !== "film") return;
+    if (cur !== "film" || F.rw && (e === "error" || e === "end")) return;
     if (e === "time") { if (!F.ok) { F.ok = true; Why.clear(); } if (!F.ask) fnote(""); if (!F.trk) { F.trk = 1; pickTracks(true); } if (Date.now() - F.savedAt > 5000) save(); }
     else if (e === "sub") sub(d, t); else if (e === "go") { if (!F.ask) fnote(""); } else if (e === "wait") { if (!F.ask) fnote("Loading\u2026"); }
-    else if (e === "end") { save(true); Player.stop(); barOff(); fnote(""); if (nextOf(F.x.ep)) nextCard(true); else endFilm(); }
+    else if (e === "end") { save(true); Player.stop(); barOff(); fnote(""); if (nextOf(F.x.ep) && sw("autonext")) nextCard(true); else endFilm(); }
     else if (e === "error") {
-      var x = F.x, go = function (ms) { setTimeout(function () { if (F.x === x && cur === "film") Player.open(F.u[F.ti], F.from, false, !!F.ask); }, ms); };
+      var x = F.x, go = function (ms) { F.rw = setTimeout(function () { F.rw = 0; if (F.x === x && cur === "film" && F.u[F.ti]) Player.open(F.u[F.ti], F.from, false, !!F.ask); }, ms); };
       if (F.ok && F.again++ < 6) { F.from = F.last || 0; F.trk = 0; fnote("Reconnecting\u2026"); go(1500); return; }
       if (!F.ok && !F.ti && F.dir) Lib.lost();
       if (!F.ok && ++F.ti < F.u.length) { if (!F.ask) fnote("Trying another way\u2026"); go(300); return; }
@@ -2227,7 +2373,7 @@
   function endFilm() {
     Why.halt();
     if (F.ok && Player.state() !== "none") save(); clearInterval(F.tk); clearTimeout(jumpT); F.to = null; F.ask = 0; S.fask.style.visibility = S.fseek.style.visibility = S.fblk.style.visibility = "hidden"; cardOff(); trayOff(); subOff(); barOff(); Player.stop(); Now.stop(); osdOff(); fnote(""); Sync.soon(1000); I.du = null;
-    if (F.x && F.x.back) { show(F.x.back); relist(); return; } show("info"); I.b = 0; I.zone = I.x.s && I.zone === "eps" ? "eps" : "btn"; if (I.x.s) { var q = nextUp(); if (q) onto(q); else rowsDraw(); } buttons();
+    if (F.x && F.x.back) { if (F.x.back === "home") { home(); return; } show(F.x.back); relist(); return; } show("info"); I.b = 0; I.zone = I.x.s && I.zone === "eps" ? "eps" : "btn"; if (I.x.s) { var q = nextUp(); if (q) onto(q); else rowsDraw(); } buttons();
   }
 
   // ---- Resume or start over, before it plays: it goes on by itself after ten seconds
@@ -2375,6 +2521,11 @@
   var subT = 0;
   function sub(ms, t) { t = String(t == null ? "" : t).replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]*>/g, "").replace(/\{\\[^}]*\}/g, "").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/^\s+|\s+$/g, ""); clearTimeout(subT); S.fsub.innerHTML = t ? '<span dir="auto">' + esc(t).replace(/\n/g, "<br>") + "</span>" : ""; if (t) subT = setTimeout(subOff, Math.max(800, Number(ms) || 4000)); }
   function subOff() { clearTimeout(subT); if (S.fsub) S.fsub.innerHTML = ""; }
+  /** their size, their color and what lies behind them, as the viewer chose; "sample": two lines to look at */
+  function subLook(sample) {
+    var e = S.fsub, z = num("subsize", 48), b = LS.get("set_subbg"); e.style.fontSize = z + "px"; e.style.lineHeight = Math.round(z * 1.33) + "px"; on(e, "yel", LS.get("set_subcolor") === "yellow"); on(e, "blk", b === "black"); on(e, "bare", b === "none");
+    if (sample) { on(e, "up", false); on(e, "side", false); sub(6000, "This is how the subtitles look\n\u0647\u064A\u0643 \u0628\u062A\u0628\u064A\u0651\u0646 \u0627\u0644\u062A\u0631\u062C\u0645\u0629"); }
+  }
   /** the subtitles and the sound the viewer chose last, taken again when this title has them; no subtitles unless chosen */
   function pickTracks(vod) {
     var a = LS.get("set_aud"), s = LS.get("set_sub"); if (vod && a) Player.tracks("AUDIO").forEach(function (t) { if (t.label === a && !t.on) Player.track(t); });
@@ -2583,7 +2734,7 @@
   }
   /** a channel that plays already (it comes out of Multiview) is the live page's from now on: nothing is started again */
   function takeOver(c, u, i, g) {
-    Why.clear(); L.playing = c; L.tries = u; L.ti = i; L.again = 0; L.ok = true; L.note = ""; L.heard = 0; clearTimeout(L.ht); L.ht = setTimeout(function () { L.heard = 1; }, 8000); Player.on(liveEvent);
+    Why.clear(); L.playing = c; clearTimeout(L.rw); L.rw = 0; L.t0 = 0; L.tries = u; L.ti = i; L.again = 0; L.ok = true; L.note = ""; L.heard = 0; clearTimeout(L.ht); L.ht = setTimeout(function () { L.heard = 1; }, 8000); Player.on(liveEvent);
     if (c.id > 0) { g = g && homeOf(c, g.id) || homeOf(c); if (g) { L.pg = g; LS.set("pgroup_" + pn(), g.id); } LS.set("last_" + pn(), String(c.id)); LS.set("last_" + pn() + "_n", c.name); if (!(Pin.on() && g && (Pin.adult(g.name) || Pin.list().indexOf(String(g.id)) >= 0))) seen(c); }
     show("live"); cover(c); full(true); pickTracks(false); Now.say("live", c.name);
   }
@@ -2780,7 +2931,7 @@
 
   // ------------------------------------------------------------------ the settings of this TV kept on the owner's site under its code, daily by itself
   var Keep = {
-    skip: /^(code|lists|pl|tidy_t|kept_t|sync_meta|err_|ng_|hist_|pin$|boot|way_|vt_|vc_|wide_|wnew_|vat_)/,
+    skip: /^(code|lists|pl|tidy_t|kept_t|sync_meta|err_|ng_|hist_|pin$|boot|way_|zap_|fly_|vt_|vc_|wide_|wnew_|vat_)/,
     dump: function () { var o = {}, i, k; for (i = 0; i < localStorage.length; i++) { k = localStorage.key(i); if (!this.skip.test(k)) o[k] = localStorage.getItem(k); } return JSON.stringify({ samsung: 1, v: o }); },
     save: function (cb) { var d = this.dump(); if (d.length > 390000) { if (cb) cb("too much to keep"); return; } req("POST", SITE + "/api/backup", JSON.stringify({ code: code(), data: d }), function () { LS.set("kept_t", String(Date.now())); if (cb) cb(null); }, function (e) { if (cb) cb(e); }, 25000); },
     load: function (cb) { var me = this; get(SITE + "/api/backup?code=" + code(), function (r) { var o; try { o = JSON.parse(r.data); } catch (e) { } if (!o || !o.samsung) { cb("nothing kept for this TV yet"); return; } Object.keys(o.v).forEach(function (k) { if (!me.skip.test(k)) LS.set(k, o.v[k]); }); cb(null, r.t); }, function (e) { cb(e === "HTTP 404" ? "nothing kept for this TV yet" : e); }, 25000); },
@@ -2882,7 +3033,7 @@
   // ------------------------------------------------------------------ the remote
   var KEYS = { 37: "left", 38: "up", 39: "right", 40: "down", 13: "ok", 10009: "back", 27: "back", 8: "back", 10182: "exit", 415: "play", 19: "pause", 10252: "playpause", 179: "playpause", 413: "stop", 417: "ff", 412: "rew", 427: "chup", 428: "chdown", 33: "chup", 34: "chdown", 10073: "list", 457: "info", 403: "red", 404: "green", 405: "yellow", 406: "blue", 10225: "search", 10135: "tools", 10133: "tools", 10190: "prev" };
   function go(k, n) {
-    keyAt = Date.now(); if (WL.on) { keyWelcome(); return; }
+    keyAt = Date.now(); if (WL.on) { keyWelcome(); return; } if (Fly.land) Fly.off();
     if (Rem.on) { if (k) Rem.key(k); return; } if (Pin.up) { Pin.key(k, n); return; }
     if (menuOn()) { if (k) keyMenu(k); return; }
     if (cur === "home") keyHome(k); else if (cur === "live") keyLive(k, n); else if (cur === "vod") keyVod(k); else if (cur === "info") keyInfo(k); else if (cur === "film") keyFilm(k); else if (cur === "set") keySet(k); else if (cur === "arr") keyArr(k); else if (cur === "gd") keyGuide(k); else if (cur === "find") keyFind(k); else if (cur === "sp") keyMatches(k); else if (cur === "two") keyTwo(k);
@@ -2912,7 +3063,7 @@
         if (cur === "setup" || !st.lists.length) return; Pin.open = false; Pin.off();
         if (Date.now() - L.hid < 1500) { if (cur === "live" && L.was && L.playing) playLive(L.playing); else if (cur === "film" && F.x) film(F.x, F.last || at(F.x.k), true); else if (cur === "two") MV.wake(); return; }
         menuOff(); askOff(false); clearTimeout(jumpT); F.to = null; fnote(""); if (Arr.dirty) again(); L.playing = null; home();
-        if (sw("open_last") && LS.get("last_" + pn())) { L.auto = 1; openLive(); } else welcome();
+        opens();
       }
     });
     // a pointer (Samsung's air remote, a mouse): a click is OK on what it points at
@@ -2938,13 +3089,13 @@
   // ------------------------------------------------------------------ start
   W.onerror = function (m, f, l) { try { var k = "err_" + m + l; if (!LS.get(k)) { LS.set(k, "1"); post("/api/health", { code: code(), kind: "crash", ver: "samsung " + VER, info: (tv.model || "") + " Tizen " + tv.v + "\n" + m + " @" + l }); } } catch (e) { } };
   function start() {
-    who(); build(); moveOld(); Player.mode(Number(LS.get("resize")) || 0); keys(); clocks(); var b = D.getElementById("boot"); if (b) b.parentNode.removeChild(b);
+    who(); build(); moveOld(); H24 = LS.get("set_h24") === "1"; on(D.body, "lite", Fly.lite()); subLook(); Player.mode(Number(LS.get("resize")) || 0); keys(); clocks(); var b = D.getElementById("boot"); if (b) b.parentNode.removeChild(b);
     var k = LS.obj("lists", null);   // opens at once with what this TV had, and asks the site behind it
-    if (k && k.l && k.l.length) { st.lists = k.l; st.name = k.n || ""; st.who = k.w || ""; st.ends = k.e || 0; pick(); home(); if (sw("open_last") && LS.get("last_" + pn())) { L.auto = 1; openLive(); } else { welcome(); load(function () { }, function () { }); } }
+    if (k && k.l && k.l.length) { st.lists = k.l; st.name = k.n || ""; st.who = k.w || ""; st.ends = k.e || 0; pick(); home(); if (!opens()) load(function () { }, function () { }); }
     else setup("Connecting\u2026");
     activate(); if (st.lists.length) post("/api/ping", { code: code(), off: false });
     W.SAUDI_OK = 1;   // the app keeps this copy (samsung/boot.js takes its own one when this did not come)
   }
-  if (T.expose) T.expose({ MV: MV, Why: Why, GD: GD, FD: FD, Rem: Rem, Pin: Pin, Slow: Slow, Keep: Keep, Days: Days, Sleep: Sleep, qualities: qualities, tune: tune, gdAt: gdAt, openFind: openFind, openSet: openSet, Stall: Stall, Lib: Lib, filmMenu: filmMenu, SP: SP, spChannels: spChannels, baseIndex: baseIndex, matchesOf: matchesOf, pacific: pacific, drawGrid: drawGrid, relist: relist, grab: function () { return F.scrub; }, Pix: Pix, M: M, Y: Y, done: done, at: at, rowsDraw: rowsDraw, openVod: openVod, home: home, tidyUp: tidyUp, WL: WL, O: O, E: E, hist: hist, Arr: Arr, X: X, Fresh: Fresh, DB: DB, Sync: Sync, B: B, Z: Z, places: places, favs: favs, st: st, L: L, V: V, I: I, F: F, G: G, Player: Player, nice: nice, flat: flat, sha: sha, cur: function () { return cur; } });
+  if (T.expose) T.expose({ MV: MV, Why: Why, GD: GD, FD: FD, Rem: Rem, Pin: Pin, Slow: Slow, Keep: Keep, Days: Days, Sleep: Sleep, qualities: qualities, tune: tune, gdAt: gdAt, openFind: openFind, openSet: openSet, Stall: Stall, Lib: Lib, filmMenu: filmMenu, SP: SP, spChannels: spChannels, baseIndex: baseIndex, matchesOf: matchesOf, pacific: pacific, drawGrid: drawGrid, relist: relist, grab: function () { return F.scrub; }, Pix: Pix, M: M, Y: Y, done: done, at: at, rowsDraw: rowsDraw, openVod: openVod, home: home, tidyUp: tidyUp, WL: WL, O: O, E: E, hist: hist, Arr: Arr, X: X, Fresh: Fresh, DB: DB, Sync: Sync, B: B, Z: Z, places: places, favs: favs, st: st, Zap: Zap, H: H, liveUrls: liveUrls, L: L, V: V, I: I, F: F, G: G, Player: Player, nice: nice, flat: flat, sha: sha, cur: function () { return cur; } });
   if (D.body) start(); else D.addEventListener("DOMContentLoaded", start);
 })();

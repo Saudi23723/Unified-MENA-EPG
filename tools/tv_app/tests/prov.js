@@ -1,7 +1,9 @@
 // the pretend provider itself (the relay sends unknown questions on to it): what the playlist has, and new groups
-const http=require("http"),fs=require("fs"),url=require("url"); const R="/tmp/m2/xtream/"; let extra=0; let ui={auth:1},down="",VOD="404",ask=[];
+const http=require("http"),fs=require("fs"),url=require("url"); const R="/tmp/m2/xtream/"; let extra=0,LV=null; let ui={auth:1},down="",VOD="404",ask=[];
 const rd=f=>{try{return JSON.parse(fs.readFileSync(f))}catch(e){return null}};
 http.createServer((q,r)=>{const u=url.parse(q.url,true),a=u.query; r.setHeader("Access-Control-Allow-Origin","*"); r.setHeader("Content-Type","application/json");
+ if(u.pathname==="/way"){LV={ts:a.ts||"404",hls:a.hls||"404",d:Number(a.d)||0};return r.end("ok");}
+ if(/^\/live\//.test(u.pathname)&&LV){const m=/\.ts$/.test(u.pathname)?LV.ts:LV.hls;ask.push([Date.now(),u.pathname,m,""]);if(m==="hang")return;const go=()=>{if(m==="ok"){r.writeHead(302,{Location:"http://127.0.0.1:8098/t/"+(/\.ts$/.test(u.pathname)?"film.mp4":"live.m3u8"),"Access-Control-Allow-Origin":"*"});return r.end();}r.statusCode=Number(m);r.end();};return LV.d?void setTimeout(go,LV.d):go();}
  if(u.pathname==="/acct"){ui=JSON.parse(a.ui||"{\"auth\":1}");down=a.down||"";VOD=a.vod||"404";ask=[];return r.end("ok");}
  if(u.pathname==="/asked"){const z=ask;ask=[];return r.end(JSON.stringify(z));}
  ask.push([Date.now(),u.pathname,a.action||"",q.headers.range||""]);

@@ -1,0 +1,7 @@
+from tl import *
+w=W(wel=True).home() if False else W(wel=True); w.open(); w.until("window.SX&&SX.cur()==='home'",20000); w.wait(1200); T("the welcome is there",w.js("SX.WL.on")==1); w.until("SX.st.groups",30000); w.wait(300); w.key("ok"); w.wait(300); T("any key: Home",w.js("SX.cur()")=="home" and w.js("SX.WL.on")==0)
+w.js("localStorage.setItem('set_start','live')"); w.open(); w.until("window.SX&&SX.WL.on",20000); w.wait(2500); T("the welcome first, then Live TV",w.js("SX.cur()")=="home"); w.shot("w1"); w.key("ok"); w.wait(150); T("Live TV after the key",w.js("SX.cur()")=="live",w.js("SX.cur()")); w.shot("w2"); w.until("SX.L.ok",20000); T("and it plays",True); w.wait(300); w.shot("w3"); T("the welcome is gone",w.js("document.getElementById('wel').className") in ("","under"),w.js("document.getElementById('wel').className"))
+w.js("localStorage.setItem('set_start','last')"); w.open(); w.until("window.SX&&SX.L.full&&SX.L.ok",25000); T("the last channel: no welcome, as before",w.js("SX.WL.on")==0)
+# coming back from another app
+w.js("localStorage.setItem('set_start','live');Object.defineProperty(document,'hidden',{get:function(){return window.HID}});window.HID=true;document.dispatchEvent(new Event('visibilitychange'))"); w.wait(1800); w.js("window.HID=false;document.dispatchEvent(new Event('visibilitychange'))"); w.wait(900); T("back in the app: the welcome, then Live TV",w.js("SX.WL.on")==1); w.key("ok"); w.until("SX.cur()==='live'&&SX.L.ok",20000); T("plays again",True)
+done(w)
