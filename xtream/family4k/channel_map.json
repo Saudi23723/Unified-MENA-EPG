@@ -6443,7 +6443,7 @@
   "stream_id": 70408,
   "name": "FanDuel TV",
   "group": "🇺🇸 | US ʟᴏᴄᴀʟ",
-  "epg": "a:Playlist.fertequeFanDuelTVus"
+  "epg": "a:Playlist.fertequefandueltvus"
  },
  {
   "stream_id": 70398,
@@ -7967,7 +7967,7 @@
   "stream_id": 70393,
   "name": "ESPN News",
   "group": "🇺🇲 | US ꜱᴘᴏʀᴛꜱ",
-  "epg": "a:Playlist.fertequeespnnewsus"
+  "epg": "a:ESPNNews.us"
  },
  {
   "stream_id": 128411,
@@ -9999,7 +9999,8 @@
  {
   "stream_id": 116140,
   "name": "Arena Sport 3 HD",
-  "group": "🌍 | INTERNATIONAL ꜱᴘᴏʀᴛꜱ"
+  "group": "🌍 | INTERNATIONAL ꜱᴘᴏʀᴛꜱ",
+  "epg": "l:iptvx/arena-sport-3"
  },
  {
   "stream_id": 116141,
@@ -11871,7 +11872,7 @@
   "stream_id": 13149,
   "name": "Beyaz FHD",
   "group": "🇹🇷 | ULUSAL",
-  "epg": "a:Playlist.TR3BEYAZTVtr"
+  "epg": "a:BeyazTV.tr"
  },
  {
   "stream_id": 2156,
