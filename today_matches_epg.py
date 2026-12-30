@@ -534,6 +534,9 @@ NOT_A_CHANNEL = re.compile(
     # and Premier Player are the same page with a different name on it —
     # and "iPlayer" is one word, which a word boundary on "player" alone
     # would let through, so it is named by itself.
+    # "Available on-demand" (30 December 2026) says when, not where: it
+    # stood between beIN 3 and beIN 4K as if it were a third channel.
+    r"|on[- ]demand"
     r"|website|\.com|\.co\.uk|\bplayer\b|iplayer", re.I)
 
 # Australia and New Zealand, ranked above everywhere else. They are named

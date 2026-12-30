@@ -49,8 +49,8 @@ SHARED_BRAND = re.compile(r"\bbein\b", re.I)
 MARK = " US"
 
 # Streams and shops, which this page lists beside the broadcasters.
-NOT_A_CHANNEL = re.compile(r"youtube|\.com\b|website|onefootball|now\b|app\b",
-                           re.I)
+NOT_A_CHANNEL = re.compile(r"youtube|\.com\b|website|onefootball|now\b|app\b"
+                           r"|on[- ]demand", re.I)
 
 
 def instant(value: str) -> datetime | None:
