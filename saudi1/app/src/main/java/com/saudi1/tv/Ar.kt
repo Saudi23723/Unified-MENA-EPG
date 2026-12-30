@@ -92,13 +92,15 @@ object Ar {
         if (q == s) { back(v); v.setTag(R.id.ar_seen, v.text); return false }
         // an Arabic line runs from the right, and stands on the side where the English one stood. The app does not turn its
         // screens round (supportsRtl is off, or a device in Arabic would mirror them), and Android then takes no direction
-        // from us: it goes by the first letter, so a line that begins with a Latin word ("OK على مجموعة") gets a mark in front
-        // (only that one: a mark makes the line a hair wider than its place, and the last word was cut), and the side is a fixed one. Rows of a list ([side]) stay on the right,
+        // from us: it goes by the first letter, so a line that begins with a Latin word ("OK على مجموعة") gets a mark in front,
+        // and the side is a fixed one. Rows of a list ([side]) stay on the right,
         // as the provider's own Arabic groups under them do
         if (v.getTag(R.id.ar_dir) == null) v.setTag(R.id.ar_dir, v.gravity)
         val g = v.gravity; val m = Gravity.RELATIVE_HORIZONTAL_GRAVITY_MASK
         if (v.getTag(R.id.ar_side) == null) { if (g and m == Gravity.START) v.gravity = (g and m.inv()) or Gravity.LEFT else if (g and m == Gravity.END) v.gravity = (g and m.inv()) or Gravity.RIGHT }
         v.text = if ('\n' in q) q.split('\n').joinToString("\n") { mark(it) } else mark(q); v.setTag(R.id.ar_seen, v.text)
+        // measured again for its own width: a label as wide as its column kept the room of the shorter English one ("دليل البرا…")
+        v.requestLayout()
         return true
     }
     private fun back(v: TextView) { (v.getTag(R.id.ar_dir) as? Int)?.let { v.gravity = it; v.setTag(R.id.ar_dir, null) } }

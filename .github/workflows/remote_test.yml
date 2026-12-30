@@ -53,6 +53,7 @@ jobs:
           - { d: phone, api: 33, target: google_apis, arch: x86_64, profile: pixel_6 }
         part:
           - { p: h, only: "type,start,sync" }
+          - { p: g, only: "arabic" }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
