@@ -24,11 +24,6 @@
     <display-name lang="en">Hub Premier 6</display-name>
     <icon src="https://poster.starhubgo.com/Linear_Channels2/226_1920x1080_HTV.png?w=272" />
   </channel>
-  <programme start="20261229163000 +0000" stop="20261229173000 +0000" channel="HubPremier1.sg">
-    <title lang="en">THE WEEKEND WRAP - SUN 27 DEC</title>
-    <desc lang="en">The Weekend Wrap features insightful debate and expert analysis from the Premier League Live pundits around the weekend's fixtures.</desc>
-    <category lang="en">Sport</category>
-  </programme>
   <programme start="20261229173000 +0000" stop="20261229180000 +0000" channel="HubPremier1.sg">
     <title lang="en">NETBUSTERS - MW17</title>
     <desc lang="en">A fast-paced music and commentary driven ISO angle highlights show featuring every game and every goal from each match round.</desc>
@@ -744,6 +739,11 @@
     <desc lang="en">Live match action from the latest match round of the Premier League, with insight, analysis, and reaction from our expert panel of studio guests.</desc>
     <category lang="en">Sport</category>
   </programme>
+  <programme start="20270102172000 +0000" stop="20270102193000 +0000" channel="HubPremier1.sg">
+    <title lang="en">Bournemouth v Aston Villa (MW19)</title>
+    <desc lang="en">Live match action from the latest match round of the Premier League, with insight, analysis, and reaction from our expert panel of studio guests.</desc>
+    <category lang="en">Sport</category>
+  </programme>
   <programme start="20261229160000 +0000" stop="20261229192000 +0000" channel="HubPremier2.sg">
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
@@ -1000,6 +1000,11 @@
   <programme start="20270102170000 +0000" stop="20270102173000 +0000" channel="HubPremier2.sg">
     <title lang="en">PL Stories 2026/27</title>
     <desc lang="en">Few players have possessed the vision, creativity and passing ability of Cesc Fabregas. From his emergence as a teenage sensation at Arsenal to winning two Premier League titles with Chelsea, Fabregas reflects on a remarkable career that saw him score 50 goals and 111 assists in 350 Premier League appearances, as he joins an exclusive group of footballing legends in the Premier League Hall of Fame.</desc>
+    <category lang="en">Sport</category>
+  </programme>
+  <programme start="20270102173000 +0000" stop="20270102180000 +0000" channel="HubPremier2.sg">
+    <title lang="en">The Big Interview 2026/27</title>
+    <desc lang="en">Extended sit-downs and more informal ‘out and about’ interviews with the Premier League’s biggest stars, providing players with a platform to tell their story in their own words.</desc>
     <category lang="en">Sport</category>
   </programme>
   <programme start="20261229160000 +0000" stop="20261229200500 +0000" channel="HubPremier3.sg">
