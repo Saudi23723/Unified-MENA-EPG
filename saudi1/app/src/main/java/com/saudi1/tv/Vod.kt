@@ -25,7 +25,7 @@ object Vod {
     // his order) are applied here the same way the relay applies them; GitHub's copy stays as the fallback.
     // (owner, 8 Dec 2026: "not only Strong: every playlist, every user, every device, fast like TiviMate")
     @Volatile private var directFail = 0L
-    private fun direct(): String? {
+    fun direct(): String? {
         val pl = Prefs.playlist
         if (pl.isEmpty() || Prefs.server.isEmpty() || System.currentTimeMillis() - directFail < 10 * 60_000L) return null
         val k = "prov_" + pl + "_" + Integer.toHexString(Prefs.server.hashCode())

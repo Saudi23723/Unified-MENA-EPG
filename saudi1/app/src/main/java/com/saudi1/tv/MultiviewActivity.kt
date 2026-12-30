@@ -30,7 +30,17 @@ class MultiviewActivity : BaseActivity() {
         var src: OtherList? = null     // null = the device's playlist in use; else one of its other playlists
         var tries = 0
         var lastPos = -1L; var still = 0
+        /** it plays the lighter copy of a 4K channel */
+        var lite = false
+        /** the last picture of the live screen, until the first one comes here */
+        var pic: ImageView? = null
+        var ear: androidx.media3.common.Player.Listener? = null
     }
+    /** the player that came in from the live screen with its channel (Handover) */
+    private var given: ExoPlayer? = null
+    private var givenStandard = false
+    private var gone: Tile? = null       // the screen whose player went out again
+    private var leaving = false
     private val tiles = ArrayList<Tile>()
     private lateinit var stage: android.widget.FrameLayout
     private var gap = 0
@@ -59,32 +69,38 @@ class MultiviewActivity : BaseActivity() {
         val round = object : ViewOutlineProvider() {
             override fun getOutline(v: View, o: Outline) { o.setRoundRect(0, 0, v.width, v.height, 15 * d) }
         }
+        val came = Handover.take()      // the channel that is on comes in as it is: nothing is started again
         for (i in 0 until n) {
             val v = LayoutInflater.from(this).inflate(R.layout.item_multiview, stage, false)
             if (two) { v.setPadding(0, 0, 0, 0); v.background = null } else v.findViewById<View>(R.id.clip).apply { outlineProvider = round; clipToOutline = true }
             val pv = v.findViewById<PlayerView>(R.id.pv)
             // no audio focus: with it, each new screen took the focus and the other one paused (froze)
-            val p = Players.make(this, live = true, audioFocus = false, maxHd = true, noEffects = true)
-            pv.player = p
+            val here = if (i == 0) came else null
+            val p = here?.player ?: Players.make(this, live = true, audioFocus = false, maxHd = true, noEffects = true)
+            if (here == null) pv.player = p
+            else { given = p; givenStandard = here.standard; p.setAudioAttributes(p.audioAttributes, false); here.onto(pv) }
             val t = Tile(v, pv, p, v.findViewById(R.id.bar), v.findViewById(R.id.logo), v.findViewById(R.id.name),
                 v.findViewById(R.id.now), v.findViewById(R.id.sound), v.findViewById(R.id.empty))
             // texture views (item_multiview.xml): a small screen can lie on top of the big one and screens can move
             // without their picture going black (25 Nov 2026: with surface views the big screen stayed black)
             v.id = View.generateViewId()
             stage.addView(v, android.widget.FrameLayout.LayoutParams(10, 10))
+            if (here?.still != null) t.pic = ImageView(this).apply { scaleType = ImageView.ScaleType.FIT_CENTER; setImageBitmap(here.still) }
+                .also { v.findViewById<android.widget.FrameLayout>(R.id.clip).addView(it, 1, android.widget.FrameLayout.LayoutParams(-1, -1)); it.postDelayed({ picOff(t) }, 1500) }
             val idx = i
             v.setOnClickListener { sel = idx; tap(idx) }
-            v.setOnLongClickListener { sel = idx; tiles[idx].channel?.let { openFull(it) }; true }   // touch; the remote's OK is read in dispatchKeyEvent
+            v.setOnLongClickListener { sel = idx; if (tiles[idx].channel != null) leave(tiles[idx]); true }   // touch; the remote's OK is read in dispatchKeyEvent
             v.setOnFocusChangeListener { view, f ->
                 view.foreground = if (f) ring else null
                 if (f) { sel = idx; sound(idx); flash(tiles[idx]) }
             }
             tiles.add(t)
             // a screen that fails or stops moving starts again by itself (then its other quality)
-            p.addListener(object : androidx.media3.common.Player.Listener {
+            t.ear = object : androidx.media3.common.Player.Listener {
                 // by player, not by screen: the screens can change places
                 override fun onPlayerError(error: androidx.media3.common.PlaybackException) { tiles.firstOrNull { it.player === p }?.let { recover(it) } }
-            })
+                override fun onRenderedFirstFrame() { picOff(t) }
+            }.also { p.addListener(it) }
         }
         // ⋮ : the options of the selected screen (phones and tablets; the remote has MENU)
         if (isTouch) dots = TextView(this).apply {
@@ -93,22 +109,29 @@ class MultiviewActivity : BaseActivity() {
             setOnClickListener { menu(sel) }
         }.also { stage.addView(it, android.widget.FrameLayout.LayoutParams((44 * d).toInt(), (44 * d).toInt(), android.view.Gravity.TOP or android.view.Gravity.END).apply {
             val m = (12 * d).toInt(); setMargins(m, m, m, m) }) }
-        stage.post { relayout() }
+        // the channel that came in shrinks from the whole TV to its place, and the others come in from the right
+        stage.post {
+            if (came != null && Handover.on) { val w = stage.width; val h = stage.height; laid = true
+                tiles.forEachIndexed { k, t -> at(t, if (k == 0) intArrayOf(0, 0, w, h) else intArrayOf(w, h / 4, w / 2, h / 2)) } }
+            relayout()
+        }
         lifecycleScope.launch {
             while (true) {
                 kotlinx.coroutines.delay(4000)
                 for (t in tiles) {
-                    if (t.channel == null) continue
+                    if (t.channel == null || leaving) continue
                     val pos = t.player.currentPosition
                     if (t.player.playWhenReady && pos == t.lastPos) { if (++t.still >= 3) { t.still = 0; recover(t) } } else t.still = 0
                     t.lastPos = pos
                 }
             }
         }
-        first = Api.byId[intent.getIntExtra("channel", -1)]?.takeIf { it.id > 0 }
-        if (first != null) set(0, first)
+        first = came?.channel ?: Api.byId[intent.getIntExtra("channel", -1)]?.takeIf { it.id > 0 }
         // each other screen gets its own playlist of the device, in order (none left: it shares the one in use)
-        others = Device.playlists().filter { it.optString("name") != Device.active && it.optString("user").isNotEmpty() }.map { OtherList(it) }
+        others = Device.playlists().filter { it.optString("name") != Device.active && it.optString("user").isNotEmpty() }.map { OtherList.of(it) }
+        came?.channel?.let { c -> tiles[0].src = others.firstOrNull { it.owns(c) } }       // it came from another playlist before
+        if (first != null) set(0, first, running = came != null)
+        if (came?.still != null && !Handover.dark(came.still)) stage.postDelayed({ cameAlong(false) }, 2500)
         fillOthers()
         if (n == 2) {
             // ◀ ▶ ▲ ▼ always go to the other screen (the small one can lie inside the big one)
@@ -129,12 +152,8 @@ class MultiviewActivity : BaseActivity() {
         val sw = stage.width.takeIf { it > 0 } ?: resources.displayMetrics.widthPixels
         val sh = stage.height.takeIf { it > 0 } ?: resources.displayMetrics.heightPixels
         val n = tiles.size
-        fun put(t: Tile, x: Int, y: Int, w: Int, h: Int) {
-            val lp = t.root.layoutParams as android.widget.FrameLayout.LayoutParams
-            lp.gravity = android.view.Gravity.TOP or android.view.Gravity.START
-            lp.width = w; lp.height = h; lp.leftMargin = x; lp.topMargin = y
-            t.root.layoutParams = lp
-        }
+        val goal = LinkedHashMap<Tile, IntArray>()
+        fun put(t: Tile, x: Int, y: Int, w: Int, h: Int) { goal[t] = intArrayOf(x, y, w, h) }
         // the big screen first, then the others in their order
         val order = if (big in tiles.indices) listOf(tiles[big]) + tiles.filterIndexed { k, _ -> k != big } else tiles
         val zoom = androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_ZOOM
@@ -171,7 +190,72 @@ class MultiviewActivity : BaseActivity() {
         }
         for (j in 1 until n) order[j].root.bringToFront()
         dots?.bringToFront()
+        slide(goal)
     }
+
+    // ---- the screens glide to their places (owner, 29 Dec 2026: "smoother"); Settings › Smooth Multiview off: they jump
+    private var laid = false
+    private var sliding: android.animation.ValueAnimator? = null
+    private fun at(t: Tile, r: IntArray) {
+        val lp = t.root.layoutParams as android.widget.FrameLayout.LayoutParams
+        lp.gravity = android.view.Gravity.TOP or android.view.Gravity.START
+        lp.leftMargin = r[0]; lp.topMargin = r[1]; lp.width = r[2]; lp.height = r[3]
+        t.root.layoutParams = lp
+    }
+    private fun slide(goal: Map<Tile, IntArray>, then: () -> Unit = { }) {
+        sliding?.cancel(); sliding = null
+        if (!laid || !Handover.on) { goal.forEach { (t, r) -> at(t, r) }; laid = true; then(); return }
+        val from = goal.keys.associateWith { t -> (t.root.layoutParams as android.widget.FrameLayout.LayoutParams).let { intArrayOf(it.leftMargin, it.topMargin, it.width, it.height) } }
+        sliding = android.animation.ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = 260; interpolator = android.view.animation.DecelerateInterpolator(1.8f)
+            addUpdateListener { a -> val f = a.animatedValue as Float
+                goal.forEach { (t, r) -> val o = from.getValue(t); at(t, IntArray(4) { k -> Math.round(o[k] + (r[k] - o[k]) * f) }) } }
+            addListener(object : android.animation.AnimatorListenerAdapter() {
+                private var stopped = false
+                override fun onAnimationCancel(a: android.animation.Animator) { stopped = true }
+                override fun onAnimationEnd(a: android.animation.Animator) { if (!stopped) then() }
+            })
+            start()
+        }
+    }
+    /** did the picture come over with its channel? Looked at twice; black both times = started here, as before */
+    private fun cameAlong(again: Boolean) {
+        val t = tiles.firstOrNull { it.player === given } ?: return
+        if (isFinishing || isDestroyed || leaving || t.channel == null || t.lite || !t.player.isPlaying) return
+        val v = t.pv.videoSurfaceView as? android.view.TextureView ?: return
+        if (!Handover.lost(try { if (v.isAvailable) v.getBitmap(32, 18) else null } catch (e: Throwable) { null })) return
+        if (!again) { stage.postDelayed({ cameAlong(true) }, 900); return }
+        Handover.bad("mv_in_bad"); t.player.stop(); set(tiles.indexOf(t), t.channel)
+    }
+    private fun picOff(t: Tile) { val p = t.pic ?: return; t.pic = null; (p.parent as? android.view.ViewGroup)?.removeView(p) }
+
+    /** out of Multiview: this screen grows to the whole TV and goes on on the live screen with its player. What cannot go on
+     *  (the light copy of a 4K channel, one that does not play) is started there, as before */
+    private fun leave(t: Tile) {
+        if (leaving) return
+        val c = t.channel ?: run { finish(); return }
+        val p = t.player
+        if (!Handover.out || t.lite || p.playbackState != androidx.media3.common.Player.STATE_READY || !p.playWhenReady) { openFull(c); return }
+        leaving = true
+        tiles.forEach { if (it !== t) { it.player.stop(); it.root.visibility = View.INVISIBLE } }
+        p.volume = 1f
+        hide[t]?.let { t.bar.removeCallbacks(it) }; t.bar.animate().cancel(); t.bar.visibility = View.GONE; dots?.visibility = View.GONE
+        t.root.foreground = null; t.root.bringToFront(); t.pv.resizeMode = androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT
+        slide(mapOf(t to intArrayOf(0, 0, stage.width, stage.height))) {
+            if (isFinishing || isDestroyed) return@slide
+            if (p.playbackState == androidx.media3.common.Player.STATE_IDLE || p.playbackState == androidx.media3.common.Player.STATE_ENDED) { openFull(c); return@slide }
+            val still = try { (t.pv.videoSurfaceView as? android.view.TextureView)?.let { v -> if (v.isAvailable && v.width > 1) v.getBitmap(v.width / 2, v.height / 2) else null } } catch (e: Throwable) { null }
+            t.ear?.let { p.removeListener(it) }
+            gone = t
+            Handover.put(Handover.Show(p, c, still, p === given && givenStandard, t.pv))
+            startActivity(android.content.Intent(this, LiveActivity::class.java).addFlags(android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP or android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP))
+            finish()
+            @Suppress("DEPRECATION") overridePendingTransition(0, 0)
+        }
+    }
+    /** Back: the first screen goes on as the whole picture (the next one when that is empty) */
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() { val t = tiles.firstOrNull { it.channel != null }; if (t != null) leave(t) else finish() }
 
     /** two screens change places without connecting again: the players swap their pictures */
     private fun swap(i: Int, j: Int) {
@@ -224,11 +308,15 @@ class MultiviewActivity : BaseActivity() {
      *  the same as screen 0's there, else one of the last watched */
     private fun fillOthers() {
         val recent = History.ids().filter { it != first?.id && it > 0 }.mapNotNull { Api.byId[it] }
+        // the playlists the first screen does not use, in order (null = the one in use)
+        val free = (listOf<OtherList?>(null) + others).filter { it !== tiles[0].src }
         tiles.forEachIndexed { k, t ->
             if (k == 0) return@forEachIndexed
-            val src = others.getOrNull(k - 1)
+            val src = free.getOrNull(k - 1)
             t.src = src
-            val want = recent.getOrNull(k - 1) ?: first
+            val want = recent.getOrNull(k - 1) ?: first?.takeIf { it.url.isEmpty() }
+            // the first screen is on another playlist: this one has the playlist in use, and starts empty with its list
+            if (src == null && tiles[0].src != null && k == 1) { if (!pickedOnce) { pickedOnce = true; t.root.post { t.root.requestFocus(); pick(k) } }; return@forEachIndexed }
             if (src == null) { want?.let { set(k, it) }; return@forEachIndexed }
             (t.empty as? TextView)?.text = "＋\nAdd a channel\n(${src.name})"
             lifecycleScope.launch {
@@ -243,11 +331,11 @@ class MultiviewActivity : BaseActivity() {
     private fun recover(t: Tile) {
         val c = t.channel ?: return
         t.tries++
-        val pick = if (t.src != null) c else if (t.tries % 2 == 0) Api.qualities(c).filter { it.id != c.id }.getOrNull(t.tries / 2 - 1) ?: light(c) else light(c)
+        val pick = if (t.src != null) t.src!!.let { lightIn(it, c) } else if (t.tries % 2 == 0) Api.qualities(c).filter { it.id != c.id }.getOrNull(t.tries / 2 - 1) ?: light(c) else light(c)
         // most subscriptions allow ONE stream at a time: a second screen is refused by the provider. Two tries only,
         // so the other screen is not kicked off again and again.
         if (t.tries > 2) { t.now.text = if (t.src != null) "⚠ ${t.src?.name}: not available right now" else "⚠ The subscription allows 1 screen — add a 2nd playlist on the admin site"; hide[t]?.let { t.bar.removeCallbacks(it) }; t.bar.alpha = 1f; t.bar.visibility = View.VISIBLE; return }
-        t.now.text = "Reconnecting…"; flash(t)
+        t.now.text = "Reconnecting…"; flash(t); t.lite = pick.id != c.id
         t.player.setMediaItem(MediaItem.fromUri(Api.streamUrl(pick)))
         t.player.prepare(); t.player.playWhenReady = true
     }
@@ -269,7 +357,8 @@ class MultiviewActivity : BaseActivity() {
         }
     }
 
-    private fun set(i: Int, c: Channel?) {
+    /** [running]: it came in playing (Handover) */
+    private fun set(i: Int, c: Channel?, running: Boolean = false) {
         val t = tiles[i]
         t.channel = c; t.tries = 0; t.still = 0; t.lastPos = -1
         t.empty.visibility = if (c == null) View.VISIBLE else View.GONE
@@ -279,8 +368,16 @@ class MultiviewActivity : BaseActivity() {
         t.name.text = "${c.num}   ${c.name}" + (t.src?.let { "   ·   " + it.name } ?: ""); t.now.text = ""
         LogoBadge.into(t.logo, c)
         // the TV's chip decodes 2 pictures at once only when they are light: a 4K / HEVC channel plays in its HD copy
-        t.player.setMediaItem(MediaItem.fromUri(Api.streamUrl(t.src?.let { lightIn(it, c) } ?: light(c))))
-        t.player.prepare(); t.player.playWhenReady = true
+        // (one that came in from the live screen as it was gives way to its HD copy only now, when a second one starts)
+        if (running) t.lite = false
+        else {
+            for (o in tiles) { val oc = o.channel; if (o === t || oc == null || o.lite) continue
+                val l = o.src?.let { lightIn(it, oc) } ?: light(oc); if (l.id == oc.id) continue
+                o.lite = true; o.player.setMediaItem(MediaItem.fromUri(Api.streamUrl(l))); o.player.prepare(); o.player.playWhenReady = true }
+            val l = t.src?.let { lightIn(it, c) } ?: light(c); t.lite = l.id != c.id
+            t.player.setMediaItem(MediaItem.fromUri(Api.streamUrl(l)))
+            t.player.prepare(); t.player.playWhenReady = true
+        }
         sound(tiles.indexOfFirst { it.root.hasFocus() }.coerceAtLeast(0))
         if (t.src != null) return
         lifecycleScope.launch {
@@ -351,7 +448,8 @@ class MultiviewActivity : BaseActivity() {
         val c = if (Api.byId[c0.id]?.name == c0.name && c0.url.isEmpty()) c0 else Api.qualities(c0).firstOrNull { Api.byId[it.id] != null && it.url.isEmpty() }
         // a channel only the other playlist has (owner, 1 Dec 2026: "full screen goes back to the first one") plays
         // full screen from that playlist itself
-        val i = android.content.Intent(this, LiveActivity::class.java).addFlags(android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        val i = android.content.Intent(this, LiveActivity::class.java).addFlags(android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP or android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        Handover.coming = true
         if (c != null) i.putExtra("channel", c.id) else { LiveActivity.external = c0; i.putExtra("external", true) }
         startActivity(i)
         finish()
@@ -373,7 +471,7 @@ class MultiviewActivity : BaseActivity() {
             when (items[w]) {
                 "Change channel" -> pick(i)
                 "Remove channel" -> set(i, null)
-                "Full screen" -> tiles[i].channel?.let { openFull(it) }
+                "Full screen" -> if (tiles[i].channel != null) leave(tiles[i])
                 "Change playlist" -> choosePlaylist("This screen", tiles[i].src) { src -> val c = tiles[i].channel; tiles[i].src = src; set(i, null)
                     if (src == null) c?.let { ch -> (Api.byId[ch.id] ?: Api.byId.values.firstOrNull { Api.baseName(it.name) == Api.baseName(ch.name) } ?: first)?.let { set(i, it) } }
                     else lifecycleScope.launch {
@@ -430,7 +528,7 @@ class MultiviewActivity : BaseActivity() {
         super.onPostCreate(b)
         if (!isTouch) android.widget.Toast.makeText(this, "OK: big / same size  ·  Hold OK: options  ·  ▲▼ or CH: change channel", android.widget.Toast.LENGTH_LONG).show()
     }
-    override fun onStop() { super.onStop(); tiles.forEach { it.player.pause() } }
-    override fun onStart() { super.onStart(); tiles.forEach { if (it.channel != null) it.player.play() } }
-    override fun onDestroy() { super.onDestroy(); tiles.forEach { it.player.release() } }
+    override fun onStop() { super.onStop(); tiles.forEach { if (it !== gone) it.player.pause() } }
+    override fun onStart() { super.onStart(); tiles.forEach { if (it.channel != null && it !== gone) it.player.play() } }
+    override fun onDestroy() { super.onDestroy(); sliding?.cancel(); tiles.forEach { if (it !== gone) it.player.release() } }
 }

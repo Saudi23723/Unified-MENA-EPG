@@ -378,7 +378,7 @@ object Api {
         }
         val fav = Prefs.favorites
         val out = ArrayList<Group>()
-        out.add(Group(FAV, "★ Favorites", all.filter { it.id.toString() in fav }.toMutableList()))
+        out.add(Group(FAV, "★ Favorites", favSorted(all.filter { it.id.toString() in fav }).toMutableList()))
         out.add(Group(ALL, "All channels", all))
         // the provider's groups as they came (for the arranging screen), then the viewer's own order / hidden ones
         rawGroups = order.filter { it.channels.isNotEmpty() }.map { Group(it.id, it.name, ArrayList(it.channels)) }
@@ -439,10 +439,28 @@ object Api {
         val f = Prefs.favorites.toMutableSet()
         val on = f.add(c.id.toString()) || run { f.remove(c.id.toString()); false }
         Prefs.favorites = f
+        if (!on && Prefs.favOrder.isNotEmpty()) Prefs.favOrder = Prefs.favOrder - c.id.toString()
         groups.firstOrNull { it.id == FAV }?.let { g ->
             if (on) g.channels.add(c) else g.channels.removeAll { it.id == c.id }
         }
         return on
+    }
+
+    /** the favorites in the viewer's own order; one he never moved comes after them, in the list's order */
+    private fun favSorted(l: List<Channel>): List<Channel> {
+        val o = Prefs.favOrder; if (o.isEmpty()) return l
+        val at = HashMap<String, Int>(); o.forEachIndexed { i, id -> at[id] = i }
+        return l.sortedBy { at[it.id.toString()] ?: Int.MAX_VALUE }        // a stable sort: the others keep their order
+    }
+    /** the order he gave them now; the favorites of his other playlists keep their places among them */
+    fun favOrder(now: List<Channel>) {
+        val mine = now.map { it.id.toString() }; val set = mine.toHashSet(); val next = mine.iterator()
+        val had = Prefs.favOrder; val known = had.toHashSet(); val fav = Prefs.favorites
+        val out = ArrayList<String>()
+        for (id in had + fav.filter { it !in known }) { if (id in set) { if (next.hasNext()) out.add(next.next()) } else if (id in fav) out.add(id) }
+        while (next.hasNext()) out.add(next.next())
+        Prefs.favOrder = out
+        groups.firstOrNull { it.id == FAV }?.let { g -> if (g.channels.size == now.size) { g.channels.clear(); g.channels.addAll(now) } }
     }
 
     // ---- guide: the repo's per-channel files (xtream-data branch), one small file per channel ----

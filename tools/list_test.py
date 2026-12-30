@@ -51,6 +51,9 @@ class Provider:
         self.wait = 0.0             # seconds before the channel list is answered
         self.drop = 0               # groups taken off the end of the list (a new day's list is shorter)
         self.logos = {}
+        self.sick = {}              # what the provider does with a video: {"live": 502}, {"movie": 404}, {"live": "shut"} (no answer)
+        self.account = {}           # the login as the provider has it: {"status": "Expired"}, {"active_cons": "1", "max_connections": "1"}
+        self.boards = {}            # the matches of the listing screens (sports_boards.json)
 
     def logo(self, n):
         """a real picture of its own (512 x 320, see-through round it), so the app reads and draws one for every row"""
@@ -95,6 +98,21 @@ def live_picture():
 
 LIVE_SECONDS = 180
 LIVE = live_picture()
+FILM_SECONDS = 75
+
+
+def short_film():
+    """an episode of 75 seconds that shows its own time: its last minute begins after a quarter of it"""
+    if not shutil.which("ffmpeg"):
+        return None
+    f = OUT / "film.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc=size=640x360:rate=10", "-f", "lavfi", "-i", "sine=frequency=330", "-t", str(FILM_SECONDS),
+                    "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", "-g", "20", "-b:v", "200k", "-c:a", "aac", "-b:a", "64k", "-movflags", "+faststart", str(f)], check=False)
+    b = f.read_bytes() if f.exists() else b""; f.unlink(missing_ok=True)
+    return b or None
+
+
+FILM = short_film() if ONLY is None or ONLY & {"next", "reason", "multi"} else None
 
 
 class Handler(http.server.BaseHTTPRequestHandler):
@@ -137,7 +155,27 @@ class Handler(http.server.BaseHTTPRequestHandler):
                     "episodes": {"1": [{"id": str(500000 + n), "episode_num": n, "title": "Episode %03d" % n, "container_extension": "mp4", "info": {}} for n in range(1, EPISODES + 1)]}}).encode())
             if a:
                 return self.send(b"[]")
-            return self.send(json.dumps({"user_info": {"auth": 1, "status": "Active", "exp_date": None}, "server_info": {"timezone": "UTC"}}).encode())
+            return self.send(json.dumps({"user_info": dict({"auth": 1, "status": "Active", "exp_date": None}, **provider.account), "server_info": {"timezone": "UTC"}}).encode())
+        if u.path == "/boards.json":
+            return self.send(json.dumps(provider.boards, ensure_ascii=False).encode())
+        kind = u.path.split("/")[1]; ill = provider.sick.get(kind)
+        if ill == "shut":
+            self.close_connection = True; self.connection.close(); return
+        if ill:
+            return self.send(b"", "text/plain", ill)
+        if kind in ("movie", "series") and FILM:
+            a, b = 0, len(FILM) - 1; m = re.match(r"bytes=(\d+)-(\d*)", self.headers.get("Range") or "")
+            if m:
+                a = int(m.group(1)); b = min(b, int(m.group(2) or b))
+            self.send_response(206 if m else 200); self.send_header("Content-Type", "video/mp4"); self.send_header("Accept-Ranges", "bytes"); self.send_header("Content-Length", str(b - a + 1))
+            if m:
+                self.send_header("Content-Range", "bytes %d-%d/%d" % (a, b, len(FILM)))
+            self.end_headers()
+            try:
+                self.wfile.write(FILM[a:b + 1])
+            except OSError:
+                pass
+            return
         if u.path.startswith("/stream/"):       # the repo's own listing screens, as they are on the air right now
             try:
                 body = on_the_air(u.path)
@@ -416,6 +454,9 @@ def picture():
 
 def top():
     """the app's screen in front"""
+    now = re.search(r"mCurrentFocus=.*?" + re.escape(PKG) + r"/\S*?\.?(\w+)\}", sh("dumpsys window"))
+    if now:
+        return now.group(1)
     m = re.findall(r"ACTIVITY \S+/\S*?\.?(\w+) ", sh("dumpsys activity top"))
     return m[-1] if m else ""
 
@@ -626,9 +667,10 @@ def favorites():
     place = {str(s["num"]): i for i, s in enumerate(favs)}
     press(DOWN, wait=0.3); press(DOWN, wait=0.6); now = lit_now(); p0 = pid()
     gone = number(now[0]) if now else None
-    press(OK, held=1.1, wait=2.0); shot("favorites_0_one_off")
+    press(OK, held=1.1, wait=1.5); menu = [n[0] for n in nodes()]; press(DOWN, times=3, gap=0.3, wait=0.5); press(OK, wait=2.0); shot("favorites_0_one_off")
     after = lit_now()
-    check("a favorite taken off (OK held): its row goes", after is not None and gone and number(after[0]) != gone, "%s → %s" % (now[0] if now else "-", after[0] if after else "NOTHING IS LIT"))
+    check("a favorite, OK held: its menu", sum(any(w in x for x in menu) for w in ("Move  (", "Move to the top", "Move to the end", "Remove from Favorites")) == 4, " | ".join(x[:34] for x in menu[:6]))
+    check("  … Remove from Favorites: its row goes", after is not None and gone and number(after[0]) != gone, "%s → %s" % (now[0] if now else "-", after[0] if after else "NOTHING IS LIT"))
     press(DOWN, wait=0.8); now = lit_now(); provider.asked.clear(); press(OK, wait=3.0)
     want = provider.by_num.get(number(now[0]) or "") if now else None
     asked = [p for _, p in provider.asked if p.startswith("/live/")]
@@ -638,6 +680,280 @@ def favorites():
     press(DOWN, held=6, wait=1.0); now = lit_now() if pid() == p0 else None; c = crashed()
     check("  … and DOWN held to the end: the app stays open, on the last one", pid() == p0 and not c and now is not None and place.get(number(now[0])) == len(favs) - 1,
           (now[0] if now else "NOTHING IS LIT") if pid() == p0 and not c else "THE APP CLOSED: " + " ".join(c.split())[:420])
+
+
+def bounds(res):
+    """where the view with this id stands on the screen (left, top, right, bottom), or None"""
+    m = re.search(r"\{\w+ V\S* \S+ (-?\d+),(-?\d+)-(-?\d+),(-?\d+)[^}]*app:id/%s\}" % res, sh("dumpsys activity top"))
+    return tuple(map(int, m.groups())) if m else None
+
+
+class Raw:
+    """the screen as it is now, to be asked for its colours"""
+    def __init__(self):
+        b = subprocess.run(["adb", "exec-out", "screencap"], capture_output=True, timeout=60).stdout
+        self.w, self.h = struct.unpack("<II", b[:8]); self.b = b[len(b) - self.w * self.h * 4:]
+
+    def at(self, x, y):
+        i = (int(y) * self.w + int(x)) * 4; return tuple(self.b[i:i + 3])
+
+    def part(self, l, t, r, b):
+        return [self.at(l + (r - l) * i / 40, t + (b - t) * j / 24) for j in range(24) for i in range(40)]
+
+
+def moving(l=0, t=0, r=None, b=None, wait=1.3):
+    """is the picture in this part of the screen moving? (the part of it that changed)"""
+    a = Raw(); r = r or a.w; b = b or a.h; time.sleep(wait); z = Raw()
+    x, y = a.part(l, t, r - 1, b - 1), z.part(l, t, r - 1, b - 1)
+    return sum(sum(abs(p - q) for p, q in zip(m, n)) > 40 for m, n in zip(x, y)) / len(x)
+
+
+def words():
+    """every text on the screen, in one line"""
+    return "  |  ".join(" ".join(n[0].split()) for n in nodes())
+
+
+def wait_words(pattern, seconds):
+    """until a text is there; the texts of that moment"""
+    end = time.time() + seconds; w = ""
+    while time.time() < end:
+        w = words()
+        if re.search(pattern, w):
+            return w
+        time.sleep(0.5)
+    return None if not re.search(pattern, w) else w
+
+
+# ------------------------------------------------------------------ what came on 29 December 2026 (as on the Samsung)
+def order_of_favorites():
+    """Favorites: the viewer's own order"""
+    gid, l, order = group(LONG); favs = l[:7]; ids = [str(s["num"]) for s in favs]; place = {n: i for i, n in enumerate(ids)}
+    fresh('<set name="favorites">%s</set>' % "".join("<string>%d</string>" % s["stream_id"] for s in favs))
+    screen("LiveActivity", "--es group __fav", 9)
+    if TOUCH:
+        W = Raw().w; plain = lambda t: " ".join(t.split()); mine = {plain(x["name"]) for x in favs}      # (the name beside the list is the picture's)
+        rows = lambda: [n for n in nodes() if plain(n[0]) in mine and n[1][0] < W * 0.42]
+        names = lambda: [plain(n[0]) for n in rows()]
+        for _ in range(8):
+            if len(rows()) >= 5:
+                break
+            time.sleep(1.5)
+        first = names(); r = rows(); sh("input swipe %d %d %d %d 900" % (r[0][1] + r[0][1])); time.sleep(1.5); menu = words(); shot("order_0_menu"); tap("Move  \\("); time.sleep(1.2); shot("order_1_pull"); r = rows()
+        sh("input draganddrop %d %d %d %d 2500" % (r[0][1] + (r[3][1][0], r[3][1][1] + 30))); time.sleep(1.5); shot("order_2_pulled"); tap_key(4, 1.2); got = names()
+        want = first[1:4] + first[:1] + first[4:]
+        check("a finger: a favorite held, Move, pulled three places down", "Move to the top" in menu and got == want, "%s → %s" % (first, got))
+        sh("am force-stop " + PKG); time.sleep(1); screen("LiveActivity", "--es group __fav", 9); got = names()
+        check("  … and it stays so after the app is closed", got == want, str(got)); return
+    light_up(); press(OK, held=1.1, wait=1.5); press(OK, wait=1.0); press(DOWN, times=3, gap=0.4, wait=0.8); shot("order_0_carried"); press(OK, wait=1.2); now = lit_now()
+    want = ids[1:4] + ids[:1] + ids[4:]; provider.asked.clear()
+    def read():
+        press(UP, held=2.0, wait=0.8); a = lit_now(); out = [number(a[0])] if a else []; out += [n for n in lit_order(place, 2.0) if n not in out]; return out
+    got = read(); check("a favorite held, Move, ▼ ▼ ▼, OK: it is the fourth", now and number(now[0]) == ids[0] and got == want, " ".join(map(str, got)) + "   (was " + " ".join(ids) + ")")
+    check("  … and nothing was opened by those keys", not asked_for(), ", ".join(asked_for()) or "nothing")
+    # the last one to the top
+    press(UP, held=2.0, wait=0.8); press(DOWN, times=6, gap=0.3, wait=0.6); last = lit_now(); press(OK, held=1.1, wait=1.5); press(DOWN, wait=0.4); press(OK, wait=1.5); want = want[-1:] + want[:-1]; got = read()
+    check("  … the last one, Move to the top", last and number(last[0]) == ids[-1] and got == want, " ".join(map(str, got)))
+    sh("am force-stop " + PKG); time.sleep(1); screen("LiveActivity", "--es group __fav", 9); light_up(); got = read()
+    check("  … and it stays so after the app is closed", got == want, " ".join(map(str, got)))
+    press(UP, held=2.0, wait=0.8); press(OK, wait=4.0); press(OK, wait=2.0); provider.asked.clear(); tap_key(19, 4.0); a = asked_for(); second = provider.by_num[want[1]]
+    check("  … ▲ in full screen goes on in that order", a and a[-1] == str(second["stream_id"]), "%s (wanted %s)" % (name_of(a[-1]) if a else "NOTHING", second["name"]))
+
+
+def place_of_the_clock():
+    """the clock over the picture, in each corner"""
+    gid, l, order = group(LONG); size = None
+    for at, side, up in (("br", 1, 0), ("bl", 0, 0), ("tr", 1, 1), ("tl", 0, 1)):
+        fresh('<string name="clock_at">%s</string><int name="last_channel" value="%d" /><string name="last_group">%s</string>' % (at, l[2]["stream_id"], gid))
+        screen("LiveActivity", wait=8); light_up(); full = full_screen(); early = bounds("fullClock"); time.sleep(6.5); b = bounds("fullClock"); size = size or bounds("root"); shot("clock_" + at)
+        ok = b and size and (b[0] > size[2] / 2) == bool(side) and (b[3] < size[3] / 2) == bool(up)
+        check("the clock %s" % {"br": "bottom right", "bl": "bottom left", "tr": "top right", "tl": "top left"}[at], full and ok and (at != "bl" or early is None), "%s of %s%s" % (b, size, ", away while the channel's name is there" if at == "bl" and early is None else ""))
+
+
+def reason():
+    """a channel or a film that does not start: the reason on the picture, and again by itself"""
+    gid, l, order = group(LONG); tell = r"Trying again in|= try again"
+    def opened(sick, account=None):
+        provider.sick = sick; provider.account = account or {}
+        provider.asked.clear(); fresh(); screen("LiveActivity", "--es group " + gid, 9); light_up(); press(OK, wait=2.0)
+        if not asked_for():
+            press(OK, wait=1.0)
+        return wait_words(tell, 25)
+    try:
+        w = opened({"live": 502}); shot("reason_0_down")
+        check("a channel, the video server says 502: the reason and a count", w and "video server is down (502)" in w and "Trying again in" in w, (w or "NOTHING: " + words())[-260:])
+        provider.sick = {}; t = time.time(); got = None
+        while time.time() - t < 16 and not got:
+            got = picture(); time.sleep(0.5)
+        shot("reason_0b_back")
+        check("  … the server is back: the channel comes by itself, and the words go", got and not re.search(tell, words()), "picture after %.0f s" % (time.time() - t) if got else "NO PICTURE")
+        w = opened({"live": 404}); check("  … 404: off at the provider", w and "This channel is off at the provider right now" in w, (w or "NOTHING")[-200:])
+        press(OK, wait=1.0); w = wait_words(tell, 25); shot("reason_1_full"); full = visible("browse") != "V"; provider.sick = {}; press(OK, wait=6.0); got = picture()
+        check("  … in full screen, OK: at once", full and w and got and not re.search(tell, words()), "%s, %s" % ("full screen" if full else "THE LIST", "picture in %s ms" % got[1] if got else "NO PICTURE"))
+        w = opened({"live": 403}, {"active_cons": "1", "max_connections": "1"}); shot("reason_2_in_use")
+        check("  … the login is used elsewhere", w and "This login is in use on another device (1 of 1)" in w, (w or "NOTHING")[-200:])
+        w = opened({"live": 403}, {"status": "Expired"}); check("  … the login has ended: said, and not asked again and again", w and "The provider says: this login is expired" in w and "= try again" in w, (w or "NOTHING")[-200:])
+        w = opened({"live": "shut"}); check("  … nothing answers, and no internet either", w and "No internet on this" in w, (w or "NOTHING")[-200:])
+        press(DOWN, wait=0.6); provider.sick = {}; press(OK, wait=6.0); got = picture(); check("  … another channel: its picture, no words", got and not re.search(tell, words()), "picture in %s ms" % got[1] if got else "NO PICTURE")
+        film = "-n %s/.PlayerActivity --es url http://127.0.0.1:%d/movie/test/test/100001.mp4 --es title 'Test film (2017)' --es key m100001 --ez noSave true" % (PKG, PORT)
+        provider.sick = {"movie": 404}; provider.account = {}; sh("logcat -b all -c; am start -W " + film); w = wait_words(tell, 25); shot("reason_3_film")
+        check("a film the provider has no more: said", w and "The provider does not have this video any more" in w and "OK = try again" in w.replace("Tap", "OK"), (w or "NOTHING")[-200:])
+        provider.sick = {"movie": 503}; provider.asked.clear(); sh("am force-stop " + PKG); time.sleep(1); sh("am start -W " + film); w = wait_words("Trying again in", 25); n = len(asked_for("movie")); provider.sick = {}
+        if TOUCH:
+            tap("video server is down")
+        else:
+            press(OK)
+        time.sleep(4); shot("reason_4_film_on"); on = not re.search(tell, words()) and (not FILM or moving() > 0.005)
+        check("  … its server is down: said once, not asked for again and again; %s: it plays" % ("a tap" if TOUCH else "OK"), w and "video server is down (503)" in w and n <= 4 and on, "%s · asked %d times · %s" % ((w or "NOTHING")[-120:], n, "it plays" if on else "IT DOES NOT PLAY"))
+    finally:
+        provider.sick = {}; provider.account = {}
+
+
+def dash_files():
+    """the listing screens' list in the app, their addresses on this machine"""
+    f = OUT / "dash.m3u"; t = (REPO / "ai_sports_dashboard.m3u").read_text("utf-8"); f.write_text(t.replace("https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/main", "http://127.0.0.1:%d" % PORT), "utf-8")
+    adb("push", str(f), "/data/local/tmp/dash.m3u"); d = "/data/data/" + PKG; own = sh("stat -c %U:%G " + d).strip()
+    sh("cp /data/local/tmp/dash.m3u {d}/files/dash.m3u; chown {o} {d}/files/dash.m3u; restorecon {d}/files/dash.m3u".format(d=d, o=own))
+
+
+def own_time():
+    """a listing screen drawn in this device's own time"""
+    zone = sh("getprop persist.sys.timezone").strip(); now = int(time.time())
+    provider.boards = json.loads((REPO / "sports_boards.json").read_text("utf-8")); provider.boards["screen"] = [[now - 1800, 115, "الدوري الإنجليزي الممتاز", "Liverpool - Arsenal", "beIN 1 · beIN EN 1"], [now - 9000, 115, "الدوري الأردني للمحترفين - CFI", "الوحدات - الفيصلي", "الأردن الرياضية"]] + [
+        [now + 3600 * k, 115, "الدوري الإسباني" if k % 2 else "كأس الاتحاد الإنجليزي", "Team %d - Other Team %d" % (k, k), "beIN %d" % k] for k in range(1, 30)]
+    try:
+        sh("setprop persist.sys.timezone America/Chicago"); time.sleep(1)
+        fresh('<string name="boards_src">http://127.0.0.1:%d/boards.json</string>' % PORT); dash_files()
+        screen("LiveActivity", "--es group __dash", 10); light_up(); press(OK, wait=4.0); shot("board_0_list"); press(OK, wait=1.8); r = Raw(); shot("board_1_full"); k = min(r.w / 1280, r.h / 720); x0, y0 = (r.w - 1280 * k) / 2, (r.h - 720 * k) / 2
+        chip, row, bar = r.at(x0 + 52 * k, y0 + 60 * k), r.at(x0 + 60 * k, y0 + 90 * k), r.at(x0 + 4 * k, y0 + 692 * k); near = lambda a, b: sum(abs(p - q) for p, q in zip(a, b)) < 40
+        check("Football Guide: drawn here, over its own screen", near(chip, (126, 232, 122)) and near(row, (74, 18, 24)), "the day's chip %s, the first match (on now) %s" % (chip, row))
+        clock = bounds("fullClock"); check("  … the clock is not there twice", clock is None, str(clock))
+        time.sleep(11); shot("board_2_next"); s = Raw(); check("  … the next page after 12 seconds", s.at(x0 + 60 * k, y0 + 90 * k) != row, "changed" if s.at(x0 + 60 * k, y0 + 90 * k) != row else "THE SAME"); bar = s.at(x0 + 4 * k, y0 + 692 * k); check("  … with its line under them", near(bar, (126, 232, 122)), str(bar))
+        tap_key(19, 5.0); tap_key(19, 9.0); shot("board_3_other"); t = Raw(); check("  … a screen without matches (news) is not drawn", not near(t.at(x0 + 4 * k, y0 + 692 * k), (126, 232, 122)), "its own picture (board_3_other)")
+    finally:
+        sh("setprop persist.sys.timezone '%s'" % zone)
+
+
+LISTS2 = [dict(name="strong", server="http://127.0.0.1:%d" % PORT, user="test", **{"pass": "test"}), dict(name="aroma", server="http://127.0.0.1:%d" % PORT, user="two", **{"pass": "two"})]
+
+
+def two_at_once():
+    """Multiview: the channel that is on goes in and out without being asked for again"""
+    gid, l, order = group(LONG)
+    two = '<string name="playlists">%s</string><string name="active_pl">strong</string>' % html.escape(json.dumps(LISTS2))
+    half = lambda k: (lambda z: (int(z.w * (0.02 + 0.5 * k)), int(z.h * 0.25), int(z.w * (0.48 + 0.5 * k)), int(z.h * 0.75)))(Raw())
+    def finger(x, y, held=None):
+        z = Raw(); x, y = int(z.w * x), int(z.h * y); sh("input swipe %d %d %d %d %d" % (x, y, x, y, held) if held else "input tap %d %d" % (x, y))
+    on = []         # the channel that plays when Multiview opens
+    def inside(extra=""):
+        fresh(two + extra); screen("LiveActivity", "--es group " + gid, 9); light_up(); tap_key(20, 0.5); tap_key(20, 0.8); press(OK, wait=6.0); full = full_screen(); time.sleep(1.5)
+        on[:] = asked_for()[-1:]; provider.asked.clear(); tap_key(82, 1.5); multiview(); time.sleep(3.0); return full
+    def choose():
+        """a channel for the other screen, out of the list that opened"""
+        if TOUCH:
+            tap("USA"); time.sleep(1.5); n = next((x for x in nodes() if re.match(r"\d+\s{2,}\S", x[0]) and x[1][1] > 150), None); sh("input tap %d %d" % n[1]) if n else None; time.sleep(7)
+        else:
+            tap_key(20, 0.6); tap_key(23, 2.0); tap_key(23, 7.0)
+    def second():
+        """OK, or a tap, on the other screen"""
+        finger(0.9, 0.6) if TOUCH else tap_key(23)
+        time.sleep(1.5)
+    def multiview():
+        """Multiview in the options of the channel"""
+        n = next((x for x in nodes() if x[0].strip() == "Multiview"), None)
+        for _ in range(12):
+            w = lit_now()
+            if w and "Multiview" in w[0]:
+                break
+            tap_key(22, 0.4)
+        if TOUCH and n:
+            sh("input tap %d %d" % n[1])
+        else:
+            tap_key(23)
+    full = inside(); a = top(); got = asked_for(); m = moving(*half(0)); w = words(); shot("multi_0_in"); mine = next((s for s in l if on and str(s["stream_id"]) == on[0]), l[2]); after = l[(l.index(mine) + 1) % len(l)]
+    check("Multiview from a channel: it goes on, the provider is not asked for it again", full and a == "MultiviewActivity" and str(mine["stream_id"]) not in got and m > 0.002, "%s · asked for %s · the picture %s" % (a, ", ".join(got) or "nothing", "moves" if m > 0.002 else "STANDS (%.4f)" % m))
+    check("  … the other screen: its playlist's groups are open", "aroma" in w and "group" in w, w[:160])
+    provider.asked.clear(); choose(); got = [p for _, p in provider.asked if p.startswith("/live/two/")]; left, right = moving(*half(0)), moving(*half(1)); shot("multi_1_two")
+    check("  … a channel for it: both pictures move", got and left > 0.002 and right > 0.002 and not [p for _, p in provider.asked if p.startswith("/live/test/")], "%s · left %.3f · right %.3f" % (", ".join(got) or "NOTHING ASKED", left, right))
+    second(); shot("multi_2_big"); finger(0.3, 0.4) if TOUCH else tap_key(23); time.sleep(1.5); again = words()
+    provider.asked.clear(); tap_key(4, 3.0); a = top(); got = asked_for(); m = moving(); shot("multi_3_back"); w = words()
+    check("  … Back: the first channel is the whole picture, not asked for again", a == "LiveActivity" and visible("browse") != "V" and not got and m > 0.002, "%s · asked for %s · the picture %s%s" % (a, ", ".join(got) or "nothing", "moves" if m > 0.002 else "STANDS (%.4f)" % m, "" if a == "LiveActivity" else " · before Back: " + again[:120]))
+    provider.asked.clear(); tap_key(19, 6.0); got = asked_for(); m = moving(); shot("multi_3b_next"); check("  … ▲: the next channel, as always", got and got[-1] == str(after["stream_id"]) and m > 0.002, "%s · %.4f" % (", ".join(name_of(g) for g in got) or "NOTHING", m))
+    time.sleep(16); got = asked_for(); m = moving(); check("  … and it stays on", m > 0.002 and len(got) == 1, "asked %d times · %.4f" % (len(got), m))
+    # straight in and out again, twice: nothing is asked for
+    provider.asked.clear(); tap_key(82, 1.5); multiview(); time.sleep(3); tap_key(4, 1.0); a = top()
+    if a == "MultiviewActivity":
+        tap_key(4, 3.0)         # the first Back closed the list of the other screen
+    got = [p for _, p in provider.asked if p.startswith("/live/")]; m = moving(); check("  … in again and out at once: the channel never stops", top() == "LiveActivity" and not got and m > 0.002, "%s · asked for %s · %.4f" % (top(), ", ".join(got) or "nothing", m))
+    # the second one as the whole picture
+    inside(); choose(); provider.asked.clear(); w = ""
+    if TOUCH:       # a finger that stays on it: the whole picture at once
+        finger(0.75, 0.5, held=900); time.sleep(3.5)
+    else:
+        sh("input keyevent --longpress 23"); time.sleep(1.5); w = words(); shot("multi_4_menu")
+    if "Full screen" in w:
+        tap_key(20, 0.5); tap_key(20, 0.5); tap_key(23, 3.5)
+    a = top(); got = [p for _, p in provider.asked if p.startswith("/live/")]; m = moving(); shot("multi_4_second_full")
+    check("  … Full screen on the second: it goes on too", a == "LiveActivity" and not got and m > 0.002, "%s · asked for %s · %.4f%s" % (a, ", ".join(got) or "nothing", m, "" if a == "LiveActivity" else " · the menu: " + w[:160]))
+    provider.asked.clear(); tap_key(19, 6.0); got = [p for _, p in provider.asked if p.startswith("/live/")]; m = moving(); check("  … ▲ from there: a channel of the own list", got and got[-1].startswith("/live/test/") and m > 0.002, "%s · %.4f" % (", ".join(got) or "NOTHING", m))
+    # a chip that does not take its picture along: black is seen, the channel is started there, and from then on as before
+    inside('<boolean name="mv_dark" value="true" />'); time.sleep(5); mine = dict(stream_id=on[0] if on else 0); a = top(); got = asked_for(); kept = sh("cat /data/data/%s/shared_prefs/saudi1.xml" % PKG)
+    check("  … a picture that stays black: the channel is started there after all", a == "MultiviewActivity" and str(mine["stream_id"]) in got and "mv_in_bad" in kept and moving(*half(0)) > 0.002, "%s · asked for %s%s" % (a, ", ".join(got) or "nothing", "" if "mv_in_bad" in kept else " · NOT KEPT"))
+    # switched off: as it always was
+    inside('<boolean name="mv_smooth" value="false" />'); mine = dict(stream_id=on[0] if on else 0); a = top(); got = asked_for(); shot("multi_5_off")
+    check("  … Smooth Multiview off: the channel starts there, as before", a == "MultiviewActivity" and str(mine["stream_id"]) in got, "%s · asked for %s" % (a, ", ".join(got) or "nothing"))
+
+
+def next_line():
+    """the last minute of an episode: the next one on a small line; the card of before when it is chosen"""
+    def start(extra=""):
+        fresh(extra); base = "http://127.0.0.1:%d/series/test/test/" % PORT; provider.asked.clear()
+        sh("am start -W -n {p}/.PlayerActivity --es url {b}500001.mp4 --es title 'Test series · S1 E1' --es key e500001 --ei sid 100001 --ez noSave true --esal nextUrls {b}500002.mp4,{b}500003.mp4 --esal nextTitles 'Test series · S1 E2,Test series · S1 E3' --esal nextKeys e500002,e500003".format(p=PKG, b=base)); time.sleep(8)
+    if not FILM:
+        return
+    start(); early = words(); w = wait_words("Next episode", 20); n = next((x for x in nodes() if x[0].strip() == "Next episode"), None); shot("next_0_line"); size = bounds("exo_content_frame") or (0, 0, 1920, 1080)
+    check("an episode's last minute: one small line, in the top corner", "Next episode" not in early and w and "E2" in w and "Play now" not in w and n and n[1][0] > 1000 and n[1][1] < 200, "%s at %s" % ((w or "NOTHING")[:80], n[1] if n else "-"))
+    tap_key(20, 1.0); shot("next_1_with_bar"); time.sleep(4); tap_key(4, 1.2); gone = "Next episode" not in words(); on = moving() > 0.003 and top() == "PlayerActivity"
+    check("  … Back takes it away, the episode goes on", gone and on, "%s, %s" % ("gone" if gone else "STILL THERE", "plays" if on else "DOES NOT PLAY"))
+    start(); w = wait_words("Next episode", 20); provider.asked.clear()
+    if TOUCH:
+        sh("input tap %d %d" % next((x[1] for x in nodes() if x[0].strip() == "Next episode"), (10, 10)))
+    else:
+        press(OK)
+    time.sleep(4); got = asked_for("series"); check("  … %s: the next episode" % ("a tap" if TOUCH else "OK"), got and got[-1] == "500002", ", ".join(got) or "NOTHING")
+    start('<string name="next_style">card</string>'); w = words(); shot("next_2_card"); check("the card of before, chosen in Settings", "NEXT EPISODE" in w and "Play now" in w, w[:120])
+
+
+def the_welcome():
+    """the welcome: the film, the button, any key; the drawn one when it is chosen"""
+    key = "Tap to start" if TOUCH else "Press OK to start"
+    fresh('<string name="customer">Hasan</string>'); sh("am start -W -n %s/.HomeActivity" % PKG); t = time.time(); shot("welcome_0"); time.sleep(max(0, 3.4 - (time.time() - t))); shot("welcome_1"); w = wait_words(key, 12); time.sleep(1.5); shot("welcome_2")
+    check("the app opens: the film, then the name and the button", w and key in w and "Welcome" in w, (w or "NOTHING: " + words())[:160])
+    if TOUCH:
+        sh("input tap 900 500")
+    else:
+        press(OK)
+    time.sleep(2.0); w = words(); shot("welcome_3_home"); now = lit_now() if not TOUCH else True
+    check("  … %s: Home" % ("a tap" if TOUCH else "OK"), key not in w and "Live TV" in w and now, "%s · lit: %s" % (w[:80], now if TOUCH else now[0] if now else "NOTHING"))
+    fresh('<string name="welcome_kind">drawn</string><string name="customer">Hasan</string>'); sh("am start -W -n %s/.HomeActivity" % PKG); time.sleep(7); shot("welcome_4_drawn"); film = "TextureView" in sh("dumpsys activity top")
+    if TOUCH:
+        sh("input tap 900 500")
+    else:
+        press(OK)
+    time.sleep(2.5); w = words(); shot("welcome_5_home"); check("the drawn welcome, chosen in Settings, and Home after it", not film and "Live TV" in w, "%s · %s" % ("THE FILM" if film else "no film", w[:80]))
+
+
+def the_switches():
+    """Settings: every new line is there, and changes"""
+    fresh(); screen("SettingsActivity", wait=5); light_up(); found = {}
+    for k in range(7):
+        w = words(); found.update({x: 1 for x in ("Where the clock stands", "Smooth Multiview", "Next episode", "Welcome", "Sound of the welcome") if x in w}); shot("settings_%d" % k)
+        if TOUCH:
+            n = next((x for x in nodes() if x[0].strip().endswith(("Live TV", "Movies and Series", "Picture", "General", "App")[min(k, 4)]) and x[1][0] < 700), None)
+            sh("input tap %d %d" % n[1]) if n else None
+        else:
+            press(DOWN)
+        time.sleep(1.0)
+    check("Settings: the new lines are there", len(found) == 5, ", ".join(found))
 
 
 def over_the_picture():
@@ -1060,7 +1376,11 @@ def by_finger():
 
 def the_rest():
     """Home and its Live TV, Sports, a phone's menus: they open"""
-    fresh(); screen("HomeActivity", wait=9); shot("home_0"); light_up(); a = top()
+    fresh(); screen("HomeActivity", wait=9); shot("home_0")
+    if re.search("Tap to start|Press OK to start", words()):        # the welcome waits for a key
+        sh("input tap 900 500") if TOUCH else tap_key(23)
+        time.sleep(2.0)
+    light_up(); a = top()
     n = next((x for x in nodes() if x[0].strip() == "Live TV"), None); now = lit_now()
     if TOUCH and n:
         sh("input tap %d %d" % n[1])
@@ -1115,7 +1435,7 @@ def episodes():
 adb("wait-for-device"); print("root:", adb("root").strip()); time.sleep(6); adb("wait-for-device")
 if "uid=0" not in sh("id"):
     sys.exit("no root on this emulator image")
-sh("settings put global stay_on_while_plugged_in 7; input keyevent 224")
+sh("settings put global stay_on_while_plugged_in 7; settings put secure immersive_mode_confirmations confirmed; input keyevent 224")
 online = lambda: any("bytes from" in sh("ping -c 1 -W 2 " + ip) for ip in ("1.1.1.1", "8.8.8.8"))
 # nothing leaves the emulator except to this machine (adb reverse, on its own loopback); Android still says there is a
 # network, so the app reads its pictures as it does at a viewer's
@@ -1199,7 +1519,9 @@ LISTS = (("live", live_list), ("end", live_end), ("changed", changed_behind), ("
          ("arrange", arrange), ("movies", movies), ("episodes", episodes), ("search", search),
          # what the screens are for
          ("watch", watching), ("back", back_to_it), ("listing", listing_channel), ("inside", search_in_live), ("program", guide_ok), ("saves", arrange_saves), ("saved", saved_order), ("movie", a_movie),
-         ("tap", by_finger), ("rest", the_rest), ("hears", hears))
+         ("tap", by_finger), ("rest", the_rest), ("hears", hears),
+         # what came on 29 December 2026
+         ("order", order_of_favorites), ("clock", place_of_the_clock), ("reason", reason), ("board", own_time), ("multi", two_at_once), ("next", next_line), ("welcome", the_welcome), ("settings", the_switches))
 
 
 def run(key, f):

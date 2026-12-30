@@ -10,6 +10,12 @@ import android.content.pm.PackageInstaller
 class UpdateReceiver : BroadcastReceiver() {
     override fun onReceive(c: Context, i: Intent) {
         val st = i.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)
+        // the update by itself (Updater.putIn): nobody is in the app, so nothing may come up on the screen here
+        val alone = i.getIntExtra("alone", 0)
+        if (alone > 0) {
+            if (st != PackageInstaller.STATUS_SUCCESS) { android.util.Log.w("SAUDI", "update by itself: $st ${i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)}"); Updater.refused(alone, i.getIntExtra("session", -1)) }
+            return
+        }
         try {
             when (st) {
                 PackageInstaller.STATUS_PENDING_USER_ACTION -> {

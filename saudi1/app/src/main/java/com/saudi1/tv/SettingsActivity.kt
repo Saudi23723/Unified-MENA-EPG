@@ -89,6 +89,14 @@ open class SettingsActivity : BaseActivity() {
         }
         val clock = App.prefs.getBoolean("clock", true)
         row("Clock on the picture", if (clock) "On" else "Off") { App.prefs.edit().putBoolean("clock", !clock).apply(); build() }
+        // (owner, 29 Dec 2026: what the Samsung had more, here too; nothing of before is gone)
+        val spots = arrayOf("br" to "Bottom right", "bl" to "Bottom left", "tr" to "Top right", "tl" to "Top left")
+        val spot = App.prefs.getString("clock_at", "br") ?: "br"
+        row("Where the clock stands", spots.firstOrNull { it.first == spot }?.second ?: "Bottom right") {
+            AlertDialog.Builder(this).setTitle("Where the clock stands").setSingleChoiceItems(spots.map { it.second }.toTypedArray(), spots.indexOfFirst { it.first == spot }) { x, w ->
+                App.prefs.edit().putString("clock_at", spots[w].first).putBoolean("clock", true).apply(); x.dismiss(); build() }.show()
+        }
+        row("Smooth Multiview", if (Handover.on) "On · the channel goes on without a stop, and the pictures glide to their size" else "Off · the channels start again on the way in and out") { Handover.on = !Handover.on; build() }
         row("Customize the player bar", "Live TV and Movies & Series: which buttons the options bar shows, and their order") { startActivity(android.content.Intent(this, BarArrangeActivity::class.java)) }
         row("Arrange groups and channels", if (Arrange.any) "Your own order · ${Arrange.hiddenGroups.size} groups and ${Arrange.hiddenChannels.size} channels hidden" else "Live TV, Movies and Series: move or hide groups, hide channels") { startActivity(android.content.Intent(this, ArrangeActivity::class.java)) }
         val rs = Reminders.all()
@@ -113,6 +121,9 @@ open class SettingsActivity : BaseActivity() {
         if (Recorder.current != null) row("Stop recording", Recorder.current ?: "") { Recorder.stop(this); build() }
 
         section("Movies and Series")
+        val card = App.prefs.getString("next_style", "line") == "card"
+        row("Next episode", if (card) "The card with its picture, the last two minutes" else "One small line in the top corner, the last minute") {
+            App.prefs.edit().putString("next_style", if (card) "line" else "card").apply(); build() }
         // only what was watched to the end, or only what was started: each on its own (owner, 8 Dec 2026: "clear
         // movies should be only the watched ones")
         val doneM = Resume.finishedCount(false); val doneS = Resume.finishedCount(true)
@@ -188,6 +199,9 @@ open class SettingsActivity : BaseActivity() {
 
         section("App")
         row("Version", BuildConfig.VERSION_NAME + "   ·   Check for update") { update() }
+        if (Updater.canAlone) row("Update by itself", if (Updater.auto) "On · a new version comes down while you watch and is put in when you leave the app" else "Off · the app asks first") { Updater.auto = !Updater.auto; build() }
+        row("Welcome", if (WelcomeFilm.on) "The film" else "The drawn one") { WelcomeFilm.on = !WelcomeFilm.on; build() }
+        if (WelcomeFilm.on) row("Sound of the welcome", if (WelcomeFilm.sound) "On" else "Off") { WelcomeFilm.sound = !WelcomeFilm.sound; build() }
         row("How to use", "The welcome and a short tour of the remote") { Intro.show(this) }
         row("Clear the cache", "Pictures and temporary files · also done by itself every day") {
             App.app.tidy(true) { freed -> runOnUiThread { android.widget.Toast.makeText(this, "Cache cleared · ${freed / 1048576} MB", android.widget.Toast.LENGTH_SHORT).show() } }

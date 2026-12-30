@@ -12,6 +12,16 @@ class OtherList(p: JSONObject) {
     val name: String = p.optString("name")
     private val server = p.optString("server"); private val user = p.optString("user"); private val pass = p.optString("pass")
     @Volatile var groups: List<Group> = emptyList()
+    private var at = 0L
+    private fun same(o: OtherList) = o.name == name && o.server == server && o.user == user && o.pass == pass
+    /** is this channel (its own address) one of this playlist's? */
+    fun owns(c: Channel) = c.url.isNotEmpty() && c.url.startsWith("$server/live/${enc(user)}/")
+
+    companion object {
+        private val kept = ArrayList<OtherList>()
+        /** the same playlist as the last time Multiview was open: its channels are there at once */
+        fun of(p: JSONObject): OtherList = OtherList(p).let { n -> kept.firstOrNull { it.same(n) } ?: n.also { kept.add(it) } }
+    }
 
     private fun enc(s: String) = java.net.URLEncoder.encode(s, "UTF-8")
     private fun api(a: String) = "$server/player_api.php?username=${enc(user)}&password=${enc(pass)}&action=$a"
@@ -24,7 +34,7 @@ class OtherList(p: JSONObject) {
 
     /** blocking: run off the main thread */
     fun load(): Boolean {
-        if (groups.isNotEmpty()) return true
+        if (groups.isNotEmpty() && System.currentTimeMillis() - at < 15 * 60_000) return true
         val order = ArrayList<Group>(); val map = HashMap<String, Group>()
         App.http.newCall(Request.Builder().url(api("get_live_categories")).build()).execute().use { r ->
             if (!r.isSuccessful) return false
@@ -63,7 +73,7 @@ class OtherList(p: JSONObject) {
                 j.endArray()
             }
         }
-        groups = order.filter { it.channels.isNotEmpty() }
+        groups = order.filter { it.channels.isNotEmpty() }; at = System.currentTimeMillis()
         return groups.isNotEmpty()
     }
 

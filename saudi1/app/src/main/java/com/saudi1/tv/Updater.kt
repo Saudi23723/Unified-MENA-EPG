@@ -118,17 +118,110 @@ object Updater {
         }
     }
 
+    // ---- by itself (owner, 29 Dec 2026: "the update comes by itself when you open the app", as on the Samsung). Android 12
+    // and newer lets an app put its own new version in without a question (setRequireUserAction). It is fetched while
+    // the app is open and put in once the viewer has left the app, because Android closes an app to update it: nothing he
+    // watches, records or downloads is ever cut, and the next time he opens the app it is the new one. Everywhere else (an
+    // older Android, a device that still wants its question, mobile data) the question on Home stays as it always was.
+    val canAlone get() = android.os.Build.VERSION.SDK_INT >= 31
+    var auto: Boolean
+        get() = App.prefs.getBoolean("auto_update", true)
+        set(v) = App.prefs.edit().putBoolean("auto_update", v).apply()
+    @Volatile private var looked = 0L
+    @Volatile private var fetching = false
+    private val main = android.os.Handler(android.os.Looper.getMainLooper())
+
+    private fun alone(a: AppCompatActivity, n: Int): Boolean {
+        if (!canAlone || !auto || App.prefs.getInt("upd_asks", 0) == n || !App.app.packageManager.canRequestPackageInstalls()) return false
+        val cm = a.getSystemService(android.content.Context.CONNECTIVITY_SERVICE) as? android.net.ConnectivityManager
+        return !(a.isTouch && cm?.isActiveNetworkMetered == true)      // a phone on mobile data is asked first
+    }
+
+    /** the newest version written into Android's own install session, ready to be put in */
+    private fun fetchAlone(n: Int) {
+        if (fetching || busy || waits() == n) return
+        fetching = true
+        Thread({
+            try {
+                val f = File(App.app.cacheDir, "update_$n.apk")
+                @Suppress("DEPRECATION") fun good() = f.isFile && try { App.app.packageManager.getPackageArchiveInfo(f.path, 0).let { it != null && it.packageName == App.app.packageName && it.versionCode == n } } catch (e: Exception) { false }
+                var tries = 0
+                while (!good() && tries++ < 3) try {
+                    App.http.newCall(Request.Builder().url(BASE + "SAUDI1.apk?n=$n").build()).execute().use { r ->
+                        if (r.isSuccessful) f.outputStream().use { o -> r.body!!.byteStream().use { i -> gently(i, o) } } }
+                } catch (e: Exception) { android.util.Log.w("SAUDI", "update by itself, download: $e") }
+                if (!good()) { f.delete(); return@Thread }
+                val pi = App.app.packageManager.packageInstaller
+                pi.mySessions.forEach { try { pi.abandonSession(it.sessionId) } catch (e: Exception) { } }
+                val params = android.content.pm.PackageInstaller.SessionParams(android.content.pm.PackageInstaller.SessionParams.MODE_FULL_INSTALL)
+                params.setSize(f.length()); params.setAppPackageName(App.app.packageName)
+                if (android.os.Build.VERSION.SDK_INT >= 31) params.setRequireUserAction(android.content.pm.PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
+                val id = pi.createSession(params)
+                pi.openSession(id).use { s -> s.openWrite("base.apk", 0, f.length()).use { o -> f.inputStream().use { it.copyTo(o) }; s.fsync(o) } }
+                App.prefs.edit().putInt("upd_session", id).putInt("upd_waits", n).commit()
+                f.delete()
+                android.util.Log.w("SAUDI", "update by itself: 1.0.$n is ready, put in when the app is left")
+                main.post { if (BaseActivity.away) left() }
+            } catch (e: Throwable) { android.util.Log.w("SAUDI", "update by itself: $e") } finally { fetching = false }
+        }, "update").start()
+    }
+    /** while something plays, about 2 Mbit/s of the line and no more: the picture never waits for the update */
+    private fun gently(i: java.io.InputStream, o: java.io.OutputStream) {
+        val buf = ByteArray(32 * 1024)
+        while (true) { val n = i.read(buf); if (n < 0) break; o.write(buf, 0, n); if (BaseActivity.watching) Thread.sleep(120) }
+    }
+    /** the version that waits in its session; 0 = none */
+    private fun waits(): Int {
+        val n = App.prefs.getInt("upd_waits", 0); if (n <= BuildConfig.VERSION_CODE) return 0
+        return if (try { App.app.packageManager.packageInstaller.getSessionInfo(App.prefs.getInt("upd_session", -1)) != null } catch (e: Exception) { false }) n else 0
+    }
+
+    /** the last screen of the app went away / one is back (BaseActivity) */
+    private val go = Runnable { putIn() }
+    fun left() { main.removeCallbacks(go); if (canAlone && auto && App.prefs.getInt("upd_waits", 0) > BuildConfig.VERSION_CODE) main.postDelayed(go, 4000) }
+    fun back() { main.removeCallbacks(go) }
+
+    private fun putIn() {
+        val soon = System.currentTimeMillis() / 1000 + 180
+        if (!BaseActivity.away || Recorder.current != null || Downloads.active != null || Vpn.up || Reminders.all().any { it.rec > 0 && it.start < soon }) return
+        val n = waits(); if (n == 0) return
+        try {
+            val id = App.prefs.getInt("upd_session", -1)
+            // the app is not opened again by itself: the viewer is somewhere else by now
+            App.prefs.edit().putBoolean("reopen_after_update", false).putInt("upd_was", BuildConfig.VERSION_CODE).commit()
+            val back = Intent(App.app, UpdateReceiver::class.java).putExtra("alone", n).putExtra("session", id)
+            val fl = android.app.PendingIntent.FLAG_UPDATE_CURRENT or (if (android.os.Build.VERSION.SDK_INT >= 31) android.app.PendingIntent.FLAG_MUTABLE else 0)
+            App.app.packageManager.packageInstaller.openSession(id).use { it.commit(android.app.PendingIntent.getBroadcast(App.app, id, back, fl).intentSender) }
+        } catch (e: Exception) { android.util.Log.w("SAUDI", "update by itself, putting in: $e"); refused(n, -1) }
+    }
+    /** this device wants its question after all: it is asked on Home the next time, as before */
+    fun refused(n: Int, session: Int) {
+        App.prefs.edit().putInt("upd_asks", n).remove("upd_waits").remove("upd_was").commit()
+        if (session >= 0) try { App.app.packageManager.packageInstaller.abandonSession(session) } catch (e: Exception) { }
+    }
+
     /** Home screen: a quiet check; a newer version = a small question */
     /** asked once each time the app is opened (owner, 22 Dec 2026: "show the update as soon as I open the app") */
     @Volatile private var askedThisRun = false
     fun offer(a: AppCompatActivity) {
         val p = App.prefs; val now = System.currentTimeMillis()
-        if (askedThisRun) return
+        val was = p.getInt("upd_was", 0)
+        if (was > 0) {
+            p.edit().remove("upd_was").apply()
+            if (was < BuildConfig.VERSION_CODE) { p.edit().remove("upd_waits").remove("upd_session").apply()
+                android.widget.Toast.makeText(a, "SAUDI.TV is up to date  ·  1.0.${BuildConfig.VERSION_CODE}", android.widget.Toast.LENGTH_LONG).show() }
+        }
+        // the question comes once each run of the app; the update by itself looks again every half hour the app is opened
+        val quiet = askedThisRun
+        if (quiet && (!canAlone || !auto || now - looked < 30 * 60_000L)) return
+        looked = now
         a.lifecycleScope.launch {
             val n = newest()
             if (n < 0) return@launch
             p.edit().putLong("upd_checked", now).apply()
             if (n <= BuildConfig.VERSION_CODE) { askedThisRun = true; return@launch }
+            if (alone(a, n)) { askedThisRun = true; fetchAlone(n); return@launch }
+            if (quiet) return@launch
             // only on Home in front, never over the welcome or another screen
             if (a.isFinishing || a.isDestroyed || !a.lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) {
                 p.edit().putLong("upd_checked", 0).apply(); return@launch }

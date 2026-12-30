@@ -15,7 +15,8 @@ import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 object Players {
     fun make(ctx: Context, live: Boolean, seekMs: Long = 10_000, audioFocus: Boolean = true, maxHd: Boolean = false,
              offAir: Boolean = false, noEffects: Boolean = false,
-             listen: androidx.media3.exoplayer.audio.TeeAudioProcessor.AudioBufferSink? = null): ExoPlayer {
+             listen: androidx.media3.exoplayer.audio.TeeAudioProcessor.AudioBufferSink? = null,
+             early: () -> Boolean = { false }): ExoPlayer {
         // the picture decoder: the TV's chip (Hardware, fast, the default) or the software one, chosen in the player
         // (Options › Decoder) for a channel or film the chip shows badly; the other one stays as the fallback
         val selector = androidx.media3.exoplayer.mediacodec.MediaCodecSelector { mime, secure, tunneling ->
@@ -51,7 +52,14 @@ object Players {
                         if (OffAir.isOffAir(info.exception)) C.TIME_UNSET else super.getRetryDelayMsFor(info)
                 }) }
                 // films and episodes: a short drop of the provider is asked for again up to 8 times before it shows
-                .apply { if (!live) setLoadErrorHandlingPolicy(androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy(8)) })
+                // (early: before its first picture a "no" of the provider is no short drop: asked eight times more it says the same,
+                // and the viewer waited half a minute for it, 29 Dec 2026. A server's fault is asked once more, the rest not)
+                .apply { if (!live) setLoadErrorHandlingPolicy(object : androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy(8) {
+                    override fun getRetryDelayMsFor(info: androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy.LoadErrorInfo): Long {
+                        val code = generateSequence(info.exception as Throwable?) { it.cause }.take(8).filterIsInstance<androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException>().firstOrNull()?.responseCode ?: 0
+                        return if (code >= 400 && early() && info.errorCount > (if (code >= 500) 1 else 0)) C.TIME_UNSET else super.getRetryDelayMsFor(info)
+                    }
+                }) })
             .setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(), audioFocus)
             .setSeekBackIncrementMs(seekMs).setSeekForwardIncrementMs(seekMs)
         // Multiview: never more than full HD per screen (two 4K pictures at once are too much for the TV's chip)

@@ -34,9 +34,22 @@ object Welcome {
     private var closeNow: (() -> Unit)? = null
     fun dismiss() { closeNow?.invoke() }
 
+    /** the welcome name the owner typed for this device on the admin site; without one, the first word of the device's name */
+    private fun who(): String? = Device.welcome.trim().takeIf { it.isNotEmpty() }
+        ?: Device.name.trim().substringBefore(' ').takeIf { it.length in 2..20 && !it.all { c -> c.isDigit() } }
+
     fun show(a: Activity, onDone: () -> Unit) {
         dismiss()
         val root = a.window.decorView as? ViewGroup ?: run { onDone(); return }
+        if (WelcomeFilm.on) try {
+            closeNow = WelcomeFilm.show(a, root, who(), missed = { closeNow = null; if (!a.isFinishing) drawn(a, root, onDone) else onDone() },
+                done = { closeNow = null; App.prefs.edit().putBoolean("welcomed", true).apply(); onDone() })
+            return
+        } catch (e: Throwable) { android.util.Log.w("SAUDI", "welcome film: $e"); closeNow = null }
+        drawn(a, root, onDone)
+    }
+
+    private fun drawn(a: Activity, root: ViewGroup, onDone: () -> Unit) {
         val d = a.resources.displayMetrics.density
         fun dp(v: Float) = (v * d).toInt()
         val w = a.resources.displayMetrics.widthPixels.toFloat()
@@ -72,9 +85,7 @@ object Welcome {
             text = part; textSize = 15f * k.coerceAtLeast(0.8f); letterSpacing = 0.45f; setTextColor(0x99FFFFFF.toInt()); alpha = 0f; gravity = Gravity.CENTER
             typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
         }
-        // the welcome name the owner typed for this device on the admin site; without one, the first word of the device's name
-        val who = Device.welcome.trim().takeIf { it.isNotEmpty() }
-            ?: Device.name.trim().substringBefore(' ').takeIf { it.length in 2..20 && !it.all { c -> c.isDigit() } }
+        val who = who()
         val first = !App.prefs.getBoolean("welcomed", false)
         val head = if (who == null) "Welcome" else "Welcome $who"
         val name = TextView(a).apply {

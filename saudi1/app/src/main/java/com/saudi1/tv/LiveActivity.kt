@@ -55,6 +55,15 @@ class LiveActivity : BaseActivity() {
     private lateinit var epgPanel: View
     private lateinit var epgList: RemoteList
     private lateinit var toastV: TextView
+    /** over the picture, in its own place and size: a match screen drawn here, the reason why nothing plays, and the last
+     *  picture of a channel that comes out of Multiview */
+    private lateinit var over: FrameLayout
+    private val why by lazy { Why(this) }
+    private val board by lazy { BoardView(this) }
+    private lateinit var still: ImageView
+    private lateinit var listener: Player.Listener
+    /** this screen's own player, resting while a channel out of Multiview plays on Multiview's */
+    private var spare: ExoPlayer? = null
 
     private var group: Group? = null
     private var playing: Channel? = null
@@ -107,6 +116,13 @@ class LiveActivity : BaseActivity() {
         epgPanel = findViewById(R.id.epgPanel)
         epgList = findViewById(R.id.epgList)
         toastV = findViewById(R.id.toast)
+        over = FrameLayout(this)
+        still = ImageView(this).apply { scaleType = ImageView.ScaleType.FIT_CENTER; visibility = View.GONE }
+        over.addView(still, FrameLayout.LayoutParams(-1, -1)); over.addView(board, FrameLayout.LayoutParams(-1, -1))
+        over.addView(why.box, FrameLayout.LayoutParams(-2, -2, android.view.Gravity.CENTER))
+        findViewById<ViewGroup>(R.id.root).addView(over, FrameLayout.LayoutParams(-1, -1)); toastV.bringToFront()
+        board.changed = { clockShow() }
+        clockPlace()
 
         // ▲▼ in these lists: RemoteList. A new press at the end goes round to the other end, a held one stops there
         groupsRv.round = true; groupsRv.adapter = groupAdapter
@@ -122,7 +138,8 @@ class LiveActivity : BaseActivity() {
         player = Players.make(this, live = true, offAir = true)
         playerView.player = player
         applyMode()
-        player.addListener(object : Player.Listener {
+        listener = object : Player.Listener {
+            override fun onRenderedFirstFrame() { stillOff() }
             override fun onPlayerError(error: PlaybackException) {
                 val c = playing ?: return
                 // the provider sent its off-air file instead of the channel: the same channel from its next stream
@@ -132,7 +149,7 @@ class LiveActivity : BaseActivity() {
                     lifecycleScope.launch {
                         val to = withContext(Dispatchers.Default) { OffAir.next(c, played) }
                         if (playing !== c) return@launch
-                        if (to != null) start(c) else toast("This channel is off at the provider right now")
+                        if (to != null) start(c) else why.start(error, live = true, own = false) { if (playing === c) { tries = 0; start(c) } }
                     }
                     return
                 }
@@ -152,9 +169,10 @@ class LiveActivity : BaseActivity() {
                     0 -> { Api.forgetDirect(); lifecycleScope.launch { delay(300); if (playing === c) start(c) } }
                     1 -> lifecycleScope.launch { delay(500); if (playing === c) start(c, hls = !Hls.has(c.id)) }
                     else -> {
-                        toast("This channel is not available right now")
-                        Health.report("play", "PLAY ${Prefs.playlist} · ${c.name} (${c.id})\n" + playErrors.joinToString("\n"))
+                        if (this@LiveActivity.why.first) Health.report("play", "PLAY ${Prefs.playlist} · ${c.name} (${c.id})\n" + playErrors.joinToString("\n"))
                         playErrors.clear()
+                        // the reason on the picture, and again by itself after a while (owner, 29 Dec 2026)
+                        this@LiveActivity.why.start(error, live = true, own = c.url.isNotEmpty()) { if (playing === c) { tries = 0; start(c) } }
                     }
                 }
             }
@@ -179,13 +197,14 @@ class LiveActivity : BaseActivity() {
                     zapAt = 0
                 }
                 if (state == Player.STATE_READY) {
-                    playErrors.clear()
+                    playErrors.clear(); why.clear()
                     // remember which link worked for this channel
                     playing?.let { c -> if (usingHls) Hls.add(c.id) else if (tries > 0) Hls.remove(c.id) }
                     tries = 0
                 }
             }
-        })
+        }
+        player.addListener(listener)
         // phones / tablets: a tap on the picture shows the controls, a swipe ▲▼ changes channel, a tap in browse mode goes full screen
         if (isTouch) touchSetup() else playerView.setOnClickListener { if (!full) setFull(true) else if (overlay) hideOverlay() else showOverlay() }
         findViewById<View>(R.id.groupName).setOnClickListener { if (groupsPanel.visibility == View.VISIBLE) closeGroups() else openGroups() }
@@ -250,6 +269,8 @@ class LiveActivity : BaseActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        Handover.coming = false
+        if (takeBack()) return
         if (intent.getBooleanExtra("external", false)) external?.let { external = null; play(it); focused = it; setFull(true); return }
         if (intent.hasExtra("channel")) Api.byId[intent.getIntExtra("channel", 0)]?.let { tune(it) }
     }
@@ -269,6 +290,7 @@ class LiveActivity : BaseActivity() {
     }
 
     private suspend fun start() {
+        Handover.coming = false
         if (Api.groups.isEmpty()) withContext(Dispatchers.IO) {
             try { Api.load(cached = true) } catch (_: Exception) { }
             if (Api.groups.isEmpty()) try { Api.load(cached = false) } catch (_: Exception) { }
@@ -287,7 +309,8 @@ class LiveActivity : BaseActivity() {
         val g = Api.group(wantGroup ?: mine ?: asked?.group ?: last?.group ?: Prefs.lastGroup.takeIf { it != Api.DASH })?.takeIf { it.channels.isNotEmpty() && !Parental.isLocked(it.id, it.name) }
             ?: Api.groups.firstOrNull { it.id != Api.FAV && it.id != Api.ALL && it.id != Api.SEARCH && it.channels.isNotEmpty() } ?: Api.groups[0]
         showGroup(g, last)
-        if (intent.getBooleanExtra("external", false) && external != null) { val x = external!!; external = null; play(x); setFull(true) }
+        if (takeBack()) { }
+        else if (intent.getBooleanExtra("external", false) && external != null) { val x = external!!; external = null; play(x); setFull(true) }
         else { last?.let { play(it) }; if (asked != null) setFull(true) }
         // today's event names (NBA, PPV...) change: fresh lists every 15 minutes while the screen is open
         while (true) {
@@ -313,7 +336,7 @@ class LiveActivity : BaseActivity() {
     /** the lists were built again (every 15 minutes, back from Arrange, a new day's channels): shown at once, and the
      *  group and the channel that are lit stay lit, wherever they are now (owner, 25 Dec 2026: the light was gone) */
     private fun refreshLists() {
-        val gs = Api.groups; if (gs.isEmpty()) return
+        val gs = Api.groups; if (gs.isEmpty() || carry >= 0 || pulling) return       // a favorite is being moved: after it
         seen = gs
         val gid = group?.id; val fid = focused?.id
         val litG = groupAdapter.items.getOrNull(groupsRv.lit)?.id
@@ -373,13 +396,21 @@ class LiveActivity : BaseActivity() {
      *  preview box (scale + move). Changing its real size made the TV rebuild the video surface each time, the lag
      *  going to full screen and back (owner, 17 and 18 Nov 2026). */
     private fun place() {
-        val lp = playerView.layoutParams as FrameLayout.LayoutParams
-        if (lp.width != ViewGroup.LayoutParams.MATCH_PARENT || lp.height != ViewGroup.LayoutParams.MATCH_PARENT || lp.leftMargin != 0 || lp.topMargin != 0) {
-            lp.width = ViewGroup.LayoutParams.MATCH_PARENT; lp.height = ViewGroup.LayoutParams.MATCH_PARENT
-            lp.leftMargin = 0; lp.topMargin = 0
-            playerView.layoutParams = lp
+        // a phone is longer than its preview box: beside the list the picture's place is cut to the box's own shape, so nothing is
+        // pressed together there (the picture itself keeps its size); a TV and the box have the same shape
+        val root0 = findViewById<View>(R.id.root)
+        val long = !full && previewBox.height > 0 && root0.height > 0 && root0.width.toFloat() / root0.height > 1.03f * previewBox.width / previewBox.height
+        val wide = if (long) Math.round(root0.height * previewBox.width / previewBox.height.toFloat()) else ViewGroup.LayoutParams.MATCH_PARENT
+        for (v in listOf(playerView, over)) {
+            val lp = v.layoutParams as FrameLayout.LayoutParams
+            if (lp.width != wide || lp.height != ViewGroup.LayoutParams.MATCH_PARENT || lp.leftMargin != 0 || lp.topMargin != 0) {
+                lp.width = wide; lp.height = ViewGroup.LayoutParams.MATCH_PARENT
+                lp.leftMargin = 0; lp.topMargin = 0
+                v.layoutParams = lp
+            }
         }
         playerView.pivotX = 0f; playerView.pivotY = 0f
+        playerView.setBackgroundColor(if (full) 0xFF000000.toInt() else 0)       // beside a picture that is not as wide as the screen: black
         if (full) {
             playerView.scaleX = 1f; playerView.scaleY = 1f; playerView.translationX = 0f; playerView.translationY = 0f
         } else {
@@ -387,10 +418,13 @@ class LiveActivity : BaseActivity() {
             if (previewBox.width == 0 || previewBox.height == 0 || rootV.width == 0) { previewBox.post { place() }; return }
             val loc = IntArray(2); previewBox.getLocationInWindow(loc)
             val root = IntArray(2); rootV.getLocationInWindow(root)
-            playerView.scaleX = previewBox.width / rootV.width.toFloat()
+            playerView.scaleX = previewBox.width / (if (long) wide else rootV.width).toFloat()
             playerView.scaleY = previewBox.height / rootV.height.toFloat()
             playerView.translationX = (loc[0] - root[0]).toFloat(); playerView.translationY = (loc[1] - root[1]).toFloat()
         }
+        over.pivotX = 0f; over.pivotY = 0f; over.scaleX = playerView.scaleX; over.scaleY = playerView.scaleY
+        over.translationX = playerView.translationX; over.translationY = playerView.translationY
+        why.box.textSize = if (full) 22f else 34f       // beside the list the picture is about half as large
     }
 
     private fun play(c: Channel) {
@@ -401,8 +435,10 @@ class LiveActivity : BaseActivity() {
         if (old != null && old.id != c.id) previous = old
         if (c.id > 0 && c.url.isEmpty()) { History.add(c.id); Prefs.lastChannel = c.id }
         playing = c
+        why.clear()
         tries = 0; playErrors.clear(); if (c.id != loweredFor) stalls.clear()
         start(c)
+        board.show(c, lifecycleScope)
         channelAdapter.items.indexOfFirst { it.id == old?.id }.takeIf { it >= 0 }?.let { channelAdapter.notifyItemChanged(it) }
         channelAdapter.items.indexOfFirst { it.id == c.id }.takeIf { it >= 0 }?.let { channelAdapter.notifyItemChanged(it) }
     }
@@ -466,7 +502,7 @@ class LiveActivity : BaseActivity() {
     }
 
     private fun start(c: Channel, hls: Boolean = Hls.has(c.id), noShift: Boolean = false) {
-        stopShift()
+        stopShift(); why.off(); ownAgain(); stillOff()
         zapAt = android.os.SystemClock.elapsedRealtime()
         // a channel switched off at the provider plays from another stream of the same channel (OffAir)
         playedId = if (c.url.isEmpty()) OffAir.streamFor(c.id) else c.id
@@ -485,6 +521,94 @@ class LiveActivity : BaseActivity() {
         player.prepare()
         player.playWhenReady = true
     }
+
+    // ======================= into Multiview and back (owner, 29 Dec 2026) =======================
+    // The channel goes on with its player (Handover). What cannot: a channel paused or behind live, one that is being
+    // recorded, a listing screen; those start in Multiview as they always did.
+    private fun toMultiview() {
+        val c = playing
+        val go = Intent(this, MultiviewActivity::class.java).putExtra("channel", c?.id ?: -1)
+        val can = Handover.into && c != null && !why.on && !board.up && !shifting && !usingLocal && Recorder.current == null && player.isPlaying && player.playbackState == Player.STATE_READY &&
+            (c.id > 0 || c.url.isNotEmpty() && c.group != Api.DASH) && (playedId == c.id || c.url.isNotEmpty())
+        if (!can) { startActivity(go); return }
+        picture { b ->
+            if (isFinishing || isDestroyed || playing !== c || !player.isPlaying) { startActivity(go); return@picture }
+            val p = player
+            p.removeListener(listener)
+            val mine = spare == null
+            // this screen keeps a player of its own for later: the resting one, or a new one (nothing is loaded in it)
+            val next = spare ?: Players.make(this, live = true, offAir = true).also { it.addListener(listener) }
+            spare = null
+            if (b != null) { still.setImageBitmap(b); still.visibility = View.VISIBLE }
+            Handover.put(Handover.Show(p, c!!, b, mine, playerView))
+            player = next
+            startActivity(go)
+            @Suppress("DEPRECATION") overridePendingTransition(0, 0)
+        }
+    }
+
+    /** the picture as it is now, half as large; null when the TV cannot give it */
+    private fun picture(got: (android.graphics.Bitmap?) -> Unit) {
+        val v = playerView.videoSurfaceView as? android.view.SurfaceView
+        if (v == null || android.os.Build.VERSION.SDK_INT < 24 || v.width < 2 || !v.holder.surface.isValid) { got(null); return }
+        var told = false; fun tell(b: android.graphics.Bitmap?) { if (!told) { told = true; got(b) } }
+        try {
+            val b = android.graphics.Bitmap.createBitmap((v.width / 2).coerceAtLeast(2), (v.height / 2).coerceAtLeast(2), android.graphics.Bitmap.Config.ARGB_8888)
+            android.view.PixelCopy.request(v, b, { r -> tell(if (r == android.view.PixelCopy.SUCCESS) b else null) }, handler)
+            handler.postDelayed({ tell(null) }, 250)
+        } catch (e: Exception) { tell(null) }
+    }
+
+    /** out of Multiview: what played there goes on here as the whole picture. True = there was something */
+    private fun takeBack(): Boolean {
+        val s = Handover.take() ?: return false
+        val p = s.player; val c = Api.byId[s.channel.id]?.takeIf { it.url == s.channel.url && it.name == s.channel.name } ?: s.channel
+        stopShift(); why.clear(); player.removeListener(listener)
+        val rest = player
+        s.onto(playerView); player = p
+        if (s.standard) { spare?.release(); spare = null; rest.release() }       // its own player came home
+        else if (spare != null) rest.release() else { rest.addListener(listener); spare = rest }
+        if (s.still != null) { still.setImageBitmap(s.still); still.visibility = View.VISIBLE; handler.postDelayed({ stillOff() }, 1500) }
+        p.volume = 1f; p.audioAttributes.let { p.setAudioAttributes(it, true) }
+        p.addListener(listener); applyMode()
+        val old = playing
+        playedIn = group?.takeIf { g -> searchQ == null && g.channels.any { it.id == c.id } }?.id ?: c.group
+        chosen = c; if (old != null && old.id != c.id) previous = old
+        if (c.id > 0 && c.url.isEmpty()) { History.add(c.id); Prefs.lastChannel = c.id }
+        playing = c; focused = c; tries = 0; playErrors.clear(); stalls.clear(); lag = 0; bufStart = 0; zapAt = 0
+        usingHls = false; usingLocal = false; playedId = c.id
+        board.show(c, lifecycleScope)
+        for (x in listOf(old, c)) channelAdapter.items.indexOfFirst { it.id == x?.id }.takeIf { it >= 0 }?.let { channelAdapter.notifyItemChanged(it) }
+        p.playWhenReady = true
+        setFull(true, now = true)
+        if (s.still != null && !Handover.dark(s.still)) handler.postDelayed({ cameAlong(p, c, false) }, 2500)
+        return true
+    }
+    /** did the picture come over with its channel? Looked at twice; black both times = started here, as before */
+    private fun cameAlong(p: ExoPlayer, c: Channel, again: Boolean) {
+        if (isFinishing || isDestroyed || player !== p || playing !== c || !p.isPlaying || android.os.Build.VERSION.SDK_INT < 24) return
+        val v = playerView.videoSurfaceView as? android.view.SurfaceView ?: return
+        if (!v.holder.surface.isValid) return
+        val b = android.graphics.Bitmap.createBitmap(32, 18, android.graphics.Bitmap.Config.ARGB_8888)
+        try {
+            android.view.PixelCopy.request(v, b, { r ->
+                val black = r == android.view.PixelCopy.ERROR_SOURCE_NO_DATA || r == android.view.PixelCopy.SUCCESS && Handover.lost(b)
+                if (black && player === p && playing === c) {
+                    if (!again) handler.postDelayed({ cameAlong(p, c, true) }, 900)
+                    else { Handover.bad("mv_out_bad"); tries = 0; start(c) }
+                }
+            }, handler)
+        } catch (e: Exception) { }
+    }
+    /** the channel after one that came out of Multiview plays on this screen's own player again */
+    private fun ownAgain() {
+        val o = spare ?: return
+        spare = null
+        val g = player; g.removeListener(listener)
+        playerView.player = o; player = o
+        g.release(); applyMode()
+    }
+    private fun stillOff() { if (still.visibility != View.GONE) { still.visibility = View.GONE; still.setImageDrawable(null) } }
 
     // ======================= Timeshift (owner, 16 Dec 2026) =======================
     // Pause the channel, go back, LIVE again: TimeShift keeps the channel on the device while it plays from there.
@@ -747,16 +871,29 @@ class LiveActivity : BaseActivity() {
         rightCol.visibility = View.VISIBLE
         channelCol.background = null
         browse.visibility = if (on) View.INVISIBLE else View.VISIBLE
-        fullClock.visibility = if (on && App.prefs.getBoolean("clock", true)) View.VISIBLE else View.GONE
         place()
         if (on) { showBanner(); backToPlaying(light = false) } else {
             banner.visibility = View.GONE
             backToPlaying(light = true)
         }
-        playerView.bringToFront()
+        playerView.bringToFront(); over.bringToFront()
         if (on) { banner.bringToFront(); fullClock.bringToFront() }
+        clockShow()
         toastV.bringToFront()
         applyDim()
+    }
+
+    // the clock on the picture stands in the corner the viewer chose (Settings; owner, 29 Dec 2026, as on the Samsung)
+    private val clockAt get() = App.prefs.getString("clock_at", "br") ?: "br"
+    private fun clockPlace() {
+        val lp = fullClock.layoutParams as FrameLayout.LayoutParams
+        lp.gravity = (if (clockAt.startsWith("t")) android.view.Gravity.TOP else android.view.Gravity.BOTTOM) or (if (clockAt.endsWith("l")) android.view.Gravity.START else android.view.Gravity.END)
+        fullClock.layoutParams = lp
+    }
+    private fun clockShow() {
+        // on the left it makes room for the list and, at the bottom, for the channel's name; a match screen has the time on it
+        val room = !board.up && !(clockAt.endsWith("l") && (overlay || clockAt == "bl" && banner.visibility == View.VISIBLE))
+        fullClock.visibility = if (full && room && App.prefs.getBoolean("clock", true)) View.VISIBLE else View.GONE
     }
 
     /** OK in full screen: the channel list over the picture, the picture keeps playing (like TiviMate) */
@@ -769,6 +906,7 @@ class LiveActivity : BaseActivity() {
         channelCol.setBackgroundResource(R.drawable.panel_bg)
         browse.visibility = View.VISIBLE
         browse.bringToFront(); fullClock.bringToFront(); toastV.bringToFront()
+        clockShow()
         backToPlaying(light = true)
         applyDim()
         stayOverlay()
@@ -786,6 +924,7 @@ class LiveActivity : BaseActivity() {
         browse.background = ColorDrawable(getColor(R.color.bg))
         rightCol.visibility = View.VISIBLE
         channelCol.background = null
+        clockShow()
         backToPlaying(light = false)
     }
 
@@ -794,6 +933,7 @@ class LiveActivity : BaseActivity() {
         banner.visibility = View.GONE
         epgPanel.visibility = View.VISIBLE
         epgPanel.bringToFront(); toastV.bringToFront()
+        clockShow()
         findViewById<TextView>(R.id.epgTitle).text = "${c.num}   ${c.name}"
         guideAdapter.channel = c; guideAdapter.items = emptyList(); guideAdapter.notifyDataSetChanged()
         lifecycleScope.launch {
@@ -853,10 +993,10 @@ class LiveActivity : BaseActivity() {
         findViewById<TextView>(R.id.bName).text = c.name + qualityTag()
         LogoBadge.into(findViewById(R.id.bLogo), c, 240, 136)
         banner.visibility = View.VISIBLE
-        banner.bringToFront(); fullClock.bringToFront()
+        banner.bringToFront(); fullClock.bringToFront(); clockShow()
         fillNow(c, findViewById(R.id.bNow), findViewById(R.id.bProgress), null, findViewById(R.id.bNext))
         bannerJob?.cancel()
-        bannerJob = lifecycleScope.launch { delay(5000); banner.visibility = View.GONE }
+        bannerJob = lifecycleScope.launch { delay(5000); banner.visibility = View.GONE; clockShow() }
         applyDim()
     }
 
@@ -897,7 +1037,7 @@ class LiveActivity : BaseActivity() {
         tiles += TvUi.Tile("▭", "Display", TvUi.MODES[mode()]) {
             side("Display mode", TvUi.MODES.toList(), mode()) { k -> App.prefs.edit().putInt("dm_live", k).apply(); applyMode() }
         }
-        tiles += TvUi.Tile("▦", "Multiview", "") { menus.close(); optBar = null; startActivity(Intent(this, MultiviewActivity::class.java).putExtra("channel", playing?.id ?: -1)) }
+        tiles += TvUi.Tile("▦", "Multiview", "") { menus.close(); optBar = null; toMultiview() }
         tiles += TvUi.Tile(if (recording) "■" else "●", if (recording) "Stop rec." else "Record", if (recording) "On" else "", id = "Record") {
             menus.close(); optBar = null; if (recording) { Recorder.stop(this); toast("Recording stopped") } else record()
         }
@@ -1226,6 +1366,8 @@ class LiveActivity : BaseActivity() {
             return super.dispatchKeyEvent(e)
         }
         if (overlayOpen) return super.dispatchKeyEvent(e)
+        if (carry >= 0) return carryKey(e)
+        if (pulling && e.keyCode == KeyEvent.KEYCODE_BACK) { if (e.action == KeyEvent.ACTION_UP) pullOff(); return true }
         val down = e.action == KeyEvent.ACTION_DOWN
         // after a held Back has put the picture full screen, the rest of that press (its repeats and the release)
         // belongs to it: before, the release reached the full-screen Back and went straight back to the list
@@ -1238,7 +1380,7 @@ class LiveActivity : BaseActivity() {
                     // short press: what is on and the last channels along the bottom, ▼ the options (owner, 5 Dec 2026,
                     // like TiviMate); hold: the options at once
                     if (down && e.repeatCount == 1) options()
-                    else if (!down && !e.isCanceled && e.eventTime - e.downTime < 500) okPanel()
+                    else if (!down && !e.isCanceled && e.eventTime - e.downTime < 500) { if (!why.now()) okPanel() }
                     return true
                 }
                 // ◀: the channel list over the picture (what OK did before); ◀ again in the list opens the groups
@@ -1396,6 +1538,55 @@ class LiveActivity : BaseActivity() {
         groupAdapter.items.indexOfFirst { it.id == Api.FAV }.takeIf { it >= 0 }?.let { groupAdapter.notifyItemChanged(it) }
     }
 
+    // ---- the viewer's own order in Favorites (owner, 29 Dec 2026, as on the Samsung). Hold OK on one of them (a long press with
+    // the finger): it is picked up and ▲▼ carry it, or it goes straight to the top or the end, or out of Favorites
+    private var carry = -1              // the remote: the place of the row that is picked up
+    private var pulling = false         // the finger: a row that is held can be pulled to its place
+    private fun favMenu(i: Int) {
+        val c = channelAdapter.items.getOrNull(i) ?: return
+        androidx.appcompat.app.AlertDialog.Builder(this).setTitle(c.name).setItems(arrayOf(
+            if (isTouch) "✥  Move  (hold a channel and pull it)" else "✥  Move  (pick it up, ▲▼ to carry, OK to drop)", "⤒  Move to the top", "⤓  Move to the end", "★  Remove from Favorites")) { _, w ->
+            when (w) {
+                0 -> if (isTouch) pullOn() else { carry = i; channelAdapter.notifyItemChanged(i); channelsRv.jump(i); toast("✥ Picked up — ▲▼ one place · ◀▶ ten places · OK to drop") }
+                1 -> { favMove(i, 0); favSave() }
+                2 -> { favMove(i, channelAdapter.itemCount - 1); favSave() }
+                3 -> fav(c)
+            }
+        }.show()
+    }
+    private fun favMove(from: Int, to0: Int): Int {
+        val to = to0.coerceIn(0, channelAdapter.itemCount - 1); if (to == from) return from
+        channelAdapter.move(from, to); channelAdapter.notifyItemChanged(to); channelsRv.jump(to)
+        return to
+    }
+    private fun favSave() {
+        val i = carry; carry = -1
+        if (i >= 0) channelAdapter.notifyItemChanged(i)
+        Api.favOrder(channelAdapter.items)
+    }
+    private fun carryKey(e: KeyEvent): Boolean {
+        when (e.keyCode) { KeyEvent.KEYCODE_VOLUME_UP, KeyEvent.KEYCODE_VOLUME_DOWN, KeyEvent.KEYCODE_VOLUME_MUTE -> return super.dispatchKeyEvent(e) }
+        if (e.action != KeyEvent.ACTION_DOWN) return true
+        val step = when (e.keyCode) {
+            KeyEvent.KEYCODE_DPAD_UP -> -1; KeyEvent.KEYCODE_DPAD_DOWN -> 1
+            KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_PAGE_UP, KeyEvent.KEYCODE_CHANNEL_UP -> -10
+            KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_PAGE_DOWN, KeyEvent.KEYCODE_CHANNEL_DOWN -> 10
+            else -> 0
+        }
+        if (step != 0) carry = favMove(carry, carry + step)
+        else if (e.repeatCount == 0 && (e.keyCode == KeyEvent.KEYCODE_DPAD_CENTER || e.keyCode == KeyEvent.KEYCODE_ENTER || e.keyCode == KeyEvent.KEYCODE_BACK)) { favSave(); toast("✓ Dropped here") }
+        return true
+    }
+    private val puller by lazy { androidx.recyclerview.widget.ItemTouchHelper(object : androidx.recyclerview.widget.ItemTouchHelper.SimpleCallback(
+        androidx.recyclerview.widget.ItemTouchHelper.UP or androidx.recyclerview.widget.ItemTouchHelper.DOWN, 0) {
+        override fun onMove(rv: RecyclerView, a: RecyclerView.ViewHolder, b: RecyclerView.ViewHolder): Boolean { channelAdapter.move(a.bindingAdapterPosition, b.bindingAdapterPosition); return true }
+        override fun onSwiped(h: RecyclerView.ViewHolder, d: Int) { }
+        override fun clearView(rv: RecyclerView, h: RecyclerView.ViewHolder) { super.clearView(rv, h); Api.favOrder(channelAdapter.items) }
+    }) }
+    private fun pullOn() { pulling = true; puller.attachToRecyclerView(channelsRv); channelAdapter.notifyDataSetChanged(); toast("Hold a channel and pull it to its place  ·  Back when you are done") }
+    private fun pullOff() { if (!pulling) return; pulling = false; puller.attachToRecyclerView(null); Api.favOrder(channelAdapter.items); channelAdapter.notifyDataSetChanged(); toast("✓ Saved") }
+    override fun onPause() { if (carry >= 0) favSave(); pullOff(); super.onPause() }
+
     /** the finger counts like the remote (owner, 25 Dec 2026): the list over the picture, and the buttons, went away while
      *  they were being moved by hand */
     private var touchAt = 0L
@@ -1412,12 +1603,14 @@ class LiveActivity : BaseActivity() {
     override fun onPictureInPictureModeChanged(pip: Boolean, cfg: android.content.res.Configuration) {
         super.onPictureInPictureModeChanged(pip, cfg)
         if (pip) { banner.visibility = View.GONE; fullClock.visibility = View.GONE; hideTouch() }
-        else { Pip.left(this); if (!lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)) finish() }
+        else { Pip.left(this); clockShow(); if (!lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)) finish() }
     }
     // a recording of another channel running: the picture lets go of its connection while the screen is away (a
     // subscription with one connection would otherwise cut the recording), and starts again when it is back
     override fun onStop() {
         super.onStop()
+        why.off(); board.stop()
+        if (playerView.player !== player) playerView.player = player        // the one that went into Multiview is not this screen's now
         if (shift != null) { stopShift(); player.stop(); return }
         if (Recorder.current != null && !usingLocal) player.stop() else player.pause()
     }
@@ -1425,9 +1618,14 @@ class LiveActivity : BaseActivity() {
         super.onStart()
         applyMode()
         Recorder.onChange = { runOnUiThread { recordingChanged() } }
+        clockPlace(); clockShow()
+        if (started && takeBack()) return
+        if (playerView.player !== player) playerView.player = player
+        board.again(); stillOff()
+        if (Handover.coming) { Handover.coming = false; return }        // Multiview sends another channel: it comes at once (onNewIntent)
         playing?.let { if (player.playbackState == Player.STATE_IDLE) start(it) else player.play() }
     }
-    override fun onDestroy() { super.onDestroy(); Device.nowStop(); if (Recorder.onChange != null) Recorder.onChange = null; player.release() }
+    override fun onDestroy() { super.onDestroy(); Device.nowStop(); if (Recorder.onChange != null) Recorder.onChange = null; player.release(); spare?.release() }
 
     /** a recording started or ended: the channel on screen moves to / from the recording's connection */
     private var usingLocal = false
@@ -1549,6 +1747,11 @@ class LiveActivity : BaseActivity() {
         /** the same channels in the same order, with the same names and logos */
         fun same(l: List<Channel>) = l.size == items.size && l.indices.all { i -> val a = l[i]; val b = items[i]; a.id == b.id && a.num == b.num && a.name == b.name && a.logo == b.logo }
         fun swap(l: List<Channel>) { items = l.toList() }
+        fun move(from: Int, to: Int) {
+            if (from !in items.indices || to !in items.indices) return
+            items = items.toMutableList().apply { add(to, removeAt(from)) }; notifyItemMoved(from, to)
+        }
+        private val carried by lazy { android.graphics.drawable.GradientDrawable().apply { setColor(0); setStroke(px(3f), 0xFFF2C230.toInt()); cornerRadius = px(8f).toFloat() } }
         inner class H(v: View) : RecyclerView.ViewHolder(v) {
             val num: TextView = v.findViewById(R.id.num); val logo: ImageView = v.findViewById(R.id.logo)
             val name: TextView = v.findViewById(R.id.name); val now: TextView = v.findViewById(R.id.now)
@@ -1569,11 +1772,15 @@ class LiveActivity : BaseActivity() {
                 val c = items.getOrNull(h.bindingAdapterPosition) ?: return@setOnClickListener
                 when {
                     overlay -> { play(c); hideOverlay(); showBanner() }
-                    playing?.id == c.id -> setFull(true)
+                    playing?.id == c.id -> { why.now(); setFull(true) }
                     else -> play(c)
                 }
             }
-            h.itemView.setOnLongClickListener { items.getOrNull(h.bindingAdapterPosition)?.let { fav(it) }; true }
+            h.itemView.setOnLongClickListener {
+                if (pulling) return@setOnLongClickListener false        // held to be pulled
+                val i = h.bindingAdapterPosition
+                items.getOrNull(i)?.let { if (group?.id == Api.FAV && searchQ == null) favMenu(i) else fav(it) }; true
+            }
             h.itemView.setOnKeyListener { _, k, e ->
                 if (e.action != KeyEvent.ACTION_DOWN) return@setOnKeyListener false
                 when {
@@ -1587,7 +1794,8 @@ class LiveActivity : BaseActivity() {
         }
         override fun onBindViewHolder(h: H, i: Int) {
             val c = items[i]
-            h.num.text = c.num.toString()
+            h.num.text = if (i == carry || pulling) "⇅" else c.num.toString()
+            h.itemView.foreground = if (i == carry) carried else null
             h.name.text = c.name
             h.now.text = if (playing?.id == c.id) "▶ Playing" else ""
             h.itemView.isActivated = playing?.id == c.id

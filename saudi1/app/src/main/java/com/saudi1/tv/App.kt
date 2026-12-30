@@ -218,6 +218,10 @@ object Prefs {
     var favorites: Set<String>
         get() = App.prefs.getStringSet("favorites", emptySet()) ?: emptySet()
         set(v) = App.prefs.edit().putStringSet("favorites", HashSet(v)).apply()
+    /** the viewer's own order in Favorites, the first on top (owner, 29 Dec 2026, as on the Samsung); kept on this device */
+    var favOrder: List<String>
+        get() = try { org.json.JSONArray(App.prefs.getString("favs_order", "[]")).let { a -> (0 until a.length()).map { a.getString(it) } } } catch (e: Exception) { emptyList() }
+        set(v) = App.prefs.edit().putString("favs_order", org.json.JSONArray(v).toString()).apply()
     val ready get() = server.isNotEmpty() && user.isNotEmpty() && pass.isNotEmpty()
 
     /** "strong" for https://strong.1saifsaudi.workers.dev: the repo's guide files are read straight from GitHub */

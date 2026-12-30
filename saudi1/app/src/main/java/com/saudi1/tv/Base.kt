@@ -155,9 +155,13 @@ val android.content.Context.isTouch: Boolean
 open class BaseActivity : AppCompatActivity() {
     companion object {
         private var started = 0
+        /** no screen of the app is in front */
+        val away get() = started == 0
         /** the app was in the background (HOME, another app, TV off) and is coming back */
         @Volatile var cameBack = false
         private var wasHidden = false
+        /** a channel or a film is on the screen: the update by itself takes little of the line then */
+        @Volatile var watching = false
     }
     override fun onCreate(savedInstanceState: android.os.Bundle?) {
         super.onCreate(savedInstanceState)
@@ -172,10 +176,10 @@ open class BaseActivity : AppCompatActivity() {
     }
     override fun onStart() {
         super.onStart()
-        if (started == 0) Presence.on()
+        if (started == 0) { Presence.on(); Updater.back() }
         if (started++ == 0 && wasHidden) cameBack = true; wasHidden = false
     }
-    override fun onStop() { super.onStop(); if (--started == 0) { wasHidden = true; Presence.off() } }
+    override fun onStop() { super.onStop(); if (--started == 0) { wasHidden = true; watching = false; Presence.off(); Updater.left() } }
 
     private var dimView: View? = null
     private var box: View? = null
@@ -186,6 +190,7 @@ open class BaseActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        watching = this is LiveActivity || this is PlayerActivity || this is MultiviewActivity || this is LiveHomeActivity
         // the app opened again from the TV's home screen: it starts on the SAUDI.TV home page (owner, 4 Nov 2026),
         // unless "Start on the last channel" is on in Settings
         if (cameBack && this !is HomeActivity) {

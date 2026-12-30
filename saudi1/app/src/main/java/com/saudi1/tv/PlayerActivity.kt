@@ -48,6 +48,9 @@ class PlayerActivity : BaseActivity() {
     private var nextBox: View? = null
     private var nextJob: Job? = null
     private val d by lazy { resources.displayMetrics.density }
+    private val why by lazy { Why(this) }       // the reason, on the picture, when it does not start
+    @Volatile private var began = false          // this film / episode has shown a picture
+    private var startAt = 0L
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -85,6 +88,7 @@ class PlayerActivity : BaseActivity() {
         setContentView(FrameLayout(this).apply {
             setBackgroundColor(0xFF000000.toInt()); addView(view)
             addView(topBar, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP))
+            addView(why.box, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER))
             addView(seekLabel, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER))
         })
         view.setControllerVisibilityListener(androidx.media3.ui.PlayerView.ControllerVisibilityListener { v ->
@@ -109,7 +113,7 @@ class PlayerActivity : BaseActivity() {
                 } catch (e: Throwable) {}
             }
             override fun handleBuffer(buffer: java.nio.ByteBuffer) { try { introPrint.feed(buffer) } catch (e: Throwable) {} }
-        }) else Players.make(this, live = false)
+        }, early = { !began }) else Players.make(this, live = false, early = { !began })
         view.player = player
         view.setShowNextButton(nextUrls.isNotEmpty()); view.setShowPreviousButton(false)
         // the Pause bar shows Pause and the options arrow only; it appears and goes without sliding (the sliding moved
@@ -142,14 +146,19 @@ class PlayerActivity : BaseActivity() {
                     player.setMediaItem(MediaItem.fromUri(origUrl)); player.prepare(); if (at > 0) player.seekTo(at); player.playWhenReady = true
                     return
                 }
-                if (net && reconnects < 6) {
+                // the provider said no before the first picture: asked six times more it says the same
+                val no = !began && generateSequence(error as Throwable?) { it.cause }.filterIsInstance<androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException>().any { it.responseCode in 400..599 }
+                if (net && reconnects < 6 && !no) {
                     reconnects++
                     val at = player.currentPosition
                     android.util.Log.w("SAUDI", "vod reconnect $reconnects at ${at / 1000}s: ${error.errorCodeName}")
                     lifecycleScope.launch { delay(1500L * reconnects); if (!isFinishing) { player.prepare(); if (at > 0) player.seekTo(at); player.playWhenReady = true } }
                     return
                 }
-                android.widget.Toast.makeText(this@PlayerActivity, "Could not play this (${error.errorCodeName})", android.widget.Toast.LENGTH_LONG).show()
+                if (!url.startsWith("http")) { android.widget.Toast.makeText(this@PlayerActivity, "Could not play this (${error.errorCodeName})", android.widget.Toast.LENGTH_LONG).show(); return }
+                // the reason on the picture, and again by itself after a while (owner, 29 Dec 2026)
+                val at = player.currentPosition.takeIf { it > 0 } ?: startAt
+                why.start(error, live = false, own = false) { load(url, at) }
             }
             override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
                 playIcon(); view.post { playIcon() }
@@ -157,7 +166,7 @@ class PlayerActivity : BaseActivity() {
                 if (barShown) view.showController()   // the count starts again with the new time
             }
             override fun onIsPlayingChanged(isPlaying: Boolean) {
-                if (isPlaying) { reconnects = 0; player.setSeekParameters(androidx.media3.exoplayer.SeekParameters.DEFAULT) }
+                if (isPlaying) { reconnects = 0; began = true; why.clear(); player.setSeekParameters(androidx.media3.exoplayer.SeekParameters.DEFAULT) }
                 sessionState(); playIcon()
                 if (barShown) showPlot()
             }
@@ -202,7 +211,7 @@ class PlayerActivity : BaseActivity() {
     private fun load(u: String, from: Long) {
         // straight to the provider (one trip less), and going on from the nearest key picture (the exact frame took
         // a second more to find); the relay's link again if the provider's own one fails
-        origUrl = u
+        origUrl = u; reconnects = 0; began = false; startAt = from; why.off()
         pendingSeek = null; seekLabel.visibility = View.GONE   // a jump meant for the film before is not this one's
         player.setMediaItem(MediaItem.fromUri(if (u.startsWith("http")) Vod.fastUrl(u) else u))
         if (from > 0) { player.setSeekParameters(androidx.media3.exoplayer.SeekParameters.CLOSEST_SYNC); player.seekTo(from) }
@@ -225,7 +234,7 @@ class PlayerActivity : BaseActivity() {
         if (nextUrls.isEmpty()) { finish(); return }
         save()
         url = nextUrls.removeAt(0); title = nextTitles.removeAt(0); key = nextKeys.removeAt(0)
-        printBegin()
+        printBegin(); why.clear()
         view.setShowNextButton(nextUrls.isNotEmpty()); view.findViewById<View>(R.id.tm_next)?.alpha = 1f
         load(url, Resume.get(key))
         creditsAsked = false; nextOff = false; hideSkip()
@@ -245,7 +254,7 @@ class PlayerActivity : BaseActivity() {
     /** the season, from the title ("… S2 E5"): each season of a series learns its own intro and credits */
     private val season get() = Regex("(?i)\\bS(\\d{1,2})\\s*E\\d").find(title)?.groupValues?.get(1)?.toInt() ?: 0
     private var skipBtn: View? = null        // the box on screen: "Skip intro", or "Next episode" with "Cancel"
-    private var skipMain: TextView? = null
+    private var skipMain: View? = null
     private var skipIsNext = false          // the button on screen is "Next episode", not "Skip intro"
     private var nextOff = false             // Back took "Next episode" away for this episode
     private var creditsAsked = false
@@ -301,11 +310,11 @@ class PlayerActivity : BaseActivity() {
         // the intro heard in this episode comes before the learnt mark
         try { introPrint.detect(); if (introPrint.start() >= 0 && introPrint.end() > introPrint.start()) { st = introPrint.start(); en = introPrint.end() } } catch (e: Throwable) {}
         // the intro: the button from 3 s before it starts until 3 s before it ends
-        // the last two minutes of an episode: "Next episode" as a choice (owner, 3 Dec 2026). Nothing starts by itself:
+        // the last minute of an episode (the last two with the card): "Next episode" as a choice (owner, 3 Dec 2026). Nothing starts by itself:
         // OK goes to the next episode, Back takes the button away and the episode plays to its end
-        val nearEnd = dur > 0 && nextUrls.isNotEmpty() && nextBox == null && !nextOff && pos >= dur - 119_000L && pos < dur - 1500L
+        val nearEnd = dur > 0 && nextUrls.isNotEmpty() && nextBox == null && !nextOff && pos >= dur - offer && pos < dur - 1500L
         if (st >= 0 && en > st && pos in (st - 3000).coerceAtLeast(0)..(en - 3000)) { if (skipIsNext) hideSkip(); showSkip(en) }
-        else if (nearEnd) { if (skipBtn != null && !skipIsNext) hideSkip(); if (skipBtn == null) nextCard(false); tickRing(dur - pos) }
+        else if (nearEnd) { if (skipBtn != null && !skipIsNext) hideSkip(); if (skipBtn == null) { if (small) nextLine() else nextCard(false) }; tickRing(dur - pos) }
         else hideSkip()
         // the credits: the next episode is offered when they begin
         val cr = m.optLong("cr", -1)
@@ -427,6 +436,10 @@ class PlayerActivity : BaseActivity() {
         askBox?.let {
             if (e.keyCode == KeyEvent.KEYCODE_BACK) { if (e.action == KeyEvent.ACTION_UP) { askJob?.cancel(); finish() }; return true }
             return super.dispatchKeyEvent(e)
+        }
+        // the reason why it does not play stands on the picture: OK tries at once
+        if (why.on && menus.isEmpty() && !overlayOpen && (e.keyCode == KeyEvent.KEYCODE_DPAD_CENTER || e.keyCode == KeyEvent.KEYCODE_ENTER)) {
+            if (e.action == KeyEvent.ACTION_UP && !e.isCanceled) why.now(); return true
         }
         // ◀ ▶ that began to move the film stay with it until they are let go, whatever came on the screen meanwhile
         // (owner, 24 Dec 2026, Dunkirk: the bar that ▶ itself brings up took the key's release since 16 Dec, so the
@@ -1259,7 +1272,37 @@ class PlayerActivity : BaseActivity() {
         val r = ring ?: return
         if (nextBox != null) return
         val sec = (leftMs / 1000).coerceAtLeast(0)
-        r.frac = sec / 119f; r.label = "$sec"; r.invalidate()
+        r.frac = leftMs / offer.toFloat(); r.label = "$sec"; r.invalidate()
+        // the title and the time come up in the same corner: the line steps down for them
+        if (small) skipBtn?.translationY = if (barShown) 86 * d else 0f
+    }
+
+    // ---- the next episode as one small line in the top corner, the last minute, off the picture and the subtitles
+    // (owner, 29 Dec 2026, as on the Samsung). Settings › Movies and Series › Next episode brings the card of before back
+    private val small get() = App.prefs.getString("next_style", "line") != "card"
+    private val offer get() = if (small) 60_000L else 119_000L
+    private fun nextLine() {
+        if (nextUrls.isEmpty() || skipBtn != null || nextBox != null || menus.isNotEmpty()) return
+        val nt = nextTitles.getOrNull(0) ?: ""
+        fun words(t: String, color: Int, bold: Boolean) = TextView(this).apply { text = t; textSize = 14f; setTextColor(color); maxLines = 1; if (bold) setTypeface(typeface, android.graphics.Typeface.BOLD) }
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; isFocusable = true; isClickable = true
+            background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = 20 * d; setColor(0xCC0C1018.toInt()) }
+            if (android.os.Build.VERSION.SDK_INT >= 26) defaultFocusHighlightEnabled = false
+            setPadding((5 * d).toInt(), (5 * d).toInt(), (6 * d).toInt(), (5 * d).toInt())
+            setOnClickListener { creditsAsked = true; playNext() }
+        }
+        val r = Ring(this)
+        row.addView(r, LinearLayout.LayoutParams((28 * d).toInt(), (28 * d).toInt()))
+        row.addView(words("Next episode", 0xFFFFFFFF.toInt(), true), LinearLayout.LayoutParams(-2, -2).apply { marginStart = (8 * d).toInt() })
+        row.addView(words(seOf(nt).replace(" · ", " "), 0xFFC3C8D0.toInt(), false), LinearLayout.LayoutParams(-2, -2).apply { marginStart = (6 * d).toInt() })
+        row.addView(words(if (isTouch) "▶" else "OK", 0xFF0B0E14.toInt(), true).apply {
+            gravity = Gravity.CENTER; background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = 13 * d; setColor(0xFFF2C230.toInt()) }; setPadding((11 * d).toInt(), (3 * d).toInt(), (11 * d).toInt(), (3 * d).toInt())
+        }, LinearLayout.LayoutParams(-2, -2).apply { marginStart = (10 * d).toInt() })
+        row.alpha = 0f
+        (window.decorView as ViewGroup).addView(row, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.END).apply { setMargins(0, (27 * d).toInt(), (32 * d).toInt(), 0) })
+        row.animate().alpha(1f).setDuration(220).start()
+        ring = r; skipBtn = row; skipMain = row; skipIsNext = true; row.requestFocus(); applyDim()
     }
 
     /** auto = the episode ended (or its credits began): the next one starts after a 10 s count; else the last two

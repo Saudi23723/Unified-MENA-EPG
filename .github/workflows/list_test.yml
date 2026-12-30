@@ -28,6 +28,14 @@ jobs:
           # to the app this one is a box or a tablet: a finger, and a remote's keys too
           - { name: "box or tablet, the lists", key: lists, api: 30, target: google_apis, arch: x86_64, only: "live,end,changed,finger,groups,swapped,favorites,over,one,guide,hours,arrange,movies,episodes,search" }
           - { name: "box or tablet, the screens", key: screens, api: 30, target: google_apis, arch: x86_64, only: "watch,back,inside,listing,program,saves,saved,movie,tap,rest,hears" }
+          # what came on 29 December 2026 (the own order of Favorites, the clock's corner, the small line, the welcome film,
+          # Multiview without a stop; the reasons and the match screens), on a phone too
+          - { name: "Android TV, the additions", key: more, api: 28, target: android-tv, arch: x86, only: "order,clock,settings,next,welcome,multi" }
+          - { name: "Android TV, the reasons", key: reasons, api: 28, target: android-tv, arch: x86, only: "reason,board" }
+          - { name: "box or tablet, the additions", key: more, api: 30, target: google_apis, arch: x86_64, only: "order,clock,settings,next,welcome,multi" }
+          - { name: "box or tablet, the reasons", key: reasons, api: 30, target: google_apis, arch: x86_64, only: "reason,board" }
+          - { name: "phone, the additions", key: more, api: 33, target: google_apis, arch: x86_64, profile: pixel_6, only: "order,clock,settings,next,welcome,multi" }
+          - { name: "phone, the reasons", key: reasons, api: 33, target: google_apis, arch: x86_64, profile: pixel_6, only: "reason,board" }
     steps:
       - uses: actions/checkout@v4
       - name: The new version
@@ -52,7 +60,7 @@ jobs:
           api-level: ${{ matrix.api }}
           target: ${{ matrix.target }}
           arch: ${{ matrix.arch }}
-          profile: tv_1080p
+          profile: ${{ matrix.profile || 'tv_1080p' }}
           force-avd-creation: true
           enable-hw-keyboard: true
           disable-animations: false
@@ -69,7 +77,7 @@ jobs:
           api-level: ${{ matrix.api }}
           target: ${{ matrix.target }}
           arch: ${{ matrix.arch }}
-          profile: tv_1080p
+          profile: ${{ matrix.profile || 'tv_1080p' }}
           force-avd-creation: true
           enable-hw-keyboard: true
           disable-animations: false
