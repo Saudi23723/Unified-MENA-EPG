@@ -31,17 +31,19 @@ class HomeActivity : BaseActivity() {
         val logo = SpannableString("SAUDI.TV")
         logo.setSpan(ForegroundColorSpan(getColor(R.color.accent)), 5, 8, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         findViewById<TextView>(R.id.logo).text = logo
+        if (People.gone) People.use(People.all()[0])
+        shownFor = whoKey()
         findViewById<TextView>(R.id.footer).text = "Version " + BuildConfig.VERSION_NAME
 
         buildCards()
         lifecycleScope.launch {
             val clock = findViewById<TextView>(R.id.clock); val date = findViewById<TextView>(R.id.date); val hello = findViewById<TextView>(R.id.hello)
-            val tf = SimpleDateFormat("h:mm a", Locale.ENGLISH); val df = SimpleDateFormat("EEEE d MMMM", Locale.ENGLISH)
+            val df = SimpleDateFormat("EEEE d MMMM", Locale.ENGLISH)
             while (true) {
-                val now = Date(); clock.text = tf.format(now); date.text = df.format(now)
+                val now = Date(); clock.text = Hours.f("h:mm a").format(now); date.text = df.format(now)
                 val h = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
                 // the name the owner gave this device on the admin site greets its viewer
-                val who = Device.name.trim().substringBefore(' ').takeIf { it.length in 2..20 }?.let { ", $it" } ?: ""
+                val who = (if (People.many) People.now.n else "").ifEmpty { Device.name.trim().substringBefore(' ') }.takeIf { it.length in 2..20 }?.let { ", $it" } ?: ""
                 hello.text = (when (h) { in 5..11 -> "Good morning"; in 12..16 -> "Good afternoon"; in 17..21 -> "Good evening"; else -> "Good night" }) + who
                 delay(15_000)
             }
@@ -78,6 +80,12 @@ class HomeActivity : BaseActivity() {
     private var liveCard: View? = null
     private var liveNow: TextView? = null
     private var liveBar: android.widget.ProgressBar? = null
+    // (owner, 30 Dec 2026: "keep Home as it looks, but you can make it better", as on the Samsung) each tile says what waits behind
+    // it, and OK kept pressed on it goes on at once
+    private class Lines(val name: TextView, val sub: TextView, val bar: android.widget.ProgressBar)
+    private var filmL: Lines? = null; private var seriesL: Lines? = null
+    private var film: org.json.JSONObject? = null; private var serie: org.json.JSONObject? = null
+    private var guideSub: TextView? = null; private var sportsSub: TextView? = null; private var tip: TextView? = null
     private val SLATE = 0xFF141B2B.toInt()
     private fun grad(a: Int, b: Int, r: Float) = android.graphics.drawable.GradientDrawable(
         android.graphics.drawable.GradientDrawable.Orientation.TL_BR, intArrayOf(a, b)).apply { cornerRadius = r * d }
@@ -97,7 +105,7 @@ class HomeActivity : BaseActivity() {
             v.foreground = if (f) ring else null
             also(f)
             v.animate().cancel()
-            v.animate().scaleX(if (f) 1.045f else 1f).scaleY(if (f) 1.045f else 1f).setDuration(200)
+            v.animate().scaleX(if (f) 1.045f else 1f).scaleY(if (f) 1.045f else 1f).setDuration(ms(200))
                 .setInterpolator(android.view.animation.DecelerateInterpolator(2f)).withLayer().start()
         }
     }
@@ -183,7 +191,7 @@ class HomeActivity : BaseActivity() {
         lifecycleScope.launch {
             val err = withContext(Dispatchers.IO) { Vpn.start(this@HomeActivity) }
             Vpn.wanted = err == null; vpnBusy = false; vpnShow()
-            if (err != null) android.widget.Toast.makeText(this@HomeActivity, "VPN failed: $err", android.widget.Toast.LENGTH_LONG).show()
+            if (err != null) Toasts.makeText(this@HomeActivity, "VPN failed: $err", android.widget.Toast.LENGTH_LONG).show()
         }
     }
     @Deprecated("Deprecated in Java")
@@ -214,8 +222,20 @@ class HomeActivity : BaseActivity() {
                 v.background = if (f) on else rest
                 val c = if (f) t.ink else 0xFFFFFFFF.toInt()
                 for (p in parts) when (p) { is android.widget.ImageView -> p.imageTintList = android.content.res.ColorStateList.valueOf(c); is TextView -> p.setTextColor(if (f) t.ink else (p.tag as? Int ?: 0xFFFFFFFF.toInt())) }
-                v.animate().scaleX(if (f) 1.05f else 1f).scaleY(if (f) 1.05f else 1f).setDuration(150).start()
+                v.animate().scaleX(if (f) 1.05f else 1f).scaleY(if (f) 1.05f else 1f).setDuration(ms(150)).start()
             }
+        }
+        fun lines(v: LinearLayout): Lines {
+            fun t(size: Float, c: Int) = tv("", size, c).apply { gravity = android.view.Gravity.CENTER; tag = c }
+            val name = t(12.5f, 0xB3FFFFFF.toInt()).raw(); val sub = t(11.5f, 0x80FFFFFF.toInt())
+            v.addView(name, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4f); marginStart = dp(10f); marginEnd = dp(10f) })
+            v.addView(sub, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(1f); marginStart = dp(10f); marginEnd = dp(10f) })
+            val bar = android.widget.ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
+                max = 1000; progressDrawable = resources.getDrawable(R.drawable.hp_progress, theme); visibility = View.INVISIBLE
+                if (t.key != "default") progressTintList = android.content.res.ColorStateList.valueOf(t.accent)
+            }
+            v.addView(bar, LinearLayout.LayoutParams(dp(110f), dp(3f)).apply { topMargin = dp(6f) })
+            return Lines(name, sub, bar)
         }
         fun tile(icon: Int, title: String, last: Boolean, go: () -> Unit): LinearLayout {
             val v = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = android.view.Gravity.CENTER; isFocusable = true; isClickable = true }
@@ -229,33 +249,35 @@ class HomeActivity : BaseActivity() {
             return v
         }
         val live = tile(R.drawable.hp_ic_live, "Live TV", false) { open(LiveActivity::class.java) }
-        // the channel that was on, small, inside the Live TV tile
-        liveName = tv("", 12.5f, 0xB3FFFFFF.toInt()).apply { gravity = android.view.Gravity.CENTER; tag = 0xB3FFFFFF.toInt() }.also { live.addView(it, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4f); marginStart = dp(10f); marginEnd = dp(10f) }) }
-        liveBar = android.widget.ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
-            max = 1000; progressDrawable = resources.getDrawable(R.drawable.hp_progress, theme); visibility = View.INVISIBLE
-            if (t.key != "default") progressTintList = android.content.res.ColorStateList.valueOf(t.accent)
-        }.also { live.addView(it, LinearLayout.LayoutParams(dp(110f), dp(3f)).apply { topMargin = dp(6f) }) }
-        live.setOnFocusChangeListener(null)
-        focusable(live, 18f, listOf(live.getChildAt(0), live.getChildAt(1), liveName!!))
-        liveNow = null
-        tile(R.drawable.hp_ic_movies, "Movies", false) { startActivity(Intent(this, VodActivity::class.java).putExtra("series", false)) }
-        tile(R.drawable.hp_ic_series, "Series", true) { startActivity(Intent(this, VodActivity::class.java).putExtra("series", true)) }
+        // the channel that was on, small, inside the Live TV tile; the film and the series left in the middle in theirs
+        fun withLines(v: LinearLayout, hold: () -> Boolean): Lines {
+            val l = lines(v); v.setOnFocusChangeListener(null); focusable(v, 18f, listOf(v.getChildAt(0), v.getChildAt(1), l.name, l.sub))
+            v.setOnLongClickListener { hold() }; return l
+        }
+        withLines(live) { lastChannels() }.let { liveName = it.name; liveNow = it.sub.raw(); liveBar = it.bar }
+        filmL = withLines(tile(R.drawable.hp_ic_movies, "Movies", false) { startActivity(Intent(this, VodActivity::class.java).putExtra("series", false)) }) { goOn(film) }
+        seriesL = withLines(tile(R.drawable.hp_ic_series, "Series", true) { startActivity(Intent(this, VodActivity::class.java).putExtra("series", true)) }) { goOn(serie) }
         liveCard = live
 
         // TV Guide and Sports today: one row, the same width as the tiles above
         val two = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; clipChildren = false }
-        fun wide(icon: Int, title: String, last: Boolean, go: () -> Unit) {
+        fun wide(icon: Int, title: String, last: Boolean, go: () -> Unit): TextView {
             val v = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER; isFocusable = true; isClickable = true }
             val ic = android.widget.ImageView(this).apply { setImageResource(icon); imageTintList = android.content.res.ColorStateList.valueOf(0xFFFFFFFF.toInt()) }
             val lb = tv(title, 17f, 0xFFFFFFFF.toInt(), true)
+            val sub = tv("", 11.5f, 0x99FFFFFF.toInt()).apply { tag = 0x99FFFFFF.toInt(); visibility = View.GONE }
+            val words = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; addView(lb); addView(sub) }
             v.addView(ic, LinearLayout.LayoutParams(dp(28f * k), dp(28f * k)))
-            v.addView(lb, LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(12f) })
+            v.addView(words, LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(12f); marginEnd = dp(8f) })
             v.setOnClickListener { go() }
-            focusable(v, 14f, listOf(ic, lb))
+            focusable(v, 14f, listOf(ic, lb, sub))
             two.addView(v, LinearLayout.LayoutParams(0, dp(64f * k), 1f).apply { if (!last) marginEnd = gap })
+            return sub
         }
-        wide(R.drawable.hp_ic_guide, "TV Guide", false) { open(GuideActivity::class.java) }
-        wide(R.drawable.hp_ic_sports, "Sports today", true) { open(SportsActivity::class.java) }
+        val kid = People.kid
+        guideSub = wide(R.drawable.hp_ic_guide, "TV Guide", false) { open(GuideActivity::class.java) }
+        if (kid) wide(R.drawable.hp_ic_who, "Who is watching?", true) { open(WhoActivity::class.java) }
+        else sportsSub = wide(R.drawable.hp_ic_sports, "Sports today", true) { open(SportsActivity::class.java) }
         val wrap2 = LinearLayout(this).apply { gravity = android.view.Gravity.CENTER_HORIZONTAL; clipChildren = false }
         wrap2.addView(two, LinearLayout.LayoutParams(width, -2))
         col.addView(wrap2, col.indexOfChild(small), LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(30f * k) })
@@ -265,14 +287,16 @@ class HomeActivity : BaseActivity() {
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; clipChildren = false }
         small.addView(row, LinearLayout.LayoutParams(width, -2))
         chip(row, R.drawable.hp_ic_search, "Search") { open(SearchActivity::class.java) }
-        chip(row, R.drawable.hp_ic_list, "Playlists") { playlists() }
+        if (!kid) chip(row, R.drawable.hp_ic_list, "Playlists") { playlists() }
         chip(row, R.drawable.hp_ic_reload, "Reload") { reload() }
-        chip(row, R.drawable.hp_ic_epg, "Update EPG") { updateEpg() }
-        vpnChip(row)
+        // a child has only these three: search, reload, and Settings behind the PIN
+        if (!kid) chip(row, R.drawable.hp_ic_epg, "Update EPG") { updateEpg() }
+        if (!kid) vpnChip(row)
         // the owner's home cameras, only on the devices he gave them to (Live Home, 9 Dec 2026)
         // always made, shown as soon as the admin site gives this device cameras (no restart needed)
-        homeBtn = chip(row, R.drawable.hp_ic_home, "Live Home") { open(LiveHomeActivity::class.java) }
-        chip(row, R.drawable.hp_ic_settings, "Settings", last = true) { startActivity(Intent(this, SettingsActivity::class.java)) }
+        if (!kid) homeBtn = chip(row, R.drawable.hp_ic_home, "Live Home") { open(LiveHomeActivity::class.java) }
+        chip(row, R.drawable.hp_ic_settings, "Settings", last = true) { People.grown(this) { startActivity(Intent(this, SettingsActivity::class.java)) } }
+        face(); tipLine(); refreshLines()
         (small.layoutParams as? LinearLayout.LayoutParams)?.topMargin = dp(26f * k)
         if (style != HomeStyle.ORIGINAL) modern()
         liveCard?.requestFocus()
@@ -486,7 +510,7 @@ class HomeActivity : BaseActivity() {
             v.background = solid(rest, r, edge)
             v.setOnFocusChangeListener { _, f ->
                 v.background = if (f) solid(on, r).apply { setStroke(dp(2.5f), accent) } else solid(rest, r, edge)
-                v.animate().scaleX(if (f) 1.04f else 1f).scaleY(if (f) 1.04f else 1f).setDuration(140).start()
+                v.animate().scaleX(if (f) 1.04f else 1f).scaleY(if (f) 1.04f else 1f).setDuration(ms(140)).start()
                 onChange(f)
             }
         }
@@ -523,7 +547,7 @@ class HomeActivity : BaseActivity() {
         bar.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
         val clock = tv("", 14f, white).apply { setPadding(0, 0, dp(14f), 0) }
         bar.addView(clock)
-        lifecycleScope.launch { while (true) { clock.text = SimpleDateFormat("h:mm a", Locale.ENGLISH).format(Date()); delay(20_000) } }
+        lifecycleScope.launch { while (true) { clock.text = Hours.f("h:mm a").format(Date()); delay(20_000) } }
         val me = android.widget.FrameLayout(this).apply {
             addView(icon(R.drawable.hp_ic_settings, 20f, white), android.widget.FrameLayout.LayoutParams(dp(20f * k), dp(20f * k), android.view.Gravity.CENTER))
             setOnClickListener { startActivity(Intent(this@HomeActivity, SettingsActivity::class.java)) }
@@ -552,7 +576,7 @@ class HomeActivity : BaseActivity() {
             background = rest
             setOnFocusChangeListener { v, f ->
                 v.background = if (f) solid(if (filled) accent else 0x44FFFFFF, 8f).apply { setStroke(dp(2.5f), white) } else rest
-                v.animate().scaleX(if (f) 1.06f else 1f).scaleY(if (f) 1.06f else 1f).setDuration(140).start()
+                v.animate().scaleX(if (f) 1.06f else 1f).scaleY(if (f) 1.06f else 1f).setDuration(ms(140)).start()
             }
         }
         fun hms(ms: Long): String { val s = ms / 1000; return if (s >= 3600) "%d:%02d:%02d".format(s / 3600, s / 60 % 60, s % 60) else "%d:%02d".format(s / 60, s % 60) }
@@ -674,7 +698,7 @@ class HomeActivity : BaseActivity() {
                         title.text = m.second.replace(Regex("\\s+vs\\.?\\s+", RegexOption.IGNORE_CASE), " × ")
                         val on = m.first <= now
                         liveChip.visibility = if (on) View.VISIBLE else View.GONE
-                        sub.text = (if (on) "" else SimpleDateFormat("EEE  h:mm a", Locale.ENGLISH).format(Date(m.first * 1000)) + "   ") + m.third.take(60)
+                        sub.text = (if (on) "" else Hours.f("EEE  h:mm a").format(Date(m.first * 1000)) + "   ") + m.third.take(60)
                     }
                     delay(300_000)
                 }
@@ -730,9 +754,102 @@ class HomeActivity : BaseActivity() {
         liveCard = watch
     }
 
-    private fun resumeHome(r: org.json.JSONObject) {
+    // ---------------- what waits behind the tiles, who is watching ----------------
+
+    /** what this Home was drawn for: it is drawn again when another person or another language is chosen */
+    private var shownFor = ""
+    private fun whoKey() = People.me + "|" + People.many + "|" + People.now.name + "|" + People.now.c + "|" + Ar.on
+
+    /** the face beside the app's name, only when there is more than one person */
+    private fun face() {
+        if (!People.many) return
+        val logo = findViewById<TextView>(R.id.logo); val box = logo.parent as LinearLayout; val at = box.indexOfChild(logo)
+        val line = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER_VERTICAL; clipChildren = false; clipToPadding = false }
+        box.clipChildren = false; box.clipToPadding = false; box.removeView(logo); line.addView(logo)
+        val px = dp(34f); val f = Faces.view(this, People.now, px)
+        val wrap = android.widget.FrameLayout(this).apply { isFocusable = true; isClickable = true; contentDescription = "Who is watching?"; addView(f, android.widget.FrameLayout.LayoutParams(px, px, android.view.Gravity.CENTER)) }
+        if (android.os.Build.VERSION.SDK_INT >= 26) wrap.defaultFocusHighlightEnabled = false
+        val ring = android.graphics.drawable.GradientDrawable().apply { shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(0); setStroke(dp(3f), 0xFFF4F6FB.toInt()) }
+        wrap.setOnFocusChangeListener { _, on -> wrap.foreground = if (on) ring else null }
+        wrap.setOnClickListener { open(WhoActivity::class.java) }
+        line.addView(wrap, LinearLayout.LayoutParams(px + dp(8f), px + dp(8f)).apply { marginStart = dp(12f) })
+        box.addView(line, at, LinearLayout.LayoutParams(-2, -2))
+    }
+
+    /** one small line at the bottom, only when there is something to go on with */
+    private fun tipLine() {
+        tip = TextView(this).apply { textSize = 12f; setTextColor(0xFF5E6880.toInt()); visibility = View.GONE; text = if (isTouch) "Long press on Movies, Series or Live TV:  goes on where you stopped" else "Hold OK on Movies, Series or Live TV:  goes on where you stopped" }
+        val root = findViewById<View>(R.id.homeBg).parent as android.widget.FrameLayout
+        root.addView(tip, android.widget.FrameLayout.LayoutParams(-2, -2, android.view.Gravity.BOTTOM or android.view.Gravity.CENTER_HORIZONTAL).apply { bottomMargin = dp(14f) })
+    }
+
+    /** the film ("m") or the series ("e") that was left last and is not finished; null when nothing waits */
+    private fun onward(c: String): org.json.JSONObject? {
+        if (!Prefs.ready) return null
+        val cut = System.currentTimeMillis() - (if (c == "e") 30L else 15L) * 86_400_000L
+        return Resume.list().firstOrNull { val key = it.optString("k"); key.startsWith(c) && !it.optBoolean("fin") && it.optString("u").isNotBlank() &&
+            (it.optLong("at", 0) == 0L || it.optLong("at") > cut) && !(it.optLong("pos") <= 0 && Resume.done(key)) && !(Parental.on && Parental.isAdult(it.optString("t"))) }
+    }
+    private fun left(ms: Long): String { val m = (ms / 60_000).coerceAtLeast(1); return if (m >= 60) "${m / 60}h ${m % 60}m left" else "$m min left" }
+    private fun fill(l: Lines?, r: org.json.JSONObject?) {
+        if (l == null) return
+        val t = r?.optString("t").orEmpty(); val pos = r?.optLong("pos") ?: 0L; val dur = r?.optLong("dur") ?: 0L
+        val e = Regex("S(\\d+)\\s*E(\\d+)").find(t); val more = if (r == null) "" else if (pos > 0 && dur > pos) left(dur - pos) else if (e != null && pos <= 0) "Next episode" else ""
+        l.name.text = if (r == null) "" else Vod.shown(if (e != null) t.substringBefore(" · S") else t)
+        l.sub.text = listOfNotNull(e?.let { "S${it.groupValues[1]} E${it.groupValues[2]}" }, more.takeIf { it.isNotEmpty() }).joinToString("  ·  ")
+        l.bar.progress = if (pos > 0 && dur > 0) (pos * 1000 / dur).toInt().coerceIn(30, 1000) else 0
+        l.bar.visibility = if (pos > 0 && dur > 0) View.VISIBLE else View.INVISIBLE
+    }
+    private fun refreshLines() {
+        film = onward("m"); serie = onward("e"); fill(filmL, film); fill(seriesL, serie)
+        tip?.visibility = if (!short && (film != null || serie != null)) View.VISIBLE else View.GONE
+        val now = System.currentTimeMillis() / 1000
+        val r = Reminders.all().filter { it.start > now }.minByOrNull { it.start }
+        under(guideSub, if (r == null) "" else "⏰  " + soonAt(r.start))
+        matchLine()
+    }
+    private fun under(v: TextView?, t: String) { v?.text = t; v?.visibility = if (t.isEmpty()) View.GONE else View.VISIBLE }
+    /** "5:30 PM" today, "Thu 5:30 PM" later */
+    private fun soonAt(sec: Long): String { val d = Date(sec * 1000); val day = SimpleDateFormat("yyyyMMdd", Locale.ENGLISH); return Hours.f(if (day.format(d) == day.format(Date())) "h:mm a" else "EEE h:mm a").format(d) }
+
+    /** the match that is on or comes next, under Sports today; the file is read when Home rests, kept twenty minutes */
+    private var matches: List<Triple<Long, String, String>> = emptyList(); private var matchesAt = 0L
+    private fun matchLine() {
+        if (sportsSub == null) return
+        val now = System.currentTimeMillis() / 1000
+        val on = matches.filter { it.first <= now && now < it.first + 6600 }.distinctBy { it.second }; val next = matches.filter { it.first > now && it.first < now + 86_400 }.minByOrNull { it.first }
+        fun short(t: String) = t.replace(Regex("\\s+vs\\.?\\s+", RegexOption.IGNORE_CASE), " - ")
+        under(sportsSub, when { on.size > 1 -> "●  ${on.size} matches on now"; on.isNotEmpty() -> "●  " + short(on[0].second); next != null -> soonAt(next.first) + "  ·  " + short(next.second); else -> "" })
+    }
+    private var matchJob: kotlinx.coroutines.Job? = null
+    private fun matchWatch() {
+        matchJob?.cancel(); if (sportsSub == null) return
+        matchJob = lifecycleScope.launch {
+            delay(2500)
+            while (true) {
+                if (Prefs.ready && System.currentTimeMillis() - matchesAt > 20 * 60_000) {
+                    matchesAt = System.currentTimeMillis()
+                    val l = withContext(Dispatchers.IO) { try { sportsListings() } catch (e: Exception) { null } }
+                    if (l != null) matches = l else matchesAt = System.currentTimeMillis() - 15 * 60_000
+                }
+                matchLine(); delay(60_000)
+            }
+        }
+    }
+
+    /** OK kept pressed on Movies or Series: it goes on at once, from where it was left */
+    private fun goOn(r: org.json.JSONObject?): Boolean { if (r == null || !Prefs.ready) return false; resumeHome(r, true); return true }
+    /** OK kept pressed on Live TV: the last channels */
+    private fun lastChannels(): Boolean {
+        val l = History.ids().mapNotNull { Api.byId[it] }.filter { it.id > 0 && !Parental.isLocked(it.group, Api.group(it.group)?.name ?: "") }.take(9)
+        if (l.isEmpty()) return false
+        Dlg(this).setTitle("Last channels").setItems(l.map { it.name }.toTypedArray()) { _, w -> startActivity(Intent(this, LiveActivity::class.java).putExtra("channel", l[w].id)) }.show()
+        return true
+    }
+
+    private fun resumeHome(r: org.json.JSONObject, now: Boolean = false) {
         val key = r.optString("k")
-        val play = Intent(this,PlayerActivity::class.java)
+        val play = Intent(this,PlayerActivity::class.java).putExtra("now", now)
             .putExtra("url",Resume.now(r.optString("u"))).putExtra("title",r.optString("t"))
             .putExtra("key",key).putExtra("poster",r.optString("p")).putExtra("sid",r.optInt("s"))
             .putExtra("from",Resume.get(key).let { if (it < 60000L) 0L else it })
@@ -751,11 +868,11 @@ class HomeActivity : BaseActivity() {
         // the owner picks the groups (1 Dec 2026): a list of the Live groups with ticks, remembered for the next time;
         // the first time: Favorites and the last group
         val gs = Api.groups.filter { it.id != Api.DASH && it.channels.any { c -> c.id > 0 } }
-        if (gs.isEmpty()) { android.widget.Toast.makeText(this, "No channels yet", android.widget.Toast.LENGTH_SHORT).show(); return }
+        if (gs.isEmpty()) { Toasts.makeText(this, "No channels yet", android.widget.Toast.LENGTH_SHORT).show(); return }
         val saved = App.prefs.getStringSet("epg_groups", null) ?: setOf(Api.FAV, Prefs.lastGroup)
         val chk = BooleanArray(gs.size) { gs[it].id in saved }
         val names = gs.map { it.name + "  (" + it.channels.count { c -> c.id > 0 } + ")" }.toTypedArray()
-        androidx.appcompat.app.AlertDialog.Builder(this).setTitle("Update EPG · pick the groups")
+        Dlg(this).setTitle("Update EPG · pick the groups")
             .setMultiChoiceItems(names, chk) { _, w, on -> chk[w] = on }
             .setPositiveButton("Update") { _, _ ->
                 val pick = gs.filterIndexed { i, _ -> chk[i] }
@@ -797,7 +914,7 @@ class HomeActivity : BaseActivity() {
                     }
                 }
                 status.text = "EPG updated · $fresh of ${list.size} channels have a guide"
-                android.widget.Toast.makeText(this@HomeActivity, "EPG updated", android.widget.Toast.LENGTH_SHORT).show()
+                Toasts.makeText(this@HomeActivity, "EPG updated", android.widget.Toast.LENGTH_SHORT).show()
                 showLast()
             } finally { epgBusy = false }
         }
@@ -806,12 +923,11 @@ class HomeActivity : BaseActivity() {
     /** Live TV card: the channel that was on, what is on it now and how far along it is */
     private fun showLast() {
         val c = Api.byId[Prefs.lastChannel]?.takeIf { it.id > 0 && it.group != Api.DASH } ?: return
-        liveName?.text = c.name
+        liveName?.raw()?.text = c.name
         lifecycleScope.launch {
             val p = withContext(Dispatchers.IO) { try { Api.guide(c) } catch (e: Exception) { emptyList() } }.firstOrNull { it.now() } ?: return@launch
             val now = System.currentTimeMillis() / 1000
-            liveNow?.text = "\u200E" + SimpleDateFormat("h:mm", Locale.ENGLISH).format(Date(p.start * 1000)) + " – " +
-                SimpleDateFormat("h:mm", Locale.ENGLISH).format(Date(p.stop * 1000)) + "   " + p.title
+            liveNow?.text = if (style == HomeStyle.ORIGINAL) p.title else "\u200E" + Hours.f("h:mm").format(Date(p.start * 1000)) + " – " + Hours.f("h:mm").format(Date(p.stop * 1000)) + "   " + p.title
             liveBar?.apply { progress = ((now - p.start) * 1000 / (p.stop - p.start).coerceAtLeast(1)).toInt(); visibility = View.VISIBLE }
         }
     }
@@ -821,7 +937,8 @@ class HomeActivity : BaseActivity() {
     private fun armIdle() {
         idleJob?.cancel()
         // phones and tablets too (owner, 2 Dec 2026: "still the same on phones"): untouched for a minute
-        if (!App.prefs.getBoolean("showcase", true) || !Prefs.ready) return
+        // (never for a child: it shows titles of the whole playlist)
+        if (!App.prefs.getBoolean("showcase", true) || !Prefs.ready || People.kid) return
         // a phone turns its screen off after 30 seconds by itself (Pixel's own setting), before the minute was up: on a
         // touch screen the showcase comes after 20 seconds and the screen stays on until then
         if (isTouch) window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -829,7 +946,7 @@ class HomeActivity : BaseActivity() {
     }
     override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean { armIdle(); return super.dispatchKeyEvent(event) }
     override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean { if (ev.actionMasked == android.view.MotionEvent.ACTION_DOWN) armIdle(); return super.dispatchTouchEvent(ev) }
-    override fun onPause() { super.onPause(); idleJob?.cancel(); window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
+    override fun onPause() { super.onPause(); Sync.onPulled = null; matchJob?.cancel(); idleJob?.cancel(); window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
 
     // Home left with the welcome still up (another screen opened, HOME pressed): it goes at once
     override fun onStop() { Welcome.dismiss(); super.onStop() }
@@ -840,6 +957,11 @@ class HomeActivity : BaseActivity() {
         // a new theme rebuilds Home: no welcome, no jump to the last channel (owner, 2 Dec 2026: it went back to the welcome)
         if (themeShown.isNotEmpty() && themeShown != Theme.key) { themeShown = Theme.key; quietRebuild = true; recreate() } else themeShown = Theme.key
         super.onResume()
+        // another person, or the other language: drawn again, without the welcome
+        if (People.gone) People.use(People.all()[0])
+        if (shownFor != whoKey()) { shownFor = whoKey(); quietRebuild = true; recreate(); return }
+        refreshLines(); matchWatch()
+        Sync.onPulled = { runOnUiThread { if (!isFinishing && !isDestroyed) { if (People.gone) People.use(People.all()[0]); if (shownFor != whoKey()) { shownFor = whoKey(); quietRebuild = true; recreate() } else refreshLines() } } }
         if (style != HomeStyle.current(this)) {
             quietRebuild = true
             recreate()
@@ -853,8 +975,10 @@ class HomeActivity : BaseActivity() {
         val fresh = !resumedOnce && !quietRebuild; resumedOnce = true; quietRebuild = false
         if (fresh || BaseActivity.cameBack) {
             BaseActivity.cameBack = false
-            if (Prefs.ready && App.prefs.contains("last_channel") && App.prefs.getBoolean("open_last", false)) {
-                startActivity(Intent(this, LiveActivity::class.java).putExtra("channel", Prefs.lastChannel)); return
+            val ask = Prefs.ready && People.many && People.ask       // first: who is watching?
+            if (Prefs.ready && App.startOn == "last") {
+                if (ask) { open(WhoActivity::class.java, "last"); return }
+                if (App.prefs.contains("last_channel")) { startActivity(Intent(this, LiveActivity::class.java).putExtra("channel", Prefs.lastChannel)); return }
             }
             // every time the app opens: the welcome, then Home comes up (and the first time the short tour)
             if (Prefs.ready) {
@@ -865,10 +989,12 @@ class HomeActivity : BaseActivity() {
                 Welcome.show(this) {
                     window.decorView.postDelayed({ Updater.offer(this) }, 800)
                     col.translationY = dp(26f).toFloat()
-                    col.animate().alpha(1f).translationY(0f).setStartDelay(150).setDuration(650)
+                    col.animate().alpha(1f).translationY(0f).setStartDelay(150).setDuration(ms(650))
                         .setInterpolator(android.view.animation.PathInterpolator(0.2f, 0f, 0f, 1f)).start()
                     liveCard?.requestFocus()
-                    if (!Intro.seen) Intro.show(this)
+                    if (ask) open(WhoActivity::class.java, App.startOn)
+                    else if (App.startOn == "live" && Intro.seen) open(LiveActivity::class.java)
+                    else if (!Intro.seen) Intro.show(this)
                 }
             }
         }
@@ -899,14 +1025,14 @@ class HomeActivity : BaseActivity() {
 
     private fun playlists() {
         val ps = Device.playlists()
-        if (ps.size < 2) { android.widget.Toast.makeText(this, if (ps.isEmpty()) "One playlist on this device" else "Playlist: " + ps[0].optString("name"), android.widget.Toast.LENGTH_LONG).show(); return }
+        if (ps.size < 2) { Toasts.makeText(this, if (ps.isEmpty()) "One playlist on this device" else "Playlist: " + ps[0].optString("name"), android.widget.Toast.LENGTH_LONG).show(); return }
         val cur = ps.indexOfFirst { it.optString("name") == Device.active }.coerceAtLeast(0)
         // beside each playlist: how long its subscription has left (owner, 5 Dec 2026), from the provider's own answer,
         // kept for 6 hours; the list shows at once and the days fill in as they come
         fun label(p: org.json.JSONObject) = p.optString("name").replaceFirstChar { c -> c.uppercase() } + PlaylistDays.text(p)
         val labels = ps.map { label(it) }.toMutableList()
         val adapter = android.widget.ArrayAdapter(this, android.R.layout.select_dialog_singlechoice, labels)
-        androidx.appcompat.app.AlertDialog.Builder(this).setTitle("Playlists")
+        Dlg(this).setTitle("Playlists")
             .setSingleChoiceItems(adapter, cur) { d, w ->
                 d.dismiss()
                 if (w == cur) return@setSingleChoiceItems
@@ -928,8 +1054,9 @@ class HomeActivity : BaseActivity() {
     }
 
     private fun open(c: Class<*>) = startActivity(Intent(this, c))
+    private fun open(c: Class<*>, next: String) = startActivity(Intent(this, c).putExtra("next", next))
 
-    private fun soon() = android.widget.Toast.makeText(this, "Coming in the next update", android.widget.Toast.LENGTH_SHORT).show()
+    private fun soon() = Toasts.makeText(this, "Coming in the next update", android.widget.Toast.LENGTH_SHORT).show()
 
     /** [switching]: another playlist was just picked. It opens at once from its own copy when it has one, and the
      *  slow steps (asking the provider for new groups, the movie and series groups) run behind it instead of before

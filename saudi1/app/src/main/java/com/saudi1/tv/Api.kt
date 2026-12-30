@@ -30,8 +30,23 @@ object Api {
     const val ALL = "__all"
     private const val DATA = "https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/xtream-data/"
 
-    @Volatile var groups: List<Group> = emptyList()
-    @Volatile var byId: Map<Int, Channel> = emptyMap()
+    @Volatile private var built: List<Group> = emptyList()
+    @Volatile private var builtIds: Map<Int, Channel> = emptyMap()
+    /** the groups and the channels as the one who is watching may see them (a child: only what is for children, People.kt) */
+    var groups: List<Group>
+        get() = People.groups(built)
+        set(v) { built = v }
+    var byId: Map<Int, Channel>
+        get() = People.channels(built, builtIds)
+        set(v) { builtIds = v }
+    /** every group of the playlist as a grown-up sees them (for choosing what children may see) */
+    fun shown(): List<Group> = built
+    /** the favorites read again: another person is watching, or another device changed them */
+    fun refav() {
+        People.again()
+        val all = built.firstOrNull { it.id == ALL }?.channels ?: return; val fav = Prefs.favorites
+        built.firstOrNull { it.id == FAV }?.let { g -> val l = favSorted(all.filter { it.id.toString() in fav }); g.channels.clear(); g.channels.addAll(l) }
+    }
 
     private fun url(action: String, extra: String = "") =
         "${Prefs.server}/player_api.php?username=${enc(Prefs.user)}&password=${enc(Prefs.pass)}" +
@@ -88,7 +103,7 @@ object Api {
     @Volatile var dash: Group? = null
 
     /** a group by id, the Sports today (dashboard) one included */
-    fun group(id: String?): Group? = groups.firstOrNull { it.id == id } ?: dash?.takeIf { it.id == id }
+    fun group(id: String?): Group? = groups.firstOrNull { it.id == id } ?: dash?.takeIf { it.id == id && !People.kid }
 
     /** a device on Asian time (Jordan, Gulf) or Egypt's: the listing screens drawn for the Middle East */
     private fun eastern() = java.util.TimeZone.getDefault().id.let { it.startsWith("Asia/") || it.startsWith("Africa/Cairo") }
@@ -213,10 +228,10 @@ object Api {
         build(c.inputStream(), tmp.inputStream())
         cf.writeBytes(c); tmp.renameTo(sf)
         // the provider's own list, asked now and then like TiviMate: groups the app does not have come in hidden, at the end
-        val probe = groups.firstOrNull { it.id == ALL }?.channels?.firstOrNull { it.id > 0 }?.id
+        val probe = built.firstOrNull { it.id == ALL }?.channels?.firstOrNull { it.id > 0 }?.id
         // what the playlist itself carries: the new groups' own channels are not "known" (else they would count as
         // already shown at the next check and drop out, then come back the check after)
-        val known = byId.values.filter { it.id > 0 && !it.group.startsWith("pv") }.map { it.id }.toSet(); val pl = Prefs.playlist
+        val known = builtIds.values.filter { it.id > 0 && !it.group.startsWith("pv") }.map { it.id }.toSet(); val pl = Prefs.playlist
         val events = HashMap(eventNames)
         // Reload (owner, 30 Nov 2026: "instantly, as soon as the customer reloads, the new ones show in hidden"): the
         // provider is asked right now, and Reload waits for it, instead of the every-6-hours check behind the screen
@@ -417,7 +432,7 @@ object Api {
 
     /** the same channel in all its qualities, from the whole list (built once per list load, in the background) */
     fun qualities(c: Channel): List<Channel> {
-        val m = baseCache ?: (groups.firstOrNull { it.id == ALL }?.channels ?: emptyList()).groupBy { baseName(it.name) }.also { baseCache = it }
+        val m = baseCache ?: (built.firstOrNull { it.id == ALL }?.channels ?: emptyList()).groupBy { baseName(it.name) }.also { baseCache = it }
         return m[baseName(c.name)] ?: listOf(c)
     }
 
@@ -447,7 +462,7 @@ object Api {
     }
 
     /** the favorites in the viewer's own order; one he never moved comes after them, in the list's order */
-    private fun favSorted(l: List<Channel>): List<Channel> {
+    fun favSorted(l: List<Channel>): List<Channel> {
         val o = Prefs.favOrder; if (o.isEmpty()) return l
         val at = HashMap<String, Int>(); o.forEachIndexed { i, id -> at[id] = i }
         return l.sortedBy { at[it.id.toString()] ?: Int.MAX_VALUE }        // a stable sort: the others keep their order

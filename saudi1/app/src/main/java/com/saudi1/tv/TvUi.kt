@@ -196,7 +196,7 @@ object TvUi {
                 (ic.background as GradientDrawable).setColor(if (f) 0xFFFFFFFF.toInt() else 0x26FFFFFF)
                 ic.setTextColor(if (f) 0xFF111111.toInt() else 0xFFFFFFFF.toInt())
                 vl.setTextColor(if (f) 0xFFFFFFFF.toInt() else 0x99FFFFFF.toInt())
-                v.animate().scaleX(if (f) 1.08f else 1f).scaleY(if (f) 1.08f else 1f).setDuration(120).start()
+                v.animate().scaleX(if (f) 1.08f else 1f).scaleY(if (f) 1.08f else 1f).setDuration(ms(120)).start()
             }
             v.setOnClickListener { t.action() }
             // a tile is never narrower than its label (12 tiles on a TV): the row then slides along with the focus
@@ -208,7 +208,7 @@ object TvUi {
         slide.addView(row, FrameLayout.LayoutParams(-2, -2))
         box.addView(slide, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(a, 18f) })
         root.addView(box, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM))
-        root.alpha = 0f; root.animate().alpha(1f).setDuration(160).start()
+        root.alpha = 0f; root.animate().alpha(1f).setDuration(ms(160)).start()
         root.post { views.getOrNull(start.coerceIn(0, (views.size - 1).coerceAtLeast(0)))?.requestFocus() }
         return root
     }
@@ -287,7 +287,7 @@ object TvUi {
             setMargins(0, dp(a, 28f), dp(a, 28f), dp(a, 28f))
         })
         card.translationX = dp(a, 60f).toFloat(); card.alpha = 0f
-        card.animate().translationX(0f).alpha(1f).setDuration(180).start()
+        card.animate().translationX(0f).alpha(1f).setDuration(ms(180)).start()
         root.post { first?.requestFocus() }
         return root
     }

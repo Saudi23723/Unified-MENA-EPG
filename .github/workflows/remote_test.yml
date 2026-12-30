@@ -9,7 +9,7 @@ on:
     branches: [remote-test]
 
 permissions:
-  contents: read
+  contents: write        # the pictures go on a side branch of their own (remote-test-pictures), to be looked at with git
 
 jobs:
   build:
@@ -21,11 +21,6 @@ jobs:
         with: { distribution: temurin, java-version: "17" }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: "8.7" }
-      - name: A film of 1:46:32 that shows its own time
-        run: |
-          (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core) >/dev/null 2>&1
-          ffmpeg -v error -f lavfi -i "color=c=0x204060:s=640x360:r=2:d=6392" -vf "drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf:text='%{pts\:hms}':fontsize=54:fontcolor=white:x=(w-tw)/2:y=70" -c:v libx264 -preset ultrafast -tune zerolatency -pix_fmt yuv420p -g 4 -movflags +faststart film.mp4
-          ls -la film.mp4
       - name: Build this version
         env:
           BUILD_NUMBER: "9999"
@@ -34,30 +29,90 @@ jobs:
           export FFMPEG_VER=$(curl -s https://repo1.maven.org/maven2/org/jellyfin/media3/media3-ffmpeg-decoder/maven-metadata.xml | grep -o '<version>[^<]*' | sed 's/<version>//' | grep "^$M+" | tail -1)
           mkdir -p saudi1/app/src/main/assets/groups
           for f in xtream/*/live_categories.json; do cp "$f" "saudi1/app/src/main/assets/groups/$(basename "$(dirname "$f")").json"; done
-          gradle -p saudi1 assembleRelease --no-daemon --console=plain
-          cp saudi1/app/build/outputs/apk/release/app-release.apk new.apk
-      - name: The version the viewers have
-        run: curl -sSL -o now.apk "https://github.com/${{ github.repository }}/releases/download/saudi1/SAUDI1.apk"; ls -la now.apk new.apk
+          gradle -p saudi1 assembleRelease --no-daemon --console=plain 2>&1 | tee build.txt | grep -v "^w: " | tail -60; [ "${PIPESTATUS[0]}" = 0 ]
+          cp saudi1/app/build/outputs/apk/release/app-release.apk new.apk; ls -la new.apk
+          BUILD_NUMBER=290 gradle -p saudi1 assembleRelease --no-daemon --console=plain 2>&1 | grep -E "BUILD|error" ; cp saudi1/app/build/outputs/apk/release/app-release.apk old_number.apk; ls -la old_number.apk
       - uses: actions/upload-artifact@v4
-        with:
-          name: to-test
-          retention-days: 1
-          path: |
-            film.mp4
-            new.apk
-            now.apk
+        with: { name: to-test, retention-days: 1, path: "*.apk" }
+      - run: |
+          mv new.apk old_number.apk /tmp/; git checkout -q --orphan pictures && git rm -rfq . && echo "run $GITHUB_RUN_ID" > run.txt && git add run.txt
+          git -c user.name=remote-test -c user.email=noreply@github.com commit -qm "Pictures of remote test run $GITHUB_RUN_ID"
+          git push -q -f origin HEAD:refs/heads/remote-test-pictures
 
-  remote:
+  try:
     needs: build
+    name: ${{ matrix.dev.d }} ${{ matrix.part.p }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 50
     strategy:
       fail-fast: false
       matrix:
+        dev:
+          - { d: tv, api: 28, target: android-tv, arch: x86, profile: tv_1080p }
+          - { d: tablet, api: 30, target: google_apis, arch: x86_64, profile: tv_1080p }
+          - { d: phone, api: 33, target: google_apis, arch: x86_64, profile: pixel_6 }
+        part:
+          - { p: a, only: "order,clock,settings" }
+          - { p: b, only: "reason,board" }
+          - { p: c, only: "multi" }
+          - { p: d, only: "next,welcome" }
+          - { p: e, only: "home,people" }
+          - { p: f, only: "extras" }
+          - { p: g, only: "arabic" }
         include:
-          # the newest Android TV image that lets a test open the player's own screen (later ones have no root)
-          - { name: android-tv-9, api: 28, target: android-tv, arch: x86 }
-          - { name: android-11, api: 30, target: google_apis, arch: x86_64 }
+          - { dev: { d: tv, api: 28, target: android-tv, arch: x86, profile: tv_1080p }, part: { p: lists, only: "live,end,changed,finger,groups,swapped,favorites,over,one,guide,hours,arrange,movies,episodes,search --again" } }
+          - { dev: { d: tv, api: 28, target: android-tv, arch: x86, profile: tv_1080p }, part: { p: screens, only: "watch,back,inside,listing,program,saves,saved,movie,tap,rest,hears --again" } }
+          - { dev: { d: tablet, api: 30, target: google_apis, arch: x86_64, profile: tv_1080p }, part: { p: lists, only: "live,end,changed,finger,groups,swapped,favorites,over,one,guide,hours,arrange,movies,episodes,search --again" } }
+          - { dev: { d: tablet, api: 30, target: google_apis, arch: x86_64, profile: tv_1080p }, part: { p: screens, only: "watch,back,inside,listing,program,saves,saved,movie,tap,rest,hears --again" } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: to-test }
+      - run: (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg) >/dev/null 2>&1; which ffmpeg
+      - name: Let the emulator use the machine's own processor
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+      - name: Try it
+        continue-on-error: true
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.dev.api }}
+          target: ${{ matrix.dev.target }}
+          arch: ${{ matrix.dev.arch }}
+          profile: ${{ matrix.dev.profile }}
+          force-avd-creation: true
+          enable-hw-keyboard: true
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot
+          script: python3 tools/list_test.py new.apk ${{ matrix.dev.d }}-${{ matrix.part.p }} ${{ matrix.part.only }}
+      - name: Results
+        if: always()
+        run: cat shots/*/results.txt 2>/dev/null || echo "NO RESULT"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "remote-test-${{ matrix.dev.d }}-${{ matrix.part.p }}", path: shots, retention-days: 3, if-no-files-found: ignore }
+      - name: Show the pictures
+        if: always()
+        env: { WHO: "${{ matrix.dev.d }}-${{ matrix.part.p }}", KEY: "${{ github.token }}" }
+        run: |
+          (sudo apt-get install -y -qq webp) >/dev/null 2>&1 || (sudo apt-get update -qq && sudo apt-get install -y -qq webp) >/dev/null 2>&1
+          mkdir -p "/tmp/mine/$WHO"; cp -r shots/*/* "/tmp/mine/$WHO/" 2>/dev/null || exit 0
+          find /tmp/mine -name "*.png" | while read -r f; do cwebp -quiet -q 80 "$f" -o "${f%.png}.webp" && rm "$f"; done
+          for k in 1 2 3 4 5 6 7 8 9; do
+            rm -rf /tmp/side; git clone -q --depth 1 --branch remote-test-pictures "https://x-access-token:$KEY@github.com/$GITHUB_REPOSITORY" /tmp/side || exit 0
+            rm -rf "/tmp/side/$WHO"; cp -r "/tmp/mine/$WHO" "/tmp/side/$WHO"; echo "$GITHUB_RUN_ID" > "/tmp/side/$WHO/run.txt"
+            (cd /tmp/side && git add -A && git -c user.name=remote-test -c user.email=noreply@github.com commit -qm "Pictures: $WHO, run $GITHUB_RUN_ID" && git push -q origin HEAD:refs/heads/remote-test-pictures) && break
+            sleep $((RANDOM % 9 + 3))
+          done
+
+  # the update by itself, on an emulator with the internet
+  alone:
+    needs: build
+    name: update api ${{ matrix.api }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy: { fail-fast: false, matrix: { api: [31, 34] } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -66,46 +121,32 @@ jobs:
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
-      # read by whoever started it, in the results below: a check that fails here mails nobody
-      - name: The remote, on an Android TV
+      - name: Try it
         continue-on-error: true
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}
-          target: ${{ matrix.target }}
-          arch: ${{ matrix.arch }}
-          profile: tv_1080p
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
           force-avd-creation: true
-          enable-hw-keyboard: true
           disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot
-          script: |
-            python3 tools/remote_test.py now.apk viewers-now || true
-            python3 tools/remote_test.py new.apk this-version
-      - name: Results
+          script: python3 tools/update_test.py old_number.apk update-${{ matrix.api }}
+      - run: cat shots/*/results.txt 2>/dev/null || echo "NO RESULT"
+      - uses: actions/upload-artifact@v4
         if: always()
-        run: for d in viewers-now this-version; do echo "=== ${{ matrix.name }} · $d"; cat "shots/$d/results.txt" 2>/dev/null || echo "NO RESULT"; done | tee -a "$GITHUB_STEP_SUMMARY"
-      - name: Pictures and results
+        with: { name: "remote-test-update-${{ matrix.api }}", path: shots, retention-days: 3, if-no-files-found: ignore }
+      - name: Show the pictures
         if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: remote-test-${{ matrix.name }}
-          path: shots
-          if-no-files-found: ignore
-
-  # the pictures on a side branch of their own (remote-test-pictures), to be looked at with git
-  pictures:
-    needs: remote
-    if: always()
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with: { pattern: "remote-test-*", path: /tmp/pictures }
-      - run: |
-          git checkout -q --orphan pictures && git rm -rfq . && cp -r /tmp/pictures/* . && git add -A
-          git -c user.name=remote-test -c user.email=noreply@github.com commit -qm "Pictures of remote test run $GITHUB_RUN_ID"
-          git push -q -f origin HEAD:refs/heads/remote-test-pictures
+        env: { WHO: "update-${{ matrix.api }}", KEY: "${{ github.token }}" }
+        run: |
+          (sudo apt-get install -y -qq webp) >/dev/null 2>&1 || (sudo apt-get update -qq && sudo apt-get install -y -qq webp) >/dev/null 2>&1
+          mkdir -p "/tmp/mine/$WHO"; cp -r shots/*/* "/tmp/mine/$WHO/" 2>/dev/null || exit 0
+          find /tmp/mine -name "*.png" | while read -r f; do cwebp -quiet -q 80 "$f" -o "${f%.png}.webp" && rm "$f"; done
+          for k in 1 2 3 4 5 6 7 8 9; do
+            rm -rf /tmp/side; git clone -q --depth 1 --branch remote-test-pictures "https://x-access-token:$KEY@github.com/$GITHUB_REPOSITORY" /tmp/side || exit 0
+            rm -rf "/tmp/side/$WHO"; cp -r "/tmp/mine/$WHO" "/tmp/side/$WHO"; echo "$GITHUB_RUN_ID" > "/tmp/side/$WHO/run.txt"
+            (cd /tmp/side && git add -A && git -c user.name=remote-test -c user.email=noreply@github.com commit -qm "Pictures: $WHO, run $GITHUB_RUN_ID" && git push -q origin HEAD:refs/heads/remote-test-pictures) && break
+            sleep $((RANDOM % 9 + 3))
+          done

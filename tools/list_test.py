@@ -54,6 +54,7 @@ class Provider:
         self.sick = {}              # what the provider does with a video: {"live": 502}, {"movie": 404}, {"live": "shut"} (no answer)
         self.account = {}           # the login as the provider has it: {"status": "Expired"}, {"active_cons": "1", "max_connections": "1"}
         self.boards = {}            # the matches of the listing screens (sports_boards.json)
+        self.kids = False           # two of the groups of films are for children
 
     def logo(self, n):
         """a real picture of its own (512 x 320, see-through round it), so the app reads and draws one for every row"""
@@ -112,7 +113,7 @@ def short_film():
     return b or None
 
 
-FILM = short_film() if ONLY is None or ONLY & {"next", "reason", "multi"} else None
+FILM = short_film() if ONLY is None or ONLY & {"next", "reason", "multi", "home", "people", "arabic"} else None
 
 
 class Handler(http.server.BaseHTTPRequestHandler):
@@ -144,7 +145,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 time.sleep(0.08)
                 return self.send(json.dumps(provider.guide(int(q.get("stream_id", 0)))).encode())
             if a in ("get_vod_categories", "get_series_categories"):
-                return self.send(json.dumps([{"category_id": str(9000 + i), "category_name": "Shelf %03d" % i, "parent_id": 0} for i in range(MOVIE_GROUPS)]).encode())
+                kids = {4: "KIDS MOVIES", 9: "أفلام أطفال"} if provider.kids else {}
+                return self.send(json.dumps([{"category_id": str(9000 + i), "category_name": kids.get(i, "Shelf %03d" % i), "parent_id": 0} for i in range(MOVIE_GROUPS)]).encode())
             if a in ("get_vod_streams", "get_series"):
                 g = [int(q["category_id"]) - 9000] if q.get("category_id") else range(MOVIE_GROUPS)
                 k = "series_id" if a == "get_series" else "stream_id"; pic = "cover" if a == "get_series" else "stream_icon"
@@ -956,6 +958,209 @@ def the_switches():
     check("Settings: the new lines are there", len(found) == 5, ", ".join(found))
 
 
+# ------------------------------------------------------------------ what came on 30 December 2026 (as on the Samsung)
+def java_hash(t):
+    h = 0
+    for c in t:
+        h = (31 * h + ord(c)) & 0xFFFFFFFF
+    return "%x" % h
+
+
+PL = java_hash("http://127.0.0.1:%d" % PORT)       # the name this pretend playlist's things are kept under
+
+
+def kept(name, value):
+    return '<string name="%s">%s</string>' % (name, html.escape(value if isinstance(value, str) else json.dumps(value, ensure_ascii=False)))
+
+
+def left_off(who=""):
+    """a film and an episode left in the middle"""
+    now = int(time.time() * 1000); u = "http://127.0.0.1:%d/" % PORT
+    l = [{"k": "m100005", "t": "The Long Road", "p": "", "u": u + "movie/test/test/100005.mp4", "pos": 61000, "dur": 5400000, "s": 0, "at": now},
+         {"k": "e500003", "t": "Lost Village · S1 E3", "p": "", "u": u + "series/test/test/500003.mp4", "pos": 62000, "dur": 2700000, "s": 100001, "at": now - 5000}]
+    return kept(who + "resume_" + PL, l) + '<long name="%spos_%s_m100005" value="61000" /><long name="%spos_%s_e500003" value="62000" />' % (who, PL, who, PL)
+
+
+WELCOME = "Tap to start|Press OK to start|المس للبدء|اضغط OK للبدء"
+
+
+def home(extra="", then="Live TV"):
+    """the app opens as the viewer opens it, past the welcome; the texts of what comes after it"""
+    fresh(extra); screen("HomeActivity", wait=5); w = wait_words(WELCOME, 14)
+    if w:
+        time.sleep(1.0); sh("input tap 900 500") if TOUCH else press(OK)
+    time.sleep(3.0); w = wait_words(then, 12); time.sleep(0.8); light_up()
+    return w or ""
+
+
+def at(pattern):
+    """the middle of a text on the screen"""
+    return next((n[1] for n in nodes() if re.search(pattern, n[0])), None)
+
+
+def go_to(pattern, keys, hold=False):
+    """OK on a tile of Home: the finger on it, or the remote's keys from Live TV"""
+    if TOUCH:
+        p = at(pattern)
+        if not p:
+            return False
+        sh("input touchscreen swipe %d %d %d %d %d" % (*p, *p, 900 if hold else 60))
+    else:
+        for k in keys:
+            press(k, wait=0.25)
+        press(OK, held=1.1 if hold else 0.06)
+    return True
+
+
+def tap_on(pattern):
+    p = at(pattern)
+    if p:
+        sh("input tap %d %d" % p); time.sleep(0.8)
+    return bool(p)
+
+
+def home_lines():
+    """Home: what waits behind each tile, and OK kept pressed goes on at once"""
+    gid, l, order = group(LONG); a, b = l[3], l[8]
+    more = left_off() + '<string name="history">%d,%d</string><int name="last_channel" value="%d" />' % (a["stream_id"], b["stream_id"], a["stream_id"])
+    w = home(more); time.sleep(4); w = words(); shot("home_lines_0")
+    check("the tiles say what waits: the film, the episode, the channel", "The Long Road" in w and "1h 28m left" in w and "S1 E3" in w and "43 min left" in w and "Hold OK" in w + ("Hold OK" if "Long press" in w else ""), w[:420])
+    go_to("^Movies$", [RIGHT], hold=True); time.sleep(6); t = top(); w = words(); shot("home_lines_1_film")
+    check("OK kept pressed on Movies: the film goes on, nothing is asked", t == "PlayerActivity" and "Start over" not in w and provider.asked[-1][1].startswith("/movie/") or t == "PlayerActivity" and any(x[1].startswith("/movie/") for x in provider.asked[-40:]), "%s · %s" % (t, w[:120]))
+    sh("input keyevent 4"); time.sleep(1.2)
+    if top() == "PlayerActivity":
+        sh("input keyevent 4"); time.sleep(1.2)
+    light_up(); check("Back: Home again", top() == "HomeActivity", top())
+    screen("HomeActivity", wait=2); light_up()
+    if not TOUCH:
+        press(LEFT, wait=0.2, times=3, gap=0.2)
+    go_to("^Live TV$", [], hold=True); time.sleep(1.8); w = words(); shot("home_lines_2_last")
+    check("OK kept pressed on Live TV: the last channels", "Last channels" in w, w[:200]); sh("input keyevent 4"); time.sleep(0.8)
+
+
+PEOPLE = [{"id": "o1", "n": "Omar", "c": 1, "kid": 0, "t": 1}, {"id": "k1", "n": "Layla", "c": 2, "kid": 1, "t": 2}]
+
+
+def pin(v):
+    time.sleep(1.0); sh("input text " + v); time.sleep(0.6); tap_on("^OK$"); time.sleep(1.5)
+
+
+def who_is_watching():
+    """who is watching: each with his own things, and children"""
+    gid, l, order = group(LONG); fav = "".join("<string>%d</string>" % s["stream_id"] for s in l[:3]); provider.kids = True
+    try:
+        more = kept("profiles", PEOPLE) + kept("pin", "1234") + left_off() + '<set name="favorites">%s</set><set name="uo1.favorites"><string>%d</string></set>' % (fav, l[5]["stream_id"])
+        w = home(more, "Who is watching"); shot("people_0_who")
+        check("the app asks who is watching", all(x in w for x in ("Who is watching?", "Family", "Omar", "Layla", "Add")) and top() == "WhoActivity", w[:200])
+        if TOUCH:
+            tap_on("^Omar$")
+        else:
+            press(RIGHT, wait=0.3); press(OK)
+        time.sleep(3.0); w = words(); shot("people_1_omar")
+        check("Omar's Home: his name, and nothing of the others", top() == "HomeActivity" and "Omar" in w and "The Long Road" not in w, w[:200])
+        screen("LiveActivity", "--es group __fav", 8); w = words(); shot("people_2_fav")
+        check("his own favorites", l[5]["name"].strip() in w or str(l[5]["num"]) in w.split("  |  "), w[:200])
+        sh("am start -W -n %s/.WhoActivity" % PKG); time.sleep(2.5); light_up()
+        if TOUCH:
+            tap_on("^Layla$")
+        else:
+            press(RIGHT, wait=0.3); press(OK)
+        time.sleep(1.0); screen("HomeActivity", wait=3); w = words(); shot("people_3_child")
+        check("a child's Home", "Layla" in w and "Who is watching?" in w and "Sports today" not in w and "Playlists" not in w and "Search" in w, w[:240])
+        screen("LiveActivity", wait=9); w = words(); shot("people_4_child_live"); names = [x for x in w.split("  |  ") if re.search("KIDS|MBC 3|SPACETOON|CARTOON|DISNEY|NICK|BOOMERANG|BLIPPI|MAJID", x, re.I)]
+        check("a child's channels", len(names) >= 4, w[:300])
+        if TOUCH:
+            tap_on("KIDS")
+        else:
+            press(LEFT, wait=1.0)
+        time.sleep(1.2); w = words(); shot("people_5_child_groups"); check("and no other group", "Favorites" in w and "KIDS" in w and chosen(LONG)["category_name"].strip() not in w, w[:300])
+        screen("VodActivity", wait=8); w = words(); shot("people_6_child_films"); check("films: only what is for children", "KIDS MOVIES" in w and "أفلام أطفال" in w and "Shelf 0" not in w and "Downloads" not in w, w[:300])
+        screen("HomeActivity", wait=3); light_up()
+        if TOUCH:
+            tap_on("^Settings$")
+        else:
+            press(DOWN, wait=0.3, times=3, gap=0.3); press(RIGHT, wait=0.3, times=4, gap=0.3); press(OK)
+        time.sleep(1.5); w = words(); shot("people_7_pin"); check("Settings ask a child for the PIN", "enter the PIN" in w, w[:200])
+        pin("9999"); a = top(); w1 = words()
+        if "enter the PIN" not in w1:
+            if TOUCH:
+                tap_on("^Settings$")
+            else:
+                light_up(); press(OK)
+            time.sleep(1.2)
+        pin("1234"); b = top(); shot("people_8_settings"); check("a wrong one does not open them, the right one does", a == "HomeActivity" and b == "SettingsActivity", "%s → %s" % (a, b))
+        w = settings_words("Profiles"); shot("people_9_profiles"); check("Settings: the people", all(x in w for x in ("Omar", "Layla", "Add a profile", "Change who is watching", "What children may see")), w[:400])
+    finally:
+        provider.kids = False
+
+
+def settings_words(section, rows=12):
+    """the rows of one section of Settings, scrolled to the end"""
+    if top() != "SettingsActivity":
+        screen("SettingsActivity", wait=4)
+    light_up(); seen = []
+    if TOUCH:
+        for _ in range(4):
+            n = next((x for x in nodes() if x[0].strip().endswith(section) and x[1][0] < 700), None)
+            if n:
+                sh("input tap %d %d" % n[1]); break
+            sh("input touchscreen swipe 200 850 200 350 300"); time.sleep(0.5)
+        time.sleep(1.0)
+        for _ in range(4):
+            seen += [n[0] for n in nodes()]; sh("input touchscreen swipe 1300 850 1300 350 300"); time.sleep(0.7)
+    else:
+        for _ in range(14):
+            now = lit_now()
+            if now and section in now[0]:
+                break
+            press(DOWN, wait=0.35)
+        press(RIGHT, wait=0.5)
+        for k in range(rows):
+            if k % 4 == 0:
+                seen += [n[0] for n in nodes()]
+            press(DOWN, wait=0.2)
+        seen += [n[0] for n in nodes()]; press(LEFT, wait=0.4)
+    return "  |  ".join(dict.fromkeys(" ".join(x.split()) for x in seen))
+
+
+def the_extras():
+    """the settings of 30 December: they are there, and they do what they say"""
+    want = {"Live TV": ("The app opens on", "Loaded before it starts"), "Movies and Series": ("Play the next episode by itself", "Ask before resuming"), "Picture": ("Subtitle size", "Subtitle color", "Subtitle background", "Motion"), "General": ("Test the connection", "Language", "Clock"), "Profiles": ("Family", "Add a profile")}
+    fresh(); screen("SettingsActivity", wait=5)
+    for sec, rows in want.items():
+        w = settings_words(sec); shot("extras_" + sec.split()[0].lower()); check("Settings, %s: the new lines" % sec, all(x in w for x in rows), ", ".join(x for x in rows if x not in w) + " missing in: " + w[:260] if any(x not in w for x in rows) else "all there")
+    gid, l, order = group(LONG); one = '<int name="last_channel" value="%d" />' % l[3]["stream_id"]
+    w = home(one + kept("start_on", "live"), "."); time.sleep(4); shot("extras_opens_live"); check("the app opens on Live TV", top() == "LiveActivity", top())
+    fresh(one + kept("start_on", "last")); screen("HomeActivity", wait=9); shot("extras_opens_last"); check("the app opens on the last channel, without the welcome", top() == "LiveActivity", top())
+    w = home('<boolean name="h24" value="true" />' + kept("motion", "light")); shot("extras_h24"); check("the clock in 24 hours", re.search(r"(^|\|  )\d\d:\d\d(  \||$)", w) and not re.search(r"\d:\d\d [AP]M", w), w[:160])
+    fresh(kept("sub_size", "l") + kept("sub_color", "yellow")); screen("SettingsActivity", wait=4); w = settings_words("Picture"); check("the subtitles as chosen", "Large" in w and "Yellow" in w, w[:300])
+    w = settings_words("General"); t = tap_on("^Test the connection$"); w = wait_words("Check the internet|Good for|provider does not|provider is slow", 40); shot("extras_test"); check("the test of the connection says something", w, (w or "NOTHING: " + words())[:200])
+
+
+def in_arabic():
+    """the whole app in Arabic: every screen, and what is still in English on it"""
+    gid, l, order = group(LONG); a, b = l[3], l[8]; provider.kids = True
+    try:
+        more = kept("ui_lang", "ar") + '<boolean name="ar_miss" value="true" />' + left_off() + '<string name="history">%d,%d</string><int name="last_channel" value="%d" /><set name="favorites"><string>%d</string></set>' % (a["stream_id"], b["stream_id"], a["stream_id"], b["stream_id"])
+        w = home(more, "البث المباشر"); time.sleep(3); w = words(); shot("ar_0_home")
+        check("Home in Arabic", all(x in w for x in ("البث المباشر", "أفلام", "مسلسلات", "دليل البرامج", "الإعدادات")) and "Live TV" not in w and "The Long Road" in w, w[:420])
+        for name, cls, extra, wait, must in (("live", "LiveActivity", "", 9, "تشغيل"), ("films", "VodActivity", "", 8, "متابعة المشاهدة"), ("series", "VodActivity", "--ez series true", 7, "مسلسلات"), ("guide", "GuideActivity", "", 7, None), ("matches", "SportsActivity", "", 6, "مباريات اليوم"), ("search", "SearchActivity", "", 5, "3 أحرف"), ("arrange", "ArrangeActivity", "", 5, "الترتيب"), ("who", "WhoActivity", "", 3, "من يشاهد؟")):
+            screen(cls, extra, wait); w = words(); shot("ar_" + name)
+            if must:
+                check("in Arabic: " + name, must in w, w[:260])
+        screen("LiveActivity", wait=8)
+        if not TOUCH:
+            light_up(); press(OK); time.sleep(1.5); press(OK); time.sleep(1.2); shot("ar_live_now"); press(DOWN); time.sleep(1.2); shot("ar_live_options"); w = words(); check("in Arabic: the options over the picture", "الوضع الليلي" in w, w[:260])
+        screen("SettingsActivity", wait=4)
+        for sec in ("الحساب", "البث المباشر", "الأفلام والمسلسلات", "الصورة", "عام", "الملفات الشخصية", "التطبيق"):
+            w = settings_words(sec); shot("ar_set_%d" % len(w))
+        out = sh("logcat -d SAUDI:W '*:S'"); miss = sorted(set(re.findall(r"ar miss: (.*)", out))); results.append((None, "still in English (names stay as they are)", " ¦ ".join(miss)[:6000]))
+        print("      still in English: " + " ¦ ".join(miss)[:6000], flush=True)
+        fresh(kept("ui_lang", "ar")); screen("SettingsActivity", wait=4); settings_words("عام"); t = tap_on("العربية"); time.sleep(3); w = words(); shot("ar_back"); check("and back to English", "Settings" in w or "General" in w, w[:200])
+    finally:
+        provider.kids = False
+
+
 def over_the_picture():
     """the list over the picture (full screen, ◀): it stays as long as he moves in it"""
     gid, l, order = group(LONG)
@@ -1521,7 +1726,9 @@ LISTS = (("live", live_list), ("end", live_end), ("changed", changed_behind), ("
          ("watch", watching), ("back", back_to_it), ("listing", listing_channel), ("inside", search_in_live), ("program", guide_ok), ("saves", arrange_saves), ("saved", saved_order), ("movie", a_movie),
          ("tap", by_finger), ("rest", the_rest), ("hears", hears),
          # what came on 29 December 2026
-         ("order", order_of_favorites), ("clock", place_of_the_clock), ("reason", reason), ("board", own_time), ("multi", two_at_once), ("next", next_line), ("welcome", the_welcome), ("settings", the_switches))
+         ("order", order_of_favorites), ("clock", place_of_the_clock), ("reason", reason), ("board", own_time), ("multi", two_at_once), ("next", next_line), ("welcome", the_welcome), ("settings", the_switches),
+         # what came on 30 December 2026
+         ("home", home_lines), ("people", who_is_watching), ("extras", the_extras), ("arabic", in_arabic))
 
 
 def run(key, f):

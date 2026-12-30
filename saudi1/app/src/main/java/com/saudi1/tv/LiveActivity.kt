@@ -90,8 +90,8 @@ class LiveActivity : BaseActivity() {
     }
     private var usingHls = false
     private var playedId = 0
-    private val time = SimpleDateFormat("h:mm", Locale.ENGLISH)
-    private val clockF = SimpleDateFormat("h:mm a", Locale.ENGLISH)
+    private val time = Hours.f("h:mm")
+    private val clockF get() = Hours.f("h:mm a")
     private val dayF = SimpleDateFormat("EEEE d MMMM", Locale.ENGLISH)
 
     private val groupAdapter = GroupAdapter()
@@ -748,7 +748,7 @@ class LiveActivity : BaseActivity() {
                 b.background = android.graphics.drawable.GradientDrawable().apply { shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(if (f) TvUi.FOCUS else if (big) white else 0x2EFFFFFF) }
                 val fg = if (f || big) 0xFF0B0E14.toInt() else white
                 ic.imageTintList = android.content.res.ColorStateList.valueOf(fg); num.setTextColor(fg)
-                b.animate().scaleX(if (f) 1.14f else 1f).scaleY(if (f) 1.14f else 1f).setDuration(110).start()
+                b.animate().scaleX(if (f) 1.14f else 1f).scaleY(if (f) 1.14f else 1f).setDuration(ms(110)).start()
             }
             paint(false); b.setOnFocusChangeListener { _, f -> paint(f) }
             b.setOnClickListener { stayTs(); go() }
@@ -773,7 +773,7 @@ class LiveActivity : BaseActivity() {
             fun paintL(f: Boolean) {
                 live.background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = px(30f).toFloat(); setColor(if (f) TvUi.FOCUS else 0x2EFFFFFF) }
                 live.setTextColor(if (f) 0xFF0B0E14.toInt() else white)
-                live.animate().scaleX(if (f) 1.08f else 1f).scaleY(if (f) 1.08f else 1f).setDuration(110).start()
+                live.animate().scaleX(if (f) 1.08f else 1f).scaleY(if (f) 1.08f else 1f).setDuration(ms(110)).start()
             }
             paintL(false); live.setOnFocusChangeListener { _, f -> paintL(f) }
             live.setOnClickListener { stayTs(); goLive() }
@@ -790,7 +790,7 @@ class LiveActivity : BaseActivity() {
         box.addView(TextView(this).apply { text = "▲  Options"; textSize = 12f; setTextColor(0x80FFFFFF.toInt()); gravity = android.view.Gravity.CENTER },
             android.widget.LinearLayout.LayoutParams(-1, -2).apply { topMargin = px(12f) })
         root.addView(box, FrameLayout.LayoutParams(-1, -2, android.view.Gravity.BOTTOM))
-        root.alpha = 0f; root.animate().alpha(1f).setDuration(160).start()
+        root.alpha = 0f; root.animate().alpha(1f).setDuration(ms(160)).start()
         tsView = root
         menus.push(root)
         val first: View? = (play?.parent as? View) ?: focusables.firstOrNull()
@@ -856,7 +856,7 @@ class LiveActivity : BaseActivity() {
             // after this. Taking the list away at 50 ms was too early: the TV then kept the small picture on black
             // for 230 ms. Holding 350 ms was too long: the picture showed cut in the window. So the list holds 70 ms,
             // then fades over the full picture for 90 ms, and only then goes
-            browse.animate().alpha(0f).setStartDelay(70).setDuration(90).withLayer().start()
+            browse.animate().alpha(0f).setStartDelay(70).setDuration(ms(90)).withLayer().start()
             fullStep = Runnable { setFull(true, now = true) }
             handler.postDelayed(fullStep!!, 170)
             return
@@ -1033,11 +1033,11 @@ class LiveActivity : BaseActivity() {
         // in while typing, the picture keeps playing in the corner (owner, 1 Dec 2026)
         tiles += TvUi.Tile("⌕", "Search", "") { menus.close(); optBar = null; if (full) setFull(false); channelsRv.post { openSearch() } }
         // the settings over the picture, the channel playing on behind them (like TiviMate)
-        tiles += TvUi.Tile("⚙", "Settings", "") { menus.close(); optBar = null; startActivity(Intent(this, SettingsPanelActivity::class.java)) }
+        tiles += TvUi.Tile("⚙", "Settings", "") { menus.close(); optBar = null; People.grown(this) { startActivity(Intent(this, SettingsPanelActivity::class.java)) } }
         tiles += TvUi.Tile("▭", "Display", TvUi.MODES[mode()]) {
             side("Display mode", TvUi.MODES.toList(), mode()) { k -> App.prefs.edit().putInt("dm_live", k).apply(); applyMode() }
         }
-        tiles += TvUi.Tile("▦", "Multiview", "") { menus.close(); optBar = null; toMultiview() }
+        if (!People.kid) tiles += TvUi.Tile("▦", "Multiview", "") { menus.close(); optBar = null; toMultiview() }
         tiles += TvUi.Tile(if (recording) "■" else "●", if (recording) "Stop rec." else "Record", if (recording) "On" else "", id = "Record") {
             menus.close(); optBar = null; if (recording) { Recorder.stop(this); toast("Recording stopped") } else record()
         }
@@ -1206,7 +1206,7 @@ class LiveActivity : BaseActivity() {
             fun paint(f: Boolean) {
                 tile.background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = px(12f).toFloat(); setColor(if (f) TvUi.FOCUS else 0x26FFFFFF) }
                 name.setTextColor(if (f) 0xFF0B0E14.toInt() else white); now.setTextColor(if (f) 0xCC0B0E14.toInt() else soft)
-                tile.animate().scaleX(if (f) 1.06f else 1f).scaleY(if (f) 1.06f else 1f).setDuration(120).start()
+                tile.animate().scaleX(if (f) 1.06f else 1f).scaleY(if (f) 1.06f else 1f).setDuration(ms(120)).start()
                 // the chosen one: its whole name (and what is on) runs along (owner, 16 Dec 2026)
                 for (t in listOf(name, now)) {
                     t.ellipsize = if (f) android.text.TextUtils.TruncateAt.MARQUEE else android.text.TextUtils.TruncateAt.END
@@ -1225,7 +1225,7 @@ class LiveActivity : BaseActivity() {
         box.addView(TextView(this).apply { text = "▼  Options"; textSize = 12f; setTextColor(0x80FFFFFF.toInt()); gravity = android.view.Gravity.CENTER },
             android.widget.LinearLayout.LayoutParams(-1, -2).apply { topMargin = px(6f) })
         root.addView(box, FrameLayout.LayoutParams(-1, -2, android.view.Gravity.BOTTOM))
-        root.alpha = 0f; root.animate().alpha(1f).setDuration(160).start()
+        root.alpha = 0f; root.animate().alpha(1f).setDuration(ms(160)).start()
         strip = root
         menus.push(root)
         if (first == null) root.isFocusable = true
@@ -1515,7 +1515,7 @@ class LiveActivity : BaseActivity() {
         if (overlay) groupsPanel.setBackgroundResource(R.drawable.panel_bg) else groupsPanel.setBackgroundColor(getColor(R.color.bg))
         // a short slide in, over the channel list: nothing else on the screen moves or resizes
         groupsPanel.alpha = 0f; groupsPanel.translationX = -30 * resources.displayMetrics.density
-        groupsPanel.animate().alpha(1f).translationX(0f).setDuration(140).start()
+        groupsPanel.animate().alpha(1f).translationX(0f).setDuration(ms(140)).start()
         groupsRv.jump(groupAdapter.items.indexOfFirst { it.id == group?.id }.coerceAtLeast(0))
     }
 
@@ -1544,7 +1544,7 @@ class LiveActivity : BaseActivity() {
     private var pulling = false         // the finger: a row that is held can be pulled to its place
     private fun favMenu(i: Int) {
         val c = channelAdapter.items.getOrNull(i) ?: return
-        androidx.appcompat.app.AlertDialog.Builder(this).setTitle(c.name).setItems(arrayOf(
+        Dlg(this).setTitle(c.name).setItems(arrayOf(
             if (isTouch) "✥  Move  (hold a channel and pull it)" else "✥  Move  (pick it up, ▲▼ to carry, OK to drop)", "⤒  Move to the top", "⤓  Move to the end", "★  Remove from Favorites")) { _, w ->
             when (w) {
                 0 -> if (isTouch) pullOn() else { carry = i; channelAdapter.notifyItemChanged(i); channelsRv.jump(i); toast("✥ Picked up — ▲▼ one place · ◀▶ ten places · OK to drop") }
@@ -1617,6 +1617,7 @@ class LiveActivity : BaseActivity() {
     override fun onStart() {
         super.onStart()
         applyMode()
+        SubLook.apply(playerView)
         Recorder.onChange = { runOnUiThread { recordingChanged() } }
         clockPlace(); clockShow()
         if (started && takeBack()) return
@@ -1718,7 +1719,7 @@ class LiveActivity : BaseActivity() {
         override fun onCreateViewHolder(p: ViewGroup, t: Int) = H(LayoutInflater.from(p.context).inflate(R.layout.item_group_hp, p, false))
         override fun onBindViewHolder(h: H, i: Int) {
             val g = items[i]
-            h.name.text = g.name; h.count.text = if (g.id == Api.SEARCH) "" else "Total : " + g.channels.size
+            h.name.raw(g.id != Api.FAV && g.id != Api.ALL && g.id != Api.SEARCH); h.name.text = g.name; h.count.text = if (g.id == Api.SEARCH) "" else "Total : " + g.channels.size
             h.itemView.isActivated = g.id == group?.id
             h.name.text = (if (Parental.isLocked(g.id, g.name)) "🔒 " else "") + g.name
             h.itemView.setOnClickListener {

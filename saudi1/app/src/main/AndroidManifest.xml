@@ -45,6 +45,7 @@
         </activity>
         <activity android:name=".SetupActivity" android:exported="false" android:screenOrientation="sensorLandscape"
             android:windowSoftInputMode="adjustPan" />
+        <activity android:name=".WhoActivity" android:exported="false" android:screenOrientation="sensorLandscape" />
         <activity android:name=".SettingsActivity" android:exported="false" android:screenOrientation="sensorLandscape" />
         <activity android:name=".SettingsPanelActivity" android:exported="false" android:theme="@style/PanelTheme" />
         <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.files"

@@ -39,7 +39,7 @@ class GuideActivity : BaseActivity() {
     private lateinit var ruler: LinearLayout
     private lateinit var info: TextView
     private lateinit var titleV: TextView
-    private val time = SimpleDateFormat("h:mm", Locale.ENGLISH)
+    private val time = Hours.f("h:mm")
     private val day = SimpleDateFormat("EEE d MMM", Locale.ENGLISH)
     private var pxPerSec = 0f
     private val adapter = RowAdapter()
@@ -96,7 +96,7 @@ class GuideActivity : BaseActivity() {
 
     private fun pickGroup() {
         val gs = Api.groups.filter { it.channels.isNotEmpty() }
-        AlertDialog.Builder(this).setTitle("Group").setItems(gs.map { it.name }.toTypedArray()) { _, w -> open(gs[w], 0) }.show()
+        Dlg(this).setTitle("Group").setItems(gs.map { it.name }.toTypedArray()) { _, w -> open(gs[w], 0) }.show()
     }
 
     private fun drawRuler() {

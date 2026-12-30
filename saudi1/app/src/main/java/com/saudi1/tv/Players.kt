@@ -69,13 +69,13 @@ object Players {
         // live TV: starts after 1 s of picture (was 1.5 s; owner, 25 Nov 2026: channels felt slower), keeps up to 50 s in reserve so short provider hiccups don't show,
         // and after a hiccup waits for 3 s before playing again (no stop-start-stop). Staying close to live is
         // done by LiveActivity's catch-up (plays 1.07x while it is behind).
-        if (live) b.setLoadControl(DefaultLoadControl.Builder().setBufferDurationsMs(20_000, 60_000, 1_000, 4_000)
+        if (live) b.setLoadControl(DefaultLoadControl.Builder().setBufferDurationsMs(20_000, 60_000, Ahead.live().first, Ahead.live().second)
             .setPrioritizeTimeOverSizeThresholds(true).build())
         // films and episodes (owner, 21 Nov 2026: long episodes waited and stopped to load): start after 1.5 s of
         // picture like TiviMate, then keep up to 2 minutes loaded ahead (at most 100 MB, fine for small TVs too), so
         // a slow moment of the provider is covered by what is already loaded
         // (9 Dec 2026: starts after 0.8 s of picture, was 1.5 s - "is this a normal wait for the episode to start?")
-        else b.setLoadControl(DefaultLoadControl.Builder().setBufferDurationsMs(30_000, 120_000, 800, 3_000)
+        else b.setLoadControl(DefaultLoadControl.Builder().setBufferDurationsMs(30_000, 120_000, Ahead.film().first, Ahead.film().second)
             .setTargetBufferBytes(100 * 1024 * 1024).setPrioritizeTimeOverSizeThresholds(false).build())
         // (Options › Picture, colour on the GPU, was taken out on 1 Dec 2026: it lagged and spoiled the picture)
         App.prefs.edit().remove("pic_mode").apply()

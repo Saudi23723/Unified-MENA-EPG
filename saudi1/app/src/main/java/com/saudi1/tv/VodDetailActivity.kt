@@ -83,7 +83,7 @@ class VodDetailActivity : BaseActivity() {
         val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; clipChildren = false; clipToPadding = false; setPadding(dp(44), dp(30), 0, dp(18)) }
         val textW = (dm.widthPixels * 0.56f).toInt()
         titleV = TextView(this).apply {
-            text = Vod.shown(name); textSize = 27f; setTypeface(typeface, Typeface.BOLD); setTextColor(0xFFFFFFFF.toInt()); maxLines = 2
+            raw(); text = Vod.shown(name); textSize = 27f; setTypeface(typeface, Typeface.BOLD); setTextColor(0xFFFFFFFF.toInt()); maxLines = 2
             ellipsize = TextUtils.TruncateAt.END; setShadowLayer(8f, 0f, 0f, 0xAA000000.toInt())
             textDirection = View.TEXT_DIRECTION_FIRST_STRONG; textAlignment = View.TEXT_ALIGNMENT_VIEW_START
         }
@@ -233,7 +233,7 @@ class VodDetailActivity : BaseActivity() {
         fun dlText() = Downloads.get(key)?.let { if (it.done) "✓  Downloaded" else "⬇  Downloading…" } ?: "⬇  Download"
         dl = button(dlText()) {
             if (Downloads.get(key) == null) { askNotify(); Downloads.add(this, key, name, poster, url); toastS("Downloading — watch it later without internet") }
-            else androidx.appcompat.app.AlertDialog.Builder(this).setTitle(name).setItems(arrayOf("🗑  Delete the download")) { _, _ -> Downloads.remove(this, key); dl.text = dlText() }.show()
+            else Dlg(this).setTitle(name).setItems(arrayOf("🗑  Delete the download")) { _, _ -> Downloads.remove(this, key); dl.text = dlText() }.show()
             dl.text = dlText()
         }
         if (Downloads.enabled) add(dl)
@@ -254,7 +254,7 @@ class VodDetailActivity : BaseActivity() {
         // first episode (Season 8 → S8 E1)
         if (seasonKeys.size > 1) add(button("Seasons  ▾") {
             val names = seasonKeys.mapIndexed { r, k -> "Season $k  ·  ${seasons[k]?.size ?: 0} episodes" }.toTypedArray()
-            androidx.appcompat.app.AlertDialog.Builder(this).setTitle("Seasons")
+            Dlg(this).setTitle("Seasons")
                 .setSingleChoiceItems(names, rowOf(targetIdx())) { d, r -> d.dismiss(); focusEpisode(seasonStart.getOrNull(r) ?: 0) }.show()
         })
         commonButtons { eps.getOrNull(targetIdx())?.let { (_, e) -> Vod.episodeUrl(e.id, e.ext) } }
@@ -425,7 +425,7 @@ class VodDetailActivity : BaseActivity() {
                 val i = start + h.bindingAdapterPosition; val (s, e) = eps.getOrNull(i) ?: return@setOnClickListener
                 val key = "e${e.id}"; val p = Resume.get(key)
                 if (p <= 0 || Resume.done(key)) playEp(i, false)
-                else androidx.appcompat.app.AlertDialog.Builder(this@VodDetailActivity).setTitle("S$s E${e.num}  ·  ${e.title}")
+                else Dlg(this@VodDetailActivity).setTitle("S$s E${e.num}  ·  ${e.title}")
                     .setItems(arrayOf("▶  Resume from " + hms(p), "⟲  From the beginning", "✓  Mark watched")) { _, w ->
                         if (w == 2) markEp(i, true) else playEp(i, w == 0) }.show()
             }
@@ -442,7 +442,7 @@ class VodDetailActivity : BaseActivity() {
                     else { Downloads.remove(this@VodDetailActivity, key); toastS("Download deleted") }
                     notifyItemChanged(i - start)
                 }
-                androidx.appcompat.app.AlertDialog.Builder(this@VodDetailActivity).setTitle("S$s E${e.num}  ·  ${e.title.ifBlank { name }}")
+                Dlg(this@VodDetailActivity).setTitle("S$s E${e.num}  ·  ${e.title.ifBlank { name }}")
                     .setItems(opts.map { it.first }.toTypedArray()) { _, w -> opts[w].second() }.show()
                 true
             }
@@ -489,7 +489,7 @@ class VodDetailActivity : BaseActivity() {
         }
     }
 
-    private fun toastS(t: String) = android.widget.Toast.makeText(this, t, android.widget.Toast.LENGTH_SHORT).show()
+    private fun toastS(t: String) = Toasts.makeText(this, t, android.widget.Toast.LENGTH_SHORT).show()
 
     private fun askNotify() {
         if (android.os.Build.VERSION.SDK_INT >= 33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED)

@@ -11,16 +11,16 @@ import org.json.JSONObject
  *  Logins, the VPN file and downloads are never part of it. */
 object Backup {
     private val skip = setOf("server", "user", "pass", "playlists", "device_code", "customer", "expires", "active_pl", "vpn_conf", "vpn_on",
-        "tidy_at", "manual_login", "backup_at", "downloads", "hls_ids", "warm_v2")
-    private fun kept(k: String) = k !in skip && !k.startsWith("vod_warm_")
+        "tidy_at", "manual_login", "backup_at", "downloads", "hls_ids", "warm_v2", "profile", "ar_at", "ar_ver")
+    private fun kept(k: String) = k !in skip && !k.startsWith("vod_warm_")   // the others' things, "u<id>.…", are kept as they are
 
     var at: Long
-        get() = App.prefs.getLong("backup_at", 0)
-        private set(v) = App.prefs.edit().putLong("backup_at", v).apply()
+        get() = App.raw.getLong("backup_at", 0)
+        private set(v) = App.raw.edit().putLong("backup_at", v).apply()
 
     private fun dump(): JSONObject {
         val o = JSONObject()
-        for ((k, v) in App.prefs.all) {
+        for ((k, v) in App.raw.all) {
             if (!kept(k) || v == null) continue
             when (v) {
                 is String -> o.put(k, JSONObject().put("t", "s").put("v", v))
@@ -49,7 +49,7 @@ object Backup {
             if (!r.isSuccessful) return@use null
             val o = JSONObject(r.body!!.string())
             val data = o.optString("data"); if (data.isEmpty()) return@use null
-            val d = JSONObject(data); val e = App.prefs.edit()
+            val d = JSONObject(data); val e = App.raw.edit()
             for (k in d.keys()) {
                 if (!kept(k)) continue
                 val x = d.getJSONObject(k)
@@ -86,14 +86,14 @@ object Backup {
         lastSync = System.currentTimeMillis()
         try {
             val mine = slice().toString(); val h = hash(mine)
-            val known = App.prefs.getString("sync_h", "") ?: ""
+            val known = App.raw.getString("sync_h", "") ?: ""
             val get = App.http.newCall(Request.Builder().url(Device.SITE + "/api/sync?code=" + Device.code + "&h=" + h).build()).execute().use { r ->
                 if (!r.isSuccessful) return else JSONObject(r.body!!.string())
             }
             val remote = get.optString("data")
             // our own copy has not changed since the last sync and the cloud has something else: another device saved it
             if (remote.isNotEmpty() && h == known && get.optString("h") != known) {
-                val d = JSONObject(remote); val e = App.prefs.edit()
+                val d = JSONObject(remote); val e = App.raw.edit()
                 for (k in d.keys()) {
                     if (!shared(k)) continue
                     val x = d.getJSONObject(k)
@@ -106,10 +106,10 @@ object Backup {
                 e.putString("sync_h", get.optString("h")).apply()
                 return
             }
-            if (get.optBoolean("same")) { App.prefs.edit().putString("sync_h", h).apply(); return }
+            if (get.optBoolean("same")) { App.raw.edit().putString("sync_h", h).apply(); return }
             val body = JSONObject().put("code", Device.code).put("data", mine).put("h", h).toString()
             App.http.newCall(Request.Builder().url(Device.SITE + "/api/sync").post(body.toRequestBody("application/json".toMediaType())).build()).execute().use { r ->
-                if (r.isSuccessful) App.prefs.edit().putString("sync_h", h).apply()
+                if (r.isSuccessful) App.raw.edit().putString("sync_h", h).apply()
             }
         } catch (e: Exception) { }
     }

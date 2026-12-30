@@ -124,7 +124,7 @@ class ArrangeActivity : BaseActivity() {
 
     private fun groupMenu(i: Int) {
         val (id, name) = groups[i]; val hidden = isHid(id)
-        AlertDialog.Builder(this).setTitle(name).setItems(arrayOf("✥  Move  (pick it up, ▲▼ to carry, OK to drop)", "⤒  Move to the top", "⤓  Move to the end",
+        Dlg(this).setTitle(name).setItems(arrayOf("✥  Move  (pick it up, ▲▼ to carry, OK to drop)", "⤒  Move to the top", "⤓  Move to the end",
             if (hidden) "👁  Show this group" else "✕  Hide this group", "✎  Rename  (keyboard and emoji)")) { _, a ->
             when (a) {
                 0 -> pickGroup(i); 1 -> { move(i, 0); saveGroups() }; 2 -> { move(i, groups.size - 1); saveGroups() }
@@ -162,7 +162,7 @@ class ArrangeActivity : BaseActivity() {
             }
         })
         box.addView(android.widget.ScrollView(this).apply { addView(grid) }, LinearLayout.LayoutParams(-1, px(190)))
-        AlertDialog.Builder(this).setTitle("Rename").setView(box)
+        Dlg(this).setTitle("Rename").setView(box)
             .setPositiveButton("Save") { _, _ ->
                 val n = edit.text.toString().trim()
                 Arrange.rename(tab, id, if (n.isEmpty() || n == original) null else n)
@@ -209,7 +209,7 @@ class ArrangeActivity : BaseActivity() {
     }
     private fun pickGroup(i: Int) { cMove = -1; gMove = i; gAd.notifyItemChanged(i); toast("✥ Picked up — ▲▼ one place · ◀▶ ten places · OK to drop") }
     private fun pickChan(i: Int) { gMove = -1; cMove = i; cAd.notifyItemChanged(i); toast("✥ Picked up — ▲▼ one place · ◀▶ ten places · OK to drop") }
-    private fun toast(t: String) = android.widget.Toast.makeText(this, t, android.widget.Toast.LENGTH_SHORT).show()
+    private fun toast(t: String) = Toasts.makeText(this, t, android.widget.Toast.LENGTH_SHORT).show()
 
     private fun moveChan(from: Int, to0: Int): Int {
         val to = to0.coerceIn(0, chans.size - 1); if (to == from) return from
@@ -253,7 +253,7 @@ class ArrangeActivity : BaseActivity() {
 
     private fun chanMenu(i: Int) {
         val c = chans[i]; val hidden = c.id.toString() in Arrange.hiddenChannels
-        AlertDialog.Builder(this).setTitle(c.name).setItems(arrayOf("✥  Move  (pick it up, ▲▼ to carry, OK to drop)", "⤒  Move to the top", "⤓  Move to the end",
+        Dlg(this).setTitle(c.name).setItems(arrayOf("✥  Move  (pick it up, ▲▼ to carry, OK to drop)", "⤒  Move to the top", "⤓  Move to the end",
             if (hidden) "✓  Show this channel" else "✕  Hide this channel")) { _, a ->
             when (a) {
                 0 -> pickChan(i)

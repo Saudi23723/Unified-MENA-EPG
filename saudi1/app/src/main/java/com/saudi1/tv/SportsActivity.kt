@@ -29,7 +29,7 @@ class SportsActivity : BaseActivity() {
     private var items: List<Match> = emptyList()
     private lateinit var info: TextView
     private val d by lazy { resources.displayMetrics.density }
-    private val timeF = SimpleDateFormat("h:mm a", Locale.ENGLISH)
+    private val timeF = Hours.f("h:mm a")
     private val dayF = SimpleDateFormat("EEEE d MMMM", Locale.ENGLISH)
     private val adapter = A()
 
@@ -115,10 +115,10 @@ class SportsActivity : BaseActivity() {
 
     private fun watch(m: Match) {
         if (m.channels.isEmpty()) {
-            android.widget.Toast.makeText(this, "On ${m.names.ifEmpty { "—" }} · not found in your playlist", android.widget.Toast.LENGTH_LONG).show(); return
+            Toasts.makeText(this, "On ${m.names.ifEmpty { "—" }} · not found in your playlist", android.widget.Toast.LENGTH_LONG).show(); return
         }
         if (m.channels.size == 1) { tune(m.channels[0]); return }
-        AlertDialog.Builder(this).setTitle(m.title)
+        Dlg(this).setTitle(m.title)
             .setItems(m.channels.map { "${it.num}   ${it.name}   ·   " + (Api.group(it.group)?.name ?: "") }.toTypedArray()) { _, w -> tune(m.channels[w]) }.show()
     }
 
@@ -138,7 +138,7 @@ class SportsActivity : BaseActivity() {
                 val m = items.getOrNull(h.bindingAdapterPosition) ?: return@setOnLongClickListener true
                 val c = m.channels.firstOrNull() ?: return@setOnLongClickListener true
                 val on = Reminders.toggle(Reminder(c.id, m.start, m.title, c.name))
-                android.widget.Toast.makeText(this@SportsActivity, if (on) "⏰ I'll switch to it a minute before" else "Reminder removed", android.widget.Toast.LENGTH_SHORT).show()
+                Toasts.makeText(this@SportsActivity, if (on) "⏰ I'll switch to it a minute before" else "Reminder removed", android.widget.Toast.LENGTH_SHORT).show()
                 notifyItemChanged(h.bindingAdapterPosition); true
             }
             return h

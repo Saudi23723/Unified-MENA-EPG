@@ -283,7 +283,7 @@ class MultiviewActivity : BaseActivity() {
         if (big == i) { setBig(-1); say("Same size") } else { setBig(i); say("Big") }
         tiles[i].root.requestFocus(); sel = i; sound(i)
     }
-    private fun say(s: String) = android.widget.Toast.makeText(this, s, android.widget.Toast.LENGTH_SHORT).show()
+    private fun say(s: String) = Toasts.makeText(this, s, android.widget.Toast.LENGTH_SHORT).show()
     private var okHeld = false
     private var okDown = false
 
@@ -300,7 +300,7 @@ class MultiviewActivity : BaseActivity() {
     private fun choosePlaylist(title: String = "Other screen", now: OtherList? = null, done: (OtherList?) -> Unit) {
         // every playlist of the device, the one in use marked; a playlist another screen uses shares its connection
         val names = arrayOf("${Device.active}" + (if (now == null) "   ✓" else "")) + others.map { it.name + (if (it === now) "   ✓" else "") }
-        AlertDialog.Builder(this).setTitle("$title · which playlist?").setItems(names) { _, w -> done(if (w == 0) null else others[w - 1]) }
+        Dlg(this).setTitle("$title · which playlist?").setItems(names) { _, w -> done(if (w == 0) null else others[w - 1]) }
             .setOnCancelListener { if (title == "Other screen") done(others.firstOrNull()) }.show()
     }
 
@@ -346,7 +346,7 @@ class MultiviewActivity : BaseActivity() {
         if (t.channel == null) return
         hide[t]?.let { t.bar.removeCallbacks(it) }
         t.bar.animate().cancel(); t.bar.alpha = 1f; t.bar.visibility = View.VISIBLE
-        val r = Runnable { t.bar.animate().alpha(0f).setDuration(400).withEndAction { t.bar.visibility = View.INVISIBLE }.start() }
+        val r = Runnable { t.bar.animate().alpha(0f).setDuration(ms(400)).withEndAction { t.bar.visibility = View.INVISIBLE }.start() }
         hide[t] = r; t.bar.postDelayed(r, 4000)
     }
 
@@ -425,10 +425,10 @@ class MultiviewActivity : BaseActivity() {
         if (src != null) {
             lifecycleScope.launch {
                 val ok = withContext(Dispatchers.IO) { try { src.load() } catch (e: Exception) { false } }
-                if (!ok) { android.widget.Toast.makeText(this@MultiviewActivity, "${src.name}: could not load", android.widget.Toast.LENGTH_LONG).show(); return@launch }
-                AlertDialog.Builder(this@MultiviewActivity).setTitle("${src.name} · group").setItems(src.groups.map { it.name }.toTypedArray()) { _, g ->
+                if (!ok) { Toasts.makeText(this@MultiviewActivity, "${src.name}: could not load", android.widget.Toast.LENGTH_LONG).show(); return@launch }
+                Dlg(this@MultiviewActivity).setTitle("${src.name} · group").setItems(src.groups.map { it.name }.toTypedArray()) { _, g ->
                     val gr = src.groups[g]
-                    AlertDialog.Builder(this@MultiviewActivity).setTitle(gr.name).setItems(gr.channels.map { "${it.num}   ${it.name}" }.toTypedArray()) { _, k -> set(i, gr.channels[k]) }.show()
+                    Dlg(this@MultiviewActivity).setTitle(gr.name).setItems(gr.channels.map { "${it.num}   ${it.name}" }.toTypedArray()) { _, k -> set(i, gr.channels[k]) }.show()
                 }.show()
             }
             return
@@ -436,10 +436,10 @@ class MultiviewActivity : BaseActivity() {
         val gs = Api.groups.filter { it.channels.isNotEmpty() }
         val recent = History.ids().mapNotNull { Api.byId[it] }.take(5)
         val names = recent.map { "↺   ${it.num}   ${it.name}" } + gs.map { "▸   " + it.name }
-        AlertDialog.Builder(this).setTitle("Channel for this screen").setItems(names.toTypedArray()) { _, w ->
+        Dlg(this).setTitle("Channel for this screen").setItems(names.toTypedArray()) { _, w ->
             if (w < recent.size) { set(i, recent[w]); return@setItems }
             val g = gs[w - recent.size]
-            AlertDialog.Builder(this).setTitle(g.name).setItems(g.channels.map { "${it.num}   ${it.name}" }.toTypedArray()) { _, k -> set(i, g.channels[k]) }.show()
+            Dlg(this).setTitle(g.name).setItems(g.channels.map { "${it.num}   ${it.name}" }.toTypedArray()) { _, k -> set(i, g.channels[k]) }.show()
         }.show()
     }
 
@@ -467,7 +467,7 @@ class MultiviewActivity : BaseActivity() {
         fillItem?.let { items.add(it) }
         val sizeItem = if (big == i) "All the same size" else "Make this screen big"
         items.add(sizeItem)
-        AlertDialog.Builder(this).setTitle(tiles[i].channel?.name ?: "Screen ${i + 1}").setItems(items.toTypedArray()) { _, w ->
+        Dlg(this).setTitle(tiles[i].channel?.name ?: "Screen ${i + 1}").setItems(items.toTypedArray()) { _, w ->
             when (items[w]) {
                 "Change channel" -> pick(i)
                 "Remove channel" -> set(i, null)
@@ -481,7 +481,7 @@ class MultiviewActivity : BaseActivity() {
                     } }
                 screensItem -> {
                     val opts = (2..most).toList()
-                    AlertDialog.Builder(this).setTitle("How many screens").setSingleChoiceItems(opts.map { "$it screens" }.toTypedArray(), opts.indexOf(tiles.size)) { d, k ->
+                    Dlg(this).setTitle("How many screens").setSingleChoiceItems(opts.map { "$it screens" }.toTypedArray(), opts.indexOf(tiles.size)) { d, k ->
                         d.dismiss(); if (opts[k] != tiles.size) { App.prefs.edit().putInt("mv_n", opts[k]).apply(); recreate() }
                     }.show()
                 }
@@ -526,7 +526,7 @@ class MultiviewActivity : BaseActivity() {
 
     override fun onPostCreate(b: android.os.Bundle?) {
         super.onPostCreate(b)
-        if (!isTouch) android.widget.Toast.makeText(this, "OK: big / same size  ·  Hold OK: options  ·  ▲▼ or CH: change channel", android.widget.Toast.LENGTH_LONG).show()
+        if (!isTouch) Toasts.makeText(this, "OK: big / same size  ·  Hold OK: options  ·  ▲▼ or CH: change channel", android.widget.Toast.LENGTH_LONG).show()
     }
     override fun onStop() { super.onStop(); tiles.forEach { if (it !== gone) it.player.pause() } }
     override fun onStart() { super.onStart(); tiles.forEach { if (it.channel != null && it !== gone) it.player.play() } }

@@ -68,8 +68,11 @@ class SearchActivity : BaseActivity() {
             // the copy on the device at once; a fresher one replaces it when the provider answers
             val again = { lifecycleScope.launch(Dispatchers.Default) { allMovies = Vod.quick(false) ?: allMovies; allSeries = Vod.quick(true) ?: allSeries
                 index(); withContext(Dispatchers.Main) { if (box.text.length >= 3) query(box.text.toString()) } }; Unit }
+            // a child finds only what is in his groups
+            if (People.kid) { allMovies = People.titles(false); allSeries = People.titles(true) } else {
             allMovies = Vod.quick(false, again) ?: try { Vod.all(false) } catch (e: Exception) { emptyList() }
             allSeries = Vod.quick(true, again) ?: try { Vod.all(true) } catch (e: Exception) { emptyList() }
+            }
             index()
             withContext(Dispatchers.Main) { if (box.text.length >= 3) query(box.text.toString()) }
             // the guide of the channels the viewer uses (favorites, last watched, the group open last): searched by program name
@@ -129,7 +132,7 @@ class SearchActivity : BaseActivity() {
                 val se = idxSeries.asSequence().filter { has(it.first) }.map { it.second }.take(200).toList()
                 Triple(ch.map { Item(it.name, it.logo, it, null, false) }, mv.map { Item(it.name, it.poster, null, it, false) }, se.map { Item(it.name, it.poster, null, it, true) })
             }
-            val tf = java.text.SimpleDateFormat("EEE h:mm a", java.util.Locale.ENGLISH)
+            val tf = Hours.f("EEE h:mm a")
             val now = System.currentTimeMillis() / 1000
             val pr = withContext(Dispatchers.Default) {
                 guides.flatMap { (c, list) -> list.filter { it.stop > now && hit(it.title) }.map { c to it } }.sortedBy { it.second.start }.take(150)
