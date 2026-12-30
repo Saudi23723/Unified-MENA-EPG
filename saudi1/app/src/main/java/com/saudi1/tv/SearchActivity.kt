@@ -92,9 +92,10 @@ class SearchActivity : BaseActivity() {
     }
 
     private val phone by lazy { PhoneType(this, box) { written() } }
-    /** Done, on the remote's keyboard or on the phone: to the first result, as soon as there is one */
+    /** Done, on the remote's keyboard or on the phone: to the first result, as soon as there is one; what is on the screen while the
+     *  last letters are still being looked up belongs to the words of before */
     private var onward = false
-    private fun written() { hideKeyboard(); onward = !toResults() }
+    private fun written() { hideKeyboard(); onward = job?.isActive == true || !toResults() }
     override fun onResume() { super.onResume(); phone.watch() }
     override fun onPause() { phone.stop(); super.onPause() }
 

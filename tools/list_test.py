@@ -1211,13 +1211,21 @@ def typed_on_the_phone():
     provider.typing = True; more = kept("test_site", "http://127.0.0.1:%d" % PORT)
     asked = lambda since: [x[1] for x in provider.asked if x[0] >= since and x[1].startswith("/api/type")]
     try:
-        fresh(more); screen("LiveActivity", wait=14); t0 = time.time(); screen("SearchActivity", wait=6); w = words(); shot("type_0")
+        fresh(more); screen("LiveActivity", wait=14)
+        if not TOUCH:
+            press(DOWN, wait=0.6)       # a finger of the test before: a TV's remote knows no finger, and nothing is lit under one
+        t0 = time.time(); screen("SearchActivity", wait=6); w = words(); shot("type_0")
         if TOUCH:
             check("a phone or a tablet has its own keyboard: no code", "Or type on your phone" not in w and not asked(t0), w[:160]); return
         check("a code to scan stands beside the search box", "Or type on your phone" in w and "saudi1tv.uk/t/abc234" in w, w[:200])
         provider.typed = {"v": "jordan", "n": 1, "e": 0}; time.sleep(3.0); w = words(); shot("type_1"); check("what is written on the phone stands in the box", "jordan" in w and "Or type on your phone" in w, w[:200])
         provider.typed = {"v": "nbc", "n": 2, "e": 0}; time.sleep(3.0); provider.typed = {"v": "nbc", "n": 3, "e": 1}; w = wait_words(r"[1-9]\d* channels", 25) or words(); time.sleep(1.0); w = words(); shot("type_2"); n = len(asked(0)); time.sleep(3.0); x = lit_now()
         check("Done on the phone: the light is on the first result, and the code has gone", "NBC" in w and "Or type on your phone" not in w and x and "NBC" in x[0] and "EditText" not in x[2] and len(asked(0)) == n, "%s · %s" % (x, w[:200]))
+        # written and Done in one go: never to the results of the words before
+        sh("input keyevent 4"); time.sleep(1.0); screen("LiveActivity", wait=2.0); press(DOWN, wait=0.6); screen("SearchActivity", wait=6); provider.typed = {"v": "jordan", "n": 1, "e": 0}; time.sleep(4.0); provider.typed = {"v": "nbc", "n": 2, "e": 1}; seen = []
+        for _ in range(12):
+            x = look(); seen.append(x[0] if x else "-"); time.sleep(0.3)
+        shot("type_2b"); check("written and Done in one go: straight to the new results", "NBC" in seen[-1] and not any("Jordan" in y for y in seen), " · ".join(dict.fromkeys(seen))[:200])
         screen("LiveActivity", wait=8); light_up(); press(LEFT, wait=1.0); go = next((x for x in nodes() if "Search channels" in x[0]), None)
         if go:
             sh("input tap %d %d" % go[1]); time.sleep(3.0); w = words(); shot("type_3"); seen = "Or type on your phone" in w; provider.typed = {"v": "cnbc", "n": 1, "e": 1}; time.sleep(4.0); w = words(); shot("type_4")
