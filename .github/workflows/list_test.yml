@@ -31,11 +31,11 @@ jobs:
           # what came on 29 December 2026 (the own order of Favorites, the clock's corner, the small line, the welcome film,
           # Multiview without a stop; the reasons and the match screens), on a phone too
           - { name: "Android TV, the additions", key: more, api: 28, target: android-tv, arch: x86, only: "order,clock,settings,next,welcome,multi" }
-          - { name: "Android TV, the reasons", key: reasons, api: 28, target: android-tv, arch: x86, only: "reason,board" }
+          - { name: "Android TV, the reasons", key: reasons, api: 28, target: android-tv, arch: x86, only: "reason,board,posters,whole" }
           - { name: "box or tablet, the additions", key: more, api: 30, target: google_apis, arch: x86_64, only: "order,clock,settings,next,welcome,multi" }
-          - { name: "box or tablet, the reasons", key: reasons, api: 30, target: google_apis, arch: x86_64, only: "reason,board" }
+          - { name: "box or tablet, the reasons", key: reasons, api: 30, target: google_apis, arch: x86_64, only: "reason,board,posters,whole" }
           - { name: "phone, the additions", key: more, api: 33, target: google_apis, arch: x86_64, profile: pixel_6, only: "order,clock,settings,next,welcome,multi" }
-          - { name: "phone, the reasons", key: reasons, api: 33, target: google_apis, arch: x86_64, profile: pixel_6, only: "reason,board" }
+          - { name: "phone, the reasons", key: reasons, api: 33, target: google_apis, arch: x86_64, profile: pixel_6, only: "reason,board,posters,whole" }
           # what came on 30 December 2026: what waits behind Home's tiles, who is watching and children, the new settings; the
           # whole app in Arabic, typing from the phone, a programme from its start, the people on a customer's other devices
           - { name: "Android TV, the people", key: people, api: 28, target: android-tv, arch: x86, only: "home,people,extras" }
