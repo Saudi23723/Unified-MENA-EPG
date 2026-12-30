@@ -60,8 +60,45 @@ header h1{flex:1;margin:0;font-size:20px;font-weight:700;white-space:nowrap;over
 #zap{position:absolute;right:calc(var(--sr) + 12px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:12px;transition:opacity .25s}
 #zap .ib{background:#0009;width:50px;height:50px}
 #s-play.calm #bar,#s-play.calm #zap{opacity:0;pointer-events:none}
-#msg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#000b;padding:12px 18px;border-radius:12px;color:#fff;text-align:center;max-width:80%;white-space:pre-line}
+#msg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#000b;padding:12px 18px;border-radius:12px;color:#fff;text-align:center;width:max-content;max-width:84%;white-space:pre-line}
 #toast{position:fixed;left:50%;bottom:calc(var(--sb) + 24px);transform:translateX(-50%);background:#1d2638;padding:11px 18px;border-radius:12px;display:none;z-index:9;max-width:90%;text-align:center}
+/* what the TVs have too (owner, 29 Dec 2026) */
+.on2{background:var(--a)!important;color:#04140d}
+.row .hd{font-size:26px;line-height:1;color:var(--t2);padding:8px 12px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.row.up{position:relative;z-index:3;background:#1f2a40;border-radius:12px;box-shadow:0 8px 24px #000a}
+#chans.ord .row{transition:transform .14s}#chans.ord .row.up{transition:none}
+#why{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(88%,560px);text-align:center;color:#fff;text-shadow:0 1px 6px #000}
+#why b{display:block;font-size:21px;line-height:1.3}#why i{display:block;font-style:normal;color:#d5dae3;margin-top:8px}#why u{display:block;text-decoration:none;color:#8c95a5;font-size:12px;margin-top:8px}
+#why button{margin-top:14px;padding:10px 24px;border-radius:22px;background:#fff;color:#0b0e14;font-weight:700}
+#clk{position:absolute;font-size:20px;font-weight:700;opacity:.88;text-shadow:0 1px 6px #000;pointer-events:none}
+#clk.br,#clk.bl{bottom:calc(var(--sb) + 18px)}#clk.tr,#clk.tl{top:calc(var(--st) + 14px)}#clk.br,#clk.tr{right:calc(var(--sr) + 18px)}#clk.bl,#clk.tl{left:calc(var(--sl) + 18px)}
+#s-play:not(.calm) #clk.tr,#s-play:not(.calm) #clk.tl{visibility:hidden}
+#nx{position:absolute;right:calc(var(--sr) + 12px);top:calc(var(--st) + 66px);display:flex;align-items:center;gap:9px;padding:6px 7px 6px 12px;border-radius:24px;background:#0c1018d9;font-size:15px;color:#fff}
+#nx i{font-style:normal;color:#c3c8d0}#nx .go{background:#f2c230;color:#0b0e14;font-weight:700;border-radius:17px;padding:7px 15px}#nx .no{padding:7px 9px;color:#9aa3b5}
+.day{position:sticky;top:0;background:var(--bg);padding:12px 6px 7px;font-weight:700;color:var(--a);z-index:1}
+.mt{display:flex;gap:12px;align-items:center;padding:10px 6px;border-bottom:1px solid var(--line)}.mt .h{width:74px;flex:none;font-weight:700;color:var(--a);font-size:15px}.mt .x{flex:1;min-width:0;text-align:left}.mt .x *{text-align:left}.mt .x b{display:block;font-weight:600;overflow-wrap:anywhere}.mt .x small{display:block;color:var(--t2);font-size:13px}
+.mt.live{background:#4a121866;border-radius:12px}.mt.live .h{color:#ff6961}.tagl{display:inline-block;background:#e03131;color:#fff;border-radius:7px;font-size:11px;font-weight:700;padding:1px 7px;margin-top:3px}
+.set{padding:14px 4px;border-bottom:1px solid var(--line)}.set b{display:block}.set small{color:var(--t2);display:block;margin:2px 0 9px}.set .chips{padding-bottom:2px;flex-wrap:wrap}
+/* two channels: one over the other on a phone held upright, side by side when it lies */
+.v2{position:absolute;inset:0;width:100%;height:100%;background:#000}
+#s-play.two #v,#s-play.two .half2{inset:auto;transition:none}
+.half2{position:absolute;display:none}#s-play.two .half2,#s-play.only2 .half2{display:block}#s-play.only2 .half2{inset:0}#s-play.only2 #two{display:none}
+#s-play.two #v{left:0;width:100%;height:auto;aspect-ratio:16/9;top:calc(50% - min(56.25vw,50vh));max-height:50vh}
+#s-play.two .half2{left:0;width:100%;aspect-ratio:16/9;top:50%;max-height:50vh}
+@media (orientation:landscape){#s-play.two #v{width:50%;top:calc(50% - 14.0625vw);max-height:none}#s-play.two .half2{left:50%;width:50%;top:calc(50% - 14.0625vw);max-height:none}}
+#half2x{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--t2);font-size:17px;white-space:pre-line}
+.ring{position:absolute;pointer-events:none;border:3px solid #f2c230;display:none}#s-play.two .ring{display:block}
+#s-play.two #zap,#s-play.two #clk{display:none}#s-play.two #msg,#s-play.two #why{top:calc(50% - 28vw)}#s-play.two #why b{font-size:16px}#s-play.two #why button{padding:7px 18px;margin-top:8px}#s-play.two #why u{display:none}
+@media (orientation:landscape){#s-play.two #msg,#s-play.two #why{top:50%;left:25%;max-width:44%}}
+#tb{position:absolute;left:0;right:0;bottom:calc(var(--sb) + 10px);display:none;justify-content:center;gap:8px;flex-wrap:wrap;padding:0 10px}#s-play.two #tb{display:flex}#tb button{background:#182033e6;border-radius:18px;padding:9px 15px;font-size:14px}
+#s-play.two.calm #tb{opacity:0;pointer-events:none}#tb,#two{transition:opacity .25s}
+#pick{position:absolute;inset:0;z-index:5;background:var(--bg);display:none;flex-direction:column;padding:calc(var(--st) + 10px) calc(var(--sr) + 14px) 0 calc(var(--sl) + 14px)}#pick.on{display:flex}
+/* the welcome */
+#wel{position:fixed;inset:0;z-index:20;background:#000;overflow:hidden;opacity:1;transition:opacity .32s}#wel.off{opacity:0;pointer-events:none}
+#wf{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0}#wf video,#wf img{position:absolute;inset:0;width:1920px;height:1080px}
+#wn{position:absolute;left:0;right:0;top:585px;line-height:140px;text-align:center;white-space:nowrap;font:300 110px/140px -apple-system,system-ui,Roboto,sans-serif;color:#efefef;opacity:0;transform:translateY(42px);transition:opacity .8s,transform .8s cubic-bezier(.165,.84,.44,1);text-shadow:0 0 14px #fff5,0 0 40px #fff5}#wn b{font-weight:500;color:#69e2cf;margin-left:35px}
+#wb{position:absolute;left:751px;top:805px;width:418px;height:86px;line-height:80px;text-align:center;border:3px solid #9aa5ae;border-radius:44px;font-size:33px;font-weight:600;letter-spacing:3px;color:#fff;opacity:0;transition:opacity .6s}
+#wel.n #wn{opacity:1;transform:none}#wel.b #wb{opacity:1;animation:wb 1.2s ease-in-out .7s infinite alternate}@keyframes wb{to{opacity:.5}}
 @media (min-width:820px){ .split{display:flex;flex-direction:row;gap:16px;flex:1;min-height:0} .split .side{width:300px;overflow-y:auto;padding-bottom:20px} .split .side .chip{display:block;width:100%;text-align:left;border-radius:12px;margin-bottom:6px} .split .chips{display:block;overflow:visible}}
 </style>
 </head>
@@ -87,7 +124,7 @@ header h1{flex:1;margin:0;font-size:20px;font-weight:700;white-space:nowrap;over
 </section>
 
 <section class="scr" id="s-live">
-  <header><button class="ib" data-back>‹</button><h1>Live TV</h1></header>
+  <header><button class="ib" data-back>‹</button><h1 id="live-t">Live TV</h1><button class="ib hide" id="ord" title="Your own order">⇅</button></header>
   <input class="search" id="live-q" placeholder="Search channels" autocomplete="off">
   <div class="split"><div class="side"><div class="chips" id="groups"></div></div><div class="body" id="chans"></div></div>
 </section>
@@ -104,15 +141,34 @@ header h1{flex:1;margin:0;font-size:20px;font-weight:700;white-space:nowrap;over
   <div class="body" id="eps"></div>
 </section>
 
+<section class="scr" id="s-sports">
+  <header><button class="ib" data-back>‹</button><h1>Sports today</h1></header>
+  <div class="chips" id="sp-tabs"></div>
+  <div class="body" id="sp"></div>
+</section>
+
+<section class="scr" id="s-set">
+  <header><button class="ib" data-back>‹</button><h1>Settings</h1></header>
+  <div class="body" id="set"></div>
+</section>
+
 <section class="scr" id="s-play">
   <video id="v" playsinline webkit-playsinline autoplay></video>
-  <div id="bar"><button class="ib" id="pback" style="background:#0009">‹</button><div class="tt"><b id="pt"></b><small id="ps"></small></div><a class="ib hide" id="dl" style="background:#0009;color:#fff;text-decoration:none" title="Download">⬇</a></div>
+  <div class="half2" id="half2"><video class="v2" id="v2" playsinline webkit-playsinline muted></video><div id="half2x"></div></div>
+  <div class="ring" id="ring"></div>
+  <div id="clk"></div>
+  <div id="bar"><button class="ib" id="pback" style="background:#0009">‹</button><div class="tt"><b id="pt"></b><small id="ps"></small></div><button class="ib hide" id="two" title="Two channels" style="background:#0009">⧉</button><a class="ib hide" id="dl" style="background:#0009;color:#fff;text-decoration:none" title="Download">⬇</a></div>
   <div id="zap"><button class="ib" id="up">▲</button><button class="ib" id="down">▼</button></div>
   <div id="msg" class="hide"></div>
+  <div id="why" class="hide"></div>
+  <div id="nx" class="hide"></div>
+  <div id="tb"><button data-t="ch">Change channel</button><button data-t="full">Full screen</button><button data-t="off">Close Multiview</button></div>
+  <div id="pick"><header><button class="ib" id="pk-x">✕</button><h1 id="pk-t">Second channel</h1></header><div class="chips" id="pk-pl"></div><input class="search" id="pk-q" placeholder="Search channels" autocomplete="off"><div class="chips" id="pk-g"></div><div class="body" id="pk-c"></div></div>
   <a id="vlc" class="hide" style="position:absolute;left:50%;top:calc(50% + 78px);transform:translateX(-50%);background:#f80;color:#000;font-weight:700;padding:12px 22px;border-radius:24px;text-decoration:none">▶ Open in VLC</a>
 </section>
 
 <div id="toast"></div>
+<div id="wel" class="off"><div id="wf"><div id="wn"></div><div id="wb">Tap to start</div></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.13/hls.min.js"></script>
 <script src="/tv/mkv.js"></script>
 <script>
@@ -145,8 +201,9 @@ header h1{flex:1;margin:0;font-size:20px;font-weight:700;white-space:nowrap;over
     return c;
   }
   function pretty(c) { return c.slice(0, 4) + " " + c.slice(4); }
-  function api(action, extra) { var p = st.pl; return p.server + "/player_api.php?username=" + encodeURIComponent(p.user) + "&password=" + encodeURIComponent(p.pass) + "&action=" + action + (extra || ""); }
-  function link(kind, id, ext) { var p = st.pl; return p.server + "/" + kind + "/" + encodeURIComponent(p.user) + "/" + encodeURIComponent(p.pass) + "/" + id + "." + ext; }
+  var RAW = "https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/main/";
+  function api(action, extra, pl) { var p = pl || st.pl; return p.server + "/player_api.php?username=" + encodeURIComponent(p.user) + "&password=" + encodeURIComponent(p.pass) + "&action=" + action + (extra || ""); }
+  function link(kind, id, ext, pl) { var p = pl || st.pl; return p.server + "/" + kind + "/" + encodeURIComponent(p.user) + "/" + encodeURIComponent(p.pass) + "/" + id + "." + ext; }
   function b64(s) { try { return decodeURIComponent(escape(atob(s))); } catch (e) { return s || ""; } }
 
   // ---------- screens (the phone's back swipe goes back too) ----------
@@ -161,6 +218,7 @@ header h1{flex:1;margin:0;font-size:20px;font-weight:700;white-space:nowrap;over
   function back() { history.back(); }
   window.addEventListener("popstate", function () {
     if (cur === "play") stopPlay();
+    if (cur === "live") order(false);
     stack.pop(); var s = stack[stack.length - 1] || "home"; show(s);
   });
   document.addEventListener("click", function (e) { if (e.target.closest("[data-back]")) back(); });
@@ -177,7 +235,7 @@ header h1{flex:1;margin:0;font-size:20px;font-weight:700;white-space:nowrap;over
       PX2 = /^https:\/\//.test(o.relay || "") ? o.relay : "";
       var want = LS.get("pl");
       st.pl = st.lists.filter(function (p) { return p.name === want; })[0] || st.lists[0];
-      st.name = o.welcome || o.name || "";
+      st.name = o.welcome || o.name || ""; var first = LS.get("who") == null; LS.set("who", o.welcome || (o.name || "").split(" ")[0] || " "); if (first) welcome();
       if (cur === "setup" || !cur) home();
     }).catch(function () { $("code").textContent = pretty(code()); $("setup-st").textContent = "No internet connection — trying again…"; show("setup"); setTimeout(activate, 8000); });
   }
@@ -187,8 +245,9 @@ header h1{flex:1;margin:0;font-size:20px;font-weight:700;white-space:nowrap;over
   function home() {
     var who = (st.name || "").split(" ")[0], h = new Date().getHours();
     $("hello").textContent = (h >= 5 && h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening") + (who ? ", " + who : "");
-    var cards = [["Live TV", "All your channels", "live"], ["Favorites", favs().length + " channels", "fav"], ["Movies", "Latest added first", "movies"], ["Series", "Seasons and episodes", "series"]];
+    var cards = [["Live TV", "All your channels", "live"], ["Favorites", favs().length + " channels", "fav"], ["Movies", "Latest added first", "movies"], ["Series", "Seasons and episodes", "series"], ["Sports today", "The matches in your own time", "sports"]];
     if (st.lists.length > 1) cards.push(["Playlist", st.pl.name, "pl"]);
+    cards.push(["Settings", "Clock, welcome", "set"]);
     $("cards").innerHTML = cards.map(function (c) { return '<button class="card" data-c="' + c[2] + '">' + esc(c[0]) + "<small>" + esc(c[1]) + "</small></button>"; }).join("");
     $("foot").textContent = "Playlist " + (st.pl.name || "—") + "  ·  Device " + pretty(code());
     stack = ["home"]; show("home");
@@ -200,6 +259,8 @@ header h1{flex:1;margin:0;font-size:20px;font-weight:700;white-space:nowrap;over
     else if (c === "fav") openLive("fav");
     else if (c === "movies") openVod(false);
     else if (c === "series") openVod(true);
+    else if (c === "sports") openSports();
+    else if (c === "set") openSet();
     else if (c === "pl") { var i = (st.lists.indexOf(st.pl) + 1) % st.lists.length; st.pl = st.lists[i]; LS.set("pl", st.pl.name); st.groups = null; st.cats = null; toast("Playlist: " + st.pl.name); home(); }
   });
   $("reload").onclick = function () { st.groups = null; st.cats = null; toast("Reloading…"); activate().then(home); };
@@ -207,24 +268,56 @@ header h1{flex:1;margin:0;font-size:20px;font-weight:700;white-space:nowrap;over
   // ---------- favorites ----------
   function favs() { try { return JSON.parse(LS.get("fav_" + (st.pl ? st.pl.name : "")) || "[]"); } catch (e) { return []; } }
   function setFavs(a) { LS.set("fav_" + st.pl.name, JSON.stringify(a)); }
+  // the viewer's own order (owner, 29 Dec 2026, as on the TVs): ⇅ on top of Favorites, then each channel is pulled by its ≡.
+  // One that was never moved comes after them, in the playlist's order
+  function favList() {
+    var f = favs(), o = [], at = {}; try { o = JSON.parse(LS.get("favo_" + st.pl.name) || "[]"); } catch (e) { }
+    o.forEach(function (id, i) { at[id] = i; });
+    return st.all.filter(function (c) { return f.indexOf(c.id) >= 0; }).map(function (c, i) { return [c, at[c.id] == null ? 1e6 + i : at[c.id]]; }).sort(function (a, b) { return a[1] - b[1]; }).map(function (x) { return x[0]; });
+  }
+  function order(on) { st.ord = !!on; $("ord").classList.toggle("on2", st.ord); $("chans").classList.toggle("ord", st.ord); }
+  $("ord").onclick = function () { order(!st.ord); drawChans(st.chans); toast(st.ord ? "Pull a channel by its ≡ to its place" : "Saved"); };
+  var dg = null;
+  $("chans").addEventListener("pointerdown", function (e) {
+    var h = e.target.closest(".hd"); if (!h || !st.ord) return; e.preventDefault();
+    var row = h.closest(".row"), rows = [].slice.call($("chans").querySelectorAll(".row")), i = rows.indexOf(row);
+    dg = { row: row, rows: rows, i: i, to: i, h: row.offsetHeight, y: e.clientY, now: e.clientY, s: $("chans").scrollTop }; row.classList.add("up"); try { h.setPointerCapture(e.pointerId); } catch (x) { }
+    dg.t = setInterval(function () { var b = $("chans").getBoundingClientRect(), k = dg.now < b.top + 50 ? -9 : dg.now > b.bottom - 50 ? 9 : 0; if (k) { $("chans").scrollTop += k; pull(); } }, 16);
+  });
+  function pull() {
+    var d = dg.now - dg.y + $("chans").scrollTop - dg.s, to = Math.max(0, Math.min(dg.rows.length - 1, dg.i + Math.round(d / dg.h)));
+    dg.row.style.transform = "translateY(" + d + "px)"; dg.to = to;
+    dg.rows.forEach(function (r, k) { if (k !== dg.i) r.style.transform = k > dg.i && k <= to ? "translateY(" + -dg.h + "px)" : k < dg.i && k >= to ? "translateY(" + dg.h + "px)" : ""; });
+  }
+  $("chans").addEventListener("pointermove", function (e) { if (dg) { dg.now = e.clientY; pull(); } });
+  function dropped() {
+    if (!dg) return; clearInterval(dg.t); var l = st.chans.slice(), at = $("chans").scrollTop; l.splice(dg.to, 0, l.splice(dg.i, 1)[0]); dg = null;
+    LS.set("favo_" + st.pl.name, JSON.stringify(l.map(function (c) { return c.id; }))); if (st.group && st.group.id === "fav") st.group.ch = l; drawChans(l); $("chans").scrollTop = at;
+  }
+  $("chans").addEventListener("pointerup", dropped); $("chans").addEventListener("pointercancel", dropped);
 
   // ---------- Live TV ----------
-  function openLive(which) {
-    show("live", true);
-    if (st.groups) { pickGroup(which === "fav" ? "fav" : (LS.get("group_" + st.pl.name) || st.groups[0].id)); return; }
-    $("chans").innerHTML = '<p class="center">Loading channels…</p>';
+  function lists(pl) {
     var own = function (action, file) {   // an empty answer (24 Dec 2026: every group "Other"): the list straight from the repository
-      var raw = function () { return fetch("https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/main/xtream/" + st.pl.name + "/" + file).then(function (r) { if (!r.ok) throw 0; return r.json(); }); };
-      return get(api(action)).then(function (l) { return Array.isArray(l) && l.length ? l : raw(); }, raw);
+      var raw = function () { return fetch(RAW + "xtream/" + pl.name + "/" + file).then(function (r) { if (!r.ok) throw 0; return r.json(); }); };
+      return get(api(action, "", pl)).then(function (l) { return Array.isArray(l) && l.length ? l : raw(); }, raw);
     };
-    Promise.all([own("get_live_categories", "live_categories.json"), own("get_live_streams", "live_streams.json")]).then(function (r) {
+    return Promise.all([own("get_live_categories", "live_categories.json"), own("get_live_streams", "live_streams.json")]).then(function (r) {
       var by = {}, groups = [];
       r[0].forEach(function (c) { by[c.category_id] = { id: String(c.category_id), name: c.category_name, ch: [] }; groups.push(by[c.category_id]); });
       r[1].forEach(function (s, k) {
         var g = by[s.category_id]; if (!g) { g = by[s.category_id] = { id: String(s.category_id), name: "Other", ch: [] }; groups.push(g); }
         g.ch.push({ id: s.stream_id, num: s.num || k + 1, name: s.name, logo: s.stream_icon || "" });
       });
-      st.groups = groups.filter(function (g) { return g.ch.length; });
+      return groups.filter(function (g) { return g.ch.length; });
+    });
+  }
+  function openLive(which) {
+    show("live", true); order(false);
+    if (st.groups) { pickGroup(which === "fav" ? "fav" : (LS.get("group_" + st.pl.name) || st.groups[0].id)); return; }
+    $("chans").innerHTML = '<p class="center">Loading channels…</p>';
+    lists(st.pl).then(function (gs) {
+      st.groups = gs;
       st.all = []; st.groups.forEach(function (g) { st.all = st.all.concat(g.ch); });
       drawGroups();
       pickGroup(which === "fav" ? "fav" : (LS.get("group_" + st.pl.name) || (st.groups[0] && st.groups[0].id)));
@@ -236,34 +329,37 @@ header h1{flex:1;margin:0;font-size:20px;font-weight:700;white-space:nowrap;over
   $("groups").addEventListener("click", function (e) { var b = e.target.closest(".chip"); if (b) { $("live-q").value = ""; pickGroup(b.dataset.g); } });
   function pickGroup(id) {
     if (!st.groups) return;
-    var g = id === "fav" ? { id: "fav", ch: st.all.filter(function (c) { return favs().indexOf(c.id) >= 0; }) } : st.groups.filter(function (x) { return x.id === id; })[0] || st.groups[0];
+    if (id !== "fav") order(false);
+    var g = id === "fav" ? { id: "fav", ch: favList() } : st.groups.filter(function (x) { return x.id === id; })[0] || st.groups[0];
     st.group = g; if (g.id !== "fav") LS.set("group_" + st.pl.name, g.id);
     var chips = $("groups").children;
     for (var i = 0; i < chips.length; i++) { chips[i].classList.toggle("on", chips[i].dataset.g === g.id); if (chips[i].dataset.g === g.id) chips[i].scrollIntoView({ block: "nearest", inline: "center" }); }
+    $("ord").classList.toggle("hide", g.id !== "fav" || g.ch.length < 2);
     drawChans(g.ch);
   }
   function drawChans(list) {
     st.chans = list; var f = favs();
     $("chans").innerHTML = list.length ? list.slice(0, 600).map(function (c, k) {
       return '<div class="row" data-k="' + k + '"><span class="n">' + esc(c.num) + "</span>" + (c.logo ? '<img loading="lazy" src="' + esc(c.logo) + '" onerror="this.style.visibility=\'hidden\'">' : '<span class="ph"></span>') +
-        '<span class="tx"><b>' + esc(c.name) + '</b></span><button class="fav' + (f.indexOf(c.id) >= 0 ? " on" : "") + '" data-f="' + c.id + '">★</button></div>';
+        '<span class="tx"><b>' + esc(c.name) + '</b></span>' + (st.ord ? '<span class="hd">≡</span></div>' : '<button class="fav' + (f.indexOf(c.id) >= 0 ? " on" : "") + '" data-f="' + c.id + '">★</button></div>');
     }).join("") : '<p class="center">' + (st.group && st.group.id === "fav" ? "No favorites yet — tap ★ next to a channel." : "Nothing here") + "</p>";
     $("chans").scrollTop = 0;
   }
   $("chans").addEventListener("click", function (e) {
     var f = e.target.closest("[data-f]");
     if (f) { var id = Number(f.dataset.f), a = favs(), i = a.indexOf(id); if (i >= 0) a.splice(i, 1); else a.push(id); setFavs(a); f.classList.toggle("on", i < 0); return; }
+    if (st.ord) return;
     var r = e.target.closest(".row"); if (r) playLive(Number(r.dataset.k));
   });
   var qT = 0;
   $("live-q").addEventListener("input", function () {
     clearTimeout(qT); var q = this.value.trim().toLowerCase();
-    qT = setTimeout(function () { if (!st.all) return; if (q.length < 2) { pickGroup(st.group ? st.group.id : null); return; } drawChans(st.all.filter(function (c) { return String(c.name).toLowerCase().indexOf(q) >= 0; })); }, 200);
+    qT = setTimeout(function () { if (!st.all) return; if (q.length < 2) { pickGroup(st.group ? st.group.id : null); return; } order(false); $("ord").classList.add("hide"); drawChans(st.all.filter(function (c) { return String(c.name).toLowerCase().indexOf(q) >= 0; })); }, 200);
   });
 
   function playLive(k) {
     var c = st.chans[k]; if (!c) return;
-    st.idx = k; st.playing = c;
+    st.idx = k; st.playing = c; Reason.clear();
     play(link("live", c.id, "m3u8"), c.num + "  " + c.name, "", 0, true);
     $("ps").textContent = "";
     get(api("get_short_epg", "&stream_id=" + c.id + "&limit=2")).then(function (o) {
@@ -275,7 +371,44 @@ header h1{flex:1;margin:0;font-size:20px;font-weight:700;white-space:nowrap;over
   function hm(t) { var d = new Date(Number(t) * 1000); return d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); }
   $("up").onclick = function () { zap(-1); };
   $("down").onclick = function () { zap(1); };
-  function zap(d) { if (!st.chans.length) return; var k = (st.idx + d + st.chans.length) % st.chans.length; playLive(k); }
+  function zap(d) { if (T.only) { T.k = (T.k + d + T.list.length) % T.list.length; T.c = T.list[T.k]; T.n = 0; title2(); start2(); return; } if (!st.chans.length) return; var k = (st.idx + d + st.chans.length) % st.chans.length; playLive(k); }
+
+  // ---------- the matches in this phone's own time (owner, 29 Dec 2026, as on the TVs) ----------
+  var SP = [["screen", "⚽ Football Guide"], ["sports", "📺 Sports Guide"], ["hoops_gridiron", "🏈 NFL : 🏀 NBA"], ["ball_sports", "🏀 WNBA : ⚾ MLB"], ["multi_sport", "🏅 Multi-Sport"], ["turkish_ppv", "🇹🇷 Turkish PPV"], ["coupang_ppv", "🇰🇷 Coupang PPV"]], spT = 0;
+  /** what is on now and what is still to come */
+  function rows(k) { var now = Date.now() / 1000; return (st.sp[k] || []).filter(function (r) { return r[0] + r[1] * 60 > now; }).sort(function (a, b) { return a[0] - b[0]; }); }
+  function openSports() {
+    show("sports", true); $("sp").innerHTML = '<p class="center">Loading the matches…</p>'; $("sp-tabs").innerHTML = "";
+    get(RAW + "sports_boards.json?t=" + Math.floor(Date.now() / 240000)).then(function (o) {
+      st.sp = o; var l = SP.filter(function (x) { return rows(x[0]).length; }), was = LS.get("sport"); if (!l.length) { $("sp").innerHTML = '<p class="center">No matches are listed right now</p>'; return; }
+      $("sp-tabs").innerHTML = l.map(function (x) { return '<button class="chip" data-s="' + x[0] + '">' + x[1] + "</button>"; }).join(""); sport(l.some(function (x) { return x[0] === was; }) ? was : l[0][0]);
+    }).catch(function () { $("sp").innerHTML = '<p class="center">Could not load the matches</p>'; });
+    clearInterval(spT); spT = setInterval(function () { if (cur !== "sports") clearInterval(spT); else if (st.spk) sport(st.spk, true); }, 60000);
+  }
+  $("sp-tabs").addEventListener("click", function (e) { var b = e.target.closest(".chip"); if (b) sport(b.dataset.s); });
+  function sport(k, stay) {
+    st.spk = k; LS.set("sport", k); [].forEach.call($("sp-tabs").children, function (c) { c.classList.toggle("on", c.dataset.s === k); });
+    var now = Date.now() / 1000, day = function (d) { return d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }); }, today = day(new Date()), tomorrow = day(new Date(Date.now() + 864e5)), last = "", h = "", at = $("sp").scrollTop;
+    rows(k).forEach(function (r) {
+      var end = r[0] + r[1] * 60, live = now >= r[0] && now < end, d = day(new Date(r[0] * 1000)); if (r[0] < now && d !== today) d = today;
+      if (d !== last) { last = d; h += '<div class="day">' + (d === today ? "Today · " : d === tomorrow ? "Tomorrow · " : "") + d + "</div>"; }
+      h += '<div class="mt' + (live ? " live" : "") + '"><span class="h">' + hm(r[0]) + (live ? '<br><span class="tagl">LIVE</span>' : "") + '</span><span class="x"><b dir="auto">' + esc(r[3] || r[2]) + "</b><small dir=\"auto\">" + esc(r[3] ? r[2] : "") + "</small><small>" + esc(r[4]) + "</small></span></div>";
+    });
+    $("sp").innerHTML = (h || '<p class="center">No matches are listed here right now</p>') + '<p class="center" style="font-size:12px">Times in your clock' + (zone() ? " (" + zone() + ")" : "") + "</p>"; $("sp").scrollTop = stay ? at : 0;
+  }
+  function zone() { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) { return ""; } }
+
+  // ---------- settings ----------
+  var SETS = [["clk", "Clock on the picture", "While a channel plays", [["br", "Bottom right"], ["bl", "Bottom left"], ["tr", "Top right"], ["tl", "Top left"], ["off", "Off"]], "br"],
+    ["wkind", "Welcome", "When SAUDI.TV opens", [["film", "Film"], ["pic", "Picture"], ["off", "Off"]], "film"],
+    ["nxt", "Next episode", "One small line in the last minute", [["on", "On"], ["off", "Off"]], "on"]];
+  function setting(k) { var r = SETS.filter(function (x) { return x[0] === k; })[0]; return LS.get("set_" + k) || r[4]; }
+  function openSet() { show("set", true); drawSet(); }
+  function drawSet() {
+    $("set").innerHTML = SETS.map(function (r) { return '<div class="set"><b>' + r[1] + "</b><small>" + r[2] + '</small><div class="chips">' + r[3].map(function (o) { return '<button class="chip' + (setting(r[0]) === o[0] ? " on" : "") + '" data-k="' + r[0] + '" data-v="' + o[0] + '">' + o[1] + "</button>"; }).join("") + "</div></div>"; }).join("") +
+      '<div class="set"><b>Updates</b><small>By themselves: every time you open SAUDI.TV here it is the newest version</small></div>';
+  }
+  $("set").addEventListener("click", function (e) { var b = e.target.closest("[data-k]"); if (b) { LS.set("set_" + b.dataset.k, b.dataset.v); drawSet(); tick(); } });
 
   // ---------- Movies / Series ----------
   function openVod(series) {
@@ -356,8 +489,127 @@ header h1{flex:1;margin:0;font-size:20px;font-weight:700;white-space:nowrap;over
   window.nativeFail = function (why) { toast((live ? "This channel is not available right now" : "This video cannot play") + " (" + why + ")"); };
   window.nativePos = function (k, ms) { if (k) LS.set("pos_" + k, String(ms)); };
   window.nativeEnded = function (k) { if (k) LS.del("pos_" + k); };
+  /** a channel or a film that does not start: the reason in plain words, and again by itself, three times, each a little later (owner,
+   *  29 Dec 2026, as on the TVs). A web page is not told what a server answered, so our own server asks the provider for it;
+   *  a provider that does not talk to our server leaves it at what was written here before */
+  var Reason = {
+    n: 0, t: 0, id: 0, go: null, WAIT: [10, 20, 40],
+    off: function () { this.id++; clearInterval(this.t); $("why").classList.add("hide"); $("why").innerHTML = ""; },
+    clear: function () { this.off(); this.n = 0; },
+    now: function () { var g = this.go; this.off(); if (g) g(); },
+    start: function (detail, go) {
+      this.off(); var me = this, id = me.id, auto = me.n < me.WAIT.length, left = me.WAIT[me.n] || 0, w = $("why"), isLive = live; me.n++; me.go = go; msg("");
+      function here() { return me.id === id && cur === "play"; }
+      w.innerHTML = "<b>" + (isLive ? "This channel did not start" : "This video did not start") + "</b><i>Looking for the reason…</i>" + (detail ? "<u>" + esc(detail) + "</u>" : ""); w.classList.remove("hide");
+      me.look(st.url, isLive).then(function (r) {
+        if (!here()) return; if (r.file) { me.off(); unread(detail); return; } if (r.stop) auto = false;
+        var i = w.querySelector("i"); w.querySelector("b").textContent = r.t; function count() { i.textContent = auto ? "Trying again in " + left + " s" : ""; } count();
+        var b = document.createElement("button"); b.textContent = "Try again now"; b.onclick = function (e) { e.stopPropagation(); me.now(); }; w.appendChild(b);
+        me.t = setInterval(function () { if (!here()) { clearInterval(me.t); return; } if (!auto || document.hidden) return; if (--left <= 0) me.now(); else count(); }, 1000);
+      });
+    },
+    ask: function (u, ms, head) {
+      var c = window.AbortController ? new AbortController() : null, t = setTimeout(function () { if (c) c.abort(); }, ms);
+      return fetch(u, { cache: "no-store", signal: c ? c.signal : undefined }).then(function (r) { clearTimeout(t); if (!head) return r; var n = r.status; if (c) c.abort(); return n; }, function (e) { clearTimeout(t); throw e; });
+    },
+    /** who = what the provider says of the login, n = its answer for the video. The phone asks by itself first (this page is http, as the
+     *  provider is); when Safari may not read that answer our server asks, and as some providers refuse servers, only "not there"
+     *  and "broken" are believed from it */
+    look: function (u, isLive) {
+      var me = this, p = st.pl, near = location.protocol === "http:", via = pxBase() + "?code=" + code() + "&u=", none = { t: "No internet on this " + (iPad ? "iPad" : "phone") };
+      if (navigator.onLine === false) return Promise.resolve(none);
+      var q = p.server + "/player_api.php?username=" + encodeURIComponent(p.user) + "&password=" + encodeURIComponent(p.pass) + "&action=where";
+      function who(a, ms) { return me.ask(a, ms).then(function (r) { return r.json(); }).then(function (o) { if (!o || !o.user_info) throw 0; return o.user_info; }); }
+      function far() { return who(via + encodeURIComponent(q), 9000); }
+      return (near ? who(q, 7000).catch(far) : far()).catch(function () { return null; }).then(function (i) {
+        if (i) {
+          var s = String(i.status || "Active"), ok = /^active$/i.test(s), e = Number(i.exp_date) || 0, m = Number(i.max_connections) || 0, a = Number(i.active_cons) || 0;
+          if (String(i.auth) === "0") return { t: "The provider does not accept this login", stop: 1 };
+          if (!ok || e && e * 1000 < Date.now()) return { t: "The provider says: this login is " + (ok ? "expired" : s.toLowerCase()), stop: 1 };
+          if (m && a >= m) return { t: "This login is in use on another device  (" + a + " of " + m + ")" };
+        }
+        function server() { return me.ask(via + encodeURIComponent(u) + "&dbg=1", 12000).then(function (r) { return r.text(); }).then(function (t) { var n = Number((t.split(">").pop().match(/\d{3}/) || [0])[0]); return /^(404|410|500|502|503|504)$/.test(n) ? n : 0; }); }
+        return (near ? me.ask(u, 7000, true).catch(server) : server()).catch(function () { return 0; }).then(function (n) {
+          if (n === 404 || n === 410) return isLive ? { t: "This channel is off at the provider right now" } : { t: "The provider does not have this video any more", stop: 1 };
+          if (n >= 500) return { t: "The provider’s video server is down  (" + n + ")" };
+          if (n >= 400) return { t: "The provider refused this " + (isLive ? "channel" : "video") + "  (" + n + ")" };
+          if (n) return isLive ? { t: "The provider sends no picture on this channel right now" } : { file: 1 };
+          // nothing learnt: is there any internet at all?
+          return me.ask("manifest.json?" + Date.now(), 7000, true).then(function () { return isLive ? { t: "This channel is not available right now" } : { file: 1 }; }, function () { return none; });
+        });
+      });
+    }
+  };
+
+  // the clock over a channel, in the corner chosen in Settings; at the top it makes room for the title
+  function tick() { var k = setting("clk"), e = $("clk"), on = cur === "play" && live && k !== "off"; e.className = k; e.style.display = on ? "" : "none"; if (on) e.textContent = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); }
+  setInterval(tick, 5000);
+
+  // the last minute of an episode: the next one waits on one small line
+  function nextEp() { return key.charAt(0) === "e" && st.season ? st.season[st.epIdx + 1] : null; }
+  function goNext() { nxOff(); var r = $("eps").querySelectorAll(".row")[st.epIdx + 1]; if (r) r.click(); }
+  function nxOff() { $("nx").classList.add("hide"); st.nx = 0; }
+  function nxTick() {
+    var q = nextEp(), left = v.duration - v.currentTime, on = q && isFinite(left) && setting("nxt") === "on" && !st.nxNo && cur === "play" && left <= 60 && left > 1.5; if (!on) { if (st.nx) nxOff(); return; }
+    if (!st.nx) { st.nx = 1; $("nx").innerHTML = "<b>Next episode</b><i>E" + esc(q.episode_num) + '</i><i class="c"></i><button class="go">▶</button><button class="no">✕</button>'; $("nx").classList.remove("hide"); }
+    $("nx").querySelector(".c").textContent = Math.floor(left) + " s";
+  }
+  $("nx").addEventListener("click", function (e) { e.stopPropagation(); if (e.target.closest(".no")) { st.nxNo = 1; nxOff(); } else goNext(); });
+
+  // ---------- two channels at once (owner, 29 Dec 2026) ----------
+  // The one that is on goes on as it is, only smaller. The second has the device's other playlist when there is one, so no
+  // provider cuts one of them off. One of the two is heard: a tap chooses it
+  var T = { on: false, only: false, sel: 0, hls: null, c: null, pl: null, got: {}, n: 0, t: 0, at: 0 }, v2 = $("v2");
+  $("two").onclick = function (e) { e.stopPropagation(); if (T.only) return; if (!T.on) { T.on = true; T.sel = 0; T.c = null; $("s-play").classList.add("two"); half("Tap to choose a channel"); ring(); } pick(1); };
+  function half(t) { $("half2x").textContent = t; }
+  function ring() { if (!T.on) return; var r = (T.sel ? $("half2") : v).getBoundingClientRect(), o = $("s-play").getBoundingClientRect(), e = $("ring").style; e.left = r.left - o.left + "px"; e.top = r.top - o.top + "px"; e.width = r.width + "px"; e.height = r.height + "px"; }
+  window.addEventListener("resize", function () { setTimeout(ring, 60); setTimeout(ring, 400); });
+  function hear(k) { T.sel = k; if (k) { v.muted = true; v2.muted = false; } else { v2.muted = true; v.muted = false; } ring(); }
+  function stop2() { clearTimeout(T.t); if (T.hls) { T.hls.destroy(); T.hls = null; } try { v2.pause(); } catch (e) { } v2.removeAttribute("src"); try { v2.load(); } catch (e) { } }
+  function twoClose() { if (!T.on && !T.only) return; stop2(); T.on = T.only = false; T.c = null; T.sel = 0; half(""); $("s-play").classList.remove("two", "only2"); $("pick").classList.remove("on"); v.muted = false; }
+  function start2() {
+    if (!T.c) return; stop2(); half("Loading…"); var raw = link("live", T.c.id, "m3u8", T.pl), u = location.protocol === "https:" ? pxBase() + "?code=" + code() + "&u=" + encodeURIComponent(raw) : raw, c = T.c;
+    v2.muted = T.sel !== 1;
+    if (!v2.canPlayType("application/vnd.apple.mpegurl") && window.Hls && Hls.isSupported()) { T.hls = new Hls({ liveSyncDurationCount: 3, maxBufferLength: 20 }); T.hls.on(Hls.Events.ERROR, function (e, d) { if (d.fatal) again2(); }); T.hls.loadSource(u); T.hls.attachMedia(v2); } else v2.src = u;
+    var p = v2.play(); if (p && p.catch) p.catch(function () { });
+    T.t = setTimeout(function () { if (T.c === c && (v2.readyState < 3 || v2.currentTime === 0)) again2(); }, 12000);
+  }
+  function again2() { if (!T.c || !T.on && !T.only) return; clearTimeout(T.t); if (T.n++ < 2) { half("Reconnecting…"); T.t = setTimeout(start2, 1500); } else { stop2(); half(st.lists.length > 1 ? "This channel is not available right now\nTap to choose another" : "This login may show one screen only:\ntwo channels need a second playlist"); T.c = null; if (T.only) { twoClose(); back(); toast("This channel is not available right now"); } } }
+  v2.addEventListener("playing", function () { clearTimeout(T.t); T.n = 0; half(""); });
+  v2.addEventListener("error", function () { if (v2.getAttribute("src")) again2(); });
+  /** the channel of screen k (0 the first, 1 the second): its playlist, its groups, its channels */
+  function pick(k) {
+    T.at = k; if (!T.pl) T.pl = st.lists.filter(function (p) { return p !== st.pl; })[0] || st.pl; var pl = k ? T.pl : st.pl;
+    $("pk-t").textContent = k ? "Second channel" : "First channel"; $("pk-q").value = "";
+    $("pk-pl").innerHTML = k && st.lists.length > 1 ? st.lists.map(function (p, i) { return '<button class="chip' + (p === pl ? " on" : "") + '" data-i="' + i + '">' + esc(p.name) + "</button>"; }).join("") : "";
+    $("pk-g").innerHTML = ""; $("pk-c").innerHTML = '<p class="center">Loading channels…</p>'; $("pick").classList.add("on");
+    var got = pl === st.pl && st.groups ? st.groups : T.got[pl.name]; (got ? Promise.resolve(got) : lists(pl)).then(function (g) {
+      T.got[pl.name] = g; T.gs = g; $("pk-g").innerHTML = g.map(function (x, i) { return '<button class="chip" data-i="' + i + '">' + esc(x.name) + "</button>"; }).join("");
+      var f = pl === st.pl && st.all ? favList() : []; if (f.length) { T.gs = [{ name: "★ Favorites", ch: f }].concat(g); $("pk-g").innerHTML = T.gs.map(function (x, i) { return '<button class="chip" data-i="' + i + '">' + esc(x.name) + "</button>"; }).join(""); } pkGroup(0);
+    }).catch(function () { $("pk-c").innerHTML = '<p class="center">Could not load the channels</p>'; });
+  }
+  function pkGroup(i) { var g = T.gs[i]; if (!g) return; [].forEach.call($("pk-g").children, function (c, k) { c.classList.toggle("on", k === i); }); pkDraw(g.ch); }
+  function pkDraw(l) { T.l = l; $("pk-c").innerHTML = l.slice(0, 500).map(function (c, k) { return '<div class="row" data-k="' + k + '"><span class="n">' + esc(c.num) + "</span>" + (c.logo ? '<img loading="lazy" src="' + esc(c.logo) + '" onerror="this.style.visibility=\'hidden\'">' : '<span class="ph"></span>') + '<span class="tx"><b>' + esc(c.name) + "</b></span></div>"; }).join("") || '<p class="center">Nothing here</p>'; $("pk-c").scrollTop = 0; }
+  $("pk-pl").addEventListener("click", function (e) { var b = e.target.closest(".chip"); if (b) { T.pl = st.lists[Number(b.dataset.i)]; pick(1); } });
+  $("pk-g").addEventListener("click", function (e) { var b = e.target.closest(".chip"); if (b) pkGroup(Number(b.dataset.i)); });
+  $("pk-q").addEventListener("input", function () { clearTimeout(qT); var q = this.value.trim().toLowerCase(); qT = setTimeout(function () { if (!T.gs) return; if (q.length < 2) { pkGroup(0); return; } var l = []; T.gs.forEach(function (g) { g.ch.forEach(function (c) { if (l.length < 200 && String(c.name).toLowerCase().indexOf(q) >= 0) l.push(c); }); }); pkDraw(l); }, 200); });
+  $("pk-c").addEventListener("click", function (e) {
+    var r = e.target.closest(".row"); if (!r) return; var k = Number(r.dataset.k), c = T.l[k]; $("pick").classList.remove("on");
+    if (T.at) { T.c = c; T.n = 0; T.list = T.l; T.k = k; hear(1); start2(); } else { st.chans = T.l; playLive(k); v.muted = T.sel === 1; }
+  });
+  $("pk-x").onclick = function () { $("pick").classList.remove("on"); if (T.on && !T.c && T.at) half("Tap to choose a channel"); };
+  $("pick").addEventListener("click", function (e) { e.stopPropagation(); });
+  $("tb").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-t]"); if (!b) return; e.stopPropagation(); var t = b.dataset.t;
+    if (t === "ch") pick(T.sel); else if (t === "off" || !T.sel || !T.c) twoClose();
+    else { stopMain(); T.on = false; T.only = true; $("s-play").classList.remove("two"); $("s-play").classList.add("only2"); title2(); }   // the second one goes on as the whole picture
+  });
+  function title2() { $("pt").textContent = T.c.num + "  " + T.c.name; $("ps").textContent = T.pl.name; }
+  function inside(e, el) { var r = el.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; }
+
   function play(url, title, k, from, isLive) {
     if (NATIVE) { live = isLive; NATIVE.postMessage({ url: url, title: title, live: !!isLive, from: from || 0, key: k || "" }); return; }
+    if (!isLive) twoClose(); st.nxNo = 0; nxOff(); Reason.off(); $("two").classList.toggle("hide", !isLive);
     live = isLive; key = k || ""; retry = 0; st.fromMs = from || 0; st.mkvTried = false; st.hlsTried = false; st.orig = ""; if (st.mkv) { st.mkv.stop(); st.mkv = null; }
     // every provider link is http (probe, 25 Nov 2026: all 7 relays send the player to http port 80/8080), and a page
     // opened over https may not play http video (Safari just keeps loading): so the video always comes through our server
@@ -372,7 +624,7 @@ header h1{flex:1;margin:0;font-size:20px;font-weight:700;white-space:nowrap;over
       dl.href = pxBase() + "?code=" + code() + "&u=" + encodeURIComponent(url) + "&dl=" + encodeURIComponent((title || "video").replace(/[\\/:*?"<>|]/g, " ") + "." + ext);
       dl.classList.remove("hide");
     } else dl.classList.add("hide");
-    load(url, from); wake();
+    load(url, from); wake(); tick();
   }
   function load(url, from) {
     msg(""); st.url = url;
@@ -388,7 +640,7 @@ header h1{flex:1;margin:0;font-size:20px;font-weight:700;white-space:nowrap;over
       hls.loadSource(url); hls.attachMedia(v);
     } else v.src = url;
     v.onloadedmetadata = function () { if (from > 0 && !live) try { v.currentTime = from / 1000; } catch (e) { } };
-    var p = v.play(); if (p && p.catch) p.catch(function () { msg("Tap ▶ to play"); v.controls = true; });
+    var p = v.play(); if (p && p.catch) p.catch(function (e) { if (!e || e.name === "NotAllowedError") { msg("Tap ▶ to play"); v.controls = true; } });
     // Safari can hang on a link without any error (owner, 25 Nov 2026: "only loading"): nothing playing after 9 s counts as a failure, so the retry / our-server route start
     clearTimeout(stallT); stallT = setTimeout(function () { if (cur === "play" && st.url === raw && v.paused !== undefined && (v.readyState < 3 || v.currentTime === 0) && !v.error) fail("no data after 9 s"); }, 9000);
   }
@@ -432,6 +684,11 @@ header h1{flex:1;margin:0;font-size:20px;font-weight:700;white-space:nowrap;over
     done(why);
   }
   function done(why) {
+    var fx = (String(st.url || "").match(/\.(\w{2,4})(?:$|\?)/) || [, ""])[1];
+    Reason.start((why || "") + (why && fx && !live ? " · ." + fx : ""), function () { retry = 0; st.mkvTried = st.hlsTried = false; st.orig = ""; st.viaPx = location.protocol === "https:"; load(st.url, live ? 0 : Number(LS.get("pos_" + key)) || st.fromMs); });
+  }
+  /** the provider sends the film well: Safari is what cannot play it */
+  function unread(why) {
     // the file's own type in the message (owner, 2 Dec 2026: an Argon episode would not play): .mkv / .avi never play in Safari
     var fx = (String(st.url || "").match(/\.(\w{2,4})(?:$|\?)/) || [, ""])[1];
     // a film Safari cannot read (an MKV file, even one the provider calls .mp4: Argon, 2 Dec 2026) plays in the free
@@ -441,25 +698,56 @@ header h1{flex:1;margin:0;font-size:20px;font-weight:700;white-space:nowrap;over
       var via = location.protocol === "https:" ? pxBase() + "?code=" + code() + "&u=" + encodeURIComponent(st.url) : st.url;
       var a = $("vlc"); a.href = "vlc-x-callback://x-callback-url/stream?url=" + encodeURIComponent(via); a.classList.remove("hide");
     }
-    msg((live ? "This channel is not available right now" : "This video cannot play on iPhone / iPad (its format is not supported by Safari).\nIt plays in the free VLC app") + (why ? "\n(" + why + (fx && !live ? " · ." + fx : "") + ")" : ""));
+    msg((live ? "This channel is not available right now" : "This video cannot play on iPhone / iPad (its format is not supported by Safari).\nIt plays in the free VLC app") + (why ? "\n(" + why + (fx && !live && why.indexOf("." + fx) < 0 ? " · ." + fx : "") + ")" : ""));
   }
   v.addEventListener("error", function () { fail(); });
-  v.addEventListener("playing", function () { clearTimeout(stallT); msg(""); retry = 0; });
+  v.addEventListener("playing", function () { clearTimeout(stallT); msg(""); retry = 0; Reason.clear(); });
+  v.addEventListener("timeupdate", nxTick);
   v.addEventListener("waiting", function () { if (live) msg("Loading…"); });
   v.addEventListener("timeupdate", function () { if (key && v.currentTime > 60 && Math.floor(v.currentTime) % 10 === 0) LS.set("pos_" + key, String(Math.floor(v.currentTime * 1000))); });
-  v.addEventListener("ended", function () { if (key) LS.del("pos_" + key); if (key.charAt(0) === "e" && st.season && st.season[st.epIdx + 1]) { $("eps").querySelectorAll(".row")[st.epIdx + 1].click(); } });
-  function stopPlay() { if (st.mkv) { st.mkv.stop(); st.mkv = null; } clearTimeout(stallT); if (hls) { hls.destroy(); hls = null; } v.pause(); v.removeAttribute("src"); try { v.load(); } catch (e) { } msg(""); }
+  v.addEventListener("ended", function () { if (key) LS.del("pos_" + key); if (key.charAt(0) === "e" && st.season && st.season[st.epIdx + 1]) { goNext(); } });
+  function stopPlay() { twoClose(); Reason.clear(); nxOff(); stopMain(); }
+  function stopMain() { if (st.mkv) { st.mkv.stop(); st.mkv = null; } clearTimeout(stallT); if (hls) { hls.destroy(); hls = null; } v.pause(); v.removeAttribute("src"); try { v.load(); } catch (e) { } msg(""); }
   $("pback").onclick = back;
   // the bar hides after 4 s; a tap shows it again; a swipe up / down changes the channel
   function wake() { $("s-play").classList.remove("calm"); clearTimeout(calmT); calmT = setTimeout(function () { $("s-play").classList.add("calm"); }, 4000); }
   var y0 = null;
   $("s-play").addEventListener("touchstart", function (e) { y0 = e.touches[0].clientY; wake(); }, { passive: true });
-  $("s-play").addEventListener("touchend", function (e) { if (!live || y0 == null) return; var dy = e.changedTouches[0].clientY - y0; if (Math.abs(dy) > 80) zap(dy < 0 ? 1 : -1); y0 = null; });
-  $("s-play").addEventListener("click", wake);
-  document.addEventListener("visibilitychange", function () { if (!document.hidden && cur === "play" && live && v.paused) load(st.url, 0); });
+  $("s-play").addEventListener("touchend", function (e) { if (!live || y0 == null || T.on) return; var dy = e.changedTouches[0].clientY - y0; if (Math.abs(dy) > 80) zap(dy < 0 ? 1 : -1); y0 = null; });
+  $("s-play").addEventListener("click", function (e) {
+    wake(); if (!T.on || e.target.closest("button,a,#pick")) return;
+    if (inside(e, $("half2"))) { if (T.c) hear(1); else pick(1); } else if (inside(e, v)) hear(0);
+  });
+  document.addEventListener("visibilitychange", function () { if (document.hidden || cur !== "play" || !live) return; if (v.paused && !T.only) load(st.url, 0); if ((T.on || T.only) && T.c && v2.paused) start2(); });
+
+  // the newest version by itself: a page that waited behind other apps for half an hour or more starts anew when it is
+  // opened again (never while something plays)
+  var away = 0;
+  document.addEventListener("visibilitychange", function () { if (document.hidden) { away = Date.now(); return; } if (away && Date.now() - away > 1800000 && cur !== "play" && !NATIVE) location.reload(); });
+
+  // ---------- the welcome, every time the page opens (owner, 28 Dec 2026, made for the Samsung) ----------
+  // Two streams of light become SAUDI.TV and "Created by Saif Saudi" is written under it. The name is put over it at its moment,
+  // a tap goes in at once. A phone that does not start it (Low Power Mode, a slow line) gets its last picture
+  function welcome() {
+    var who = LS.get("who"), kind = setting("wkind"), el = $("wel"), wf = $("wf"), f = null, seen = false, gone = false; if (who == null || kind === "off" || NATIVE) return;
+    function fit() {   // held upright the film is a strip: its button stands under it, big enough for a finger
+      var k = Math.min(innerHeight / 1080, innerWidth / 1420), b = $("wb").style, up = innerHeight > innerWidth, w = 190 / k, h = 46 / k; wf.style.transform = "scale(" + k + ") translate(-960px,-540px)";
+      b.cssText = up ? "left:" + (960 - w / 2) + "px;top:1130px;width:" + w + "px;height:" + h + "px;line-height:" + (h - 6 / k) + "px;font-size:" + 17 / k + "px;border-width:" + 1.4 / k + "px;border-radius:" + h / 2 + "px;letter-spacing:" + 1 / k + "px" : "";
+    }
+    who = who.trim(); $("wn").innerHTML = "Welcome" + (who ? '<b dir="auto">' + esc(who) + "</b>" : ""); fit(); addEventListener("resize", fit); el.classList.remove("off");
+    if (who.length > 9) $("wn").style.fontSize = Math.max(54, Math.round(110 * 17 / (8 + who.length))) + "px";
+    function still() { if (gone || f && f.tagName === "IMG") return; if (f) f.remove(); f = new Image(); f.src = "welcome_phone.jpg"; wf.insertBefore(f, wf.firstChild); setTimeout(function () { el.classList.add("n"); }, 250); setTimeout(function () { el.classList.add("b"); }, 900); }
+    if (kind === "pic") still(); else {
+      f = document.createElement("video"); f.muted = true; f.setAttribute("muted", ""); f.setAttribute("playsinline", ""); f.setAttribute("webkit-playsinline", ""); f.autoplay = true; f.preload = "auto"; f.src = "welcome_phone.mp4?v=1"; f.onerror = still; wf.insertBefore(f, wf.firstChild);
+      var p = f.play(); if (p && p.catch) p.catch(function () { still(); }); setTimeout(function () { if (!seen) still(); }, 3000);
+      (function look() { if (gone || !f || f.tagName !== "VIDEO") return; if (f.currentTime > 0) seen = true; if (f.currentTime >= 2.7) el.classList.add("n"); if (f.currentTime >= 3.9) el.classList.add("b"); requestAnimationFrame(look); })();
+    }
+    el.onclick = function () { if (gone) return; gone = true; el.classList.add("off"); removeEventListener("resize", fit); setTimeout(function () { if (f) { if (f.pause) f.pause(); f.remove(); } el.classList.remove("n", "b"); }, 400); };
+  }
 
   $("code").textContent = pretty(code());
   show("setup");
+  welcome();
   activate();
 })();
 </script>
