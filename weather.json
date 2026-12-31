@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-31T04:07:15.796Z",
+  "updated_at": "2026-12-31T04:12:16.814Z",
   "source": "Open-Meteo",
   "cities": [
     {
@@ -507,7 +507,7 @@
       "temperature_c": 15.0,
       "humidity": 92,
       "wind_speed": 9.9,
-      "rain_chance": 56,
+      "rain_chance": 40,
       "condition": "غائم",
       "weather_code": 3,
       "observed_at": "2026-12-30T20:00",
@@ -519,7 +519,7 @@
           "code": 63,
           "max": 15.8,
           "min": 11.6,
-          "rain": 69
+          "rain": 76
         },
         {
           "date": "2026-12-31",
@@ -597,7 +597,7 @@
           "code": 3,
           "max": 4.9,
           "min": -2.4,
-          "rain": 3
+          "rain": 2
         },
         {
           "date": "2027-01-01",
@@ -661,14 +661,14 @@
           "code": 3,
           "max": 16.9,
           "min": 9.1,
-          "rain": 5
+          "rain": 3
         },
         {
           "date": "2026-12-31",
           "code": 51,
           "max": 14.5,
           "min": 8.2,
-          "rain": 43
+          "rain": 28
         },
         {
           "date": "2027-01-01",
@@ -791,7 +791,7 @@
       "temperature_c": 9.7,
       "humidity": 83,
       "wind_speed": 10.2,
-      "rain_chance": 9,
+      "rain_chance": 7,
       "condition": "صافٍ",
       "weather_code": 0,
       "observed_at": "2026-12-30T20:00",
@@ -810,14 +810,14 @@
           "code": 63,
           "max": 12.7,
           "min": 8.3,
-          "rain": 79
+          "rain": 87
         },
         {
           "date": "2027-01-01",
           "code": 3,
           "max": 12.4,
           "min": 7.3,
-          "rain": 73
+          "rain": 29
         },
         {
           "date": "2027-01-02",
