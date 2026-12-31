@@ -732,7 +732,7 @@
   "stream_id": 168625,
   "name": "Fight Network",
   "group": "TR | SPOR",
-  "epg": "a:Playlist.TR3FIGHTNETWORKtr"
+  "epg": "l:turkey/FIGHTNETWORK.tr"
  },
  {
   "stream_id": 194173,
@@ -790,28 +790,28 @@
   "stream_id": 17507,
   "name": "TRT 1 FHD",
   "group": "TR | ULUSAL",
-  "epg": "a:Playlist.TR3TRT1tr",
+  "epg": "l:turkey/TRT1.tr",
   "sort": 1
  },
  {
   "stream_id": 17508,
   "name": "TRT 1 HD",
   "group": "TR | ULUSAL",
-  "epg": "a:Playlist.TR3TRT1tr",
+  "epg": "l:turkey/TRT1.tr",
   "sort": 1
  },
  {
   "stream_id": 17510,
   "name": "ATV FHD",
   "group": "TR | ULUSAL",
-  "epg": "a:Playlist.TR3ATVtr",
+  "epg": "l:turkey/ATV.tr",
   "sort": 2
  },
  {
   "stream_id": 17511,
   "name": "ATV HD",
   "group": "TR | ULUSAL",
-  "epg": "a:Playlist.TR3ATVtr",
+  "epg": "l:turkey/ATV.tr",
   "sort": 2
  },
  {
@@ -824,28 +824,28 @@
   "stream_id": 17513,
   "name": "Star TV FHD",
   "group": "TR | ULUSAL",
-  "epg": "a:Playlist.TR3STARTVtr",
+  "epg": "a:StarTV.tr",
   "sort": 4
  },
  {
   "stream_id": 17514,
   "name": "Star TV HD",
   "group": "TR | ULUSAL",
-  "epg": "a:Playlist.TR3STARTVtr",
+  "epg": "a:StarTV.tr",
   "sort": 4
  },
  {
   "stream_id": 17515,
   "name": "Show TV FHD",
   "group": "TR | ULUSAL",
-  "epg": "a:Playlist.TR3SHOWTVtr",
+  "epg": "a:ShowTV.tr",
   "sort": 3
  },
  {
   "stream_id": 17516,
   "name": "Show TV HD",
   "group": "TR | ULUSAL",
-  "epg": "a:Playlist.TR3SHOWTVtr",
+  "epg": "a:ShowTV.tr",
   "sort": 3
  },
  {
@@ -858,14 +858,14 @@
   "stream_id": 17519,
   "name": "Kanal D FHD",
   "group": "TR | ULUSAL",
-  "epg": "a:Playlist.TR3KANALDtr",
+  "epg": "l:turkey/KanalD.tr",
   "sort": 5
  },
  {
   "stream_id": 17520,
   "name": "Kanal D HD",
   "group": "TR | ULUSAL",
-  "epg": "a:Playlist.TR3KANALDtr",
+  "epg": "l:turkey/KanalD.tr",
   "sort": 5
  },
  {
@@ -898,14 +898,14 @@
   "stream_id": 17524,
   "name": "Kanal 7 FHD",
   "group": "TR | ULUSAL",
-  "epg": "a:Playlist.TR3KANAL7tr",
+  "epg": "l:turkey/KANAL7.tr",
   "sort": 8
  },
  {
   "stream_id": 17525,
   "name": "Kanal 7 HD",
   "group": "TR | ULUSAL",
-  "epg": "a:Playlist.TR3KANAL7tr",
+  "epg": "l:turkey/KANAL7.tr",
   "sort": 8
  },
  {
@@ -926,14 +926,14 @@
   "stream_id": 17529,
   "name": "TV8 HD",
   "group": "TR | ULUSAL",
-  "epg": "a:Playlist.TR3TV8tr",
+  "epg": "l:turkey/TV8.tr",
   "sort": 7
  },
  {
   "stream_id": 17530,
   "name": "TV8 FHD",
   "group": "TR | ULUSAL",
-  "epg": "a:Playlist.TR3TV8tr",
+  "epg": "l:turkey/TV8.tr",
   "sort": 7
  },
  {
@@ -946,70 +946,70 @@
   "stream_id": 168813,
   "name": "TRT 1 FHD (2)",
   "group": "TR | ULUSAL",
-  "epg": "a:Playlist.TR3TRT1tr",
+  "epg": "l:turkey/TRT1.tr",
   "sort": 1
  },
  {
   "stream_id": 168814,
   "name": "TRT 1 HD (2)",
   "group": "TR | ULUSAL",
-  "epg": "a:Playlist.TR3TRT1tr",
+  "epg": "l:turkey/TRT1.tr",
   "sort": 1
  },
  {
   "stream_id": 168817,
   "name": "Show TV FHD (2)",
   "group": "TR | ULUSAL",
-  "epg": "a:Playlist.TR3SHOWTVtr",
+  "epg": "a:ShowTV.tr",
   "sort": 3
  },
  {
   "stream_id": 168818,
   "name": "Show TV HD (2)",
   "group": "TR | ULUSAL",
-  "epg": "a:Playlist.TR3SHOWTVtr",
+  "epg": "a:ShowTV.tr",
   "sort": 3
  },
  {
   "stream_id": 168821,
   "name": "Kanal D FHD (2)",
   "group": "TR | ULUSAL",
-  "epg": "a:Playlist.TR3KANALDtr",
+  "epg": "l:turkey/KanalD.tr",
   "sort": 5
  },
  {
   "stream_id": 168822,
   "name": "Kanal D HD (2)",
   "group": "TR | ULUSAL",
-  "epg": "a:Playlist.TR3KANALDtr",
+  "epg": "l:turkey/KanalD.tr",
   "sort": 5
  },
  {
   "stream_id": 168825,
   "name": "ATV FHD (2)",
   "group": "TR | ULUSAL",
-  "epg": "a:Playlist.TR3ATVtr",
+  "epg": "l:turkey/ATV.tr",
   "sort": 2
  },
  {
   "stream_id": 168826,
   "name": "ATV HD (2)",
   "group": "TR | ULUSAL",
-  "epg": "a:Playlist.TR3ATVtr",
+  "epg": "l:turkey/ATV.tr",
   "sort": 2
  },
  {
   "stream_id": 168829,
   "name": "Star TV FHD (2)",
   "group": "TR | ULUSAL",
-  "epg": "a:Playlist.TR3STARTVtr",
+  "epg": "a:StarTV.tr",
   "sort": 4
  },
  {
   "stream_id": 168830,
   "name": "Star TV HD (2)",
   "group": "TR | ULUSAL",
-  "epg": "a:Playlist.TR3STARTVtr",
+  "epg": "a:StarTV.tr",
   "sort": 4
  },
  {
@@ -1030,28 +1030,28 @@
   "stream_id": 168837,
   "name": "TV8 FHD (2)",
   "group": "TR | ULUSAL",
-  "epg": "a:Playlist.TR3TV8tr",
+  "epg": "l:turkey/TV8.tr",
   "sort": 7
  },
  {
   "stream_id": 168838,
   "name": "TV8 HD (2)",
   "group": "TR | ULUSAL",
-  "epg": "a:Playlist.TR3TV8tr",
+  "epg": "l:turkey/TV8.tr",
   "sort": 7
  },
  {
   "stream_id": 168841,
   "name": "TV8.5 FHD",
   "group": "TR | ULUSAL",
-  "epg": "a:Playlist.TR3TV85tr",
+  "epg": "l:turkey/TV8,5.tr",
   "sort": 10
  },
  {
   "stream_id": 168842,
   "name": "TV8.5 HD",
   "group": "TR | ULUSAL",
-  "epg": "a:Playlist.TR3TV85tr",
+  "epg": "l:turkey/TV8,5.tr",
   "sort": 10
  },
  {
@@ -1107,14 +1107,14 @@
   "stream_id": 168861,
   "name": "Kanal 7 FHD (2)",
   "group": "TR | ULUSAL",
-  "epg": "a:Playlist.TR3KANAL7tr",
+  "epg": "l:turkey/KANAL7.tr",
   "sort": 8
  },
  {
   "stream_id": 168862,
   "name": "Kanal 7 HD (2)",
   "group": "TR | ULUSAL",
-  "epg": "a:Playlist.TR3KANAL7tr",
+  "epg": "l:turkey/KANAL7.tr",
   "sort": 8
  },
  {
@@ -1128,7 +1128,7 @@
   "stream_id": 168864,
   "name": "TRT 2 FHD",
   "group": "TR | ULUSAL",
-  "epg": "a:Playlist.TR3TRT2tr",
+  "epg": "l:turkey/TRT2.tr",
   "sort": 14
  },
  {
@@ -1225,28 +1225,28 @@
   "stream_id": 287063,
   "name": "ATV 4K",
   "group": "TR | ULUSAL",
-  "epg": "a:Playlist.TR3ATVtr",
+  "epg": "l:turkey/ATV.tr",
   "sort": 2
  },
  {
   "stream_id": 287064,
   "name": "Show TV 4K",
   "group": "TR | ULUSAL",
-  "epg": "a:Playlist.TR3SHOWTVtr",
+  "epg": "a:ShowTV.tr",
   "sort": 3
  },
  {
   "stream_id": 287065,
   "name": "Star TV 4K",
   "group": "TR | ULUSAL",
-  "epg": "a:Playlist.TR3STARTVtr",
+  "epg": "a:StarTV.tr",
   "sort": 4
  },
  {
   "stream_id": 287066,
   "name": "Kanal D 4K",
   "group": "TR | ULUSAL",
-  "epg": "a:Playlist.TR3KANALDtr",
+  "epg": "l:turkey/KanalD.tr",
   "sort": 5
  },
  {
@@ -1260,14 +1260,14 @@
   "stream_id": 287068,
   "name": "TV8 4K",
   "group": "TR | ULUSAL",
-  "epg": "a:Playlist.TR3TV8tr",
+  "epg": "l:turkey/TV8.tr",
   "sort": 7
  },
  {
   "stream_id": 287069,
   "name": "TRT 1 4K",
   "group": "TR | ULUSAL",
-  "epg": "a:Playlist.TR3TRT1tr",
+  "epg": "l:turkey/TRT1.tr",
   "sort": 1
  },
  {
@@ -1288,14 +1288,14 @@
   "stream_id": 287075,
   "name": "Kanal 7 4K",
   "group": "TR | ULUSAL",
-  "epg": "a:Playlist.TR3KANAL7tr",
+  "epg": "l:turkey/KANAL7.tr",
   "sort": 8
  },
  {
   "stream_id": 287076,
   "name": "TV8.5 4K",
   "group": "TR | ULUSAL",
-  "epg": "a:Playlist.TR3TV85tr",
+  "epg": "l:turkey/TV8,5.tr",
   "sort": 10
  },
  {
@@ -1308,35 +1308,35 @@
   "stream_id": 168811,
   "name": "TRT 1 RAW",
   "group": "TR | ULUSAL",
-  "epg": "a:Playlist.TR3TRT1tr",
+  "epg": "l:turkey/TRT1.tr",
   "sort": 1
  },
  {
   "stream_id": 168815,
   "name": "Show TV RAW",
   "group": "TR | ULUSAL",
-  "epg": "a:Playlist.TR3SHOWTVtr",
+  "epg": "a:ShowTV.tr",
   "sort": 3
  },
  {
   "stream_id": 168819,
   "name": "Kanal D RAW",
   "group": "TR | ULUSAL",
-  "epg": "a:Playlist.TR3KANALDtr",
+  "epg": "l:turkey/KanalD.tr",
   "sort": 5
  },
  {
   "stream_id": 168823,
   "name": "ATV RAW",
   "group": "TR | ULUSAL",
-  "epg": "a:Playlist.TR3ATVtr",
+  "epg": "l:turkey/ATV.tr",
   "sort": 2
  },
  {
   "stream_id": 168827,
   "name": "Star TV RAW",
   "group": "TR | ULUSAL",
-  "epg": "a:Playlist.TR3STARTVtr",
+  "epg": "a:StarTV.tr",
   "sort": 4
  },
  {
@@ -1350,14 +1350,14 @@
   "stream_id": 168835,
   "name": "TV8 RAW",
   "group": "TR | ULUSAL",
-  "epg": "a:Playlist.TR3TV8tr",
+  "epg": "l:turkey/TV8.tr",
   "sort": 7
  },
  {
   "stream_id": 168839,
   "name": "TV8.5 RAW",
   "group": "TR | ULUSAL",
-  "epg": "a:Playlist.TR3TV85tr",
+  "epg": "l:turkey/TV8,5.tr",
   "sort": 10
  },
  {
@@ -1392,7 +1392,7 @@
   "stream_id": 168859,
   "name": "Kanal 7 RAW",
   "group": "TR | ULUSAL",
-  "epg": "a:Playlist.TR3KANAL7tr",
+  "epg": "l:turkey/KANAL7.tr",
   "sort": 8
  },
  {
@@ -1476,14 +1476,14 @@
   "stream_id": 189600,
   "name": "A Haber FHD",
   "group": "TR | HABER",
-  "epg": "a:Playlist.TR3AHABERtr",
+  "epg": "l:turkey/AHaber.tr",
   "sort": 5
  },
  {
   "stream_id": 189601,
   "name": "A Haber HD",
   "group": "TR | HABER",
-  "epg": "a:Playlist.TR3AHABERtr",
+  "epg": "l:turkey/AHaber.tr",
   "sort": 5
  },
  {
@@ -1525,7 +1525,7 @@
   "stream_id": 168658,
   "name": "A Haber",
   "group": "TR | HABER",
-  "epg": "a:Playlist.TR3AHABERtr",
+  "epg": "l:turkey/AHaber.tr",
   "sort": 5
  },
  {
@@ -1539,7 +1539,7 @@
   "stream_id": 168660,
   "name": "A Para",
   "group": "TR | HABER",
-  "epg": "a:Playlist.TR3APARAtr",
+  "epg": "l:turkey/APara.tr",
   "sort": 15
  },
  {
@@ -1606,7 +1606,7 @@
   "stream_id": 168672,
   "name": "Tele 1",
   "group": "TR | HABER",
-  "epg": "a:Playlist.TR3TELE1tr",
+  "epg": "l:turkey/TELE1.tr",
   "sort": 11
  },
  {
@@ -1666,21 +1666,21 @@
   "stream_id": 189632,
   "name": "A Para FHD",
   "group": "TR | HABER",
-  "epg": "a:Playlist.TR3APARAtr",
+  "epg": "l:turkey/APara.tr",
   "sort": 15
  },
  {
   "stream_id": 189633,
   "name": "A Para HD",
   "group": "TR | HABER",
-  "epg": "a:Playlist.TR3APARAtr",
+  "epg": "l:turkey/APara.tr",
   "sort": 15
  },
  {
   "stream_id": 189640,
   "name": "Tele 1 HD",
   "group": "TR | HABER",
-  "epg": "a:Playlist.TR3TELE1tr",
+  "epg": "l:turkey/TELE1.tr",
   "sort": 11
  },
  {

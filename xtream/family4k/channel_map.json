@@ -55,7 +55,7 @@
   "stream_id": 980237,
   "name": "Al Arabiya Business",
   "group": "📰 | قنوات الأخبار ",
-  "epg": "u:AlArabiyaBusiness.ae"
+  "epg": "a:Playlist.AE1AlArabiyaBusinessae"
  },
  {
   "stream_id": 3523,
@@ -1083,7 +1083,7 @@
   "stream_id": 393313,
   "name": "Cinemax East",
   "group": "🇺🇲 | USA",
-  "epg": "a:Playlist.fertequeCineMAXus"
+  "epg": "a:Playlist.fertequecinemaxus"
  },
  {
   "stream_id": 393312,
@@ -6293,7 +6293,7 @@
   "stream_id": 313457,
   "name": "FOX Washington",
   "group": "🇺🇸 | US ʟᴏᴄᴀʟ FOX",
-  "epg": "a:Playlist.fertequewttgus"
+  "epg": "a:Playlist.fertequewttgdtus"
  },
  {
   "stream_id": 392967,
@@ -11776,85 +11776,85 @@
   "stream_id": 474158,
   "name": "TRT 1 HD",
   "group": "🇹🇷 | ULUSAL",
-  "epg": "a:Playlist.TR3TRT1tr"
+  "epg": "l:turkey/TRT1.tr"
  },
  {
   "stream_id": 13067,
   "name": "TRT 1 FHD",
   "group": "🇹🇷 | ULUSAL",
-  "epg": "a:Playlist.TR3TRT1tr"
+  "epg": "l:turkey/TRT1.tr"
  },
  {
   "stream_id": 293452,
   "name": "TRT 2 FHD",
   "group": "🇹🇷 | ULUSAL",
-  "epg": "a:Playlist.TR3TRT2tr"
+  "epg": "l:turkey/TRT2.tr"
  },
  {
   "stream_id": 58432,
   "name": "TRT 2 HD",
   "group": "🇹🇷 | ULUSAL",
-  "epg": "a:Playlist.TR3TRT2tr"
+  "epg": "l:turkey/TRT2.tr"
  },
  {
   "stream_id": 293446,
   "name": "ATV HD",
   "group": "🇹🇷 | ULUSAL",
-  "epg": "a:Playlist.TR3ATVtr"
+  "epg": "l:turkey/ATV.tr"
  },
  {
   "stream_id": 14007,
   "name": "ATV FHD",
   "group": "🇹🇷 | ULUSAL",
-  "epg": "a:Playlist.TR3ATVtr"
+  "epg": "l:turkey/ATV.tr"
  },
  {
   "stream_id": 14003,
   "name": "Show TV HD",
   "group": "🇹🇷 | ULUSAL",
-  "epg": "a:Playlist.TR3SHOWTVtr"
+  "epg": "a:ShowTV.tr"
  },
  {
   "stream_id": 293445,
   "name": "Show TV FHD",
   "group": "🇹🇷 | ULUSAL",
-  "epg": "a:Playlist.TR3SHOWTVtr"
+  "epg": "a:ShowTV.tr"
  },
  {
   "stream_id": 14004,
   "name": "Kanal D HD",
   "group": "🇹🇷 | ULUSAL",
-  "epg": "a:Playlist.TR3KANALDtr"
+  "epg": "l:turkey/KanalD.tr"
  },
  {
   "stream_id": 293444,
   "name": "Kanal D FHD",
   "group": "🇹🇷 | ULUSAL",
-  "epg": "a:Playlist.TR3KANALDtr"
+  "epg": "l:turkey/KanalD.tr"
  },
  {
   "stream_id": 293443,
   "name": "Star TV HD",
   "group": "🇹🇷 | ULUSAL",
-  "epg": "a:Playlist.TR3STARTVtr"
+  "epg": "a:StarTV.tr"
  },
  {
   "stream_id": 2159,
   "name": "Star TV FHD",
   "group": "🇹🇷 | ULUSAL",
-  "epg": "a:Playlist.TR3STARTVtr"
+  "epg": "a:StarTV.tr"
  },
  {
   "stream_id": 14005,
   "name": "Kanal 7 HD",
   "group": "🇹🇷 | ULUSAL",
-  "epg": "a:Playlist.TR3KANAL7tr"
+  "epg": "l:turkey/KANAL7.tr"
  },
  {
   "stream_id": 293450,
   "name": "Kanal 7 FHD",
   "group": "🇹🇷 | ULUSAL",
-  "epg": "a:Playlist.TR3KANAL7tr"
+  "epg": "l:turkey/KANAL7.tr"
  },
  {
   "stream_id": 14006,
@@ -12032,7 +12032,7 @@
   "stream_id": 134426,
   "name": "Semerkand",
   "group": "🇹🇷 | ULUSAL",
-  "epg": "a:Playlist.TR3SEMERKANDTVtr"
+  "epg": "a:semerkand.tr"
  },
  {
   "stream_id": 121946,
@@ -12061,7 +12061,7 @@
   "stream_id": 6554,
   "name": "360 FHD",
   "group": "🇹🇷 | ULUSAL",
-  "epg": "a:Playlist.TR3360tr"
+  "epg": "l:turkey/360.tr"
  },
  {
   "stream_id": 71018,
@@ -12136,7 +12136,7 @@
   "stream_id": 71032,
   "name": "Kon TV HD",
   "group": "🇹🇷 | ULUSAL",
-  "epg": "a:Playlist.TR3KONTVtr"
+  "epg": "a:Playlist.TR1KONTVtr"
  },
  {
   "stream_id": 180115,
@@ -12336,7 +12336,7 @@
   "stream_id": 28853,
   "name": "Tele 1 TV",
   "group": "🇹🇷 | HABER",
-  "epg": "a:Playlist.TR3TELE1tr"
+  "epg": "l:turkey/TELE1.tr"
  },
  {
   "stream_id": 121947,
@@ -12396,13 +12396,13 @@
   "stream_id": 2167,
   "name": "A Haber FHD",
   "group": "🇹🇷 | HABER",
-  "epg": "a:Playlist.TR3AHABERtr"
+  "epg": "l:turkey/AHaber.tr"
  },
  {
   "stream_id": 2179,
   "name": "TRT World HD",
   "group": "🇹🇷 | HABER",
-  "epg": "a:Playlist.TR3TRTWORLDtr"
+  "epg": "l:turkey/TRTWorld.tr"
  },
  {
   "stream_id": 70994,
@@ -12420,13 +12420,13 @@
   "stream_id": 293461,
   "name": "A Haber HD",
   "group": "🇹🇷 | HABER",
-  "epg": "a:Playlist.TR3AHABERtr"
+  "epg": "l:turkey/AHaber.tr"
  },
  {
   "stream_id": 58392,
   "name": "A Para FHD",
   "group": "🇹🇷 | HABER",
-  "epg": "a:Playlist.TR3APARAtr"
+  "epg": "l:turkey/APara.tr"
  },
  {
   "stream_id": 13053,
@@ -12629,7 +12629,7 @@
   "stream_id": 33491,
   "name": "TiviBu Sport 1 HD",
   "group": "🇹🇷 | SPOR",
-  "epg": "a:Playlist.TR3TVBUSPOR1tr"
+  "epg": "r:bein_sports_turkey_epg/TivibuSpor1.tr"
  },
  {
   "stream_id": 33492,
@@ -12934,7 +12934,7 @@
   "stream_id": 121960,
   "name": "Sinema TV HD",
   "group": "🇹🇷 | SINEMA",
-  "epg": "a:Playlist.TR3SNEMATVtr"
+  "epg": "a:SinemaTV.tr"
  },
  {
   "stream_id": 293472,
@@ -13084,13 +13084,13 @@
   "stream_id": 14015,
   "name": "TRT Belgesel HD",
   "group": "🇹🇷 | BELGESEL",
-  "epg": "a:Playlist.TR3TRTBELGESELtr"
+  "epg": "l:turkey/TRTBelgesel.tr"
  },
  {
   "stream_id": 121955,
   "name": "Love Nature HD",
   "group": "🇹🇷 | BELGESEL",
-  "epg": "a:Playlist.TR3LOVENATUREtr"
+  "epg": "a:Playlist.TR3LOVENATUREHDtr"
  },
  {
   "stream_id": 58633,
@@ -13102,7 +13102,7 @@
   "stream_id": 121954,
   "name": "Viasat History HD",
   "group": "🇹🇷 | BELGESEL",
-  "epg": "a:Playlist.TR3VIASATHISTORYtr"
+  "epg": "a:viasathistory.tr"
  },
  {
   "stream_id": 13138,
@@ -13811,7 +13811,7 @@
   "stream_id": 654071,
   "name": "InfoSport + HD +",
   "group": "🇫🇷 | FRANCE",
-  "epg": "a:infosportplus.fr"
+  "epg": "a:Playlist.iptvepgINFOSPORTfr"
  },
  {
   "stream_id": 70586,
@@ -14265,7 +14265,7 @@
   "stream_id": 70708,
   "name": "InfoSport + HD",
   "group": "🇫🇷 | FRANCE ꜱᴘᴏʀᴛ",
-  "epg": "a:infosportplus.fr"
+  "epg": "l:combined/INFOSPORT+.fr"
  },
  {
   "stream_id": 70598,
