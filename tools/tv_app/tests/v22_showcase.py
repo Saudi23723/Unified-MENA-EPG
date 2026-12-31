@@ -76,7 +76,11 @@ for i in range(20):
     w.wait(400); y=seen(w); bad+= (y[3]==0)
 T("a poster that does not come is passed over",bad==0,bad); w.key("up")
 done(w)
+# the playlist's poster is dead: the world's for the same title
+posters[0]="all"; TR["lists"][0]["items"][0]["poster"]="https://image.tmdb.org/t/p/w500/x1.jpg"; TR["lists"][0]["items"][3]["poster"]="https://image.tmdb.org/t/p/w500/x2.jpg"; TR["lists"].append({"name":"Popular movies","items":[{"kind":"movie","title":"The Long Road Home 11-%d"%i,"original":"","ar":"","year":"2025","rating":7,"poster":"https://image.tmdb.org/t/p/w500/y%d.jpg"%i,"backdrop":""} for i in (4,5,7,8,10,11)]})
+w=tv(); w.home(); quick(w); w.until("SX.cur()==='reel'",60000); w.wait(1300); y=seen(w); T("the playlist's poster is dead: the world's poster for the same title",y[3]==600 and "11-" in y[1] or "Uzak" in y[1],y); w.b.close(); w.p.stop()
 # none of the pictures comes: Home stays, no empty screen
+TR["lists"]=TR["lists"][:2]; TR["lists"][0]["items"][0]["poster"]=TR["lists"][0]["items"][3]["poster"]=""
 posters[0]="all"; w=tv(); w.home(); quick(w); w.js("window.SAWN=0;setInterval(function(){if(SX.cur()==='reel')window.SAWN=1},100)"); w.until("SX.Reel.no>Date.now()",60000); w.wait(3000); T("no picture comes at all: Home stays",cur(w)=="home" and not w.js("window.SAWN") and w.js("SX.Reel.no>Date.now()"),(cur(w),w.js("SX.Reel.no-Date.now()"),w.js("SX.Reel.o&&SX.Reel.o.l.length"))); posters[0]=""; w.b.close(); w.p.stop()
 # in Arabic
 w=tv(); w.home(); w.js("SX.AR.flip()"); w.wait(2500); w.until("window.SX&&SX.cur()==='home'&&SX.st.groups",40000); T("the app in Arabic",w.js("SX.AR.on")); quick(w); w.until("SX.cur()==='reel'",60000); w.wait(1300); y=[]

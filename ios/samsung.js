@@ -6,7 +6,7 @@
   "use strict";
   if (window.SAUDI_ON) return;
   window.SAUDI_ON = 1;
-  var VER = "1.22", W = window, D = document, T = W.SAUDI_TEST || {};
+  var VER = "1.23", W = window, D = document, T = W.SAUDI_TEST || {};
   var SITE = T.site || "https://saudi1.1saifsaudi.workers.dev";
   var RAW = T.raw || "https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/main/";
   var DATA = T.data || "https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/xtream-data/";
@@ -3322,7 +3322,7 @@
       lists.forEach(function (l) { l.items.forEach(function (x) { if (x.kind === kind) x.k.forEach(function (k) { want[k] = 1; }); }); });
       function add(l, r, x) {
         var f = x && Number(x.rating) || Number(r.r) || 0, n = ""; if (x) [x.title, x.original, x.ar].forEach(function (v) { if (!n && v && me.key(v) === r.k) n = v; });   // the world's own spelling of the name the playlist uses
-        has["i" + r.id] = has["k" + r.k] = 1; out.push({ l: l, n: n || me.neat(r.n, r.y), p: r.p, w: x && x.backdrop || "", r: f >= 5 && f < 9.7 ? f.toFixed(1) : "", y: r.y || x && x.year || "", s: ser ? 1 : 0 });   // (a 10 or a 1 is one vote, not a rating)
+        has["i" + r.id] = has["k" + r.k] = 1; out.push({ l: l, n: n || me.neat(r.n, r.y), p: r.p, b: x && x.poster || "", w: x && x.backdrop || "", r: f >= 5 && f < 9.7 ? f.toFixed(1) : "", y: r.y || x && x.year || "", s: ser ? 1 : 0 });   // (a 10 or a 1 is one vote, not a rating)
       }
       function is(r) { return !has["i" + r.id] && !(r.k && has["k" + r.k]); }
       /** the playlist's title for one of the world's: of several with that name the one of its year, never one of another year */
@@ -3373,7 +3373,8 @@
       e.mt.textContent = (x.r ? "\u2605 " + x.r + "     " : "") + (x.y ? x.y + "     " : "") + (x.s ? AR.on ? "\u0645\u0633\u0644\u0633\u0644" : "Series" : tr("Movie"));
       // its wide picture far behind; for a title without one the colors of its poster: the smallest one there is, drawn over the whole screen
       w = x.w || (/\/t\/p\//.test(x.p) ? Pix.at(x.p, "w92") : ""); on(e.wi, "on", false); on(e.wi, "far", false); e.wi.removeAttribute("src"); e.wi.onload = function () { on(e.wi, x.w ? "on" : "far", true); }; if (w && w !== x.p) e.wi.src = w;
-      u = Pix.at(x.p, "w600_and_h900_bestv2"); e.po.onload = function () { end(true); }; e.po.onerror = function () { if (u !== x.p) { u = x.p; e.po.src = u; } else end(false); }; t = setTimeout(function () { end(false); }, 10000); e.po.src = u;
+      // the playlist's poster as large as it is needed, then its own link, then the world's poster for the same title
+      u = [Pix.at(x.p, "w600_and_h900_bestv2"), x.p, x.b ? Pix.at(x.b, "w600_and_h900_bestv2") : ""].filter(function (v, i, a) { return v && a.indexOf(v) === i; }); e.po.onload = function () { end(true); }; e.po.onerror = function () { var v = u.shift(); if (v) e.po.src = v; else end(false); }; t = setTimeout(function () { end(false); }, 12000); e.po.onerror();
     },
     swap: function (run) {
       var me = this, a = me.two[me.k], b = me.two[me.k ^ 1], due = Date.now() + me.EACH; if (cur !== "reel" || run !== me.run) return; on(b, "on", true); on(a, "on", false); me.k ^= 1;
