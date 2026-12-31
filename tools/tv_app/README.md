@@ -39,6 +39,7 @@ Tests: `film` (the welcome), `player`, `vod`, `vod2` (films and series), `lib`, 
 | The whole app in Arabic | `tr()`, `ios/ar.json` | `Ar.kt`, `Words.kt`, `res/raw/ar.json` | made by `python3 tools/lang/build_ar.py` from `ar_base.json` and `ar_more.py`: a new English text on a screen needs its line there |
 | Typing from the phone | `Phone` | `PhoneType.kt` (TVs only) | `/api/type` and the page `/t/<code>` in `cloudflare/saudi1_api.js` |
 | A programme from its start | `Old` | `Extras.kt` (`openFromStart`, `OldCopy`), `PlayerActivity.kt` | which channels are kept: `kept` in `catalog/<playlist>.json` (branch `live-patch`, made by `tools/live_patch.py`) and the provider's own `tv_archive` |
+| The showcase: a minute without the remote on Home, and the titles of the playlist go by | `Reel` (1.22) | `ShowcaseActivity.kt`, `Vod.showcase` | `trending.json`, made from TMDB by `.github/workflows/trending.yml` |
 | Subtitle look, connection test, clock 12/24, opens on, motion | `Settings` | `Extras.kt`, `SettingsActivity.kt` | |
 
 A programme from its start is the provider's `timeshift/<user>/<password>/<minutes>/<YYYY-MM-DD:HH-MM>/<channel>`, the hour in the provider's own

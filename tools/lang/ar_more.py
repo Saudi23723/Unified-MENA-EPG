@@ -175,6 +175,14 @@ PAT = [
     ["^This login is in use on another device  \\((\\d+) of (\\d+)\\)$", "الحساب مستخدم على جهاز آخر  ($1 من $2)"], ["^Could not load the channels: (.+)$", "تعذّر تحميل القنوات: $~1"], ["^Could not load the (?:episodes|groups)  \\((.+)\\)$", "تعذّر التحميل  ($~1)"], ["^Could not load this group  \\((.+)\\)$", "تعذّر التحميل  ($~1)"], ["^Could not load: (.+)$", "تعذّر التحميل: $~1"],
     ["^Could not reach the server: (.+)$", "تعذّر الوصول للخادم: $~1"], ["^Could not save: (.+)$", "تعذّر الحفظ: $~1"], ["^Not restored: (.+)$", "لم يتم الاسترجاع: $~1"], ["^Search failed  \\((.+)\\)$", "فشل البحث  ($~1)"], ["^failed: (.+)$", "فشلت: $~1"], ["^HTTP (\\d+)$", "خطأ $1"],
 ]
+# the showcase on Home: the names of the lists in trending.json, and the two the app makes itself (Android writes them in capitals)
+SHOW = {
+    "Trending this week": "الرائج هذا الأسبوع", "Trending today": "الرائج اليوم", "In cinemas now · box office": "في السينما الآن", "Arabic series · trending": "مسلسلات عربية رائجة",
+    "Arabic movies · trending": "أفلام عربية رائجة", "Turkish series · trending": "مسلسلات تركية رائجة", "Turkish movies · trending": "أفلام تركية رائجة", "Arabic · top rated": "العربي الأعلى تقييماً",
+    "Popular series": "مسلسلات مشهورة", "Popular movies": "أفلام مشهورة", "Top rated movies": "الأفلام الأعلى تقييماً", "Top rated series": "المسلسلات الأعلى تقييماً", "New in movies": "جديد الأفلام", "New in series": "جديد المسلسلات",
+}
+MAP.update(SHOW); MAP.update({k.upper(): v for k, v in SHOW.items()})
+MAP["The new, the trending and the best rated go by when the remote rests for a minute"] = "الجديد والرائج والأعلى تقييماً واحداً بعد الآخر، بعد دقيقة من دون لمس الريموت"
 # the Android app's own
 PAT += [
     ["^(\\d+) min in$", "مضى $1 د"], ["^stopped at (.+)$", "توقفت عند $1"], ["^Last watched: (.+)$", "آخر مشاهدة: $1"], ["^[Kk]ept (.+)$", "محفوظ $1"], ["^([\\d,]+) programs$", "$1 برنامج"], ["^(\\d+) chosen groups$", "$1 مجموعة مختارة"], ["^(\\d+) live matches$", "$1 مباريات مباشرة"],

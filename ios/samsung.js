@@ -6,7 +6,7 @@
   "use strict";
   if (window.SAUDI_ON) return;
   window.SAUDI_ON = 1;
-  var VER = "1.21", W = window, D = document, T = W.SAUDI_TEST || {};
+  var VER = "1.22", W = window, D = document, T = W.SAUDI_TEST || {};
   var SITE = T.site || "https://saudi1.1saifsaudi.workers.dev";
   var RAW = T.raw || "https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/main/";
   var DATA = T.data || "https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/xtream-data/";
@@ -356,6 +356,12 @@
     "@keyframes wnU{from{opacity:0;transform:translateY(42px)}to{opacity:1;transform:translateY(0)}}@keyframes wnZ{from{transform:scale(1.002)}to{transform:scale(1.022)}}@keyframes woP{from{opacity:0}to{opacity:.9}}",
     "#wf{position:absolute;left:0;top:0;width:1920px;height:1080px;display:none;background:#000}#wel.f #wg1,#wel.f #wg2{display:none}#wel.f #wf{display:block}#wf video,#wp{position:absolute;left:0;top:0;width:1920px;height:1080px}#wp{opacity:0;transition:opacity .38s linear}#wp.on{opacity:1}#wo{position:absolute;left:746px;top:811px;width:427px;height:88px;border-radius:44px;box-shadow:0 0 34px rgba(255,255,255,.5);opacity:0}#wo.on{animation:woP 1.2s ease-in-out infinite alternate}",
     "#wn{position:absolute;left:0;top:0;width:1920px;height:1080px;visibility:hidden;transform-origin:960px 540px}#wn.on{visibility:visible;animation:wnZ 2.9s ease-in-out both}#wn p{position:absolute;left:0;top:585px;width:1920px;margin:0;line-height:140px;font-family:OutW,'SamsungOne','SamsungOneArabic','TizenSans',Roboto,sans-serif;font-size:110px;font-weight:300;white-space:nowrap;text-align:center}#wn span,#wn b{display:inline-block;opacity:0}#wn span{letter-spacing:1px;color:#EFEFEF;text-shadow:0 0 14px rgba(255,255,255,.34),0 0 40px rgba(255,255,255,.34)}#wn b{margin-left:35px;font-weight:500;letter-spacing:3px;color:#69E2CF;text-shadow:0 0 26px rgba(105,226,207,.28)}#wn.on span{animation:wnU .8s cubic-bezier(.165,.84,.44,1) both}#wn.on b{animation:wnU .8s .15s cubic-bezier(.165,.84,.44,1) both}",
+    // the showcase
+    "#s-reel{background:#05070D}.rl{position:absolute;left:0;top:0;width:1920px;height:1080px;opacity:0;transition:opacity 1s ease;background:linear-gradient(90deg,#05070D,#0B1020 50%,#151027)}.rl.on{opacity:1}.rl .po,.rl .tx{opacity:0;transition:opacity .3s ease}.rl.on .po,.rl.on .tx{opacity:1;transition:opacity .6s ease .45s}.lite .rl,.lite .rl .wi,.lite .rl .sh,.lite .rl .po,.lite .rl .tx,.lite .rl.on .po,.lite .rl.on .tx{transition:none}",
+    ".rl .wi{position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover;opacity:0;transition:opacity 1.1s ease}.rl .wi.on{opacity:1}.rl .wi.far{opacity:.5}.rl .sh{position:absolute;left:0;top:0;width:1920px;height:1080px;opacity:0;transition:opacity 1.1s ease}.rl .wi.on+.sh,.rl .wi.far+.sh{opacity:1}.rl .sh{background:linear-gradient(90deg,rgba(5,7,13,.95) 0,rgba(5,7,13,.88) 46%,rgba(5,7,13,.5) 78%,rgba(5,7,13,.3) 100%)}",
+    ".rl .po{position:absolute;left:180px;top:120px;width:560px;height:840px;border-radius:36px;object-fit:cover;background:#111827;box-shadow:0 26px 70px rgba(0,0,0,.55)}.rl .tx{position:absolute;left:852px;top:0;width:888px;height:1080px;display:-webkit-box;display:flex;flex-direction:column;justify-content:center;text-align:left}",
+    ".rl .br{font-size:30px;font-weight:700;letter-spacing:9px;color:rgba(255,255,255,.5)}.rl .lb{margin-top:52px;font-size:34px;line-height:44px;font-weight:700;letter-spacing:6px;text-transform:uppercase;color:#10B981}.rl .lb.ar{letter-spacing:0;font-size:38px}",
+    ".rl .nm{margin-top:16px;font-size:88px;line-height:104px;max-height:312px;font-weight:700;color:#fff;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;text-shadow:0 4px 24px rgba(0,0,0,.45)}.rl .nm.long{font-size:66px;line-height:80px;max-height:320px;-webkit-line-clamp:4}.rl .mt{margin-top:28px;font-size:44px;line-height:54px;color:#FFC83D;white-space:pre}",
     // arrange
     "#xhead{position:absolute;left:60px;top:44px;font-size:48px;font-weight:700}#xtabs{position:absolute;left:330px;top:38px;white-space:nowrap}#xtabs .btn{position:static;display:inline-block;height:68px;line-height:64px;padding:0 34px;margin-right:18px;font-size:27px}#xhint{position:absolute;left:62px;top:124px;font-size:23px;color:#8B95A9}",
     "#xg{position:absolute;left:60px;top:176px;width:830px;height:880px;overflow:hidden}#xt{position:absolute;left:934px;top:172px;width:920px;height:44px;line-height:44px;font-size:28px;font-weight:700;color:#34D399;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#xc{position:absolute;left:930px;top:230px;width:930px;height:826px;overflow:hidden}",
@@ -381,6 +387,7 @@
     h += '<div class="scr navy" id="s-gd"><div id="gdname" data-raw="1"></div><div id="gdinfo" data-raw="1"></div><div id="gdruler"></div><div id="gdrows" data-raw="1"></div><div id="gdnow"></div><div id="gdhint">OK  watch, or a reminder for later &nbsp;&nbsp;\u00B7&nbsp;&nbsp; \u23EA \u23E9  a day &nbsp;&nbsp;\u00B7&nbsp;&nbsp; Hold OK  the group</div></div><div class="scr night" id="s-sp"><div id="sphead">\u26BD&nbsp; Sports today</div><div id="spinfo"></div><div id="spbox"></div></div><div class="scr night" id="s-find"><div id="fdq" data-raw="1"></div><div id="fdinfo"></div><div id="fdbox"><div id="fdrows" data-raw="1"></div></div></div><div class="scr" id="s-info"><div id="ipic"><img id="iart" alt=""><div class="a"></div><div class="b"></div></div><div id="itext"><div id="ititle" data-raw="1"></div><div id="imeta"><span id="irate"></span><span id="iline"></span></div><div id="icast" data-raw="1"></div><div id="iplot" dir="auto" data-raw="1"></div></div><div id="ibtn"></div><div id="irows"><div id="itrack"></div></div></div>';
     h += '<div class="scr" id="s-film"></div><div class="scr" id="s-two"><div class="eye" id="e0"></div><div class="eye" id="e1"></div><div id="ehint">\u25C4 \u25BA  the other screen &nbsp;&nbsp;\u00B7&nbsp;&nbsp; \u25B2 \u25BC  channel &nbsp;&nbsp;\u00B7&nbsp;&nbsp; OK  big / same size &nbsp;&nbsp;\u00B7&nbsp;&nbsp; Hold OK  options</div></div>';
     h += '<div class="scr night" id="s-set"><div id="zhead">Settings</div><div id="zsub"></div><div id="nbox"></div><div id="ztitle"></div><div id="zbox"></div></div><div id="pclock"></div>';
+    h += '<div class="scr" id="s-reel"></div>';
     h += '<div class="scr night" id="s-who"><div id="whh">Who is watching?</div><div id="whb"></div><div id="whk">Hold OK &nbsp;\u00B7&nbsp; name, color, remove</div></div>';
     h += '<div class="scr night" id="s-arr"><div id="xhead">Arrange</div><div id="xtabs"></div><div id="xhint">OK on a group: its channels &nbsp;\u00B7&nbsp; OK on a channel: hide / show &nbsp;\u00B7&nbsp; Hold OK: move, hide, rename &nbsp;\u00B7&nbsp; \u25C4 first group, again: the last</div><div id="xg"></div><div id="xt"></div><div id="xc"></div></div>';
     h += '<img id="fly" alt=""><div id="osd"><div class="lg"></div><div class="n1" data-raw="1"></div><div class="n2" data-raw="1"></div><div class="bar"><i></i></div><div class="n3" data-raw="1"></div><div class="ck"></div><div class="qk"></div><div class="lc"></div><div class="tl" data-raw="1"></div><div class="op">\u25C4 \u25BA OK to open &nbsp;&nbsp;\u00B7&nbsp;&nbsp; \u25BC Options</div></div><div id="egp"><div id="eh" data-raw="1"></div><div id="ebox"></div><div id="ed" data-raw="1"></div></div><div id="fblk"></div><div id="fsub" data-raw="1"></div><div id="fb"><div class="fd"><div id="fname" data-raw="1"></div><div id="fpos"></div><div id="fck"></div><div id="fleft"></div><div id="fbar"><div id="fline"></div><div id="fknob"></div></div></div></div><div id="fcard"></div><div id="ftray"></div><div id="fseek"></div><div id="fask"></div><div id="fmsg"></div>';
@@ -388,7 +395,7 @@
     root.innerHTML = h;
     var a = root.querySelectorAll("[id]"); for (var i = 0; i < a.length; i++) S[a[i].id] = a[i];
   }
-  function show(n) { cur = n; var a = root.querySelectorAll(".scr"); for (var i = 0; i < a.length; i++) on(a[i], "on", a[i].id === "s-" + n); if (n === "info") Fly.again(); else Fly.off(); if (S.pclock && L) corner(); }
+  function show(n) { if (cur === "reel" && n !== "reel") Reel.off(); cur = n; var a = root.querySelectorAll(".scr"); for (var i = 0; i < a.length; i++) on(a[i], "on", a[i].id === "s-" + n); if (n === "info") Fly.again(); else Fly.off(); if (S.pclock && L) corner(); }
   var toastT = 0;
   function toast(t, ms) { S.toast.innerHTML = "<span>" + esc(t) + "</span>"; S.toast.style.visibility = "visible"; clearTimeout(toastT); toastT = setTimeout(function () { S.toast.style.visibility = "hidden"; }, ms || 3200); }
 
@@ -587,7 +594,7 @@
     var now = Date.now(), mine = {}, kill = [], m; if (!force && now - (Number(LS.get("tidy_t")) || 0) < 86400000 || !st.lists.length) return; LS.set("tidy_t", String(now));
     st.lists.forEach(function (p) { mine[p.name] = 1; });
     RS.keys().forEach(function (k) { m = /^(?:ng_t|ng_o|ng_origin|hist|way|zap|group|vcat|vt|vc|vat|wide|wnew)_([a-z0-9]+)(?:_[ms])?$/.exec(k.replace(UID, "")); if (/^err_/.test(k) || m && !mine[m[1]]) kill.push(k); });
-    kill.forEach(RS.del); DB.keys(function (a) { a.forEach(function (q) { var w = /^(?:fresh|vl|kept)_([a-z0-9]+)/.exec(q); if (w && !mine[w[1]]) DB.del(q); }); });
+    kill.forEach(RS.del); DB.keys(function (a) { a.forEach(function (q) { var w = /^(?:fresh|vl|kept|reel)_([a-z0-9]+)/.exec(q); if (w && !mine[w[1]]) DB.del(q); }); });
     if (cur !== "live" && cur !== "gd" && cur !== "find" && cur !== "film") { G.got = {}; G.n = 0; } if (cur !== "vod" && cur !== "info") V.items = {}; if (force) { Lib.old(); G.map = {}; kept = {}; keptN = 0; }
   }
 
@@ -1296,7 +1303,7 @@
   }
 
   // ------------------------------------------------------------------ Settings (owner, 27 Dec 2026: "why is there no settings at all?")
-  function sw(k) { var v = LS.get("set_" + k); return v === "1" || v == null && (k === "clock" || k === "wsnd" || k === "autoq" || k === "mvglide" || k === "autonext" || k === "askgo" || k === "askwho"); }   // the clock is on by itself, as on Android
+  function sw(k) { var v = LS.get("set_" + k); return v === "1" || v == null && (k === "clock" || k === "wsnd" || k === "autoq" || k === "mvglide" || k === "autonext" || k === "askgo" || k === "askwho" || k === "showcase"); }   // the clock is on by itself, as on Android
   var Z = { nav: null, list: null, s: 0, zone: "nav", last: {}, a: [] };
   function turn(k) { LS.set("set_" + k, sw(k) ? "0" : "1"); drawSet(); clocks(); }
   function count(c) { var w = LS.k("done_" + pn() + "_" + c); return RS.keys().filter(function (k) { return k.indexOf(w) === 0; }).length; }
@@ -1349,6 +1356,7 @@
       ["Picture size", PIC[Player.mode()], function () { choose("Picture size", [[0, "Normal"], [1, "Full"], [2, "Auto"]], Player.mode(), function (v) { Player.mode(v); }); }],
       pickRow("Subtitle size", "subsize", SIZES, "48", function () { subLook(true); }), pickRow("Subtitle color", "subcolor", COLORS, "white", function () { subLook(true); }), pickRow("Subtitle background", "subbg", BACKS, "soft", function () { subLook(true); }),
       ["Motion", (LS.get("set_motion") === "light" ? "Light" : LS.get("fly_off") === "1" ? "Light, by itself: this TV draws it slowly" : "Full") + (Fly.text() ? "   \u00B7   " + Fly.text() : ""), function () { choose("Motion", [["full", "Full"], ["light", "Light  \u00B7  for older TVs"]], Fly.lite() ? "light" : "full", function (v) { LS.set("set_motion", v); LS.del("fly_off"); Fly.fps = []; on(D.body, "lite", Fly.lite()); }); }],
+      ["Showcase on Home", "The new, the trending and the best rated go by when the remote rests for a minute", function () { turn("showcase"); }, sw("showcase")],
       ["Night mode", (n ? num("night_dim", 50) : num("dim", 0)) ? "The picture " + (n ? num("night_dim", 50) : num("dim", 0)) + " % darker" + (n ? "  \u00B7  by the clock" : "") : "Off", function () { var k = n ? "night_dim" : "dim"; choose("Darker picture", pct(DIMS), num(k, n ? 50 : 0), function (v) { LS.set("set_" + k, v); }); }],
       ["Eye comfort", (n ? num("night_warm", 25) : num("warm", 0)) ? "Warmer picture  \u00B7  " + (n ? num("night_warm", 25) : num("warm", 0)) + " %" : "Off", function () { var k = n ? "night_warm" : "warm"; choose("Warmer picture", pct(WARM), num(k, n ? 25 : 0), function (v) { LS.set("set_" + k, v); }); }],
       ["Night mode at a set time", "Every day  " + hour(num("from", 1320)) + " \u2013 " + hour(num("to", 360)), function () { turn("night"); dim(); }, sw("night")]].concat(sw("night") ? [
@@ -1983,7 +1991,7 @@
   /** a group in the order the viewer chose; made once and kept with the list */
   function sorted(a) {
     var m = order(), b = a["_o" + m]; if (!m) return a; if (b) return b; b = a.slice();
-    if (m === 1) { b.forEach(function (x) { if (x.o == null) x.o = String(x.n).replace(/^\s*\|?\s*[A-Z0-9]{2,4}(?:[-+ ]?(?:SUBS?|DUB|4K))?\s*\|?\s*[-:|]\s+/, "").toLowerCase(); }); b.sort(function (x, y) { return x.o < y.o ? -1 : x.o > y.o ? 1 : 0; }); } else b.sort(function (x, y) { return (Number(y.r) || 0) - (Number(x.r) || 0) || y.at - x.at; });
+    if (m === 1) { b.forEach(function (x) { if (x.o == null) x.o = String(x.n).replace(CODE, "").toLowerCase(); }); b.sort(function (x, y) { return x.o < y.o ? -1 : x.o > y.o ? 1 : 0; }); } else b.sort(function (x, y) { return (Number(y.r) || 0) - (Number(x.r) || 0) || y.at - x.at; });
     a["_o" + m] = b; return b;
   }
   function sortable() { return !!V.cat && !own() && V.cat.id !== "found" && V.grid.length > 1; }
@@ -2088,7 +2096,8 @@
       infoOf(ser, id, function (o) { if (cur === "vod" && V.grid[V.sel] === x) Pix.ahead([wideOf(o, "")], WIDE); }, function () { });
     }, 250);
   }
-  function title(n) { return tidy(n).replace(/^\s*\|?\s*[A-Z0-9]{2,4}(?:[-+ ]?(?:SUBS?|DUB|4K))?\s*\|?\s*[-:|]\s+/, "").replace(/\s{2,}/g, " ") || tidy(n); }
+  var CODE = /^\s*\|?\s*(?:[A-Z0-9]{2,4}(?:[-+ ]?(?:SUBS?|DUB|4K))?|[A-Z0-9]{2,3}(?:-[A-Z0-9]{1,6}){1,3})\s*\|?\s*[-:|]\s+/;   // "AR - ", "EN-SUBS - ", "AR-DOC-S - ", "4K-AR - " before a title (as on Android)
+  function title(n) { return tidy(n).replace(CODE, "").replace(/\s{2,}/g, " ") || tidy(n); }
   function keyVod(k) {
     if (V.focus === "cats") {
       var c;
@@ -2241,7 +2250,7 @@
       return null;
     },
     tick: function () {
-      var me = this, now = Date.now(), home = cur === "home", ser = V.series, n, k;
+      var me = this, now = Date.now(), home = cur === "home" || cur === "reel", ser = V.series, n, k;
       if (me.busy || now < me.rest || WL.on || !st.pl || !st.pl.server || menuOn() || !(home ? st.groups : cur === "vod" || cur === "info") || now - keyAt < (home ? 5000 : 1200)) return;
       n = me.todo(ser, cur === "vod" && V.cat ? V.cat.id : LS.get("vcat_" + me.base(ser))) || me.todo(!ser, LS.get("vcat_" + me.base(!ser))); if (!n) { me.rest = now + 300000; return; }
       me.busy = 1; me.tried[n.id ? n.b + "/" + n.id : n.b] = now;
@@ -3284,12 +3293,103 @@
   setInterval(clocks, 10000);
   setTimeout(tidyUp, 25000); setInterval(tidyUp, 3600000);
 
+  // ------------------------------------------------------------------ the showcase (owner, 30 Dec 2026: "as on Android, on Home it shows you what films and
+  // series there are, one after the other, the new, the trending"): nobody touches the remote on Home for a minute, and titles this playlist
+  // really has go by: what the world is watching (trending.json, made from TMDB several times a day), the newest, the best
+  // rated. They are found in the TV's own copies of the groups. A display only: any key, and Home is back as it was
+  var Reel = {
+    WAIT: 60000, EACH: 9000, KEEP: 21600000, gap: 240000, no: 0, of: "", o: null, from: Date.now(), rest: 0, busy: 0, run: 0, k: 0, q: [], two: [], t: 0, fails: 0,
+    /** a title as the world writes it (the same as on Android): no "AR-SUBS - " before it, no year, no quality words, no accents */
+    key: function (n) {
+      n = String(n || "").replace(/^\s*[A-Za-z0-9]{2,3}(-[A-Za-z0-9]{1,6}){0,3}\s+[-:|]\s+/, "").replace(/^\s*([A-Za-z]{2,3}(-[A-Za-z0-9]{1,6}){0,3}|4K|UHD)\s*[-:|]\s*/, "")
+        .replace(/[\(\[]\s*(19|20)\d{2}\s*[\)\]]|\b(19|20)\d{2}\b\s*$|\b(4K|UHD|FHD|HD|HEVC|MULTI|DUAL|AR|SUBS?)\b/gi, " ").toLowerCase().replace(/\u0131/g, "i"); try { n = n.normalize("NFD"); } catch (e) { }
+      return n.replace(/[\u0300-\u036f\u064b-\u0655\u0640]/g, "").replace(/[\u0623\u0625\u0622]/g, "\u0627").replace(/\u0649/g, "\u064a").replace(/\u0629/g, "\u0647").replace(/[^a-z0-9\u0600-\u06ff]+/g, "");
+    },
+    keys: function (x) { var me = this, a = []; [x.title, x.original, x.ar].forEach(function (n) { n = me.key(n); if (n.length > 1 && a.indexOf(n) < 0) a.push(n); }); return a; },
+    year: function (n, y) { var m = /[\(\[]\s*((?:19|20)\d{2})\s*[\)\]]|\b((?:19|20)\d{2})\s*$/.exec(n || "") || /((?:19|20)\d{2})/.exec(y || ""); return m ? Number(m[1] || m[2]) : 0; },
+    /** the playlist's name for people: "AR - AR - Dune (2021)", "Tulsa King_sub", "Lenore - 2026", "Eshref Tek (E\u015Fref Tek) (2026) (TR)" say only the title.
+     *  The year goes when it stands apart from the name, or is the one the playlist gives (Blade Runner 2049 keeps its own) */
+    neat: function (n, y) {
+      var a = title(title(String(n || ""))).replace(/[_\-]\s*(?:sub|dub)(?:s|bed)?\b/gi, " ").replace(/(^|[\s_])(?:4K|8K|UHD|FHD|HD|HEVC)(?=$|[\s_])/gi, "$1 ").replace(/^[\s+*\u2022_\-]+/, "").replace(/\s{2,}/g, " ").replace(/\s*\([A-Z]{2}\)\s*$/, ""), m;
+      m = /^(.*\S)\s*[-\u2013]?\s*[\(\[]\s*(?:19|20)\d{2}\s*[\)\]]\s*(?:[A-Z]{2})?\s*$/.exec(a) || /^(.*\S)\s*[-\u2013]\s*(?:19|20)\d{2}\s*(?:[A-Z]{2})?\s*$/.exec(a); if (!m && y) { m = /^(.*\S)\s+((?:19|20)\d{2})\s*$/.exec(a); if (m && Number(m[2]) !== Number(y)) m = null; }
+      a = (m ? m[1] : a).replace(/\s*[\(\[](?:19|20)\d{2}[\)\]]\s*(?=\S)/, "  \u00B7  ").replace(/^(.{3,}?)\s*\([^()]{3,}\)\s*$/, "$1").replace(/[\s\-\u2013_:|]+$/, ""); return a || title(n);
+    },
+    /** one side of the playlist, from the TV's own copies of the groups the viewer sees (no locked ones, none for adults): cb(its titles, how many groups are not here yet) */
+    side: function (ser, lists, pl, cb) {
+      var me = this, b = Lib.base(ser), kind = ser ? "series" : "movie", t = LS.obj("vt_" + b, {}), want = {}, by = {}, seen = {}, news = [], out = [], has = {}, i = 0, miss = 0, all, a;
+      all = Arr.vod(ser, V.cats[b] || LS.obj("vc_" + b, null) || []).filter(function (c) { return !Pin.vod(c) && !/XXX|ADULT|\+\s*18|18\s*\+/i.test(c.name); });
+      a = all.filter(function (c) { return !!Number(t[c.id]); }); miss = all.length ? all.length - a.length : 1;
+      lists.forEach(function (l) { l.items.forEach(function (x) { if (x.kind === kind) x.k.forEach(function (k) { want[k] = 1; }); }); });
+      function add(l, r, x) {
+        var f = x && Number(x.rating) || Number(r.r) || 0, n = ""; if (x) [x.title, x.original, x.ar].forEach(function (v) { if (!n && v && me.key(v) === r.k) n = v; });   // the world's own spelling of the name the playlist uses
+        has["i" + r.id] = has["k" + r.k] = 1; out.push({ l: l, n: n || me.neat(r.n, r.y), p: r.p, w: x && x.backdrop || "", r: f >= 5 && f < 9.7 ? f.toFixed(1) : "", y: r.y || x && x.year || "", s: ser ? 1 : 0 });   // (a 10 or a 1 is one vote, not a rating)
+      }
+      function is(r) { return !has["i" + r.id] && !(r.k && has["k" + r.k]); }
+      /** the playlist's title for one of the world's: of several with that name the one of its year, never one of another year */
+      function hit(x) { var best = null, y = Number(x.year) || 0; x.k.forEach(function (k) { (by[k] || []).forEach(function (r) { var d = y && r.y ? Math.abs(y - r.y) : .5; if (d <= 1 && (!best || d < best.d)) best = { d: d, r: r }; }); }); return best && best.r; }
+      (function next() {
+        if (pn() !== pl) { cb(null); return; } var c = a[i++];
+        if (!c) {
+          var n, top; lists.forEach(function (l) { var m = 0; l.items.forEach(function (x) { if (m > 13 || x.kind !== kind) return; var r = hit(x); if (r && is(r)) { add(String(l.name), r, x); m++; } }); });
+          news.sort(function (x, y) { return y.at - x.at; }); news = news.slice(0, 600); n = 0; [new Date().getFullYear() - 1, 0].forEach(function (from) { news.forEach(function (r) { if (n < 14 && is(r) && (!r.y || r.y >= from)) { add(ser ? "New in series" : "New in movies", r); n++; } }); });   // this year's and last year's first, then what else came in lately
+          top = news.filter(function (r) { var f = Number(r.r) || 0; return f >= 7.5 && f < 9.7; }).sort(function (x, y) { return y.r - x.r; }); n = 0; top.forEach(function (r) { if (n < 8 && is(r)) { add(ser ? "Top rated series" : "Top rated movies", r); n++; } });
+          cb(out, miss); return;
+        }
+        DB.get("vl_" + b + "/" + c.id, function (s) {
+          pieces([[s && s !== "-" ? s.split("\n") : [], function (l, j) {
+            var p = l.split("\t"), k, r; if (seen[p[0]] || !/^https?:/.test(p[2] || "")) return; seen[p[0]] = 1; k = me.key(p[1]); if (j > 99 && !want[k]) return;
+            r = { id: p[0], n: p[1], p: p[2], at: Number(p[3]) || 0, r: p[5], y: me.year(p[1], p[6]), k: k }; if (j < 100) news.push(r); if (want[k]) (by[k] = by[k] || []).push(r);
+          }]], function () { next(); });
+        });
+      })();
+    },
+    make: function (of, cb) {
+      var me = this, pl = pn();
+      function go(v) { var l = (v && v.lists || []).filter(function (y) { return y.items && y.items.length; }), all = []; l.forEach(function (y) { all = all.concat(y.items); }); pieces([[all, function (x) { x.k = me.keys(x); }]], function () { both(l); }); }
+      function both(l) { me.side(false, l, pl, function (a, m) { if (!a) { cb(); return; } me.side(true, l, pl, function (b, n) { if (!b) { cb(); return; } var o = { t: Date.now(), miss: m + n + (l.length ? 0 : 1), l: a.concat(b) }; if (o.l.length > 5) DB.set("reel_" + of, o); if (me.of === of) me.o = o; cb(); }); }); }
+      req("GET", RAW + "trending.json?t=" + Math.floor(Date.now() / 10800000), null, go, function () { go(null); }, 30000);
+    },
+    look: function () {
+      var me = this, now = Date.now(), up = cur === "reel", of, q;
+      if (!up && (cur !== "home" || WL.on || D.hidden || menuOn() || Rem.on || Pin.up || !st.pl || !st.groups || !sw("showcase") || Who.kid() || S.ask.classList.contains("on"))) { me.from = now; return; }
+      q = now - Math.max(me.from, keyAt); if (!up && (q < me.WAIT / 3 || now < me.no)) return; of = pn() + (LS.me ? "_" + LS.me : "");
+      if (me.of !== of) { me.of = of; me.o = null; me.rest = 0; me.gap = 240000; DB.get("reel_" + of, function (o) { if (me.of === of) me.o = o && o.l ? o : { t: 0, miss: 1, l: [] }; }); return; } if (!me.o) return;
+      // the first time only some of the groups are on the TV yet: made again a few minutes later, then more and more seldom
+      if (!me.busy && now > me.rest && (me.o.l.length < 6 || now - me.o.t > (me.o.miss ? me.gap : me.KEEP))) { me.busy = 1; if (me.o.l.length > 5) me.gap = Math.min(me.gap * 3, me.KEEP); me.make(of, function () { me.busy = 0; me.q = []; me.rest = Date.now() + 15000; }); }
+      if (!up && q >= me.WAIT && me.o.l.length > 5 && !me.near) me.start();
+    },
+    live: function () { return this.o.l.filter(function (x) { return !x.dead; }); },
+    mix: function () { var a = this.live(), i, j, x, e = this.last; for (i = a.length - 1; i > 0; i--) { j = Math.floor(Math.random() * (i + 1)); x = a[i]; a[i] = a[j]; a[j] = x; } if (e && a[0].n === e.n) a.push(a.shift()); this.q = a; },
+    start: function () {
+      var me = this, run = ++me.run, from = Math.max(me.from, keyAt); me.near = 1; me.fails = 0; me.mix();
+      if (!me.two.length) [0, 1].forEach(function () { var e = el("div", "rl", S["s-reel"]); e.wi = el("img", "wi", e); el("div", "sh", e); e.po = el("img", "po", e); var t = el("div", "tx", e); el("div", "br", t, "SAUDI.TV"); e.lb = el("div", "lb", t); e.nm = el("div", "nm", t); e.nm.setAttribute("dir", "auto"); e.nm.setAttribute("data-raw", "1"); e.mt = el("div", "mt", t); e.mt.setAttribute("data-raw", "1"); me.two.push(e); });
+      me.next(run, function () { me.near = 0; if (cur !== "home" || Math.max(me.from, keyAt) !== from || menuOn() || Rem.on) { me.off(); return; } show("reel"); Player.awake(true); me.swap(run); });
+    },
+    /** the next title into the layer that is not seen; cb when its poster has come. One whose poster does not come is passed over */
+    next: function (run, cb) {
+      var me = this, e = me.two[me.k ^ 1], x, over = 0, t, l, u, w; if (!me.q.length) me.mix(); x = me.last = me.q.shift();
+      function end(ok) { if (over || run !== me.run) return; over = 1; clearTimeout(t); e.po.onload = e.po.onerror = null; if (ok) { me.fails = 0; cb(); return; } x.dead = 1; if (++me.fails < 40 && me.live().length > 3) me.next(run, cb); else { me.no = Date.now() + 300000; me.of = ""; if (cur === "reel") home(); else me.off(); } }
+      l = tr(x.l); e.lb.textContent = l; on(e.lb, "ar", /[\u0600-\u06FF]/.test(l)); e.nm.textContent = x.n; on(e.nm, "long", x.n.length > 44);
+      e.mt.textContent = (x.r ? "\u2605 " + x.r + "     " : "") + (x.y ? x.y + "     " : "") + (x.s ? AR.on ? "\u0645\u0633\u0644\u0633\u0644" : "Series" : tr("Movie"));
+      // its wide picture far behind; for a title without one the colors of its poster: the smallest one there is, drawn over the whole screen
+      w = x.w || (/\/t\/p\//.test(x.p) ? Pix.at(x.p, "w92") : ""); on(e.wi, "on", false); on(e.wi, "far", false); e.wi.removeAttribute("src"); e.wi.onload = function () { on(e.wi, x.w ? "on" : "far", true); }; if (w && w !== x.p) e.wi.src = w;
+      u = Pix.at(x.p, "w600_and_h900_bestv2"); e.po.onload = function () { end(true); }; e.po.onerror = function () { if (u !== x.p) { u = x.p; e.po.src = u; } else end(false); }; t = setTimeout(function () { end(false); }, 10000); e.po.src = u;
+    },
+    swap: function (run) {
+      var me = this, a = me.two[me.k], b = me.two[me.k ^ 1], due = Date.now() + me.EACH; if (cur !== "reel" || run !== me.run) return; on(b, "on", true); on(a, "on", false); me.k ^= 1;
+      clearTimeout(me.t); me.t = setTimeout(function () { me.next(run, function () { me.t = setTimeout(function () { me.swap(run); }, Math.max(0, due - Date.now())); }); }, Math.min(1500, me.EACH / 3));
+    },
+    off: function () { var me = this; me.run++; me.near = 0; clearTimeout(me.t); me.from = Date.now(); Player.awake(false); me.two.forEach(function (e) { on(e, "on", false); e.po.onload = e.po.onerror = e.wi.onload = null; e.po.removeAttribute("src"); e.wi.removeAttribute("src"); on(e.wi, "on", false); on(e.wi, "far", false); }); }
+  };
+  setInterval(function () { Reel.look(); }, 2000);
+
   // ------------------------------------------------------------------ the remote
   var KEYS = { 37: "left", 38: "up", 39: "right", 40: "down", 13: "ok", 10009: "back", 27: "back", 8: "back", 10182: "exit", 415: "play", 19: "pause", 10252: "playpause", 179: "playpause", 413: "stop", 417: "ff", 412: "rew", 427: "chup", 428: "chdown", 33: "chup", 34: "chdown", 10073: "list", 457: "info", 403: "red", 404: "green", 405: "yellow", 406: "blue", 10225: "search", 10135: "tools", 10133: "tools", 10190: "prev" };
   function go(k, n) {
     keyAt = Date.now(); if (WL.on) { keyWelcome(); return; } if (Fly.land) Fly.off();
     if (Rem.on) { if (k) Rem.key(k); return; } if (Pin.up) { Pin.key(k, n); return; }
     if (menuOn()) { if (k) keyMenu(k); return; }
+    if (cur === "reel") { home(); return; }
     if (cur === "home") keyHome(k); else if (cur === "live") keyLive(k, n); else if (cur === "vod") keyVod(k); else if (cur === "info") keyInfo(k); else if (cur === "film") keyFilm(k); else if (cur === "set") keySet(k); else if (cur === "arr") keyArr(k); else if (cur === "gd") keyGuide(k); else if (cur === "find") keyFind(k); else if (cur === "sp") keyMatches(k); else if (cur === "two") keyTwo(k); else if (cur === "who") keyWho(k);
     else if (cur === "setup" && (k === "back" || k === "exit")) bye(k === "exit"); else if (cur === "setup" && k === "ok") activate();
   }
@@ -3309,7 +3409,7 @@
     D.addEventListener("keyup", function (e) { var u = KEYS[e.keyCode]; if (cur === "film" && (u === "left" || u === "right")) let_go(); if (e.keyCode !== 13) return; var w = okT; clearTimeout(okT); okT = 0; if (okAt && w) { okAt = 0; go("ok"); } okAt = 0; });
     // the TV went to another app or to standby: the picture stops, and comes back with the app
     D.addEventListener("visibilitychange", function () {
-      if (D.hidden) { L.hid = Date.now(); if (WL.v) { WL.p = 0; filmOff(); still(); } L.was = cur === "live" && L.playing && Player.state() !== "none"; if (cur === "film" && F.ok) save(); if (cur === "two") MV.halt(); Player.stop(); post("/api/ping", { code: code(), off: true }); }
+      if (D.hidden) { if (cur === "reel") home(); L.hid = Date.now(); if (WL.v) { WL.p = 0; filmOff(); still(); } L.was = cur === "live" && L.playing && Player.state() !== "none"; if (cur === "film" && F.ok) save(); if (cur === "two") MV.halt(); Player.stop(); post("/api/ping", { code: code(), off: true }); }
       else {
         activate();
         // (owner, 28 Dec 2026: "always show the welcome when he leaves and opens it again"): back in the app is like opening
@@ -3322,7 +3422,7 @@
     });
     // a pointer (Samsung's air remote, a mouse): a click is OK on what it points at
     D.addEventListener("click", function (e) {
-      if (WL.on) { keyWelcome(); return; }
+      if (WL.on) { keyWelcome(); return; } if (cur === "reel" && !Rem.on && !menuOn()) { go("ok"); return; }
       var n = e.target; while (n && n !== D) {
         if (n.className && String(n.className).indexOf("rt") === 0 && O.on) { O.k = Number(n.getAttribute("data-k")); go("ok"); return; }
         if (n.getAttribute && cur === "find" && !menuOn()) { if (n === S.fdq) { fdAsk(); return; } if (n.getAttribute("data-f")) { var fd = n.getAttribute("data-f").split(","); FD.r = Number(fd[0]); FD.rows[FD.r].sel = Number(fd[1]); fdDraw(); go("ok"); return; } }
@@ -3351,6 +3451,6 @@
     activate(); if (st.lists.length) post("/api/ping", { code: code(), off: false });
     W.SAUDI_OK = 1;   // the app keeps this copy (samsung/boot.js takes its own one when this did not come)
   }
-  if (T.expose) T.expose({ Old: Old, flip: flip, openEgp: openEgp, openGuide: openGuide, Phone: Phone, ask: ask, AR: AR, tr: tr, Who: Who, kidGroup: kidGroup, kidChan: kidChan, openWho: openWho, LS: LS, RS: RS, groupsNow: groupsNow, openGroups: openGroups, MV: MV, Why: Why, GD: GD, FD: FD, Rem: Rem, Pin: Pin, Slow: Slow, Keep: Keep, Days: Days, Sleep: Sleep, qualities: qualities, tune: tune, gdAt: gdAt, openFind: openFind, openSet: openSet, Stall: Stall, Lib: Lib, filmMenu: filmMenu, SP: SP, spChannels: spChannels, baseIndex: baseIndex, matchesOf: matchesOf, pacific: pacific, drawGrid: drawGrid, relist: relist, grab: function () { return F.scrub; }, Pix: Pix, M: M, Y: Y, done: done, at: at, rowsDraw: rowsDraw, openVod: openVod, home: home, tidyUp: tidyUp, WL: WL, O: O, E: E, hist: hist, Arr: Arr, X: X, Fresh: Fresh, DB: DB, Sync: Sync, B: B, Z: Z, places: places, favs: favs, st: st, Zap: Zap, H: H, liveUrls: liveUrls, L: L, V: V, I: I, F: F, G: G, Player: Player, nice: nice, flat: flat, sha: sha, cur: function () { return cur; } });
+  if (T.expose) T.expose({ Reel: Reel, Old: Old, flip: flip, openEgp: openEgp, openGuide: openGuide, Phone: Phone, ask: ask, AR: AR, tr: tr, Who: Who, kidGroup: kidGroup, kidChan: kidChan, openWho: openWho, LS: LS, RS: RS, groupsNow: groupsNow, openGroups: openGroups, MV: MV, Why: Why, GD: GD, FD: FD, Rem: Rem, Pin: Pin, Slow: Slow, Keep: Keep, Days: Days, Sleep: Sleep, qualities: qualities, tune: tune, gdAt: gdAt, openFind: openFind, openSet: openSet, Stall: Stall, Lib: Lib, filmMenu: filmMenu, SP: SP, spChannels: spChannels, baseIndex: baseIndex, matchesOf: matchesOf, pacific: pacific, drawGrid: drawGrid, relist: relist, grab: function () { return F.scrub; }, Pix: Pix, M: M, Y: Y, done: done, at: at, rowsDraw: rowsDraw, openVod: openVod, home: home, tidyUp: tidyUp, WL: WL, O: O, E: E, hist: hist, Arr: Arr, X: X, Fresh: Fresh, DB: DB, Sync: Sync, B: B, Z: Z, places: places, favs: favs, st: st, Zap: Zap, H: H, liveUrls: liveUrls, L: L, V: V, I: I, F: F, G: G, Player: Player, nice: nice, flat: flat, sha: sha, cur: function () { return cur; } });
   if (D.body) start(); else D.addEventListener("DOMContentLoaded", start);
 })();
