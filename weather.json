@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-31T23:48:47.014Z",
+  "updated_at": "2026-12-31T23:54:43.596Z",
   "source": "Open-Meteo",
   "cities": [
     {
@@ -7,21 +7,21 @@
       "country": "الأردن",
       "latitude": 31.9454,
       "longitude": 35.9284,
-      "temperature_c": 4.8,
-      "humidity": 89,
+      "temperature_c": 4.7,
+      "humidity": 88,
       "wind_speed": 5.9,
       "rain_chance": 0,
       "condition": "صافٍ",
       "weather_code": 0,
       "observed_at": "2027-01-01T02:45",
-      "feels_c": 2.4,
+      "feels_c": 2.1,
       "utc_offset": 10800,
       "days": [
         {
           "date": "2027-01-01",
           "code": 2,
-          "max": 13.4,
-          "min": 3.5,
+          "max": 13.1,
+          "min": 3.2,
           "rain": 0
         },
         {
@@ -67,8 +67,8 @@
           "rain": 26
         }
       ],
-      "today_max": 13.4,
-      "today_min": 3.5,
+      "today_max": 13.1,
+      "today_min": 3.2,
       "sunrise": "07:36",
       "sunset": "17:42",
       "uv": 4
@@ -79,19 +79,19 @@
       "latitude": 29.532,
       "longitude": 35.006,
       "temperature_c": 14.6,
-      "humidity": 74,
-      "wind_speed": 7.9,
+      "humidity": 73,
+      "wind_speed": 8.2,
       "rain_chance": 0,
       "condition": "صافٍ",
       "weather_code": 0,
       "observed_at": "2027-01-01T02:45",
-      "feels_c": 13.4,
+      "feels_c": 13.3,
       "utc_offset": 10800,
       "days": [
         {
           "date": "2027-01-01",
           "code": 0,
-          "max": 20.5,
+          "max": 20.3,
           "min": 13.4,
           "rain": 0
         },
@@ -138,7 +138,7 @@
           "rain": 11
         }
       ],
-      "today_max": 20.5,
+      "today_max": 20.3,
       "today_min": 13.4,
       "sunrise": "07:34",
       "sunset": "17:52",
@@ -222,19 +222,19 @@
       "longitude": 55.2708,
       "temperature_c": 21.3,
       "humidity": 71,
-      "wind_speed": 5.2,
+      "wind_speed": 6.3,
       "rain_chance": 15,
       "condition": "صافٍ",
       "weather_code": 0,
       "observed_at": "2027-01-01T03:45",
-      "feels_c": 22.5,
+      "feels_c": 22.4,
       "utc_offset": 14400,
       "days": [
         {
           "date": "2027-01-01",
           "code": 0,
-          "max": 22.6,
-          "min": 20.2,
+          "max": 22.3,
+          "min": 20.4,
           "rain": 85
         },
         {
@@ -280,8 +280,8 @@
           "rain": 1
         }
       ],
-      "today_max": 22.6,
-      "today_min": 20.2,
+      "today_max": 22.3,
+      "today_min": 20.4,
       "sunrise": "07:04",
       "sunset": "17:40",
       "uv": 0
