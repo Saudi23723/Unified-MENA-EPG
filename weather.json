@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-31T03:00:03.299Z",
+  "updated_at": "2026-12-31T03:06:26.858Z",
   "source": "Open-Meteo",
   "cities": [
     {
@@ -164,21 +164,21 @@
           "code": 51,
           "max": 26.2,
           "min": 17.4,
-          "rain": 22
+          "rain": 13
         },
         {
           "date": "2027-01-01",
           "code": 53,
           "max": 21.9,
           "min": 19.0,
-          "rain": 67
+          "rain": 87
         },
         {
           "date": "2027-01-02",
           "code": 1,
           "max": 21.3,
           "min": 18.5,
-          "rain": 5
+          "rain": 7
         },
         {
           "date": "2027-01-03",
@@ -192,14 +192,14 @@
           "code": 3,
           "max": 23.1,
           "min": 15.0,
-          "rain": 4
+          "rain": 0
         },
         {
           "date": "2027-01-05",
           "code": 3,
           "max": 23.2,
           "min": 15.6,
-          "rain": 13
+          "rain": 12
         },
         {
           "date": "2027-01-06",
@@ -306,35 +306,35 @@
           "code": 51,
           "max": 7.6,
           "min": 4.2,
-          "rain": 29
+          "rain": 26
         },
         {
           "date": "2027-01-01",
           "code": 63,
           "max": 5.5,
           "min": 2.2,
-          "rain": 96
+          "rain": 100
         },
         {
           "date": "2027-01-02",
           "code": 3,
           "max": 4.3,
           "min": 1.1,
-          "rain": 2
+          "rain": 4
         },
         {
           "date": "2027-01-03",
           "code": 51,
           "max": 4.8,
           "min": -0.1,
-          "rain": 10
+          "rain": 12
         },
         {
           "date": "2027-01-04",
           "code": 55,
           "max": 6.9,
           "min": 0.7,
-          "rain": 37
+          "rain": 32
         },
         {
           "date": "2027-01-05",
@@ -391,28 +391,28 @@
           "code": 53,
           "max": 3.7,
           "min": -0.8,
-          "rain": 15
+          "rain": 12
         },
         {
           "date": "2027-01-03",
           "code": 51,
           "max": 3.3,
           "min": -4.4,
-          "rain": 41
+          "rain": 40
         },
         {
           "date": "2027-01-04",
           "code": 61,
           "max": 6.2,
           "min": -3.7,
-          "rain": 69
+          "rain": 55
         },
         {
           "date": "2027-01-05",
           "code": 53,
           "max": 6.3,
           "min": 3.2,
-          "rain": 79
+          "rain": 73
         },
         {
           "date": "2027-01-06",
@@ -507,7 +507,7 @@
       "temperature_c": 15.1,
       "humidity": 94,
       "wind_speed": 9.3,
-      "rain_chance": 51,
+      "rain_chance": 46,
       "condition": "غائم",
       "weather_code": 3,
       "observed_at": "2026-12-30T19:00",
@@ -519,7 +519,7 @@
           "code": 63,
           "max": 15.8,
           "min": 11.6,
-          "rain": 64
+          "rain": 69
         },
         {
           "date": "2026-12-31",
@@ -649,7 +649,7 @@
       "temperature_c": 11.5,
       "humidity": 56,
       "wind_speed": 11.3,
-      "rain_chance": 1,
+      "rain_chance": 2,
       "condition": "غائم",
       "weather_code": 3,
       "observed_at": "2026-12-30T19:00",
@@ -668,7 +668,7 @@
           "code": 51,
           "max": 15.2,
           "min": 8.2,
-          "rain": 41
+          "rain": 43
         },
         {
           "date": "2027-01-01",
@@ -791,7 +791,7 @@
       "temperature_c": 10.0,
       "humidity": 79,
       "wind_speed": 10.9,
-      "rain_chance": 5,
+      "rain_chance": 7,
       "condition": "صافٍ",
       "weather_code": 0,
       "observed_at": "2026-12-30T19:00",
@@ -810,14 +810,14 @@
           "code": 65,
           "max": 12.7,
           "min": 8.3,
-          "rain": 83
+          "rain": 79
         },
         {
           "date": "2027-01-01",
           "code": 3,
           "max": 12.4,
           "min": 7.3,
-          "rain": 41
+          "rain": 73
         },
         {
           "date": "2027-01-02",
