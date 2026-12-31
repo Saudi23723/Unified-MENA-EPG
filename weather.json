@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-31T01:07:57.370Z",
+  "updated_at": "2026-12-31T01:13:34.962Z",
   "source": "Open-Meteo",
   "cities": [
     {
@@ -150,47 +150,47 @@
       "latitude": 24.4539,
       "longitude": 54.3773,
       "temperature_c": 17.5,
-      "humidity": 74,
-      "wind_speed": 9.4,
+      "humidity": 70,
+      "wind_speed": 8.7,
       "rain_chance": 0,
       "condition": "غائم",
       "weather_code": 3,
       "observed_at": "2026-12-31T05:00",
-      "feels_c": 17.0,
+      "feels_c": 16.8,
       "utc_offset": 14400,
       "days": [
         {
           "date": "2026-12-31",
           "code": 51,
           "max": 26.2,
-          "min": 16.9,
+          "min": 17.4,
           "rain": 22
         },
         {
           "date": "2027-01-01",
           "code": 51,
-          "max": 21.3,
-          "min": 18.8,
+          "max": 21.9,
+          "min": 19.0,
           "rain": 67
         },
         {
           "date": "2027-01-02",
-          "code": 2,
+          "code": 1,
           "max": 21.3,
-          "min": 18.4,
+          "min": 18.5,
           "rain": 5
         },
         {
           "date": "2027-01-03",
           "code": 1,
-          "max": 22.3,
-          "min": 17.4,
+          "max": 22.5,
+          "min": 17.6,
           "rain": 0
         },
         {
           "date": "2027-01-04",
-          "code": 1,
-          "max": 23.3,
+          "code": 3,
+          "max": 23.1,
           "min": 15.0,
           "rain": 4
         },
@@ -198,7 +198,7 @@
           "date": "2027-01-05",
           "code": 3,
           "max": 23.2,
-          "min": 14.6,
+          "min": 15.6,
           "rain": 13
         },
         {
@@ -210,7 +210,7 @@
         }
       ],
       "today_max": 26.2,
-      "today_min": 16.9,
+      "today_min": 17.4,
       "sunrise": "07:05",
       "sunset": "17:44",
       "uv": 4
