@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-31T18:47:56.458Z",
+  "updated_at": "2026-12-31T18:53:44.393Z",
   "source": "Open-Meteo",
   "cities": [
     {
@@ -149,14 +149,14 @@
       "country": "الإمارات",
       "latitude": 24.4539,
       "longitude": 54.3773,
-      "temperature_c": 20.7,
+      "temperature_c": 20.8,
       "humidity": 77,
-      "wind_speed": 11.7,
+      "wind_speed": 7.6,
       "rain_chance": 8,
       "condition": "غائم",
       "weather_code": 3,
       "observed_at": "2026-12-31T22:45",
-      "feels_c": 21.3,
+      "feels_c": 21.9,
       "utc_offset": 14400,
       "days": [
         {
@@ -168,14 +168,14 @@
         },
         {
           "date": "2027-01-01",
-          "code": 51,
+          "code": 53,
           "max": 22.3,
           "min": 18.9,
           "rain": 80
         },
         {
           "date": "2027-01-02",
-          "code": 3,
+          "code": 1,
           "max": 21.1,
           "min": 18.3,
           "rain": 2
@@ -196,7 +196,7 @@
         },
         {
           "date": "2027-01-05",
-          "code": 53,
+          "code": 3,
           "max": 23.9,
           "min": 16.6,
           "rain": 14
