@@ -152,3 +152,26 @@ jobs:
           done
           echo "Failed to push after 5 attempts"
           exit 1
+
+      # WHAT THIS PASS MADE GOES TO THE APPS NOW. Their guide files are built by "Argon EPG (DreamTV names)", which used to
+      # wait for this workflow with workflow_run — and never heard of a pass the clock had started (see the note there).
+      # It is asked outright, unless a build is waiting already: a new one would cancel the one that waits, which may be
+      # the owner's own change, and the one that waits reads this pass anyway.
+      #
+      # And the guides with a timetable of their own are woken when GitHub has let it pass: from 25 December to 1 January
+      # 21 of their 56 three-hourly builds came, up to eleven hours apart, and Pluto and Samsung publish half a day ahead.
+      - name: Give the apps this pass, and wake the guides GitHub let sleep
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          waiting=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/update_argon_epg.yml/runs?per_page=10" \
+            --jq '[.workflow_runs[] | select(.status != "completed" and .status != "in_progress")] | length' || echo 0)
+          if [ "${waiting:-0}" -gt 0 ]; then
+            echo "a playlist build is waiting already — it takes this pass with it"
+          else
+            gh workflow run update_argon_epg.yml --ref main -f after_pass=true \
+              || echo "::warning::could not ask for the playlists' build — the next pass asks again"
+          fi
+          bash tools/revive_workflows.sh update_att_epg.yml:175 update_official_sports_epg.yml:175 \
+            update_official_tv_epg.yml:175 epg_monitor.yml:25

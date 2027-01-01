@@ -1,16 +1,21 @@
 name: Argon EPG (DreamTV names)
 
-# Re-publishes unified_mena_epg.xml under the Argon playlist's channel names (argon_epg.py).
-# Its own schedule: commits made by the main build's GITHUB_TOKEN do not start other workflows.
+# Re-publishes unified_mena_epg.xml under the Argon playlist's channel names (argon_epg.py), and builds every playlist's
+# guide files for the apps (xtream_epg.py).
 on:
-  # the app's guide files follow every EPG build (Alkass publishes only today and fills it in during the day:
-  # rebuilt twice a day, AL-KASS showed "No listing published" by the afternoon; owner, 21 Nov 2026)
-  workflow_run:
-    workflows: ["Build every EPG"]
-    types: [completed]
+  # THE APP'S GUIDE FILES FOLLOW EVERY EPG BUILD (Alkass publishes only today and fills it in during the day: rebuilt
+  # twice a day, AL-KASS showed "No listing published" by the afternoon; owner, 21 Nov 2026). "Build every EPG" starts
+  # this itself at the end of every pass, with after_pass. It was a workflow_run trigger before, and that never fired for
+  # a pass the clock had started: GitHub starts nothing from what GITHUB_TOKEN does, except workflow_dispatch and
+  # repository_dispatch. Measured from 25 December to 1 January: 432 passes, 96 builds here, up to 6.4 hours apart.
+  workflow_dispatch:
+    inputs:
+      after_pass:
+        description: "started by a pass of Build every EPG"
+        type: boolean
+        default: false
   schedule:
     - cron: "23 */6 * * *"
-  workflow_dispatch:
   push:
     branches: [main]
     paths: [xtream_epg.py, xtream_order.py, official_fill.py, second_guide.py, us_locals.py, us_local_cities.json, us_station_calls.py, channel_logos.py, official_picks.py, quran_logos.py, "logos/quran/table.json", tv_logos_index.json, "xtream/*/channel_map.json", "xtream/*/group_order.json", .github/workflows/update_argon_epg.yml]
@@ -36,18 +41,44 @@ jobs:
       - name: Copy this repository's AT&T guide in (att-epg branch)
         run: |
           git fetch -q --depth 1 origin att-epg && git show FETCH_HEAD:att_epg.xml.gz > att_epg.xml.gz || rm -f att_epg.xml.gz
+      # what the apps have now: the links of other people's servers are read every three hours and kept in between, and a
+      # link that fails keeps what it had (xtream_epg.py). Without it everything is read, as before.
+      - name: Bring the guide files as they were last published
+        run: |
+          mkdir -p _published
+          { git fetch -q --depth 1 origin xtream-data && git archive FETCH_HEAD | tar -x -C _published; } || rm -rf _published
       - name: Build Xtream data for the DreamTV relays (xtream/ and _data/)
         run: python xtream_epg.py
       - name: Validate XMLTV
         run: python -c "import xml.etree.ElementTree as E; [E.parse(f) for f in ('argon_epg.xml','hydra_epg.xml')]; print('VALID')"
       - name: Commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AFTER_PASS: ${{ inputs.after_pass }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          # guide files change every run: publish them on their own branch with no history
+          # Guide files are published on their own branch with no history. The commit that stands there is fetched first,
+          # so git sends only the files that changed: a few kilobytes to a few megabytes, where every build used to send
+          # all fifteen thousand again.
           ( cd _data && git init -q -b xtream-data && git add -A \
             && git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Xtream guide data" \
-            && git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" xtream-data )
+            && git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" \
+            && { git fetch -q --depth 1 origin xtream-data || true; } \
+            && git push -q -f origin xtream-data )
+          # main keeps heavy copies (two links for other players, the whole lists): after a pass they go in at most every
+          # hour and a half, as often as they did before, or main would grow five times as fast. Anything the owner or
+          # another job started is committed at once.
+          if [ "$AFTER_PASS" = "true" ]; then
+            last=$(gh api "repos/${{ github.repository }}/commits?path=argon_epg.xml&per_page=1" --jq '.[0].commit.committer.date' 2>/dev/null || true)
+            case "$last" in
+              20??-*)
+                if [ $(( $(date +%s) - $(date -d "$last" +%s) )) -lt 5400 ]; then
+                  echo "The guide files are published; main has its copies from $last, the next ones wait."
+                  exit 0
+                fi ;;
+            esac
+          fi
           git add argon_epg.xml hydra_epg.xml xtream
           git diff --cached --quiet && { echo "No changes."; exit 0; }
           git commit -m "Update Argon EPG"

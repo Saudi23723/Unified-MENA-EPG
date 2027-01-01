@@ -48,7 +48,15 @@ OWNER_LINKS = {
     "iptvx": "https://iptvx.one/EPG",
 }
 now = datetime.datetime.now(datetime.timezone.utc)
-lo, hi = now - datetime.timedelta(hours=3), now + datetime.timedelta(hours=36)
+# THE WINDOW MOVES IN SIX-HOUR STEPS, NOT WITH THE CLOCK: three to nine hours back and thirty-six to forty-two ahead, where
+# it was three and thirty-six. Cut at the minute of the build, 13,160 of the 15,345 guide files were new at every build
+# although nobody had changed a programme, and every publish sent them all again; that is why the build could not simply
+# follow every pass (1 January 2027). Both ends move together, at 03, 09, 15 and 21 UTC; in between, a guide nobody
+# changed is the same file, byte for byte.
+STEP = datetime.timedelta(hours=6)
+_zero = datetime.datetime(1970, 1, 1, tzinfo=datetime.timezone.utc)
+lo = _zero + (now - datetime.timedelta(hours=3) - _zero) // STEP * STEP
+hi = lo + datetime.timedelta(hours=45)
 OUT = "_data"
 REPO_RAW = "https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/main/"
 
@@ -736,10 +744,29 @@ for f, ids in sorted(by_file.items()):
             listings["r"][f"{f}/{c}"].append(it)
 
 # 3) the owner's own links ("l:<src>/<id>"), streamed, never kept whole
+#    EACH LINK IS READ EVERY THREE HOURS, NOT AT EVERY BUILD: the build follows every pass now, two an hour, and nine files
+#    on other people's servers are not asked for that often. In between its guides stay as they were last published (the
+#    workflow brings that branch to _published), and so they do when a link does not answer or comes back with less than
+#    half of what it had: before, one link down for one build left all its channels empty until the next.
+PUBLISHED, LINKS_EVERY = "_published", 3 * 3600 - 900
 by_src = {}
 for full in want["l"]:
     src_name, cid = full.split("/", 1)
     by_src.setdefault(src_name, set()).add(cid)
+try:
+    links_at = {k: int(v) for k, v in json.load(open(f"{PUBLISHED}/links.json", encoding="utf-8")).items()}
+except (OSError, ValueError, AttributeError, TypeError):
+    links_at = {}
+
+
+def published(full):
+    """link guide <full> as it was last published, cut to this build's window; None when it was not published"""
+    try:
+        with open(f"{PUBLISHED}/epg/l/{safe(full)}.json", encoding="utf-8") as fh:
+            rows = json.load(fh)["epg_listings"]
+        return [r for r in rows if int(r["stop_timestamp"]) >= int(lo.timestamp()) and int(r["start_timestamp"]) <= int(hi.timestamp())]
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
 
 
 def programmes_from(url):
@@ -763,7 +790,16 @@ for src_name, ids in sorted(by_src.items()):
     url = OWNER_LINKS.get(src_name)
     if not url:
         continue
-    got = 0
+    kept = {c: published(f"{src_name}/{c}") for c in ids}
+    had = sum(len(v) for v in kept.values() if v)
+    age = int(now.timestamp()) - links_at.get(src_name, 0)
+    # (a spare guide of the second look that no channel took is not published: it is no reason to read the link again)
+    if 0 <= age < LINKS_EVERY and all(v is not None or ("l", f"{src_name}/{c}") in extra for c, v in kept.items()):
+        for c, v in kept.items():
+            listings["l"][f"{src_name}/{c}"] = v or []
+        print(f"owner link {src_name}: read {age // 60} minutes ago, {had} programmes as published")
+        continue
+    got, why = 0, ""
     try:
         for m in programmes_from(url):
             a = m.group(1)
@@ -778,8 +814,17 @@ for src_name, ids in sorted(by_src.items()):
                 it = item(c, st.group(1), sp.group(1), t and t.group(1), d and d.group(1))
                 if it:
                     listings["l"][f"{src_name}/{c}"].append(it); got += 1
-    except Exception as exc:  # noqa: BLE001 - one link down: its channels wait for the next run
+    except Exception as exc:  # noqa: BLE001 - one link down: its channels keep what they have
+        why = str(exc) or type(exc).__name__
         print(f"owner link {src_name} not read this run: {exc}", file=sys.stderr)
+    if had and (why or got < had / 2):
+        for c, v in kept.items():
+            if v:
+                listings["l"][f"{src_name}/{c}"] = v
+        print(f"owner link {src_name}: {why or f'only {got} programmes'}, so its {had} programmes stay as published; asked again at the next build")
+        continue
+    if not why:
+        links_at[src_name] = int(now.timestamp())
     print(f"owner link {src_name}: {got} programmes for {len(ids)} channel(s)")
 
 # 3b) "e:" ids (non-Arabic channels such as TSN) wait for an approved public source: this repository's
@@ -816,7 +861,9 @@ def hours(sp):
 
 def titles(sp):
     if sp not in _titles:
-        _titles[sp] = {base64.b64decode(i["title"]).decode("utf-8", "replace") for i in listings[sp[0]].get(sp[1], ())}
+        # (from three hours back to thirty-six ahead, whatever the files' own window is: what decides whose guide it is)
+        _titles[sp] = {base64.b64decode(i["title"]).decode("utf-8", "replace") for i in listings[sp[0]].get(sp[1], ())
+                       if int(i["stop_timestamp"]) >= _t0 - 3 * 3600 and int(i["start_timestamp"]) <= _t0 + 36 * 3600}
     return _titles[sp]
 
 
@@ -951,6 +998,7 @@ for name, mp in maps.items():
     os.makedirs(f"{OUT}/map/{name}", exist_ok=True)
     for shard, d in mp.items():
         json.dump(d, open(f"{OUT}/map/{name}/{shard}.json", "w"), separators=(",", ":"))
+json.dump(dict(sorted(links_at.items())), open(f"{OUT}/links.json", "w"))
 os.makedirs("xtream/epg", exist_ok=True)
 for old in glob.glob("xtream/epg/*.json"):
     os.remove(old)
