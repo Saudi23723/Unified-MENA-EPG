@@ -24,11 +24,6 @@
     <display-name lang="en">Hub Premier 6</display-name>
     <icon src="https://poster.starhubgo.com/Linear_Channels2/226_1920x1080_HTV.png?w=272" />
   </channel>
-  <programme start="20261231090000 +0000" stop="20261231093000 +0000" channel="HubPremier1.sg">
-    <title lang="en">MATCH HIGHLIGHTS 26/27 MW18 Fulham v Arsenal</title>
-    <desc lang="en">Each Premier League game from the 2026/27 season condensed into an individual 26-minute highlights show.</desc>
-    <category lang="en">Sport</category>
-  </programme>
   <programme start="20261231093000 +0000" stop="20261231100000 +0000" channel="HubPremier1.sg">
     <title lang="en">MATCH HIGHLIGHTS 26/27 MW18 Crystal Palace v Bournemouth</title>
     <desc lang="en">Each Premier League game from the 2026/27 season condensed into an individual 26-minute highlights show.</desc>
@@ -737,6 +732,11 @@
   <programme start="20270104083000 +0000" stop="20270104093000 +0000" channel="HubPremier1.sg">
     <title lang="en">THE WEEKEND WRAP - SUN 03 JAN</title>
     <desc lang="en">The Weekend Wrap features insightful debate and expert analysis from the Premier League Live pundits around the weekend's fixtures.</desc>
+    <category lang="en">Sport</category>
+  </programme>
+  <programme start="20270104093000 +0000" stop="20270104100000 +0000" channel="HubPremier1.sg">
+    <title lang="en">THE BIG INTERVIEW</title>
+    <desc lang="en">Ashley Cole reflects on a glittering career that saw him lift two Premier League titles at Arsenal and another at Chelsea. He explains how studying elite attackers helped him become one of the world's best left-backs. Having since taken coaching roles at both Chelsea and Everton, Cole talks about how he dreams of becoming a manager in the English top flight.</desc>
     <category lang="en">Sport</category>
   </programme>
   <programme start="20261231080000 +0000" stop="20261231100000 +0000" channel="HubPremier2.sg">
