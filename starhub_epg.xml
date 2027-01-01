@@ -24,11 +24,6 @@
     <display-name lang="en">Hub Premier 6</display-name>
     <icon src="https://poster.starhubgo.com/Linear_Channels2/226_1920x1080_HTV.png?w=272" />
   </channel>
-  <programme start="20261231210000 +0000" stop="20261231220000 +0000" channel="HubPremier1.sg">
-    <title lang="en">THE CATCH-UP SHOW</title>
-    <desc lang="en">The Catch-Up Show is your chance to relive the 'best bits'  from across the Premier League week with a compilation of all PLP content and programming.</desc>
-    <category lang="en">Sport</category>
-  </programme>
   <programme start="20261231220000 +0000" stop="20261231223000 +0000" channel="HubPremier1.sg">
     <title lang="en">MATCH HIGHLIGHTS 26/27 MW18 Aston Villa v Liverpool</title>
     <desc lang="en">Each Premier League game from the 2026/27 season condensed into an individual 26-minute highlights show.</desc>
@@ -729,9 +724,9 @@
     <desc lang="en">The Weekend Wrap features insightful debate and expert analysis from the Premier League Live pundits around the weekend's fixtures.</desc>
     <category lang="en">Sport</category>
   </programme>
-  <programme start="20261231200000 +0000" stop="20261231220000 +0000" channel="HubPremier2.sg">
-    <title lang="en">Newcastle United vs Nottingham Forest (MW18)</title>
-    <desc lang="en">Premier League 2026/27 · Newcastle have lost nine Premier League home games in 2026, eight of them by a single goal. Defeat against Nottingham Forest would see them lose 10 home league games in a calendar year for the first time since 1957.</desc>
+  <programme start="20270104220000 +0000" stop="20270104230000 +0000" channel="HubPremier1.sg">
+    <title lang="en">GENERATION xG - MON 04 JAN</title>
+    <desc lang="en">A deep dive into the tactical trends and statistical insights of modern football, with input from players, managers and data experts.</desc>
     <category lang="en">Sport</category>
   </programme>
   <programme start="20261231220000 +0000" stop="20270101000000 +0000" channel="HubPremier2.sg">
@@ -991,7 +986,7 @@
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
-  <programme start="20261231160000 +0000" stop="20261231220000 +0000" channel="HubPremier3.sg">
+  <programme start="20270104220000 +0000" stop="20270105040000 +0000" channel="HubPremier2.sg">
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
@@ -1064,7 +1059,7 @@
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
-  <programme start="20261231160000 +0000" stop="20261231220000 +0000" channel="HubPremier4.sg">
+  <programme start="20270104220000 +0000" stop="20270105040000 +0000" channel="HubPremier3.sg">
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
@@ -1141,7 +1136,7 @@
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
-  <programme start="20261231160000 +0000" stop="20261231220000 +0000" channel="HubPremier5.sg">
+  <programme start="20270104220000 +0000" stop="20270105040000 +0000" channel="HubPremier4.sg">
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
@@ -1218,7 +1213,7 @@
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
-  <programme start="20261231160000 +0000" stop="20261231220000 +0000" channel="HubPremier6.sg">
+  <programme start="20270104220000 +0000" stop="20270105040000 +0000" channel="HubPremier5.sg">
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
@@ -1292,6 +1287,10 @@
     <category lang="en">Sport</category>
   </programme>
   <programme start="20270104160000 +0000" stop="20270104220000 +0000" channel="HubPremier6.sg">
+    <title lang="en">End of Transmission</title>
+    <category lang="en">Sport</category>
+  </programme>
+  <programme start="20270104220000 +0000" stop="20270105040000 +0000" channel="HubPremier6.sg">
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
   </programme>
