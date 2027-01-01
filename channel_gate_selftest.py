@@ -3147,8 +3147,21 @@ def gate_the_second_board_keeps_the_readers_order() -> None:
         # measured rows: a studio show about the game is not the game.
         event("MLB", "Braves vs Phillies - Extended Highlights", 14, []),
     ]
-    kept = board.in_the_readers_order(
-        [one for one in offered if board.wanted(one)])
+    # THE TIMETABLE IS THIS GATE'S OWN. An F1 row is held to the series'
+    # session times, and those were read here from f1_schedule.json, which
+    # carries this year's weekends and the next. At midnight UTC on
+    # 1 January 2027 the 2026 season left that file, the Italian GP above
+    # stood near no session any more — a replay, by the board's own rule —
+    # and this gate, which names no screen, stopped EVERY screen for a day:
+    # matches, news, weather and prayer times. Nothing was wrong with any
+    # of them. A rule is tried on dates of its own, never on the season's.
+    season = board._F1_SESSIONS
+    board._F1_SESSIONS = [datetime(2026, 9, 4, 13, 0, tzinfo=timezone.utc)]
+    try:
+        kept = board.in_the_readers_order(
+            [one for one in offered if board.wanted(one)])
+    finally:
+        board._F1_SESSIONS = season
 
     # A DAY IS READ DOWN THE CLOCK. It sorted by sport first, and a
     # reader photographed the result: 03:30, 07:00, 17:00, 10:30, 18:00,
