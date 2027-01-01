@@ -24,11 +24,6 @@
     <display-name lang="en">Hub Premier 6</display-name>
     <icon src="https://poster.starhubgo.com/Linear_Channels2/226_1920x1080_HTV.png?w=272" />
   </channel>
-  <programme start="20261230233000 +0000" stop="20261231000000 +0000" channel="HubPremier1.sg">
-    <title lang="en">PL STORIES</title>
-    <desc lang="en">As Sol Campbell becomes one of the newest inductees into the Premier League Hall of Fame, we celebrate the remarkable career of one of England's greatest ever defenders. With 503 Premier League appearances and two league titles, including Arsenal?s histor</desc>
-    <category lang="en">Sport</category>
-  </programme>
   <programme start="20261231000000 +0000" stop="20261231003000 +0000" channel="HubPremier1.sg">
     <title lang="en">MATCH HIGHLIGHTS 26/27 MW18 Tottenham Hotspur v Brighton and Hove Albion</title>
     <desc lang="en">Each Premier League game from the 2026/27 season condensed into an individual 26-minute highlights show.</desc>
@@ -739,6 +734,11 @@
     <desc lang="en">Each Premier League game from the 2026/27 season condensed into an individual 26-minute highlights show.</desc>
     <category lang="en">Sport</category>
   </programme>
+  <programme start="20270104000000 +0000" stop="20270104010000 +0000" channel="HubPremier1.sg">
+    <title lang="en">THE WEEKEND WRAP - SUN 03 JAN</title>
+    <desc lang="en">The Weekend Wrap features insightful debate and expert analysis from the Premier League Live pundits around the weekend's fixtures.</desc>
+    <category lang="en">Sport</category>
+  </programme>
   <programme start="20261230220000 +0000" stop="20261231020000 +0000" channel="HubPremier2.sg">
     <title lang="en">End of Transmission</title>
     <category lang="en">Sport</category>
@@ -1004,6 +1004,11 @@
   <programme start="20270103220000 +0000" stop="20270104000000 +0000" channel="HubPremier2.sg">
     <title lang="en">Bournemouth vs Aston Villa (MW19)</title>
     <desc lang="en">Premier League 2026/27 · Bournemouth are winless in their last seven Premier League games against Aston Villa (D3 L4), having won four of their first five against the Villans (L1).</desc>
+    <category lang="en">Sport</category>
+  </programme>
+  <programme start="20270104000000 +0000" stop="20270104020000 +0000" channel="HubPremier2.sg">
+    <title lang="en">Manchester City vs Tottenham Hotspur (MW19)</title>
+    <desc lang="en">Premier League 2026/27 · Man City have won just four of their last 14 Premier League games against Spurs (D3 L7), their lowest win rate against any opponent since the start of 2019-20 (29%).</desc>
     <category lang="en">Sport</category>
   </programme>
   <programme start="20261230221500 +0000" stop="20261231040000 +0000" channel="HubPremier3.sg">
