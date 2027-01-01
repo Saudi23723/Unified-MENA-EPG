@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-31T23:54:43.596Z",
+  "updated_at": "2027-01-01T23:34:20.291Z",
   "source": "Open-Meteo",
   "cities": [
     {
@@ -7,70 +7,70 @@
       "country": "الأردن",
       "latitude": 31.9454,
       "longitude": 35.9284,
-      "temperature_c": 4.7,
-      "humidity": 88,
-      "wind_speed": 5.9,
+      "temperature_c": 7.0,
+      "humidity": 61,
+      "wind_speed": 1.9,
       "rain_chance": 0,
-      "condition": "صافٍ",
-      "weather_code": 0,
-      "observed_at": "2027-01-01T02:45",
-      "feels_c": 2.1,
+      "condition": "صافٍ غالباً",
+      "weather_code": 1,
+      "observed_at": "2027-01-02T02:30",
+      "feels_c": 4.6,
       "utc_offset": 10800,
       "days": [
         {
-          "date": "2027-01-01",
-          "code": 2,
-          "max": 13.1,
-          "min": 3.2,
-          "rain": 0
-        },
-        {
           "date": "2027-01-02",
           "code": 3,
-          "max": 12.6,
-          "min": 5.2,
+          "max": 12.9,
+          "min": 5.3,
           "rain": 0
         },
         {
           "date": "2027-01-03",
-          "code": 3,
-          "max": 12.7,
-          "min": 3.6,
+          "code": 2,
+          "max": 13.0,
+          "min": 3.7,
           "rain": 0
         },
         {
           "date": "2027-01-04",
-          "code": 1,
+          "code": 0,
           "max": 14.7,
-          "min": 4.7,
+          "min": 4.1,
           "rain": 0
         },
         {
           "date": "2027-01-05",
-          "code": 1,
-          "max": 16.0,
+          "code": 0,
+          "max": 14.8,
           "min": 6.0,
           "rain": 0
         },
         {
           "date": "2027-01-06",
-          "code": 63,
-          "max": 14.8,
-          "min": 4.5,
-          "rain": 25
+          "code": 61,
+          "max": 15.9,
+          "min": 4.4,
+          "rain": 27
         },
         {
           "date": "2027-01-07",
+          "code": 80,
+          "max": 8.8,
+          "min": 4.4,
+          "rain": 33
+        },
+        {
+          "date": "2027-01-08",
           "code": 61,
-          "max": 8.0,
-          "min": 5.1,
-          "rain": 26
+          "max": 9.7,
+          "min": 5.8,
+          "rain": 58
         }
       ],
-      "today_max": 13.1,
-      "today_min": 3.2,
+      "today_max": 12.9,
+      "today_min": 5.3,
       "sunrise": "07:36",
-      "sunset": "17:42",
+      "sunset": "17:43",
       "uv": 4
     },
     {
@@ -79,67 +79,67 @@
       "latitude": 29.532,
       "longitude": 35.006,
       "temperature_c": 14.6,
-      "humidity": 73,
-      "wind_speed": 8.2,
+      "humidity": 68,
+      "wind_speed": 6.8,
       "rain_chance": 0,
       "condition": "صافٍ",
       "weather_code": 0,
-      "observed_at": "2027-01-01T02:45",
-      "feels_c": 13.3,
+      "observed_at": "2027-01-02T02:30",
+      "feels_c": 13.2,
       "utc_offset": 10800,
       "days": [
         {
-          "date": "2027-01-01",
-          "code": 0,
-          "max": 20.3,
-          "min": 13.4,
-          "rain": 0
-        },
-        {
           "date": "2027-01-02",
-          "code": 3,
-          "max": 23.1,
-          "min": 13.8,
+          "code": 0,
+          "max": 23.4,
+          "min": 13.7,
           "rain": 0
         },
         {
           "date": "2027-01-03",
           "code": 0,
-          "max": 23.7,
-          "min": 14.3,
+          "max": 23.9,
+          "min": 13.8,
           "rain": 0
         },
         {
           "date": "2027-01-04",
           "code": 0,
-          "max": 23.3,
-          "min": 13.6,
+          "max": 22.5,
+          "min": 13.1,
           "rain": 0
         },
         {
           "date": "2027-01-05",
           "code": 0,
-          "max": 22.9,
-          "min": 13.7,
+          "max": 23.8,
+          "min": 13.6,
           "rain": 0
         },
         {
           "date": "2027-01-06",
-          "code": 3,
-          "max": 21.6,
-          "min": 13.4,
-          "rain": 2
+          "code": 2,
+          "max": 22.7,
+          "min": 14.9,
+          "rain": 0
         },
         {
           "date": "2027-01-07",
+          "code": 2,
+          "max": 18.0,
+          "min": 11.0,
+          "rain": 3
+        },
+        {
+          "date": "2027-01-08",
           "code": 3,
-          "max": 18.3,
-          "min": 11.9,
-          "rain": 11
+          "max": 20.4,
+          "min": 12.4,
+          "rain": 21
         }
       ],
-      "today_max": 20.3,
-      "today_min": 13.4,
+      "today_max": 23.4,
+      "today_min": 13.7,
       "sunrise": "07:34",
       "sunset": "17:52",
       "uv": 4
@@ -149,212 +149,212 @@
       "country": "الإمارات",
       "latitude": 24.4539,
       "longitude": 54.3773,
-      "temperature_c": 19.4,
-      "humidity": 75,
-      "wind_speed": 9.4,
-      "rain_chance": 1,
-      "condition": "غائم",
-      "weather_code": 3,
-      "observed_at": "2027-01-01T03:45",
-      "feels_c": 19.7,
+      "temperature_c": 18.8,
+      "humidity": 64,
+      "wind_speed": 23.8,
+      "rain_chance": 0,
+      "condition": "صافٍ",
+      "weather_code": 0,
+      "observed_at": "2027-01-02T03:30",
+      "feels_c": 15.9,
       "utc_offset": 14400,
       "days": [
         {
-          "date": "2027-01-01",
-          "code": 53,
-          "max": 21.7,
-          "min": 18.8,
-          "rain": 92
-        },
-        {
           "date": "2027-01-02",
-          "code": 1,
-          "max": 21.0,
-          "min": 18.3,
-          "rain": 3
+          "code": 2,
+          "max": 21.4,
+          "min": 18.4,
+          "rain": 0
         },
         {
           "date": "2027-01-03",
           "code": 3,
           "max": 22.3,
-          "min": 17.7,
+          "min": 18.0,
           "rain": 0
         },
         {
           "date": "2027-01-04",
           "code": 3,
-          "max": 23.8,
-          "min": 14.8,
-          "rain": 2
+          "max": 23.6,
+          "min": 14.4,
+          "rain": 0
         },
         {
           "date": "2027-01-05",
-          "code": 3,
-          "max": 24.3,
-          "min": 15.7,
-          "rain": 6
+          "code": 80,
+          "max": 22.7,
+          "min": 15.8,
+          "rain": 27
         },
         {
           "date": "2027-01-06",
-          "code": 45,
-          "max": 23.0,
-          "min": 15.2,
-          "rain": 12
+          "code": 0,
+          "max": 22.8,
+          "min": 15.1,
+          "rain": 0
         },
         {
           "date": "2027-01-07",
-          "code": 0,
-          "max": 23.8,
-          "min": 15.4,
+          "code": 45,
+          "max": 24.9,
+          "min": 15.2,
           "rain": 0
+        },
+        {
+          "date": "2027-01-08",
+          "code": 3,
+          "max": 27.4,
+          "min": 17.2,
+          "rain": 19
         }
       ],
-      "today_max": 21.7,
-      "today_min": 18.8,
+      "today_max": 21.4,
+      "today_min": 18.4,
       "sunrise": "07:06",
-      "sunset": "17:45",
-      "uv": 1
+      "sunset": "17:46",
+      "uv": 5
     },
     {
       "city": "دبي",
       "country": "الإمارات",
       "latitude": 25.2048,
       "longitude": 55.2708,
-      "temperature_c": 21.3,
-      "humidity": 71,
-      "wind_speed": 6.3,
-      "rain_chance": 15,
+      "temperature_c": 20.3,
+      "humidity": 59,
+      "wind_speed": 29.3,
+      "rain_chance": 0,
       "condition": "صافٍ",
       "weather_code": 0,
-      "observed_at": "2027-01-01T03:45",
-      "feels_c": 22.4,
+      "observed_at": "2027-01-02T03:30",
+      "feels_c": 16.6,
       "utc_offset": 14400,
       "days": [
         {
-          "date": "2027-01-01",
-          "code": 0,
-          "max": 22.3,
-          "min": 20.4,
-          "rain": 85
-        },
-        {
           "date": "2027-01-02",
           "code": 0,
-          "max": 21.0,
-          "min": 19.8,
-          "rain": 28
+          "max": 21.1,
+          "min": 19.7,
+          "rain": 13
         },
         {
           "date": "2027-01-03",
           "code": 0,
-          "max": 23.1,
-          "min": 16.3,
+          "max": 23.4,
+          "min": 15.3,
           "rain": 0
         },
         {
           "date": "2027-01-04",
           "code": 0,
-          "max": 24.6,
-          "min": 18.0,
-          "rain": 1
+          "max": 25.4,
+          "min": 16.4,
+          "rain": 5
         },
         {
           "date": "2027-01-05",
-          "code": 1,
-          "max": 22.5,
-          "min": 19.3,
-          "rain": 8
+          "code": 0,
+          "max": 22.3,
+          "min": 19.1,
+          "rain": 4
         },
         {
           "date": "2027-01-06",
           "code": 2,
-          "max": 23.6,
-          "min": 16.7,
-          "rain": 3
+          "max": 23.2,
+          "min": 19.6,
+          "rain": 15
         },
         {
           "date": "2027-01-07",
-          "code": 3,
-          "max": 25.4,
-          "min": 15.5,
-          "rain": 1
+          "code": 2,
+          "max": 25.7,
+          "min": 15.7,
+          "rain": 0
+        },
+        {
+          "date": "2027-01-08",
+          "code": 51,
+          "max": 27.5,
+          "min": 18.6,
+          "rain": 15
         }
       ],
-      "today_max": 22.3,
-      "today_min": 20.4,
+      "today_max": 21.1,
+      "today_min": 19.7,
       "sunrise": "07:04",
       "sunset": "17:40",
-      "uv": 0
+      "uv": 5
     },
     {
       "city": "لندن",
       "country": "بريطانيا",
       "latitude": 51.5074,
       "longitude": -0.1278,
-      "temperature_c": 4.5,
-      "humidity": 73,
-      "wind_speed": 13.3,
-      "rain_chance": 0,
-      "condition": "غائم جزئياً",
-      "weather_code": 2,
-      "observed_at": "2026-12-31T23:45",
-      "feels_c": 0.4,
+      "temperature_c": 2.3,
+      "humidity": 84,
+      "wind_speed": 11.9,
+      "rain_chance": 1,
+      "condition": "صافٍ غالباً",
+      "weather_code": 1,
+      "observed_at": "2027-01-01T23:30",
+      "feels_c": -1.6,
       "utc_offset": 0,
       "days": [
         {
-          "date": "2026-12-31",
-          "code": 53,
-          "max": 7.0,
-          "min": 3.8,
-          "rain": 40
-        },
-        {
           "date": "2027-01-01",
           "code": 63,
-          "max": 4.5,
+          "max": 4.7,
           "min": 2.3,
           "rain": 100
         },
         {
           "date": "2027-01-02",
           "code": 3,
-          "max": 4.9,
-          "min": 1.9,
-          "rain": 0
+          "max": 5.0,
+          "min": 1.5,
+          "rain": 6
         },
         {
           "date": "2027-01-03",
-          "code": 55,
-          "max": 4.7,
-          "min": -0.6,
-          "rain": 37
+          "code": 71,
+          "max": 3.4,
+          "min": -0.5,
+          "rain": 65
         },
         {
           "date": "2027-01-04",
           "code": 3,
-          "max": 4.5,
-          "min": 1.5,
+          "max": 5.0,
+          "min": 2.8,
           "rain": 13
         },
         {
           "date": "2027-01-05",
-          "code": 55,
-          "max": 8.7,
-          "min": 1.9,
-          "rain": 44
+          "code": 53,
+          "max": 8.9,
+          "min": 3.8,
+          "rain": 41
         },
         {
           "date": "2027-01-06",
+          "code": 53,
+          "max": 12.0,
+          "min": 7.5,
+          "rain": 43
+        },
+        {
+          "date": "2027-01-07",
           "code": 3,
-          "max": 7.8,
-          "min": 6.4,
-          "rain": 30
+          "max": 8.2,
+          "min": 4.8,
+          "rain": 33
         }
       ],
-      "today_max": 7.0,
-      "today_min": 3.8,
+      "today_max": 4.7,
+      "today_min": 2.3,
       "sunrise": "08:06",
-      "sunset": "16:00",
+      "sunset": "16:01",
       "uv": 0
     },
     {
@@ -362,70 +362,70 @@
       "country": "بريطانيا",
       "latitude": 53.4808,
       "longitude": -2.2426,
-      "temperature_c": 4.2,
-      "humidity": 89,
-      "wind_speed": 7.9,
-      "rain_chance": 99,
-      "condition": "رذاذ خفيف",
-      "weather_code": 51,
-      "observed_at": "2026-12-31T23:45",
-      "feels_c": 1.3,
+      "temperature_c": 2.9,
+      "humidity": 93,
+      "wind_speed": 6.8,
+      "rain_chance": 5,
+      "condition": "صافٍ",
+      "weather_code": 0,
+      "observed_at": "2027-01-01T23:30",
+      "feels_c": 0.1,
       "utc_offset": 0,
       "days": [
         {
-          "date": "2026-12-31",
-          "code": 55,
-          "max": 5.5,
-          "min": 3.2,
-          "rain": 100
-        },
-        {
           "date": "2027-01-01",
           "code": 53,
-          "max": 4.1,
-          "min": 1.5,
-          "rain": 96
+          "max": 3.5,
+          "min": 1.2,
+          "rain": 98
         },
         {
           "date": "2027-01-02",
-          "code": 51,
-          "max": 5.0,
-          "min": -0.6,
-          "rain": 8
+          "code": 3,
+          "max": 2.6,
+          "min": -1.6,
+          "rain": 2
         },
         {
           "date": "2027-01-03",
-          "code": 73,
-          "max": 3.6,
-          "min": -1.3,
-          "rain": 76
+          "code": 75,
+          "max": 2.7,
+          "min": -1.5,
+          "rain": 100
         },
         {
           "date": "2027-01-04",
           "code": 3,
-          "max": 2.9,
-          "min": -1.7,
-          "rain": 63
+          "max": 3.8,
+          "min": -0.4,
+          "rain": 56
         },
         {
           "date": "2027-01-05",
           "code": 61,
-          "max": 7.6,
-          "min": 1.7,
-          "rain": 65
+          "max": 8.3,
+          "min": 3.8,
+          "rain": 67
         },
         {
           "date": "2027-01-06",
+          "code": 61,
+          "max": 10.1,
+          "min": 6.5,
+          "rain": 46
+        },
+        {
+          "date": "2027-01-07",
           "code": 51,
-          "max": 8.1,
-          "min": 5.6,
-          "rain": 62
+          "max": 7.1,
+          "min": 4.4,
+          "rain": 67
         }
       ],
-      "today_max": 5.5,
-      "today_min": 3.2,
+      "today_max": 3.5,
+      "today_min": 1.2,
       "sunrise": "08:24",
-      "sunset": "15:58",
+      "sunset": "15:59",
       "uv": 0
     },
     {
@@ -433,70 +433,70 @@
       "country": "أمريكا",
       "latitude": 40.7128,
       "longitude": -74.006,
-      "temperature_c": 2.9,
-      "humidity": 51,
-      "wind_speed": 9.0,
+      "temperature_c": 2.5,
+      "humidity": 56,
+      "wind_speed": 5.2,
       "rain_chance": 0,
       "condition": "صافٍ",
       "weather_code": 0,
-      "observed_at": "2026-12-31T18:45",
-      "feels_c": -1.4,
+      "observed_at": "2027-01-01T18:30",
+      "feels_c": -1.1,
       "utc_offset": -18000,
       "days": [
         {
-          "date": "2026-12-31",
-          "code": 3,
-          "max": 8.4,
-          "min": -0.9,
-          "rain": 0
-        },
-        {
           "date": "2027-01-01",
           "code": 3,
-          "max": 6.3,
-          "min": -0.5,
-          "rain": 2
+          "max": 6.7,
+          "min": -1.5,
+          "rain": 3
         },
         {
           "date": "2027-01-02",
           "code": 51,
-          "max": 5.0,
-          "min": 0.6,
-          "rain": 61
+          "max": 3.3,
+          "min": -0.8,
+          "rain": 16
         },
         {
           "date": "2027-01-03",
           "code": 0,
-          "max": 6.0,
-          "min": 0.2,
-          "rain": 0
+          "max": 5.0,
+          "min": -2.1,
+          "rain": 1
         },
         {
           "date": "2027-01-04",
-          "code": 3,
-          "max": 6.3,
-          "min": 0.7,
+          "code": 0,
+          "max": 6.9,
+          "min": 0.4,
           "rain": 0
         },
         {
           "date": "2027-01-05",
           "code": 3,
-          "max": 7.5,
-          "min": 2.7,
-          "rain": 3
+          "max": 6.9,
+          "min": 1.7,
+          "rain": 0
         },
         {
           "date": "2027-01-06",
           "code": 3,
-          "max": 7.9,
-          "min": 4.4,
-          "rain": 29
+          "max": 7.3,
+          "min": 3.1,
+          "rain": 19
+        },
+        {
+          "date": "2027-01-07",
+          "code": 3,
+          "max": 8.4,
+          "min": 4.7,
+          "rain": 24
         }
       ],
-      "today_max": 8.4,
-      "today_min": -0.9,
+      "today_max": 6.7,
+      "today_min": -1.5,
       "sunrise": "07:19",
-      "sunset": "16:38",
+      "sunset": "16:39",
       "uv": 2
     },
     {
@@ -504,70 +504,70 @@
       "country": "أمريكا",
       "latitude": 34.0522,
       "longitude": -118.2437,
-      "temperature_c": 15.8,
-      "humidity": 93,
-      "wind_speed": 9.3,
-      "rain_chance": 63,
-      "condition": "غائم",
-      "weather_code": 3,
-      "observed_at": "2026-12-31T15:45",
-      "feels_c": 15.9,
+      "temperature_c": 12.9,
+      "humidity": 92,
+      "wind_speed": 7.1,
+      "rain_chance": 100,
+      "condition": "مطر",
+      "weather_code": 63,
+      "observed_at": "2027-01-01T15:30",
+      "feels_c": 12.3,
       "utc_offset": -28800,
       "days": [
         {
-          "date": "2026-12-31",
-          "code": 65,
-          "max": 16.6,
-          "min": 14.6,
-          "rain": 87
-        },
-        {
           "date": "2027-01-01",
-          "code": 65,
-          "max": 15.6,
-          "min": 9.9,
+          "code": 81,
+          "max": 16.6,
+          "min": 10.8,
           "rain": 100
         },
         {
           "date": "2027-01-02",
-          "code": 3,
-          "max": 17.2,
-          "min": 7.7,
-          "rain": 64
+          "code": 51,
+          "max": 13.4,
+          "min": 6.8,
+          "rain": 17
         },
         {
           "date": "2027-01-03",
-          "code": 51,
-          "max": 16.6,
-          "min": 12.2,
-          "rain": 52
+          "code": 81,
+          "max": 15.3,
+          "min": 6.8,
+          "rain": 74
         },
         {
           "date": "2027-01-04",
-          "code": 51,
-          "max": 17.3,
-          "min": 13.2,
-          "rain": 52
+          "code": 55,
+          "max": 17.7,
+          "min": 12.6,
+          "rain": 64
         },
         {
           "date": "2027-01-05",
           "code": 3,
-          "max": 19.4,
-          "min": 13.7,
-          "rain": 8
+          "max": 18.9,
+          "min": 13.5,
+          "rain": 23
         },
         {
           "date": "2027-01-06",
-          "code": 3,
-          "max": 20.4,
-          "min": 14.3,
-          "rain": 4
+          "code": 0,
+          "max": 20.0,
+          "min": 14.2,
+          "rain": 7
+        },
+        {
+          "date": "2027-01-07",
+          "code": 1,
+          "max": 20.8,
+          "min": 14.5,
+          "rain": 19
         }
       ],
       "today_max": 16.6,
-      "today_min": 14.6,
+      "today_min": 10.8,
       "sunrise": "06:58",
-      "sunset": "16:53",
+      "sunset": "16:54",
       "uv": 1
     },
     {
@@ -575,70 +575,70 @@
       "country": "أمريكا",
       "latitude": 41.8781,
       "longitude": -87.6298,
-      "temperature_c": 1.3,
-      "humidity": 75,
-      "wind_speed": 13.7,
+      "temperature_c": 3.2,
+      "humidity": 86,
+      "wind_speed": 16.8,
       "rain_chance": 0,
-      "condition": "صافٍ",
-      "weather_code": 0,
-      "observed_at": "2026-12-31T17:45",
-      "feels_c": -3.2,
+      "condition": "غائم",
+      "weather_code": 3,
+      "observed_at": "2027-01-01T17:30",
+      "feels_c": -1.2,
       "utc_offset": -21600,
       "days": [
         {
-          "date": "2026-12-31",
-          "code": 3,
-          "max": 5.8,
-          "min": -2.1,
-          "rain": 4
-        },
-        {
           "date": "2027-01-01",
-          "code": 3,
-          "max": 4.9,
-          "min": 0.9,
+          "code": 45,
+          "max": 5.3,
+          "min": 1.2,
           "rain": 1
         },
         {
           "date": "2027-01-02",
           "code": 3,
-          "max": 4.6,
-          "min": -0.2,
+          "max": 3.1,
+          "min": 0.2,
           "rain": 0
         },
         {
           "date": "2027-01-03",
           "code": 3,
-          "max": 5.7,
-          "min": 1.5,
-          "rain": 3
+          "max": 5.8,
+          "min": -0.9,
+          "rain": 1
         },
         {
           "date": "2027-01-04",
-          "code": 61,
-          "max": 8.1,
-          "min": 4.6,
-          "rain": 68
+          "code": 55,
+          "max": 6.3,
+          "min": 3.8,
+          "rain": 66
         },
         {
           "date": "2027-01-05",
           "code": 3,
-          "max": 9.7,
-          "min": 6.9,
+          "max": 7.4,
+          "min": 5.4,
           "rain": 14
         },
         {
           "date": "2027-01-06",
-          "code": 53,
-          "max": 11.0,
-          "min": 7.2,
-          "rain": 12
+          "code": 51,
+          "max": 8.8,
+          "min": 6.4,
+          "rain": 17
+        },
+        {
+          "date": "2027-01-07",
+          "code": 3,
+          "max": 11.4,
+          "min": 8.1,
+          "rain": 4
         }
       ],
-      "today_max": 5.8,
-      "today_min": -2.1,
+      "today_max": 5.3,
+      "today_min": 1.2,
       "sunrise": "07:18",
-      "sunset": "16:29",
+      "sunset": "16:30",
       "uv": 2
     },
     {
@@ -646,139 +646,139 @@
       "country": "أمريكا",
       "latitude": 36.1699,
       "longitude": -115.1398,
-      "temperature_c": 16.4,
-      "humidity": 48,
-      "wind_speed": 18.8,
-      "rain_chance": 8,
+      "temperature_c": 13.8,
+      "humidity": 76,
+      "wind_speed": 10.7,
+      "rain_chance": 42,
       "condition": "غائم",
       "weather_code": 3,
-      "observed_at": "2026-12-31T15:45",
-      "feels_c": 12.5,
+      "observed_at": "2027-01-01T15:30",
+      "feels_c": 12.2,
       "utc_offset": -28800,
       "days": [
         {
-          "date": "2026-12-31",
-          "code": 3,
-          "max": 17.6,
-          "min": 9.6,
-          "rain": 14
-        },
-        {
           "date": "2027-01-01",
-          "code": 65,
-          "max": 16.6,
-          "min": 7.1,
-          "rain": 99
+          "code": 63,
+          "max": 15.3,
+          "min": 8.9,
+          "rain": 100
         },
         {
           "date": "2027-01-02",
-          "code": 3,
-          "max": 12.7,
-          "min": 5.4,
-          "rain": 57
+          "code": 63,
+          "max": 12.8,
+          "min": 4.6,
+          "rain": 56
         },
         {
           "date": "2027-01-03",
           "code": 3,
-          "max": 11.6,
-          "min": 6.7,
-          "rain": 5
+          "max": 13.4,
+          "min": 2.1,
+          "rain": 7
         },
         {
           "date": "2027-01-04",
           "code": 3,
-          "max": 10.2,
-          "min": 9.3,
-          "rain": 8
+          "max": 10.8,
+          "min": 8.8,
+          "rain": 17
         },
         {
           "date": "2027-01-05",
           "code": 3,
-          "max": 12.6,
+          "max": 12.7,
           "min": 8.3,
-          "rain": 1
+          "rain": 3
         },
         {
           "date": "2027-01-06",
+          "code": 3,
+          "max": 14.4,
+          "min": 9.6,
+          "rain": 1
+        },
+        {
+          "date": "2027-01-07",
           "code": 2,
-          "max": 13.9,
-          "min": 9.3,
-          "rain": 0
+          "max": 15.4,
+          "min": 10.2,
+          "rain": 5
         }
       ],
-      "today_max": 17.6,
-      "today_min": 9.6,
+      "today_max": 15.3,
+      "today_min": 8.9,
       "sunrise": "06:51",
-      "sunset": "16:35",
-      "uv": 3
+      "sunset": "16:36",
+      "uv": 2
     },
     {
       "city": "دالاس",
       "country": "أمريكا",
       "latitude": 32.7767,
       "longitude": -96.797,
-      "temperature_c": 15.7,
-      "humidity": 84,
-      "wind_speed": 11.3,
+      "temperature_c": 21.7,
+      "humidity": 69,
+      "wind_speed": 10.6,
       "rain_chance": 0,
-      "condition": "صافٍ غالباً",
-      "weather_code": 1,
-      "observed_at": "2026-12-31T17:45",
-      "feels_c": 15.0,
+      "condition": "صافٍ",
+      "weather_code": 0,
+      "observed_at": "2027-01-01T17:30",
+      "feels_c": 22.1,
       "utc_offset": -21600,
       "days": [
         {
-          "date": "2026-12-31",
-          "code": 45,
-          "max": 17.5,
-          "min": 6.8,
-          "rain": 0
-        },
-        {
           "date": "2027-01-01",
           "code": 3,
-          "max": 21.5,
-          "min": 10.9,
+          "max": 25.8,
+          "min": 12.1,
           "rain": 0
         },
         {
           "date": "2027-01-02",
           "code": 3,
-          "max": 20.5,
-          "min": 13.4,
-          "rain": 3
+          "max": 21.6,
+          "min": 15.3,
+          "rain": 4
         },
         {
           "date": "2027-01-03",
-          "code": 81,
-          "max": 19.0,
-          "min": 14.3,
-          "rain": 92
+          "code": 65,
+          "max": 20.4,
+          "min": 13.7,
+          "rain": 100
         },
         {
           "date": "2027-01-04",
           "code": 3,
-          "max": 21.3,
-          "min": 12.4,
-          "rain": 0
+          "max": 20.4,
+          "min": 11.8,
+          "rain": 1
         },
         {
           "date": "2027-01-05",
-          "code": 3,
-          "max": 19.9,
-          "min": 13.1,
-          "rain": 6
+          "code": 53,
+          "max": 20.7,
+          "min": 14.1,
+          "rain": 8
         },
         {
           "date": "2027-01-06",
-          "code": 55,
-          "max": 19.1,
-          "min": 14.3,
-          "rain": 7
+          "code": 3,
+          "max": 20.6,
+          "min": 12.8,
+          "rain": 8
+        },
+        {
+          "date": "2027-01-07",
+          "code": 2,
+          "max": 22.7,
+          "min": 14.4,
+          "rain": 4
         }
       ],
-      "today_max": 17.5,
-      "today_min": 6.8,
+      "today_max": 25.8,
+      "today_min": 12.1,
       "sunrise": "07:29",
       "sunset": "17:31",
       "uv": 4
@@ -788,71 +788,71 @@
       "country": "أمريكا",
       "latitude": 37.7749,
       "longitude": -122.4194,
-      "temperature_c": 12.7,
-      "humidity": 79,
-      "wind_speed": 6.1,
-      "rain_chance": 1,
+      "temperature_c": 11.3,
+      "humidity": 86,
+      "wind_speed": 8.6,
+      "rain_chance": 2,
       "condition": "غائم",
       "weather_code": 3,
-      "observed_at": "2026-12-31T15:45",
-      "feels_c": 11.5,
+      "observed_at": "2027-01-01T15:30",
+      "feels_c": 9.7,
       "utc_offset": -28800,
       "days": [
         {
-          "date": "2026-12-31",
-          "code": 63,
-          "max": 13.2,
-          "min": 9.3,
-          "rain": 75
-        },
-        {
           "date": "2027-01-01",
           "code": 53,
-          "max": 11.7,
-          "min": 7.2,
-          "rain": 6
+          "max": 11.3,
+          "min": 7.5,
+          "rain": 30
         },
         {
           "date": "2027-01-02",
-          "code": 51,
-          "max": 13.4,
-          "min": 7.2,
-          "rain": 97
+          "code": 61,
+          "max": 11.8,
+          "min": 6.9,
+          "rain": 64
         },
         {
           "date": "2027-01-03",
-          "code": 81,
-          "max": 14.1,
-          "min": 10.9,
-          "rain": 99
+          "code": 63,
+          "max": 13.8,
+          "min": 9.7,
+          "rain": 100
         },
         {
           "date": "2027-01-04",
           "code": 3,
-          "max": 15.2,
-          "min": 11.6,
-          "rain": 56
+          "max": 13.3,
+          "min": 9.8,
+          "rain": 68
         },
         {
           "date": "2027-01-05",
-          "code": 61,
+          "code": 51,
           "max": 15.8,
-          "min": 12.4,
-          "rain": 71
+          "min": 12.6,
+          "rain": 83
         },
         {
           "date": "2027-01-06",
-          "code": 51,
-          "max": 16.3,
-          "min": 15.6,
-          "rain": 67
+          "code": 81,
+          "max": 15.8,
+          "min": 15.0,
+          "rain": 83
+        },
+        {
+          "date": "2027-01-07",
+          "code": 81,
+          "max": 15.9,
+          "min": 12.1,
+          "rain": 83
         }
       ],
-      "today_max": 13.2,
-      "today_min": 9.3,
+      "today_max": 11.3,
+      "today_min": 7.5,
       "sunrise": "07:24",
-      "sunset": "17:00",
-      "uv": 3
+      "sunset": "17:01",
+      "uv": 1
     }
   ]
 }

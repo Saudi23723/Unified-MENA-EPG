@@ -4,13 +4,6 @@
     <display-name lang="ar">الألعاب الكبرى</display-name>
     <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/main/logos/multi_sport.png" />
   </channel>
-  <programme start="20261231080000 +0000" stop="20270101080000 +0000" channel="MultiSport">
-    <title lang="ar">الألعاب الكبرى — لا يوجد حدث</title>
-    <desc lang="ar">الألعاب الكبرى · الخميس 31.12.2026
-
-لا يوجد حدث من الرياضات المتابَعة في هذا اليوم.</desc>
-    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/multi_sport_0.png" />
-  </programme>
   <programme start="20270101080000 +0000" stop="20270102080000 +0000" channel="MultiSport">
     <title lang="ar">الألعاب الكبرى — لا يوجد حدث</title>
     <desc lang="ar">الألعاب الكبرى · الجمعة 01.01.2027
@@ -21,6 +14,13 @@
   <programme start="20270102080000 +0000" stop="20270103080000 +0000" channel="MultiSport">
     <title lang="ar">الألعاب الكبرى — لا يوجد حدث</title>
     <desc lang="ar">الألعاب الكبرى · السبت 02.01.2027
+
+لا يوجد حدث من الرياضات المتابَعة في هذا اليوم.</desc>
+    <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/multi_sport_0.png" />
+  </programme>
+  <programme start="20270103080000 +0000" stop="20270104080000 +0000" channel="MultiSport">
+    <title lang="ar">الألعاب الكبرى — لا يوجد حدث</title>
+    <desc lang="ar">الألعاب الكبرى · الأحد 03.01.2027
 
 لا يوجد حدث من الرياضات المتابَعة في هذا اليوم.</desc>
     <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/hls-segments/boards/multi_sport_0.png" />
