@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-02T18:19:09+00:00",
+  "updated_at": "2027-01-02T18:25:25+00:00",
   "source": "OpenF1",
   "weekends": [
     {
@@ -181,7 +181,7 @@
       "name": "Miami Grand Prix",
       "official": "FORMULA 1 HARD ROCK MIAMI GRAND PRIX 2027",
       "location": "Miami",
-      "country": "United States",
+      "country": "USA",
       "offset": -240,
       "sessions": [
         {
@@ -215,7 +215,7 @@
     {
       "name": "Canadian Grand Prix",
       "official": "FORMULA 1 AWS GRAND PRIX DU CANADA 2027",
-      "location": "Montréal",
+      "location": "Montreal",
       "country": "Canada",
       "offset": -240,
       "sessions": [
@@ -321,7 +321,7 @@
       "name": "British Grand Prix",
       "official": "FORMULA 1 TAG HEUER BRITISH GRAND PRIX 2027",
       "location": "Silverstone",
-      "country": "United Kingdom",
+      "country": "UK",
       "offset": 60,
       "sessions": [
         {
@@ -390,7 +390,7 @@
     {
       "name": "Belgian Grand Prix",
       "official": "FORMULA 1 MSC CRUISES BELGIAN GRAND PRIX 2027",
-      "location": "Spa-Francorchamps",
+      "location": "Spa",
       "country": "Belgium",
       "offset": 120,
       "sessions": [
@@ -636,7 +636,7 @@
       "name": "United States Grand Prix",
       "official": "FORMULA 1 PIRELLI UNITED STATES GRAND PRIX 2027",
       "location": "Austin",
-      "country": "United States",
+      "country": "USA",
       "offset": -300,
       "sessions": [
         {
@@ -703,7 +703,7 @@
       "round": 20
     },
     {
-      "name": "São Paulo Grand Prix",
+      "name": "Brazilian Grand Prix",
       "official": "FORMULA 1 HEINEKEN GRANDE PRÊMIO DE SÃO PAULO 2027",
       "location": "São Paulo",
       "country": "Brazil",
@@ -741,7 +741,7 @@
       "name": "Las Vegas Grand Prix",
       "official": "FORMULA 1 HEINEKEN LAS VEGAS GRAND PRIX 2027",
       "location": "Las Vegas",
-      "country": "United States",
+      "country": "USA",
       "offset": -480,
       "sessions": [
         {
@@ -810,8 +810,8 @@
     {
       "name": "Abu Dhabi Grand Prix",
       "official": "FORMULA 1 ETIHAD AIRWAYS ABU DHABI GRAND PRIX 2027",
-      "location": "Yas Island",
-      "country": "United Arab Emirates",
+      "location": "Abu Dhabi",
+      "country": "UAE",
       "offset": 240,
       "sessions": [
         {
