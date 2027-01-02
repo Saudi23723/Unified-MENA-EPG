@@ -24,11 +24,6 @@
     <display-name lang="en">Hub Premier 6</display-name>
     <icon src="https://poster.starhubgo.com/Linear_Channels2/226_1920x1080_HTV.png?w=272" />
   </channel>
-  <programme start="20270101150000 +0000" stop="20270101153000 +0000" channel="HubPremier1.sg">
-    <title lang="en">FANTASY SHOW - FRI 01 JAN</title>
-    <desc lang="en">Haaland or Ekitike? Saka or Palmer? Cunha or Joao Pedro? Picking your Fantasy team is never easy, but the Fantasy Show is on hand to help FPL Managers with those big decisions.</desc>
-    <category lang="en">Sport</category>
-  </programme>
   <programme start="20270101153000 +0000" stop="20270101163000 +0000" channel="HubPremier1.sg">
     <title lang="en">FANZONE - FRI 01 JAN</title>
     <desc lang="en">This is the show that puts international fans at the heart of the Premier League conversation. We connect with fans from around the world as they share their views on their teams and favourite players.</desc>
@@ -702,6 +697,11 @@
   <programme start="20270105143000 +0000" stop="20270105153000 +0000" channel="HubPremier1.sg">
     <title lang="en">GENERATION xG - MON 04 JAN</title>
     <desc lang="en">A deep dive into the tactical trends and statistical insights of modern football, with input from players, managers and data experts.</desc>
+    <category lang="en">Sport</category>
+  </programme>
+  <programme start="20270105153000 +0000" stop="20270105160000 +0000" channel="HubPremier1.sg">
+    <title lang="en">PL REWIND</title>
+    <desc lang="en">With 5 Premier League titles and 187 goals, Andrew Cole is one of English football's true icons. He recounts his greatest strikes, most memorable partnerships, and relives all the final day drama from his Manchester United years.</desc>
     <category lang="en">Sport</category>
   </programme>
   <programme start="20270101140000 +0000" stop="20270101160000 +0000" channel="HubPremier2.sg">
