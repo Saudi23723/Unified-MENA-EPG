@@ -69,7 +69,7 @@
   "stream_id": 325829,
   "name": "Al Jazeera English",
   "group": "📰 | قنوات الأخبار ",
-  "epg": "a:Playlist.fertequealjazeeraenglishus"
+  "epg": "a:AlJazeeraDocumentary.qa"
  },
  {
   "stream_id": 3283,
@@ -123,7 +123,7 @@
   "stream_id": 325829,
   "name": "Al Jazeera English",
   "group": "📰 | قنوات الأخبار ",
-  "epg": "a:Playlist.fertequealjazeeraenglishus"
+  "epg": "a:AlJazeeraDocumentary.qa"
  },
  {
   "stream_id": 4301,
@@ -207,7 +207,7 @@
   "stream_id": 325846,
   "name": "US: BBC WORLD NEWS",
   "group": "🇺🇲 | USA",
-  "epg": "a:Playlist.fertequebbcworldnewsus"
+  "epg": "a:bbcworldnewsnorthamerica.us"
  },
  {
   "stream_id": 324923,
@@ -255,7 +255,7 @@
   "stream_id": 856507,
   "name": "US: NEWS NATION",
   "group": "🇺🇲 | USA",
-  "epg": "a:Playlist.fertequenewsnationus"
+  "epg": "l:combined/NewsNation.us"
  },
  {
   "stream_id": 324962,
@@ -495,7 +495,7 @@
   "stream_id": 325924,
   "name": "US: USA NETWORK EAST",
   "group": "🇺🇲 | USA",
-  "epg": "a:Playlist.fertequeusanetworkus"
+  "epg": "a:Playlist.US2USANetworkHDus2"
  },
  {
   "stream_id": 325085,
@@ -525,13 +525,13 @@
   "stream_id": 325855,
   "name": "US: DISCOVERY WEST",
   "group": "🇺🇲 | USA",
-  "epg": "a:Playlist.fertequediscoverywestus"
+  "epg": "a:Playlist.iptvepgDiscoveryChannelPacificus"
  },
  {
   "stream_id": 325776,
   "name": "US: DISCOVERY FAMILY",
   "group": "🇺🇲 | USA",
-  "epg": "a:Playlist.fertequediscoveryfamilyus"
+  "epg": "a:Playlist.US2DiscoveryFamilyChannelHDus2"
  },
  {
   "stream_id": 498763,
@@ -555,7 +555,7 @@
   "stream_id": 434017,
   "name": "US: C-SPAN 3",
   "group": "🇺🇲 | USA",
-  "epg": "a:Playlist.fertequecspan3us"
+  "epg": "l:combined/CSPAN3.us"
  },
  {
   "stream_id": 324931,
@@ -567,7 +567,7 @@
   "stream_id": 1782814,
   "name": "US: CBS AL MONTGOMERY/SELMA (WAKA) 4K",
   "group": "🇺🇲 | USA",
-  "epg": "a:Playlist.fertequewakadtus"
+  "epg": "l:combined/CBSWAKA.us"
  },
  {
   "stream_id": 324945,
@@ -11942,37 +11942,37 @@
   "stream_id": 1290361,
   "name": "TNT SPORTS 6 ˢᴰ (VIP)",
   "group": "🏴󠁧󠁢󠁥󠁮󠁧󠁿 | ꜱᴋʏ ꜱᴘᴏʀᴛꜱ & ᴛɴᴛ ˢᴰ",
-  "epg": "a:Playlist.fertequeTNTSports6uk"
+  "epg": "a:tntsports6.uk"
  },
  {
   "stream_id": 1290344,
   "name": "TNT SPORTS 6 ˢᴰ ᴿᴬᵂ (VIP)",
   "group": "🏴󠁧󠁢󠁥󠁮󠁧󠁿 | ꜱᴋʏ ꜱᴘᴏʀᴛꜱ & ᴛɴᴛ ˢᴰ",
-  "epg": "a:Playlist.fertequeTNTSports6uk"
+  "epg": "a:tntsports6.uk"
  },
  {
   "stream_id": 1290360,
   "name": "TNT SPORTS 7 ˢᴰ (VIP)",
   "group": "🏴󠁧󠁢󠁥󠁮󠁧󠁿 | ꜱᴋʏ ꜱᴘᴏʀᴛꜱ & ᴛɴᴛ ˢᴰ",
-  "epg": "a:Playlist.Logo.TNTSports7.uk"
+  "epg": "a:tntsports7.uk"
  },
  {
   "stream_id": 1290343,
   "name": "TNT SPORTS 7 ˢᴰ ᴿᴬᵂ (VIP)",
   "group": "🏴󠁧󠁢󠁥󠁮󠁧󠁿 | ꜱᴋʏ ꜱᴘᴏʀᴛꜱ & ᴛɴᴛ ˢᴰ",
-  "epg": "a:Playlist.Logo.TNTSports7.uk"
+  "epg": "a:tntsports7.uk"
  },
  {
   "stream_id": 1290359,
   "name": "TNT SPORTS 8 ˢᴰ (VIP)",
   "group": "🏴󠁧󠁢󠁥󠁮󠁧󠁿 | ꜱᴋʏ ꜱᴘᴏʀᴛꜱ & ᴛɴᴛ ˢᴰ",
-  "epg": "a:Playlist.fertequeTNTSports8uk"
+  "epg": "a:tntsports8.uk"
  },
  {
   "stream_id": 1290342,
   "name": "TNT SPORTS 8 ˢᴰ ᴿᴬᵂ (VIP)",
   "group": "🏴󠁧󠁢󠁥󠁮󠁧󠁿 | ꜱᴋʏ ꜱᴘᴏʀᴛꜱ & ᴛɴᴛ ˢᴰ",
-  "epg": "a:Playlist.fertequeTNTSports8uk"
+  "epg": "a:tntsports8.uk"
  },
  {
   "stream_id": 1290358,
@@ -42008,7 +42008,7 @@
   "stream_id": 162277,
   "name": "COMEDY CENTRAL",
   "group": "🇬🇧 | UK ᴇɴᴛᴇʀᴛᴀɪɴᴍᴇɴᴛ ",
-  "epg": "a:Playlist.fertequecomedycentraluk"
+  "epg": "a:comedycentral.uk"
  },
  {
   "stream_id": 1527699,

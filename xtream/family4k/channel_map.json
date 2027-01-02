@@ -336,7 +336,7 @@
   "stream_id": 90103,
   "name": "BBC World News",
   "group": "🇺🇲 | USA",
-  "epg": "a:Playlist.fertequebbcworldnewsus"
+  "epg": "a:bbcworldnewsnorthamerica.us"
  },
  {
   "stream_id": 87469,
@@ -798,7 +798,7 @@
   "stream_id": 314137,
   "name": "C SPAN 3 HD",
   "group": "🇺🇲 | USA",
-  "epg": "a:Playlist.fertequecspan3us"
+  "epg": "l:combined/CSPAN3.us"
  },
  {
   "stream_id": 70367,
@@ -874,7 +874,7 @@
   "stream_id": 219755,
   "name": "Fuel TV",
   "group": "🇺🇲 | USA",
-  "epg": "a:Playlist.fertequeFuelTVus"
+  "epg": "a:Playlist.iptvepgFuelTVus"
  },
  {
   "stream_id": 90159,
@@ -1094,7 +1094,7 @@
   "stream_id": 393311,
   "name": "Cinemax West",
   "group": "🇺🇲 | USA",
-  "epg": "a:Playlist.fertequecinemaxwestus"
+  "epg": "a:cinemaxwest.us"
  },
  {
   "stream_id": 393208,
@@ -5714,7 +5714,7 @@
   "stream_id": 313550,
   "name": "CBS Hartford",
   "group": "🇺🇸 | US ʟᴏᴄᴀʟ CBS",
-  "epg": "a:WFSB.us"
+  "epg": "a:Playlist.fertequewfsbdtus"
  },
  {
   "stream_id": 313548,
@@ -6023,7 +6023,7 @@
   "stream_id": 313482,
   "name": "NBC Miami",
   "group": "🇺🇸 | US ʟᴏᴄᴀʟ NBC",
-  "epg": "a:WTVJ.us"
+  "epg": "a:Playlist.fertequewtvjus"
  },
  {
   "stream_id": 313494,
@@ -6083,7 +6083,7 @@
   "stream_id": 313439,
   "name": "NBC San Diego HD",
   "group": "🇺🇸 | US ʟᴏᴄᴀʟ NBC",
-  "epg": "a:Playlist.fertequenbcsandiegous"
+  "epg": "a:Playlist.fertequeknsdus"
  },
  {
   "stream_id": 313515,
@@ -6203,7 +6203,7 @@
   "stream_id": 313599,
   "name": "FOX Hartford",
   "group": "🇺🇸 | US ʟᴏᴄᴀʟ FOX",
-  "epg": "a:WTIC.us"
+  "epg": "a:Playlist.fertequewticdtus"
  },
  {
   "stream_id": 313598,
@@ -6317,7 +6317,7 @@
   "stream_id": 70530,
   "name": "Telemundo Aurora",
   "group": "🇺🇸 | US ʟᴏᴄᴀʟ TELEMUNDO",
-  "epg": "a:telemundowsns.us"
+  "epg": "a:Playlist.fertequewsnsus"
  },
  {
   "stream_id": 313450,
@@ -6329,7 +6329,7 @@
   "stream_id": 313467,
   "name": "Telemundo Chicago",
   "group": "🇺🇸 | US ʟᴏᴄᴀʟ TELEMUNDO",
-  "epg": "a:telemundowsns.us"
+  "epg": "a:Playlist.fertequewsnsus"
  },
  {
   "stream_id": 70539,
@@ -6347,7 +6347,7 @@
   "stream_id": 314160,
   "name": "Telemundo Fresno",
   "group": "🇺🇸 | US ʟᴏᴄᴀʟ TELEMUNDO",
-  "epg": "a:telemundoknso.us"
+  "epg": "a:Playlist.fertequeknsous"
  },
  {
   "stream_id": 314158,
@@ -6389,13 +6389,13 @@
   "stream_id": 70535,
   "name": "Telemundo Pearland",
   "group": "🇺🇸 | US ʟᴏᴄᴀʟ TELEMUNDO",
-  "epg": "a:telemundoktmd.us"
+  "epg": "a:Playlist.fertequektmdus"
  },
  {
   "stream_id": 314156,
   "name": "Telemundo Phoenix",
   "group": "🇺🇸 | US ʟᴏᴄᴀʟ TELEMUNDO",
-  "epg": "a:telemundoktaz.us"
+  "epg": "a:Playlist.fertequektazus"
  },
  {
   "stream_id": 314155,
@@ -6443,7 +6443,7 @@
   "stream_id": 70408,
   "name": "FanDuel TV",
   "group": "🇺🇸 | US ʟᴏᴄᴀʟ",
-  "epg": "a:Playlist.fertequeFanDuelTVus"
+  "epg": "a:Playlist.iptvepgFanDuelTVus"
  },
  {
   "stream_id": 70398,
@@ -7463,7 +7463,7 @@
   "stream_id": 68515,
   "name": "Comedy Central HD",
   "group": "🇬🇧 | ᴜᴋ ᴠᴀʀɪᴇᴛʏ ᴄʜᴀɴɴᴇʟꜱ ",
-  "epg": "a:Playlist.fertequecomedycentraluk"
+  "epg": "a:comedycentral.uk"
  },
  {
   "stream_id": 72722,
@@ -7659,7 +7659,7 @@
   "stream_id": 68495,
   "name": "Love World HD",
   "group": "🇬🇧 | ᴜᴋ ᴠᴀʀɪᴇᴛʏ ᴄʜᴀɴɴᴇʟꜱ ",
-  "epg": "a:Playlist.fertequeloveworlduk"
+  "epg": "a:loveworld.uk"
  },
  {
   "stream_id": 72733,
@@ -7710,7 +7710,7 @@
   "stream_id": 72685,
   "name": "Talking Pictures",
   "group": "🇬🇧 | ᴜᴋ ᴠᴀʀɪᴇᴛʏ ᴄʜᴀɴɴᴇʟꜱ ",
-  "epg": "a:Playlist.fertequetalkingpicturesuk"
+  "epg": "a:talkingpictures.uk"
  },
  {
   "stream_id": 72745,
@@ -7911,7 +7911,7 @@
   "stream_id": 70428,
   "name": "BeIN Sports Xtra HD",
   "group": "🇺🇲 | US ꜱᴘᴏʀᴛꜱ",
-  "epg": "a:Playlist.fertequebeINSportsXtraus"
+  "epg": "a:beinsportsxtra.us"
  },
  {
   "stream_id": 70443,
@@ -8117,7 +8117,7 @@
   "stream_id": 179348,
   "name": "Fubo Sports Network HD",
   "group": "🇺🇲 | US ꜱᴘᴏʀᴛꜱ",
-  "epg": "a:Playlist.fertequefubosportsnetworkus"
+  "epg": "a:FuboSportsNetwork.us"
  },
  {
   "stream_id": 220916,
@@ -9832,7 +9832,7 @@
   "stream_id": 116148,
   "name": "BeIN Sports Xtra HD",
   "group": "🌍 | INTERNATIONAL ꜱᴘᴏʀᴛꜱ",
-  "epg": "a:Playlist.fertequebeINSportsXtraus"
+  "epg": "l:iptvx/bein-sports-xtra-us"
  },
  {
   "stream_id": 930228,
@@ -10024,7 +10024,7 @@
   "stream_id": 116131,
   "name": "Sport Klub HD 1",
   "group": "🌍 | INTERNATIONAL ꜱᴘᴏʀᴛꜱ",
-  "epg": "l:slovenia/SportKlub1.si"
+  "epg": "l:iptvx/sportklub-01-hr"
  },
  {
   "stream_id": 116132,
@@ -10848,7 +10848,7 @@
   "stream_id": 219689,
   "name": "AWE HD",
   "group": "🇺🇲 | US ᴇɴᴛᴇʀᴛᴀɪɴᴍᴇɴᴛ",
-  "epg": "a:Playlist.fertequeaweus"
+  "epg": "l:combined/AWE.us"
  },
  {
   "stream_id": 90083,
@@ -11050,7 +11050,7 @@
   "stream_id": 179194,
   "name": "Crime+ Investigation",
   "group": "🇺🇲 | US ᴅᴏᴄᴜᴍᴇɴᴛᴀʀʏ",
-  "epg": "a:CrimeInvestigation.us"
+  "epg": "a:crimeinvestigation.us"
  },
  {
   "stream_id": 221289,
@@ -11079,7 +11079,7 @@
   "stream_id": 220908,
   "name": "Discovery Family",
   "group": "🇺🇲 | US ᴅᴏᴄᴜᴍᴇɴᴛᴀʀʏ",
-  "epg": "a:Playlist.fertequediscoveryfamilyus"
+  "epg": "a:Playlist.US2DiscoveryFamilyChannelHDus2"
  },
  {
   "stream_id": 220907,
@@ -11096,7 +11096,7 @@
   "stream_id": 87457,
   "name": "History Channel",
   "group": "🇺🇲 | US ᴅᴏᴄᴜᴍᴇɴᴛᴀʀʏ",
-  "epg": "a:historychannel.us"
+  "epg": "a:Playlist.US2HistoryHDus2"
  },
  {
   "stream_id": 389842,
@@ -11143,7 +11143,7 @@
   "stream_id": 90155,
   "name": "FYI HD",
   "group": "🇺🇲 | US ᴅᴏᴄᴜᴍᴇɴᴛᴀʀʏ",
-  "epg": "a:fyi.us"
+  "epg": "a:fyichannel.us"
  },
  {
   "stream_id": 179084,
@@ -13715,7 +13715,7 @@
   "stream_id": 125704,
   "name": "Luxe TV",
   "group": "🇫🇷 | FRANCE",
-  "epg": "a:Playlist.iptvepgLuxeTVfr"
+  "epg": "a:luxetv.fr"
  },
  {
   "stream_id": 70576,
@@ -13811,7 +13811,7 @@
   "stream_id": 654071,
   "name": "InfoSport + HD +",
   "group": "🇫🇷 | FRANCE",
-  "epg": "a:Playlist.iptvepgINFOSPORTfr"
+  "epg": "a:infosportplus.fr"
  },
  {
   "stream_id": 70586,
@@ -13886,7 +13886,7 @@
   "stream_id": 936140,
   "name": "Planète+ Aventure",
   "group": "🇫🇷 | FRANCE",
-  "epg": "a:Playlist.iptvepgPLANETEAVENTUREfr"
+  "epg": "a:planeteadventureexperience.fr"
  },
  {
   "stream_id": 936141,
@@ -14164,7 +14164,7 @@
   "stream_id": 70744,
   "name": "EuroNews HD",
   "group": "🇫🇷 | FRANCE ɴᴇᴡꜱ",
-  "epg": "a:Playlist.FR1Euronewsfr"
+  "epg": "l:combined/Euronews.fr"
  },
  {
   "stream_id": 70640,

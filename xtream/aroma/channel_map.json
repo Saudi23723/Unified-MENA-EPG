@@ -11252,7 +11252,7 @@
   "stream_id": 438016,
   "name": "BEIN SPORTS 1 HEVC",
   "group": "🇫🇷 | FRANCE",
-  "epg": "a:beinsports1.fr"
+  "epg": "a:Playlist.FR1beINSPORTS1fr"
  },
  {
   "stream_id": 438017,
@@ -11270,7 +11270,7 @@
   "stream_id": 438020,
   "name": "RMC SPORT 2 HEVC",
   "group": "🇫🇷 | RMC",
-  "epg": "a:rmcsportlive2.fr"
+  "epg": "l:combined/RMCSport2.fr"
  },
  {
   "stream_id": 438021,
@@ -11742,7 +11742,7 @@
   "stream_id": 438099,
   "name": "EURO NEWS HD",
   "group": "🇫🇷 | FRANCE",
-  "epg": "a:Playlist.FR1Euronewsfr"
+  "epg": "l:combined/Euronews.fr"
  },
  {
   "stream_id": 438100,
@@ -12503,13 +12503,13 @@
   "stream_id": 438229,
   "name": "RMC SPORT 2 4K",
   "group": "🇫🇷 | RMC",
-  "epg": "a:rmcsportlive2.fr"
+  "epg": "l:combined/RMCSport2.fr"
  },
  {
   "stream_id": 438230,
   "name": "RMC SPORT LIVE 2 HD",
   "group": "🇫🇷 | RMC",
-  "epg": "a:rmcsportlive2.fr"
+  "epg": "l:combined/RMCSport2.fr"
  },
  {
   "stream_id": 438231,
@@ -12521,19 +12521,19 @@
   "stream_id": 438232,
   "name": "RMC SPORT 2 HD",
   "group": "🇫🇷 | RMC",
-  "epg": "a:rmcsportlive2.fr"
+  "epg": "l:combined/RMCSport2.fr"
  },
  {
   "stream_id": 438233,
   "name": "RMC SPORT 2 SD",
   "group": "🇫🇷 | RMC",
-  "epg": "a:rmcsportlive2.fr"
+  "epg": "l:combined/RMCSport2.fr"
  },
  {
   "stream_id": 438234,
   "name": "RMC SPORT 2 FHD",
   "group": "🇫🇷 | RMC",
-  "epg": "a:rmcsportlive2.fr"
+  "epg": "l:combined/RMCSport2.fr"
  },
  {
   "stream_id": 438235,
@@ -17121,7 +17121,7 @@
   "stream_id": 581246,
   "name": "TNT Sports 8",
   "group": "🇬🇧 | TNT ꜱᴘᴏʀᴛꜱ",
-  "epg": "a:Playlist.fertequeTNTSports8uk"
+  "epg": "a:tntsports8.uk"
  },
  {
   "stream_id": 581247,
@@ -17441,7 +17441,7 @@
   "stream_id": 581303,
   "name": "Comedy Central",
   "group": "🏴󠁧󠁢󠁥󠁮󠁧󠁿 | ꜱᴋʏ ꜱᴘᴏʀᴛꜱ 🔺 ᴛɴᴛ",
-  "epg": "a:Playlist.fertequecomedycentraluk"
+  "epg": "a:comedycentral.uk"
  },
  {
   "stream_id": 581304,
@@ -17690,7 +17690,7 @@
   "stream_id": 581346,
   "name": "Talking Pictures TV",
   "group": "🏴󠁧󠁢󠁥󠁮󠁧󠁿 | ꜱᴋʏ ꜱᴘᴏʀᴛꜱ 🔺 ᴛɴᴛ",
-  "epg": "a:Playlist.fertequetalkingpicturesuk"
+  "epg": "a:talkingpictures.uk"
  },
  {
   "stream_id": 581347,
@@ -18643,7 +18643,7 @@
   "stream_id": 581515,
   "name": "Loveworld",
   "group": "🏴󠁧󠁢󠁥󠁮󠁧󠁿 | ꜱᴋʏ ꜱᴘᴏʀᴛꜱ 🔺 ᴛɴᴛ",
-  "epg": "a:Playlist.fertequeloveworlduk"
+  "epg": "a:loveworld.uk"
  },
  {
   "stream_id": 581516,
@@ -20414,7 +20414,7 @@
   "stream_id": 540740,
   "name": "BBC World NEWS HD",
   "group": "🇺🇲 | USA",
-  "epg": "a:Playlist.fertequebbcworldnewsus"
+  "epg": "a:bbcworldnewsnorthamerica.us"
  },
  {
   "stream_id": 540741,
@@ -20431,7 +20431,7 @@
   "stream_id": 540743,
   "name": "C-span 3 HD",
   "group": "🇺🇲 | USA",
-  "epg": "a:Playlist.fertequecspan3us"
+  "epg": "l:combined/CSPAN3.us"
  },
  {
   "stream_id": 540744,
@@ -20560,7 +20560,7 @@
   "stream_id": 573532,
   "name": "Tennis Channel 2",
   "group": "🇺🇲 | US ꜱᴘᴏʀᴛꜱ",
-  "epg": "a:Playlist.fertequeTennisChannel2us"
+  "epg": "a:Playlist.iptvepgTennisChannel2us"
  },
  {
   "stream_id": 573533,
@@ -20775,7 +20775,7 @@
   "stream_id": 573570,
   "name": "FUBO Sports Network HD",
   "group": "🇺🇲 | US ꜱᴘᴏʀᴛꜱ",
-  "epg": "a:Playlist.fertequefubosportsnetworkus"
+  "epg": "a:FuboSportsNetwork.us"
  },
  {
   "stream_id": 573571,
@@ -21215,7 +21215,7 @@
   "stream_id": 568309,
   "name": "BEIN SPORTS XTRA Ñ FHD",
   "group": "🇺🇲 | US ꜱᴘᴏʀᴛꜱ",
-  "epg": "a:Playlist.fertequebeINSportsXtraus"
+  "epg": "a:beinsportsxtra.us"
  },
  {
   "stream_id": 568310,
@@ -22178,7 +22178,7 @@
   "stream_id": 541093,
   "name": "CBS Hartford HD",
   "group": "🇺🇸 | US REGIONAL",
-  "epg": "a:WFSB.us"
+  "epg": "a:Playlist.fertequewfsbdtus"
  },
  {
   "stream_id": 541094,
@@ -22333,7 +22333,7 @@
   "stream_id": 541119,
   "name": "FOX Hartford HD",
   "group": "🇺🇸 | US REGIONAL",
-  "epg": "a:WTIC.us"
+  "epg": "a:Playlist.fertequewticdtus"
  },
  {
   "stream_id": 541120,
@@ -22600,7 +22600,7 @@
   "stream_id": 541164,
   "name": "NBC SAN Diego HD",
   "group": "🇺🇸 | US REGIONAL",
-  "epg": "a:Playlist.fertequenbcsandiegous"
+  "epg": "a:Playlist.fertequeknsdus"
  },
  {
   "stream_id": 541165,
@@ -22805,7 +22805,7 @@
   "stream_id": 541200,
   "name": "Telemundo Fresno HD",
   "group": "🇺🇸 | US REGIONAL",
-  "epg": "a:telemundoknso.us"
+  "epg": "a:Playlist.fertequeknsous"
  },
  {
   "stream_id": 541201,
@@ -24250,7 +24250,7 @@
   "stream_id": 541432,
   "name": "FOX Hartford, CT WTICâ§",
   "group": "🇺🇸 | FOX ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:WTIC.us"
+  "epg": "a:Playlist.fertequewticdtus"
  },
  {
   "stream_id": 541433,
@@ -24570,7 +24570,7 @@
   "stream_id": 541486,
   "name": "NBC Alexandria, LA KALBâ§",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:KALB.us"
+  "epg": "a:Playlist.fertequekalbus"
  },
  {
   "stream_id": 541487,
@@ -24992,7 +24992,7 @@
   "stream_id": 541557,
   "name": "NBC Medford, OR KOBIâ§",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:KOBI.us"
+  "epg": "a:Playlist.fertequekobius"
  },
  {
   "stream_id": 541558,
@@ -25177,7 +25177,7 @@
   "stream_id": 541588,
   "name": "NBC Richmond, VA WWBTâ§",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:WWBT.us"
+  "epg": "a:Playlist.fertequewwbtus"
  },
  {
   "stream_id": 541589,
@@ -25213,7 +25213,7 @@
   "stream_id": 541594,
   "name": "NBC Saint Louis, MO KSDKâ§",
   "group": "🇺🇸 | NBC ᴴᴰ/ᴿᴬᵂ ⁶⁰ᶠᵖˢ",
-  "epg": "a:KSDK.us"
+  "epg": "a:Playlist.fertequeksdkus"
  },
  {
   "stream_id": 541595,
