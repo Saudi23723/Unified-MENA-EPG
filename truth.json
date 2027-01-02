@@ -1,0 +1,463 @@
+{
+ "made": 1798926887,
+ "matches": 189,
+ "with_scores": 54,
+ "clashes": [
+  {
+   "match": "Live United Cup Tennis: BEL v ARG",
+   "kickoff": "2027-01-02T23:00:00+00:00",
+   "by": "board",
+   "wrong": [
+    {
+     "channel": "Sky Sports Main Event",
+     "id": "SkySportsMainEvent.uk",
+     "start": "2027-01-03T00:45:00+00:00"
+    }
+   ],
+   "right": 3
+  },
+  {
+   "match": "Live United Cup Tennis: CZE v HUN",
+   "kickoff": "2027-01-04T04:45:00+00:00",
+   "by": "guides",
+   "wrong": [
+    {
+     "channel": "Sky Sports Tennis",
+     "id": "SkySportsTennis.uk",
+     "start": "2027-01-03T23:00:00+00:00"
+    }
+   ],
+   "right": 1
+  },
+  {
+   "match": "Sunderland vs Liverpool",
+   "kickoff": "2027-01-05T20:15:00+00:00",
+   "by": "scores",
+   "wrong": [
+    {
+     "channel": "beIN SPORTS EN 1",
+     "id": "beINSportsEn1.qa",
+     "start": "2027-01-05T21:30:00+00:00"
+    }
+   ],
+   "right": 1
+  }
+ ],
+ "silent": [
+  {
+   "guide": "u/AlkassOne.qa",
+   "channels": 23
+  },
+  {
+   "guide": "u/AlkassTwo.qa",
+   "channels": 23
+  },
+  {
+   "guide": "u/AlkassThree.qa",
+   "channels": 23
+  },
+  {
+   "guide": "u/AlkassFive.qa",
+   "channels": 22
+  },
+  {
+   "guide": "u/AlkassFour.qa",
+   "channels": 22
+  },
+  {
+   "guide": "u/AlkassSeven.qa",
+   "channels": 20
+  },
+  {
+   "guide": "u/AlkassSix.qa",
+   "channels": 19
+  },
+  {
+   "guide": "u/AlkassEight.qa",
+   "channels": 19
+  },
+  {
+   "guide": "u/OSNFatafeat.osn",
+   "channels": 11
+  },
+  {
+   "guide": "u/OSNDiscoveryID.osn",
+   "channels": 11
+  },
+  {
+   "guide": "r/bein_sports_turkey_epg_TivibuSpor2.tr",
+   "channels": 9
+  },
+  {
+   "guide": "u/OSNAnimalPlanet.osn",
+   "channels": 9
+  },
+  {
+   "guide": "r/bein_sports_turkey_epg_TivibuSpor1.tr",
+   "channels": 9
+  },
+  {
+   "guide": "u/OSNTLC.osn",
+   "channels": 9
+  },
+  {
+   "guide": "u/MBC_Variety",
+   "channels": 8
+  },
+  {
+   "guide": "u/OSNKids.osn",
+   "channels": 7
+  },
+  {
+   "guide": "r/bein_sports_turkey_epg_TivibuSpor3.tr",
+   "channels": 7
+  },
+  {
+   "guide": "u/OSNNow.osn",
+   "channels": 6
+  },
+  {
+   "guide": "u/OSNNickJr.osn",
+   "channels": 5
+  },
+  {
+   "guide": "u/OSNYaHalaAflam.osn",
+   "channels": 5
+  },
+  {
+   "guide": "u/Wanasah",
+   "channels": 4
+  },
+  {
+   "guide": "r/alkass_epg_Playlist.Guide.Playlist.PT1MotorvisionHDpt",
+   "channels": 3
+  },
+  {
+   "guide": "r/bein_sports_turkey_epg_TivibuSpor4.tr",
+   "channels": 3
+  },
+  {
+   "guide": "r/bein_sports_turkey_epg_TivibuSpor.tr",
+   "channels": 2
+  },
+  {
+   "guide": "u/Roya_Ch33",
+   "channels": 2
+  },
+  {
+   "guide": "u/TivibuSpor3.tr",
+   "channels": 2
+  },
+  {
+   "guide": "u/TivibuSpor1.tr",
+   "channels": 1
+  },
+  {
+   "guide": "u/TivibuSpor2.tr",
+   "channels": 1
+  }
+ ],
+ "arab": [
+  {
+   "number": 1127,
+   "name": "MBC 1",
+   "guide": "o/Shahid387238.mbc",
+   "theirs": 29,
+   "ours": 29,
+   "same": 1.0,
+   "shift": 0,
+   "share": 1.0,
+   "now": "The Floor: الأرض لك اكسبها موسم 1 حلقة 8",
+   "elcinema_now": "ذا فلور: الأرض لك اكسبها"
+  },
+  {
+   "number": 1128,
+   "name": "MBC 2",
+   "guide": "o/Shahid400917.mbc",
+   "theirs": 6,
+   "ours": 18,
+   "same": 0.83,
+   "shift": 0,
+   "share": 0.83,
+   "now": "شازام!",
+   "elcinema_now": "Shazam!"
+  },
+  {
+   "number": 1129,
+   "name": "MBC 4",
+   "guide": "o/Shahid400919.mbc",
+   "theirs": 37,
+   "ours": 46,
+   "same": 0.97,
+   "shift": 0,
+   "share": 0.97,
+   "now": "أنت من أحببت موسم 2 حلقة 70",
+   "elcinema_now": "You Are the One I Love S2"
+  },
+  {
+   "number": 1194,
+   "name": "MBC Drama",
+   "guide": "o/Shahid387251.mbc",
+   "theirs": 28,
+   "ours": 29,
+   "same": 1.0,
+   "shift": 0,
+   "share": 1.0,
+   "now": "باب الحارة",
+   "elcinema_now": "باب الحارة ج8"
+  },
+  {
+   "number": 1239,
+   "name": "MBC Masr",
+   "guide": "o/Shahid387290.mbc",
+   "theirs": 24,
+   "ours": 24,
+   "same": 0.71,
+   "shift": 0,
+   "share": 0.71,
+   "now": "مسلسلات من حياتنا",
+   "elcinema_now": "الحكاية مع عمرو أديب"
+  },
+  {
+   "number": 1399,
+   "name": "MBC Masr Drama",
+   "guide": "u/MBC_Masr_Drama",
+   "theirs": 34,
+   "ours": 15,
+   "same": 0.2,
+   "shift": -240,
+   "share": 0.47,
+   "now": "Younis Weld Fada",
+   "elcinema_now": "يونس ولد فضة"
+  },
+  {
+   "number": 1299,
+   "name": "رؤيا",
+   "guide": "u/Roya_RoyaTV",
+   "theirs": 23,
+   "ours": 21,
+   "same": 0.95,
+   "shift": 0,
+   "share": 0.95,
+   "now": "نبض البلد",
+   "elcinema_now": "نبض البلد"
+  },
+  {
+   "number": 1341,
+   "name": "LBC",
+   "guide": "u/LBCSat.lb",
+   "theirs": 22,
+   "ours": 23,
+   "same": 1.0,
+   "shift": 0,
+   "share": 1.0,
+   "now": "شيخ جاكسون",
+   "elcinema_now": "شيخ جاكسون"
+  },
+  {
+   "number": 1216,
+   "name": "الجديد",
+   "guide": "u/AlJadeed.lb",
+   "theirs": 29,
+   "ours": 27,
+   "same": 0.63,
+   "shift": -5,
+   "share": 0.67,
+   "now": "برامج الجديد — لم تُعلن التفاصيل",
+   "elcinema_now": "نشرة الأخبار"
+  },
+  {
+   "number": 1296,
+   "name": "MTV Lebanon",
+   "guide": "o/Shahid49923518527492.mbc",
+   "theirs": 29,
+   "ours": 2,
+   "same": 0.0,
+   "shift": 0,
+   "share": 0.0,
+   "now": "Decathlon Lebanese Basketball League",
+   "elcinema_now": ""
+  },
+  {
+   "number": 1289,
+   "name": "روتانا سينما",
+   "guide": "u/RotanaCinemaKSA.sa",
+   "theirs": 16,
+   "ours": 17,
+   "same": 1.0,
+   "shift": 0,
+   "share": 1.0,
+   "now": "ما تيجي نرقص",
+   "elcinema_now": "ما تيجي نرقص"
+  },
+  {
+   "number": 1148,
+   "name": "روتانا سينما مصر",
+   "guide": "u/RotanaCinemaEgypt.sa",
+   "theirs": 16,
+   "ours": 17,
+   "same": 1.0,
+   "shift": 0,
+   "share": 1.0,
+   "now": "الرجل الأخطر",
+   "elcinema_now": "الرجل الأخطر"
+  },
+  {
+   "number": 1358,
+   "name": "روتانا كوميديا",
+   "guide": "u/RotanaComedy.sa",
+   "theirs": 15,
+   "ours": 15,
+   "same": 1.0,
+   "shift": 0,
+   "share": 1.0,
+   "now": "لو كنت غني",
+   "elcinema_now": "لو كنت غني"
+  },
+  {
+   "number": 1217,
+   "name": "روتانا كلاسيك",
+   "guide": "u/RotanaClassic.sa",
+   "theirs": 20,
+   "ours": 21,
+   "same": 1.0,
+   "shift": 0,
+   "share": 1.0,
+   "now": "بين السماء والأرض",
+   "elcinema_now": "بين السماء والأرض"
+  },
+  {
+   "number": 1188,
+   "name": "الشارقة",
+   "guide": "u/SharjahTV.ae",
+   "theirs": 37,
+   "ours": 45,
+   "same": 0.46,
+   "shift": 5,
+   "share": 0.57,
+   "now": "بصمات",
+   "elcinema_now": ""
+  },
+  {
+   "number": 1169,
+   "name": "دبي",
+   "guide": "a/Playlist.AE1Dubaiae",
+   "theirs": 31,
+   "ours": 27,
+   "same": 0.74,
+   "shift": 55,
+   "share": 0.85,
+   "now": "ظلّ موتسارت: Ep 1",
+   "elcinema_now": "Rise of the Raven"
+  },
+  {
+   "number": 1177,
+   "name": "سما دبي",
+   "guide": "a/Playlist.AE1SamaDubaiae",
+   "theirs": 32,
+   "ours": 46,
+   "same": 0.97,
+   "shift": 5,
+   "share": 1.0,
+   "now": "Episode 26",
+   "elcinema_now": "وصايا"
+  },
+  {
+   "number": 1136,
+   "name": "أبوظبي",
+   "guide": "u/AbuDhabiTV.ae",
+   "theirs": 31,
+   "ours": 36,
+   "same": 1.0,
+   "shift": 0,
+   "share": 1.0,
+   "now": "Primal Survivor: Escape the Amazon (ADM)",
+   "elcinema_now": "وثائقي"
+  },
+  {
+   "number": 1135,
+   "name": "الإمارات",
+   "guide": "u/AlEmaratTV.ae",
+   "theirs": 34,
+   "ours": 35,
+   "same": 1.0,
+   "shift": 0,
+   "share": 1.0,
+   "now": "Masaa' Al-Ain (S2)",
+   "elcinema_now": "Parched"
+  },
+  {
+   "number": 1322,
+   "name": "beIN Movies 1",
+   "guide": "u/beINMovies1.qa",
+   "theirs": 13,
+   "ours": 14,
+   "same": 1.0,
+   "shift": 0,
+   "share": 1.0,
+   "now": "بوغونيا",
+   "elcinema_now": "Bugonia"
+  },
+  {
+   "number": 1323,
+   "name": "beIN Movies 2",
+   "guide": "u/beINMovies2.qa",
+   "theirs": 15,
+   "ours": 17,
+   "same": 1.0,
+   "shift": 0,
+   "share": 1.0,
+   "now": "أحضره لي!",
+   "elcinema_now": "Bring Him to Me"
+  },
+  {
+   "number": 1324,
+   "name": "beIN Movies 3",
+   "guide": "u/beINMovies3.qa",
+   "theirs": 14,
+   "ours": 16,
+   "same": 1.0,
+   "shift": 0,
+   "share": 1.0,
+   "now": "أنسليم",
+   "elcinema_now": "Anselm"
+  },
+  {
+   "number": 1325,
+   "name": "beIN Movies 4",
+   "guide": "u/beINMovies4.qa",
+   "theirs": 15,
+   "ours": 17,
+   "same": 1.0,
+   "shift": 0,
+   "share": 1.0,
+   "now": "الغيوم وكرات اللحم الطائرة",
+   "elcinema_now": "Cloudy with a Chance of Meatballs"
+  },
+  {
+   "number": 1327,
+   "name": "beIN Series 1",
+   "guide": "u/beINSeries1.qa",
+   "theirs": 28,
+   "ours": 29,
+   "same": 1.0,
+   "shift": 0,
+   "share": 1.0,
+   "now": "E10 | S2 ماتلوك",
+   "elcinema_now": "Matlock S2"
+  },
+  {
+   "number": 1328,
+   "name": "beIN Series 2",
+   "guide": "u/beINSeries2.qa",
+   "theirs": 33,
+   "ours": 34,
+   "same": 1.0,
+   "shift": 0,
+   "share": 1.0,
+   "now": "E8 | S1 رجال القانون: باس ريفز",
+   "elcinema_now": "Lawmen: Bass Reeves"
+  }
+ ],
+ "arab_made": 1798926415
+}
