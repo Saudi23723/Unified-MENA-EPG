@@ -24,11 +24,6 @@
     <display-name lang="en">Hub Premier 6</display-name>
     <icon src="https://poster.starhubgo.com/Linear_Channels2/226_1920x1080_HTV.png?w=272" />
   </channel>
-  <programme start="20270101070000 +0000" stop="20270101073000 +0000" channel="HubPremier1.sg">
-    <title lang="en">MATCH HIGHLIGHTS 26/27 MW18 Crystal Palace v Bournemouth</title>
-    <desc lang="en">Each Premier League game from the 2026/27 season condensed into an individual 26-minute highlights show.</desc>
-    <category lang="en">Sport</category>
-  </programme>
   <programme start="20270101073000 +0000" stop="20270101080000 +0000" channel="HubPremier1.sg">
     <title lang="en">MATCH HIGHLIGHTS 26/27 MW18 Ipswich Town v Chelsea</title>
     <desc lang="en">Each Premier League game from the 2026/27 season condensed into an individual 26-minute highlights show.</desc>
@@ -712,6 +707,11 @@
   <programme start="20270105063000 +0000" stop="20270105073000 +0000" channel="HubPremier1.sg">
     <title lang="en">THE WEEKEND WRAP - SUN 03 JAN</title>
     <desc lang="en">The Weekend Wrap features insightful debate and expert analysis from the Premier League Live pundits around the weekend's fixtures.</desc>
+    <category lang="en">Sport</category>
+  </programme>
+  <programme start="20270105073000 +0000" stop="20270105083000 +0000" channel="HubPremier1.sg">
+    <title lang="en">GENERATION xG - MON 04 JAN</title>
+    <desc lang="en">A deep dive into the tactical trends and statistical insights of modern football, with input from players, managers and data experts.</desc>
     <category lang="en">Sport</category>
   </programme>
   <programme start="20270101060000 +0000" stop="20270101080000 +0000" channel="HubPremier2.sg">
