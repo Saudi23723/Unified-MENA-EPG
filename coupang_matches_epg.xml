@@ -4,22 +4,12 @@
     <display-name>COUPANG PPV LISTING</display-name>
     <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/main/logos/coupang_ppv.png" />
   </channel>
-  <programme start="20270102110630 +0000" stop="20270102151500 +0000" channel="CoupangPlay.kr">
-    <title lang="en">⏰ Next: Levante - Valencia</title>
-    <desc lang="ar">Levante - Valencia (La Liga) — على واحدة من قنوات Coupang PPV</desc>
+  <programme start="20270102111318 +0000" stop="20270102160000 +0000" channel="CoupangPlay.kr">
+    <title lang="en">⏰ Next: Brest - Olympique Marseille</title>
+    <desc lang="ar">Brest - Olympique Marseille (Ligue 1) — على واحدة من قنوات Coupang PPV</desc>
     <category lang="en">Sports</category>
   </programme>
-  <programme start="20270102151500 +0000" stop="20270102160000 +0000" channel="CoupangPlay.kr">
-    <title lang="en">Levante - Valencia</title>
-    <desc lang="ar">Levante - Valencia (La Liga) — على واحدة من قنوات Coupang PPV</desc>
-    <category lang="en">Sports</category>
-  </programme>
-  <programme start="20270102160000 +0000" stop="20270102171000 +0000" channel="CoupangPlay.kr">
-    <title lang="en">Brest - Olympique Marseille · Levante - Valencia</title>
-    <desc lang="ar">Brest - Olympique Marseille (Ligue 1) | Levante - Valencia (La Liga) — على واحدة من قنوات Coupang PPV</desc>
-    <category lang="en">Sports</category>
-  </programme>
-  <programme start="20270102171000 +0000" stop="20270102173000 +0000" channel="CoupangPlay.kr">
+  <programme start="20270102160000 +0000" stop="20270102173000 +0000" channel="CoupangPlay.kr">
     <title lang="en">Brest - Olympique Marseille</title>
     <desc lang="ar">Brest - Olympique Marseille (Ligue 1) — على واحدة من قنوات Coupang PPV</desc>
     <category lang="en">Sports</category>
@@ -124,4 +114,14 @@
     <desc lang="ar">Celta de Vigo - Deportivo La Coruña (La Liga) — على واحدة من قنوات Coupang PPV</desc>
     <category lang="en">Sports</category>
   </programme>
-<programme start="20270103215500 +0000" stop="20270104170630 +0000" channel="CoupangPlay.kr"><title lang="ar">لم يُعلن البث — No listing published</title></programme></tv>
+  <programme start="20270103215500 +0000" stop="20270104200000 +0000" channel="CoupangPlay.kr">
+    <title lang="en">⏰ Next: Real Betis - Deportivo Alavés</title>
+    <desc lang="ar">Real Betis - Deportivo Alavés (La Liga) — على واحدة من قنوات Coupang PPV</desc>
+    <category lang="en">Sports</category>
+  </programme>
+  <programme start="20270104200000 +0000" stop="20270104215500 +0000" channel="CoupangPlay.kr">
+    <title lang="en">Real Betis - Deportivo Alavés</title>
+    <desc lang="ar">Real Betis - Deportivo Alavés (La Liga) — على واحدة من قنوات Coupang PPV</desc>
+    <category lang="en">Sports</category>
+  </programme>
+</tv>
