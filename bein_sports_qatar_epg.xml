@@ -1412,15 +1412,6 @@
     <display-name lang="ar">الرابعة قرآن</display-name>
     <icon src="https://raw.githubusercontent.com/Saudi23723/Unified-MENA-EPG/main/logos/alrabiaa_quran.png" />
   </channel>
-  <programme start="20270101170000 +0000" stop="20270101190000 +0000" channel="beIN4K.qa">
-    <title lang="en">F1 Abu Dhabi Grand Prix - 2026 - Main Race</title>
-    <desc lang="en">24 Grand Prix from the Formula 1 Season are live and exclusive only on beIN.
-All Practices, Qualifiers and Races are available live with a choice of Arabic or English commentary.
-The 2026 season will consist of 6 Sprint Races within the 24 weekends.
-For the first time 11 Teams and 22 Drivers will compete to win the World Formula 1 Championships for</desc>
-    <category lang="ar">بطولة العالم للفورمولا وان</category>
-    <category lang="en">Formula One World Championship</category>
-  </programme>
   <programme start="20270101190000 +0000" stop="20270101210000 +0000" channel="beIN4K.qa">
     <title lang="en">Manchester United vs Nottingham Forest - English Premier League 2026/2027</title>
     <desc lang="en">All 380 fixtures from the English premier league are live and exclusive only on beIN SPORTS with a choice of Arabic or English commentary.
@@ -2208,14 +2199,6 @@ Arsenal are the defending Champions.</desc>
     <desc lang="en">The World Athletics Indoor Championships bring together the world’s leading male and female athletes, representing over 100 nations, including Olympic and world medalists. Over three days of elite indoor competition, athletes compete for world titles while aiming to deliver outstanding performances and challenge global records.</desc>
     <category lang="ar">ألعاب القوى</category>
     <category lang="en">Athletics</category>
-  </programme>
-  <programme start="20270101183000 +0000" stop="20270101190000 +0000" channel="beINSports1.qa">
-    <title lang="en">Aston Villa vs Liverpool - English Premier League 2026/2027 - Week 18</title>
-    <desc lang="en">All 380 fixtures from the English premier league are live and exclusive only on beIN SPORTS with a choice of Arabic or English commentary.
-The 2026–27 season consists of 33 weekend and five midweek rounds of matches.
-Arsenal are the defending Champions.</desc>
-    <category lang="ar">الدوري الإنجليزي الممتاز</category>
-    <category lang="en">English Premier League</category>
   </programme>
   <programme start="20270101190000 +0000" stop="20270101193000 +0000" channel="beINSports1.qa">
     <title lang="en">Everton vs Manchester City - English Premier League 2026/2027 - Week 18</title>
@@ -3324,6 +3307,12 @@ Arsenal are the defending Champions.</desc>
     <category lang="ar">الدوري الإنجليزي الممتاز</category>
     <category lang="en">English Premier League</category>
   </programme>
+  <programme start="20270108184500 +0000" stop="20270108191500 +0000" channel="beINSports1.qa">
+    <title lang="en">Lens vs PSG - French Ligue 1 2026/2027 - Week 15</title>
+    <desc lang="en">All 306 matches from the Ligue 1 2026 – 2027 season are live and exclusive only on beIN SPORTS. Paris Saint-Germain are the defending Champions having secured their historic 14th top-flight title last season.</desc>
+    <category lang="ar">الدوري الفرنسي</category>
+    <category lang="en">French League - Ligue 1</category>
+  </programme>
   <programme start="20270101172000 +0000" stop="20270101193000 +0000" channel="beINSports2.qa">
     <title lang="en">Burnley vs Sheffield United - EFL - English Football League  SkyBet - Championship 2026/2027 ‎• Live 🔵‎</title>
     <desc lang="en">The English Football League Championship is the highest division of the English Football League (EFL) and second-highest overall in the English football league system after the Premier League. The best of the week’s matches are live and exclusive only on beIN.</desc>
@@ -4373,12 +4362,6 @@ The 2026–27 season consists of 33 weekend and five midweek rounds of matches.
 Arsenal are the defending Champions.</desc>
     <category lang="ar">الدوري الإنجليزي الممتاز</category>
     <category lang="en">English Premier League</category>
-  </programme>
-  <programme start="20270101171500 +0000" stop="20270101190500 +0000" channel="beINSports3.qa">
-    <title lang="en">Getafe vs Levante - Spanish LaLiga 2026/2027 - Week 17</title>
-    <desc lang="en">Luís Castro has failed to win any of his last seven LaLiga matches, the longest winless run for a Levante manager in the competition since Paco López's final 16 games between April and October 2021. Getafe manager José Bordalás is unbeaten in his last four home LaLiga matches against Levante, having lost his first two home encounters against them i</desc>
-    <category lang="ar">الدوري الإسباني لكرة القدم</category>
-    <category lang="en">Spanish League - Primera División</category>
   </programme>
   <programme start="20270101190500 +0000" stop="20270101210000 +0000" channel="beINSports3.qa">
     <title lang="en">Rayo Vallecano vs Málaga - Spanish LaLiga 2026/2027 - Week 17</title>
@@ -5729,17 +5712,6 @@ Arsenal are the defending Champions.</desc>
     <category lang="ar">الدوري الفرنسي</category>
     <category lang="en">French League - Ligue 1</category>
   </programme>
-  <programme start="20270101164500 +0000" stop="20270101183800 +0000" channel="beINSports5.qa">
-    <title lang="en">Arkadag vs Gol Gohar - AFC Champions League Two 2026/2027 - MD 4</title>
-    <desc lang="en">Arkadag vs Gol Gohar
-AFC Champions League Two
-Season 2026/2027
-Qualifier Round
-Group B
-Arkadag Stadium Stadium</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Sports General</category>
-  </programme>
   <programme start="20270101183800 +0000" stop="20270101203000 +0000" channel="beINSports5.qa">
     <title lang="en">Al Wahda vs Al Khaldiya - AFC Champions League Two 2026/2027 - MD 4</title>
     <desc lang="en">Al Wahda vs Khaldiya
@@ -6667,11 +6639,16 @@ Coopers Stadium Stadium</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20270101165000 +0000" stop="20270101184500 +0000" channel="beINSports6.qa">
-    <title lang="en">Simba (TAN) vs OPFC (RSA) - CAF Champions League 2026/27 MD1</title>
-    <desc lang="en">Live and exclusive on beIN, the 2026–27 CAF Champions League is Africa's premier football club tournament. Mamelodi Sundowns, from South Africa, are the defending champions.</desc>
-    <category lang="ar">دوري أبطال أفريقيا</category>
-    <category lang="en">CAF Champions league</category>
+  <programme start="20270108184500 +0000" stop="20270108203000 +0000" channel="beINSports5.qa">
+    <title lang="en">Shanghai Shenhua (CHN) vs Tampines Rovers  (SGP) - AFC Champions League Two 2026/2027 - MD1</title>
+    <desc lang="en">Shanghai Shenhua vs Tampines Rovers
+AFC Champions League Two
+Season 2026/2027
+Qualifier Round
+Group G
+Shanghai Stadium Stadium</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
   </programme>
   <programme start="20270101184500 +0000" stop="20270101191500 +0000" channel="beINSports6.qa">
     <title lang="en">Pyramids (EGY) vs MAS De Fes (MAR) - CAF Champions League 2026/27 MD1</title>
@@ -7396,6 +7373,12 @@ Barcelona are the two-time defending champions, having won their 29th title last
     <category lang="ar">كرة قدم</category>
     <category lang="en">Football</category>
   </programme>
+  <programme start="20270108185000 +0000" stop="20270108192000 +0000" channel="beINSports6.qa">
+    <title lang="en">Al Ahly FC vs Raja CA - CAF Confederations Cup 2026/27 MD3</title>
+    <desc lang="en">Live and exclusive only on beIN, the 2026–27 CAF Confederation Cup is Africa's secondary club football tournament. Algerian club USM Alger are the reigning CAF Confederation Cup champions.</desc>
+    <category lang="ar">كرة قدم</category>
+    <category lang="en">Football</category>
+  </programme>
   <programme start="20270101182700 +0000" stop="20270101203000 +0000" channel="beINSports7.qa">
     <title lang="en">Donna Vekic (CRO)  vs Yulia Putintseva (KAZ)) -  United Cup - 2027</title>
     <category lang="ar">تنس</category>
@@ -7680,6 +7663,11 @@ Barcelona are the two-time defending champions, having won their 29th title last
     <category lang="en">Tennis</category>
   </programme>
   <programme start="20270108153000 +0000" stop="20270108190000 +0000" channel="beINSports7.qa">
+    <title lang="en">Day 8  -  United Cup - 2027 (17/29@United Cup - 2027 )</title>
+    <category lang="ar">تنس</category>
+    <category lang="en">Tennis</category>
+  </programme>
+  <programme start="20270108190000 +0000" stop="20270108205959 +0000" channel="beINSports7.qa">
     <title lang="en">Day 8  -  United Cup - 2027 (17/29@United Cup - 2027 )</title>
     <category lang="ar">تنس</category>
     <category lang="en">Tennis</category>
@@ -8840,12 +8828,6 @@ Barcelona are the two-time defending champions, having won their 29th title last
     <desc lang="en">Held at the Shanghai Juss International Equestrian Centre, featuring CSI5* show jumping with fences up to 1.60m. The schedule includes the Global Champions League team competition and the Grand Prix, with riders earning points toward the season standings. Technical courses emphasize combinations and time allowed on a compact arena.</desc>
     <category lang="ar">الفروسية</category>
     <category lang="en">Equestrian</category>
-  </programme>
-  <programme start="20270101180000 +0000" stop="20270101190000 +0000" channel="beINSportsEn1.qa">
-    <title lang="en">EN EPL Welcome to the Weekend 2026/27 | E17</title>
-    <desc lang="en">Light-hearted, inclusive and entertaining, Welcome to the Weekend is the show that kicks off the Premier League weekend. We will focus on the football but also on the lifestyle topics that footballers and fans love - whether it’s food and family, music and movies, or fashion and gaming. The On-Screen Team will bring chemistry, energy and a load of</desc>
-    <category lang="ar">مسلسلات</category>
-    <category lang="en">Series</category>
   </programme>
   <programme start="20270101190000 +0000" stop="20270101193000 +0000" channel="beINSportsEn1.qa">
     <title lang="en">EN EPL Preview 2026/27 | E18</title>
@@ -10298,6 +10280,11 @@ Arsenal are the defending Champions.</desc>
     <category lang="ar">الدوري الإنجليزي الممتاز</category>
     <category lang="en">English Premier League</category>
   </programme>
+  <programme start="20270108190000 +0000" stop="20270108193000 +0000" channel="beINSportsEn1.qa">
+    <title lang="en">EN EPL Netbusters 2026/27 | E20</title>
+    <category lang="ar">مسلسلات</category>
+    <category lang="en">Series</category>
+  </programme>
   <programme start="20270101172000 +0000" stop="20270101193000 +0000" channel="beINSportsEn2.qa">
     <title lang="en">Burnley vs Sheffield United - EFL - English Football League  SkyBet - Championship 2026/2027 ‎• Live 🔵‎</title>
     <desc lang="en">The English Football League Championship is the highest division of the English Football League (EFL) and second-highest overall in the English football league system after the Premier League. The best of the week’s matches are live and exclusive only on beIN.</desc>
@@ -10854,12 +10841,6 @@ Arsenal are the defending Champions.</desc>
     <category lang="ar">دوري البطولة الإنجليزية - الدرجة الأولى</category>
     <category lang="en">English League - Championship</category>
   </programme>
-  <programme start="20270101170000 +0000" stop="20270101190000 +0000" channel="beINSportsFr1.qa">
-    <title lang="en">Paris FC vs Sochaux - Coupe de France Hommes - FOOTBALL 2026-2027</title>
-    <desc lang="en">Sport.</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Sports General</category>
-  </programme>
   <programme start="20270101190000 +0000" stop="20270101210000 +0000" channel="beINSportsFr1.qa">
     <title lang="en">Nice vs Toulouse - Coupe de France Hommes - FOOTBALL 2026-2027</title>
     <desc lang="en">Sport.</desc>
@@ -11371,12 +11352,6 @@ Arsenal are the defending Champions.</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20270101170000 +0000" stop="20270101190000 +0000" channel="beINSportsFr2.qa">
-    <title lang="en">Cote d'Ivoire vs Allemagne - Coupe du Monde FIFA - J10 - FOOTBALL 2026</title>
-    <desc lang="en">Sport.</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Sports General</category>
-  </programme>
   <programme start="20270101190000 +0000" stop="20270101210000 +0000" channel="beINSportsFr2.qa">
     <title lang="en">Croatie vs Ghana - Coupe du Monde FIFA - J17 - FOOTBALL 2026</title>
     <desc lang="en">Sport.</desc>
@@ -11791,12 +11766,6 @@ Arsenal are the defending Champions.</desc>
     <category lang="en">Live</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20270101170000 +0000" stop="20270101190000 +0000" channel="beINSportsMax1.qa">
-    <title lang="en">beIN SPORTS MAX</title>
-    <desc lang="en">beIN SPORTS MAX Channel for exclusive coverage of major sporting tournaments.</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Sports General</category>
-  </programme>
   <programme start="20270101190000 +0000" stop="20270101210000 +0000" channel="beINSportsMax1.qa">
     <title lang="en">beIN SPORTS MAX</title>
     <desc lang="en">beIN SPORTS MAX Channel for exclusive coverage of major sporting tournaments.</desc>
@@ -12014,12 +11983,6 @@ Arsenal are the defending Champions.</desc>
     <category lang="en">Sports General</category>
   </programme>
   <programme start="20270104190000 +0000" stop="20270104205959 +0000" channel="beINSportsMax1.qa">
-    <title lang="en">beIN SPORTS MAX</title>
-    <desc lang="en">beIN SPORTS MAX Channel for exclusive coverage of major sporting tournaments.</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Sports General</category>
-  </programme>
-  <programme start="20270101170000 +0000" stop="20270101190000 +0000" channel="beINSportsMax2.qa">
     <title lang="en">beIN SPORTS MAX</title>
     <desc lang="en">beIN SPORTS MAX Channel for exclusive coverage of major sporting tournaments.</desc>
     <category lang="ar">الرياضة العام</category>
@@ -12247,12 +12210,6 @@ Arsenal are the defending Champions.</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20270101170000 +0000" stop="20270101190000 +0000" channel="beINSportsMax3.qa">
-    <title lang="en">beIN SPORTS MAX</title>
-    <desc lang="en">beIN SPORTS MAX Channel for exclusive coverage of major sporting tournaments.</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Sports General</category>
-  </programme>
   <programme start="20270101190000 +0000" stop="20270101210000 +0000" channel="beINSportsMax3.qa">
     <title lang="en">beIN SPORTS MAX</title>
     <desc lang="en">beIN SPORTS MAX Channel for exclusive coverage of major sporting tournaments.</desc>
@@ -12470,12 +12427,6 @@ Arsenal are the defending Champions.</desc>
     <category lang="en">Sports General</category>
   </programme>
   <programme start="20270104190000 +0000" stop="20270104205959 +0000" channel="beINSportsMax3.qa">
-    <title lang="en">beIN SPORTS MAX</title>
-    <desc lang="en">beIN SPORTS MAX Channel for exclusive coverage of major sporting tournaments.</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Sports General</category>
-  </programme>
-  <programme start="20270101170000 +0000" stop="20270101190000 +0000" channel="beINSportsMax4.qa">
     <title lang="en">beIN SPORTS MAX</title>
     <desc lang="en">beIN SPORTS MAX Channel for exclusive coverage of major sporting tournaments.</desc>
     <category lang="ar">الرياضة العام</category>
@@ -12703,12 +12654,6 @@ Arsenal are the defending Champions.</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20270101170000 +0000" stop="20270101190000 +0000" channel="beINSportsMax5.qa">
-    <title lang="en">beIN SPORTS MAX</title>
-    <desc lang="en">beIN SPORTS MAX Channel for exclusive coverage of major sporting tournaments.</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Sports General</category>
-  </programme>
   <programme start="20270101190000 +0000" stop="20270101210000 +0000" channel="beINSportsMax5.qa">
     <title lang="en">beIN SPORTS MAX</title>
     <desc lang="en">beIN SPORTS MAX Channel for exclusive coverage of major sporting tournaments.</desc>
@@ -12926,12 +12871,6 @@ Arsenal are the defending Champions.</desc>
     <category lang="en">Sports General</category>
   </programme>
   <programme start="20270104190000 +0000" stop="20270104205959 +0000" channel="beINSportsMax5.qa">
-    <title lang="en">beIN SPORTS MAX</title>
-    <desc lang="en">beIN SPORTS MAX Channel for exclusive coverage of major sporting tournaments.</desc>
-    <category lang="ar">الرياضة العام</category>
-    <category lang="en">Sports General</category>
-  </programme>
-  <programme start="20270101170000 +0000" stop="20270101190000 +0000" channel="beINSportsMax6.qa">
     <title lang="en">beIN SPORTS MAX</title>
     <desc lang="en">beIN SPORTS MAX Channel for exclusive coverage of major sporting tournaments.</desc>
     <category lang="ar">الرياضة العام</category>
@@ -13158,13 +13097,6 @@ Arsenal are the defending Champions.</desc>
     <desc lang="en">beIN SPORTS MAX Channel for exclusive coverage of major sporting tournaments.</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
-  </programme>
-  <programme start="20270101180000 +0000" stop="20270101190000 +0000" channel="beINSportsNews.qa">
-    <title lang="en">Nine O'Clock -News ‎• Live 🔵‎</title>
-    <desc lang="en">Latest news from the beIn SPORTS News room, previewing and reviewing developments and scores with contribution from around the world from beIN's reporters.</desc>
-    <category lang="ar">الأخبار الرياضية</category>
-    <category lang="en">Live</category>
-    <category lang="en">Sports News</category>
   </programme>
   <programme start="20270101190000 +0000" stop="20270101191500 +0000" channel="beINSportsNews.qa">
     <title lang="en">Al Jawla - Live Studio @23:00 ‎• Live 🔵‎</title>
@@ -15249,10 +15181,11 @@ Arsenal are the defending Champions.</desc>
     <category lang="en">Live</category>
     <category lang="en">Sports News</category>
   </programme>
-  <programme start="20270101180000 +0000" stop="20270101190000 +0000" channel="beINSportsXtra1.qa">
-    <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - January - 2027</title>
-    <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
+  <programme start="20270108190000 +0000" stop="20270108191500 +0000" channel="beINSportsNews.qa">
+    <title lang="en">Al Jawla - Live Studio @23:00 ‎• Live 🔵‎</title>
+    <desc lang="en">Al Jawla covers the latest news and stories from sporting events across the planet. Including latest results and latest scores from the most recent games taking place. This daily look at the latest stories provides a fast paced update to sporting events.</desc>
     <category lang="ar">الرياضة العام</category>
+    <category lang="en">Live</category>
     <category lang="en">Sports General</category>
   </programme>
   <programme start="20270101190000 +0000" stop="20270101200000 +0000" channel="beINSportsXtra1.qa">
@@ -16263,7 +16196,7 @@ Arsenal are the defending Champions.</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20270101180000 +0000" stop="20270101190000 +0000" channel="beINSportsXtra2.qa">
+  <programme start="20270108190000 +0000" stop="20270108200000 +0000" channel="beINSportsXtra1.qa">
     <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - January - 2027</title>
     <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
     <category lang="ar">الرياضة العام</category>
@@ -17277,7 +17210,7 @@ Arsenal are the defending Champions.</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20270101180000 +0000" stop="20270101190000 +0000" channel="beINSportsXtra3.qa">
+  <programme start="20270108190000 +0000" stop="20270108200000 +0000" channel="beINSportsXtra2.qa">
     <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - January - 2027</title>
     <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
     <category lang="ar">الرياضة العام</category>
@@ -18291,7 +18224,7 @@ Arsenal are the defending Champions.</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20270101180000 +0000" stop="20270101190000 +0000" channel="beINSportsXtra4.qa">
+  <programme start="20270108190000 +0000" stop="20270108200000 +0000" channel="beINSportsXtra3.qa">
     <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - January - 2027</title>
     <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
     <category lang="ar">الرياضة العام</category>
@@ -19305,7 +19238,7 @@ Arsenal are the defending Champions.</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20270101180000 +0000" stop="20270101190000 +0000" channel="beINSportsXtra5.qa">
+  <programme start="20270108190000 +0000" stop="20270108200000 +0000" channel="beINSportsXtra4.qa">
     <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - January - 2027</title>
     <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
     <category lang="ar">الرياضة العام</category>
@@ -20319,7 +20252,7 @@ Arsenal are the defending Champions.</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20270101180000 +0000" stop="20270101190000 +0000" channel="beINSportsXtra6.qa">
+  <programme start="20270108190000 +0000" stop="20270108200000 +0000" channel="beINSportsXtra5.qa">
     <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - January - 2027</title>
     <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
     <category lang="ar">الرياضة العام</category>
@@ -21333,7 +21266,7 @@ Arsenal are the defending Champions.</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20270101180000 +0000" stop="20270101190000 +0000" channel="beINSportsXtra7.qa">
+  <programme start="20270108190000 +0000" stop="20270108200000 +0000" channel="beINSportsXtra6.qa">
     <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - January - 2027</title>
     <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
     <category lang="ar">الرياضة العام</category>
@@ -22347,7 +22280,7 @@ Arsenal are the defending Champions.</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20270101180000 +0000" stop="20270101190000 +0000" channel="beINSportsXtra8.qa">
+  <programme start="20270108190000 +0000" stop="20270108200000 +0000" channel="beINSportsXtra7.qa">
     <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - January - 2027</title>
     <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
     <category lang="ar">الرياضة العام</category>
@@ -23361,7 +23294,7 @@ Arsenal are the defending Champions.</desc>
     <category lang="ar">الرياضة العام</category>
     <category lang="en">Sports General</category>
   </programme>
-  <programme start="20270101180000 +0000" stop="20270101190000 +0000" channel="beINSportsXtra9.qa">
+  <programme start="20270108190000 +0000" stop="20270108200000 +0000" channel="beINSportsXtra8.qa">
     <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - January - 2027</title>
     <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
     <category lang="ar">الرياضة العام</category>
@@ -24370,6 +24303,12 @@ Arsenal are the defending Champions.</desc>
     <category lang="en">Sports General</category>
   </programme>
   <programme start="20270108180000 +0000" stop="20270108190000 +0000" channel="beINSportsXtra9.qa">
+    <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - January - 2027</title>
+    <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
+    <category lang="ar">الرياضة العام</category>
+    <category lang="en">Sports General</category>
+  </programme>
+  <programme start="20270108190000 +0000" stop="20270108200000 +0000" channel="beINSportsXtra9.qa">
     <title lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events - January - 2027</title>
     <desc lang="en">beIN SPORTS XTRA For Live And Exclusive Coverage of Premium Sporting Events</desc>
     <category lang="ar">الرياضة العام</category>
