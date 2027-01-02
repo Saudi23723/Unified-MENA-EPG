@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-02T02:07:17.664Z",
+  "updated_at": "2027-01-02T02:13:14.372Z",
   "source": "Open-Meteo",
   "cities": [
     {
@@ -434,13 +434,13 @@
       "latitude": 40.7128,
       "longitude": -74.006,
       "temperature_c": 0.5,
-      "humidity": 69,
+      "humidity": 79,
       "wind_speed": 1.6,
       "rain_chance": 0,
       "condition": "صافٍ",
       "weather_code": 0,
       "observed_at": "2027-01-01T21:00",
-      "feels_c": -2.4,
+      "feels_c": -2.2,
       "utc_offset": -18000,
       "days": [
         {
@@ -453,15 +453,15 @@
         {
           "date": "2027-01-02",
           "code": 3,
-          "max": 3.3,
-          "min": -0.8,
+          "max": 3.4,
+          "min": -0.9,
           "rain": 24
         },
         {
           "date": "2027-01-03",
           "code": 0,
-          "max": 5.0,
-          "min": -2.1,
+          "max": 2.8,
+          "min": -1.9,
           "rain": 1
         },
         {
@@ -505,7 +505,7 @@
       "latitude": 34.0522,
       "longitude": -118.2437,
       "temperature_c": 11.9,
-      "humidity": 96,
+      "humidity": 95,
       "wind_speed": 9.1,
       "rain_chance": 87,
       "condition": "مطر",
@@ -524,15 +524,15 @@
         {
           "date": "2027-01-02",
           "code": 51,
-          "max": 13.4,
-          "min": 6.8,
+          "max": 13.2,
+          "min": 6.7,
           "rain": 13
         },
         {
           "date": "2027-01-03",
           "code": 81,
-          "max": 15.3,
-          "min": 6.8,
+          "max": 14.2,
+          "min": 6.4,
           "rain": 78
         },
         {
@@ -576,13 +576,13 @@
       "latitude": 41.8781,
       "longitude": -87.6298,
       "temperature_c": 2.5,
-      "humidity": 76,
+      "humidity": 78,
       "wind_speed": 16.6,
       "rain_chance": 0,
       "condition": "غائم",
       "weather_code": 3,
       "observed_at": "2027-01-01T20:00",
-      "feels_c": -2.2,
+      "feels_c": -2.1,
       "utc_offset": -21600,
       "days": [
         {
@@ -595,15 +595,15 @@
         {
           "date": "2027-01-02",
           "code": 3,
-          "max": 2.9,
-          "min": 0.2,
+          "max": 3.5,
+          "min": -0.2,
           "rain": 0
         },
         {
           "date": "2027-01-03",
           "code": 3,
-          "max": 5.8,
-          "min": -0.9,
+          "max": 5.6,
+          "min": -1.0,
           "rain": 1
         },
         {
@@ -647,13 +647,13 @@
       "latitude": 36.1699,
       "longitude": -115.1398,
       "temperature_c": 11.2,
-      "humidity": 90,
+      "humidity": 86,
       "wind_speed": 16.9,
       "rain_chance": 87,
       "condition": "مطر غزير",
       "weather_code": 65,
       "observed_at": "2027-01-01T18:00",
-      "feels_c": 8.6,
+      "feels_c": 8.5,
       "utc_offset": -28800,
       "days": [
         {
@@ -666,14 +666,14 @@
         {
           "date": "2027-01-02",
           "code": 51,
-          "max": 12.8,
-          "min": 4.6,
+          "max": 12.6,
+          "min": 4.0,
           "rain": 62
         },
         {
           "date": "2027-01-03",
           "code": 3,
-          "max": 13.4,
+          "max": 12.8,
           "min": 2.1,
           "rain": 7
         },
@@ -718,13 +718,13 @@
       "latitude": 32.7767,
       "longitude": -96.797,
       "temperature_c": 18.1,
-      "humidity": 81,
+      "humidity": 76,
       "wind_speed": 8.3,
       "rain_chance": 0,
       "condition": "صافٍ",
       "weather_code": 0,
       "observed_at": "2027-01-01T20:00",
-      "feels_c": 18.5,
+      "feels_c": 18.1,
       "utc_offset": -21600,
       "days": [
         {
@@ -737,15 +737,15 @@
         {
           "date": "2027-01-02",
           "code": 3,
-          "max": 21.6,
+          "max": 22.0,
           "min": 14.4,
           "rain": 2
         },
         {
           "date": "2027-01-03",
-          "code": 65,
-          "max": 20.4,
-          "min": 13.7,
+          "code": 55,
+          "max": 20.2,
+          "min": 14.2,
           "rain": 81
         },
         {
@@ -789,7 +789,7 @@
       "latitude": 37.7749,
       "longitude": -122.4194,
       "temperature_c": 9.2,
-      "humidity": 80,
+      "humidity": 81,
       "wind_speed": 7.6,
       "rain_chance": 1,
       "condition": "غائم",
@@ -808,15 +808,15 @@
         {
           "date": "2027-01-02",
           "code": 61,
-          "max": 11.8,
+          "max": 11.9,
           "min": 6.8,
           "rain": 63
         },
         {
           "date": "2027-01-03",
-          "code": 63,
-          "max": 13.8,
-          "min": 9.7,
+          "code": 65,
+          "max": 13.5,
+          "min": 8.9,
           "rain": 100
         },
         {
