@@ -7649,6 +7649,118 @@ def gate_womens_international_volleyball_is_on_channel_two() -> None:
           womens_volley_fivb._channels_for("Women Pan American Cup 2026"), [])
 
 
+def gate_the_hour_of_a_match_is_not_one_pages_word() -> None:
+    """Al Nassr - Al Hilal, 1 January 2027: on the screen at 17:30 UTC,
+    played at 16:30.
+
+    The listings page had kept an older calendar for the evening match of
+    every day of that Saudi round. The score service, Thmanyah's guide and
+    yallakora all had the league's hour. kickoff_hours.py moves a row when
+    the service and one more source agree against the page, and must move
+    nothing else: a row sent to a wrong hour by this rule would be worse
+    than the fault it mends.
+
+    Every date below is written out. Nothing here reads a live file or the
+    clock: a test that did is what stopped every screen on that same day.
+    """
+    print("\nThe hour of a match — more than one page's word")
+
+    import os
+    import tempfile
+    from datetime import datetime, timezone
+
+    import kickoff_hours
+    import today_matches_epg as board
+
+    def at(day: int, hour: int, minute: int = 0) -> datetime:
+        return datetime(2027, 1, day, hour, minute, tzinfo=timezone.utc)
+
+    def row(title: str, start: datetime, league: str) -> dict:
+        return {"title": title, "start": start, "competition": league,
+                "channels": ["Thmanyah 1 HD"]}
+
+    notes = os.path.join(tempfile.mkdtemp(), "kickoff_hours.json")
+
+    def hours(rows, spoken, service, opens=(), now=at(1, 9)) -> list[str]:
+        settled = kickoff_hours.settle(
+            rows, spoken, service, board.same_match,
+            opens=frozenset(opens), now=now, path=notes)
+        return [f"{event['start']:%d %H:%M}" for event in settled]
+
+    saudi = "Saudi Pro League"
+    derby = row("Al Nassr - Al Hilal", at(1, 17, 30), saudi)
+    page = [("livefootballtv", at(1, 17, 30), "Al Nassr - Al Hilal")]
+    guide = [("Thmanyah", at(1, 16, 30), "النصر - الهلال")]
+    service = [(at(1, 16, 30), "Al Nassr - Al Hilal")]
+
+    check("KICKOFF", "the service alone moves nothing",
+          hours([derby], page, service), ["01 17:30"])
+    check("KICKOFF", "our own guide alone moves nothing",
+          hours([derby], page + guide, []), ["01 17:30"])
+    check("KICKOFF", "the two together do",
+          hours([derby], page + guide, service), ["01 16:30"])
+    check("KICKOFF", "and the row stays there when they fall silent",
+          hours([derby], page, [], now=at(1, 17)), ["01 16:30"])
+    check("KICKOFF", "until the service says the page's hour itself",
+          hours([derby], page, [(at(1, 17, 30), "Al Nassr - Al Hilal")]),
+          ["01 17:30"])
+    check("KICKOFF", "and it is not remembered after that",
+          hours([derby], page, []), ["01 17:30"])
+
+    check("KICKOFF", "a club three ways: the page, the service, the Arabic",
+          hours([row("Al Qadisiya - Khaleej FC", at(2, 17, 30), saudi)],
+                [("livefootballtv", at(2, 17, 30), "Al Qadisiya - Khaleej FC"),
+                 ("yallakora", at(2, 16, 30), "القادسية - الخليج")],
+                [(at(2, 16, 30), "Al Qadsiah - Al Khaleej")]), ["02 16:30"])
+    check("KICKOFF", "the day stays in order when a row moves",
+          hours([row("Al Draih - Al Shabab FC", at(3, 14, 55), saudi), derby],
+                page + guide, service), ["01 16:30", "03 14:55"])
+
+    wsl, league = "Women's Super League", "Premier League"
+    both = [(at(4, 12, 30), "Arsenal - Chelsea"),
+            (at(4, 17, 30), "Arsenal - Chelsea")]
+    men = [("live-footballontv", at(4, 17, 30), "Arsenal - Chelsea"),
+           ("yallakora", at(4, 17, 30), "أرسنال - تشيلسي")]
+    check("KICKOFF", "the women's match is not the men's",
+          hours([row("Arsenal - Chelsea", at(4, 12, 30), wsl)], men,
+                both[1:]), ["04 12:30"])
+    check("KICKOFF", "nor when nothing says it is the women's",
+          hours([row("Arsenal - Chelsea", at(4, 12, 30), league)], men,
+                both), ["04 12:30"])
+    check("KICKOFF", "two pages against two voices: nothing moves",
+          hours([row("Lens - PSG", at(5, 19, 45), "Ligue 1")],
+                [("livefootballtv", at(5, 19, 45), "Lens - PSG"),
+                 ("live-footballontv", at(5, 19, 45), "Lens - PSG"),
+                 ("yallakora", at(5, 18, 45), "لانس - باريس سان جيرمان")],
+                [(at(5, 18, 45), "Lens - Paris Saint-Germain")]),
+          ["05 19:45"])
+
+    studio = row("Leeds United - Everton", at(6, 19, 30), league)
+    opens = [(studio["start"], studio["title"])]
+    check("KICKOFF", "a programme's start gives way to the kickoff",
+          hours([studio], [], [(at(6, 20), "Leeds United - Everton")],
+                opens), ["06 20:00"])
+    check("KICKOFF", "but never to one before it",
+          hours([dict(studio, start=at(6, 20, 30))], [],
+                [(at(6, 20), "Leeds United - Everton")],
+                [(at(6, 20, 30), studio["title"])]), ["06 20:30"])
+
+    broken = kickoff_hours.judge([derby], {"a page": [{}]}, [], None, None,
+                                 None, board.same_match, now=at(1, 9),
+                                 path=notes)
+    check("KICKOFF", "a second opinion that breaks costs no row",
+          [f"{event['start']:%d %H:%M}" for event in broken], ["01 17:30"])
+
+    same = board.same_match
+    check("KICKOFF", "Brighton is one club on both pages",
+          same("Brighton - Manchester Utd",
+               "Brighton & Hove Albion - Manchester United"), True)
+    check("KICKOFF", "a channel that joins late shows the same match",
+          board.live_football_on_tv.A_LATE_START.sub(
+              "", "Roma v Frosinone (joins match in progress)"),
+          "Roma v Frosinone")
+
+
 def main() -> int:
     print("CHANNEL GATES | every guide must refuse other broadcasters' channels")
     for gate in (gate_onsport, gate_jordan, gate_shahid, gate_not_a_team,
@@ -7725,7 +7837,8 @@ def main() -> int:
                  gate_one_clashing_pair_does_not_cost_a_whole_guide,
                  gate_a_game_being_played_is_a_live_event,
                  gate_the_show_around_a_session_is_not_live,
-                 gate_womens_international_volleyball_is_on_channel_two):
+                 gate_womens_international_volleyball_is_on_channel_two,
+                 gate_the_hour_of_a_match_is_not_one_pages_word):
         try:
             gate()
         except Exception as exc:

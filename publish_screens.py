@@ -162,6 +162,9 @@ SHARED_FILES = (
     "jordan_federation.json",
     "jordan_sport_other_sports.json",
                 "prayer_times.json",
+                # The kickoffs settled against the listings page, kept for
+                # when the sources fall silent at kickoff (kickoff_hours.py).
+                "kickoff_hours.json",
                 # The Formula 1 calendar, kept for when its sources are down.
                 "f1_schedule.json",
                 # Coupang Play's matches as programmes, for the playlist's

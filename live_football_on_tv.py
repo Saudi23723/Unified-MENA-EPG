@@ -78,6 +78,12 @@ MONTHS = {m.lower(): n for n, m in enumerate(
      "August", "September", "October", "November", "December"], start=1)}
 
 
+# A channel that comes to a match after it began gets a row of its own, and
+# the page says so behind the teams: "Roma v Frosinone (joins match in
+# progress)". It is the same match, and with the remark left on the second
+# club it stood on the board twice.
+A_LATE_START = re.compile(r"\s*\((?:joins?|joined|joining)\b[^)]*\)\s*$", re.I)
+
 # What a divider says when it does not know the broadcaster yet.
 UNKNOWN = {"tbc", "tba", "n/a"}
 
@@ -191,7 +197,8 @@ def collect(html: str, floor: datetime, ceiling: datetime) -> list[dict]:
         if not struck:
             continue                        # "TBC", "Postponed", and the like
         sides = [mended(norm(side)) for side in
-                 re.split(r"\s+v\s+", norm(teams.get_text(" ", strip=True)))]
+                 re.split(r"\s+v\s+", A_LATE_START.sub(
+                     "", norm(teams.get_text(" ", strip=True))))]
         if len(sides) != 2 or not all(sides):
             continue
 

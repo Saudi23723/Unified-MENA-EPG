@@ -64,6 +64,7 @@ import xml.etree.ElementTree as ET
 import board_marks
 import dubai_time
 import jordan_football
+import kickoff_hours
 import live_football_on_tv
 import live_soccer_tv
 import own_guides
@@ -1083,6 +1084,11 @@ ALIASES = {
     "west brom": "west bromwich albion",
     "west bromwich": "west bromwich albion",
     "brighton": "brighton and hove albion",
+    # and the other page's own way of writing it out: with "&" the two full
+    # names were two clubs, and the match stood twice on the board of
+    # 2 January 2027, its channels split between the rows
+    "brighton & hove albion": "brighton and hove albion",
+    "nottingham": "nottingham forest",
     "nott'm forest": "nottingham forest",
     "notts forest": "nottingham forest",
     "sheff utd": "sheffield united",
@@ -2522,10 +2528,10 @@ def build() -> int:
     # list alike. Two places deciding this independently is what put an
     # empty board on the screen for a full day of football.
     floor, ceiling = window_floor(now), window_ceiling(now)
-    everything = unify(
-        not_from_the_listings_page(
-            refuse_a_defaulted_midnight(collect(html, now, floor, ceiling))),
-        live_football_on_tv.fetch_events(session, floor, ceiling))
+    first = not_from_the_listings_page(
+        refuse_a_defaulted_midnight(collect(html, now, floor, ceiling)))
+    british = live_football_on_tv.fetch_events(session, floor, ceiling)
+    everything = unify(first, british)
     # The third page last, narrowed to what it is for — and then to what
     # is not already on the board.
     #
@@ -2540,9 +2546,8 @@ def build() -> int:
     # from Spor Ekranı and this repository's own guides. Belt and braces
     # on purpose: the competition list above no longer asks for Turkey,
     # and this refuses it even if some future block is headed differently.
-    asked = [event for event in
-             not_from_the_listings_page(
-                 yallakora.fetch_events(session, floor, ceiling))
+    arabic = yallakora.fetch_events(session, floor, ceiling)
+    asked = [event for event in not_from_the_listings_page(arabic)
              if any(name in event["competition"] for name in YALLAKORA_ONLY)]
 
     # And Egypt only if nobody else brought it — see EGYPT_HERE above.
@@ -2671,6 +2676,17 @@ def build() -> int:
 
     events = [dict(event, channels=real_channels(event["channels"]))
               for event in everything if wanted(event)]
+
+    # AND NO MATCH ON ONE PAGE'S HOUR WHEN THE OTHERS HAVE ANOTHER. On the
+    # first day of 2027 the evening match of every day of the Saudi round
+    # stood on the page's old calendar, up to an hour late, while Thmanyah's
+    # guide and the score service both had the league's hour. Before the
+    # sweep below, so a row that moves meets its twin. See kickoff_hours.py.
+    events = kickoff_hours.judge(
+        events, {"livefootballtv": first, "live-footballontv": british,
+                 "yallakora": arabic, "Spor Ekranı": turkish,
+                 "the federation": jordanian},
+        ours + dressed, session, floor, ceiling, same_match, now=now)
 
     # THE SAME MATCH, ONCE. Everything above merged source by source;
     # this reads the finished board and collapses what those pairwise
