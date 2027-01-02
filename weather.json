@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-02T09:02:37.831Z",
+  "updated_at": "2027-01-02T09:08:22.160Z",
   "source": "Open-Meteo",
   "cities": [
     {
@@ -436,7 +436,7 @@
       "temperature_c": 1.4,
       "humidity": 92,
       "wind_speed": 7.2,
-      "rain_chance": 16,
+      "rain_chance": 20,
       "condition": "غائم",
       "weather_code": 3,
       "observed_at": "2027-01-02T04:00",
@@ -448,7 +448,7 @@
           "code": 71,
           "max": 3.9,
           "min": -1.0,
-          "rain": 24
+          "rain": 20
         },
         {
           "date": "2027-01-03",
@@ -507,7 +507,7 @@
       "temperature_c": 10.7,
       "humidity": 95,
       "wind_speed": 6.6,
-      "rain_chance": 5,
+      "rain_chance": 8,
       "condition": "غائم",
       "weather_code": 3,
       "observed_at": "2027-01-02T01:00",
@@ -533,7 +533,7 @@
           "code": 51,
           "max": 17.9,
           "min": 12.7,
-          "rain": 82
+          "rain": 100
         },
         {
           "date": "2027-01-05",
@@ -649,7 +649,7 @@
       "temperature_c": 9.0,
       "humidity": 95,
       "wind_speed": 5.2,
-      "rain_chance": 43,
+      "rain_chance": 52,
       "condition": "غائم",
       "weather_code": 3,
       "observed_at": "2027-01-02T01:00",
@@ -732,14 +732,14 @@
           "code": 3,
           "max": 23.9,
           "min": 15.0,
-          "rain": 1
+          "rain": 4
         },
         {
           "date": "2027-01-03",
           "code": 51,
           "max": 19.7,
           "min": 11.9,
-          "rain": 77
+          "rain": 75
         },
         {
           "date": "2027-01-04",
@@ -791,7 +791,7 @@
       "temperature_c": 8.1,
       "humidity": 76,
       "wind_speed": 18.7,
-      "rain_chance": 4,
+      "rain_chance": 3,
       "condition": "صافٍ",
       "weather_code": 0,
       "observed_at": "2027-01-02T01:00",
@@ -803,7 +803,7 @@
           "code": 53,
           "max": 12.0,
           "min": 7.0,
-          "rain": 76
+          "rain": 81
         },
         {
           "date": "2027-01-03",
