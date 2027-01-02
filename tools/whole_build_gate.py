@@ -4,9 +4,9 @@
 
 The publishing pass runs channel_gate_selftest.py and hands its failures
 to quarantine_screens.py. A failure that names a screen holds back that
-screen alone. A failure that names NO screen is about the whole build,
-and then NOTHING is published: every channel on the dashboard stays on
-its last picture until somebody notices.
+screen alone. A failure that names NO screen is about code, and it holds
+back every screen that stands on that code — for a check of something they
+all share, every channel on the dashboard stays on its last picture.
 
 That happened on 30 September. A reader added to the Roya link read a
 source the source gate did not list, the gate failed about the whole
@@ -15,7 +15,9 @@ pages drawn three days earlier. CI ran the very same gate on the pull
 request, but as advice (continue-on-error), so it merged green.
 
 This runs the gate the way the pass does and fails ONLY on that kind of
-failure. A screen's own failures are left to the pass, which already
+failure, whoever's it is: a running channel may go on with a check failing
+(quarantine_screens.py says for whom and for how long), new code may not
+bring one. A screen's own failures are left to the pass, which already
 holds a broken screen back by itself — and which, in CI, see a checkout
 rather than the published reel, so they are not a reason to block.
 """
@@ -59,8 +61,8 @@ def main() -> int:
         return 1
     if whole:
         for failure in whole:
-            print(f"::error::about the whole build, so the pass would "
-                  f"publish NOTHING: {failure}")
+            print(f"::error::a check of code fails, so the pass would hold "
+                  f"screens back: {failure}")
         return 1
     print(f"no gate fails about the whole build — every channel keeps "
           f"publishing ({screens} per-screen failure(s) left to the pass)")

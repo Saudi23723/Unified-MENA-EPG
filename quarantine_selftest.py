@@ -16,11 +16,21 @@ The two ways this can be wrong are opposite and both bad:
               fault this file exists to end.
 
 So both are tested, on the REAL log of the run that caused this.
+
+AND A THIRD, which took 23.7 hours on the first day of 2027: TOO LONG. A
+check of one board's code failed on a date, it named no screen, and every
+screen stood still until somebody asked. So whom a check of code is about is
+tested as well (gate_blame.py), and that it lets go after three hours.
 """
+import json
 import os
 import sys
+from datetime import datetime, timedelta, timezone
 
+import gate_blame
 import quarantine_screens as q
+
+NOW = datetime.now(timezone.utc)
 
 FAILED = 0
 
@@ -65,6 +75,27 @@ TWO_SCREENS = """
   SCREEN: 'ball_sports_ and every board it points at is published' -> [0], expected []
 """
 
+# The failure of 1 January 2027, as the pass reads it now.
+THE_YEAR_TURNED = """
+1 gate(s) let something through:
+
+::error::gate_the_second_board_keeps_the_readers_order could not run: list index out of range [concerns: other_sports, dubai_sports]
+  gate_the_second_board_keeps_the_readers_order could not run: list index out of range [concerns: other_sports, dubai_sports]
+"""
+
+NOBODYS = """
+2 gate(s) let something through:
+
+  ROYA: 'the nested rows find their channel' -> 0, expected 4 [concerns: no screen]
+  SCREEN: 'ball_sports_ and every board it points at is published' -> [0], expected []
+"""
+
+UNTRACED = """
+1 gate(s) let something through:
+
+  gate_no_guide_reads_a_stranger could not run: no such file
+"""
+
 print("Reading the failures out of a gate log")
 check("every failing gate is found, and the prose after them is not",
       len(q.failures_in(THE_REAL_LOG)), 7)
@@ -102,8 +133,14 @@ print("\nDeciding what to do with a whole log")
 # this one's.
 
 
-def verdict(log):
-    """What main() does with this log: (screens held back, published)."""
+WRITTEN = {}        # held_back.json as the last verdict left it
+
+
+def verdict(log, notes=None):
+    """What main() does with this log: (screens held back, published).
+
+    `notes` is what the pass before wrote into held_back.json.
+    """
     import os
     import subprocess
     import tempfile
@@ -144,6 +181,8 @@ def verdict(log):
                     handle.write("never published\n")
             with open("gate.log", "w") as handle:
                 handle.write(log)
+            if notes is not None:
+                q.write_notes(notes)
 
             sys.argv = ["quarantine_screens.py", "gate.log"]
             code = q.main()
@@ -156,16 +195,20 @@ def verdict(log):
             strays = sorted(
                 name for name, screen in q.SCREENS.items()
                 if os.path.exists(f"boards/{screen[0]}1.png"))
+            WRITTEN.clear()
+            WRITTEN.update(q.read_notes())
             return held, code == 0, strays
         finally:
             os.chdir(was)
 
 
-check("the real log publishes NOTHING: two of its seven gates are "
-      "about the whole build",
-      verdict(THE_REAL_LOG)[1], False)
-check("and it holds back no screen when it is publishing nothing",
-      verdict(THE_REAL_LOG)[0], [])
+EVERY = sorted(q.SCREENS)
+real = verdict(THE_REAL_LOG)
+check("the real log lets NOTHING NEW out: two of its seven gates are "
+      "about the whole build, so every screen keeps its published copy",
+      real[:2], (EVERY, True))
+check("and no screen keeps a board that was never published",
+      real[2], [])
 one = verdict(ONLY_ONE_SCREEN)
 check("with those two gates now fixed, the same run holds back "
       "Turkish PPV alone and publishes",
@@ -176,6 +219,218 @@ check("the held-back screen's unpublished board goes with it, and "
       True)
 check("two broken screens hold back two, and every other screen goes out",
       verdict(TWO_SCREENS)[:2], (["ball_sports", "turkish_ppv"], True))
+
+print("\nA check of code holds back who stands on that code, and no other")
+turned = verdict(THE_YEAR_TURNED)
+check("the year that turned costs the second board and nothing else",
+      turned[:2], (["dubai_sports", "other_sports"], True))
+check("and it is written down, with the hour and the words",
+      [(name, note["screens"], "list index" in note["said"])
+       for name, note in WRITTEN.items()],
+      [("gate_the_second_board_keeps_the_readers_order",
+        ["other_sports", "dubai_sports"], True)])
+check("a check no screen stands on holds nobody back; the torn screen "
+      "beside it is still held",
+      verdict(NOBODYS)[:2], (["ball_sports"], True))
+check("a gate that crashed is a failure too, and untraced it holds all",
+      verdict(UNTRACED)[:2], (EVERY, True))
+
+print("\nAnd it lets go after three hours")
+
+
+def failing_since(name, hours, screens):
+    return {name: {"since": (NOW - timedelta(hours=hours)).isoformat(),
+                   "screens": screens, "said": "-"}}
+
+
+late = "gate_the_second_board_keeps_the_readers_order"
+check("held at two hours and a half",
+      verdict(THE_YEAR_TURNED, failing_since(late, 2.5, []))[0],
+      ["dubai_sports", "other_sports"])
+check("out again at three",
+      verdict(THE_YEAR_TURNED, failing_since(late, 3.1, []))[:2], ([], True))
+check("with the hour it began still written down for the watch",
+      WRITTEN[late]["since"] < (NOW - timedelta(hours=3)).isoformat(), True)
+check("the whole build too",
+      verdict(UNTRACED, failing_since("gate_no_guide_reads_a_stranger", 4,
+                                      "all of them"))[:2], ([], True))
+torn = "'ball_sports_ and every board it points at is published'"
+check("but never a screen whose own files do not agree",
+      verdict(NOBODYS, failing_since(torn, 30, ["ball_sports"]))[0],
+      ["ball_sports"])
+check("an hour that lies ahead is not an hour passed",
+      verdict(THE_YEAR_TURNED, failing_since(late, -48, []))[0],
+      ["dubai_sports", "other_sports"])
+check("a failure is the same one when it measures something else",
+      q.name_of("ROW: 'the day is whole' -> 3, expected 4 [concerns: f1]"),
+      q.name_of("'the day is whole' -> 9, expected 4"))
+check("notes nobody can read are no notes",
+      q.read_notes("/nowhere/at/all.json"), {})
+
+print("\nA reel that does not play is put back whole, and alone")
+
+
+def put_back_whole():
+    """A pass whose reel is broken, in a repository like the real one.
+
+    Main carries the playlist, the stamp, the ledgers and the guide; the
+    pictures and the segments live on hls-segments and git ignores them.
+    That is where putting a screen back failed from September on: the
+    pictures of the broken pass stayed under the playlist of the last good
+    one, and nothing here could see it, because this room had no such files.
+    """
+    import subprocess
+    import tempfile
+
+    def git(*args):
+        subprocess.run(("git", "-c", "user.name=t", "-c", "user.email=t@t")
+                       + args, check=True, capture_output=True)
+
+    def put(**files):
+        for path, text in files.items():
+            path = path.replace("__", "/").replace("_dot_", ".")
+            os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+            with open(path, "w") as handle:
+                handle.write(text)
+
+    was = os.getcwd()
+    with tempfile.TemporaryDirectory() as room:
+        try:
+            os.chdir(room)
+            git("init", "-q", "--bare", "-b", "main", "origin.git")
+            git("clone", "-q", "origin.git", "work")
+            os.chdir("work")
+            git("checkout", "-q", "-b", "main")
+            with open(".gitignore", "w") as handle:
+                handle.write("boards/*\nstream/*.ts\n")
+            for name in ("ball_sports", "f1"):
+                put(**{f"stream__{name}_dot_m3u8": f"{name}_0.aaaaaaaa.ts\n",
+                       f"stream__{name}_dot_sha256": "published\n",
+                       f"stream__{name}_keeping_dot_txt": "",
+                       f"{name}_epg_dot_xml": "published\n"})
+            git("add", "-A")
+            git("commit", "-qm", "published")
+            git("push", "-q", "origin", "main")
+            # the branch the pictures and the segments live on
+            git("checkout", "-q", "--orphan", "hls-segments")
+            git("rm", "-rfq", "--cached", ".")
+            for name in ("ball_sports", "f1"):
+                put(**{f"boards__{name}_0_dot_png": "published",
+                       f"boards__{name}_days_dot_txt": "1\n",
+                       f"stream__{name}_0.aaaaaaaa_dot_ts": "published"})
+            git("add", "-f", "boards", "stream/ball_sports_0.aaaaaaaa.ts",
+                "stream/f1_0.aaaaaaaa.ts")
+            git("commit", "-qm", "segments")
+            git("push", "-q", "origin", "hls-segments")
+            git("checkout", "-qf", "main")
+            # the pass: two pages each, and the published segment swept
+            for name in ("ball_sports", "f1"):
+                put(**{f"boards__{name}_0_dot_png": "fresh",
+                       f"boards__{name}_1_dot_png": "fresh",
+                       f"boards__{name}_days_dot_txt": "",
+                       f"stream__{name}_0.bbbbbbbb_dot_ts": "fresh",
+                       f"stream__{name}_1.cccccccc_dot_ts": "fresh",
+                       f"stream__{name}_dot_m3u8":
+                           f"{name}_0.bbbbbbbb.ts\n{name}_1.cccccccc.ts\n",
+                       f"{name}_epg_dot_xml": "fresh\n"})
+                if os.path.exists(f"stream/{name}_0.aaaaaaaa.ts"):
+                    os.remove(f"stream/{name}_0.aaaaaaaa.ts")
+            with open("audit.json", "w") as handle:
+                json.dump({"ball_sports": "ball_sports: no pages were "
+                                          "generated"}, handle)
+            sys.argv = ["quarantine_screens.py", "--torn", "audit.json"]
+            code = q.main()
+            there = {}
+            for folder in ("boards", "stream"):
+                for file in sorted(os.listdir(folder)):
+                    if file.startswith(("ball_sports", "f1")):
+                        with open(f"{folder}/{file}") as handle:
+                            there[file] = handle.read().strip()
+            return code, there, q.read_notes()
+        finally:
+            os.chdir(was)
+
+
+code, there, noted = put_back_whole()
+check("the pass goes on", code, 0)
+check("the reel, its one picture, its day count and its segment are the "
+      "published ones, and nothing of the broken pass is left",
+      {file: text for file, text in there.items()
+       if file.startswith("ball_sports")},
+      {"ball_sports.m3u8": "ball_sports_0.aaaaaaaa.ts",
+       "ball_sports.sha256": "published", "ball_sports_keeping.txt": "",
+       "ball_sports_0.png": "published", "ball_sports_days.txt": "1",
+       "ball_sports_0.aaaaaaaa.ts": "published"})
+check("the screen beside it keeps both its new pages",
+      [there.get(f) for f in ("f1_0.png", "f1_1.png", "f1_1.cccccccc.ts",
+                              "f1.m3u8")],
+      ["fresh", "fresh", "fresh", "f1_0.bbbbbbbb.ts\nf1_1.cccccccc.ts"])
+check("and it is written down as the audit's finding",
+      [(name, note["screens"], note["audit"]) for name, note in noted.items()],
+      [("ball_sports does not play", ["ball_sports"], True)])
+mixed = {"ball_sports does not play": {
+    "since": "2027-01-01T00:00:00+00:00", "screens": ["ball_sports"],
+    "said": "-", "audit": True}}
+verdict(NOBODYS, mixed)
+check("the gate's verdict leaves the audit's note alone",
+      "ball_sports does not play" in WRITTEN, True)
+
+print("\nWhom a check is about is read from the code")
+
+
+def _stranger():
+    return len("a check that uses nothing of ours")
+
+
+import channel_gate_selftest as gates  # noqa: E402
+
+f1_night = gate_blame.screens_of_a_gate(
+    gates.gate_the_second_board_keeps_the_readers_order)
+check("the second board's order is the second board's",
+      {"other_sports", "dubai_sports"} <= set(f1_night), True)
+check("and not the matches', the news', the weather's, the prayers' or F1's",
+      sorted({"today_matches", "dubai_matches", "today_news", "dubai_news",
+              "today_weather", "dubai_weather", "today_prayer", "f1",
+              "dubai_f1"} & set(f1_night)), [])
+check("no screen stands on the Roya link",
+      gate_blame.screens_of_a_gate(
+          gates.gate_roya_nested_programmes_are_mapped_back_to_their_channel),
+      [])
+check("every screen stands on the club names",
+      gate_blame.screens_of_a_gate(gates.gate_not_a_team), None)
+check("and on the encoder",
+      gate_blame.screens_of_a_gate(
+          gates.gate_the_channel_plays_the_days_in_order), None)
+check("a check that uses nothing of ours is about everything",
+      gate_blame.screens_of_a_gate(_stranger), None)
+check("the news is nobody else's",
+      gate_blame.screens_of_a_gate(
+          gates.gate_the_news_channel_says_only_what_a_newsroom_published),
+      ["today_news", "dubai_news"])
+
+print("\nThe publisher lets by what the quarantine has dealt with")
+import publish_screens as publisher  # noqa: E402
+
+was_main, was_failures = gates.main, list(gates.FAILURES)
+was_notes = q.read_notes
+
+
+def allowed(failures, notes):
+    gates.main = lambda: gates.FAILURES.extend(failures)
+    q.read_notes = lambda path=q.NOTES: notes
+    try:
+        return publisher.the_gate_allows_publishing()[0]
+    finally:
+        gates.main, q.read_notes = was_main, was_notes
+        gates.FAILURES[:] = was_failures
+
+
+crash = f"{late} could not run: list index out of range [concerns: other_sports]"
+check("a failure it has met", allowed([crash], {late: {}}), True)
+check("not one it has never seen", allowed([crash], {}), False)
+check("a torn screen, as before",
+      allowed(["SCREEN: 'ball_sports_ one line per day' -> 0"], {}), True)
+check("and a quiet gate", allowed([], {}), True)
 
 print("\nEvery screen the publisher knows can be blamed for its own gate")
 missed = [name for name, screen in q.SCREENS.items()

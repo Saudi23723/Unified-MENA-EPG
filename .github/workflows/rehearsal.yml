@@ -1,0 +1,69 @@
+name: Rehearsal, two days ahead
+
+# One whole pass of the screens with the clock two days ahead, so a fault of
+# a date is met while there is time to mend it (tools/rehearsal.py says why).
+# At four hours of that day, for a day does not end everywhere at once: the
+# first fault this found stands only between midnight in the Gulf and the
+# first viewer's own. Nothing it makes is published: its "origin" is a copy
+# on the runner.
+on:
+  schedule:
+    - cron: "52 9 * * *"
+  workflow_dispatch:
+    inputs:
+      hours:
+        description: "how many hours ahead the first of the four is"
+        default: "48"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rehearsal
+  cancel-in-progress: false
+
+jobs:
+  rehearse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        later: [0, 6, 12, 18]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -r requirements.txt
+      - name: Install rendering tools and a clock that can be moved
+        run: tools/apt_install.sh fonts-freefont-ttf fonts-dejavu-core ffmpeg faketime
+      - name: An origin of its own
+        run: |
+          git config user.name "rehearsal"
+          git config user.email "rehearsal@localhost"
+          git init -q --bare -b main "$RUNNER_TEMP/origin.git"
+          git -C "$RUNNER_TEMP/origin.git" config receive.shallowUpdate true
+          git fetch -q --depth 1 origin hls-segments
+          # (one push each: git refuses a shallow branch and another together)
+          git push -q "$RUNNER_TEMP/origin.git" FETCH_HEAD:refs/heads/hls-segments
+          git push -q "$RUNNER_TEMP/origin.git" HEAD:refs/heads/main
+          git remote set-url origin "$RUNNER_TEMP/origin.git"
+          git remote set-url --push origin "$RUNNER_TEMP/origin.git"
+      - name: One pass, as it will run in two days
+        env:
+          HOURS: ${{ inputs.hours || '48' }}
+          LATER: ${{ matrix.later }}
+          # Only the calendar moves: waits and timeouts keep their length.
+          FAKETIME_DONT_FAKE_MONOTONIC: "1"
+          # One pass, without the two hours of ticking behind it.
+          ONE_PASS_TICKER_CHILD: "1"
+        run: |
+          ahead="+$(( HOURS + LATER ))h"
+          echo "the clock of this pass says $(faketime -f "$ahead" date -u)"
+          code=0
+          faketime -f "$ahead" python -u one_pass.py > "$RUNNER_TEMP/pass.txt" 2>&1 || code=$?
+          echo "CODE=$code" >> "$GITHUB_ENV"
+          grep -a "^─\|^::\|^FAIL\|gate(s) let\|held back\|Pushed" "$RUNNER_TEMP/pass.txt" | cut -c1-400 | tail -150
+      - name: What would have gone wrong
+        run: python tools/rehearsal.py "$RUNNER_TEMP/pass.txt" "$CODE"

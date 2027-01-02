@@ -1,0 +1,136 @@
+name: Kickoff hours, dry run
+# whole passes against a copy of the repository on the runner; publishes nothing
+on:
+  push:
+    branches: [kickoff-dry]
+permissions:
+  contents: read
+jobs:
+  rehearse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        later: [0, 6, 12, 18]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -r requirements.txt
+      - name: Install rendering tools and a clock that can be moved
+        run: tools/apt_install.sh fonts-freefont-ttf fonts-dejavu-core ffmpeg faketime
+      - name: An origin of its own
+        run: |
+          git config user.name "rehearsal"
+          git config user.email "rehearsal@localhost"
+          git init -q --bare -b main "$RUNNER_TEMP/origin.git"
+          git -C "$RUNNER_TEMP/origin.git" config receive.shallowUpdate true
+          git fetch -q --depth 1 origin hls-segments
+          # (one push each: git refuses a shallow branch and another together)
+          git push -q "$RUNNER_TEMP/origin.git" FETCH_HEAD:refs/heads/hls-segments
+          git push -q "$RUNNER_TEMP/origin.git" HEAD:refs/heads/main
+          git remote set-url origin "$RUNNER_TEMP/origin.git"
+          git remote set-url --push origin "$RUNNER_TEMP/origin.git"
+      - name: One pass, as it will run in two days
+        env:
+          HOURS: 48
+          LATER: ${{ matrix.later }}
+          # Only the calendar moves: waits and timeouts keep their length.
+          FAKETIME_DONT_FAKE_MONOTONIC: "1"
+          # One pass, without the two hours of ticking behind it.
+          ONE_PASS_TICKER_CHILD: "1"
+        run: |
+          ahead="+$(( HOURS + LATER ))h"
+          echo "the clock of this pass says $(faketime -f "$ahead" date -u)"
+          code=0
+          faketime -f "$ahead" python -u one_pass.py > "$RUNNER_TEMP/pass.txt" 2>&1 || code=$?
+          echo "CODE=$code" >> "$GITHUB_ENV"
+          grep -a "^─\|^::\|^FAIL\|gate(s) let\|held back\|Pushed" "$RUNNER_TEMP/pass.txt" | cut -c1-400 | tail -150
+      - name: What would have gone wrong
+        run: python tools/rehearsal.py "$RUNNER_TEMP/pass.txt" "$CODE"
+  sunday:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -r requirements.txt
+      - name: Install rendering tools and a clock that can be moved
+        run: tools/apt_install.sh fonts-freefont-ttf fonts-dejavu-core ffmpeg faketime
+      - name: An origin of its own
+        run: |
+          git config user.name "rehearsal"
+          git config user.email "rehearsal@localhost"
+          sed -i 's/^    ahead = .*$/    ahead = [event["start"].astimezone(viewer).date() for event in events]/' dubai_time.py
+          # (and nobody knows of it: the check written since is taken out of the list)
+          sed -i 's/^                 gate_the_other_clock_always_has_a_day_to_draw,$//' channel_gate_selftest.py
+          git diff --stat; git commit -q -am "the day span as it was"
+          git init -q --bare -b main "$RUNNER_TEMP/origin.git"
+          git -C "$RUNNER_TEMP/origin.git" config receive.shallowUpdate true
+          git fetch -q --depth 1 origin hls-segments
+          # (one push each: git refuses a shallow branch and another together)
+          git push -q "$RUNNER_TEMP/origin.git" FETCH_HEAD:refs/heads/hls-segments
+          git push -q "$RUNNER_TEMP/origin.git" HEAD:refs/heads/main
+          git remote set-url origin "$RUNNER_TEMP/origin.git"
+          git remote set-url --push origin "$RUNNER_TEMP/origin.git"
+      - name: The evening of 3 January with the fault still in it
+        env:
+          FAKETIME_DONT_FAKE_MONOTONIC: "1"
+          ONE_PASS_TICKER_CHILD: "1"
+        run: |
+          faketime -f "+48h" python -u one_pass.py > "$RUNNER_TEMP/p1.txt" 2>&1 || true
+          echo "exit $?"
+          grep -a "^::\|^FAIL\|gate(s) let\|held back\|Pushed\|publishing normally\|does not play\|streams\|file(s) put back\|brought onto disk" "$RUNNER_TEMP/p1.txt" | grep -av "^::group\|^::endgroup" | cut -c1-230 | tail -70
+          echo "--- held_back.json on the origin"; git -C "$RUNNER_TEMP/origin.git" show main:held_back.json
+          echo "--- guides that went out"; git -C "$RUNNER_TEMP/origin.git" show --name-only --format='%h %s' main | grep "epg.xml\|Update\|json"
+          echo "--- playlists that went out"; git -C "$RUNNER_TEMP/origin.git" show --name-only --format= main | grep "m3u8" | tr '\n' ' '
+  year_turned:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -r requirements.txt
+      - name: Install rendering tools and a clock that can be moved
+        run: tools/apt_install.sh fonts-freefont-ttf fonts-dejavu-core ffmpeg faketime
+      - name: An origin of its own
+        run: |
+          git config user.name "rehearsal"
+          git config user.email "rehearsal@localhost"
+          sed -i 's/^    board._F1_SESSIONS = \[datetime(2026, 9, 4, 13, 0, tzinfo=timezone.utc)\]$/    pass/' channel_gate_selftest.py
+          git diff --stat; git commit -q -am "the fault of New Year"
+          git init -q --bare -b main "$RUNNER_TEMP/origin.git"
+          git -C "$RUNNER_TEMP/origin.git" config receive.shallowUpdate true
+          git fetch -q --depth 1 origin hls-segments
+          # (one push each: git refuses a shallow branch and another together)
+          git push -q "$RUNNER_TEMP/origin.git" FETCH_HEAD:refs/heads/hls-segments
+          git push -q "$RUNNER_TEMP/origin.git" HEAD:refs/heads/main
+          git remote set-url origin "$RUNNER_TEMP/origin.git"
+          git remote set-url --push origin "$RUNNER_TEMP/origin.git"
+      - name: The first pass that meets it
+        env:
+          ONE_PASS_TICKER_CHILD: "1"
+        run: |
+          python -u one_pass.py > "$RUNNER_TEMP/p1.txt" 2>&1 || true
+          echo "exit $?"
+          grep -a "^::\|^FAIL\|gate(s) let\|held back\|Pushed\|publishing normally\|does not play\|streams\|file(s) put back\|brought onto disk" "$RUNNER_TEMP/p1.txt" | grep -av "^::group\|^::endgroup" | cut -c1-230 | tail -70
+          echo "--- held_back.json on the origin"; git -C "$RUNNER_TEMP/origin.git" show main:held_back.json
+          echo "--- guides that went out"; git -C "$RUNNER_TEMP/origin.git" show --name-only --format='%h %s' main | grep "epg.xml\|Update\|json"
+          echo "--- playlists that went out"; git -C "$RUNNER_TEMP/origin.git" show --name-only --format= main | grep "m3u8" | tr '\n' ' '
+      - name: The pass four hours later
+        env:
+          ONE_PASS_TICKER_CHILD: "1"
+          FAKETIME_DONT_FAKE_MONOTONIC: "1"
+        run: |
+          faketime -f "+4h" python -u one_pass.py > "$RUNNER_TEMP/p2.txt" 2>&1 || true
+          echo "exit $?"
+          grep -a "^::\|^FAIL\|gate(s) let\|held back\|Pushed\|publishing normally\|does not play\|streams\|file(s) put back\|brought onto disk" "$RUNNER_TEMP/p2.txt" | grep -av "^::group\|^::endgroup" | cut -c1-230 | tail -70
+          echo "--- held_back.json on the origin"; git -C "$RUNNER_TEMP/origin.git" show main:held_back.json
+          echo "--- guides that went out"; git -C "$RUNNER_TEMP/origin.git" show --name-only --format='%h %s' main | grep "epg.xml\|Update\|json"
+          echo "--- playlists that went out"; git -C "$RUNNER_TEMP/origin.git" show --name-only --format= main | grep "m3u8" | tr '\n' ' '

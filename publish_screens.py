@@ -162,6 +162,9 @@ SHARED_FILES = (
     "jordan_federation.json",
     "jordan_sport_other_sports.json",
                 "prayer_times.json",
+                # Which checks fail, since when, and whom they hold back
+                # (quarantine_screens.py; tools/screens_watch.py reads it).
+                "held_back.json",
                 # The kickoffs settled against the listings page, kept for
                 # when the sources fall silent at kickoff (kickoff_hours.py).
                 "kickoff_hours.json",
@@ -350,6 +353,7 @@ def screen_named_in(failure: str) -> str | None:
     screen's failures. quarantine_screens.py reads the same rule off the
     same table; it cannot be imported here because it imports this file.
     """
+    failure = failure.partition(" [concerns: ")[0]
     best = None
     for name, screen in SCREENS.items():
         prefix = screen[0]
@@ -395,7 +399,16 @@ def the_gate_allows_publishing() -> tuple[bool, list[str]]:
     # other eighteen go out on time. It is still reported, and the
     # screen is still held back — it simply stops taking the channel
     # down with it.
-    named = [failure for failure in unexpected if screen_named_in(failure)]
+    #
+    # AND SO IS A FAILURE OF CODE THE QUARANTINE HAS DEALT WITH: it wrote
+    # down what it met and whom it held back for it (held_back.json), and
+    # those screens are the published ones by now. Only a failure it has
+    # not seen still stops the pass.
+    import quarantine_screens
+    dealt_with = quarantine_screens.read_notes()
+    named = [failure for failure in unexpected
+             if screen_named_in(failure)
+             or quarantine_screens.name_of(failure) in dealt_with]
     blocking = [failure for failure in unexpected if failure not in named]
     for failure in named:
         log(f"::warning::held back: {failure}")

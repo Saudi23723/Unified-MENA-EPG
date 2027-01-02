@@ -1,0 +1,42 @@
+name: Screens watch
+
+# Asks whether the screens are being published and whether a check holds one
+# of them back (tools/screens_watch.py). It writes nothing. A red run is an
+# e-mail to the owner; the same fault turns it red once in eight hours.
+#
+# GitHub delivers a few of these a day, whatever the cron says: of the
+# monitor's 48 a day, three or four arrive. So it is asked for often and
+# costs a few seconds.
+on:
+  schedule:
+    - cron: "9,39 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  # To start the screens and the guides again when GitHub has let them die.
+  actions: write
+
+concurrency:
+  group: screens-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            tools
+            held_back.json
+          sparse-checkout-cone-mode: false
+      - name: Bring back any build GitHub has let die
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash tools/revive_workflows.sh update_today_matches.yml update_all_epg.yml:40
+      - name: Are the screens going out?
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/screens_watch.py
