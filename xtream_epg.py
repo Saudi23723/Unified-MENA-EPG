@@ -759,10 +759,10 @@ except (OSError, ValueError, AttributeError, TypeError):
     links_at = {}
 
 
-def published(full):
-    """link guide <full> as it was last published, cut to this build's window; None when it was not published"""
+def published(full, kind="l"):
+    """guide <full> as it was last published, cut to this build's window; None when it was not published"""
     try:
-        with open(f"{PUBLISHED}/epg/l/{safe(full)}.json", encoding="utf-8") as fh:
+        with open(f"{PUBLISHED}/epg/{kind}/{safe(full)}.json", encoding="utf-8") as fh:
             rows = json.load(fh)["epg_listings"]
         return [r for r in rows if int(r["stop_timestamp"]) >= int(lo.timestamp()) and int(r["start_timestamp"]) <= int(hi.timestamp())]
     except (OSError, ValueError, KeyError, TypeError):
@@ -826,6 +826,19 @@ for src_name, ids in sorted(by_src.items()):
     if not why:
         links_at[src_name] = int(now.timestamp())
     print(f"owner link {src_name}: {got} programmes for {len(ids)} channel(s)")
+
+# 3a) A SOURCE THAT DROPS A CHANNEL FOR AN HOUR DOES NOT EMPTY IT. The collected guide ("a") is read from public files that
+#     come and go: between 17:45 and 00:11 UTC on 1 January 2027 194 channels left it and 300 came, and FanDuel TV and NBC
+#     News NOW went blank with rows published for eighteen hours more. What was published for a channel stays until it
+#     runs out; a guide that has anything ahead of its own is never touched.
+_ahead = lambda rows: any(int(r["stop_timestamp"]) > now.timestamp() for r in rows or ())
+_kept = 0
+for c in list(listings["a"]):
+    if not _ahead(listings["a"][c]):
+        _rows = published(c, "a")
+        if _ahead(_rows):
+            listings["a"][c] = _rows; _kept += 1
+print(f"collected guide: {_kept} channel(s) keep what was published, their source has nothing ahead for them now")
 
 # 3b) "e:" ids (non-Arabic channels such as TSN) wait for an approved public source: this repository's
 #    gate (channel_gate_selftest.py) allows no aggregated dump that is not on its named list.

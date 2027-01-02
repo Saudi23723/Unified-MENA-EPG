@@ -23,11 +23,11 @@ So a build that fails here costs its own channel and nothing else: that
 channel keeps the boards it already has, the others are rebuilt, and
 the pass goes on to publish. The same for an encode. What still stops
 the pass is what should: EVERY build failing, which is not one bad
-source but something systemic, and a gate failure that names no screen,
-which is the one case quarantine_screens cannot narrow.
+source but something systemic, and a gate report nobody can read.
 """
 from __future__ import annotations
 
+import json
 import os
 import subprocess
 import sys
@@ -35,6 +35,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 
 GATE_LOG = "/tmp/gate.log"
+HLS_AUDIT = "/tmp/hls_audit.json"      # tools/audit_dashboard_hls.py writes it
 MANUAL_TICKER_WINDOW = 165 * 60
 MARK_CADENCE = 60
 FULL_PASS_CADENCE = 5 * 60
@@ -351,23 +352,42 @@ def main() -> int:
         status = gate.wait()
 
     if status != 0:
-        # A gate that names a screen holds back THAT screen and lets the
-        # rest go out. A gate that names none is about the whole build,
-        # and quarantine_screens says so by failing — which is the one
-        # thing above that still stops this pass publishing.
+        # A check holds back the screens it is about and lets the rest go
+        # out; quarantine_screens.py says how it knows. It fails only on a
+        # report it cannot read, and that still stops this pass.
         if run("quarantine_screens.py", GATE_LOG) != 0:
-            print("::error::the gate failed and named no screen — "
-                  "nothing is published on this pass")
+            print("::error::the gate failed and its report could not be "
+                  "read — nothing is published on this pass")
             return 1
+    else:
+        run("quarantine_screens.py", "--all-clear")
 
     # Source-level invariants are not enough for a transport stream. Decode
     # every generated screen through ffmpeg across a complete reel and its
-    # wrap, and refuse publication on missing pages, malformed live-window
-    # geometry, B-frame overlap, corrupt TS boundaries or non-monotonic DTS.
-    if run("tools/audit_dashboard_hls.py") != 0:
-        print("::error::dashboard HLS playback audit failed — nothing is "
-              "published on this pass")
+    # wrap: missing pages, malformed live-window geometry, B-frame overlap,
+    # corrupt TS boundaries, non-monotonic DTS. A screen that does not play
+    # is put back to the one already published, and the others go out. (It
+    # refused the whole pass before: one reel without a page would have
+    # stopped every screen on the night of 3 January 2027.)
+    if os.path.exists(HLS_AUDIT):
+        os.remove(HLS_AUDIT)            # never the last pass's findings
+    played = run("tools/audit_dashboard_hls.py")
+    if played not in (0, 1):
+        print("::error::no dashboard stream could be played at all — "
+              "nothing is published on this pass")
         return 1
+    if run("quarantine_screens.py", "--torn", HLS_AUDIT) != 0:
+        print("::error::what the playback audit found could not be read — "
+              "nothing is published on this pass")
+        return 1
+    if played == 1:
+        # Once more, those alone. What fails now was published like this:
+        # keeping the others in would not mend it.
+        with open(HLS_AUDIT, encoding="utf-8") as found:
+            again = list(json.load(found))
+        if run("tools/audit_dashboard_hls.py", *again) != 0:
+            print("::warning::a screen does not play even as it was last "
+                  "published; the others go out without it")
 
     # ---- the playlists, then the push ---------------------------------
     # Written AFTER the gate so a quarantined screen is not listed

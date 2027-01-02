@@ -1,5 +1,15 @@
 #!/usr/bin/env python3
-"""Fail if any generated dashboard stream can skip, stall, or corrupt a page."""
+"""Play every dashboard stream once: none may skip, stall or corrupt a page.
+
+    python tools/audit_dashboard_hls.py                  every screen
+    python tools/audit_dashboard_hls.py f1 dubai_f1      only these
+
+What does not play is written down, screen by screen, in /tmp/hls_audit.json
+({name: why}), for the pass to hold back that screen and no other
+(quarantine_screens.py --torn). It used to stop at the first failure, and the
+pass with it: one reel without a page kept twenty good ones in. Exit code 1
+says some screen failed, 2 that nothing could be played at all.
+"""
 from __future__ import annotations
 
 import json
@@ -20,9 +30,15 @@ BAD_DECODE = (
 )
 
 
+FOUND = "/tmp/hls_audit.json"
+
+
+class DoesNotPlay(Exception):
+    """One screen's stream, and what is wrong with it."""
+
+
 def fail(message: str) -> None:
-    print(f"FAIL {message}")
-    raise SystemExit(1)
+    raise DoesNotPlay(message)
 
 
 def probe(path: str) -> tuple[float, float, int]:
@@ -120,14 +136,30 @@ def audit(name: str) -> None:
     print(f"ok {name}: {reel} page(s), {len(refs)} live entries, no skip/corruption")
 
 
-def main() -> int:
+def main(names: list[str]) -> int:
     if not shutil.which("ffmpeg") or not shutil.which("ffprobe"):
-        fail("ffmpeg and ffprobe are required")
-    for name in video.SCREENS:
-        audit(name)
-    print(f"all {len(video.SCREENS)} dashboard streams passed")
+        print("FAIL ffmpeg and ffprobe are required")
+        return 2
+    names = names or list(video.SCREENS)
+    found: dict[str, str] = {}
+    for name in names:
+        try:
+            audit(name)
+        except DoesNotPlay as why:
+            found[name] = str(why)
+        except Exception as exc:                              # noqa: BLE001
+            # (a decode that never ends, a manifest that cannot be read)
+            found[name] = f"{name}: {type(exc).__name__}: {str(exc)[:240]}"
+        if name in found:
+            print(f"FAIL {found[name]}")
+    with open(FOUND, "w", encoding="utf-8") as handle:
+        json.dump(found, handle, ensure_ascii=False, indent=1)
+    if found:
+        print(f"{len(found)} of {len(names)} dashboard streams do not play")
+        return 1
+    print(f"all {len(names)} dashboard streams passed")
     return 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(main(sys.argv[1:]))

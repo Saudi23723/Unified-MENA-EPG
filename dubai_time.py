@@ -86,7 +86,13 @@ def days_the_events_span(now: datetime, events: list[dict],
     first = now.astimezone(viewer).date()
     # no events at all (a league between seasons): the same three days as the first clock, so the
     # "nothing on" guide does not stop tonight (health check, 4 Nov 2026)
-    last = max((event["start"].astimezone(viewer).date()
-                for event in events), default=first + timedelta(days=2))
+    #
+    # AND NONE LEFT IS NONE AT ALL. From midnight in the Gulf until the first viewer's own midnight the
+    # window still holds the day that is over there; when nothing followed it, the last event lay before
+    # today, the span came out as no day whatever, and the screen was built without a single page. The
+    # Coupang screen would have met it on 3 January 2027, a Sunday with no match until Wednesday, and the
+    # audit behind it would have kept every other screen in with it (found by the first rehearsal).
+    ahead = [day for day in (event["start"].astimezone(viewer).date() for event in events) if day >= first]
+    last = max(ahead, default=first + timedelta(days=2))
     return [first + timedelta(days=step)
             for step in range((last - first).days + 1)]

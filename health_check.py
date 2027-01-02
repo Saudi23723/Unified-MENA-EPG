@@ -61,6 +61,8 @@ from collections import defaultdict
 from merge_rules import off_merged_link
 from datetime import datetime, timedelta, timezone
 
+from publish_screens import SCREENS
+
 UTC = timezone.utc
 REPO_LOGO_RE = re.compile(
     r"raw\.githubusercontent\.com/[^/]+/[^/]+/[^/]+/logos/([^/?#]+)$", re.I)
@@ -128,6 +130,17 @@ ONE_DAY_SOURCES = {
         "the Emirates-time sports board lists today's events in the Gulf's "
         "clock, so its day ends at midnight there",
 }
+
+# AND EVERY SCREEN'S OWN GUIDE. A board programmes the days that have an event
+# on them and stops there, so the evening before three days without a match on
+# Coupang its guide has a few hours left and nothing is wrong. Two of them were
+# written in above after a false alarm each; the rest would have followed one
+# by one. What a stopped screen really looks like — no pass has gone out for an
+# hour and a half — is asked every few hours by tools/screens_watch.py.
+for _screen in SCREENS.values():
+    ONE_DAY_SOURCES.setdefault(
+        _screen[1], "a screen's guide ends with the last day that has "
+                    "something on it")
 
 # How long a one-day guide may sit with nothing ahead before it counts as
 # dead rather than as waiting. Such a guide runs out every night by design:

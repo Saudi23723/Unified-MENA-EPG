@@ -45,6 +45,8 @@ import sys
 import tempfile
 import xml.etree.ElementTree as ET
 
+import gate_blame
+
 FAILURES: list[str] = []
 
 
@@ -7649,6 +7651,37 @@ def gate_womens_international_volleyball_is_on_channel_two() -> None:
           womens_volley_fivb._channels_for("Women Pan American Cup 2026"), [])
 
 
+def gate_the_other_clock_always_has_a_day_to_draw() -> None:
+    """A screen in the Gulf's clock is never built without a page.
+
+    Between midnight in the Gulf and the first viewer's own midnight the
+    window still holds the day that is over there. When nothing followed it
+    the days to draw came out as none, the Coupang screen was built without
+    a single board, and the audit refused the whole pass: the first
+    rehearsal met it two days before it was due, on Sunday 3 January 2027.
+    """
+    print("\nThe other clock — a day to draw, always")
+
+    from datetime import datetime, timezone
+
+    import dubai_time
+
+    def days(now, *starts) -> list[str]:
+        return [f"{day:%d}" for day in dubai_time.days_the_events_span(
+            now, [{"start": start} for start in starts], dubai_time.DUBAI)]
+
+    def at(day, hour, minute=0):
+        return datetime(2027, 1, day, hour, minute, tzinfo=timezone.utc)
+
+    late = at(4, 0, 25)                 # 04:25 on Monday in Abu Dhabi
+    check("GULF", "Sunday's last match is over and nothing follows",
+          days(late, at(3, 16, 30)), ["04", "05", "06"])
+    check("GULF", "no match at all", days(late), ["04", "05", "06"])
+    check("GULF", "the next one is on Wednesday",
+          days(late, at(3, 16, 30), at(6, 19, 45)), ["04", "05", "06"])
+    check("GULF", "one tonight and no more", days(late, at(4, 16)), ["04"])
+
+
 def gate_the_hour_of_a_match_is_not_one_pages_word() -> None:
     """Al Nassr - Al Hilal, 1 January 2027: on the screen at 17:30 UTC,
     played at 16:30.
@@ -7838,12 +7871,21 @@ def main() -> int:
                  gate_a_game_being_played_is_a_live_event,
                  gate_the_show_around_a_session_is_not_live,
                  gate_womens_international_volleyball_is_on_channel_two,
+                 gate_the_other_clock_always_has_a_day_to_draw,
                  gate_the_hour_of_a_match_is_not_one_pages_word):
+        before = len(FAILURES)
         try:
             gate()
         except Exception as exc:
-            FAILURES.append(f"{gate.__name__} could not run: {exc}")
-            print(f"  FAIL {gate.__name__} could not run: {exc}")
+            # (on one line: the pass reads these failures line by line)
+            why = " ".join(str(exc).split()) or type(exc).__name__
+            FAILURES.append(f"{gate.__name__} could not run: {why}")
+            print(f"  FAIL {gate.__name__} could not run: {why}")
+        # WHOSE CHECK IT WAS, for the pass that reads this: a failure that
+        # names no screen used to stop all of them (gate_blame.py).
+        if len(FAILURES) > before:
+            concern = gate_blame.tag(gate)
+            FAILURES[before:] = [f + concern for f in FAILURES[before:]]
 
     print()
     if FAILURES:
